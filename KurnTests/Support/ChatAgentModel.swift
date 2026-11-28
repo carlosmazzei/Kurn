@@ -54,15 +54,35 @@ final class ChatAgentCancellationPause: Sendable {
     var hasWaiter: Bool { storage.withLock { $0.continuation != nil } }
 
     /// Returns once a task is parked in `wait()`, or at once when it already is or the pause was cancelled.
-    func waitUntilRegistered() async {
-        await withCheckedContinuation { (waiter: CheckedContinuation<Void, Never>) in
-            let ready = storage.withLock { value -> Bool in
-                if value.continuation != nil || value.cancelled { return true }
-                value.registrationWaiters.append(waiter)
-                return false
+    /// Cancelling the caller releases it too, so a test that is cancelled (its time limit) never stays
+    /// suspended here; this releases every pending registration waiter, which only tests use.
+    /// `onEnqueued` runs once the caller is actually queued (not when it returns at once), so a test can
+    /// order the next step after the waiter exists instead of racing it.
+    func waitUntilRegistered(onEnqueued: (@Sendable () -> Void)? = nil) async {
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { (waiter: CheckedContinuation<Void, Never>) in
+                let ready = storage.withLock { value -> Bool in
+                    if value.continuation != nil || value.cancelled { return true }
+                    value.registrationWaiters.append(waiter)
+                    return false
+                }
+                if ready { waiter.resume(); return }
+                onEnqueued?()
+                // A cancel that landed before the waiter was queued found nobody to release.
+                if Task.isCancelled { releaseRegistrationWaiters() }
             }
-            if ready { waiter.resume() }
+        } onCancel: {
+            releaseRegistrationWaiters()
         }
+    }
+
+    private func releaseRegistrationWaiters() {
+        let waiters = storage.withLock { value -> [CheckedContinuation<Void, Never>] in
+            let pending = value.registrationWaiters
+            value.registrationWaiters = []
+            return pending
+        }
+        for waiter in waiters { waiter.resume() }
     }
 
     func wait() async throws {

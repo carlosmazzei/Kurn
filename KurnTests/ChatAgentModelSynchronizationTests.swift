@@ -24,14 +24,28 @@ struct ChatAgentModelSynchronizationTests {
         #expect(!pause.hasWaiter)
     }
 
-    @Test(.timeLimit(.minutes(1))) func registrationSignalWakesAWaiterThatArrivedFirst() async throws {
+    @Test(.timeLimit(.minutes(1))) func registrationSignalWakesAWaiterAlreadySuspended() async throws {
         let pause = ChatAgentCancellationPause()
-        let signalled = Task { await pause.waitUntilRegistered() }
+        let (queued, signalQueued) = AsyncStream.makeStream(of: Void.self)
+        let signalled = Task { await pause.waitUntilRegistered(onEnqueued: { signalQueued.yield() }) }
+        // The waiter is queued before the provider task exists, so the signal must wake a suspended caller.
+        _ = await queued.first { _ in true }
+        #expect(!pause.hasWaiter)
         let parked = Task { try await pause.wait() }
         await signalled.value
         #expect(pause.hasWaiter)
         parked.cancel()
         await #expect(throws: CancellationError.self) { try await parked.value }
+    }
+
+    @Test(.timeLimit(.minutes(1))) func aCancelledWaiterIsReleasedWithoutARegistration() async {
+        let pause = ChatAgentCancellationPause()
+        let (queued, signalQueued) = AsyncStream.makeStream(of: Void.self)
+        let waiter = Task { await pause.waitUntilRegistered(onEnqueued: { signalQueued.yield() }) }
+        _ = await queued.first { _ in true }
+        waiter.cancel()
+        await waiter.value
+        #expect(!pause.hasWaiter)
     }
 
     @Test(.timeLimit(.minutes(1))) func registrationSignalDoesNotHangOnACancelledPause() async {
