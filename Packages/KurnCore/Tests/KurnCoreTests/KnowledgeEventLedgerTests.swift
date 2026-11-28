@@ -69,4 +69,19 @@ struct KnowledgeEventLedgerTests {
         let event = try #require(derive(KnowledgeFixtureTimeline.load("en-moved-deadline")).first)
         #expect(KnowledgeEventLedger.plan(stored: [], derived: [event, event]).insert == [event])
     }
+
+    @Test func anEventWhoseShownContentChangesWithUnchangedClaimsIsReplacedNotKept() throws {
+        let line = try KnowledgeFixtureTimeline.load("en-moved-deadline")
+        let before = try derive(line)
+        let a3 = try #require(line.assertions["a3"]), a5 = try #require(line.assertions["a5"])
+        // Without the intermediate date the last due date replaces October 9, not October 16.
+        let after = try derive(line, claims: line.claims.filter { $0.id != a3 })
+        let plan = KnowledgeEventLedger.plan(stored: Set(before.map(\.stableID)), derived: after)
+        let oldLast = try #require(before.first { $0.claimIDs == [a5] })
+        let newLast = try #require(after.first { $0.claimIDs == [a5] })
+        #expect(oldLast.previous == "2026-10-16" && newLast.previous == "2026-10-09")
+        #expect(oldLast.stableID != newLast.stableID)
+        #expect(plan.insert == [newLast])
+        #expect(Set(plan.delete) == Set(before.filter { $0.claimIDs == [a3] || $0.claimIDs == [a5] }.map(\.stableID)))
+    }
 }

@@ -33,9 +33,12 @@ public enum KnowledgeEventDerivation {
         /// True when the change starts before the UTC day it was recorded on:
         /// knowledge that arrived after the days it concerns (K3.5).
         public let isLate: Bool
-        /// Identity of the event across recomputations: kind, entity and claims.
+        /// Identity of the event across recomputations: what it is (kind, entity, claims) and what it shows
+        /// (what it became, what it replaced and when it happened). A change in any of them is a different event,
+        /// so a stored row never keeps stale content under an unchanged ID.
         public var key: String {
-            ([kind.rawValue, entityID.uuidString] + claimIDs.map(\.uuidString)).joined(separator: "|")
+            ([kind.rawValue, entityID.uuidString, detail, previous ?? "", occurredAt?.text ?? ""]
+                + claimIDs.map(\.uuidString)).joined(separator: "|")
         }
         /// The same identity as a UUID, a pure function of `key`, so the store can recognise a row it already wrote.
         public var stableID: UUID { KnowledgeEventLedger.stableID(for: key) }
