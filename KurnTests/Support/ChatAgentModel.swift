@@ -39,24 +39,44 @@ actor ChatAgentModel: AgentModel {
 /// A paused provider must remain pending until the test's cancellation action.
 /// A wall-clock sleep can expire while the general suite starves the main
 /// actor, turning a cancellation/recovery test into an unrelated success.
+///
+/// Tests that need the task to be parked first use `waitUntilRegistered()`: the
+/// registration itself resumes them, so they neither poll nor race a deadline
+/// that a starved runner can miss.
 final class ChatAgentCancellationPause: Sendable {
     private struct Storage {
         var continuation: CheckedContinuation<Void, Error>?
         var cancelled = false
+        var registrationWaiters: [CheckedContinuation<Void, Never>] = []
     }
     private let storage = Mutex(Storage())
 
     var hasWaiter: Bool { storage.withLock { $0.continuation != nil } }
 
+    /// Returns once a task is parked in `wait()`, or at once when it already is or the pause was cancelled.
+    func waitUntilRegistered() async {
+        await withCheckedContinuation { (waiter: CheckedContinuation<Void, Never>) in
+            let ready = storage.withLock { value -> Bool in
+                if value.continuation != nil || value.cancelled { return true }
+                value.registrationWaiters.append(waiter)
+                return false
+            }
+            if ready { waiter.resume() }
+        }
+    }
+
     func wait() async throws {
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                let cancelled = storage.withLock { value in
-                    if value.cancelled { return true }
+                let (cancelled, waiters) = storage.withLock { value -> (Bool, [CheckedContinuation<Void, Never>]) in
+                    if value.cancelled { return (true, []) }
                     value.continuation = continuation
-                    return false
+                    let waiters = value.registrationWaiters
+                    value.registrationWaiters = []
+                    return (false, waiters)
                 }
                 if cancelled { continuation.resume(throwing: CancellationError()) }
+                for waiter in waiters { waiter.resume() }
             }
         } onCancel: {
             cancel()
@@ -64,13 +84,15 @@ final class ChatAgentCancellationPause: Sendable {
     }
 
     func cancel() {
-        let continuation = storage.withLock { value in
+        let (continuation, waiters) = storage.withLock { value -> (CheckedContinuation<Void, Error>?, [CheckedContinuation<Void, Never>]) in
             value.cancelled = true
-            let result = value.continuation
+            let result = (value.continuation, value.registrationWaiters)
             value.continuation = nil
+            value.registrationWaiters = []
             return result
         }
         continuation?.resume(throwing: CancellationError())
+        for waiter in waiters { waiter.resume() }
     }
 }
 
