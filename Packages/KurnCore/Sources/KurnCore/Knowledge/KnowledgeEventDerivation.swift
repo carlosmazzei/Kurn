@@ -37,6 +37,8 @@ public enum KnowledgeEventDerivation {
         public var key: String {
             ([kind.rawValue, entityID.uuidString] + claimIDs.map(\.uuidString)).joined(separator: "|")
         }
+        /// The same identity as a UUID, a pure function of `key`, so the store can recognise a row it already wrote.
+        public var stableID: UUID { KnowledgeEventLedger.stableID(for: key) }
     }
 
     /// The events of `entityID` known at `knownAt`, ordered by stated start (undated last), then kind and key.
@@ -93,8 +95,13 @@ public enum KnowledgeEventDerivation {
             case .superseded: .superseded
             default: .statusChanged
             }
+            // The transition joins confirmations of different stated starts; it was first known when a claim
+            // stating the shown start was recorded.
+            let stating = Set(claims.filter { $0.validFrom == transition.stated }.map(\.id))
+            let anchors = transition.claimIDs.filter(stating.contains)
             let event = make(kind, entityID: entityID, stated: transition.stated, claimIDs: transition.claimIDs,
-                             detail: transition.status.rawValue, previous: transition.from?.rawValue, recorded: recorded)
+                             detail: transition.status.rawValue, previous: transition.from?.rawValue, recorded: recorded,
+                             anchorIDs: anchors.isEmpty ? nil : anchors)
             if let lower = transition.stated.bounds?.lower { latest = max(latest ?? lower, lower) }
             return Entry(event: event, sortDate: latest, group: 0, sequence: index)
         }
@@ -122,7 +129,11 @@ public enum KnowledgeEventDerivation {
     private static func changes(_ steps: [(stated: KnowledgeTemporalValue, detail: String, claimID: UUID)]) -> [Change] {
         let sorted = steps.sorted {
             let (left, right) = ($0.stated.bounds?.lower ?? .distantPast, $1.stated.bounds?.lower ?? .distantPast)
-            return left != right ? left < right : $0.claimID.uuidString < $1.claimID.uuidString
+            if left != right { return left < right }
+            // The same start at two precisions ("in October", "on October 1"): the finer statement, which ends
+            // sooner, names the change; the claim ID only settles what nothing else can.
+            let (leftEnd, rightEnd) = ($0.stated.bounds?.upper ?? .distantFuture, $1.stated.bounds?.upper ?? .distantFuture)
+            return leftEnd != rightEnd ? leftEnd < rightEnd : $0.claimID.uuidString < $1.claimID.uuidString
         }
         var result: [Change] = []
         for step in sorted {
