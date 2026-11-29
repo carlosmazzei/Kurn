@@ -89,6 +89,53 @@ struct LockedRecordingsView: View {
     }
 }
 
+/// Where a meetings-list row sits in its day group; decides which corners round.
+enum MeetingRowPosition {
+    case only, first, middle, last
+
+    init(index: Int, count: Int) {
+        switch (index == 0, index == count - 1) {
+        case (true, true): self = .only
+        case (true, false): self = .first
+        case (false, true): self = .last
+        case (false, false): self = .middle
+        }
+    }
+
+    var roundsTop: Bool { self == .only || self == .first }
+    var roundsBottom: Bool { self == .only || self == .last }
+}
+
+/// The surface of one meetings-list row, drawn by the row itself.
+///
+/// An inset-grouped `List` keeps its rounded section mask fixed while a row is
+/// swiped, so the text slid under a stationary left edge and the card looked
+/// cut rather than moved. Each row now carries its own corners (and its own
+/// hairline), so the whole card — shape included — travels with the swipe.
+struct MeetingRowBackground: View {
+    let position: MeetingRowPosition
+
+    var body: some View {
+        let radius = Theme.Radius.card
+        UnevenRoundedRectangle(
+            topLeadingRadius: position.roundsTop ? radius : 0,
+            bottomLeadingRadius: position.roundsBottom ? radius : 0,
+            bottomTrailingRadius: position.roundsBottom ? radius : 0,
+            topTrailingRadius: position.roundsTop ? radius : 0,
+            style: .continuous
+        )
+        .fill(Theme.surface)
+        .overlay(alignment: .bottom) {
+            if !position.roundsBottom {
+                Rectangle()
+                    .fill(Theme.separator)
+                    .frame(height: 0.5)
+                    .padding(.leading, 16)
+            }
+        }
+    }
+}
+
 /// One row in the meetings list: title, a metadata-or-status line, an optional
 /// folder/tags line, and trailing grey indicators (favourite, transcript,
 /// summary count). No card chrome — it sits in a grouped `List` row.
