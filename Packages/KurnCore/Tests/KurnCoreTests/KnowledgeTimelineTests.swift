@@ -115,4 +115,21 @@ struct KnowledgeTimelineTests {
         #expect(entries.first { $0.factID == planned.id }?.isAhead == true)
         #expect(entries.first { $0.factID == past.id }?.isAhead == false)
     }
+
+    @Test func aDateStatedBeforeTheDayItWasRecordedIsLateAndAnUndatedOrSameDayOneIsNot() throws {
+        let item = UUID()
+        // The shared fixture records on 2026-10-20 (UTC).
+        let earlier = Self.fact(item, status: "committed", on: Timeline.day("2026-10-01"))
+        let sameDay = Self.fact(item, status: "inProgress", on: Timeline.day("2026-10-20"))
+        let planned = Self.fact(item, status: "completed", on: Timeline.day("2026-11-30"))
+        let undated = Self.fact(item, status: "revised", on: nil)
+        let snapshot = KnowledgeWikiSnapshot(revision: 1, entities: [.init(id: item, kind: .actionItem, name: "Runbook")],
+                                             facts: [earlier, sameDay, planned, undated])
+        let timeline = KnowledgeTimeline.build(pages: try Self.pages(snapshot))
+        let entries = timeline.periods.flatMap(\.entries) + timeline.undated
+        #expect(entries.first { $0.factID == earlier.id }?.isLate == true)
+        #expect(entries.first { $0.factID == sameDay.id }?.isLate == false)
+        #expect(entries.first { $0.factID == planned.id }?.isLate == false)
+        #expect(entries.first { $0.factID == undated.id }?.isLate == false)
+    }
 }

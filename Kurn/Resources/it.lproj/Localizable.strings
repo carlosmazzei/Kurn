@@ -1484,6 +1484,7 @@
 "knowledge.timeline.said_in" = "Da %1$@ · detto il %2$@ · registrato il %3$@";
 "knowledge.timeline.tentative" = "Provvisorio";
 "knowledge.timeline.ahead" = "Pianificato in anticipo";
+"knowledge.timeline.late" = "Noto in seguito";
 "knowledge.timeline.anomaly.invalid_transition" = "Cambio di stato inatteso";
 "knowledge.timeline.anomaly.ambiguous_order" = "Ordine incerto";
 "knowledge.timeline.anomaly.unresolved_order" = "Nessun ordine valido";
