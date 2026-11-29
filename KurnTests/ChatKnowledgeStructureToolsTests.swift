@@ -174,6 +174,18 @@ struct ChatKnowledgeStructureToolsTests {
         #expect(try await run("compare_state", ["entityID": .string(Self.project.uuidString), "from": .string("2026-10-10")]).isError)
     }
 
+    @Test func compareStateListsTheDatedChangesStatedBetweenTheTwoDays() async throws {
+        let between = try await run("compare_state", ["entityID": .string(Self.project.uuidString),
+                                                      "from": .string("2026-10-10"), "to": .string("2026-11-15")])
+        // The blocked status was stated for 2026-11-10, inside the window; the open one (2026-10-05) came before it.
+        #expect(between.content.contains("- change statusChanged | blocked"))
+        #expect(between.content.contains("stated 2026-11-10") && !between.content.contains("stated 2026-10-05"))
+        // A window that ends before it lists no such change.
+        let before = try await run("compare_state", ["entityID": .string(Self.project.uuidString),
+                                                     "from": .string("2026-10-10"), "to": .string("2026-11-09")])
+        #expect(!before.content.contains("- change "))
+    }
+
     @Test func traceInfluenceOrdersClaimsAndNamesWhatTheyReplace() async throws {
         let output = try await run("trace_influence", ["entityID": .string(Self.project.uuidString)])
         #expect(output.content.contains("influence on entity \(Self.project.uuidString)"))

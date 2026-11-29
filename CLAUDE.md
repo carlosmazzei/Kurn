@@ -3814,7 +3814,7 @@ payload unreadable or blocks republishing over it. They are not `KnowledgeEvent`
 and one context and no scope, so a change that rests on claims from several meetings could not carry the strictest
 policy of its sources, and projections with overlapping meeting sets would delete each other's rows. In the
 projection they share the scope's authorization, source tokens and invalidation, and the row model keeps only what
-extraction writes. `trace_influence` appends the entity's events (derived on read from the same authorized pages, labelled `change`, with `late` where learned after the day it changed) after its claim steps. The timeline marker and the `compare_state` read follow.
+extraction writes. `trace_influence` appends the entity's events (derived on read from the same authorized pages, labelled `change`, with `late` where learned after the day it changed) after its claim steps. `compare_state` appends the entity's events whose stated start lies after the earlier day's end and no later than the later one's (`KnowledgeEventDerivation.within`, known by the later point's transaction time; undated ones have no place in a window), derived on read like `trace_influence`'s. The timeline marker is a separate change.
 
 ### Knowledge graph query (K4.1)
 

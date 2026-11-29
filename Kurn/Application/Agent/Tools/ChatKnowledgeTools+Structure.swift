@@ -120,10 +120,14 @@ extension ChatKnowledgeTools {
         let lines = comparison.changes.map { ChatKnowledgeToolText.change($0, entity: page.entity, names: names) }
             + comparison.earlier.conflicts.map { ChatKnowledgeToolText.conflict($0, side: "earlier") }
             + comparison.later.conflicts.map { ChatKnowledgeToolText.conflict($0, side: "later") }
+            + KnowledgeEventDerivation.within(KnowledgeEventDerivation.events(of: id, from: read.pages),
+                                              after: earlier.validAt, through: later.validAt, knownAt: later.knownAt)
+                .map { ChatKnowledgeToolText.event($0, names: names) }
         let known = asKnownThen ? "as known at the end of each day" : "as known now"
         let header = "state of entity \(id.uuidString) | \(ChatSourceToolText.field(page.entity.name, limit: 200))"
             + " | from \(first.text) to \(second.text) (end of each day, \(known))"
-            + "\nchanges (kind | claim | before | certainty | assertions), then conflicts:"
+            + "\nchanges (kind | claim | before | certainty | assertions), then conflicts, then the dated changes"
+            + " stated between the two days (change | what it became | replaced | stated | recorded | claims):"
         return ChatKnowledgeToolText.output(header: header, lines: lines, offset: params.offset, limit: params.limit, read: read)
     }
 
@@ -249,7 +253,8 @@ extension ChatKnowledgeTools {
             return (["entityID": uuid, "from": day, "to": day, "asKnownThen": flag],
                     ["entityID", "from", "to"],
                     "Compare what held for one entity at the end of two days (yyyy-MM-dd): what changed, started, ended "
-                        + "or stayed, as known now or, with asKnownThen, as known on each day; conflicts stay conflicts.")
+                        + "or stayed, as known now or, with asKnownThen, as known on each day; conflicts stay conflicts; the dated "
+                        + "changes stated between the two days follow.")
         case "trace_influence":
             return (["entityID": uuid], ["entityID"],
                     "Trace what shaped one entity's current state, in stated order: each claim about or naming it, "

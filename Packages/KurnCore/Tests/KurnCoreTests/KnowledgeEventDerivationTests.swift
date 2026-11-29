@@ -302,6 +302,23 @@ struct KnowledgeEventsFromPagesTests {
         #expect(KnowledgeEventDerivation.events(of: UUID(), from: pages).isEmpty)
     }
 
+    @Test func aWindowKeepsOnlyDatedChangesStartingInsideItAndKnownByThen() throws {
+        let line = try KnowledgeFixtureTimeline.load("en-moved-deadline")
+        let pages = try KnowledgeWikiProjector.project(line.snapshot)
+        let all = KnowledgeEventDerivation.events(from: pages)
+        let dated = all.compactMap { event in event.occurredAt?.bounds.map { (event, $0.lower) } }
+        let (first, start) = try #require(dated.min { $0.1 < $1.1 })
+        let wide = Date.distantPast...Date.distantFuture
+        // Everything dated is inside an unbounded window, and an undated change never is.
+        #expect(KnowledgeEventDerivation.within(all, after: wide.lowerBound, through: wide.upperBound, knownAt: .distantFuture).count == dated.count)
+        // The start is exclusive on the earlier side and inclusive on the later one.
+        #expect(!KnowledgeEventDerivation.within(all, after: start, through: start, knownAt: .distantFuture).contains(first))
+        #expect(KnowledgeEventDerivation.within(all, after: start.addingTimeInterval(-1), through: start, knownAt: .distantFuture).contains(first))
+        // A change recorded after the known-at moment is not known yet.
+        #expect(!KnowledgeEventDerivation.within(all, after: .distantPast, through: .distantFuture,
+                                                 knownAt: first.recordedAt.addingTimeInterval(-1)).contains(first))
+    }
+
     @Test func noPagesYieldNoEvents() {
         #expect(KnowledgeEventDerivation.events(from: []).isEmpty)
     }

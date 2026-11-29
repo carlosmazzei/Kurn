@@ -217,6 +217,16 @@ extension KnowledgeEventDerivation {
         return derived(page, claimsByEntity(pages)).filter { seen.insert($0.stableID).inserted }
     }
 
+    /// The changes that happened between two valid times: their stated start lies after `earlier` and no later than
+    /// `later`, and they were known by `knownAt` (their `recordedAt`). A change with no stated date has no place in a
+    /// window and is left out; one stated at a period (a month) counts by the period's start.
+    public static func within(_ events: [Event], after earlier: Date, through later: Date, knownAt: Date) -> [Event] {
+        events.filter { event in
+            guard let start = event.occurredAt?.bounds?.lower else { return false }
+            return start > earlier && start <= later && event.recordedAt <= knownAt
+        }
+    }
+
     private static func claimsByEntity(_ pages: [KnowledgeWikiPage]) -> [UUID: [KnowledgeTemporalClaim]] {
         var byEntity: [UUID: [KnowledgeTemporalClaim]] = [:]
         for claim in KnowledgeStateComparison.claims(from: pages) {
