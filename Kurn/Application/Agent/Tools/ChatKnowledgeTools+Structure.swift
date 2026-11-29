@@ -168,7 +168,7 @@ extension ChatKnowledgeTools {
         }
         let names = ChatKnowledgeToolText.names(read.pages)
         return ChatKnowledgeToolText.output(
-            header: "open actions as of \(ChatSourceToolText.date(now)) (action | name | status | assigned | due | anomalies):",
+            header: "open actions as of \(ChatSourceToolText.date(now)) (action | name | status | assigned | due | claims | anomalies):",
             lines: actions.map { ChatKnowledgeToolText.openAction($0, names: names) }, offset: params.offset, limit: params.limit, read: read)
     }
 

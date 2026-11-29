@@ -267,6 +267,10 @@ struct ChatKnowledgeStructureToolsTests {
         let output = try await run("list_open_actions", [:])
         #expect(output.content.contains("- action \(Self.migrate.uuidString) | Migrate billing | status: committed (definite, since 2026-10-20)"
             + " | assigned: Avery Example, Riley Example (tentative) | due: 2026-12-01"))
+        // The claims behind the assignees and due date are listed, so they can be cited.
+        let line = try #require(output.content.split(separator: "\n").first { $0.contains("Migrate billing") })
+        let claims = try #require(line.components(separatedBy: " | claims: ").dropFirst().first)
+        #expect(claims.split(separator: ",").allSatisfy { UUID(uuidString: $0.trimmingCharacters(in: .whitespaces)) != nil })
         // An assignment that ended is not a current detail.
         #expect(!output.content.contains("Former owner"))
         #expect(!output.content.contains("Write runbook"))

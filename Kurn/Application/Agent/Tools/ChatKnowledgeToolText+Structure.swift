@@ -157,6 +157,12 @@ extension ChatKnowledgeToolText {
         let due = held.filter { $0.predicate == .dueOn && $0.direction == .outgoing }
             .compactMap { holding in holding.value.map { shown(valueText($0), holding) } }
         if !due.isEmpty { line += " | due: " + Array(Set(due)).sorted().prefix(3).joined(separator: ", ") }
+        // The claims the assignees and due dates above come from, so a cited detail can be traced to its evidence.
+        let detailClaims = held.filter {
+            ($0.predicate == .assignedTo && $0.direction == .outgoing) || ($0.predicate == .owns && $0.direction == .incoming)
+                || ($0.predicate == .dueOn && $0.direction == .outgoing)
+        }.flatMap(\.claimIDs).map(\.uuidString)
+        if !detailClaims.isEmpty { line += " | claims: " + Array(Set(detailClaims)).sorted().prefix(6).joined(separator: ", ") }
         let anomalies = Set(action.projection.anomalies.map(\.code.rawValue)).sorted()
         if !anomalies.isEmpty { line += " | anomalies: " + anomalies.joined(separator: ", ") }
         return Rendered(text: line, omittedScalars: name.omittedScalars)

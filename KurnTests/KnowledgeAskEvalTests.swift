@@ -167,6 +167,18 @@ struct KnowledgeAskEvalTests {
         #expect(unretrieved == (none.connected ? .lostHop : .island))
     }
 
+    @Test func aFactSurfacedOnlyByTheOpenActionsListCountsAsRetrieved() async throws {
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.id == "en-owner-handover" })
+        let recorder = KnowledgeAskEvalRunner.ToolOutputRecorder()
+        let list = try #require(KnowledgeAskEvalRunner.tools(for: .knowledge, fixture: fixture, recorder: recorder)
+            .first { $0.spec.name == "list_open_actions" })
+        _ = try await list.execute(.object([:]))
+        // The current owner (a6) and due date (a5) are shown with their claims; the first owner, since replaced, is not.
+        let seen = KnowledgeAskEvalRunner.diagnosis(for: question, fixture: fixture, toolOutput: recorder.text)
+        #expect(seen.retrieved.contains("a6") && !seen.retrieved.contains("a1"))
+    }
+
     @Test func theFailureClassIsPrintedOnlyForAFailureAndCountedPerClass() {
         let expectation = KnowledgeAnswerScorer.Expectation(expected: ["a1"], forbidden: [], mustRefuse: false, citable: [])
         let score = KnowledgeAnswerScorer.score(.init(stated: [], refused: false, cited: []), against: expectation, resolvable: [])

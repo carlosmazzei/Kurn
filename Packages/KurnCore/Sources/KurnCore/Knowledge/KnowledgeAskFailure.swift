@@ -56,7 +56,8 @@ public enum KnowledgeAskFailureClassifier {
                                 diagnosis: Diagnosis) -> KnowledgeAskFailureClass? {
         guard score.recall < 1 || score.precision < 1 || score.forbiddenStated > 0 else { return nil }
         if !expectation.expected.isSubset(of: diagnosis.compiled) { return .extraction }
-        if !diagnosis.connected && expectation.expected.count > 1 { return .island }
+        // An island is a fact about the graph, not proof the run missed the facts: one that surfaced them all is not blamed on it.
+        if !diagnosis.connected && expectation.expected.count > 1 && !expectation.expected.isSubset(of: diagnosis.retrieved) { return .island }
         if diagnosis.clockMismatch { return .temporal }
         if !expectation.expected.isSubset(of: diagnosis.retrieved) { return .lostHop }
         return .temporal
