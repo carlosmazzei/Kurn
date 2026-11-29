@@ -20,11 +20,12 @@ struct ChatKnowledgeStructureToolsTests {
     private nonisolated static func fact(_ subject: UUID, _ predicate: KnowledgePredicate, object: UUID? = nil,
                                          value: KnowledgeTypedValue? = nil, modality: KnowledgeModality = .reported,
                                          from: KnowledgeTemporalValue? = nil, to: KnowledgeTemporalValue? = nil,
-                                         meeting: UUID = review) -> KnowledgeWikiSnapshot.Fact {
+                                         meeting: UUID = review,
+                                         recordedAt: Date = Date(timeIntervalSince1970: 1_790_000_000)) -> KnowledgeWikiSnapshot.Fact {
         .init(id: UUID(), subjectID: subject, predicate: predicate, objectID: object, value: value,
               qualifiers: .init(modality: modality, polarity: .positive, claimKind: .internalStatusReport, authority: .attributed,
                                 confidence: .medium, review: .machineExtracted, validFrom: from, validTo: to),
-              source: .init(meetingID: meeting, recordedAt: Date(timeIntervalSince1970: 1_790_000_000), evidence: [
+              source: .init(meetingID: meeting, recordedAt: recordedAt, evidence: [
                   .init(id: UUID(), recordingID: recording, segmentIDs: ["s1"], quote: "Quoted.", startMs: 0, endMs: 1_000,
                         attributedSpeaker: "Speaker 1"),
               ]))
@@ -172,6 +173,43 @@ struct ChatKnowledgeStructureToolsTests {
         #expect(try await run("compare_state", ["entityID": .string(Self.project.uuidString),
                                                 "from": .string("2026-10"), "to": .string("2026-11-15")]).isError)
         #expect(try await run("compare_state", ["entityID": .string(Self.project.uuidString), "from": .string("2026-10-10")]).isError)
+    }
+
+    @Test func compareStateListsTheDatedChangesStatedBetweenTheTwoDays() async throws {
+        // Only an action has a lifecycle: its commitment was stated for 2026-10-20.
+        let between = try await run("compare_state", ["entityID": .string(Self.migrate.uuidString),
+                                                      "from": .string("2026-10-10"), "to": .string("2026-11-15")])
+        #expect(between.content.contains("- change statusChanged | committed") && between.content.contains("stated 2026-10-20"))
+        // A window that ends before it, or starts after it, lists no such change.
+        for (from, to) in [("2026-10-10", "2026-10-19"), ("2026-10-20", "2026-11-15")] {
+            let outside = try await run("compare_state", ["entityID": .string(Self.migrate.uuidString),
+                                                          "from": .string(from), "to": .string(to)])
+            #expect(!outside.content.contains("- change "))
+        }
+    }
+
+    @Test func aLaterConfirmationStartingEarlierDoesNotMoveAChangeKnownBeforeIt() async throws {
+        let action = UUID()
+        let entities: [KnowledgeWikiSnapshot.Entity] = [.init(id: action, kind: .actionItem, name: "Ship it")]
+        let due = Self.day("2026-12-01").map { KnowledgeTypedValue.date($0) }
+        // Recorded on 2026-10-05 for that day; confirmed on 2026-11-20 as valid since 2026-10-01.
+        let facts = [
+            Self.fact(action, .dueOn, value: due, from: Self.day("2026-10-05"),
+                      recordedAt: Date(timeIntervalSince1970: 1_791_201_600)),
+            Self.fact(action, .dueOn, value: due, from: Self.day("2026-10-01"),
+                      recordedAt: Date(timeIntervalSince1970: 1_795_176_000)),
+        ]
+        let source = Self.source {
+            try KnowledgeBrowserRead(meetingIDs: [Self.review, Self.planning], wiki: .init(revision: 5, entities: entities, facts: facts),
+                                     meetingTitles: [Self.review: "Weekly review", Self.planning: "Planning"])
+        }
+        let then = try await run("compare_state", ["entityID": .string(action.uuidString), "from": .string("2026-10-03"),
+                                                   "to": .string("2026-10-10"), "asKnownThen": .bool(true)], source: source)
+        #expect(then.content.contains("- change dueDateChanged") && then.content.contains("stated 2026-10-05"))
+        // As known now the confirmation's earlier start wins, so the change moves out of this window.
+        let now = try await run("compare_state", ["entityID": .string(action.uuidString), "from": .string("2026-10-03"),
+                                                  "to": .string("2026-10-10")], source: source)
+        #expect(!now.content.contains("stated 2026-10-05"))
     }
 
     @Test func traceInfluenceOrdersClaimsAndNamesWhatTheyReplace() async throws {

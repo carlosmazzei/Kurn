@@ -210,11 +210,23 @@ extension KnowledgeEventDerivation {
     }
 
     /// The changes of one entity only, exactly as `events(from:)` lists them for it, without deriving the others.
-    public static func events(of entityID: UUID, from pages: [KnowledgeWikiPage]) -> [Event] {
+    /// With `knownAt`, only the claims recorded by then take part before they are grouped, so a later confirmation
+    /// that starts earlier cannot move a change that was already known out of its place.
+    public static func events(of entityID: UUID, from pages: [KnowledgeWikiPage], knownAt: Date = .distantFuture) -> [Event] {
         guard let page = pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString })
             .first(where: { $0.entity.id == entityID }) else { return [] }
         var seen = Set<UUID>()
-        return derived(page, claimsByEntity(pages)).filter { seen.insert($0.stableID).inserted }
+        return derived(page, claimsByEntity(pages), knownAt: knownAt).filter { seen.insert($0.stableID).inserted }
+    }
+
+    /// The changes that happened between two valid times: their stated start lies after `earlier` and no later than
+    /// `later`, and they were known by `knownAt` (their `recordedAt`). A change with no stated date has no place in a
+    /// window and is left out; one stated at a period (a month) counts by the period's start.
+    public static func within(_ events: [Event], after earlier: Date, through later: Date, knownAt: Date) -> [Event] {
+        events.filter { event in
+            guard let start = event.occurredAt?.bounds?.lower else { return false }
+            return start > earlier && start <= later && event.recordedAt <= knownAt
+        }
     }
 
     private static func claimsByEntity(_ pages: [KnowledgeWikiPage]) -> [UUID: [KnowledgeTemporalClaim]] {
@@ -226,8 +238,9 @@ extension KnowledgeEventDerivation {
         return byEntity
     }
 
-    private static func derived(_ page: KnowledgeWikiPage, _ byEntity: [UUID: [KnowledgeTemporalClaim]]) -> [Event] {
+    private static func derived(_ page: KnowledgeWikiPage, _ byEntity: [UUID: [KnowledgeTemporalClaim]],
+                                knownAt: Date = .distantFuture) -> [Event] {
         derive(entityID: page.entity.id, lifecycle: KnowledgeLifecycle(entityKind: page.entity.kind),
-               knownAt: .distantFuture, claims: byEntity[page.entity.id] ?? [])
+               knownAt: knownAt, claims: byEntity[page.entity.id] ?? [])
     }
 }
