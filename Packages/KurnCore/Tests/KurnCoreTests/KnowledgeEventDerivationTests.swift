@@ -188,4 +188,35 @@ struct KnowledgeEventDerivationTests {
         #expect(events.first?.recordedAt == Self.date("2026-10-03T10:00:00Z"))
         #expect(events.first?.isLate == true)
     }
+
+    @Test func theSameStartAtTwoPrecisionsIsSettledByTheFinerStatementNotByTheID() throws {
+        let action = UUID(), recorded = Self.date("2026-01-01")
+        let october = try #require(KnowledgeTemporalValue(text: "2026-10", precision: .month))
+        func due(_ text: String, from stated: KnowledgeTemporalValue) -> KnowledgeTemporalClaim {
+            KnowledgeTemporalClaim(id: UUID(), subjectID: action, predicate: .dueOn, value: .date(Self.day(text)),
+                                   modality: .agreed, validFrom: stated, recordedAt: recorded)
+        }
+        let month = due("2026-11-01", from: october), exactDay = due("2026-11-01", from: Self.day("2026-10-01"))
+        for claims in [[month, exactDay], [exactDay, month]] {
+            let events = KnowledgeEventDerivation.derive(entityID: action, lifecycle: .action, knownAt: Self.later, claims: claims)
+            #expect(events.count == 1)
+            #expect(events.first?.occurredAt == Self.day("2026-10-01"))
+        }
+    }
+
+    @Test func aStatusEventIsFirstKnownWhenAClaimStatingItsShownStartWasRecorded() {
+        let item = UUID()
+        func status(from: String, recorded: String) -> KnowledgeTemporalClaim {
+            KnowledgeTemporalClaim(id: UUID(), subjectID: item, predicate: .hasStatus, value: .enumeration("completed"),
+                                   modality: .agreed, validFrom: Self.day(from), recordedAt: Self.date(recorded))
+        }
+        // Confirmed early for a later day, then restated for an earlier day that was learned only in November.
+        let claims = [status(from: "2026-10-05", recorded: "2026-09-28T10:00:00Z"),
+                      status(from: "2026-10-01", recorded: "2026-11-03T10:00:00Z")]
+        let events = KnowledgeEventDerivation.derive(entityID: item, lifecycle: .action, knownAt: Self.later, claims: claims)
+        #expect(events.count == 1)
+        #expect(events.first?.occurredAt == Self.day("2026-10-01"))
+        #expect(events.first?.recordedAt == Self.date("2026-11-03T10:00:00Z"))
+        #expect(events.first?.isLate == true)
+    }
 }

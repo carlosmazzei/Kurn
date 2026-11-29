@@ -3794,6 +3794,19 @@ only the stretch of valid time an arrival changed.
 - Not yet: `KnowledgeEvent` rows written from these reductions, and a marker on
   the timeline for late claims.
 
+### Knowledge written events (K7.2)
+
+KurnCore's `KnowledgeEventDerivation.derive(entityID:lifecycle:knownAt:claims:)` turns the claims known at a
+transaction time into the entity's dated changes: lifecycle transitions (status changes, `reopened`,
+`superseded`, in the machine's own order even where month and day precision make the dates disagree) and due-date
+and owner changes from stated `dueOn`, `assignedTo` and `owns` claims. Only established, positive, dated claims
+with no stated end state a change (a week's cover is not a handover); a change names what it replaced only when its
+start is wholly after the previous one's, so overlapping starts stay a conflict for the reducer. An event lists its
+claims, and its `recordedAt` is when a claim stating its shown start was first recorded, so a later confirmation does
+not make it late while an earlier start learned later does (`isLate`, K3.5's rule). `KnowledgeEventLedger` gives each
+event a stable UUID from its key and plans the insert/delete difference against stored rows. Pure and
+Foundation-only; the store write, the timeline marker and the tool reads follow.
+
 ### Knowledge graph query (K4.1)
 
 The relationship graph of a scoped knowledge read, queried a neighbourhood at a
