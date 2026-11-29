@@ -26,7 +26,7 @@ on:
         type: string
         default: ""
       model:
-        description: "Answering model (blank = that provider's app default)"
+        description: "Answering model (blank only for openai; anthropic and google need an explicit model)"
         type: string
         default: ""
       judge_provider:
@@ -34,7 +34,7 @@ on:
         type: string
         default: ""
       judge_model:
-        description: "Judge model (blank = that provider's app default)"
+        description: "Judge model (blank only for an openai judge; anthropic and google need an explicit model)"
         type: string
         default: ""
 

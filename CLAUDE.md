@@ -764,7 +764,7 @@ between runs, like the pipeline evaluation.
 `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`/`GEMINI_API_KEY`) runs `KnowledgeAskEvalTests` with `KURN_ASK_EVAL=1`: every question of
 `Fixtures/knowledge-questions` (synthetic) under each variant, through the app's own client for the provider the
 `provider` input names (OpenAI when blank; Anthropic and Google use `LiveProviderSmokeTests.targets`) and `NativeHarness`.
-The judge follows the answering provider unless `judge_provider` names another, so two vendors can be compared under one judge. Variants: `closed_book` (no sources), `full_transcript` (the fixture's transcripts in the system
+The judge follows the answering provider unless `judge_provider` names another, so two vendors can be compared under one judge. A blank model is OpenAI's app default only: Anthropic and Google need an explicit one, refused before any paid call, because the app's defaults for them are retired models. Variants: `closed_book` (no sources), `full_transcript` (the fixture's transcripts in the system
 prompt, no tools) and `knowledge` (the K5.1 tools over a read built from the fixture's golden assertions, under
 `HarnessChatService.knowledgePolicy`, no transcripts). A second, tool-less call judges the answer against the
 expected assertions and the tempting `mustNotAssert` ones; `KnowledgeAnswerScorer` scores the verdict. The citations

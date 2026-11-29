@@ -226,6 +226,16 @@ struct KnowledgeAskEvalRunner {
         return target
     }
 
+    /// The model a workflow input names for `target`. Blank means OpenAI's app default; the other vendors have no
+    /// current default in the app (theirs are retired models), so a blank is refused before any paid call
+    /// rather than spent on a request every question would fail.
+    static func model(from input: String, for target: LiveProviderSmokeTests.Target) throws -> String {
+        let name = input.trimmingCharacters(in: .whitespaces)
+        if !name.isEmpty { return name }
+        guard target.provider.kind == .openAICompatible else { throw EvalError.invalidInput("model") }
+        return target.provider.defaultModel
+    }
+
     /// The question limit in a workflow input; blank means all. Anything but a positive integer is refused.
     static func limit(from input: String) throws -> Int? {
         let text = input.trimmingCharacters(in: .whitespaces)
