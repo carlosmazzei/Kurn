@@ -415,7 +415,7 @@ extension MeetingsListView {
     func meetingRow(
         _ meeting: Meeting,
         showsDate: Bool,
-        position: MeetingRowBackground.Position
+        position: MeetingRowPosition
     ) -> some View {
         Button {
             if !listSelection.handleTap(on: meeting.id) { selectedMeeting = meeting }

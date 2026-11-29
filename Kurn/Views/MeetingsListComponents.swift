@@ -89,6 +89,23 @@ struct LockedRecordingsView: View {
     }
 }
 
+/// Where a meetings-list row sits in its day group; decides which corners round.
+enum MeetingRowPosition {
+    case only, first, middle, last
+
+    init(index: Int, count: Int) {
+        switch (index == 0, index == count - 1) {
+        case (true, true): self = .only
+        case (true, false): self = .first
+        case (false, true): self = .last
+        case (false, false): self = .middle
+        }
+    }
+
+    var roundsTop: Bool { self == .only || self == .first }
+    var roundsBottom: Bool { self == .only || self == .last }
+}
+
 /// The surface of one meetings-list row, drawn by the row itself.
 ///
 /// An inset-grouped `List` keeps its rounded section mask fixed while a row is
@@ -96,24 +113,7 @@ struct LockedRecordingsView: View {
 /// cut rather than moved. Each row now carries its own corners (and its own
 /// hairline), so the whole card — shape included — travels with the swipe.
 struct MeetingRowBackground: View {
-    /// Where the row sits in its day group; decides which corners round.
-    enum Position {
-        case only, first, middle, last
-
-        init(index: Int, count: Int) {
-            switch (index == 0, index == count - 1) {
-            case (true, true): self = .only
-            case (true, false): self = .first
-            case (false, true): self = .last
-            case (false, false): self = .middle
-            }
-        }
-
-        var roundsTop: Bool { self == .only || self == .first }
-        var roundsBottom: Bool { self == .only || self == .last }
-    }
-
-    let position: Position
+    let position: MeetingRowPosition
 
     var body: some View {
         let radius = Theme.Radius.card
