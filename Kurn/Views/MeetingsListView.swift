@@ -246,29 +246,38 @@ struct MeetingsListView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else if usesDayGrouping {
+                // Flat rows, not `Section`s: a plain list pins section headers,
+                // and the day title is just another row that scrolls away.
                 ForEach(Array(daySections.enumerated()), id: \.element.day) { index, section in
-                    Section {
-                        ForEach(section.items) { meeting in
-                            meetingRow(meeting, showsDate: false)
-                        }
-                    } header: {
-                        dayHeader(for: section.day)
-                            .padding(.top, index == 0 ? 0 : 8)
+                    dayHeader(for: section.day)
+                        .padding(.top, index == 0 ? 0 : 16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                    ForEach(Array(section.items.enumerated()), id: \.element.id) { itemIndex, meeting in
+                        meetingRow(
+                            meeting,
+                            showsDate: false,
+                            position: .init(index: itemIndex, count: section.items.count)
+                        )
                     }
                 }
             } else {
-                Section {
-                    ForEach(filtered) { meeting in
-                        meetingRow(meeting, showsDate: true)
-                    }
+                ForEach(Array(filtered.enumerated()), id: \.element.id) { itemIndex, meeting in
+                    meetingRow(
+                        meeting,
+                        showsDate: true,
+                        position: .init(index: itemIndex, count: filtered.count)
+                    )
                 }
             }
         }
-        .listStyle(.insetGrouped)
-        // Search field sits flush above the chips; sections stay a compact,
-        // uniform distance apart like the prototype's day groups.
+        // Each row draws its own rounded surface (`MeetingRowBackground`) so a
+        // swiped card moves whole; the system's grouped section mask does not.
+        .listStyle(.plain)
+        // Search field sits flush above the chips.
         .contentMargins(.top, 0, for: .scrollContent)
-        .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .background(Theme.background.ignoresSafeArea())
         .navigationTitle(listTitle)
@@ -403,18 +412,26 @@ extension MeetingsListView {
 
     /// Day-grouped lists omit the date from each row (the header carries it);
     /// flat sorts pass `showsDate` so the metadata line leads with it.
-    func meetingRow(_ meeting: Meeting, showsDate: Bool) -> some View {
+    func meetingRow(
+        _ meeting: Meeting,
+        showsDate: Bool,
+        position: MeetingRowBackground.Position
+    ) -> some View {
         Button {
             if !listSelection.handleTap(on: meeting.id) { selectedMeeting = meeting }
         } label: {
             selectableCard(for: meeting, showsDate: showsDate)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(MeetingCard(meeting: meeting, showsDate: showsDate).accessibilitySummary)
         .accessibilityAddTraits(listSelection.isSelected(meeting.id) ? .isSelected : [])
         .accessibilityIdentifier("meetingCard")
-        .listRowBackground(Theme.surface)
+        .listRowBackground(MeetingRowBackground(position: position))
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
             Button { toggleFavorite(meeting) } label: {
                 Label(
