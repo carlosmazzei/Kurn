@@ -138,7 +138,7 @@ extension ChatKnowledgeTools {
             + " then dated changes they state (change | what it became | replaced | stated | recorded | claims):"
         // Derived on read from the same pages (the stored events are only a cache of this), never evidence.
         let names = ChatKnowledgeToolText.names(read.pages)
-        let changes = KnowledgeEventDerivation.events(from: read.pages).filter { $0.entityID == id }
+        let changes = KnowledgeEventDerivation.events(of: id, from: read.pages)
         let lines = steps.map(ChatKnowledgeToolText.influence) + changes.map { ChatKnowledgeToolText.event($0, names: names) }
         return ChatKnowledgeToolText.output(header: header, lines: lines,
                                             offset: params.offset, limit: params.limit, read: read)
