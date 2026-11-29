@@ -35,6 +35,9 @@ import os
 import random
 import sys
 
+# Part of the corpus ID, so a question ID names the generator that wrote it: the same seed and size give other facts
+# and questions once the generator changes, and results from two versions must never be compared by accident.
+GENERATOR_VERSION = "v3"
 FORMAT_FIXTURE = "kurn.knowledge-fixture"
 FORMAT_QUESTIONS = "kurn.knowledge-questions"
 WORDS_PER_MINUTE = 135  # conversational pace, used to size a meeting from its length
@@ -149,7 +152,7 @@ class Corpus:
     def __init__(self, seed, meetings, storylines, max_speakers, min_minutes, max_minutes):
         self.rng = random.Random(seed)
         self.seed = seed
-        self.id = f"synthetic-s{seed}-m{meetings}"
+        self.id = f"synthetic-{GENERATOR_VERSION}-s{seed}-m{meetings}"
         self.entities = []
         self.assertions = []
         self.forbidden = []
@@ -169,7 +172,7 @@ class Corpus:
                 "segments": [], "planted": [],
             })
         self.max_speakers = max_speakers
-        kinds = ["budget", "deadline", "blocker", "rejection"]
+        kinds = STORYLINE_KINDS
         for number in range(storylines):
             getattr(self, "plant_" + kinds[number % len(kinds)])(number)
         self.plant_absence()
@@ -465,6 +468,27 @@ def citation(evidence):
     return f"{evidence['source']}/{evidence['segmentIDs'][0]}"
 
 
+STORYLINE_KINDS = ["budget", "deadline", "blocker", "rejection"]
+
+
+def name_demand(storylines):
+    """What `storylines` storylines reserve from each name pool: the pools are shared, so they bound the corpus."""
+    counts = {kind: len([n for n in range(storylines) if STORYLINE_KINDS[n % len(STORYLINE_KINDS)] == kind])
+              for kind in STORYLINE_KINDS}
+    return {"deliverables": counts["deadline"], "systems": 2 * counts["rejection"],
+            "projects": 2 * counts["budget"] + counts["blocker"], "people": 2 * counts["deadline"]}
+
+
+def max_storylines():
+    """The most storylines the name pools can name, which is also the most meetings at one storyline per two."""
+    pools = {"deliverables": len(DELIVERABLES), "systems": len(SYSTEMS), "projects": len(PROJECTS),
+             "people": len(FIRST) * len(LAST)}
+    count = 0
+    while all(need <= pools[pool] for pool, need in name_demand(count + 1).items()):
+        count += 1
+    return count
+
+
 def generate(seed=7, meetings=12, storylines=None, max_speakers=10, min_minutes=30, max_minutes=180):
     if not 1 <= max_speakers <= 10:
         raise SystemExit("--max-speakers must be between 1 and 10")
@@ -475,6 +499,11 @@ def generate(seed=7, meetings=12, storylines=None, max_speakers=10, min_minutes=
     storylines = meetings // 2 if storylines is None else storylines
     if storylines < 1:
         raise SystemExit("--storylines must be at least 1")
+    # Refused before anything is built, with the number that fits, instead of failing part way through the plot.
+    limit = max_storylines()
+    if storylines > limit:
+        raise SystemExit(f"the name pools hold at most {limit} storylines ({2 * limit} meetings at one storyline per two): "
+                         f"lower --meetings, or pass --storylines {limit} or fewer")
     corpus = Corpus(seed, meetings, storylines, max_speakers, min_minutes, max_minutes)
     return corpus.fixture(), corpus.question_file()
 

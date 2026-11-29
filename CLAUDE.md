@@ -793,9 +793,9 @@ a corpus of more is refused before any paid call (`refused=knowledge_scope_over_
 fails rather than reads as finished) when `knowledge` or `knowledge_plus_sources` is asked for; `sources` has no such bound. In excerpt
 mode the judge writes a cited meeting and time that matches no excerpt as `meeting/unseen`, which is neither resolvable nor allowed, so
 an extra citation it cannot see still counts against the answer. Deliverables, systems and projects are reserved per corpus (qualified
-variants keep the pools large enough for hundreds of meetings, and no name is part of another of its kind) and
+variants keep the pools large enough for 326 meetings at the default of one storyline per two; a larger corpus is refused before anything is built, with the limit, and no name is part of another of its kind) and
 `validate.py` refuses two questions with the same words, so a score never depends on which storyline a question was matched to.
-The corpus is English only and its golden read is still perfect extraction, so it measures retrieval and token cost over
+The corpus ID and every question ID carry `GENERATOR_VERSION`, so results from two generator versions are never compared by accident. The corpus is English only and its golden read is still perfect extraction, so it measures retrieval and token cost over
 long meetings, not extraction.
 
 ### Measuring accuracy (WER / DER)

@@ -197,8 +197,8 @@ class CommandLineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             code, out, _ = self.run_cli("--out", folder, "--seed", "5", "--meetings", "4", "--max-minutes", "40")
             self.assertEqual(code, 0)
-            self.assertIn("synthetic-s5-m4", out)
-            fixture = json.loads((Path(folder) / "knowledge/synthetic-s5-m4.json").read_text())
+            self.assertIn("synthetic-v3-s5-m4", out)
+            fixture = json.loads((Path(folder) / "knowledge/synthetic-v3-s5-m4.json").read_text())
             questions = json.loads((Path(folder) / "knowledge-questions/questions.json").read_text())
             self.assertEqual(fixture["format"], "kurn.knowledge-fixture")
             self.assertEqual(questions["format"], "kurn.knowledge-questions")
@@ -212,10 +212,25 @@ class CommandLineTests(unittest.TestCase):
                     self.run_cli("--out", folder, *args)
             self.assertEqual(list(Path(folder).iterdir()), [])
 
-    def test_it_runs_out_of_names_with_a_message_not_a_crash(self):
-        with self.assertRaises(SystemExit) as raised:
-            generate.generate(seed=1, meetings=60, storylines=200)
-        self.assertIn("exhausted", str(raised.exception))
+    def test_a_corpus_the_name_pools_cannot_name_is_refused_with_the_limit_before_anything_is_built(self):
+        limit = generate.max_storylines()
+        self.assertGreater(limit, 100)
+        # At the limit every pool still holds the names its storylines reserve; one past it, a pool would run out.
+        pools = {"deliverables": len(generate.DELIVERABLES), "systems": len(generate.SYSTEMS),
+                 "projects": len(generate.PROJECTS), "people": len(generate.FIRST) * len(generate.LAST)}
+        self.assertTrue(all(need <= pools[pool] for pool, need in generate.name_demand(limit).items()))
+        self.assertTrue(any(need > pools[pool] for pool, need in generate.name_demand(limit + 1).items()))
+        for kwargs in ({"meetings": 2 * limit + 2}, {"meetings": 12, "storylines": limit + 1}):
+            with self.assertRaises(SystemExit) as raised:
+                generate.generate(seed=1, **kwargs)
+            self.assertIn(f"at most {limit} storylines", str(raised.exception))
+            self.assertIn(str(2 * limit), str(raised.exception))
+
+    def test_the_generator_version_is_in_the_corpus_and_every_question_id(self):
+        fixture, questions = corpus(seed=3, meetings=4)
+        self.assertEqual(fixture["id"], f"synthetic-{generate.GENERATOR_VERSION}-s3-m4")
+        self.assertTrue(all(q["id"].startswith(fixture["id"]) and q["fixture"] == fixture["id"]
+                            for q in questions["questions"]))
 
 
 if __name__ == "__main__":
