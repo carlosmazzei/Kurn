@@ -132,4 +132,16 @@ struct KnowledgeTimelineTests {
         #expect(entries.first { $0.factID == planned.id }?.isLate == false)
         #expect(entries.first { $0.factID == undated.id }?.isLate == false)
     }
+
+    @Test func aMonthStatedClaimRecordedMidMonthIsLateBecauseItsPeriodStartedEarlier() throws {
+        let item = UUID()
+        // Recorded on 2026-10-20: "October" began before that day, "November" has not begun.
+        let october = Self.fact(item, status: "committed", on: try #require(KnowledgeTemporalValue(text: "2026-10", precision: .month)))
+        let november = Self.fact(item, status: "completed", on: try #require(KnowledgeTemporalValue(text: "2026-11", precision: .month)))
+        let snapshot = KnowledgeWikiSnapshot(revision: 1, entities: [.init(id: item, kind: .actionItem, name: "Runbook")],
+                                             facts: [october, november])
+        let entries = KnowledgeTimeline.build(pages: try Self.pages(snapshot)).periods.flatMap(\.entries)
+        #expect(entries.first { $0.factID == october.id }?.isLate == true)
+        #expect(entries.first { $0.factID == november.id }?.isLate == false)
+    }
 }

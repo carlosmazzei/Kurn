@@ -3632,6 +3632,10 @@ with no provider.
 - Rows open the claim's first cited passage through the existing ID-only evidence
   route. `KnowledgeTimelinePresentation` (Application) holds the wording and is
   tested; the view only binds it.
+- **Learned later.** A claim whose stated start lies before the UTC day it was recorded carries
+  `isLate` and a "Learned later" badge (K3.5's rule, so the period's start decides: a claim stated
+  only for "2026-10" and recorded on October 20 is late; a date stated for the recording day, a
+  planned-ahead date and an undated claim are not).
 - Not yet: context lanes on iPad (the read carries no context per claim yet),
   canonical `KnowledgeEvent` rows and known-at ("as of") navigation.
 
@@ -3791,8 +3795,9 @@ only the stretch of valid time an arrival changed.
   it changed". Stated days are shown in UTC, the recording date in the person's
   time zone; a stretch's rows are the K3.4 change rows (every change, and an
   unchanged statement only when it grew or lost certainty).
-- Not yet: `KnowledgeEvent` rows written from these reductions, and a marker on
-  the timeline for late claims.
+- The timeline marks such a claim "Learned later" (K3.3, `KnowledgeTimeline.Entry.isLate`).
+  Not yet: `KnowledgeEvent` rows written from these reductions (their events live in the
+  projection payload, see K7.2).
 
 ### Knowledge written events (K7.2)
 
