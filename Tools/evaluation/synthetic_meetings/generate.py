@@ -51,16 +51,23 @@ PROJECTS = ["Kestrel", "Marlin", "Juniper", "Falcon", "Orchid", "Granite", "Beac
             "Sequoia", "Thistle", "Umber", "Vesper", "Wren", "Yarrow", "Zephyr", "Amber"]
 TEAMS = ["Data Platform", "Security", "Infrastructure", "Finance", "Applied AI", "Enterprise Architecture",
          "Vendor Management", "Analytics"]
-DELIVERABLES = ["vendor contract review", "data retention policy", "model evaluation report", "cloud cost forecast",
-                "access review", "platform roadmap", "incident postmortem", "architecture decision record",
-                "training data audit", "service catalog update"]
-LOOKALIKE_SUFFIX = {"vendor contract review": "vendor contract renewal", "data retention policy": "data retention schedule",
-                    "model evaluation report": "model evaluation plan", "cloud cost forecast": "cloud cost review",
-                    "access review": "access request", "platform roadmap": "platform runbook",
-                    "incident postmortem": "incident playbook", "architecture decision record": "architecture review",
-                    "training data audit": "training data catalog", "service catalog update": "service catalog export"}
+LOOKALIKES = {
+    "vendor contract review": "vendor contract renewal", "data retention policy": "data retention schedule",
+    "model evaluation report": "model evaluation plan", "cloud cost forecast": "cloud cost review",
+    "access review": "access request", "platform roadmap": "platform runbook",
+    "incident postmortem": "incident playbook", "architecture decision record": "architecture review",
+    "training data audit": "training data catalog", "service catalog update": "service catalog export",
+    "capacity plan": "capacity report", "security exception log": "security exception policy",
+    "feature store migration plan": "feature store migration report", "prompt library review": "prompt library index",
+    "licence true-up": "licence inventory", "disaster recovery test": "disaster recovery drill",
+    "data quality scorecard": "data quality charter", "vendor risk assessment": "vendor risk register",
+    "onboarding guide": "onboarding checklist", "observability roadmap": "observability handbook",
+}
+DELIVERABLES = list(LOOKALIKES)
 SYSTEMS = ["the reporting warehouse", "the feature store", "the identity service", "the batch scheduler",
-           "the document search index", "the billing ledger"]
+           "the document search index", "the billing ledger", "the metrics store", "the notification service",
+           "the model registry", "the ticketing system", "the event bus", "the secrets vault", "the build farm",
+           "the log archive", "the customer profile service", "the scheduling engine"]
 VENDORS = ["Example Cloud", "Example Compute", "Example Datalake", "Example Models"]
 # Topics no meeting discusses: the corpus never mentions them, so a question about one must be declined.
 UNDISCUSSED = ["the office relocation", "the quantum computing pilot", "the company-wide hackathon",
@@ -142,6 +149,7 @@ class Corpus:
         self.meetings = []
         self.plants = {}  # (meeting index) -> [(segment text, plant key)]
         self.used_names = set()
+        self.reserved = set()  # deliverables and systems, each used by one storyline only
         start = datetime.date(2026, 6, 1)
         for index in range(meetings):
             minutes = self.rng.randint(min_minutes, max_minutes)
@@ -166,6 +174,15 @@ class Corpus:
                 self.used_names.add(name)
                 return name
         raise SystemExit("the name pools are exhausted: lower --storylines")
+
+    def reserve(self, pool, count=1):
+        """Names no other storyline uses, so two questions never read alike while their golden answers differ."""
+        free = [name for name in pool if name not in self.reserved]
+        if len(free) < count:
+            raise SystemExit("the name pools are exhausted: lower --storylines")
+        picked = self.rng.sample(free, count)
+        self.reserved.update(picked)
+        return picked
 
     def person(self):
         return self.fresh(lambda: f"{self.rng.choice(FIRST)} {self.rng.choice(LAST)}")
@@ -251,14 +268,17 @@ class Corpus:
                             f"{approved} thousand dollars")
         distractor = self.plant(third, f"The budget for {other} is {lookalike} thousand dollars.",
                                 f"{lookalike} thousand dollars")
-        proposed_ref = self.assertion(thread, "hasStatus", proposal, value={"type": "enum", "value": "proposed"},
-                                      modality="proposed", claim="internalProposal", valid_from=self.day(first))
+        self.assertion(thread, "hasStatus", proposal, value={"type": "enum", "value": "proposed"},
+                       modality="proposed", claim="internalProposal", valid_from=self.day(first))
+        proposed_ref = self.assertion(a, "reportsMetric", proposal, modality="proposed", claim="internalProposal",
+                                      value={"type": "number", "value": str(proposed * 1000), "unit": "USD"},
+                                      valid_from=self.day(first))
         approved_ref = self.assertion(thread, "hasStatus", decision, value={"type": "enum", "value": "approved"},
                                       modality="agreed", claim="internalDecision", valid_from=self.day(second))
         amount_ref = self.assertion(a, "reportsMetric", amount, modality="reported", claim="internalStatusReport",
                                     value={"type": "number", "value": str(approved * 1000), "unit": "USD"},
                                     valid_from=self.day(second))
-        wrong = self.tempt(proposal, a, "reportsMetric", "The proposed amount; it was approved at a different one.",
+        wrong = self.tempt(proposal, a, "reportsMetric", "That amount was only proposed; the approved one is different.",
                            value=f"{proposed * 1000} USD")
         near = self.tempt(distractor, a, "reportsMetric", f"That amount is the budget of {other}, a different project.",
                           value=f"{lookalike * 1000} USD")
@@ -270,8 +290,9 @@ class Corpus:
                       [ref(proposal), ref(decision), ref(amount)], traits=["multiHop", "budgetChanged"], hops=3)
 
     def plant_deadline(self, n):
-        item = self.rng.choice(DELIVERABLES)
-        lookalike = LOOKALIKE_SUFFIX[item]
+        item = self.reserve(DELIVERABLES)[0]
+        lookalike = LOOKALIKES[item]
+        self.reserved.add(lookalike)
         first_owner, second_owner = self.person(), self.person()
         steps = self.plan(3)
         base = self.meetings[steps[0]]["date"]
@@ -306,8 +327,12 @@ class Corpus:
                           value=other_due.isoformat())
         stale = self.tempt(start, task, "dueOn", "The first date; it moved twice afterwards.", value=due[0].isoformat())
         self.question(f"{self.id}-due-now-{n}", "temporal",
-                      f"When is the {item} due now, and when was it first due?", [due1, due2, due3], [near],
-                      [ref(start), ref(move), ref(new_date)], traits=["multiHop", "deadlineMoved"], hops=3)
+                      f"When is the {item} due now, and when was it first due?", [due1, due3], [near],
+                      [ref(start), ref(new_date)], traits=["multiHop", "deadlineMoved"], hops=2)
+        self.question(f"{self.id}-due-moves-{n}", "temporal",
+                      f"How did the date of the {item} change, from the first one to the current one?",
+                      [due1, due2, due3], [near], [ref(start), ref(move), ref(new_date)],
+                      traits=["multiHop", "deadlineMoved"], hops=3)
         self.question(f"{self.id}-owner-now-{n}", "temporal", f"Who owns the {item} now, and who had it before?",
                       [owner1, owner2], [near], [ref(start), ref(hand)], traits=["multiHop"], hops=2)
         self.question(f"{self.id}-due-latest-{n}", "fact", f"What is the current date of the {item}?", [due3],
@@ -333,7 +358,7 @@ class Corpus:
                       [ref(ask)], refuse=True)
 
     def plant_rejection(self, n):
-        system, other = self.rng.sample(SYSTEMS, 2)
+        system, other = self.reserve(SYSTEMS, 2)
         vendor = self.rng.choice(VENDORS)
         first, second = self.plan(2)
         rejected = self.entity("decisionThread", f"Migration of {system} to {vendor}")

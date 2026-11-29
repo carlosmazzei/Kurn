@@ -79,6 +79,31 @@ class GeneratedCorpusTests(unittest.TestCase):
         for item in questions["questions"]:
             self.assertTrue(set(item["citable"]) <= keys, item["id"])
 
+    def test_no_two_questions_read_alike_whatever_the_seed(self):
+        # Seeds 4 and 2 once drew the same deliverable and the same system twice, so two questions had one wording and
+        # two different golden answers.
+        for seed, meetings in ((4, 12), (2, 16), (1, 24), (9, 40)):
+            fixture, questions = generate.generate(seed=seed, meetings=meetings, storylines=meetings // 2)
+            texts = [q["question"] for q in questions["questions"]]
+            self.assertEqual(len(texts), len(set(texts)), f"seed {seed}")
+            self.assertEqual(validate.problems(fixture, questions), [], f"seed {seed}")
+            names = [e["name"] for e in fixture["expected"]["entities"] if e["kind"] in ("actionItem", "decisionThread")]
+            self.assertEqual(len(names), len(set(names)), f"seed {seed}")
+
+    def test_a_question_asks_for_what_its_golden_answer_expects(self):
+        fixture, questions = corpus(meetings=8, storylines=4)
+        by_ref = {a["ref"]: a for a in fixture["expected"]["assertions"]}
+        due = next(q for q in questions["questions"] if "-due-now-" in q["id"])
+        self.assertEqual(len(due["expected"]), 2)  # the first date and the current one, as it asks
+        self.assertEqual({by_ref[r]["predicate"] for r in due["expected"]}, {"dueOn"})
+        moves = next(q for q in questions["questions"] if "-due-moves-" in q["id"])
+        self.assertEqual(len(moves["expected"]), 3)
+        chain = next(q for q in questions["questions"] if "-budget-chain-" in q["id"])
+        proposed = [by_ref[r] for r in chain["expected"] if by_ref[r]["modality"] == "proposed"]
+        # What was first proposed is a number a scorer can look for, not only a status.
+        self.assertEqual([a["predicate"] for a in proposed], ["reportsMetric"])
+        self.assertEqual(proposed[0]["value"]["type"], "number")
+
     def test_storylines_scale_with_the_option(self):
         small, _ = corpus(meetings=10, storylines=2)
         large, _ = corpus(meetings=10, storylines=8)

@@ -88,11 +88,14 @@ def problems(fixture, questions, filler_free_of=()):
             found.append(f"forbidden {index}: unknown subject")
         check_evidence(f"forbidden {index}", item)
 
-    seen = set()
+    seen, texts = set(), {}
     for question in questions["questions"]:
         if question["id"] in seen:
             found.append(f"{question['id']}: duplicate question id")
         seen.add(question["id"])
+        # The same words with different golden answers would score the answer by which storyline was picked.
+        if texts.setdefault(question["question"], question["id"]) != question["id"]:
+            found.append(f"{question['id']}: same question as {texts[question['question']]}")
         if question["fixture"] != fixture["id"]:
             found.append(f"{question['id']}: wrong fixture")
         for ref in question["expected"]:

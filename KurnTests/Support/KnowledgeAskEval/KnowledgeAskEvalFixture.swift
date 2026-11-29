@@ -204,6 +204,33 @@ struct KnowledgeAskEvalFixture {
 
     // MARK: Text for the judge and the full-transcript variant
 
+    /// What the judge reads as the transcripts. One that fits in a prompt is given whole. A corpus of long meetings is not
+    /// a prompt, so the judge gets every segment a claim rests on instead: the evidence of each golden assertion, each
+    /// tempting span and the segments the question may cite. Those are the only places a fact is planted; the rest of
+    /// such a meeting is generic discussion that holds none. `isExcerpt` tells the prompt to say so.
+    func judgeTranscript(citable: [String], maximumCharacters: Int) -> (text: String, isExcerpt: Bool) {
+        let whole = transcriptText
+        guard whole.count > maximumCharacters else { return (whole, false) }
+        var chosen = Set<String>()
+        for assertion in expected.assertions {
+            for item in assertion.evidence { item.segmentIDs.forEach { chosen.insert("\(item.source)/\($0)") } }
+        }
+        for item in expected.mustNotAssert {
+            guard let source = item.source else { continue }
+            item.segmentIDs.forEach { chosen.insert("\(source)/\($0)") }
+        }
+        chosen.formUnion(citable)
+        let text = sources.compactMap { source -> String? in
+            let lines = source.segments.filter { chosen.contains("\(source.id)/\($0.id)") }.map {
+                "[\(source.id)/\($0.id) at \(Self.clock($0.startMs))] \($0.speaker ?? "Speaker"): \($0.text)"
+            }
+            guard !lines.isEmpty else { return nil }
+            return "Meeting \(source.id), held \(source.recordedAt.prefix(10))"
+                + (source.organization.map { " (\($0))" } ?? "") + ":\n" + lines.joined(separator: "\n")
+        }.joined(separator: "\n\n")
+        return (text, true)
+    }
+
     /// Every recording's transcript, one segment per line, labelled `source/segment`.
     var transcriptText: String {
         sources.map { source in

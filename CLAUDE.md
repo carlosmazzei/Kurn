@@ -785,8 +785,14 @@ confused with it. Everything is invented and the output is never committed; `val
 verbatim, whose reference does not resolve, whose shape the predicate registry would refuse or whose generic discussion names a
 planted entity or carries a figure. The workflow's `corpus_meetings` and `corpus_seed` inputs generate it and point
 `KURN_ASK_EVAL_CORPUS` at it; only the paid run reads that variable, so the offline tests keep the committed fixtures. A
-transcript past 350,000 characters is no prompt: `full_transcript` is skipped for it (`skipped=transcript_too_long`) and nothing is
-sent. The corpus is English only and its golden read is still perfect extraction, so it measures retrieval and token cost over
+transcript past 350,000 characters is no prompt: `full_transcript` is skipped for it (`skipped=transcript_too_long`), nothing is
+sent and the variant is left out of the `common` group (`common_group_excludes=`); the judge then reads the segments every
+claim rests on (`KnowledgeAskEvalFixture.judgeTranscript`: golden evidence, tempting spans and the question's citations, the only
+places a fact is planted) instead of the corpus. The knowledge tools read at most 16 meetings at once (`ChatKnowledgeGate`), so
+a corpus of more is refused before any paid call (`refused=knowledge_scope_over_16_meetings`) when `knowledge` or
+`knowledge_plus_sources` is asked for; `sources` has no such bound. Deliverables and systems are reserved per storyline and
+`validate.py` refuses two questions with the same words, so a score never depends on which storyline a question was matched to.
+The corpus is English only and its golden read is still perfect extraction, so it measures retrieval and token cost over
 long meetings, not extraction.
 
 ### Measuring accuracy (WER / DER)

@@ -263,6 +263,67 @@ struct KnowledgeAskEvalTests {
         #expect(!KnowledgeAskEvalRunner.transcriptFits(fixture))
     }
 
+    /// A fixture of `meetings` long meetings: one filler segment of `filler` characters, a planted line a golden assertion
+    /// cites, and a tempting line a forbidden claim cites.
+    private static func plantedFixture(meetings: Int, filler: Int) throws -> KnowledgeAskEvalFixture {
+        let text = String(repeating: "x", count: filler)
+        let sources = (1...meetings).map { number in
+            """
+            {"id":"m\(number)","context":"internalMeeting","organization":null,"recordedAt":"2026-06-01T14:00:00Z",\
+            "ingestedAt":"2026-06-01T15:00:00Z","segments":[\
+            {"id":"s1","speaker":"Speaker 1","startMs":0,"endMs":1000,"text":"\(text)"},\
+            {"id":"s2","speaker":"Speaker 2","startMs":1400,"endMs":3000,"text":"The budget is approved."},\
+            {"id":"s3","speaker":"Speaker 3","startMs":3400,"endMs":5000,"text":"A tempting line."}]}
+            """
+        }.joined(separator: ",")
+        let json = """
+            {"id":"planted","language":"en","sources":[\(sources)],"expected":{"entities":[\
+            {"ref":"e1","kind":"project","name":"Project X","aliases":[]}],"assertions":[\
+            {"ref":"a1","subject":"e1","predicate":"hasStatus","value":{"type":"enum","value":"approved"},\
+            "modality":"agreed","polarity":"positive","claimKind":"internalDecision","validFrom":"2026-06-01",\
+            "precision":"day","evidence":[{"source":"m1","segmentIDs":["s2"],"quote":"approved"}]}],\
+            "mustNotAssert":[{"segmentIDs":["s3"],"source":"m1","quote":"tempting","subject":"e1",\
+            "predicate":"hasStatus","value":"approved","reason":"look-alike"}]}}
+            """
+        return try KnowledgeAskEvalFixture(data: Data(json.utf8))
+    }
+
+    @Test func theJudgeReadsOnlyWhatClaimsRestOnWhenTheTranscriptIsNotAPrompt() throws {
+        let long = try Self.plantedFixture(meetings: 3, filler: 200_000)
+        let excerpt = long.judgeTranscript(citable: ["m2/s1"], maximumCharacters: KnowledgeAskEvalRunner.maximumTranscriptCharacters)
+        #expect(excerpt.isExcerpt)
+        #expect(excerpt.text.contains("[m1/s2 at ") && excerpt.text.contains("] Speaker 2: The budget is approved."))
+        #expect(excerpt.text.contains("] Speaker 3: A tempting line."))
+        // Only m1's planted segments are claimed; m2/s1 is named by the question's citations, the filler elsewhere is not.
+        #expect(excerpt.text.contains("m2/s1"))
+        #expect(!excerpt.text.contains("m3/s1"))
+        #expect(excerpt.text.count < 1_000_000 && excerpt.text.count < long.transcriptText.count / 2)
+        let question = try JSONDecoder().decode(KnowledgeAskEvalFiles.Question.self, from: Data("""
+            {"id":"q","fixture":"planted","language":"en","kind":"fact","question":"Approved?","expected":["a1"],\
+            "forbidden":[0],"mustRefuse":false,"citable":["m1/s2"]}
+            """.utf8))
+        let prompt = KnowledgeAskEvalRunner.judgePrompt(question, answer: "Yes.", fixture: long)
+        #expect(prompt.contains("Transcript excerpts"))
+        #expect(prompt.count < 20_000)
+        let short = try Self.plantedFixture(meetings: 1, filler: 100)
+        let whole = short.judgeTranscript(citable: [], maximumCharacters: KnowledgeAskEvalRunner.maximumTranscriptCharacters)
+        #expect(!whole.isExcerpt)
+        #expect(whole.text == short.transcriptText)
+    }
+
+    @Test func aCorpusTheKnowledgeToolsCannotReadIsRefusedBeforeAnythingIsSpent() throws {
+        let wide = try Self.plantedFixture(meetings: ChatKnowledgeGate.meetingLimit + 1, filler: 10)
+        let edge = try Self.plantedFixture(meetings: ChatKnowledgeGate.meetingLimit, filler: 10)
+        let golden = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        // The source tools have no such bound.
+        #expect(KnowledgeAskEvalRunner.refusal(variants: [.sources, .fullTranscript], fixtures: [wide]) == nil)
+        for variant in [KnowledgeAskEvalRunner.Variant.knowledge, .combined] {
+            let reason = try #require(KnowledgeAskEvalRunner.refusal(variants: [.sources, variant], fixtures: [golden, wide]))
+            #expect(reason.hasPrefix("knowledge_scope_over_16_meetings fixture=planted meetings=17"))
+        }
+        #expect(KnowledgeAskEvalRunner.refusal(variants: [.knowledge, .combined], fixtures: [golden, edge]) == nil)
+    }
+
     @Test func aGroupWithNothingScoredIsNotReportedAsZeroAverages() {
         let line = KnowledgeAskEvalRunner.summaryLine(.knowledge, label: "multiHop", attempted: 2, [])
         #expect(line == "[ask-eval] summary variant=knowledge group=multiHop questions=0 attempted=2 nothing_scored")
@@ -365,20 +426,27 @@ struct KnowledgeAskEvalTests {
         if let limit = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_LIMIT"] ?? "") {
             questions = Array(questions.prefix(limit))
         }
+        // Every fixture the questions use, read once, and a configuration the knowledge tools cannot serve refused before any paid call.
+        var fixtures: [String: KnowledgeAskEvalFixture] = [:]
+        for name in Set(questions.map(\.fixture)).sorted() { fixtures[name] = try KnowledgeAskEvalFiles.fixture(name, in: corpus) }
+        if let reason = KnowledgeAskEvalRunner.refusal(variants: variants, fixtures: Array(fixtures.values)) {
+            print("[ask-eval] refused=\(reason)")
+            return
+        }
         print("[ask-eval] provider=\(target.name) judge_provider=\(judgeTarget.name) model=\(model) judge=\(judgeModel) questions=\(questions.count) variants=\(variants.map(\.rawValue).joined(separator: ","))")
         var scored: [KnowledgeAskEvalRunner.Variant: [KnowledgeAskEvalRunner.Observation]] = [:]
         // One library per fixture, shared by the variants that run the app's harness over it.
         var libraries: [String: KnowledgeAskEvalLibrary] = [:]
-        // A fixture of long meetings is megabytes of JSON: read each once.
-        var fixtures: [String: KnowledgeAskEvalFixture] = [:]
+        // How many questions each variant did not ask because its prompt could not hold the transcript.
+        var skipped: [KnowledgeAskEvalRunner.Variant: Int] = [:]
         for variant in variants {
             var observations: [KnowledgeAskEvalRunner.Observation] = []
             for question in questions {
-                let fixture = try fixtures[question.fixture] ?? KnowledgeAskEvalFiles.fixture(question.fixture, in: corpus)
-                fixtures[question.fixture] = fixture
+                let fixture = try #require(fixtures[question.fixture])
                 if variant == .fullTranscript, !KnowledgeAskEvalRunner.transcriptFits(fixture) {
                     // Nothing is sent: the transcript is no prompt, and that is itself the result for this variant.
                     print("[ask-eval] variant=\(variant.rawValue) question=\(question.id) skipped=transcript_too_long")
+                    skipped[variant, default: 0] += 1
                     continue
                 }
                 do {
@@ -418,8 +486,13 @@ struct KnowledgeAskEvalTests {
             }
         }
         // A failure leaves a question out of one variant's average: compare variants on what every one of them scored.
-        let common = variants.map { Set(scored[$0, default: []].map(\.questionID)) }.reduce(Set(questions.map(\.id))) { $0.intersection($1) }
-        for variant in variants {
+        // A variant skipped for every question has nothing to intersect: leave it out, and say so.
+        let compared = variants.filter { !(scored[$0, default: []].isEmpty && skipped[$0, default: 0] == questions.count) }
+        if compared.count != variants.count {
+            print("[ask-eval] common_group_excludes=\(variants.filter { !compared.contains($0) }.map(\.rawValue).joined(separator: ","))")
+        }
+        let common = compared.map { Set(scored[$0, default: []].map(\.questionID)) }.reduce(Set(questions.map(\.id))) { $0.intersection($1) }
+        for variant in compared {
             print(KnowledgeAskEvalRunner.summaryLine(variant, label: "common", attempted: common.count,
                                                      scored[variant, default: []].filter { common.contains($0.questionID) }))
         }
