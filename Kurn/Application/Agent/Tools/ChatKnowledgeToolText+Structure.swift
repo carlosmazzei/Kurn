@@ -177,8 +177,12 @@ extension ChatKnowledgeToolText {
     /// replaced, when it happened as stated, when it was recorded (`late` when learned after the day it
     /// changed) and the claims that state it.
     static func event(_ event: KnowledgeEventDerivation.Event, names: [UUID: String]) -> Rendered {
+        // An owner is shown with its ID too: two people can share a name, and the swap between them must stay legible.
         func shown(_ value: String) -> String {
-            UUID(uuidString: value).flatMap { names[$0] }.map { ChatSourceToolText.field($0, limit: 200) } ?? value
+            guard event.kind == .assigned, let id = UUID(uuidString: value) else {
+                return UUID(uuidString: value).flatMap { names[$0] } ?? value
+            }
+            return names[id].map { "\(ChatSourceToolText.field($0, limit: 160)) (\(id.uuidString))" } ?? id.uuidString
         }
         let detail = ChatSourceToolText.renderedField(shown(event.detail), limit: 200)
         let previous = event.previous.map { " | replaced \(ChatSourceToolText.field(shown($0), limit: 200))" } ?? ""

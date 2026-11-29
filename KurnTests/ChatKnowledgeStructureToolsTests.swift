@@ -59,9 +59,9 @@ struct ChatKnowledgeStructureToolsTests {
                                         meetingContexts: [review: .init(id: sync, kind: .vendorDiscussion, name: "Sync")])
     }
 
-    private static func source() -> ChatKnowledgeSource {
+    private static func source(read makeRead: @escaping @Sendable () throws -> KnowledgeBrowserRead = { try read() }) -> ChatKnowledgeSource {
         ChatKnowledgeSource(
-            read: { _, _ in try read() },
+            read: { _, _ in try makeRead() },
             authorization: { ids in
                 KnowledgeSourceAuthorization(featureEnabled: true, meetingIDs: ids, policies: [
                     KnowledgeProcessingPolicy(allowedRemoteProviderIDs: [AIProvider.openAI.id], maxRemoteClassification: .internal),
@@ -195,6 +195,32 @@ struct ChatKnowledgeStructureToolsTests {
         // Changes follow the steps they come from, and a plain entity with no dated claim lists none.
         let step = try #require(lines.firstIndex { $0.contains("committed") && $0.hasPrefix("- ") && !$0.hasPrefix("- change") })
         #expect(step < (try #require(lines.firstIndex(of: change))))
+    }
+
+    @Test func anOwnerSwapBetweenPeopleWithOneNameKeepsBothIDsAndMarksLateChanges() async throws {
+        let action = UUID(), first = UUID(), second = UUID(), undated = UUID()
+        let entities: [KnowledgeWikiSnapshot.Entity] = [
+            .init(id: action, kind: .actionItem, name: "Hand over"),
+            .init(id: first, kind: .person, name: "Ana Lima"), .init(id: second, kind: .person, name: "Ana Lima"),
+            .init(id: undated, kind: .actionItem, name: "Someday"),
+        ]
+        // Both are stated for days before the claims were recorded, so the changes were learned late.
+        let facts = [
+            Self.fact(action, .assignedTo, object: first, from: Self.day("2026-08-01")),
+            Self.fact(action, .assignedTo, object: second, from: Self.day("2026-09-01")),
+            Self.fact(undated, .assignedTo, object: first),
+        ]
+        let source = Self.source {
+            try KnowledgeBrowserRead(meetingIDs: [Self.review, Self.planning], wiki: .init(revision: 4, entities: entities, facts: facts),
+                                     meetingTitles: [Self.review: "Weekly review", Self.planning: "Planning"])
+        }
+        let swap = try await run("trace_influence", ["entityID": .string(action.uuidString)], source: source)
+        let change = try #require(swap.content.split(separator: "\n").map(String.init)
+            .first { $0.hasPrefix("- change assigned | Ana Lima (\(second.uuidString))") })
+        #expect(change.contains("replaced Ana Lima (\(first.uuidString))") && change.contains("(late)"))
+        // An entity whose claims state no date has no dated change to list.
+        let plain = try await run("trace_influence", ["entityID": .string(undated.uuidString)], source: source)
+        #expect(!plain.content.contains("- change "))
     }
 
     @Test func openActionsLeaveOutDefinitelyCompletedOnes() async throws {

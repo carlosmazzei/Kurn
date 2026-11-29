@@ -292,6 +292,16 @@ struct KnowledgeEventsFromPagesTests {
         #expect(forward.filter { $0.entityID == thread }.map(\.detail) == ["proposed", "approved", "revised", "superseded"])
     }
 
+    @Test func oneEntitysEventsEqualThoseOfTheWholeRead() throws {
+        let line = try KnowledgeFixtureTimeline.load("en-moved-deadline")
+        let pages = try KnowledgeWikiProjector.project(line.snapshot)
+        let all = KnowledgeEventDerivation.events(from: pages)
+        for page in pages {
+            #expect(KnowledgeEventDerivation.events(of: page.entity.id, from: pages) == all.filter { $0.entityID == page.entity.id })
+        }
+        #expect(KnowledgeEventDerivation.events(of: UUID(), from: pages).isEmpty)
+    }
+
     @Test func noPagesYieldNoEvents() {
         #expect(KnowledgeEventDerivation.events(from: []).isEmpty)
     }

@@ -201,17 +201,33 @@ extension KnowledgeEventDerivation {
     /// of time, so the result is a pure function of the pages. Entities are visited in ID order and each one's
     /// events keep `derive`'s order; an event two pages both show is listed once.
     public static func events(from pages: [KnowledgeWikiPage]) -> [Event] {
+        let byEntity = claimsByEntity(pages)
+        var seen = Set<UUID>(), events: [Event] = []
+        for page in pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString }) {
+            for event in derived(page, byEntity) where seen.insert(event.stableID).inserted { events.append(event) }
+        }
+        return events
+    }
+
+    /// The changes of one entity only, exactly as `events(from:)` lists them for it, without deriving the others.
+    public static func events(of entityID: UUID, from pages: [KnowledgeWikiPage]) -> [Event] {
+        guard let page = pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString })
+            .first(where: { $0.entity.id == entityID }) else { return [] }
+        var seen = Set<UUID>()
+        return derived(page, claimsByEntity(pages)).filter { seen.insert($0.stableID).inserted }
+    }
+
+    private static func claimsByEntity(_ pages: [KnowledgeWikiPage]) -> [UUID: [KnowledgeTemporalClaim]] {
         var byEntity: [UUID: [KnowledgeTemporalClaim]] = [:]
         for claim in KnowledgeStateComparison.claims(from: pages) {
             byEntity[claim.subjectID, default: []].append(claim)
             if let object = claim.objectID, object != claim.subjectID { byEntity[object, default: []].append(claim) }
         }
-        var seen = Set<UUID>(), events: [Event] = []
-        for page in pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString }) {
-            let derived = derive(entityID: page.entity.id, lifecycle: KnowledgeLifecycle(entityKind: page.entity.kind),
-                                 knownAt: .distantFuture, claims: byEntity[page.entity.id] ?? [])
-            for event in derived where seen.insert(event.stableID).inserted { events.append(event) }
-        }
-        return events
+        return byEntity
+    }
+
+    private static func derived(_ page: KnowledgeWikiPage, _ byEntity: [UUID: [KnowledgeTemporalClaim]]) -> [Event] {
+        derive(entityID: page.entity.id, lifecycle: KnowledgeLifecycle(entityKind: page.entity.kind),
+               knownAt: .distantFuture, claims: byEntity[page.entity.id] ?? [])
     }
 }
