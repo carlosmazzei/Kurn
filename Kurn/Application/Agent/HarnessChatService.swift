@@ -20,8 +20,9 @@ struct HarnessChatService {
     /// What "today" is to the run: the prompt's `user_context` and the knowledge tools' clock. The real time, unless a
     /// caller that replays recorded meetings (the Ask evaluation) pins it.
     var now: @Sendable () -> Date = { Date() }
-    /// The time zone the run's "today" is written in; the device's, unless a caller pins it with `now`.
-    var timeZone: TimeZone = .current
+    /// The time zone the run's "today" is written in. nil reads the device's at each run, so a chat kept open across
+    /// a change of zone writes the new day; a caller that pins `now` pins this too.
+    var timeZone: TimeZone?
     /// The reasoning level the run's model is asked for, recorded with its capabilities; it is the
     /// same decision the model factory makes (`ChatReasoningPreference`).
     var reasoningLevel: @Sendable (AIProvider, String, ModelContextWindowStore) -> AgentReasoningLevel? = {
@@ -120,6 +121,8 @@ struct HarnessChatService {
         history: [ChatMessage], question: String, replay: ChatReplayHistory? = nil
     ) async throws -> PreparedRun {
         let effective = effectiveScope(scope)
+        // Read once per run, so the first prompt and its refreshes agree and a changed device zone is picked up.
+        let zone = timeZone ?? .current
         let reader = try LibraryChatSourceReader(context: context, scope: effective).authorizedSnapshot()
         let ids = Set(try await reader.listSources().map(\.id))
         if let validation = ChatSourceScopeEditor(scope: effective).validation(resolvedMeetingIDs: ids) {
@@ -174,7 +177,7 @@ struct HarnessChatService {
                                     retryPolicy: .standard, confirm: confirmChange,
                                     diagnosticSink: { HarnessDiagnostics.record($0) })
             // A document tool changes the index the prompt lists; the next request sees it (C12).
-            .refreshingSystemPrompt { [now, zone = timeZone] in
+            .refreshingSystemPrompt { [now, zone] in
                 try? await Self.system(artifacts: workspace.snapshot(), knowledge: offersKnowledge, now: now(), timeZone: zone).text
             }
             // The conversation's identity keys the vendor's prompt cache: every request of a run, and
@@ -187,7 +190,7 @@ struct HarnessChatService {
         }
         return PreparedRun(
             harness: harness,
-            system: try Self.system(artifacts: artifacts, knowledge: offersKnowledge, now: now(), timeZone: timeZone),
+            system: try Self.system(artifacts: artifacts, knowledge: offersKnowledge, now: now(), timeZone: zone),
             history: replayed,
             question: question, tools: tools,
             resolution: resolution, context: try AgentRunContext(sessionID: sessionID),

@@ -353,7 +353,8 @@ struct KnowledgeAskEvalTests {
             }
             scored[variant] = observations
             print(KnowledgeAskEvalRunner.summaryLine(variant, label: "all", attempted: questions.count, observations))
-            for kind in Set(observations.map(\.kind)).sorted() {
+            // Every kind asked, so a kind whose only question failed still shows up as attempted with nothing scored.
+            for kind in Set(questions.map(\.kind)).sorted() {
                 // The cost is complete only when every question of the kind was scored.
                 print(KnowledgeAskEvalRunner.summaryLine(variant, label: kind, attempted: questions.filter { $0.kind == kind }.count,
                                                          observations.filter { $0.kind == kind }))
