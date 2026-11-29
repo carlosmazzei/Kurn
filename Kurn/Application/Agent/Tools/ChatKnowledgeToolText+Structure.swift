@@ -177,15 +177,16 @@ extension ChatKnowledgeToolText {
     /// replaced, when it happened as stated, when it was recorded (`late` when learned after the day it
     /// changed) and the claims that state it.
     static func event(_ event: KnowledgeEventDerivation.Event, names: [UUID: String]) -> Rendered {
+        // The name is clipped well inside the outer limit, so a long one can never cut the ID that follows it.
         // An owner is shown with its ID too: two people can share a name, and the swap between them must stay legible.
         func shown(_ value: String) -> String {
             guard event.kind == .assigned, let id = UUID(uuidString: value) else {
                 return UUID(uuidString: value).flatMap { names[$0] } ?? value
             }
-            return names[id].map { "\(ChatSourceToolText.field($0, limit: 160)) (\(id.uuidString))" } ?? id.uuidString
+            return names[id].map { "\(ChatSourceToolText.field($0, limit: 120)) (\(id.uuidString))" } ?? id.uuidString
         }
-        let detail = ChatSourceToolText.renderedField(shown(event.detail), limit: 200)
-        let previous = event.previous.map { " | replaced \(ChatSourceToolText.field(shown($0), limit: 200))" } ?? ""
+        let detail = ChatSourceToolText.renderedField(shown(event.detail), limit: 240)
+        let previous = event.previous.map { " | replaced \(ChatSourceToolText.field(shown($0), limit: 240))" } ?? ""
         let when = event.occurredAt?.text ?? "no stated date"
         let line = "- change \(event.kind.rawValue) | \(detail.text)\(previous) | stated \(when)"
             + " | recorded \(ChatSourceToolText.date(event.recordedAt))\(event.isLate ? " (late)" : "")"
