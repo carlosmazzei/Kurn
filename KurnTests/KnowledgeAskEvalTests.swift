@@ -126,6 +126,20 @@ struct KnowledgeAskEvalTests {
         }
         #expect(try KnowledgeAskEvalRunner.limit(from: "  ") == nil)
         #expect(try KnowledgeAskEvalRunner.limit(from: "3") == 3)
+        let openAI = LiveProviderSmokeTests.targets[0], anthropic = LiveProviderSmokeTests.targets[1]
+        #expect(try KnowledgeAskEvalRunner.model(from: "", for: openAI) == AIProvider.openAI.defaultModel)
+        #expect(try KnowledgeAskEvalRunner.model(from: " claude-x ", for: anthropic) == "claude-x")
+        for target in LiveProviderSmokeTests.targets.dropFirst() {
+            #expect(throws: KnowledgeAskEvalRunner.EvalError.invalidInput("model")) {
+                try KnowledgeAskEvalRunner.model(from: "  ", for: target)
+            }
+        }
+        #expect(try KnowledgeAskEvalRunner.target(from: "").name == "openai")
+        #expect(try KnowledgeAskEvalRunner.target(from: " Anthropic ").name == "anthropic")
+        #expect(try KnowledgeAskEvalRunner.target(from: "google").keyVariable == "GEMINI_API_KEY")
+        #expect(throws: KnowledgeAskEvalRunner.EvalError.invalidInput("provider")) {
+            try KnowledgeAskEvalRunner.target(from: "mistral")
+        }
         for bad in ["0", "-2", "three", "2.5"] {
             #expect(throws: KnowledgeAskEvalRunner.EvalError.invalidInput("limit")) { try KnowledgeAskEvalRunner.limit(from: bad) }
         }
@@ -152,28 +166,37 @@ struct KnowledgeAskEvalTests {
     // MARK: Live
 
     /// Every golden question, each variant. `KURN_ASK_EVAL_LIMIT` caps the questions (a small first run
-    /// shows what the full one costs), `KURN_ASK_EVAL_VARIANTS` picks variants, `KURN_ASK_EVAL_MODEL` and
-    /// `KURN_ASK_EVAL_JUDGE_MODEL` the models (the provider's default when blank).
+    /// shows what the full one costs), `KURN_ASK_EVAL_VARIANTS` picks variants, `KURN_ASK_EVAL_PROVIDER`
+    /// and `KURN_ASK_EVAL_JUDGE_PROVIDER` the vendors (OpenAI when blank; the judge follows the answering
+    /// provider when blank), `KURN_ASK_EVAL_MODEL` and `KURN_ASK_EVAL_JUDGE_MODEL` the models (OpenAI's
+    /// default when blank; Anthropic and Google need an explicit one, since the app's defaults for them are retired).
     @Test(.enabled(if: isEnabled), .timeLimit(.minutes(120)))
     func theModelAnswersTheGoldenQuestions() async throws {
-        guard let key = Self.environment["OPENAI_API_KEY"], !key.isEmpty else {
-            print("[ask-eval] skipped=no_key")
+        // Invalid inputs are refused here, before the first paid call.
+        let target = try KnowledgeAskEvalRunner.target(from: Self.environment["KURN_ASK_EVAL_PROVIDER"] ?? "")
+        let judgeInput = Self.environment["KURN_ASK_EVAL_JUDGE_PROVIDER"] ?? ""
+        let judgeTarget = try judgeInput.trimmingCharacters(in: .whitespaces).isEmpty
+            ? target : KnowledgeAskEvalRunner.target(from: judgeInput)
+        func key(_ target: LiveProviderSmokeTests.Target) -> String? {
+            Self.environment[target.keyVariable].flatMap { $0.isEmpty ? nil : $0 }
+        }
+        // Both models are resolved before the first paid call, so a blank one for a vendor without a current
+        // default stops here; a missing key names the provider that needs it.
+        let model = try KnowledgeAskEvalRunner.model(from: Self.environment["KURN_ASK_EVAL_MODEL"] ?? "", for: target)
+        let judgeModel = try KnowledgeAskEvalRunner.model(from: Self.environment["KURN_ASK_EVAL_JUDGE_MODEL"] ?? "", for: judgeTarget)
+        guard let answerKey = key(target), let judgeKey = key(judgeTarget) else {
+            let missing = [target, judgeTarget].filter { key($0) == nil }.map(\.name)
+            print("[ask-eval] skipped=no_key providers=\(Set(missing).sorted().joined(separator: ","))")
             return
         }
-        func named(_ variable: String) -> String {
-            Self.environment[variable].flatMap { $0.isEmpty ? nil : $0 } ?? AIProvider.openAI.defaultModel
-        }
-        let target = LiveProviderSmokeTests.targets[0]
-        let model = named("KURN_ASK_EVAL_MODEL"), judgeModel = named("KURN_ASK_EVAL_JUDGE_MODEL")
-        let runner = KnowledgeAskEvalRunner(model: LiveProviderSmokeTests.client(target, key: key, model: model),
-                                            judge: LiveProviderSmokeTests.client(target, key: key, model: judgeModel))
-        // Invalid inputs are refused here, before the first paid call.
+        let runner = KnowledgeAskEvalRunner(model: LiveProviderSmokeTests.client(target, key: answerKey, model: model),
+                                            judge: LiveProviderSmokeTests.client(judgeTarget, key: judgeKey, model: judgeModel))
         let variants = try KnowledgeAskEvalRunner.variants(from: Self.environment["KURN_ASK_EVAL_VARIANTS"] ?? "")
         var questions = try KnowledgeAskEvalFiles.questions()
         if let limit = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_LIMIT"] ?? "") {
             questions = Array(questions.prefix(limit))
         }
-        print("[ask-eval] model=\(model) judge=\(judgeModel) questions=\(questions.count) variants=\(variants.map(\.rawValue).joined(separator: ","))")
+        print("[ask-eval] provider=\(target.name) judge_provider=\(judgeTarget.name) model=\(model) judge=\(judgeModel) questions=\(questions.count) variants=\(variants.map(\.rawValue).joined(separator: ","))")
         var scored: [KnowledgeAskEvalRunner.Variant: [KnowledgeAskEvalRunner.Observation]] = [:]
         for variant in variants {
             var observations: [KnowledgeAskEvalRunner.Observation] = []
