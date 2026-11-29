@@ -3805,7 +3805,14 @@ start is wholly after the previous one's, so overlapping starts stay a conflict 
 claims, and its `recordedAt` is when a claim stating its shown start was first recorded, so a later confirmation does
 not make it late while an earlier start learned later does (`isLate`, K3.5's rule). `KnowledgeEventLedger` gives each
 event a stable UUID from its key and plans the insert/delete difference against stored rows. Pure and
-Foundation-only; the store write, the timeline marker and the tool reads follow.
+Foundation-only. `KnowledgeEventDerivation.events(from:)` derives them for every entity of a projection's pages
+(merged identities as one, known-at the end of time), and `publishWikiProjection` stores them as the optional
+`events` of the projection payload, in the same transaction as the pages; `payload(_:)` refuses stored events that
+differ from a fresh derivation of the stored pages. They are not `KnowledgeEvent` rows: a row has one source meeting
+and one context and no scope, so a change that rests on claims from several meetings could not carry the strictest
+policy of its sources, and projections with overlapping meeting sets would delete each other's rows. In the
+projection they share the scope's authorization, source tokens and invalidation, and the row model keeps only what
+extraction writes. The timeline marker and the `trace_influence`/`compare_state` reads follow.
 
 ### Knowledge graph query (K4.1)
 

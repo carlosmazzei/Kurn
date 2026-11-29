@@ -18,6 +18,10 @@ enum KnowledgeWikiProjectionRows {
         guard value.pages == (try KnowledgeWikiProjector.project(value.snapshot, narratives: value.pages.compactMap(\.narrative))) else {
             throw KnowledgeWikiStoreError.unreadableProjection
         }
+        // The events are derived from the pages and nothing else, so stored ones that differ are not trusted.
+        if let events = value.events, events != KnowledgeEventDerivation.events(from: value.pages) {
+            throw KnowledgeWikiStoreError.unreadableProjection
+        }
         return value
     }
 
@@ -54,7 +58,8 @@ enum KnowledgeWikiProjectionRows {
                       current.wiki == expected.wiki else { throw KnowledgeWikiStoreError.staleSnapshot }
                 let pages = try KnowledgeWikiProjector.project(current.wiki, narratives: narratives)
                 let result = KnowledgeWikiProjection(scope: current.scope, policyRevisionKey: current.policyRevisionKey,
-                    sources: current.sources, snapshot: current.wiki, pages: pages)
+                    sources: current.sources, snapshot: current.wiki, pages: pages,
+                    events: KnowledgeEventDerivation.events(from: pages))
                 let key = try key(scope: current.scope, meetingIDs: Set(current.sources.map(\.meetingID)))
                 let old = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.idempotencyKey == key })).first
                 if let old { _ = try payload(old) } // Never replace unreadable/future bytes.

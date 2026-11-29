@@ -220,3 +220,45 @@ struct KnowledgeEventDerivationTests {
         #expect(events.first?.isLate == true)
     }
 }
+
+/// K7.2: the events a projection carries are derived from its pages alone.
+struct KnowledgeEventsFromPagesTests {
+    private struct Row: Equatable {
+        let kind: KnowledgeEventKind
+        let detail: String
+        let previous: String?
+    }
+
+    @Test func pagesYieldEachEntitysChangesInStatedOrderAndNothingForPlainEntities() throws {
+        let line = try KnowledgeFixtureTimeline.load("en-moved-deadline")
+        let pages = try KnowledgeWikiProjector.project(line.snapshot)
+        let events = KnowledgeEventDerivation.events(from: pages)
+        let action = try #require(line.entities["e1"])
+        let maria = try #require(line.entities["e2"]).uuidString, lee = try #require(line.entities["e4"]).uuidString
+        #expect(events.filter { $0.entityID == action }.map { Row(kind: $0.kind, detail: $0.detail, previous: $0.previous) } == [
+            Row(kind: .assigned, detail: maria, previous: nil),
+            Row(kind: .dueDateChanged, detail: "2026-10-09", previous: nil),
+            Row(kind: .dueDateChanged, detail: "2026-10-16", previous: "2026-10-09"),
+            Row(kind: .assigned, detail: lee, previous: maria),
+            Row(kind: .dueDateChanged, detail: "2026-11-06", previous: "2026-10-16")
+        ])
+        // The people, the team and the blocker relation state no dated change of their own.
+        #expect(Set(events.map(\.entityID)) == [action])
+        #expect(Set(events.map(\.stableID)).count == events.count)
+    }
+
+    @Test func theResultDoesNotDependOnTheOrderOfThePages() throws {
+        let line = try KnowledgeFixtureTimeline.load("pt-provisioning-timeline")
+        let pages = try KnowledgeWikiProjector.project(line.snapshot)
+        let forward = KnowledgeEventDerivation.events(from: pages)
+        #expect(!forward.isEmpty)
+        #expect(forward == KnowledgeEventDerivation.events(from: Array(pages.reversed())))
+        // The decision thread's lifecycle (proposed, approved, revised, superseded) comes through its page.
+        let thread = try #require(line.entities["e2"])
+        #expect(forward.filter { $0.entityID == thread }.map(\.detail) == ["proposed", "approved", "revised", "superseded"])
+    }
+
+    @Test func noPagesYieldNoEvents() {
+        #expect(KnowledgeEventDerivation.events(from: []).isEmpty)
+    }
+}

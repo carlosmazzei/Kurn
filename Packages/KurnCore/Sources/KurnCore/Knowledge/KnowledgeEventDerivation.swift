@@ -189,3 +189,24 @@ public enum KnowledgeEventDerivation {
         }
     }
 }
+
+extension KnowledgeEventDerivation {
+    /// The dated changes of every entity the pages show, from the claims those pages carry (a merged identity is
+    /// the one it was merged into, as in the reader) and everything they record: the known-at moment is the end
+    /// of time, so the result is a pure function of the pages. Entities are visited in ID order and each one's
+    /// events keep `derive`'s order; an event two pages both show is listed once.
+    public static func events(from pages: [KnowledgeWikiPage]) -> [Event] {
+        var byEntity: [UUID: [KnowledgeTemporalClaim]] = [:]
+        for claim in KnowledgeStateComparison.claims(from: pages) {
+            byEntity[claim.subjectID, default: []].append(claim)
+            if let object = claim.objectID, object != claim.subjectID { byEntity[object, default: []].append(claim) }
+        }
+        var seen = Set<UUID>(), events: [Event] = []
+        for page in pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString }) {
+            let derived = derive(entityID: page.entity.id, lifecycle: KnowledgeLifecycle(entityKind: page.entity.kind),
+                                 knownAt: .distantFuture, claims: byEntity[page.entity.id] ?? [])
+            for event in derived where seen.insert(event.stableID).inserted { events.append(event) }
+        }
+        return events
+    }
+}

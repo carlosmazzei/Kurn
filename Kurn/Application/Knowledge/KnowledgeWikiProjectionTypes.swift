@@ -38,6 +38,9 @@ struct KnowledgeWikiProjection: Codable, Equatable, Sendable {
     let sources: [KnowledgeEntityResolutionSnapshot.Source]
     let snapshot: KnowledgeWikiSnapshot
     let pages: [KnowledgeWikiPage]
+    /// K7.2: the dated changes the pages' claims state, a pure function of `pages` that is checked on every read.
+    /// Absent in a projection published before it existed; the next publication writes it.
+    var events: [KnowledgeEventDerivation.Event]?
 }
 
 enum KnowledgeWikiStoreError: String, Error, Sendable {
