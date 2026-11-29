@@ -45,10 +45,12 @@ FIRST = ["Maria", "Lee", "Sam", "Priya", "Jordan", "Alex", "Noor", "Carlos", "Me
          "Hana", "Diego", "Aisha", "Pavel", "Lucia", "Ravi", "Elena", "Omar", "Sven", "Yara", "Felix", "Nadia"]
 LAST = ["Santos", "Park", "Okafor", "Novak", "Haddad", "Lindqvist", "Moreno", "Tanaka", "Ibrahim", "Costa",
         "Petrov", "Almeida", "Brandt", "Chen", "Duarte", "Eriksen", "Fofana", "Garcia", "Horvat", "Iyer"]
-PROJECTS = ["Kestrel", "Marlin", "Juniper", "Falcon", "Orchid", "Granite", "Beacon", "Willow", "Cobalt", "Saffron",
-            "Harbor", "Lantern", "Summit", "Tundra", "Aspen", "Basalt", "Cedar", "Delta", "Ember", "Fjord", "Glacier",
-            "Heron", "Indigo", "Jasper", "Koala", "Lagoon", "Meadow", "Nimbus", "Onyx", "Pebble", "Quartz", "Raven",
-            "Sequoia", "Thistle", "Umber", "Vesper", "Wren", "Yarrow", "Zephyr", "Amber"]
+_PROJECT_WORDS = ["Kestrel", "Marlin", "Juniper", "Falcon", "Orchid", "Granite", "Beacon", "Willow", "Cobalt", "Saffron",
+                  "Harbor", "Lantern", "Summit", "Tundra", "Aspen", "Basalt", "Cedar", "Delta", "Ember", "Fjord", "Glacier",
+                  "Heron", "Indigo", "Jasper", "Koala", "Lagoon", "Meadow", "Nimbus", "Onyx", "Pebble", "Quartz", "Raven",
+                  "Sequoia", "Thistle", "Umber", "Vesper", "Wren", "Yarrow", "Zephyr", "Amber"]
+# Always two words, so no project's name is a part of another's ("Project Amber" inside "Project Amber Kestrel").
+PROJECTS = [f"{first} {second}" for first in _PROJECT_WORDS[:20] for second in _PROJECT_WORDS[20:]]
 TEAMS = ["Data Platform", "Security", "Infrastructure", "Finance", "Applied AI", "Enterprise Architecture",
          "Vendor Management", "Analytics"]
 LOOKALIKES = {
@@ -63,11 +65,17 @@ LOOKALIKES = {
     "data quality scorecard": "data quality charter", "vendor risk assessment": "vendor risk register",
     "onboarding guide": "onboarding checklist", "observability roadmap": "observability handbook",
 }
+# Each name also exists with a qualifier, so a corpus can grow past the base pools (every deliverable, system and project is
+# reserved once per corpus) without a name ever reading like another's.
+# A name is never a part of another: a qualified deliverable is always qualified, and a system's article comes first.
+QUALIFIERS = ["EMEA ", "APAC ", "Americas ", "Nordic "]
+LOOKALIKES = {q + name: q + other for q in QUALIFIERS for name, other in LOOKALIKES.items()}
 DELIVERABLES = list(LOOKALIKES)
-SYSTEMS = ["the reporting warehouse", "the feature store", "the identity service", "the batch scheduler",
-           "the document search index", "the billing ledger", "the metrics store", "the notification service",
-           "the model registry", "the ticketing system", "the event bus", "the secrets vault", "the build farm",
-           "the log archive", "the customer profile service", "the scheduling engine"]
+_BASE_SYSTEMS = ["reporting warehouse", "feature store", "identity service", "batch scheduler", "document search index",
+                 "billing ledger", "metrics store", "notification service", "model registry", "ticketing system",
+                 "event bus", "secrets vault", "build farm", "log archive", "customer profile service",
+                 "scheduling engine"]
+SYSTEMS = [f"the {q}{name}" for q in [""] + QUALIFIERS for name in _BASE_SYSTEMS]
 VENDORS = ["Example Cloud", "Example Compute", "Example Datalake", "Example Models"]
 # Topics no meeting discusses: the corpus never mentions them, so a question about one must be declined.
 UNDISCUSSED = ["the office relocation", "the quantum computing pilot", "the company-wide hackathon",
@@ -149,6 +157,7 @@ class Corpus:
         self.meetings = []
         self.plants = {}  # (meeting index) -> [(segment text, plant key)]
         self.used_names = set()
+        self.teams = {}
         self.reserved = set()  # deliverables and systems, each used by one storyline only
         start = datetime.date(2026, 6, 1)
         for index in range(meetings):
@@ -189,6 +198,13 @@ class Corpus:
 
     def project(self):
         return self.fresh(lambda: f"Project {self.rng.choice(PROJECTS)}")
+
+    def team(self, name):
+        """One entity per team, however many storylines name it."""
+        key = f"{name} team"
+        if key not in self.teams:
+            self.teams[key] = self.entity("team", key)
+        return self.teams[key]
 
     def entity(self, kind, name, aliases=()):
         ref = f"e{len(self.entities) + 1}"
@@ -343,8 +359,8 @@ class Corpus:
         blocker, asker = self.rng.sample(TEAMS, 2)
         first, second = self.plan(2)
         p = self.entity("project", project)
-        t1 = self.entity("team", f"{blocker} team")
-        t2 = self.entity("team", f"{asker} team")
+        t1 = self.team(blocker)
+        t2 = self.team(asker)
         block = self.plant(first, f"The {blocker} team is blocking {project} until the access review closes.",
                            f"The {blocker} team is blocking {project}")
         ask = self.plant(second, f"The {asker} team asked how {project} is going.", f"The {asker} team asked how {project} is going")

@@ -90,6 +90,19 @@ class GeneratedCorpusTests(unittest.TestCase):
             names = [e["name"] for e in fixture["expected"]["entities"] if e["kind"] in ("actionItem", "decisionThread")]
             self.assertEqual(len(names), len(set(names)), f"seed {seed}")
 
+    def test_a_large_corpus_does_not_run_out_of_names(self):
+        # The default of one storyline for two meetings once stopped at 71 meetings, when the reserved systems ran out.
+        fixture, questions = generate.generate(seed=5, meetings=120, min_minutes=30, max_minutes=31)
+        self.assertEqual(validate.problems(fixture, questions), [])
+        names = [e["name"] for e in fixture["expected"]["entities"]]
+        self.assertEqual(len(names), len(set(names)))
+        # Within one kind (a budget thread is named after its project on purpose), no name is a part of another.
+        for kind in {e["kind"] for e in fixture["expected"]["entities"]}:
+            same = [e["name"] for e in fixture["expected"]["entities"] if e["kind"] == kind]
+            for name in same:
+                others = [other for other in same if other != name and name in other]
+                self.assertEqual(others, [], f"{name} is part of another {kind} name")
+
     def test_a_question_asks_for_what_its_golden_answer_expects(self):
         fixture, questions = corpus(meetings=8, storylines=4)
         by_ref = {a["ref"]: a for a in fixture["expected"]["assertions"]}

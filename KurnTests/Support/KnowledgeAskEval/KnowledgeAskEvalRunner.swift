@@ -227,7 +227,9 @@ struct KnowledgeAskEvalRunner {
     static func judgePrompt(_ question: KnowledgeAskEvalFiles.Question, answer: String, fixture: KnowledgeAskEvalFixture) -> String {
         let transcript = fixture.judgeTranscript(citable: question.citable, maximumCharacters: maximumTranscriptCharacters)
         let heading = transcript.isExcerpt
-            ? "Transcript excerpts (every segment any claim rests on; the rest of these long meetings is generic discussion with no facts to check):"
+            ? "Transcript excerpts (every segment any claim rests on; the rest of these long meetings is generic discussion with no facts to check). "
+                + "A meeting and time the answer names that matches no excerpt is not a segment you can see: write it as meeting/unseen, "
+                + "for example m1/unseen, and never leave it out of \"cited\":"
             : "Transcripts:"
         return """
         Question: \(question.question)
