@@ -14,10 +14,14 @@ enum KnowledgeWikiProjectionRows {
     }
 
     static func payload(_ row: KnowledgeJob) throws -> KnowledgeWikiProjection {
-        let value = try envelope(row)
+        var value = try envelope(row)
         guard value.pages == (try KnowledgeWikiProjector.project(value.snapshot, narratives: value.pages.compactMap(\.narrative))) else {
             throw KnowledgeWikiStoreError.unreadableProjection
         }
+        // Events are derived from the pages and nothing else, so what was stored is only a cache: reading always
+        // replaces it with a fresh derivation. A later change to the derivation therefore never makes an older
+        // payload unreadable, and never blocks republishing over it.
+        value.events = KnowledgeEventDerivation.events(from: value.pages)
         return value
     }
 
@@ -54,7 +58,8 @@ enum KnowledgeWikiProjectionRows {
                       current.wiki == expected.wiki else { throw KnowledgeWikiStoreError.staleSnapshot }
                 let pages = try KnowledgeWikiProjector.project(current.wiki, narratives: narratives)
                 let result = KnowledgeWikiProjection(scope: current.scope, policyRevisionKey: current.policyRevisionKey,
-                    sources: current.sources, snapshot: current.wiki, pages: pages)
+                    sources: current.sources, snapshot: current.wiki, pages: pages,
+                    events: KnowledgeEventDerivation.events(from: pages))
                 let key = try key(scope: current.scope, meetingIDs: Set(current.sources.map(\.meetingID)))
                 let old = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.idempotencyKey == key })).first
                 if let old { _ = try payload(old) } // Never replace unreadable/future bytes.

@@ -38,6 +38,27 @@ struct KnowledgeWikiProjection: Codable, Equatable, Sendable {
     let sources: [KnowledgeEntityResolutionSnapshot.Source]
     let snapshot: KnowledgeWikiSnapshot
     let pages: [KnowledgeWikiPage]
+    /// K7.2: the dated changes the pages' claims state, a pure function of `pages` that is checked on every read.
+    /// Absent in a projection published before it existed; the next publication writes it.
+    var events: [KnowledgeEventDerivation.Event]?
+}
+
+extension KnowledgeWikiProjection {
+    enum CodingKeys: String, CodingKey { case version, scope, policyRevisionKey, sources, snapshot, pages, events }
+
+    /// `events` is derived data (`KnowledgeWikiProjectionRows.payload` replaces it on every read), so a stored list
+    /// this build cannot decode, for instance one written with an older event shape, is dropped rather than making
+    /// the whole payload unreadable. Everything else still decodes strictly.
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        version = try values.decode(Int.self, forKey: .version)
+        scope = try values.decode(String.self, forKey: .scope)
+        policyRevisionKey = try values.decode(String.self, forKey: .policyRevisionKey)
+        sources = try values.decode([KnowledgeEntityResolutionSnapshot.Source].self, forKey: .sources)
+        snapshot = try values.decode(KnowledgeWikiSnapshot.self, forKey: .snapshot)
+        pages = try values.decode([KnowledgeWikiPage].self, forKey: .pages)
+        events = try? values.decodeIfPresent([KnowledgeEventDerivation.Event].self, forKey: .events)
+    }
 }
 
 enum KnowledgeWikiStoreError: String, Error, Sendable {

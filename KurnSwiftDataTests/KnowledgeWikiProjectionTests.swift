@@ -38,21 +38,33 @@ struct KnowledgeWikiProjectionTests {
                 policies: [KnowledgeProcessingPolicy()], sourceClassifications: [.internal]))
     }
 
-    private func compile(_ f: Fixture, meetingID: UUID? = nil, scope: String = "workspace", version: String = "synthetic-v1") async throws {
+    private func compile(_ f: Fixture, meetingID: UUID? = nil, scope: String = "workspace", version: String = "synthetic-v1",
+                         withAction: Bool = false) async throws {
         let auth = f.auth.extraction
         let token = try await f.store.snapshot(meetingID: meetingID ?? f.meetings[0].id, scope: scope,
             provider: .appleOnDevice, authorization: { auth })
         let source = try #require(token.recordings.first)
         let segment = try #require(source.segments.first)
         let anchor = segment.id.uuidString.lowercased()
-        let wire: [String: Any] = ["version": 1,
-            "entities": [["ref": "e1", "kind": "project", "name": "Example portal", "aliases": ["Portal"]],
-                         ["ref": "e2", "kind": "project", "name": "Example service", "aliases": []]],
-            "assertions": [["ref": "a1", "subject": "e1", "predicate": "dependsOn", "object": "e2",
-                "modality": "reported", "polarity": "negative", "claimKind": "internalStatusReport", "authorityStatus": "attributed",
-                "confidence": "medium", "attributedToSegmentID": anchor,
-                "validFrom": ["text": "2026-11", "precision": "month"],
-                "evidence": source.segments.map { ["segmentIDs": [$0.id.uuidString.lowercased()], "quote": $0.text] }]],
+        let evidence: [[String: Any]] = source.segments.map { ["segmentIDs": [$0.id.uuidString.lowercased()], "quote": $0.text] }
+        var entities: [[String: Any]] = [["ref": "e1", "kind": "project", "name": "Example portal", "aliases": ["Portal"]],
+                                         ["ref": "e2", "kind": "project", "name": "Example service", "aliases": []]]
+        var assertions: [[String: Any]] = [["ref": "a1", "subject": "e1", "predicate": "dependsOn", "object": "e2",
+            "modality": "reported", "polarity": "negative", "claimKind": "internalStatusReport", "authorityStatus": "attributed",
+            "confidence": "medium", "attributedToSegmentID": anchor,
+            "validFrom": ["text": "2026-11", "precision": "month"], "evidence": evidence]]
+        if withAction {
+            entities.append(["ref": "e3", "kind": "actionItem", "name": "Example task", "aliases": []])
+            let base: [String: Any] = ["subject": "e3", "modality": "reported", "polarity": "positive",
+                "claimKind": "internalStatusReport", "authorityStatus": "attributed", "confidence": "medium",
+                "attributedToSegmentID": anchor, "evidence": evidence]
+            assertions.append(base.merging(["ref": "a2", "predicate": "hasStatus", "value": ["type": "enum", "value": "completed"],
+                "validFrom": ["text": "2026-11-05", "precision": "day"]]) { $1 })
+            assertions.append(base.merging(["ref": "a3", "predicate": "dueOn",
+                "value": ["type": "date", "value": "2026-11-10", "precision": "day"],
+                "validFrom": ["text": "2026-11-01", "precision": "day"]]) { $1 })
+        }
+        let wire: [String: Any] = ["version": 1, "entities": entities, "assertions": assertions,
             "events": [], "examinedSegmentIDs": source.segments.map { $0.id.uuidString.lowercased() }]
         let document = try JSONDecoder().decode(KnowledgeExtraction.self, from: JSONSerialization.data(withJSONObject: wire))
         let result = KnowledgeExtractionService.Result(transcriptFingerprint: try #require(source.fingerprint), strategy: .fullContext,
@@ -351,6 +363,61 @@ struct KnowledgeWikiProjectionTests {
         #expect(published.pages.isEmpty)
         #expect(!String(decoding: try JSONEncoder().encode(published), as: UTF8.self).contains(second.subjectID.uuidString))
         #expect(try await f.store.pendingProjection()?.number == 3)
+    }
+
+    @Test func publishedProjectionCarriesTheDatedChangesOfItsClaimsAndReadsThemBack() async throws {
+        let f = try fixture()
+        try await compile(f, withAction: true)
+        let projection = try await publish(f)
+        #expect(projection.pages.count == 3)
+        let events = try #require(projection.events)
+        #expect(events == KnowledgeEventDerivation.events(from: projection.pages))
+        // Stated order: the due date (stated for November 1) before the completion (November 5).
+        #expect(events.map(\.kind) == [.dueDateChanged, .statusChanged])
+        #expect(events.map(\.detail) == ["2026-11-10", "completed"])
+        #expect(Set(events.map(\.entityID)).count == 1)
+        #expect(try await read(f) == projection)
+        #expect(try await publish(f) == projection)
+    }
+
+    @Test func storedEventsAreOnlyACacheThatEveryReadRefreshes() async throws {
+        let f = try fixture()
+        try await compile(f, withAction: true)
+        let projection = try await publish(f)
+        // A payload whose events no longer match the derivation (an older algorithm) stays readable and republishable.
+        var stale = projection
+        stale.events = []
+        let context = ModelContext(f.container)
+        let job = try projectionJob(context)
+        job.checkpointData = try KnowledgeStoreRows.authoritativeData(stale)
+        try context.save()
+        let reread = try await read(f)
+        #expect(reread?.events == projection.events)
+        #expect(try await publish(f) == projection)
+    }
+
+    @Test func eventsInAnIncompatibleShapeAreDroppedWithoutLosingThePayload() async throws {
+        let f = try fixture()
+        try await compile(f, withAction: true)
+        let projection = try await publish(f)
+        var object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(projection)) as? [String: Any])
+        object["events"] = [["kind": 42]]
+        let decoded = try JSONDecoder().decode(KnowledgeWikiProjection.self, from: JSONSerialization.data(withJSONObject: object))
+        #expect(decoded.events == nil)
+        #expect(decoded.pages == projection.pages && decoded.snapshot == projection.snapshot)
+        // Anything but the events stays strict.
+        object["pages"] = "not pages"
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(KnowledgeWikiProjection.self, from: JSONSerialization.data(withJSONObject: object))
+        }
+    }
+
+    @Test func aProjectionWithNoDatedClaimsCarriesAnEmptyEventList() async throws {
+        let f = try fixture()
+        try await compile(f)
+        let projection = try await publish(f)
+        #expect(projection.events == [])
+        #expect(try await read(f)?.events == [])
     }
 
     @Test func corruptedEvidenceOrFutureProjectionCannotOverwriteValidBytes() async throws {

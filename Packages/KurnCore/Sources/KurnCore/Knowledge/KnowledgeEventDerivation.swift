@@ -91,8 +91,11 @@ public enum KnowledgeEventDerivation {
     private static func statusEvents(entityID: UUID, lifecycle: KnowledgeLifecycle?, knownAt: Date,
                                      claims: [KnowledgeTemporalClaim], recorded: [UUID: Date]) -> [Entry] {
         guard let lifecycle else { return [] }
+        // A status stated for a period (a stated end) is a temporary holding, not a transition: the machine
+        // reads only the start, so such claims never reach it.
+        let open = claims.filter { $0.validTo == nil }
         var latest: Date?
-        return lifecycle.project(entityID: entityID, knownAt: knownAt, claims: claims).transitions.enumerated().map { index, transition in
+        return lifecycle.project(entityID: entityID, knownAt: knownAt, claims: open).transitions.enumerated().map { index, transition in
             let kind: KnowledgeEventKind = switch transition.status {
             case .reopened: .reopened
             case .superseded: .superseded
@@ -100,7 +103,7 @@ public enum KnowledgeEventDerivation {
             }
             // The transition joins confirmations of different stated starts; it was first known when a claim
             // stating the shown start was recorded.
-            let stating = Set(claims.filter { $0.validFrom == transition.stated }.map(\.id))
+            let stating = Set(open.filter { $0.validFrom == transition.stated }.map(\.id))
             let anchors = transition.claimIDs.filter(stating.contains)
             let event = make(kind, entityID: entityID, stated: transition.stated, claimIDs: transition.claimIDs,
                              detail: transition.status.rawValue, previous: transition.from?.rawValue, recorded: recorded,
@@ -123,6 +126,9 @@ public enum KnowledgeEventDerivation {
         var claimIDs: [UUID]
         /// The claims that state the chosen start: the change was first known when the earliest of them was recorded.
         var anchorIDs: [UUID]
+        /// The end of the latest start among every claim stating this value: a later value replaces it only
+        /// when it starts after all of them (the reducer keeps a confirmation it cannot order).
+        var reach: Date
         let previous: String?
     }
 
@@ -143,14 +149,13 @@ public enum KnowledgeEventDerivation {
             let bounds = step.stated.bounds
             if let last = result.last, last.detail == step.detail {
                 result[result.count - 1].claimIDs.append(step.claimID)
+                result[result.count - 1].reach = max(last.reach, bounds?.upper ?? .distantFuture)
                 if step.stated == last.stated { result[result.count - 1].anchorIDs.append(step.claimID) }
                 continue
             }
-            let replaced = result.last.flatMap { last in
-                (last.stated.bounds?.upper ?? .distantFuture) <= (bounds?.lower ?? .distantPast) ? last.detail : nil
-            }
+            let replaced = result.last.flatMap { $0.reach <= (bounds?.lower ?? .distantPast) ? $0.detail : nil }
             result.append(Change(stated: step.stated, detail: step.detail, claimIDs: [step.claimID], anchorIDs: [step.claimID],
-                                 previous: replaced))
+                                 reach: bounds?.upper ?? .distantFuture, previous: replaced))
         }
         return result
     }
@@ -187,5 +192,26 @@ public enum KnowledgeEventDerivation {
                              anchorIDs: change.anchorIDs)
             return Entry(event: event, sortDate: change.stated.bounds?.lower, group: 1, sequence: index)
         }
+    }
+}
+
+extension KnowledgeEventDerivation {
+    /// The dated changes of every entity the pages show, from the claims those pages carry (a merged identity is
+    /// the one it was merged into, as in the reader) and everything they record: the known-at moment is the end
+    /// of time, so the result is a pure function of the pages. Entities are visited in ID order and each one's
+    /// events keep `derive`'s order; an event two pages both show is listed once.
+    public static func events(from pages: [KnowledgeWikiPage]) -> [Event] {
+        var byEntity: [UUID: [KnowledgeTemporalClaim]] = [:]
+        for claim in KnowledgeStateComparison.claims(from: pages) {
+            byEntity[claim.subjectID, default: []].append(claim)
+            if let object = claim.objectID, object != claim.subjectID { byEntity[object, default: []].append(claim) }
+        }
+        var seen = Set<UUID>(), events: [Event] = []
+        for page in pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString }) {
+            let derived = derive(entityID: page.entity.id, lifecycle: KnowledgeLifecycle(entityKind: page.entity.kind),
+                                 knownAt: .distantFuture, claims: byEntity[page.entity.id] ?? [])
+            for event in derived where seen.insert(event.stableID).inserted { events.append(event) }
+        }
+        return events
     }
 }

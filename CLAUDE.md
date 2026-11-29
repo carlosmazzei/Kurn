@@ -3800,12 +3800,21 @@ KurnCore's `KnowledgeEventDerivation.derive(entityID:lifecycle:knownAt:claims:)`
 transaction time into the entity's dated changes: lifecycle transitions (status changes, `reopened`,
 `superseded`, in the machine's own order even where month and day precision make the dates disagree) and due-date
 and owner changes from stated `dueOn`, `assignedTo` and `owns` claims. Only established, positive, dated claims
-with no stated end state a change (a week's cover is not a handover); a change names what it replaced only when its
-start is wholly after the previous one's, so overlapping starts stay a conflict for the reducer. An event lists its
+with no stated end state a change (a week's cover is not a handover, and a status stated for a period is a temporary
+holding, so neither reaches the lifecycle machine); a change names what it replaced only when its
+start is wholly after every confirmation of the previous one, so overlapping starts stay a conflict for the reducer. An event lists its
 claims, and its `recordedAt` is when a claim stating its shown start was first recorded, so a later confirmation does
 not make it late while an earlier start learned later does (`isLate`, K3.5's rule). `KnowledgeEventLedger` gives each
 event a stable UUID from its key and plans the insert/delete difference against stored rows. Pure and
-Foundation-only; the store write, the timeline marker and the tool reads follow.
+Foundation-only. `KnowledgeEventDerivation.events(from:)` derives them for every entity of a projection's pages
+(merged identities as one, known-at the end of time), and `publishWikiProjection` stores them as the optional
+`events` of the projection payload, in the same transaction as the pages; what is stored is only a cache: `payload(_:)` replaces
+it with a fresh derivation of the stored pages on every read, so a later change to the derivation never makes an older
+payload unreadable or blocks republishing over it. They are not `KnowledgeEvent` rows: a row has one source meeting
+and one context and no scope, so a change that rests on claims from several meetings could not carry the strictest
+policy of its sources, and projections with overlapping meeting sets would delete each other's rows. In the
+projection they share the scope's authorization, source tokens and invalidation, and the row model keeps only what
+extraction writes. The timeline marker and the `trace_influence`/`compare_state` reads follow.
 
 ### Knowledge graph query (K4.1)
 
