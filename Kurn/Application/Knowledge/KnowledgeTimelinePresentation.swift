@@ -54,11 +54,12 @@ enum KnowledgeTimelinePresentation {
         return said.map { String(format: text("said_in"), title, $0, date) } ?? String(format: text("recorded_in"), title, date)
     }
 
-    /// Tentative, planned-ahead and lifecycle findings, in that order.
+    /// Tentative, planned-ahead, learned-late and lifecycle findings, in that order.
     static func badges(_ entry: KnowledgeTimeline.Entry) -> [String] {
         var badges: [String] = []
         if entry.isTentative { badges.append(text("tentative")) }
         if entry.isAhead { badges.append(text("ahead")) }
+        if entry.isLate { badges.append(text("late")) }
         badges += entry.lifecycleAnomalies.map { text("anomaly." + $0.rawValue) }
         return badges
     }

@@ -40,6 +40,17 @@ struct KnowledgeTimelinePresentationTests {
         #expect(KnowledgeTimelinePresentation.monthTitle(month, locale: Self.english) == "November 2026")
     }
 
+    @Test func aRowLearnedAfterTheDayItStatesIsMarkedLate() throws {
+        let meetingID = UUID()
+        let recorded = try #require(ISO8601DateFormatter().date(from: "2026-10-20T12:00:00Z"))
+        let stated = try #require(KnowledgeTemporalValue(text: "2026-10-01", precision: .day))
+        let (timeline, _) = try Self.entry(status: "committed", stated: stated, recordedAt: recorded, meetingID: meetingID)
+        let entry = try #require(timeline.periods.first?.entries.first)
+        let row = KnowledgeTimelinePresentation.row(entry, meetingTitles: [meetingID: "Example review"], locale: Self.english,
+                                                    timeZone: Self.utc)
+        #expect(row.badges == [KnowledgeTimelinePresentation.text("late")])
+    }
+
     @Test func aRowSaysWhenItWasSaidOnlyWhenThatDiffersFromWhenItWasRecorded() throws {
         let meetingID = UUID()
         let formatter = ISO8601DateFormatter()

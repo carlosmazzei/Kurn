@@ -1484,6 +1484,7 @@
 "knowledge.timeline.said_in" = "来自 %1$@ · 说于 %2$@ · 记录于 %3$@";
 "knowledge.timeline.tentative" = "暂定";
 "knowledge.timeline.ahead" = "提前计划";
+"knowledge.timeline.late" = "事后获知";
 "knowledge.timeline.anomaly.invalid_transition" = "意外的状态变化";
 "knowledge.timeline.anomaly.ambiguous_order" = "顺序不明";
 "knowledge.timeline.anomaly.unresolved_order" = "没有有效顺序";

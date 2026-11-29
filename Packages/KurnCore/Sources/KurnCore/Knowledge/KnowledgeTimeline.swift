@@ -43,6 +43,14 @@ public struct KnowledgeTimeline: Equatable, Sendable {
         public var factID: UUID { item.fact.id }
         /// The stated date lies after the claim was recorded: a plan or a commitment.
         public var isAhead: Bool { stated?.bounds.map { $0.lower > recordedAt } ?? false }
+        /// The stated date starts before the UTC day the claim was recorded: learned after the fact (K3.5's rule, so a
+        /// date stated for the recording day itself is not late). A claim with no stated date is never late.
+        public var isLate: Bool {
+            guard let lower = stated?.bounds?.lower else { return false }
+            var utc = Calendar(identifier: .gregorian)
+            utc.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+            return lower < utc.startOfDay(for: recordedAt)
+        }
     }
 
     /// The entries whose stated start falls in one calendar month (UTC).

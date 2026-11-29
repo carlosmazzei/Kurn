@@ -3632,6 +3632,10 @@ with no provider.
 - Rows open the claim's first cited passage through the existing ID-only evidence
   route. `KnowledgeTimelinePresentation` (Application) holds the wording and is
   tested; the view only binds it.
+- **Learned later.** A claim whose stated start lies before the UTC day it was recorded carries
+  `isLate` and a "Learned later" badge (K3.5's rule, so the period's start decides: a claim stated
+  only for "2026-10" and recorded on October 20 is late; a date stated for the recording day, a
+  planned-ahead date and an undated claim are not).
 - Not yet: context lanes on iPad (the read carries no context per claim yet),
   canonical `KnowledgeEvent` rows and known-at ("as of") navigation.
 
@@ -3791,8 +3795,9 @@ only the stretch of valid time an arrival changed.
   it changed". Stated days are shown in UTC, the recording date in the person's
   time zone; a stretch's rows are the K3.4 change rows (every change, and an
   unchanged statement only when it grew or lost certainty).
-- Not yet: `KnowledgeEvent` rows written from these reductions, and a marker on
-  the timeline for late claims.
+- The timeline marks a claim "Learned later" by the same day rule applied to that claim's own recording, even for the first claim about an entity (K3.3, `KnowledgeTimeline.Entry.isLate`); it does not need a revision of earlier state.
+  Not yet: `KnowledgeEvent` rows written from these reductions (their events live in the
+  projection payload, see K7.2).
 
 ### Knowledge written events (K7.2)
 
@@ -3814,7 +3819,7 @@ payload unreadable or blocks republishing over it. They are not `KnowledgeEvent`
 and one context and no scope, so a change that rests on claims from several meetings could not carry the strictest
 policy of its sources, and projections with overlapping meeting sets would delete each other's rows. In the
 projection they share the scope's authorization, source tokens and invalidation, and the row model keeps only what
-extraction writes. `trace_influence` appends the entity's events (derived on read from the same authorized pages, labelled `change`, with `late` where learned after the day it changed) after its claim steps. `compare_state` appends the entity's events whose stated start lies after the earlier day's end and no later than the later one's (`KnowledgeEventDerivation.within`, known by the later point's transaction time; undated ones have no place in a window), derived on read like `trace_influence`'s. The timeline marker is a separate change.
+extraction writes. `trace_influence` appends the entity's events (derived on read from the same authorized pages, labelled `change`, with `late` where learned after the day it changed) after its claim steps. The timeline marks a claim whose stated start lies before the UTC day it was recorded as "Learned later" (`KnowledgeTimeline.Entry.isLate`, K3.5's rule). `compare_state` appends the entity's events whose stated start lies after the earlier day's end and no later than the later one's (`KnowledgeEventDerivation.within`, known by the later point's transaction time; undated ones have no place in a window), derived on read like `trace_influence`'s.
 
 ### Knowledge graph query (K4.1)
 

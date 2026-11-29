@@ -1484,6 +1484,7 @@
 "knowledge.timeline.said_in" = "From %1$@ · said %2$@ · recorded %3$@";
 "knowledge.timeline.tentative" = "Tentative";
 "knowledge.timeline.ahead" = "Planned ahead";
+"knowledge.timeline.late" = "Learned later";
 "knowledge.timeline.anomaly.invalid_transition" = "Unexpected status change";
 "knowledge.timeline.anomaly.ambiguous_order" = "Order unclear";
 "knowledge.timeline.anomaly.unresolved_order" = "No valid order";
