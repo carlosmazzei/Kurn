@@ -224,11 +224,26 @@ struct KnowledgeAskEvalTests {
         }
     }
 
+    @Test func aMeetingTitleCarriesItsKindAndOrganizationForEveryVariant() throws {
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        for source in fixture.sources {
+            let id = try #require(fixture.meetingID(of: source.id))
+            let title = fixture.title(of: id)
+            #expect(title.contains(source.context))
+            if let organization = source.organization { #expect(title.contains(organization)) }
+        }
+    }
+
+    @Test func aGroupWithNothingScoredIsNotReportedAsZeroAverages() {
+        let line = KnowledgeAskEvalRunner.summaryLine(.knowledge, label: "multiHop", attempted: 2, [])
+        #expect(line == "[ask-eval] summary variant=knowledge group=multiHop questions=0 attempted=2 nothing_scored")
+    }
+
     @Test func eachVariantScopeSelectsWhatTheHarnessMayRead() {
         let ids: Set<UUID> = [UUID()]
         #expect(KnowledgeAskEvalRunner.scope(for: .sources, meetings: ids)?.parts == [.transcript, .summary])
         #expect(KnowledgeAskEvalRunner.scope(for: .knowledge, meetings: ids)?.parts == [.knowledge])
-        #expect(KnowledgeAskEvalRunner.scope(for: .combined, meetings: ids)?.parts == [.transcript, .summary, .knowledge])
+        #expect(KnowledgeAskEvalRunner.scope(for: .combined, meetings: ids)?.parts == [.transcript, .summary, .attachments, .knowledge])
         #expect(KnowledgeAskEvalRunner.scope(for: .closedBook, meetings: ids) == nil)
         #expect(KnowledgeAskEvalRunner.scope(for: .fullTranscript, meetings: ids) == nil)
         #expect(KnowledgeAskEvalRunner.Variant.allCases.filter(\.usesAppHarness) == [.knowledge, .sources, .combined])
