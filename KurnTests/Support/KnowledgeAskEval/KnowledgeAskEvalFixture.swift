@@ -81,6 +81,9 @@ struct KnowledgeAskEvalFixture {
 
     var meetingIDs: Set<UUID> { Set(sourceIDs.values) }
 
+    /// The identity a fixture source has in the read and in the seeded library.
+    func meetingID(of source: String) -> UUID? { sourceIDs[source] }
+
     /// Every `source/segment` the fixture holds: what the scorer accepts as resolvable.
     var segmentKeys: Set<String> { Set(sources.flatMap { source in source.segments.map { "\(source.id)/\($0.id)" } }) }
 
@@ -190,7 +193,7 @@ struct KnowledgeAskEvalFixture {
     }
 
     /// What the tools show for a meeting: its fixture ID and the day it was held.
-    private func title(of meeting: UUID) -> String {
+    func title(of meeting: UUID) -> String {
         guard let source = sources.first(where: { sourceIDs[$0.id] == meeting }) else { return "Meeting" }
         return "\(source.id) (\(source.recordedAt.prefix(10)))"
     }

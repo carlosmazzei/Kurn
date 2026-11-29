@@ -18,7 +18,7 @@ on:
         type: string
         default: "3"
       variants:
-        description: "Comma-separated: closed_book, full_transcript, knowledge (blank = all)"
+        description: "Comma-separated: closed_book, full_transcript, knowledge, sources, knowledge_plus_sources (blank = all; sources writes one summary per meeting first)"
         type: string
         default: ""
       provider:

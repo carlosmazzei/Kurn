@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import SwiftData
 import Testing
 @testable import Kurn
 
@@ -210,6 +211,67 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAskEvalRunner.classificationLines(.knowledge, [other]).count == 1)
     }
 
+    @Test func theLibraryHoldsTheFixtureMeetingsAsTheAppStoresThem() throws {
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        let library = try KnowledgeAskEvalLibrary(fixture)
+        let meetings = try library.context.fetch(FetchDescriptor<Meeting>())
+        #expect(Set(meetings.map(\.id)) == fixture.meetingIDs)
+        for meeting in meetings {
+            let source = try #require(fixture.sources.first { fixture.meetingID(of: $0.id) == meeting.id })
+            #expect(meeting.title == fixture.title(of: meeting.id))
+            #expect(meeting.recordings.first?.transcript?.segments.count == source.segments.count)
+            #expect(!meeting.semanticChunks.isEmpty)
+        }
+    }
+
+    @Test func eachVariantScopeSelectsWhatTheHarnessMayRead() {
+        let ids: Set<UUID> = [UUID()]
+        #expect(KnowledgeAskEvalRunner.scope(for: .sources, meetings: ids)?.parts == [.transcript, .summary])
+        #expect(KnowledgeAskEvalRunner.scope(for: .knowledge, meetings: ids)?.parts == [.knowledge])
+        #expect(KnowledgeAskEvalRunner.scope(for: .combined, meetings: ids)?.parts == [.transcript, .summary, .knowledge])
+        #expect(KnowledgeAskEvalRunner.scope(for: .closedBook, meetings: ids) == nil)
+        #expect(KnowledgeAskEvalRunner.scope(for: .fullTranscript, meetings: ids) == nil)
+        #expect(KnowledgeAskEvalRunner.Variant.allCases.filter(\.usesAppHarness) == [.knowledge, .sources, .combined])
+    }
+
+    @Test func theAppsHarnessOffersEachVariantItsOwnTools() async throws {
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        let library = try KnowledgeAskEvalLibrary(fixture)
+        let runner = KnowledgeAskEvalRunner(model: ChatAgentModel(), judge: ChatAgentModel())
+        let expectations: [(KnowledgeAskEvalRunner.Variant, readsSources: Bool, readsKnowledge: Bool)] = [
+            (.sources, true, false), (.knowledge, false, true), (.combined, true, true),
+        ]
+        for (variant, readsSources, readsKnowledge) in expectations {
+            let scope = try #require(KnowledgeAskEvalRunner.scope(for: variant, meetings: fixture.meetingIDs))
+            let run = try await runner.harnessService(fixture: fixture).prepare(
+                model: runner.model, provider: .openAI, modelIdentifier: "gpt-4o", context: library.context, scope: scope,
+                workspace: ChatDocumentWorkspace(), history: [], question: "When is the contract review due?")
+            let names = Set(run.tools.map(\.spec.name))
+            #expect(names.contains("read_transcript") == readsSources, "\(variant.rawValue): transcript tool")
+            #expect(names.contains("search_knowledge") == readsKnowledge, "\(variant.rawValue): knowledge tool")
+            #expect(names.contains("create_document"), "\(variant.rawValue): the document tools the chat always has")
+        }
+    }
+
+    @Test func costAndEffortAreReportedPerQuestionAndPerCorrectAnswer() {
+        let expectation = KnowledgeAnswerScorer.Expectation(expected: ["a1"], forbidden: [], mustRefuse: false, citable: [])
+        let right = KnowledgeAnswerScorer.score(.init(stated: ["a1"], refused: false, cited: []), against: expectation, resolvable: [])
+        let wrong = KnowledgeAnswerScorer.score(.init(stated: [], refused: false, cited: []), against: expectation, resolvable: [])
+        func observation(_ score: KnowledgeAnswerScorer.Score, cost: Double?, calls: Int) -> KnowledgeAskEvalRunner.Observation {
+            .init(variant: .sources, questionID: "q", kind: "fact", score: score, toolCalls: calls, stop: "completed",
+                  answerTokens: AgentUsage(inputTokens: 1_000, outputTokens: 100), judgeTokens: AgentUsage(),
+                  estimatedCostUSD: cost)
+        }
+        let priced = [observation(right, cost: 0.02, calls: 2), observation(wrong, cost: 0.04, calls: 4)]
+        let text = KnowledgeAskEvalRunner.efficiency(priced)
+        #expect(text.contains("avg_tool_calls=3.0") && text.contains("avg_input_tokens=1000") && text.contains("correct=1"))
+        #expect(text.contains("cost_usd=0.0600") && text.contains("cost_per_correct_usd=0.0600"))
+        // One unpriced run makes the total unknown, never a smaller number.
+        #expect(!KnowledgeAskEvalRunner.efficiency([priced[0], observation(wrong, cost: nil, calls: 1)]).contains("cost_usd"))
+        #expect(KnowledgeAskEvalRunner.line(priced[0]).contains(" cost_usd=0.0200"))
+        #expect(KnowledgeAskEvalRunner.efficiency([]).isEmpty)
+    }
+
     // MARK: Live
 
     /// Every golden question, each variant. `KURN_ASK_EVAL_LIMIT` caps the questions (a small first run
@@ -237,7 +299,9 @@ struct KnowledgeAskEvalTests {
             return
         }
         let runner = KnowledgeAskEvalRunner(model: LiveProviderSmokeTests.client(target, key: answerKey, model: model),
-                                            judge: LiveProviderSmokeTests.client(judgeTarget, key: judgeKey, model: judgeModel))
+                                            judge: LiveProviderSmokeTests.client(judgeTarget, key: judgeKey, model: judgeModel),
+                                            target: .init(provider: target.provider, modelIdentifier: model))
+        let summaryClient = KnowledgeAskEvalRunner.llm(target, key: answerKey, model: model)
         let variants = try KnowledgeAskEvalRunner.variants(from: Self.environment["KURN_ASK_EVAL_VARIANTS"] ?? "")
         var questions = try KnowledgeAskEvalFiles.questions()
         if let limit = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_LIMIT"] ?? "") {
@@ -245,12 +309,24 @@ struct KnowledgeAskEvalTests {
         }
         print("[ask-eval] provider=\(target.name) judge_provider=\(judgeTarget.name) model=\(model) judge=\(judgeModel) questions=\(questions.count) variants=\(variants.map(\.rawValue).joined(separator: ","))")
         var scored: [KnowledgeAskEvalRunner.Variant: [KnowledgeAskEvalRunner.Observation]] = [:]
+        // One library per fixture, shared by the variants that run the app's harness over it.
+        var libraries: [String: KnowledgeAskEvalLibrary] = [:]
         for variant in variants {
             var observations: [KnowledgeAskEvalRunner.Observation] = []
             for question in questions {
                 let fixture = try KnowledgeAskEvalFiles.fixture(question.fixture)
                 do {
-                    let observation = try await runner.run(question, variant: variant, fixture: fixture)
+                    var library: KnowledgeAskEvalLibrary?
+                    if variant.usesAppHarness {
+                        let seeded = try libraries[fixture.id] ?? KnowledgeAskEvalLibrary(fixture)
+                        libraries[fixture.id] = seeded
+                        // The knowledge variant reads no summaries, so only the others pay for them.
+                        if variant != .knowledge {
+                            try await seeded.ensureSummaries(llm: summaryClient, provider: target.provider, model: model)
+                        }
+                        library = seeded
+                    }
+                    let observation = try await runner.run(question, variant: variant, fixture: fixture, library: library)
                     observations.append(observation)
                     print(KnowledgeAskEvalRunner.line(observation))
                 } catch KnowledgeAskEvalRunner.EvalError.unreadableVerdict(let answer, let judge) {
@@ -263,6 +339,10 @@ struct KnowledgeAskEvalTests {
                 }
             }
             scored[variant] = observations
+            if variant.usesAppHarness {
+                // Preparation is not a question's cost: the summaries are written once per fixture and shared.
+                print("[ask-eval] preparation variant=\(variant.rawValue) summaries=\(libraries.values.map(\.summaryCalls).reduce(0, +))")
+            }
             print(KnowledgeAskEvalRunner.summaryLine(variant, label: "all", attempted: questions.count, observations))
             for kind in Set(observations.map(\.kind)).sorted() {
                 print(KnowledgeAskEvalRunner.summaryLine(variant, label: kind, observations.filter { $0.kind == kind }))
