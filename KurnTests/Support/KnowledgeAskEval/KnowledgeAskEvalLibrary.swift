@@ -50,18 +50,24 @@ final class KnowledgeAskEvalLibrary {
 
     /// One summary per meeting, written by the app's own `SummaryService` with `llm` and the General template, once for
     /// the library: the variants that read summaries share them, and their cost is a preparation cost, not a question's.
-    func ensureSummaries(llm: any LLMProvider, provider: AIProvider, model: String) async throws {
-        guard !summarized else { return }
+    /// A meeting that already has one is skipped, so a failure part way never pays for the same summary twice. Returns how
+    /// many were written by this call.
+    @discardableResult
+    func ensureSummaries(llm: any LLMProvider, provider: AIProvider, model: String) async throws -> Int {
+        guard !summarized else { return 0 }
+        var written = 0
         let service = SummaryService(resolveProvider: { _, _ in llm })
         let meetings = try context.fetch(FetchDescriptor<Meeting>()).sorted { $0.title < $1.title }
-        for meeting in meetings {
+        for meeting in meetings where meeting.summaries.isEmpty {
             let result = try await service.generate(transcriptText: meeting.assembledContextText(), meetingTitle: meeting.title,
                                                     provider: provider, model: model, template: .general)
             context.insert(Summary(meeting: meeting, sections: result.sections, templateName: SummaryTemplate.general.name,
                                    provider: provider, model: model))
             summaryCalls += 1
+            written += 1
+            try context.save()
         }
-        try context.save()
         summarized = true
+        return written
     }
 }

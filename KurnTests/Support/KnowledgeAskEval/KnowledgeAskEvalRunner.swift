@@ -341,12 +341,14 @@ struct KnowledgeAskEvalRunner {
             + (attempted.map { " attempted=\($0)" } ?? "")
             + " precision=\(number(summary.precision)) recall=\(number(summary.recall)) forbidden=\(summary.forbiddenStated)"
             + " refusals_honoured=\(number(summary.refusalsHonoured)) cites_resolvable=\(number(summary.citationsResolvable))"
-            + " cites_grounded=\(number(summary.citationsGrounded))" + efficiency(observations)
+            + " cites_grounded=\(number(summary.citationsGrounded))"
+            + efficiency(observations, costIsComplete: attempted.map { $0 == observations.count } ?? true)
     }
 
     /// What answering cost per question: tokens and tool calls, the estimated cost when every run priced one, and what a
-    /// fully correct answer cost on average. Unknown cost is left out, never printed as zero.
-    static func efficiency(_ observations: [Observation]) -> String {
+    /// fully correct answer cost on average. Unknown cost is left out, never printed as zero, and so is a total that
+    /// would leave out a question whose answer was paid for but never scored (`costIsComplete` false).
+    static func efficiency(_ observations: [Observation], costIsComplete: Bool = true) -> String {
         guard !observations.isEmpty else { return "" }
         let count = observations.count
         let input = observations.map(\.answerTokens.inputTokens).reduce(0, +)
@@ -354,10 +356,15 @@ struct KnowledgeAskEvalRunner {
         let calls = observations.map(\.toolCalls).reduce(0, +)
         var text = " avg_tool_calls=\(String(format: "%.1f", Double(calls) / Double(count)))"
             + " avg_input_tokens=\(input / count) avg_output_tokens=\(output / count)"
-        let correct = observations.filter { $0.score.precision == 1 && $0.score.recall == 1 && $0.score.forbiddenStated == 0 }
+        // Correct means every part of the answer was right: the facts, nothing forbidden, a refusal when one was due, and
+        // the citations the question asks for.
+        let correct = observations.filter {
+            $0.score.precision == 1 && $0.score.recall == 1 && $0.score.forbiddenStated == 0
+                && $0.score.refusalHonoured && $0.score.citationsGrounded
+        }
         text += " correct=\(correct.count)"
         let costs = observations.compactMap(\.estimatedCostUSD)
-        if costs.count == count {
+        if costIsComplete && costs.count == count {
             let total = costs.reduce(0, +)
             text += " cost_usd=\(String(format: "%.4f", total))"
             if !correct.isEmpty { text += " cost_per_correct_usd=\(String(format: "%.4f", total / Double(correct.count)))" }

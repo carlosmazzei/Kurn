@@ -23,10 +23,13 @@ extension KnowledgeAskEvalRunner {
     /// The app's chat service with the evaluation's two seams: the knowledge a run may read (the fixture's golden
     /// assertions under a policy naming the provider) and no metadata request. Everything else is the production default.
     func harnessService(fixture: KnowledgeAskEvalFixture) -> HarnessChatService {
-        HarnessChatService(
+        // The day the fixture's questions are asked on, as the other variants are told, not the real clock.
+        let today = fixture.today
+        return HarnessChatService(
             isWikiEnabled: { false }, isKnowledgeEnabled: { true },
             contextWindows: ModelContextWindowStore(defaults: UserDefaults(suiteName: "ask-eval-\(UUID().uuidString)") ?? .standard),
             knowledge: Self.knowledgeSource(fixture: fixture, provider: target.provider),
+            now: { today },
             refreshMetadata: { _, _, _ in .unsupported })
     }
 
