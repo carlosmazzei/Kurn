@@ -221,6 +221,40 @@ struct KnowledgeEventDerivationTests {
     }
 }
 
+extension KnowledgeEventDerivationTests {
+    @Test func aStatusStatedForAPeriodIsATemporaryHoldingAndStatesNoTransition() {
+        let item = UUID()
+        let claim = KnowledgeTemporalClaim(id: UUID(), subjectID: item, predicate: .hasStatus, value: .enumeration("completed"),
+                                           modality: .agreed, validFrom: Self.dayValue("2026-11-01"),
+                                           validTo: Self.dayValue("2026-11-08"), recordedAt: Self.dateValue("2026-01-01"))
+        #expect(KnowledgeEventDerivation.derive(entityID: item, lifecycle: .action, knownAt: Self.dateValue("2026-12-31"),
+                                                claims: [claim]).isEmpty)
+    }
+
+    @Test func aNewDateReplacesTheOldOneOnlyWhenItStartsAfterEveryConfirmationOfIt() throws {
+        let action = UUID(), recorded = Self.dateValue("2026-01-01")
+        func due(_ text: String, from stated: KnowledgeTemporalValue) -> KnowledgeTemporalClaim {
+            KnowledgeTemporalClaim(id: UUID(), subjectID: action, predicate: .dueOn, value: .date(Self.dayValue(text)),
+                                   modality: .agreed, validFrom: stated, recordedAt: recorded)
+        }
+        let october = try #require(KnowledgeTemporalValue(text: "2026-10", precision: .month))
+        let first = due("2026-10-09", from: Self.dayValue("2026-10-01")), later = due("2026-10-16", from: Self.dayValue("2026-10-10"))
+        let everything = Self.dateValue("2026-12-31")
+        // With only the day-stated confirmation the new date replaces the old one...
+        let clean = KnowledgeEventDerivation.derive(entityID: action, lifecycle: .action, knownAt: everything, claims: [first, later])
+        #expect(clean.map(\.previous) == [nil, "2026-10-09"])
+        // ...but a second confirmation stated only "in October" may start after October 10, which the reducer
+        // keeps as unordered, so the history does not claim a replacement.
+        let overlapping = KnowledgeEventDerivation.derive(
+            entityID: action, lifecycle: .action, knownAt: everything, claims: [first, due("2026-10-09", from: october), later])
+        #expect(overlapping.map(\.previous) == [nil, nil])
+        #expect(overlapping.map(\.detail) == ["2026-10-09", "2026-10-16"])
+    }
+
+    private static func dateValue(_ text: String) -> Date { KnowledgeFixtureTimeline.date(text) }
+    private static func dayValue(_ text: String) -> KnowledgeTemporalValue { KnowledgeFixtureTimeline.day(text) }
+}
+
 /// K7.2: the events a projection carries are derived from its pages alone.
 struct KnowledgeEventsFromPagesTests {
     private struct Row: Equatable {

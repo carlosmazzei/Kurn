@@ -380,6 +380,22 @@ struct KnowledgeWikiProjectionTests {
         #expect(try await publish(f) == projection)
     }
 
+    @Test func storedEventsAreOnlyACacheThatEveryReadRefreshes() async throws {
+        let f = try fixture()
+        try await compile(f, withAction: true)
+        let projection = try await publish(f)
+        // A payload whose events no longer match the derivation (an older algorithm) stays readable and republishable.
+        var stale = projection
+        stale.events = []
+        let context = ModelContext(f.container)
+        let job = try projectionJob(context)
+        job.checkpointData = try KnowledgeStoreRows.authoritativeData(stale)
+        try context.save()
+        let reread = try await read(f)
+        #expect(reread?.events == projection.events)
+        #expect(try await publish(f) == projection)
+    }
+
     @Test func aProjectionWithNoDatedClaimsCarriesAnEmptyEventList() async throws {
         let f = try fixture()
         try await compile(f)

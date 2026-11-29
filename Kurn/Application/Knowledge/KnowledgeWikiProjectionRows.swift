@@ -14,14 +14,14 @@ enum KnowledgeWikiProjectionRows {
     }
 
     static func payload(_ row: KnowledgeJob) throws -> KnowledgeWikiProjection {
-        let value = try envelope(row)
+        var value = try envelope(row)
         guard value.pages == (try KnowledgeWikiProjector.project(value.snapshot, narratives: value.pages.compactMap(\.narrative))) else {
             throw KnowledgeWikiStoreError.unreadableProjection
         }
-        // The events are derived from the pages and nothing else, so stored ones that differ are not trusted.
-        if let events = value.events, events != KnowledgeEventDerivation.events(from: value.pages) {
-            throw KnowledgeWikiStoreError.unreadableProjection
-        }
+        // Events are derived from the pages and nothing else, so what was stored is only a cache: reading always
+        // replaces it with a fresh derivation. A later change to the derivation therefore never makes an older
+        // payload unreadable, and never blocks republishing over it.
+        value.events = KnowledgeEventDerivation.events(from: value.pages)
         return value
     }
 
