@@ -17,6 +17,9 @@ struct HarnessChatService {
     /// Canonical knowledge the run may read (K5.1). Its tools are offered only when
     /// `ChatKnowledgeGate` authorizes answering from it with the run's provider.
     var knowledge: ChatKnowledgeSource?
+    /// What "today" is to the run: the prompt's `user_context` and the knowledge tools' clock. The real time, unless a
+    /// caller that replays recorded meetings (the Ask evaluation) pins it.
+    var now: @Sendable () -> Date = { Date() }
     /// The reasoning level the run's model is asked for, recorded with its capabilities; it is the
     /// same decision the model factory makes (`ChatReasoningPreference`).
     var reasoningLevel: @Sendable (AIProvider, String, ModelContextWindowStore) -> AgentReasoningLevel? = {
@@ -140,7 +143,7 @@ struct HarnessChatService {
         let knowledgeIDs = ids.filter { effective.parts(for: $0).contains(.knowledge) }
         if let knowledge, !knowledgeIDs.isEmpty,
            let meetings = ChatKnowledgeGate.meetings(knowledgeIDs, source: knowledge, provider: provider) {
-            tools += ChatKnowledgeTools.make(source: knowledge, meetings: meetings, provider: provider)
+            tools += ChatKnowledgeTools.make(source: knowledge, meetings: meetings, provider: provider, now: now)
         }
         let offersKnowledge = tools.contains { ChatKnowledgeTools.names.contains($0.spec.name) }
         try Task.checkCancellation()
@@ -169,7 +172,9 @@ struct HarnessChatService {
                                     retryPolicy: .standard, confirm: confirmChange,
                                     diagnosticSink: { HarnessDiagnostics.record($0) })
             // A document tool changes the index the prompt lists; the next request sees it (C12).
-            .refreshingSystemPrompt { try? await Self.system(artifacts: workspace.snapshot(), knowledge: offersKnowledge).text }
+            .refreshingSystemPrompt { [now] in
+                try? await Self.system(artifacts: workspace.snapshot(), knowledge: offersKnowledge, now: now()).text
+            }
             // The conversation's identity keys the vendor's prompt cache: every request of a run, and
             // the conversation's later runs, resend the same stable prefix.
             .cachingPrompts(key: sessionID)
@@ -180,7 +185,7 @@ struct HarnessChatService {
         }
         return PreparedRun(
             harness: harness,
-            system: try Self.system(artifacts: artifacts, knowledge: offersKnowledge),
+            system: try Self.system(artifacts: artifacts, knowledge: offersKnowledge, now: now()),
             history: replayed,
             question: question, tools: tools,
             resolution: resolution, context: try AgentRunContext(sessionID: sessionID),

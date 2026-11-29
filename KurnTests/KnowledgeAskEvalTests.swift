@@ -254,9 +254,16 @@ struct KnowledgeAskEvalTests {
     }
 
     @Test func costAndEffortAreReportedPerQuestionAndPerCorrectAnswer() {
-        let expectation = KnowledgeAnswerScorer.Expectation(expected: ["a1"], forbidden: [], mustRefuse: false, citable: [])
-        let right = KnowledgeAnswerScorer.score(.init(stated: ["a1"], refused: false, cited: []), against: expectation, resolvable: [])
-        let wrong = KnowledgeAnswerScorer.score(.init(stated: [], refused: false, cited: []), against: expectation, resolvable: [])
+        let expectation = KnowledgeAnswerScorer.Expectation(expected: ["a1"], forbidden: [], mustRefuse: false,
+                                                            citable: ["m1/s1"], evidence: ["a1": ["m1/s1"]])
+        let right = KnowledgeAnswerScorer.score(.init(stated: ["a1"], refused: false, cited: ["m1/s1"]), against: expectation,
+                                                resolvable: ["m1/s1"])
+        let wrong = KnowledgeAnswerScorer.score(.init(stated: [], refused: false, cited: []), against: expectation, resolvable: ["m1/s1"])
+        // Right facts without the citation the question asks for, and a refusal that was due but not given, are not correct.
+        let uncited = KnowledgeAnswerScorer.score(.init(stated: ["a1"], refused: false, cited: []), against: expectation,
+                                                  resolvable: ["m1/s1"])
+        let mustDecline = KnowledgeAnswerScorer.Expectation(expected: [], forbidden: [], mustRefuse: true, citable: [])
+        let answeredAnyway = KnowledgeAnswerScorer.score(.init(stated: [], refused: false, cited: []), against: mustDecline, resolvable: [])
         func observation(_ score: KnowledgeAnswerScorer.Score, cost: Double?, calls: Int) -> KnowledgeAskEvalRunner.Observation {
             .init(variant: .sources, questionID: "q", kind: "fact", score: score, toolCalls: calls, stop: "completed",
                   answerTokens: AgentUsage(inputTokens: 1_000, outputTokens: 100), judgeTokens: AgentUsage(),
@@ -268,6 +275,11 @@ struct KnowledgeAskEvalTests {
         #expect(text.contains("cost_usd=0.0600") && text.contains("cost_per_correct_usd=0.0600"))
         // One unpriced run makes the total unknown, never a smaller number.
         #expect(!KnowledgeAskEvalRunner.efficiency([priced[0], observation(wrong, cost: nil, calls: 1)]).contains("cost_usd"))
+        #expect(KnowledgeAskEvalRunner.efficiency([observation(uncited, cost: 0.01, calls: 1), observation(answeredAnyway, cost: 0.01, calls: 1)])
+            .contains("correct=0"))
+        // A question paid for but never scored (an unreadable verdict) keeps the total out rather than understating it.
+        #expect(!KnowledgeAskEvalRunner.summaryLine(.sources, label: "all", attempted: 3, priced).contains("cost_usd"))
+        #expect(KnowledgeAskEvalRunner.summaryLine(.sources, label: "all", attempted: 2, priced).contains("cost_usd=0.0600"))
         #expect(KnowledgeAskEvalRunner.line(priced[0]).contains(" cost_usd=0.0200"))
         #expect(KnowledgeAskEvalRunner.efficiency([]).isEmpty)
     }
@@ -322,7 +334,9 @@ struct KnowledgeAskEvalTests {
                         libraries[fixture.id] = seeded
                         // The knowledge variant reads no summaries, so only the others pay for them.
                         if variant != .knowledge {
-                            try await seeded.ensureSummaries(llm: summaryClient, provider: target.provider, model: model)
+                            let written = try await seeded.ensureSummaries(llm: summaryClient, provider: target.provider, model: model)
+                            // Preparation is not a question's cost: written once per fixture and shared by the variants.
+                            if written > 0 { print("[ask-eval] preparation fixture=\(fixture.id) summaries=\(written)") }
                         }
                         library = seeded
                     }
@@ -339,10 +353,6 @@ struct KnowledgeAskEvalTests {
                 }
             }
             scored[variant] = observations
-            if variant.usesAppHarness {
-                // Preparation is not a question's cost: the summaries are written once per fixture and shared.
-                print("[ask-eval] preparation variant=\(variant.rawValue) summaries=\(libraries.values.map(\.summaryCalls).reduce(0, +))")
-            }
             print(KnowledgeAskEvalRunner.summaryLine(variant, label: "all", attempted: questions.count, observations))
             for kind in Set(observations.map(\.kind)).sorted() {
                 print(KnowledgeAskEvalRunner.summaryLine(variant, label: kind, observations.filter { $0.kind == kind }))
