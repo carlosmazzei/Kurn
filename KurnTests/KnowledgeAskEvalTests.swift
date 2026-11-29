@@ -104,6 +104,13 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAnswerScorer.score(bad, against: expectation, resolvable: ["m1/s1"]).forbiddenStated == 1)
     }
 
+    @Test func theRunNamesEachFixtureItMeasuredWithItsSize() throws {
+        let fixture = try Self.plantedFixture(meetings: 2, filler: 3)
+        let line = KnowledgeAskEvalRunner.corpusLine([fixture])
+        #expect(line == "[ask-eval] corpus=planted(meetings=2,segments=6)")
+        #expect(KnowledgeAskEvalRunner.corpusLine([]) == "[ask-eval] corpus=")
+    }
+
     @Test func reportLinesCarryScoresAndTokensButNoContent() {
         // The citation exists in the fixture but is not one the question accepts: resolvable, not grounded.
         let expectation = KnowledgeAnswerScorer.Expectation(expected: ["a1", "a2"], forbidden: [], mustRefuse: false, citable: ["m2/s2"])
@@ -454,6 +461,7 @@ struct KnowledgeAskEvalTests {
             Issue.record("Ask evaluation refused before any paid call: \(reason)")
             return
         }
+        print(KnowledgeAskEvalRunner.corpusLine(Array(fixtures.values)))
         print("[ask-eval] provider=\(target.name) judge_provider=\(judgeTarget.name) model=\(model) judge=\(judgeModel) questions=\(questions.count) variants=\(variants.map(\.rawValue).joined(separator: ","))")
         var scored: [KnowledgeAskEvalRunner.Variant: [KnowledgeAskEvalRunner.Observation]] = [:]
         // One library per fixture, shared by the variants that run the app's harness over it.

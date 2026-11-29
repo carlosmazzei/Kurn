@@ -220,11 +220,13 @@ class CommandLineTests(unittest.TestCase):
                  "projects": len(generate.PROJECTS), "people": len(generate.FIRST) * len(generate.LAST)}
         self.assertTrue(all(need <= pools[pool] for pool, need in generate.name_demand(limit).items()))
         self.assertTrue(any(need > pools[pool] for pool, need in generate.name_demand(limit + 1).items()))
+        # An odd count still needs only `limit` storylines (meetings // 2), so 2 * limit + 1 is the last that fits.
+        self.assertEqual((2 * limit + 1) // 2, limit)
         for kwargs in ({"meetings": 2 * limit + 2}, {"meetings": 12, "storylines": limit + 1}):
             with self.assertRaises(SystemExit) as raised:
                 generate.generate(seed=1, **kwargs)
             self.assertIn(f"at most {limit} storylines", str(raised.exception))
-            self.assertIn(str(2 * limit), str(raised.exception))
+            self.assertIn(f"({2 * limit + 1} meetings", str(raised.exception))
 
     def test_the_generator_version_is_in_the_corpus_and_every_question_id(self):
         fixture, questions = corpus(seed=3, meetings=4)
