@@ -772,7 +772,7 @@ the scorer needs one of each stated claim's own evidence segments. An unreadable
 empty answer, and `[ask-eval]` summaries report what was attempted plus a `common` group over the questions every
 variant scored; an unknown variant or a non-positive `limit` is refused before any paid call. `[ask-eval]` lines carry the question ID, kind, scores, tool
 calls and tokens, never a prompt, an answer or a key, and there is no pass/fail threshold: runs are compared with each
-other. Inputs are `limit` (default 3, so a first run shows the cost), `variants` and the two model names. The offline
+other. Each failed `knowledge` answer is classified with KurnCore's `KnowledgeAskFailureClassifier`: the `[ask-eval]` line ends with `failure_class=<extraction|island|lostHop|temporal>` and a `failure_classes`/`failure_class … remedy=` summary ranks the classes with the K7 step each points to. What it knows is what the eval can see: the golden read compiles every expected assertion, so `extraction` cannot occur here; `island` is whether the expected claims' entities join through the fixture's claims; `retrieved` is the expected fact IDs that appear in the text the tools returned (each tool is wrapped to record it); `clockMismatch` has no signal, so a surfaced-but-misjudged answer reads `temporal`. Variants without tools are not classified, and the counts of one run on one model are not a ranking. Inputs are `limit` (default 3, so a first run shows the cost), `variants` and the two model names. The offline
 tests in that suite (fixture to read, prompts, verdict parsing, report lines) run in every CI; the K5.4 variants A and B
 (hybrid transcript search, a plain Markdown wiki) and C–F are not built.
 

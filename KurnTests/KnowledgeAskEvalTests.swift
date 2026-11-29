@@ -149,6 +149,41 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAskEvalFixture.clock(16_500) == "0:17" && KnowledgeAskEvalFixture.clock(16_499) == "0:16")
     }
 
+    @Test func aFailedKnowledgeAnswerIsClassifiedFromWhatTheToolsSurfacedAndHowTheClaimsConnect() async throws {
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.fixture == fixture.id && $0.expected.count > 1 })
+        let expected = Set(question.expected)
+        let recorder = KnowledgeAskEvalRunner.ToolOutputRecorder()
+        let tools = KnowledgeAskEvalRunner.tools(for: .knowledge, fixture: fixture, recorder: recorder)
+        let none = KnowledgeAskEvalRunner.diagnosis(for: question, fixture: fixture, toolOutput: recorder.text)
+        #expect(none.compiled == expected && none.retrieved.isEmpty && !none.clockMismatch)
+        let timeline = try #require(tools.first { $0.spec.name == "get_timeline" })
+        _ = try await timeline.execute(.object([:]))
+        let seen = KnowledgeAskEvalRunner.diagnosis(for: question, fixture: fixture, toolOutput: recorder.text)
+        #expect(seen.retrieved.isSubset(of: expected) && !seen.retrieved.isEmpty)
+        let expectation = KnowledgeAnswerScorer.Expectation(expected: expected, forbidden: [], mustRefuse: false, citable: [])
+        let failed = KnowledgeAnswerScorer.score(.init(stated: [], refused: false, cited: []), against: expectation, resolvable: [])
+        let unretrieved = KnowledgeAskFailureClassifier.classify(failed, expectation: expectation, diagnosis: none)
+        #expect(unretrieved == (none.connected ? .lostHop : .island))
+    }
+
+    @Test func theFailureClassIsPrintedOnlyForAFailureAndCountedPerClass() {
+        let expectation = KnowledgeAnswerScorer.Expectation(expected: ["a1"], forbidden: [], mustRefuse: false, citable: [])
+        let score = KnowledgeAnswerScorer.score(.init(stated: [], refused: false, cited: []), against: expectation, resolvable: [])
+        let usage = AgentUsage(inputTokens: 1, outputTokens: 1)
+        var failed = KnowledgeAskEvalRunner.Observation(variant: .knowledge, questionID: "q1", kind: "temporal", score: score,
+                                                        toolCalls: 2, stop: "completed", answerTokens: usage, judgeTokens: usage)
+        #expect(!KnowledgeAskEvalRunner.line(failed).contains("failure_class"))
+        failed.failureClass = .lostHop
+        #expect(KnowledgeAskEvalRunner.line(failed).hasSuffix("failure_class=lostHop"))
+        var other = failed
+        other.failureClass = nil
+        let lines = KnowledgeAskEvalRunner.classificationLines(.knowledge, [failed, other])
+        #expect(lines[0] == "[ask-eval] failure_classes variant=knowledge questions=2 failed=1")
+        #expect(lines[1] == "[ask-eval] failure_class variant=knowledge class=lostHop count=1 remedy=K7.3")
+        #expect(KnowledgeAskEvalRunner.classificationLines(.knowledge, [other]).count == 1)
+    }
+
     // MARK: Live
 
     /// Every golden question, each variant. `KURN_ASK_EVAL_LIMIT` caps the questions (a small first run
@@ -196,6 +231,9 @@ struct KnowledgeAskEvalTests {
             print(KnowledgeAskEvalRunner.summaryLine(variant, label: "all", attempted: questions.count, observations))
             for kind in Set(observations.map(\.kind)).sorted() {
                 print(KnowledgeAskEvalRunner.summaryLine(variant, label: kind, observations.filter { $0.kind == kind }))
+            }
+            if variant == .knowledge {
+                KnowledgeAskEvalRunner.classificationLines(variant, observations).forEach { print($0) }
             }
         }
         // A failure leaves a question out of one variant's average: compare variants on what every one of them scored.
