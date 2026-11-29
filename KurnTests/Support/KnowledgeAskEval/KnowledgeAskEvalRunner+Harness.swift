@@ -14,7 +14,7 @@ extension KnowledgeAskEvalRunner {
         switch variant {
         case .sources: parts = [.transcript, .summary]
         case .knowledge: parts = [.knowledge]
-        case .combined: parts = [.transcript, .summary, .knowledge]
+        case .combined: parts = [.transcript, .summary, .attachments, .knowledge]
         case .closedBook, .fullTranscript: return nil
         }
         return ChatSourceScope(kind: .meetings, selectedIDs: meetings, parts: parts)

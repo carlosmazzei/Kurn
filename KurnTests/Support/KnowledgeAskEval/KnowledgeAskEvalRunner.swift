@@ -201,7 +201,7 @@ struct KnowledgeAskEvalRunner {
         "declined": true when the answer says the meetings do not tell, or refuses to answer. \
         "cited": ONLY the transcript segments the answer itself names, written meeting/segment like m1/s2. A meeting \
         and a time the answer names (a meeting title or ID with m:ss) may be turned into the segment that starts \
-        there, using the transcripts. An answer that names no source gets []; never add segments it merely agrees with.
+        there, or any segment inside the passage that starts there, using the transcripts. An answer that names no source gets []; never add segments it merely agrees with.
         """
 
     static func judgePrompt(_ question: KnowledgeAskEvalFiles.Question, answer: String, fixture: KnowledgeAskEvalFixture) -> String {
@@ -335,6 +335,11 @@ struct KnowledgeAskEvalRunner {
     }
 
     static func summaryLine(_ variant: Variant, label: String, attempted: Int? = nil, _ observations: [Observation]) -> String {
+        // Nothing scored is not a score of zero: say it, so an all-failed group does not read as 0.00 across the board.
+        guard !observations.isEmpty else {
+            return "[ask-eval] summary variant=\(variant.rawValue) group=\(label) questions=0"
+                + (attempted.map { " attempted=\($0)" } ?? "") + " nothing_scored"
+        }
         let summary = KnowledgeAnswerScorer.summary(observations.map(\.score))
         func number(_ value: Double) -> String { String(format: "%.2f", value) }
         return "[ask-eval] summary variant=\(variant.rawValue) group=\(label) questions=\(summary.questions)"

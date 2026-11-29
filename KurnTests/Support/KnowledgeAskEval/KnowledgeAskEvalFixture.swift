@@ -195,7 +195,11 @@ struct KnowledgeAskEvalFixture {
     /// What the tools show for a meeting: its fixture ID and the day it was held.
     func title(of meeting: UUID) -> String {
         guard let source = sources.first(where: { sourceIDs[$0.id] == meeting }) else { return "Meeting" }
-        return "\(source.id) (\(source.recordedAt.prefix(10)))"
+        // The kind and organization ride in the title: the knowledge read states them as the meeting's context, and the
+        // seeded source library has no other place for them, so both variants know the same facts about a meeting.
+        let held = source.recordedAt.prefix(10)
+        let setting = source.organization.map { "\($0), \(source.context)" } ?? source.context
+        return "\(source.id) (\(held), \(setting))"
     }
 
     // MARK: Text for the judge and the full-transcript variant
