@@ -173,6 +173,22 @@ extension ChatKnowledgeToolText {
         return Rendered(text: "- meeting \(id.uuidString) | \(shown.text) | claims: \(claims)", omittedScalars: shown.omittedScalars)
     }
 
+    /// A dated change the claims state, after the steps: kind, what it became (an owner by name), what it
+    /// replaced, when it happened as stated, when it was recorded (`late` when learned after the day it
+    /// changed) and the claims that state it.
+    static func event(_ event: KnowledgeEventDerivation.Event, names: [UUID: String]) -> Rendered {
+        func shown(_ value: String) -> String {
+            UUID(uuidString: value).flatMap { names[$0] }.map { ChatSourceToolText.field($0, limit: 200) } ?? value
+        }
+        let detail = ChatSourceToolText.renderedField(shown(event.detail), limit: 200)
+        let previous = event.previous.map { " | replaced \(ChatSourceToolText.field(shown($0), limit: 200))" } ?? ""
+        let when = event.occurredAt?.text ?? "no stated date"
+        let line = "- change \(event.kind.rawValue) | \(detail.text)\(previous) | stated \(when)"
+            + " | recorded \(ChatSourceToolText.date(event.recordedAt))\(event.isLate ? " (late)" : "")"
+            + " | claims \(event.claimIDs.map(\.uuidString).joined(separator: ", "))"
+        return Rendered(text: line, omittedScalars: detail.omittedScalars)
+    }
+
     static func influence(_ step: KnowledgeInfluenceTrace.Step) -> Rendered {
         let fact = step.entry.fact
         let text = ChatSourceToolText.renderedField(claimText(step.entry), limit: 400)
