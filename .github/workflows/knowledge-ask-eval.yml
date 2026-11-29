@@ -38,7 +38,7 @@ on:
         type: string
         default: ""
       corpus_meetings:
-        description: "Meetings of a generated long-meeting corpus (30 min to 3 h, up to 10 speakers; at least 3). Blank = the golden fixtures. At most 16 when knowledge or knowledge_plus_sources runs (the app reads 16 meetings at once; a larger corpus is refused before any call). full_transcript is skipped for such a corpus: its transcript is no prompt"
+        description: "Meetings of a generated long-meeting corpus (30 min to 3 h, up to 10 speakers; at least 3). Blank = the golden fixtures. At most 326 (the generator's name pools; larger is refused before anything is built). At most 16 when knowledge or knowledge_plus_sources runs (the app reads 16 meetings at once; a larger corpus is refused before any call). full_transcript is skipped for such a corpus: its transcript is no prompt"
         type: string
         default: ""
       corpus_seed:
