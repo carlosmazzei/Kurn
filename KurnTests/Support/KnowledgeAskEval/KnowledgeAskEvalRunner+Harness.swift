@@ -29,7 +29,7 @@ extension KnowledgeAskEvalRunner {
             isWikiEnabled: { false }, isKnowledgeEnabled: { true },
             contextWindows: ModelContextWindowStore(defaults: UserDefaults(suiteName: "ask-eval-\(UUID().uuidString)") ?? .standard),
             knowledge: Self.knowledgeSource(fixture: fixture, provider: target.provider),
-            now: { today },
+            now: { today }, timeZone: .gmt,
             refreshMetadata: { _, _, _ in .unsupported })
     }
 

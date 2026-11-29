@@ -334,9 +334,8 @@ struct KnowledgeAskEvalTests {
                         libraries[fixture.id] = seeded
                         // The knowledge variant reads no summaries, so only the others pay for them.
                         if variant != .knowledge {
-                            let written = try await seeded.ensureSummaries(llm: summaryClient, provider: target.provider, model: model)
                             // Preparation is not a question's cost: written once per fixture and shared by the variants.
-                            if written > 0 { print("[ask-eval] preparation fixture=\(fixture.id) summaries=\(written)") }
+                            try await seeded.ensureSummaries(llm: summaryClient, provider: target.provider, model: model)
                         }
                         library = seeded
                     }
@@ -355,7 +354,9 @@ struct KnowledgeAskEvalTests {
             scored[variant] = observations
             print(KnowledgeAskEvalRunner.summaryLine(variant, label: "all", attempted: questions.count, observations))
             for kind in Set(observations.map(\.kind)).sorted() {
-                print(KnowledgeAskEvalRunner.summaryLine(variant, label: kind, observations.filter { $0.kind == kind }))
+                // The cost is complete only when every question of the kind was scored.
+                print(KnowledgeAskEvalRunner.summaryLine(variant, label: kind, attempted: questions.filter { $0.kind == kind }.count,
+                                                         observations.filter { $0.kind == kind }))
             }
             if variant == .knowledge {
                 KnowledgeAskEvalRunner.classificationLines(variant, observations).forEach { print($0) }
@@ -364,7 +365,7 @@ struct KnowledgeAskEvalTests {
         // A failure leaves a question out of one variant's average: compare variants on what every one of them scored.
         let common = variants.map { Set(scored[$0, default: []].map(\.questionID)) }.reduce(Set(questions.map(\.id))) { $0.intersection($1) }
         for variant in variants {
-            print(KnowledgeAskEvalRunner.summaryLine(variant, label: "common", attempted: questions.count,
+            print(KnowledgeAskEvalRunner.summaryLine(variant, label: "common", attempted: common.count,
                                                      scored[variant, default: []].filter { common.contains($0.questionID) }))
         }
     }

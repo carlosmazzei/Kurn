@@ -66,6 +66,8 @@ final class KnowledgeAskEvalLibrary {
             summaryCalls += 1
             written += 1
             try context.save()
+            // Printed as each one is saved, so a failure on a later meeting still reports what was paid for.
+            print("[ask-eval] preparation meeting=\(meeting.title) summaries_written=\(summaryCalls)")
         }
         summarized = true
         return written
