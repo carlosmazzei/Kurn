@@ -120,7 +120,7 @@ extension ChatKnowledgeTools {
         let lines = comparison.changes.map { ChatKnowledgeToolText.change($0, entity: page.entity, names: names) }
             + comparison.earlier.conflicts.map { ChatKnowledgeToolText.conflict($0, side: "earlier") }
             + comparison.later.conflicts.map { ChatKnowledgeToolText.conflict($0, side: "later") }
-            + KnowledgeEventDerivation.within(KnowledgeEventDerivation.events(of: id, from: read.pages),
+            + KnowledgeEventDerivation.within(KnowledgeEventDerivation.events(of: id, from: read.pages, knownAt: later.knownAt),
                                               after: earlier.validAt, through: later.validAt, knownAt: later.knownAt)
                 .map { ChatKnowledgeToolText.event($0, names: names) }
         let known = asKnownThen ? "as known at the end of each day" : "as known now"

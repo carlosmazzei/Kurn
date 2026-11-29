@@ -302,6 +302,16 @@ struct KnowledgeEventsFromPagesTests {
         #expect(KnowledgeEventDerivation.events(of: UUID(), from: pages).isEmpty)
     }
 
+    @Test func oneEntitysEventsKnownAtAMomentIgnoreClaimsRecordedAfterIt() throws {
+        let line = try KnowledgeFixtureTimeline.load("en-moved-deadline")
+        let pages = try KnowledgeWikiProjector.project(line.snapshot)
+        let all = KnowledgeEventDerivation.events(from: pages)
+        let entity = try #require(all.first?.entityID)
+        #expect(KnowledgeEventDerivation.events(of: entity, from: pages, knownAt: .distantFuture)
+            == KnowledgeEventDerivation.events(of: entity, from: pages))
+        #expect(KnowledgeEventDerivation.events(of: entity, from: pages, knownAt: .distantPast).isEmpty)
+    }
+
     @Test func aWindowKeepsOnlyDatedChangesStartingInsideItAndKnownByThen() throws {
         let line = try KnowledgeFixtureTimeline.load("en-moved-deadline")
         let pages = try KnowledgeWikiProjector.project(line.snapshot)
