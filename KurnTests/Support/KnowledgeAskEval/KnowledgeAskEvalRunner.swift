@@ -265,6 +265,27 @@ struct KnowledgeAskEvalRunner {
         }
     }
 
+    /// The provider a workflow input names (`openai`, `anthropic` or `google`); blank means OpenAI. A name that
+    /// is not one is refused before any paid call, never replaced by another vendor.
+    static func target(from input: String) throws -> LiveProviderSmokeTests.Target {
+        let name = input.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !name.isEmpty else { return LiveProviderSmokeTests.targets[0] }
+        guard let target = LiveProviderSmokeTests.targets.first(where: { $0.name == name }) else {
+            throw EvalError.invalidInput("provider")
+        }
+        return target
+    }
+
+    /// The model a workflow input names for `target`. Blank means OpenAI's app default; the other vendors have no
+    /// current default in the app (theirs are retired models), so a blank is refused before any paid call
+    /// rather than spent on a request every question would fail.
+    static func model(from input: String, for target: LiveProviderSmokeTests.Target) throws -> String {
+        let name = input.trimmingCharacters(in: .whitespaces)
+        if !name.isEmpty { return name }
+        guard target.provider.kind == .openAICompatible else { throw EvalError.invalidInput("model") }
+        return target.provider.defaultModel
+    }
+
     /// The question limit in a workflow input; blank means all. Anything but a positive integer is refused.
     static func limit(from input: String) throws -> Int? {
         let text = input.trimmingCharacters(in: .whitespaces)
