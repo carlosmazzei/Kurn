@@ -187,6 +187,16 @@ struct ChatKnowledgeStructureToolsTests {
         #expect(try await run("trace_influence", [:]).isError)
     }
 
+    @Test func traceInfluenceEndsWithTheDatedChangesTheClaimsState() async throws {
+        let output = try await run("trace_influence", ["entityID": .string(Self.migrate.uuidString)])
+        let lines = output.content.split(separator: "\n").map(String.init)
+        let change = try #require(lines.first { $0.hasPrefix("- change statusChanged | committed") })
+        #expect(change.contains("stated 2026-10-20") && change.contains("| claims "))
+        // Changes follow the steps they come from, and a plain entity with no dated claim lists none.
+        let step = try #require(lines.firstIndex { $0.contains("committed") && $0.hasPrefix("- ") && !$0.hasPrefix("- change") })
+        #expect(step < (try #require(lines.firstIndex(of: change))))
+    }
+
     @Test func openActionsLeaveOutDefinitelyCompletedOnes() async throws {
         let output = try await run("list_open_actions", [:])
         #expect(output.content.contains("- action \(Self.migrate.uuidString) | Migrate billing | status: committed (definite, since 2026-10-20)"

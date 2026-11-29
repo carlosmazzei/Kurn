@@ -134,8 +134,13 @@ extension ChatKnowledgeTools {
         guard let page = read.pages.first(where: { $0.entity.id == id }) else { throw Invalid("Unknown entityID.") }
         let steps = KnowledgeInfluenceTrace.trace(entityID: id, pages: read.pages)
         let header = "influence on entity \(id.uuidString) | \(ChatSourceToolText.field(page.entity.name, limit: 200))"
-            + "\nsteps in stated order (assertion | claim | qualifiers | meeting | speakers | replaces | evidence):"
-        return ChatKnowledgeToolText.output(header: header, lines: steps.map(ChatKnowledgeToolText.influence),
+            + "\nsteps in stated order (assertion | claim | qualifiers | meeting | speakers | replaces | evidence),"
+            + " then dated changes they state (change | what it became | replaced | stated | recorded | claims):"
+        // Derived on read from the same pages (the stored events are only a cache of this), never evidence.
+        let names = ChatKnowledgeToolText.names(read.pages)
+        let changes = KnowledgeEventDerivation.events(from: read.pages).filter { $0.entityID == id }
+        let lines = steps.map(ChatKnowledgeToolText.influence) + changes.map { ChatKnowledgeToolText.event($0, names: names) }
+        return ChatKnowledgeToolText.output(header: header, lines: lines,
                                             offset: params.offset, limit: params.limit, read: read)
     }
 
@@ -249,7 +254,8 @@ extension ChatKnowledgeTools {
             return (["entityID": uuid], ["entityID"],
                     "Trace what shaped one entity's current state, in stated order: each claim about or naming it, "
                         + "the earlier claims on the same subject and predicate it replaces, its meeting, speakers and "
-                        + "evidence IDs.")
+                        + "evidence IDs, then the dated changes (status, due date, owner) those claims state, marking "
+                        + "one learned after the day it changed as late.")
         case "list_open_actions":
             return (["entityID": uuid], [],
                     "List action items not definitely completed or cancelled, with status, assignees and due dates, "
