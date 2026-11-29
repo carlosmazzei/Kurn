@@ -147,16 +147,32 @@ extension ChatKnowledgeToolText {
         func shown(_ text: String, _ holding: KnowledgeTemporalState.Holding) -> String {
             holding.isTentative ? text + " (tentative)" : text
         }
-        let assigned = held.compactMap { holding -> String? in
+        // Each detail is shown once per distinct text; the claims listed are those of exactly the details shown.
+        func details(_ text: (KnowledgeTemporalState.Holding) -> String?, limit: Int)
+            -> (texts: [String], claims: Set<String>) {
+            var claimsByText: [String: Set<String>] = [:]
+            for holding in held {
+                guard let detail = text(holding) else { continue }
+                claimsByText[detail, default: []].formUnion(holding.claimIDs.map(\.uuidString))
+            }
+            let kept = Array(claimsByText.keys.sorted().prefix(limit))
+            return (kept, Set(kept.flatMap { claimsByText[$0] ?? [] }))
+        }
+        let assigned = details({ holding in
             guard (holding.predicate == .assignedTo && holding.direction == .outgoing)
                     || (holding.predicate == .owns && holding.direction == .incoming),
                   let other = holding.otherEntityID else { return nil }
             return shown(ChatSourceToolText.field(names[other] ?? "", limit: 100), holding)
-        }
-        if !assigned.isEmpty { line += " | assigned: " + Array(Set(assigned)).sorted().prefix(5).joined(separator: ", ") }
-        let due = held.filter { $0.predicate == .dueOn && $0.direction == .outgoing }
-            .compactMap { holding in holding.value.map { shown(valueText($0), holding) } }
-        if !due.isEmpty { line += " | due: " + Array(Set(due)).sorted().prefix(3).joined(separator: ", ") }
+        }, limit: 5)
+        if !assigned.texts.isEmpty { line += " | assigned: " + assigned.texts.joined(separator: ", ") }
+        let due = details({ holding in
+            guard holding.predicate == .dueOn && holding.direction == .outgoing, let value = holding.value else { return nil }
+            return shown(valueText(value), holding)
+        }, limit: 3)
+        if !due.texts.isEmpty { line += " | due: " + due.texts.joined(separator: ", ") }
+        // The claims the assignees and due dates above come from, so a cited detail can be traced to its evidence.
+        let detailClaims = assigned.claims.union(due.claims)
+        if !detailClaims.isEmpty { line += " | claims: " + detailClaims.sorted().joined(separator: ", ") }
         let anomalies = Set(action.projection.anomalies.map(\.code.rawValue)).sorted()
         if !anomalies.isEmpty { line += " | anomalies: " + anomalies.joined(separator: ", ") }
         return Rendered(text: line, omittedScalars: name.omittedScalars)

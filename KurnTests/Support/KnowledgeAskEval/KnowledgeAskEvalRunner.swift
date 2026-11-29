@@ -28,6 +28,8 @@ struct KnowledgeAskEvalRunner {
         let stop: String
         let answerTokens: AgentUsage
         let judgeTokens: AgentUsage
+        /// Why a failed `knowledge` answer fell short (K7.0); nil for a clean answer and for the variants without tools.
+        var failureClass: KnowledgeAskFailureClass?
     }
 
     struct Verdict: Decodable, Equatable {
@@ -72,7 +74,15 @@ struct KnowledgeAskEvalRunner {
         }
     }
 
-    static func tools(for variant: Variant, fixture: KnowledgeAskEvalFixture) -> [AgentTool] {
+    /// Keeps the text every tool returned, since the run's events carry none: what the run surfaced is what it was shown.
+    final class ToolOutputRecorder: @unchecked Sendable {
+        private let lock = NSLock()
+        private var outputs: [String] = []
+        func record(_ text: String) { lock.lock(); outputs.append(text); lock.unlock() }
+        var text: String { lock.lock(); defer { lock.unlock() }; return outputs.joined(separator: "\n") }
+    }
+
+    static func tools(for variant: Variant, fixture: KnowledgeAskEvalFixture, recorder: ToolOutputRecorder? = nil) -> [AgentTool] {
         guard variant == .knowledge else { return [] }
         let source = ChatKnowledgeSource(
             read: { _, selection in try fixture.read(selection: selection) },
@@ -84,13 +94,46 @@ struct KnowledgeAskEvalRunner {
             remoteConsent: { _ in true },
             coverage: { _ in fixture.coverage() })
         let today = fixture.today
-        return ChatKnowledgeTools.make(source: source, meetings: fixture.meetingIDs, provider: .openAI, now: { today })
+        let tools = ChatKnowledgeTools.make(source: source, meetings: fixture.meetingIDs, provider: .openAI, now: { today })
+        guard let recorder else { return tools }
+        return tools.map { tool in
+            AgentTool(spec: tool.spec, effect: tool.effect, requiresConfirmation: tool.requiresConfirmation,
+                      scheduling: tool.scheduling) { arguments, context in
+                let output = try await tool.executeWithContext(arguments, context)
+                recorder.record(output.content)
+                return output
+            }
+        }
+    }
+
+    // MARK: Failure class
+
+    /// What the run is known to have done, for `KnowledgeAskFailureClassifier`. The read is built from the golden
+    /// assertions, so everything expected is compiled and `extraction` cannot occur here. `clockMismatch` has no
+    /// signal in this evaluation, so a stated-but-surfaced fact that was misjudged is classified `temporal` by default.
+    static func diagnosis(for question: KnowledgeAskEvalFiles.Question, fixture: KnowledgeAskEvalFixture,
+                          toolOutput: String) -> KnowledgeAskFailureClassifier.Diagnosis {
+        let expected = Set(question.expected)
+        return .init(compiled: expected, connected: fixture.connected(expected),
+                     retrieved: fixture.retrievedRefs(in: toolOutput, among: expected), clockMismatch: false)
+    }
+
+    /// Content-free lines counting the failed answers per class, the dominant first, each with the step it points to.
+    static func classificationLines(_ variant: Variant, _ observations: [Observation]) -> [String] {
+        let failures = observations.compactMap(\.failureClass)
+        var lines = ["[ask-eval] failure_classes variant=\(variant.rawValue) questions=\(observations.count) failed=\(failures.count)"]
+        for entry in KnowledgeAskFailureClassifier.ranked(failures) {
+            lines.append("[ask-eval] failure_class variant=\(variant.rawValue) class=\(entry.failure.rawValue)"
+                         + " count=\(entry.count) remedy=\(entry.failure.remedy)")
+        }
+        return lines
     }
 
     // MARK: Answer
 
     struct Answer {
         let text: String
+        let toolOutput: String
         let toolCalls: Int
         let stop: String
         let usage: AgentUsage
@@ -101,8 +144,9 @@ struct KnowledgeAskEvalRunner {
         let harness = NativeHarness(model: model, limits: AgentLimits(maxTurns: 14, maxToolCalls: 28))
         var outcome: AgentRunOutcome?
         var toolCalls = 0
+        let recorder = ToolOutputRecorder()
         for try await event in harness.run(systemPrompt: Self.systemPrompt(for: variant, fixture: fixture), history: [],
-                                           prompt: question.question, tools: Self.tools(for: variant, fixture: fixture),
+                                           prompt: question.question, tools: Self.tools(for: variant, fixture: fixture, recorder: recorder),
                                            maxOutputTokens: 4_096) {
             switch event {
             case .toolFinished: toolCalls += 1
@@ -111,7 +155,7 @@ struct KnowledgeAskEvalRunner {
             }
         }
         guard let finished = outcome else { throw EvalError.noOutcome }
-        return Answer(text: finished.finalText, toolCalls: toolCalls, stop: finished.stopReason.rawValue, usage: finished.totalUsage)
+        return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls, stop: finished.stopReason.rawValue, usage: finished.totalUsage)
     }
 
     // MARK: Judge
@@ -187,8 +231,13 @@ struct KnowledgeAskEvalRunner {
             evidence: fixture.evidenceSegments(for: question.expected))
         let score = KnowledgeAnswerScorer.score(Self.observation(graded.verdict), against: expectation,
                                                 resolvable: fixture.segmentKeys)
+        let failure = variant == .knowledge
+            ? KnowledgeAskFailureClassifier.classify(score, expectation: expectation, diagnosis: Self.diagnosis(
+                for: question, fixture: fixture, toolOutput: given.toolOutput))
+            : nil
         return Observation(variant: variant, questionID: question.id, kind: question.kind, score: score,
-                           toolCalls: given.toolCalls, stop: given.stop, answerTokens: given.usage, judgeTokens: graded.usage)
+                           toolCalls: given.toolCalls, stop: given.stop, answerTokens: given.usage, judgeTokens: graded.usage,
+                           failureClass: failure)
     }
 
     // MARK: Report
@@ -203,6 +252,7 @@ struct KnowledgeAskEvalRunner {
             + " tool_calls=\(observation.toolCalls) stop=\(observation.stop)"
             + " input_tokens=\(observation.answerTokens.inputTokens) output_tokens=\(observation.answerTokens.outputTokens)"
             + " judge_input_tokens=\(observation.judgeTokens.inputTokens) judge_output_tokens=\(observation.judgeTokens.outputTokens)"
+            + (observation.failureClass.map { " failure_class=\($0.rawValue)" } ?? "")
     }
 
     /// The variants named in a workflow input; blank means all. A name that is not one is refused, never skipped.

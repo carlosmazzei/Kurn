@@ -51,6 +51,10 @@ struct KnowledgeAskFailureTests {
         #expect(classified == .lostHop)
     }
 
+    @Test func disconnectedFactsTheRunFullySurfacedAreNotBlamedOnTheIsland() {
+        #expect(Self.classify(Self.diagnosis(connected: false, retrieved: ["a1", "a2"])) == .temporal)
+    }
+
     @Test func aClockMixUpOutranksALostHop() {
         #expect(Self.classify(Self.diagnosis(retrieved: ["a1"], clock: true)) == .temporal)
     }

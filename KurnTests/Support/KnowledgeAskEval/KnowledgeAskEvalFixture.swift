@@ -233,6 +233,33 @@ struct KnowledgeAskEvalFixture {
         })
     }
 
+    /// The expected assertions a tool's text names: those whose fact ID (the one the tools print and take back) occurs in it.
+    func retrievedRefs(in text: String, among refs: Set<String>) -> Set<String> {
+        let lowered = text.lowercased()
+        return Set(refs.filter { ref in factIDs[ref].map { lowered.contains($0.uuidString.lowercased()) } ?? false })
+    }
+
+    /// Whether the entities of `refs`' assertions form one neighbourhood through the fixture's claims between entities
+    /// (a path through an entity no question names still joins them). Claims about one entity share it, so they are joined.
+    func connected(_ refs: Set<String>) -> Bool {
+        var parent: [String: String] = [:]
+        func find(_ node: String) -> String {
+            var root = node
+            while let next = parent[root], next != root { root = next }
+            parent[node] = root
+            return root
+        }
+        for assertion in expected.assertions {
+            parent[assertion.subject] = parent[assertion.subject] ?? assertion.subject
+            if let object = assertion.object, entityIDs[object] != nil {
+                parent[object] = parent[object] ?? object
+                parent[find(assertion.subject)] = find(object)
+            }
+        }
+        let subjects = Set(expected.assertions.filter { refs.contains($0.ref) }.map(\.subject))
+        return Set(subjects.map(find)).count <= 1
+    }
+
     private func name(_ reference: String?) -> String {
         reference.flatMap { target in expected.entities.first { $0.ref == target }?.name } ?? "?"
     }
