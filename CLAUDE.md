@@ -789,8 +789,11 @@ transcript past 350,000 characters is no prompt: `full_transcript` is skipped fo
 sent and the variant is left out of the `common` group (`common_group_excludes=`); the judge then reads the segments every
 claim rests on (`KnowledgeAskEvalFixture.judgeTranscript`: golden evidence, tempting spans and the question's citations, the only
 places a fact is planted) instead of the corpus. The knowledge tools read at most 16 meetings at once (`ChatKnowledgeGate`), so
-a corpus of more is refused before any paid call (`refused=knowledge_scope_over_16_meetings`) when `knowledge` or
-`knowledge_plus_sources` is asked for; `sources` has no such bound. Deliverables and systems are reserved per storyline and
+a corpus of more is refused before any paid call (`refused=knowledge_scope_over_16_meetings`, also recorded as a test issue so the run
+fails rather than reads as finished) when `knowledge` or `knowledge_plus_sources` is asked for; `sources` has no such bound. In excerpt
+mode the judge writes a cited meeting and time that matches no excerpt as `meeting/unseen`, which is neither resolvable nor allowed, so
+an extra citation it cannot see still counts against the answer. Deliverables, systems and projects are reserved per corpus (qualified
+variants keep the pools large enough for hundreds of meetings, and no name is part of another of its kind) and
 `validate.py` refuses two questions with the same words, so a score never depends on which storyline a question was matched to.
 The corpus is English only and its golden read is still perfect extraction, so it measures retrieval and token cost over
 long meetings, not extraction.

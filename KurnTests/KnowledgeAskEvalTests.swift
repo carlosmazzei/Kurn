@@ -304,11 +304,30 @@ struct KnowledgeAskEvalTests {
             """.utf8))
         let prompt = KnowledgeAskEvalRunner.judgePrompt(question, answer: "Yes.", fixture: long)
         #expect(prompt.contains("Transcript excerpts"))
+        // A time no excerpt shows is written as unseen, never left out, so the scorer can count it against the answer.
+        #expect(prompt.contains("meeting/unseen"))
         #expect(prompt.count < 20_000)
         let short = try Self.plantedFixture(meetings: 1, filler: 100)
         let whole = short.judgeTranscript(citable: [], maximumCharacters: KnowledgeAskEvalRunner.maximumTranscriptCharacters)
         #expect(!whole.isExcerpt)
         #expect(whole.text == short.transcriptText)
+        #expect(!KnowledgeAskEvalRunner.judgePrompt(question, answer: "Yes.", fixture: short).contains("unseen"))
+    }
+
+    @Test func aCitationTheJudgeCannotSeeCountsAgainstTheAnswer() throws {
+        let fixture = try Self.plantedFixture(meetings: 1, filler: 10)
+        let expectation = KnowledgeAnswerScorer.Expectation(
+            expected: ["a1"], forbidden: [], mustRefuse: false, citable: ["m1/s2"],
+            evidence: fixture.evidenceSegments(for: ["a1"]))
+        func score(_ cited: Set<String>) -> KnowledgeAnswerScorer.Score {
+            KnowledgeAnswerScorer.score(.init(stated: ["a1"], refused: false, cited: cited), against: expectation,
+                                        resolvable: fixture.segmentKeys)
+        }
+        #expect(score(["m1/s2"]).citationsGrounded)
+        // The allowed passage plus one the excerpt did not show: neither a segment of the fixture nor an allowed one.
+        let mixed = score(["m1/s2", "m1/unseen"])
+        #expect(!mixed.citationsResolvable)
+        #expect(!mixed.citationsGrounded)
     }
 
     @Test func aCorpusTheKnowledgeToolsCannotReadIsRefusedBeforeAnythingIsSpent() throws {
@@ -431,6 +450,8 @@ struct KnowledgeAskEvalTests {
         for name in Set(questions.map(\.fixture)).sorted() { fixtures[name] = try KnowledgeAskEvalFiles.fixture(name, in: corpus) }
         if let reason = KnowledgeAskEvalRunner.refusal(variants: variants, fixtures: Array(fixtures.values)) {
             print("[ask-eval] refused=\(reason)")
+            // A refusal is not a finished evaluation: fail the run, before anything is spent.
+            Issue.record("Ask evaluation refused before any paid call: \(reason)")
             return
         }
         print("[ask-eval] provider=\(target.name) judge_provider=\(judgeTarget.name) model=\(model) judge=\(judgeModel) questions=\(questions.count) variants=\(variants.map(\.rawValue).joined(separator: ","))")
