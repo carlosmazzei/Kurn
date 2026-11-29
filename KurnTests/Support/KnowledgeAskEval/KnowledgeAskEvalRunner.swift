@@ -189,6 +189,14 @@ struct KnowledgeAskEvalRunner {
         return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls, stop: finished.stopReason.rawValue, usage: finished.totalUsage)
     }
 
+    /// Whether the whole transcript is a sensible prompt: about 100k tokens at the pessimistic three and a half characters
+    /// each. A generated corpus of long meetings is far past any window, and sending it would only buy an overflow error.
+    static let maximumTranscriptCharacters = 350_000
+
+    static func transcriptFits(_ fixture: KnowledgeAskEvalFixture) -> Bool {
+        fixture.transcriptText.count <= maximumTranscriptCharacters
+    }
+
     // MARK: Judge
 
     static let judgeInstructions = """

@@ -225,13 +225,42 @@ struct KnowledgeAskEvalTests {
     }
 
     @Test func aMeetingTitleCarriesItsKindAndOrganizationForEveryVariant() throws {
-        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
-        for source in fixture.sources {
-            let id = try #require(fixture.meetingID(of: source.id))
-            let title = fixture.title(of: id)
-            #expect(title.contains(source.context))
-            if let organization = source.organization { #expect(title.contains(organization)) }
+        // The second fixture holds meetings with and without an organization; the first has none.
+        var withOrganization = 0
+        for name in ["en-moved-deadline", "en-three-contexts"] {
+            let fixture = try KnowledgeAskEvalFiles.fixture(name)
+            for source in fixture.sources {
+                let id = try #require(fixture.meetingID(of: source.id))
+                let title = fixture.title(of: id)
+                #expect(title.contains(source.context))
+                if let organization = source.organization {
+                    #expect(title.contains(organization))
+                    withOrganization += 1
+                }
+            }
         }
+        #expect(withOrganization > 0)
+    }
+
+    @Test func aCorpusFolderIsOnlyUsedWhenTheEnvironmentNamesOne() throws {
+        #expect(KnowledgeAskEvalFiles.corpus(nil) == nil)
+        #expect(KnowledgeAskEvalFiles.corpus("") == nil)
+        #expect(KnowledgeAskEvalFiles.corpus("/tmp/corpus")?.path == "/tmp/corpus")
+        // The default root is the committed golden set, so the offline tests never depend on the environment.
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline", in: nil)
+        #expect(KnowledgeAskEvalRunner.transcriptFits(fixture))
+    }
+
+    @Test func aTranscriptTooLongForAPromptIsNotSent() throws {
+        let text = String(repeating: "word ", count: 80_000)
+        let json = """
+            {"id":"long","language":"en","sources":[{"id":"m1","context":"internalMeeting","organization":null,\
+            "recordedAt":"2026-06-01T14:00:00Z","ingestedAt":"2026-06-01T15:00:00Z","segments":[{"id":"s1",\
+            "speaker":"Speaker 1","startMs":0,"endMs":1000,"text":"\(text)"}]}],\
+            "expected":{"entities":[],"assertions":[],"mustNotAssert":[]}}
+            """
+        let fixture = try KnowledgeAskEvalFixture(data: Data(json.utf8))
+        #expect(!KnowledgeAskEvalRunner.transcriptFits(fixture))
     }
 
     @Test func aGroupWithNothingScoredIsNotReportedAsZeroAverages() {
@@ -330,7 +359,9 @@ struct KnowledgeAskEvalTests {
                                             target: .init(provider: target.provider, modelIdentifier: model))
         let summaryClient = KnowledgeAskEvalRunner.llm(target, key: answerKey, model: model)
         let variants = try KnowledgeAskEvalRunner.variants(from: Self.environment["KURN_ASK_EVAL_VARIANTS"] ?? "")
-        var questions = try KnowledgeAskEvalFiles.questions()
+        // A generated corpus of long meetings when the workflow made one, else the golden fixtures.
+        let corpus = KnowledgeAskEvalFiles.corpus(Self.environment["KURN_ASK_EVAL_CORPUS"])
+        var questions = try KnowledgeAskEvalFiles.questions(in: corpus)
         if let limit = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_LIMIT"] ?? "") {
             questions = Array(questions.prefix(limit))
         }
@@ -338,10 +369,18 @@ struct KnowledgeAskEvalTests {
         var scored: [KnowledgeAskEvalRunner.Variant: [KnowledgeAskEvalRunner.Observation]] = [:]
         // One library per fixture, shared by the variants that run the app's harness over it.
         var libraries: [String: KnowledgeAskEvalLibrary] = [:]
+        // A fixture of long meetings is megabytes of JSON: read each once.
+        var fixtures: [String: KnowledgeAskEvalFixture] = [:]
         for variant in variants {
             var observations: [KnowledgeAskEvalRunner.Observation] = []
             for question in questions {
-                let fixture = try KnowledgeAskEvalFiles.fixture(question.fixture)
+                let fixture = try fixtures[question.fixture] ?? KnowledgeAskEvalFiles.fixture(question.fixture, in: corpus)
+                fixtures[question.fixture] = fixture
+                if variant == .fullTranscript, !KnowledgeAskEvalRunner.transcriptFits(fixture) {
+                    // Nothing is sent: the transcript is no prompt, and that is itself the result for this variant.
+                    print("[ask-eval] variant=\(variant.rawValue) question=\(question.id) skipped=transcript_too_long")
+                    continue
+                }
                 do {
                     var library: KnowledgeAskEvalLibrary?
                     if variant.usesAppHarness {

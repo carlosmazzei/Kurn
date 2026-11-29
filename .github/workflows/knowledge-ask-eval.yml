@@ -37,6 +37,14 @@ on:
         description: "Judge model (blank only for an openai judge; anthropic and google need an explicit model)"
         type: string
         default: ""
+      corpus_meetings:
+        description: "Meetings of a generated long-meeting corpus (30 min to 3 h, up to 10 speakers; at least 3). Blank = the golden fixtures. Leave full_transcript out of variants: such a transcript is no prompt and is skipped"
+        type: string
+        default: ""
+      corpus_seed:
+        description: "Seed of the generated corpus: the same seed and size give the same meetings and questions"
+        type: string
+        default: "7"
 
 permissions:
   contents: read
@@ -78,6 +86,18 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             build-for-testing \
             | tee "$RUNNER_TEMP/build.log"
+
+      # Invented from a seed, nothing real and nothing committed (Tools/evaluation/synthetic_meetings). The test reads it
+      # from KURN_ASK_EVAL_CORPUS; without it the committed golden fixtures are used.
+      - name: Generate the long-meeting corpus
+        if: ${{ inputs.corpus_meetings != '' }}
+        env:
+          CORPUS_MEETINGS: ${{ inputs.corpus_meetings }}
+          CORPUS_SEED: ${{ inputs.corpus_seed }}
+        run: |
+          python3 Tools/evaluation/synthetic_meetings/generate.py \
+            --out "$RUNNER_TEMP/corpus" --meetings "$CORPUS_MEETINGS" --seed "$CORPUS_SEED"
+          echo "TEST_RUNNER_KURN_ASK_EVAL_CORPUS=$RUNNER_TEMP/corpus" >> "$GITHUB_ENV"
 
       - name: Run the evaluation
         env:

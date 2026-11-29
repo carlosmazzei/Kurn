@@ -775,6 +775,20 @@ other. Each failed `knowledge` answer is classified with KurnCore's `KnowledgeAs
 tests in that suite (fixture to read, prompts, verdict parsing, report lines) run in every CI; the K5.4 variants A and B
 (hybrid transcript search, a plain Markdown wiki) and C–F are not built.
 
+**A corpus of long meetings (K7.0).** The golden fixtures are a few segments long, so a transcript fits in the prompt and the
+token saving the knowledge layer is for cannot show. `Tools/evaluation/synthetic_meetings/generate.py` (stdlib Python, tested on
+Linux in `static-policy` through `Tools/tests/test_synthetic_meetings.py`) writes a `kurn.knowledge-fixture` and its questions
+from a seed: `--meetings` of 30 minutes to 3 hours, up to 10 speakers, generic discussion on data, AI, budget and technology
+management, with planted facts (a budget proposed then approved at another amount, a deadline that moves twice and changes
+owner, a team that blocks a project, a rejected migration, a topic nobody discussed) and a look-alike for each that must not be
+confused with it. Everything is invented and the output is never committed; `validate.py` refuses a corpus whose quote is not
+verbatim, whose reference does not resolve, whose shape the predicate registry would refuse or whose generic discussion names a
+planted entity or carries a figure. The workflow's `corpus_meetings` and `corpus_seed` inputs generate it and point
+`KURN_ASK_EVAL_CORPUS` at it; only the paid run reads that variable, so the offline tests keep the committed fixtures. A
+transcript past 350,000 characters is no prompt: `full_transcript` is skipped for it (`skipped=transcript_too_long`) and nothing is
+sent. The corpus is English only and its golden read is still perfect extraction, so it measures retrieval and token cost over
+long meetings, not extraction.
+
 ### Measuring accuracy (WER / DER)
 
 `KurnTests/Support/Evaluation/` implements the two standard metrics, so an

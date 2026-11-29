@@ -307,8 +307,16 @@ enum KnowledgeAskEvalFiles {
         .deletingLastPathComponent().deletingLastPathComponent()
     static let fixtures = root.appendingPathComponent("Packages/KurnCore/Tests/KurnCoreTests/Fixtures")
 
-    static func fixture(_ name: String) throws -> KnowledgeAskEvalFixture {
-        try KnowledgeAskEvalFixture(data: Data(contentsOf: fixtures.appendingPathComponent("knowledge/\(name).json")))
+    /// A generated corpus (`Tools/evaluation/synthetic_meetings`) when `KURN_ASK_EVAL_CORPUS` names its folder, in the same
+    /// layout as `fixtures`; nil reads the golden set in the checkout. Only the paid run reads it, so the offline tests
+    /// keep checking the committed fixtures whatever the environment says.
+    static func corpus(_ path: String?) -> URL? {
+        guard let path, !path.isEmpty else { return nil }
+        return URL(fileURLWithPath: path, isDirectory: true)
+    }
+
+    static func fixture(_ name: String, in root: URL? = nil) throws -> KnowledgeAskEvalFixture {
+        try KnowledgeAskEvalFixture(data: Data(contentsOf: (root ?? fixtures).appendingPathComponent("knowledge/\(name).json")))
     }
 
     struct Question: Decodable {
@@ -327,8 +335,8 @@ enum KnowledgeAskEvalFiles {
 
     private struct QuestionFile: Decodable { let questions: [Question] }
 
-    static func questions() throws -> [Question] {
-        let data = try Data(contentsOf: fixtures.appendingPathComponent("knowledge-questions/questions.json"))
+    static func questions(in root: URL? = nil) throws -> [Question] {
+        let data = try Data(contentsOf: (root ?? fixtures).appendingPathComponent("knowledge-questions/questions.json"))
         return try JSONDecoder().decode(QuestionFile.self, from: data).questions
     }
 }

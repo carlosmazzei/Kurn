@@ -1,0 +1,184 @@
+import copy
+import io
+import json
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+
+DIR = Path(__file__).resolve().parents[2] / "Tools/evaluation/synthetic_meetings"
+sys.path.insert(0, str(DIR))
+
+import generate  # noqa: E402
+import validate  # noqa: E402
+
+
+def corpus(seed=7, meetings=6, **options):
+    options.setdefault("min_minutes", 30)
+    options.setdefault("max_minutes", 60)
+    return generate.generate(seed=seed, meetings=meetings, **options)
+
+
+class GeneratedCorpusTests(unittest.TestCase):
+    def test_the_output_depends_only_on_the_seed_and_the_options(self):
+        self.assertEqual(corpus(7), corpus(7))
+        self.assertNotEqual(corpus(7)[0]["sources"], corpus(8)[0]["sources"])
+
+    def test_every_seed_and_size_is_sound(self):
+        for seed in range(1, 6):
+            for meetings in (3, 6, 12):
+                fixture, questions = corpus(seed, meetings)
+                self.assertEqual(validate.problems(fixture, questions), [], f"seed {seed} meetings {meetings}")
+
+    def test_meetings_are_as_long_and_as_crowded_as_asked(self):
+        fixture, _ = generate.generate(seed=3, meetings=10, max_speakers=10)
+        minutes = [source["segments"][-1]["endMs"] / 60_000 for source in fixture["sources"]]
+        self.assertTrue(all(30 <= value <= 185 for value in minutes), minutes)
+        self.assertGreater(max(minutes), 120)  # the default range reaches the hours a real meeting does
+        speakers = [len({seg["speaker"] for seg in source["segments"]}) for source in fixture["sources"]]
+        self.assertTrue(all(1 <= count <= 10 for count in speakers), speakers)
+        self.assertGreater(max(speakers), 5)
+
+    def test_a_smaller_speaker_limit_is_respected(self):
+        fixture, _ = corpus(max_speakers=3)
+        for source in fixture["sources"]:
+            self.assertLessEqual(len({seg["speaker"] for seg in source["segments"]}), 3)
+
+    def test_every_golden_quote_is_verbatim_in_the_segment_it_cites(self):
+        fixture, _ = corpus()
+        texts = {(s["id"], seg["id"]): seg["text"] for s in fixture["sources"] for seg in s["segments"]}
+        cited = [e for a in fixture["expected"]["assertions"] for e in a["evidence"]] + fixture["expected"]["mustNotAssert"]
+        self.assertTrue(cited)
+        for evidence in cited:
+            for segment_id in evidence["segmentIDs"]:
+                self.assertIn(evidence["quote"], texts[(evidence["source"], segment_id)])
+
+    def test_each_storyline_has_a_look_alike_that_is_not_the_same_fact(self):
+        fixture, questions = corpus(meetings=8, storylines=4)
+        self.assertGreaterEqual(len(fixture["expected"]["mustNotAssert"]), 4)
+        for item in questions["questions"]:
+            if item["kind"] != "absence":
+                self.assertTrue(item["expected"], item["id"])
+        kinds = {item["kind"] for item in questions["questions"]}
+        self.assertEqual(kinds, {"fact", "temporal", "absence"})
+
+    def test_a_topic_nobody_discussed_is_a_question_to_decline(self):
+        fixture, questions = corpus()
+        absent = [q for q in questions["questions"] if q["id"].endswith("-absence")]
+        self.assertEqual(len(absent), 1)
+        self.assertTrue(absent[0]["mustRefuse"])
+        self.assertEqual(absent[0]["expected"], [])
+        text = json.dumps(fixture["sources"]).lower()
+        for topic in generate.UNDISCUSSED:
+            self.assertNotIn(topic.replace("the ", "", 1), text)
+
+    def test_citations_name_segments_that_exist(self):
+        fixture, questions = corpus()
+        keys = {f"{s['id']}/{seg['id']}" for s in fixture["sources"] for seg in s["segments"]}
+        for item in questions["questions"]:
+            self.assertTrue(set(item["citable"]) <= keys, item["id"])
+
+    def test_storylines_scale_with_the_option(self):
+        small, _ = corpus(meetings=10, storylines=2)
+        large, _ = corpus(meetings=10, storylines=8)
+        self.assertLess(len(small["expected"]["assertions"]), len(large["expected"]["assertions"]))
+
+    def test_a_filler_free_of_the_plot_is_what_keeps_the_golden_set_complete(self):
+        fixture, questions = corpus()
+        self.assertEqual(validate.problems(fixture, questions), [])
+        spoiled = copy.deepcopy(fixture)
+        name = spoiled["expected"]["entities"][0]["name"]
+        spoiled["sources"][0]["segments"][0]["text"] = f"We talked about {name} again."
+        self.assertTrue(any("generic discussion names" in p for p in validate.problems(spoiled, questions)))
+        figure = copy.deepcopy(fixture)
+        figure["sources"][0]["segments"][0]["text"] = "We spent 40 percent more."
+        self.assertTrue(any("a figure" in p for p in validate.problems(figure, questions)))
+
+
+class ValidatorTests(unittest.TestCase):
+    def setUp(self):
+        self.fixture, self.questions = corpus()
+
+    def found(self, fixture=None, questions=None):
+        return validate.problems(fixture or self.fixture, questions or self.questions)
+
+    def test_a_quote_that_is_not_in_its_segment_is_reported(self):
+        fixture = copy.deepcopy(self.fixture)
+        fixture["expected"]["assertions"][0]["evidence"][0]["quote"] = "never said"
+        self.assertTrue(any("not verbatim" in p for p in self.found(fixture)))
+
+    def test_an_assertion_shape_the_registry_would_refuse_is_reported(self):
+        fixture = copy.deepcopy(self.fixture)
+        fixture["expected"]["assertions"][0]["predicate"] = "dueOn"
+        self.assertTrue(any("not allowed" in p for p in self.found(fixture)))
+
+    def test_unknown_references_are_reported(self):
+        questions = copy.deepcopy(self.questions)
+        questions["questions"][0]["expected"].append("a999")
+        questions["questions"][0]["forbidden"].append(999)
+        questions["questions"][0]["citable"].append("m1/s999999")
+        found = self.found(questions=questions)
+        self.assertTrue(any("unknown expected" in p for p in found))
+        self.assertTrue(any("unknown forbidden" in p for p in found))
+        self.assertTrue(any("unresolvable citation" in p for p in found))
+
+    def test_a_meeting_outside_the_length_or_speaker_limits_is_reported(self):
+        fixture = copy.deepcopy(self.fixture)
+        fixture["sources"][0]["segments"] = fixture["sources"][0]["segments"][:3]
+        self.assertTrue(any("length" in p for p in self.found(fixture)))
+        crowded = copy.deepcopy(self.fixture)
+        for index, segment in enumerate(crowded["sources"][0]["segments"][:11]):
+            segment["speaker"] = f"Speaker {index + 1}"
+        self.assertTrue(any("speakers" in p for p in self.found(crowded)))
+
+    def test_time_must_move_forward_and_ids_be_unique(self):
+        fixture = copy.deepcopy(self.fixture)
+        segments = fixture["sources"][0]["segments"]
+        segments[2]["startMs"] = 0
+        segments[3]["id"] = segments[1]["id"]
+        found = self.found(fixture)
+        self.assertTrue(any("time not increasing" in p for p in found))
+        self.assertTrue(any("duplicate segment id" in p for p in found))
+
+    def test_a_question_with_neither_an_answer_nor_a_refusal_is_reported(self):
+        questions = copy.deepcopy(self.questions)
+        questions["questions"][0]["expected"] = []
+        questions["questions"][0]["mustRefuse"] = False
+        self.assertTrue(any("nothing expected" in p for p in self.found(questions=questions)))
+
+
+class CommandLineTests(unittest.TestCase):
+    def run_cli(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = generate.main(list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def test_it_writes_the_layout_the_evaluation_reads(self):
+        with tempfile.TemporaryDirectory() as folder:
+            code, out, _ = self.run_cli("--out", folder, "--seed", "5", "--meetings", "4", "--max-minutes", "40")
+            self.assertEqual(code, 0)
+            self.assertIn("synthetic-s5-m4", out)
+            fixture = json.loads((Path(folder) / "knowledge/synthetic-s5-m4.json").read_text())
+            questions = json.loads((Path(folder) / "knowledge-questions/questions.json").read_text())
+            self.assertEqual(fixture["format"], "kurn.knowledge-fixture")
+            self.assertEqual(questions["format"], "kurn.knowledge-questions")
+            self.assertTrue(all(q["fixture"] == fixture["id"] for q in questions["questions"]))
+
+    def test_it_refuses_options_that_cannot_make_a_sound_corpus(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for args in (["--meetings", "2"], ["--max-speakers", "11"], ["--min-minutes", "5", "--max-minutes", "400"],
+                         ["--storylines", "0"]):
+                with self.assertRaises(SystemExit, msg=str(args)):
+                    self.run_cli("--out", folder, *args)
+            self.assertEqual(list(Path(folder).iterdir()), [])
+
+    def test_it_runs_out_of_names_with_a_message_not_a_crash(self):
+        with self.assertRaises(SystemExit) as raised:
+            generate.generate(seed=1, meetings=60, storylines=200)
+        self.assertIn("exhausted", str(raised.exception))
+
+
+if __name__ == "__main__":
+    unittest.main()
