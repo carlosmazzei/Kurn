@@ -396,6 +396,22 @@ struct KnowledgeWikiProjectionTests {
         #expect(try await publish(f) == projection)
     }
 
+    @Test func eventsInAnIncompatibleShapeAreDroppedWithoutLosingThePayload() async throws {
+        let f = try fixture()
+        try await compile(f, withAction: true)
+        let projection = try await publish(f)
+        var object = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(projection)) as? [String: Any])
+        object["events"] = [["kind": 42]]
+        let decoded = try JSONDecoder().decode(KnowledgeWikiProjection.self, from: JSONSerialization.data(withJSONObject: object))
+        #expect(decoded.events == nil)
+        #expect(decoded.pages == projection.pages && decoded.snapshot == projection.snapshot)
+        // Anything but the events stays strict.
+        object["pages"] = "not pages"
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(KnowledgeWikiProjection.self, from: JSONSerialization.data(withJSONObject: object))
+        }
+    }
+
     @Test func aProjectionWithNoDatedClaimsCarriesAnEmptyEventList() async throws {
         let f = try fixture()
         try await compile(f)
