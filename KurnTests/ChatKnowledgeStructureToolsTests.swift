@@ -201,7 +201,8 @@ struct ChatKnowledgeStructureToolsTests {
         let action = UUID(), first = UUID(), second = UUID(), undated = UUID()
         let entities: [KnowledgeWikiSnapshot.Entity] = [
             .init(id: action, kind: .actionItem, name: "Hand over"),
-            .init(id: first, kind: .person, name: "Ana Lima"), .init(id: second, kind: .person, name: "Ana Lima"),
+            .init(id: first, kind: .person, name: String(repeating: "A", count: 400)),
+            .init(id: second, kind: .person, name: String(repeating: "A", count: 400)),
             .init(id: undated, kind: .actionItem, name: "Someday"),
         ]
         // Both are stated for days before the claims were recorded, so the changes were learned late.
@@ -216,8 +217,9 @@ struct ChatKnowledgeStructureToolsTests {
         }
         let swap = try await run("trace_influence", ["entityID": .string(action.uuidString)], source: source)
         let change = try #require(swap.content.split(separator: "\n").map(String.init)
-            .first { $0.hasPrefix("- change assigned | Ana Lima (\(second.uuidString))") })
-        #expect(change.contains("replaced Ana Lima (\(first.uuidString))") && change.contains("(late)"))
+            .first { $0.hasPrefix("- change assigned | ") && $0.contains("(\(second.uuidString))") })
+        // Even a very long name keeps the ID that tells the two people apart.
+        #expect(change.contains("(\(first.uuidString))") && change.contains("(late)"))
         // An entity whose claims state no date has no dated change to list.
         let plain = try await run("trace_influence", ["entityID": .string(undated.uuidString)], source: source)
         #expect(!plain.content.contains("- change "))
