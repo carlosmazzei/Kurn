@@ -760,10 +760,11 @@ between runs, like the pipeline evaluation.
 
 ### Ask evaluation (K7.0)
 
-`.github/workflows/knowledge-ask-eval.yml` (`workflow_dispatch` only, since it spends API credit, gated by the `paid-evals` environment; secret
-`OPENAI_API_KEY`) runs `KnowledgeAskEvalTests` with `KURN_ASK_EVAL=1`: every question of
-`Fixtures/knowledge-questions` (synthetic) under each variant, through the app's own OpenAI client and
-`NativeHarness`. Variants: `closed_book` (no sources), `full_transcript` (the fixture's transcripts in the system
+`.github/workflows/knowledge-ask-eval.yml` (`workflow_dispatch` only, since it spends API credit, gated by the `paid-evals` environment; secrets
+`OPENAI_API_KEY`/`ANTHROPIC_API_KEY`/`GEMINI_API_KEY`) runs `KnowledgeAskEvalTests` with `KURN_ASK_EVAL=1`: every question of
+`Fixtures/knowledge-questions` (synthetic) under each variant, through the app's own client for the provider the
+`provider` input names (OpenAI when blank; Anthropic and Google use `LiveProviderSmokeTests.targets`) and `NativeHarness`.
+The judge follows the answering provider unless `judge_provider` names another, so two vendors can be compared under one judge. Variants: `closed_book` (no sources), `full_transcript` (the fixture's transcripts in the system
 prompt, no tools) and `knowledge` (the K5.1 tools over a read built from the fixture's golden assertions, under
 `HarnessChatService.knowledgePolicy`, no transcripts). A second, tool-less call judges the answer against the
 expected assertions and the tempting `mustNotAssert` ones; `KnowledgeAnswerScorer` scores the verdict. The citations
@@ -772,7 +773,7 @@ the scorer needs one of each stated claim's own evidence segments. An unreadable
 empty answer, and `[ask-eval]` summaries report what was attempted plus a `common` group over the questions every
 variant scored; an unknown variant or a non-positive `limit` is refused before any paid call. `[ask-eval]` lines carry the question ID, kind, scores, tool
 calls and tokens, never a prompt, an answer or a key, and there is no pass/fail threshold: runs are compared with each
-other. Inputs are `limit` (default 3, so a first run shows the cost), `variants` and the two model names. The offline
+other. Inputs are `limit` (default 3, so a first run shows the cost: type 30 for the whole set, since an empty field falls back to the default), `variants`, the two providers and the two model names. The offline
 tests in that suite (fixture to read, prompts, verdict parsing, report lines) run in every CI; the K5.4 variants A and B
 (hybrid transcript search, a plain Markdown wiki) and C–F are not built.
 

@@ -1,31 +1,40 @@
 name: Knowledge Ask evaluation
 
 # K7.0 on demand only: it spends API credit, so it never runs on a push or a pull request. It asks the
-# real model (OPENAI_API_KEY) every question of `Fixtures/knowledge-questions` (synthetic, English and
+# real model (OpenAI by default; Anthropic or Google through `provider`) every question of `Fixtures/knowledge-questions` (synthetic, English and
 # Portuguese) under each variant — closed book, full transcript, and the compiled-knowledge tools of K5.1
 # — through the app's own client and the agent harness, then has a second call judge the answer against
 # the assertions the question expects and the tempting ones it must not state. `KnowledgeAnswerScorer`
 # scores it. The job prints `[ask-eval]` lines (scores, tool calls, tokens) and no prompt, answer or key.
 # There is no pass/fail threshold: the runs are compared with each other, like the pipeline evaluation.
-# Start with a small `limit` to see what a full run costs.
+# Start with a small `limit` to see what a full run costs. The judge follows the answering provider unless
+# `judge_provider` names another, which keeps a model from grading its own answers when the two are compared.
 
 on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Questions to ask (blank = all 30)"
+        description: "Questions to ask: type 30 for the whole set (an empty field falls back to this default)"
         type: string
         default: "3"
       variants:
         description: "Comma-separated: closed_book, full_transcript, knowledge (blank = all)"
         type: string
         default: ""
+      provider:
+        description: "Answering provider: openai, anthropic or google (blank = openai)"
+        type: string
+        default: ""
       model:
-        description: "Answering model (blank = the app's OpenAI default)"
+        description: "Answering model (blank = that provider's app default)"
+        type: string
+        default: ""
+      judge_provider:
+        description: "Judge provider: openai, anthropic or google (blank = the answering provider)"
         type: string
         default: ""
       judge_model:
-        description: "Judge model (blank = the app's OpenAI default)"
+        description: "Judge model (blank = that provider's app default)"
         type: string
         default: ""
 
@@ -76,6 +85,10 @@ jobs:
           # TEST_RUNNER_ prefix, which it strips.
           TEST_RUNNER_KURN_ASK_EVAL: "1"
           TEST_RUNNER_OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TEST_RUNNER_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TEST_RUNNER_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TEST_RUNNER_KURN_ASK_EVAL_PROVIDER: ${{ inputs.provider }}
+          TEST_RUNNER_KURN_ASK_EVAL_JUDGE_PROVIDER: ${{ inputs.judge_provider }}
           TEST_RUNNER_KURN_ASK_EVAL_LIMIT: ${{ inputs.limit }}
           TEST_RUNNER_KURN_ASK_EVAL_VARIANTS: ${{ inputs.variants }}
           TEST_RUNNER_KURN_ASK_EVAL_MODEL: ${{ inputs.model }}
