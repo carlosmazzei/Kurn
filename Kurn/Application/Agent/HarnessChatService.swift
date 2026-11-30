@@ -146,11 +146,20 @@ struct HarnessChatService {
             })
         // Knowledge is a source part (K5.3): only meetings whose parts select it are offered to the gate.
         let knowledgeIDs = ids.filter { effective.parts(for: $0).contains(.knowledge) }
+        var knowledgeMeetings: Set<UUID> = []
         if let knowledge, !knowledgeIDs.isEmpty,
            let meetings = ChatKnowledgeGate.meetings(knowledgeIDs, source: knowledge, provider: provider) {
             tools += ChatKnowledgeTools.make(source: knowledge, meetings: meetings, provider: provider, now: now)
+            knowledgeMeetings = meetings
         }
         let offersKnowledge = tools.contains { ChatKnowledgeTools.names.contains($0.spec.name) }
+        // K7.3: a map of what the knowledge holds, read once per run so every request of it (and the refreshes) agree.
+        let brief: String?
+        if offersKnowledge, let knowledge {
+            brief = await ChatKnowledgeBrief.text(source: knowledge, meetings: knowledgeMeetings, provider: provider)
+        } else {
+            brief = nil
+        }
         try Task.checkCancellation()
         let refresh = try await refreshMetadata(provider, modelIdentifier, contextWindows)
         // What the model can do, recorded with the run (NH07, C03): the chat cannot work without tools.
@@ -177,8 +186,9 @@ struct HarnessChatService {
                                     retryPolicy: .standard, confirm: confirmChange,
                                     diagnosticSink: { HarnessDiagnostics.record($0) })
             // A document tool changes the index the prompt lists; the next request sees it (C12).
-            .refreshingSystemPrompt { [now, zone] in
-                try? await Self.system(artifacts: workspace.snapshot(), knowledge: offersKnowledge, now: now(), timeZone: zone).text
+            .refreshingSystemPrompt { [now, zone, brief] in
+                try? await Self.system(artifacts: workspace.snapshot(), knowledge: offersKnowledge, brief: brief,
+                                       now: now(), timeZone: zone).text
             }
             // The conversation's identity keys the vendor's prompt cache: every request of a run, and
             // the conversation's later runs, resend the same stable prefix.
@@ -190,7 +200,7 @@ struct HarnessChatService {
         }
         return PreparedRun(
             harness: harness,
-            system: try Self.system(artifacts: artifacts, knowledge: offersKnowledge, now: now(), timeZone: zone),
+            system: try Self.system(artifacts: artifacts, knowledge: offersKnowledge, brief: brief, now: now(), timeZone: zone),
             history: replayed,
             question: question, tools: tools,
             resolution: resolution, context: try AgentRunContext(sessionID: sessionID),
@@ -206,12 +216,14 @@ struct HarnessChatService {
     /// a stable prefix; `documents` is the conversation's document index, the one section a
     /// document mutation changes (and the only one the next run records as a patch).
     /// `knowledge` adds the K5.2 query policy, only when the run offers the knowledge tools.
-    static func system(artifacts: [ChatDocumentArtifact], knowledge: Bool = false, now: Date = Date(),
+    /// `brief` (K7.3) adds the `knowledge_brief` section after the policy, only when knowledge is offered.
+    static func system(artifacts: [ChatDocumentArtifact], knowledge: Bool = false, brief: String? = nil, now: Date = Date(),
                        timeZone: TimeZone = .current, locale: Locale = .current) throws -> AgentSystemPrompt {
         let index = try JSONValue.array(artifacts.map {
             .object(["id": .string($0.id.uuidString), "title": .string($0.title), "version": .number(Double($0.version))])
         }).encodedString()
-        let policy: [AgentSystemPrompt.Section] = knowledge ? [.init(name: "knowledge_policy", text: knowledgePolicy)] : []
+        var policy: [AgentSystemPrompt.Section] = knowledge ? [.init(name: "knowledge_policy", text: knowledgePolicy)] : []
+        if knowledge, let brief { policy.append(.init(name: "knowledge_brief", text: brief)) }
         // Last, where a patch that adds or removes it replays it (`AgentSystemPrompt.patch`).
         return try AgentSystemPrompt(sections: [
             .init(name: "instructions", text: instructions),
@@ -269,6 +281,8 @@ struct HarnessChatService {
         compare_state, list_open_actions or get_graph only for what the pack does not show. Each fact keeps its modality, negation and time:
         report proposed, disputed or negated claims as such, never as agreed. Cite a fact through its
         meeting and the [m:ss] its evidence gives (get_evidence).
+        The knowledge_brief section, when present, maps what the compiled knowledge holds (its busiest entities, open
+        actions and latest changes): use it to choose what to query, never as evidence or as a fact to state.
         Knowledge holds only what was compiled. Call get_coverage (without a meetingID it lists every meeting knowledge may cover, compiled or not) before answering: for
         any meeting not compiled, stale or not fully examined, and for meetings without knowledge, use
         the other source tools you have (search, read_transcript, read_summary) for that meeting, or say

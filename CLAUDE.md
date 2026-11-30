@@ -3997,8 +3997,13 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   its newest stated changes (`KnowledgeEventDerivation`) and the evidence ID of each of its newest claims
   (`KnowledgeInfluenceTrace`), in that order. Every section is the same projection the single-purpose tools use, computed
   on read and never stored, so a retracted claim drops out on the next call; its page is 60 lines (40 by default) where
-  the other tools' is 20. `knowledge_policy` sends the model to it first for one entity. The `knowledge_brief` system
-  section (top entities, open actions, recent changes) is not built yet.
+  the other tools' is 20. `knowledge_policy` sends the model to it first for one entity.
+  **`knowledge_brief` (K7.3)** is the system-prompt section after the policy, present only when the run offers the
+  knowledge tools: KurnCore's `KnowledgeBrief` (the 8 busiest entities, the 5 action items whose latest stated status
+  is not a closure, the 5 latest stated changes, with their IDs and the counts) worded by `ChatKnowledgeBrief`. It is
+  read once per run from a fresh authorized read, reads no clock (so it changes only with the knowledge, and a
+  `systemPatch` carries only that section), holds no quote and is a map for choosing what to query, never evidence; a
+  refused or failed read means no section, not a failed run.
 - **`get_coverage` is the K2.2 coverage measure**, not a projection of the browser read: `ChatKnowledgeSource.coverage`
   reads `KnowledgeStore.coverageRead` (the maintenance report's per-recording examined/total segment counts and
   state, grouped by meeting, under the same `.semanticLint` source authorization, without the wiki, catalog or
