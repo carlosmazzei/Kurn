@@ -70,7 +70,7 @@ struct ChatKnowledgeContextPackTests {
         let output = try await run(["entityID": .string(Self.action.uuidString)])
         #expect(!output.isError)
         let all = lines(output)
-        #expect(all[0].contains("entity \(Self.action.uuidString) | Migrate billing") && all[0].contains("context pack as known and holding now"))
+        #expect(all[0].contains("entity \(Self.action.uuidString) | Migrate billing") && all[0].contains("context pack: state holding at now"))
         // State first, then the neighbourhood, the changes and the evidence, each in its own kind of line.
         let state = try #require(all.firstIndex { $0.hasPrefix("- state |") && $0.contains("hasStatus committed") })
         #expect(all[state].contains("certainty: definite") && all[state].contains("| claims "))
@@ -91,7 +91,7 @@ struct ChatKnowledgeContextPackTests {
         let before = try await run(["entityID": .string(Self.action.uuidString), "at": .string("2026-10-10")])
         let stateBefore = lines(before).filter { $0.hasPrefix("- state |") }
         #expect(!stateBefore.contains { $0.contains("hasStatus committed") })
-        #expect(lines(before)[0].contains("holding the end of 2026-10-10"))
+        #expect(lines(before)[0].contains("state holding at the end of 2026-10-10"))
         let after = try await run(["entityID": .string(Self.action.uuidString), "at": .string("2026-10-25")])
         #expect(lines(after).contains { $0.hasPrefix("- state |") && $0.contains("hasStatus committed") })
     }
@@ -124,13 +124,13 @@ struct ChatKnowledgeContextPackTests {
                                      meetingTitles: [Self.meeting: "Planning"])
         }
         let first = try await run(["entityID": .string(hub.uuidString)], read: wide)
-        #expect(first.content.contains("neighbours cut: only the 10 nearest are shown"))
+        #expect(first.content.contains("neighbours or relationships cut: up to 10 neighbours and 16 relationships"))
         #expect(lines(first).filter { $0.hasPrefix("- node ") }.count == ChatKnowledgeTools.contextPackNeighbours)
         // The notice is in the header, so a later page carries it too.
         let last = try await run(["entityID": .string(hub.uuidString), "offset": .number(20)], read: wide)
-        #expect(last.content.contains("neighbours cut: only the 10 nearest are shown"))
+        #expect(last.content.contains("neighbours or relationships cut: up to 10 neighbours and 16 relationships"))
         // Within the bound nothing is announced.
-        #expect(!(try await run(["entityID": .string(Self.action.uuidString)])).content.contains("neighbours cut"))
+        #expect(!(try await run(["entityID": .string(Self.action.uuidString)])).content.contains("relationships cut"))
     }
 
     @Test func theNewestChangesAreTheLatestStatedNotTheLatestCompiled() async throws {
@@ -152,6 +152,26 @@ struct ChatKnowledgeContextPackTests {
         // The eight latest by stated date, in that order: the third through the tenth.
         let stated = changes.compactMap { $0.components(separatedBy: "| stated ").dropFirst().first?.prefix(10) }.map(String.init)
         #expect(stated == (3...10).map { String(format: "2026-10-%02d", $0) })
+    }
+
+    @Test func manyClaimsAboutOneNeighbourDoNotHideAnothersOnlyLink() async throws {
+        let hub = UUID(), loud = UUID(), quiet = UUID()
+        let entities: [KnowledgeWikiSnapshot.Entity] = [
+            .init(id: hub, kind: .project, name: "Hub"), .init(id: loud, kind: .team, name: "Loud team"),
+            .init(id: quiet, kind: .team, name: "Quiet team"),
+        ]
+        // Twenty claims that one team blocks the project, and a single one that it depends on another.
+        let facts = (0..<20).map { _ in Self.fact(loud, .blocks, object: hub) } + [Self.fact(hub, .dependsOn, object: quiet)]
+        let crowded: @Sendable () throws -> KnowledgeBrowserRead = {
+            try KnowledgeBrowserRead(meetingIDs: [Self.meeting], wiki: .init(revision: 8, entities: entities, facts: facts),
+                                     meetingTitles: [Self.meeting: "Planning"])
+        }
+        let output = try await run(["entityID": .string(hub.uuidString), "limit": .number(60)], read: crowded)
+        let edges = lines(output).filter { $0.hasPrefix("- edge ") }
+        #expect(edges.count == ChatKnowledgeTools.contextPackEdges)
+        // Both neighbours are listed, and the quiet one keeps its link although the loud one has more than the bound.
+        #expect(edges.contains { $0.contains("Hub dependsOn Quiet team") })
+        #expect(output.content.contains("neighbours or relationships cut"))
     }
 
     @Test func anEntityWithoutClaimsStillAnswersWithNoSections() async throws {

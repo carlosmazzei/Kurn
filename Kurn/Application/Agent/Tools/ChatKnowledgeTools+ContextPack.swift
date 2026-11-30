@@ -48,15 +48,17 @@ extension ChatKnowledgeTools {
         }
         lines += state.conflicts.map { ChatKnowledgeToolText.conflict($0, side: "state") }
 
-        // The neighbourhood: depth 1, the graph tool's own bounds.
-        // Smaller than the graph tool's bounds, so the state, changes and evidence still fit one page; a cut says so.
-        let query = try KnowledgeGraph.Query(rootID: id, depth: 1, maxNodes: contextPackNeighbours + 1, maxEdges: contextPackEdges,
+        // The neighbourhood, depth 1. Smaller than the graph tool's bounds, so the state, changes and evidence still fit
+        // one page; the query keeps every relationship so each listed neighbour can keep one, and a cut says so.
+        let query = try KnowledgeGraph.Query(rootID: id, depth: 1, maxNodes: contextPackNeighbours + 1,
                                              includesTentative: true, includesNegated: true, includesInferred: false)
         var neighboursCut = false
         if let graph = KnowledgeGraphIndex(pages: read.pages).query(query) {
-            lines += graph.nodes.filter { $0.id != id }.map(ChatKnowledgeToolText.node)
-            lines += graph.edges.map { ChatKnowledgeToolText.edge($0, names: names) }
-            neighboursCut = graph.isTruncated
+            let neighbours = graph.nodes.filter { $0.id != id }
+            let edges = connected(graph.edges, to: neighbours.map(\.id), limit: contextPackEdges)
+            lines += neighbours.map(ChatKnowledgeToolText.node)
+            lines += edges.map { ChatKnowledgeToolText.edge($0, names: names) }
+            neighboursCut = graph.isTruncated || edges.count < graph.edges.count
         }
 
         // The newest stated changes (status, due date, owner), derived on read like `trace_influence`'s.
@@ -84,9 +86,21 @@ extension ChatKnowledgeTools {
             + "A tentative or proposed claim is never a settled fact. Read an evidence ID with get_evidence; "
             + "read every claim with get_entity."
         if neighboursCut {
-            header += "\nneighbours cut: only the \(contextPackNeighbours) nearest are shown; read the rest with get_graph or get_entity"
+            header += "\nneighbours or relationships cut: up to \(contextPackNeighbours) neighbours and \(contextPackEdges) "
+                + "relationships are shown; read the rest with get_graph or get_entity"
         }
         return ChatKnowledgeToolText.output(header: header, lines: lines, offset: params.offset, limit: params.limit, read: read)
+    }
+
+    /// At most `limit` of `edges`, in their order, keeping first one relationship for each listed neighbour: several claims
+    /// about one pair must not use up the slots another neighbour's only link needed.
+    static func connected(_ edges: [KnowledgeGraph.Edge], to neighbours: [UUID], limit: Int) -> [KnowledgeGraph.Edge] {
+        var kept = Set<UUID>()
+        for neighbour in neighbours {
+            if let edge = edges.first(where: { $0.sourceID == neighbour || $0.targetID == neighbour }) { kept.insert(edge.factID) }
+        }
+        for edge in edges where kept.count < limit { kept.insert(edge.factID) }
+        return edges.filter { kept.contains($0.factID) }
     }
 
     static func contextPackSchema() -> (properties: [String: JSONValue], required: [String], description: String) {
