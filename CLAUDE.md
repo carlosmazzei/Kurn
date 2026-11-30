@@ -3786,14 +3786,17 @@ checksummed projection like the wiki pages and shows it dotted and off by defaul
   opens the first one's cited passage through the ID-only evidence route (for a commitment that is the ownership claim; the
   due date's passage is not linked yet). The card is offered only in All and Contexts: the derivations read every claim of
   the read, so a chosen day's known-then cut-offs cannot apply and the day and compare modes show none. A derivation bound
-  is announced ("some suggestions may be missing"). They are computed on read, never drawn on the
-  canvas, never stored and never merged. Seven languages cover the card.
+  is announced ("some suggestions may be missing"). They are computed on read, never stored and never merged; only derived relations are drawn on the canvas
+  (below), never commitments or name matches. Seven languages cover the card.
 - **Drawn dotted on the canvas.** With "Show inferred relationships" on (All and Contexts only, like the card),
   `KnowledgeGraphPresentation.drawingDerived` adds the derived relations whose two ends are both shown nodes to the
   scene (`Scene.derived`, tested): thin dotted lines with an arrowhead beneath the nodes, never counted among the stated
   claims, and listed in the node card and the list with "Inferred, not stated · inferred from N stated claims", the first
   premise's passage opening. Still computed on read from the same pages, so a retracted premise drops its line on the
-  next read; the summary sentence gains the count.
+  next read; the summary sentence gains the count. The derivation runs once per body: the card and the drawing share one
+  `Suggestions` value (`drawing(_:using:)`). A derived line between a pair a stated claim already joins bows to a side
+  (a quadratic curve, its head from the end of the path), so the two stay two lines; every arrowhead is drawn after the
+  nodes and stops at the centre's rectangle instead of under it.
 - Not yet: the stored, checksummed projection. Nothing needs it today (the derivations are bounded and run on read),
   so it waits for a measured cost.
 
