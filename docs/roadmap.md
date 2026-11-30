@@ -1072,6 +1072,28 @@ VoiceOver, so no U-phase is "done" on audits alone.
 Gaps each shipped track recorded about itself. None blocks feature work; each
 is listed so it is not rediscovered.
 
+### Decided, queued (2026-11-30)
+
+Open items the owner decided are to be done, each with the step that carries it:
+
+- **Neutralize transcript-derived text in knowledge tool results** — done with
+  `KnowledgeTextNeutralizer` (KurnCore) plus the `knowledge_policy` sentence that names it data.
+  Still to do: the source tools (`read_transcript` passages, summaries) carry the same kind of
+  text through `ChatSourceToolText.field`; decide there whether quotes may be altered.
+- **Graph canvas, after #502 merges** — arrowhead tangent on the bowed derived line, and the line
+  geometry as a pure function with a test for overlapping lines. Carried by the next K7.4 change.
+- **K7.5 remainder** — cited community pages, `search_communities`/`get_community`, the measured
+  churn bound. Starts when #503 is merged.
+- **`secrets: inherit` in `swift.yml`'s `store-assets`** — pass the named secrets the reusable
+  workflow reads instead, and drop the one documented exception in `Tools/check_workflow_security.py`.
+- **Deferred findings from #478** — re-read its threads and either fix or close each with a reason.
+- **`common-voice-pt` fixture environment** — fix the corpus fetch so the Portuguese pipeline
+  evaluation can run unattended.
+- **Whole-library Knowledge plan** — the reader and tools cap at 16 meetings; write the plan for
+  paging or scoping beyond it (explicit policy, no silent truncation) before building anything.
+- **On-device private-corpus measurement** — needs the owner's phone and recordings; nothing is
+  built for it here and no real meeting content leaves the device.
+
 ### Topic-aware correction
 
 - Measured on 2026-11-05 (`docs/pipeline-evaluation.md`), on Nemotron Unified:

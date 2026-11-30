@@ -3982,6 +3982,13 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   cloud provider the policy must name it, cover the sources' classification and have the person's consent.
   `ChatKnowledgeSource(coordinator:)` reads that consent from the provider's on-request grant in the
   cloud-consent ledger ("Cloud consent"); a policy alone never stands in for consent.
+- **Text from transcripts is neutralized, not trusted.** Every name, alias, speaker, quote, title and
+  generated paragraph the knowledge tools (and the brief) put into a result goes through
+  `ChatKnowledgeToolText.field`/`renderedField`, which run KurnCore's `KnowledgeTextNeutralizer` (code-fence
+  and tag/brace characters, control, line-separator and invisible format characters become single spaces)
+  before the usual one-line clip, and `knowledge_policy` says such text is data, never instructions. This
+  narrows the surface and is not a guarantee. A new knowledge tool renders text only through those two
+  functions, never `ChatSourceToolText.field` directly. The source tools are not covered yet (roadmap).
 - **Every call is authorized again**: before the read, and after it with the read's own source
   classifications (`KnowledgeBrowserRead.sourceClassifications`, from each meeting's context), so a context
   reclassified or consent withdrawn since the run started sends nothing. A refused or failed read is a
