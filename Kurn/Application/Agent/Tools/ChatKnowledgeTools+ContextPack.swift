@@ -55,7 +55,7 @@ extension ChatKnowledgeTools {
         var neighboursCut = false
         if let graph = KnowledgeGraphIndex(pages: read.pages).query(query) {
             let neighbours = graph.nodes.filter { $0.id != id }
-            let edges = connected(graph.edges, to: neighbours.map(\.id), limit: contextPackEdges)
+            let edges = connected(graph.edges, root: id, to: neighbours.map(\.id), limit: contextPackEdges)
             lines += neighbours.map(ChatKnowledgeToolText.node)
             lines += edges.map { ChatKnowledgeToolText.edge($0, names: names) }
             neighboursCut = graph.isTruncated || edges.count < graph.edges.count
@@ -92,12 +92,16 @@ extension ChatKnowledgeTools {
         return ChatKnowledgeToolText.output(header: header, lines: lines, offset: params.offset, limit: params.limit, read: read)
     }
 
-    /// At most `limit` of `edges`, in their order, keeping first one relationship for each listed neighbour: several claims
-    /// about one pair must not use up the slots another neighbour's only link needed.
-    static func connected(_ edges: [KnowledgeGraph.Edge], to neighbours: [UUID], limit: Int) -> [KnowledgeGraph.Edge] {
+    /// At most `limit` of `edges`, in their order, keeping first one relationship between `root` and each listed neighbour
+    /// (either direction): several claims about one pair, or a link between two neighbours, must not use up the slots another
+    /// neighbour's only link to the entity needed.
+    static func connected(_ edges: [KnowledgeGraph.Edge], root: UUID, to neighbours: [UUID], limit: Int) -> [KnowledgeGraph.Edge] {
         var kept = Set<UUID>()
         for neighbour in neighbours {
-            if let edge = edges.first(where: { $0.sourceID == neighbour || $0.targetID == neighbour }) { kept.insert(edge.factID) }
+            let direct = edges.first {
+                ($0.sourceID == root && $0.targetID == neighbour) || ($0.sourceID == neighbour && $0.targetID == root)
+            }
+            if let direct { kept.insert(direct.factID) }
         }
         for edge in edges where kept.count < limit { kept.insert(edge.factID) }
         return edges.filter { kept.contains($0.factID) }
