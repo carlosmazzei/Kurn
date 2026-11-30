@@ -116,7 +116,7 @@ enum ChatKnowledgeTools {
         }
     }
 
-    private static func authorizedRead(source: ChatKnowledgeSource, meetings: Set<UUID>, provider: AIProvider,
+    static func authorizedRead(source: ChatKnowledgeSource, meetings: Set<UUID>, provider: AIProvider,
                                        selection: KnowledgeEvidenceSelection?) async throws -> KnowledgeBrowserRead {
         try await authorize(meetings, source: source, provider: provider)
         let read = try await source.read(meetings, selection)
