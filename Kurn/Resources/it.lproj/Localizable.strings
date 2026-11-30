@@ -1521,6 +1521,7 @@
 "knowledge.graph.view.graph" = "Grafo";
 "knowledge.graph.view.list" = "Elenco";
 "knowledge.graph.summary" = "%1$d entità e %2$d relazioni mostrate.";
+"knowledge.graph.summary.derived" = "%d relazioni derivate tracciate a puntini.";
 "knowledge.graph.truncated" = "Sono mostrate solo le più vicine; alcune relazioni sono escluse.";
 "knowledge.graph.has_more_footer" = "Un anello tratteggiato indica un’entità con più relazioni di quelle mostrate.";
 "knowledge.graph.has_more" = "Ha altre relazioni non mostrate";

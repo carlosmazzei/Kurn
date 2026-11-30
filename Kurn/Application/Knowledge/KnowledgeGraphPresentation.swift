@@ -81,6 +81,20 @@ enum KnowledgeGraphPresentation {
         var lane: String?
     }
 
+    /// A relation derived from stated claims (K7.4), drawn dotted between two shown nodes. It is not a claim:
+    /// it has no evidence of its own and lists the stated claims it follows from, the first of which opens.
+    struct Derived: Equatable, Identifiable {
+        let id: String
+        let sourceID: UUID
+        let targetID: UUID
+        /// The relation as a sentence, in its derived direction.
+        let text: String
+        /// How many stated claims it follows from.
+        let premiseCount: Int
+        /// The first premise's cited passage.
+        let evidence: KnowledgeBrowserRoute?
+    }
+
     struct Scene: Equatable {
         let rootID: UUID
         /// Root first, then by depth and name.
@@ -92,14 +106,22 @@ enum KnowledgeGraphPresentation {
         let cycles: [[String]]
         /// The context lanes, top to bottom; empty outside lanes mode.
         var lanes: [Lane] = []
+        /// Derived relations between shown nodes, only when inferred relationships were asked for.
+        var derived: [Derived] = []
 
         func node(_ id: UUID) -> Node? { nodes.first { $0.id == id } }
 
         /// The claims that touch `id`, nearest first.
         func edges(touching id: UUID) -> [Edge] { edges.filter { $0.sourceID == id || $0.targetID == id } }
 
+        /// The derived relations that touch `id`.
+        func derived(touching id: UUID) -> [Derived] { derived.filter { $0.sourceID == id || $0.targetID == id } }
+
         /// A one-sentence description of the drawing for VoiceOver.
-        var summary: String { String(format: copy("summary"), nodes.count, edges.count) }
+        var summary: String {
+            let base = String(format: copy("summary"), nodes.count, edges.count)
+            return derived.isEmpty ? base : base + " " + String(format: copy("summary.derived"), derived.count)
+        }
     }
 
     /// The scene for `graph`. `pages` name what the drawing does not show: a
@@ -142,6 +164,11 @@ enum KnowledgeGraphPresentation {
     static func notes(_ edge: Edge) -> [String] {
         notes(for: edge.state) + (edge.isTentative ? [KnowledgeTimelinePresentation.text("tentative")] : [])
             + (edge.isInferred ? [copy("inferred")] : []) + (edge.lane.map { [String(format: copy("in_context"), $0)] } ?? [])
+    }
+
+    /// How a derived relation is worded beside its row: inferred, and from how many stated claims.
+    static func derivedNote(_ relation: Derived) -> String {
+        copy("inferred") + " · " + String(format: copy("suggestion.derived"), relation.premiseCount)
     }
 
     /// Where a unit-square point sits in a canvas of `size`.

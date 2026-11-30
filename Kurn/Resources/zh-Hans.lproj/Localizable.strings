@@ -1521,6 +1521,7 @@
 "knowledge.graph.view.graph" = "图";
 "knowledge.graph.view.list" = "列表";
 "knowledge.graph.summary" = "显示 %1$d 个实体和 %2$d 条关系。";
+"knowledge.graph.summary.derived" = "%d 条推导出的关系以点线绘制。";
 "knowledge.graph.truncated" = "只显示最近的部分，有些关系未显示。";
 "knowledge.graph.has_more_footer" = "虚线圈表示该实体还有未显示的关系。";
 "knowledge.graph.has_more" = "还有未显示的关系";

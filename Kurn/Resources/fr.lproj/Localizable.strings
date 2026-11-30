@@ -1521,6 +1521,7 @@
 "knowledge.graph.view.graph" = "Graphe";
 "knowledge.graph.view.list" = "Liste";
 "knowledge.graph.summary" = "%1$d entités et %2$d relations affichées.";
+"knowledge.graph.summary.derived" = "%d relations déduites tracées en pointillés.";
 "knowledge.graph.truncated" = "Seules les plus proches sont affichées ; certaines relations sont omises.";
 "knowledge.graph.has_more_footer" = "Un anneau pointillé signale une entité ayant plus de relations qu’affiché.";
 "knowledge.graph.has_more" = "A d’autres relations non affichées";

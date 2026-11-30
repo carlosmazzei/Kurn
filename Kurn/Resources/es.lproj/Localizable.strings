@@ -1521,6 +1521,7 @@
 "knowledge.graph.view.graph" = "Grafo";
 "knowledge.graph.view.list" = "Lista";
 "knowledge.graph.summary" = "Se muestran %1$d entidades y %2$d relaciones.";
+"knowledge.graph.summary.derived" = "%d relaciones derivadas dibujadas con puntos.";
 "knowledge.graph.truncated" = "Solo se muestran las más cercanas; quedan relaciones fuera.";
 "knowledge.graph.has_more_footer" = "Un anillo punteado marca una entidad con más relaciones de las mostradas.";
 "knowledge.graph.has_more" = "Tiene más relaciones no mostradas";

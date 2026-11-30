@@ -1521,6 +1521,7 @@
 "knowledge.graph.view.graph" = "Graph";
 "knowledge.graph.view.list" = "Liste";
 "knowledge.graph.summary" = "%1$d Einträge und %2$d Beziehungen angezeigt.";
+"knowledge.graph.summary.derived" = "%d abgeleitete Beziehungen gepunktet gezeichnet.";
 "knowledge.graph.truncated" = "Nur die nächsten werden angezeigt; einige Beziehungen fehlen.";
 "knowledge.graph.has_more_footer" = "Ein gepunkteter Ring markiert einen Eintrag mit mehr Beziehungen als angezeigt.";
 "knowledge.graph.has_more" = "Hat weitere, nicht angezeigte Beziehungen";

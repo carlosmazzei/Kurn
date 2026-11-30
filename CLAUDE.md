@@ -3788,7 +3788,14 @@ checksummed projection like the wiki pages and shows it dotted and off by defaul
   the read, so a chosen day's known-then cut-offs cannot apply and the day and compare modes show none. A derivation bound
   is announced ("some suggestions may be missing"). They are computed on read, never drawn on the
   canvas, never stored and never merged. Seven languages cover the card.
-- Not yet: drawing derived relations dotted on the canvas, and the stored projection.
+- **Drawn dotted on the canvas.** With "Show inferred relationships" on (All and Contexts only, like the card),
+  `KnowledgeGraphPresentation.drawingDerived` adds the derived relations whose two ends are both shown nodes to the
+  scene (`Scene.derived`, tested): thin dotted lines with an arrowhead beneath the nodes, never counted among the stated
+  claims, and listed in the node card and the list with "Inferred, not stated · inferred from N stated claims", the first
+  premise's passage opening. Still computed on read from the same pages, so a retracted premise drops its line on the
+  next read; the summary sentence gains the count.
+- Not yet: the stored, checksummed projection. Nothing needs it today (the derivations are bounded and run on read),
+  so it waits for a measured cost.
 
 ### Knowledge late arrivals (K3.5)
 
