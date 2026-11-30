@@ -124,7 +124,7 @@ struct KnowledgeCommunitiesTests {
     @Test func aCommunityIsAlwaysConnectedThroughItsOwnClaims() throws {
         // Seven identities in UUID order A..G: A and B both reach E, and E is pulled to the heavy C-D pair, so a label can
         // stay on groups the claims no longer join.
-        let ids = (1...7).map { UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", $0))! }
+        let ids = (1...7).map { UUID(uuidString: "00000000-0000-0000-0000-" + String(repeating: "0", count: 11) + String($0))! }
         let names = ["A", "B", "C", "D", "E", "F", "G"]
         let entities = zip(ids, names).map { KnowledgeWikiSnapshot.Entity(id: $0, kind: .project, name: $1) }
         let (a, b, c, d, e, f, g) = (ids[0], ids[1], ids[2], ids[3], ids[4], ids[5], ids[6])
@@ -135,7 +135,7 @@ struct KnowledgeCommunitiesTests {
         for community in partition.communities {
             // Every member reaches every other over claims between members of this community.
             let members = Set(community.members)
-            let inside = facts.filter { members.contains($0.subjectID) && ($0.objectID.map(members.contains) ?? false) }
+            let inside = facts.filter { members.contains($0.subjectID) && ($0.objectID.map { members.contains($0) } ?? false) }
             #expect(Set(community.claimIDs) == Set(inside.map(\.id)))
             var reached: Set<UUID> = [community.members[0]], pending = [community.members[0]]
             while let node = pending.popLast() {
