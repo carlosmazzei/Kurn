@@ -96,7 +96,9 @@ public struct KnowledgeBrief: Equatable, Sendable {
     private static func openActions(_ sized: [(page: KnowledgeWikiPage, claims: Int)], pages: [KnowledgeWikiPage],
                                     limit: Int) -> [Action] {
         guard limit > 0 else { return [] }
-        let claims = KnowledgeStateComparison.claims(from: pages)
+        // A status stated for a period (it has an end) is a temporary holding, not a durable transition: like the event
+        // derivation, leave it out, so a cancellation that only lasted a week never hides an action that is still open.
+        let claims = KnowledgeStateComparison.claims(from: pages).filter { $0.validTo == nil }
         var open: [Action] = []
         for item in sized where item.page.entity.kind == .actionItem {
             let projection = KnowledgeLifecycle.action.project(entityID: item.page.entity.id, knownAt: .distantFuture, claims: claims)

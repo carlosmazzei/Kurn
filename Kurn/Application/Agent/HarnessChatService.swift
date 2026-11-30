@@ -154,6 +154,8 @@ struct HarnessChatService {
         }
         let offersKnowledge = tools.contains { ChatKnowledgeTools.names.contains($0.spec.name) }
         // K7.3: a map of what the knowledge holds, read once per run so every request of it (and the refreshes) agree.
+        let knowledgeSource = knowledge
+        let authorizedMeetings = knowledgeMeetings
         let brief: String?
         if offersKnowledge, let knowledge {
             brief = await ChatKnowledgeBrief.text(source: knowledge, meetings: knowledgeMeetings, provider: provider)
@@ -186,9 +188,13 @@ struct HarnessChatService {
                                     retryPolicy: .standard, confirm: confirmChange,
                                     diagnosticSink: { HarnessDiagnostics.record($0) })
             // A document tool changes the index the prompt lists; the next request sees it (C12).
-            .refreshingSystemPrompt { [now, zone, brief] in
-                try? await Self.system(artifacts: workspace.snapshot(), knowledge: offersKnowledge, brief: brief,
-                                       now: now(), timeZone: zone).text
+            .refreshingSystemPrompt { [now, zone, brief, knowledgeSource, authorizedMeetings, provider] in
+                // The brief was authorized when the run began; consent or the controls can change while it goes on, so
+                // every refresh asks the live gate again and drops the section when the meetings are no longer readable.
+                let live = await ChatKnowledgeBrief.stillAuthorized(brief, source: knowledgeSource, meetings: authorizedMeetings,
+                                                                    provider: provider)
+                return try? await Self.system(artifacts: workspace.snapshot(), knowledge: offersKnowledge, brief: live,
+                                              now: now(), timeZone: zone).text
             }
             // The conversation's identity keys the vendor's prompt cache: every request of a run, and
             // the conversation's later runs, resend the same stable prefix.

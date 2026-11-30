@@ -58,7 +58,7 @@ struct ChatKnowledgeBriefTests {
 
     @Test func theBriefListsEntitiesActionsAndChangesWithTheIDsToQueryAndNoQuote() async throws {
         let text = try #require(await ChatKnowledgeBrief.text(source: Self.source(), meetings: [Self.meeting], provider: .openAI))
-        #expect(text.hasPrefix("Knowledge brief:") && text.contains("revision 11; 3 entities, 4 claims, 1 meetings"))
+        #expect(text.hasPrefix("Knowledge brief:") && text.contains("3 entities, 4 claims, from 1 meetings with claims"))
         #expect(text.contains("never evidence") && text.contains("get_context_pack"))
         #expect(text.contains("busiest entities (entity | name | kind | claims):"))
         #expect(text.contains("- \(Self.project.uuidString) | Example portal | project | "))
@@ -80,8 +80,41 @@ struct ChatKnowledgeBriefTests {
         #expect(failed == nil)
     }
 
+    @Test func theBriefIgnoresTheGlobalRevisionSoUnrelatedCompilationsKeepThePromptStable() async throws {
+        func read(revision: Int) -> KnowledgeBrowserRead {
+            let pages = (try? Self.read()) ?? { fatalError("fixture") }()
+            return (try? KnowledgeBrowserRead(meetingIDs: [Self.meeting], wiki: .init(
+                revision: revision, entities: pages.pages.map(\.entity), facts: pages.pages.flatMap { $0.sections.flatMap(\.entries) }.map(\.fact)),
+                meetingTitles: [Self.meeting: "Planning"])) ?? pages
+        }
+        let first = await ChatKnowledgeBrief.text(source: Self.source(read: { read(revision: 11) }), meetings: [Self.meeting], provider: .openAI)
+        let later = await ChatKnowledgeBrief.text(source: Self.source(read: { read(revision: 99) }), meetings: [Self.meeting], provider: .openAI)
+        #expect(first != nil && first == later)
+        #expect(first?.contains("revision") == false)
+    }
+
+    @Test func aRefreshKeepsTheBriefOnlyWhileTheMeetingsAreStillReadable() {
+        let meetings: Set<UUID> = [Self.meeting]
+        #expect(ChatKnowledgeBrief.stillAuthorized("brief", source: Self.source(), meetings: meetings, provider: .openAI) == "brief")
+        // Consent withdrawn, the feature off, nothing selected, no source or no brief: the section is dropped.
+        let withdrawn = ChatKnowledgeSource(
+            read: { _, _ in try Self.read() },
+            authorization: { ids in
+                KnowledgeSourceAuthorization(featureEnabled: true, meetingIDs: ids, policies: [
+                    KnowledgeProcessingPolicy(allowedRemoteProviderIDs: [AIProvider.openAI.id], maxRemoteClassification: .internal),
+                ], sourceClassifications: [.internal])
+            },
+            remoteConsent: { _ in false })
+        #expect(ChatKnowledgeBrief.stillAuthorized("brief", source: withdrawn, meetings: meetings, provider: .openAI) == nil)
+        #expect(ChatKnowledgeBrief.stillAuthorized("brief", source: Self.source(featureEnabled: false), meetings: meetings,
+                                                   provider: .openAI) == nil)
+        #expect(ChatKnowledgeBrief.stillAuthorized("brief", source: Self.source(), meetings: [], provider: .openAI) == nil)
+        #expect(ChatKnowledgeBrief.stillAuthorized("brief", source: nil, meetings: meetings, provider: .openAI) == nil)
+        #expect(ChatKnowledgeBrief.stillAuthorized(nil, source: Self.source(), meetings: meetings, provider: .openAI) == nil)
+    }
+
     @Test func noKnowledgeIsNoBrief() {
-        #expect(ChatKnowledgeBrief.text(KnowledgeBrief.build(pages: []), revision: 1) == nil)
+        #expect(ChatKnowledgeBrief.text(KnowledgeBrief.build(pages: [])) == nil)
     }
 
     @Test func theSectionFollowsThePolicyAndOnlyWhenKnowledgeIsOffered() throws {

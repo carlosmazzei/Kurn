@@ -4001,9 +4001,12 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   **`knowledge_brief` (K7.3)** is the system-prompt section after the policy, present only when the run offers the
   knowledge tools: KurnCore's `KnowledgeBrief` (the 8 busiest entities, the 5 action items whose latest stated status
   is not a closure, the 5 latest stated changes, with their IDs and the counts) worded by `ChatKnowledgeBrief`. It is
-  read once per run from a fresh authorized read, reads no clock (so it changes only with the knowledge, and a
-  `systemPatch` carries only that section), holds no quote and is a map for choosing what to query, never evidence; a
-  refused or failed read means no section, not a failed run.
+  read once per run from a fresh authorized read, reads no clock and leaves out the global canonical revision (so it
+  changes only with the selected knowledge, and a `systemPatch` carries only that section), holds no quote and is a map
+  for choosing what to query, never evidence; a status stated for a period does not close an action. A refused or failed
+  read means no section, not a failed run, and each prompt refresh of the run asks the live gate again
+  (`ChatKnowledgeBrief.stillAuthorized`), dropping the section once consent or the controls no longer allow the
+  meetings it described.
 - **`get_coverage` is the K2.2 coverage measure**, not a projection of the browser read: `ChatKnowledgeSource.coverage`
   reads `KnowledgeStore.coverageRead` (the maintenance report's per-recording examined/total segment counts and
   state, grouped by meeting, under the same `.semanticLint` source authorization, without the wiki, catalog or

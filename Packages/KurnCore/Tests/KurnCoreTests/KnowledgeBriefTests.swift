@@ -70,6 +70,19 @@ struct KnowledgeBriefTests {
         #expect(brief.openActions.contains { $0.id == doneAction })
     }
 
+    @Test func aStatusStatedForAPeriodDoesNotCloseAnActionThatIsStillOpen() throws {
+        let temporary = KnowledgeWikiSnapshot.Fact(
+            id: UUID(), subjectID: openAction, predicate: .hasStatus, objectID: nil, value: .enumeration("cancelled"),
+            qualifiers: .init(modality: .reported, polarity: .positive, claimKind: .internalStatusReport, authority: .attributed,
+                              confidence: .medium, review: .machineExtracted, validFrom: day("2026-11-10"), validTo: day("2026-11-14")),
+            source: .init(meetingID: meetingB, recordedAt: Date(timeIntervalSince1970: 1_790_000_000), evidence: [
+                .init(id: UUID(), recordingID: UUID(), segmentIDs: ["s1"], quote: "Quoted.", startMs: 0, endMs: 1_000,
+                      attributedSpeaker: "Speaker 1"),
+            ]))
+        let brief = KnowledgeBrief.build(pages: try pages(facts() + [temporary]))
+        #expect(brief.openActions.contains { $0.id == openAction && $0.status == .committed })
+    }
+
     @Test func changesAreTheLatestStatedFirstAndNameTheNewOwner() throws {
         let brief = KnowledgeBrief.build(pages: try pages())
         #expect(!brief.changes.isEmpty)
