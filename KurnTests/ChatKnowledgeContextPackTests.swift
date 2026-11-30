@@ -174,6 +174,26 @@ struct ChatKnowledgeContextPackTests {
         #expect(output.content.contains("neighbours or relationships cut"))
     }
 
+    @Test func aLinkBetweenTwoNeighboursDoesNotStandInForEitherNeighboursLinkToTheEntity() async throws {
+        let hub = UUID(), loud = UUID(), other = UUID(), quiet = UUID()
+        let entities: [KnowledgeWikiSnapshot.Entity] = [
+            .init(id: hub, kind: .project, name: "Hub"), .init(id: loud, kind: .team, name: "Loud team"),
+            .init(id: other, kind: .team, name: "Other team"), .init(id: quiet, kind: .team, name: "Quiet team"),
+        ]
+        // A link between two neighbours, many claims about one neighbour, then the only direct links of the other two.
+        let facts = [Self.fact(loud, .blocks, object: other)]
+            + (0..<18).map { _ in Self.fact(loud, .blocks, object: hub) }
+            + [Self.fact(hub, .dependsOn, object: other), Self.fact(hub, .dependsOn, object: quiet)]
+        let crowded: @Sendable () throws -> KnowledgeBrowserRead = {
+            try KnowledgeBrowserRead(meetingIDs: [Self.meeting], wiki: .init(revision: 9, entities: entities, facts: facts),
+                                     meetingTitles: [Self.meeting: "Planning"])
+        }
+        let output = try await run(["entityID": .string(hub.uuidString), "limit": .number(60)], read: crowded)
+        let edges = lines(output).filter { $0.hasPrefix("- edge ") }
+        #expect(edges.contains { $0.contains("Hub dependsOn Other team") } && edges.contains { $0.contains("Hub dependsOn Quiet team") })
+        #expect(edges.contains { $0.contains("Loud team blocks Hub") })
+    }
+
     @Test func anEntityWithoutClaimsStillAnswersWithNoSections() async throws {
         let output = try await run(["entityID": .string(Self.lonely.uuidString)])
         #expect(!output.isError)
