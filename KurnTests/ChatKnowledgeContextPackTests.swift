@@ -194,11 +194,10 @@ struct ChatKnowledgeContextPackTests {
         #expect(edges.contains { $0.contains("Loud team blocks Hub") })
     }
 
-    @Test func anEntityWithoutClaimsStillAnswersWithNoSections() async throws {
+    @Test func anEntityNoClaimMentionsHasNoPageAndIsAnUnknownEntityLikeInEveryOtherTool() async throws {
+        // Pages come from claims, so an entity nothing was said about is not in the read at all.
         let output = try await run(["entityID": .string(Self.lonely.uuidString)])
-        #expect(!output.isError)
-        let all = lines(output)
-        #expect(!all.contains { $0.hasPrefix("- state") || $0.hasPrefix("- edge") || $0.hasPrefix("- change") || $0.hasPrefix("- cite") })
+        #expect(output.isError && output.content.contains("Unknown entityID"))
     }
 
     @Test func itsPageIsLargerThanTheOtherToolsAndStillBounded() async throws {
