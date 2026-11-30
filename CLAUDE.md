@@ -3797,6 +3797,31 @@ checksummed projection like the wiki pages and shows it dotted and off by defaul
 - Not yet: the stored, checksummed projection. Nothing needs it today (the derivations are bounded and run on read),
   so it waits for a measured cost.
 
+### Knowledge communities (K7.5)
+
+KurnCore's `KnowledgeCommunities.detect(pages:)` partitions the identities one authorized read's pages tie together.
+Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a narrative page.
+
+- **Weighted label propagation, in a fixed order.** Nodes are visited in UUID order and adopt the label with the most
+  claim weight among their neighbours (a tie keeps the node's own label, otherwise the smallest), for at most 20 rounds
+  (`converged` says whether it settled). The weight between two identities is the number of distinct stated claims
+  between them. Only strong premises count, as for derived edges: positive, established (not proposed, hypothetical
+  or disputed), not inferred, between two different identities. An identity no such claim ties to another belongs to no
+  community (`isolatedCount`). Identical for any page order; more than 4,096 linked identities is refused
+  (`Failure.tooLarge`), never partitioned from a prefix.
+- **A community is a membership.** `Community.memberHash` (FNV-1a over the sorted member IDs, 16 hex digits) is its identity,
+  so a community whose members change is another one. It lists its members, the stated claims inside it (the premises a
+  future narrative may cite) and up to five leaders by claims inside it. It is orientation, never evidence.
+- **Detection is a full pass every time; what is incremental is what costs money.** `changes(from:to:)` reports the
+  communities of the new partition whose member hash the old one did not have (their narratives are regenerated), the
+  hashes that disappeared (dropped) and the ones both have (kept). A full rebuild is the definition of the result, so
+  "incremental equals full rebuild" holds by construction, with no local-update algorithm to prove equivalent.
+  `churn(from:to:)` is the share of identities both partitions place that are not in the best-matching community of the
+  other (0 to 1, symmetric: a split and a merge both count, a newcomer or a growth does not); the bound per added meeting
+  is checked on measured libraries, not asserted here.
+- Not yet: the cited community pages (the narrative contract and prompt), the `search_communities`/`get_community`
+  tools, and the measured churn bound.
+
 ### Knowledge late arrivals (K3.5)
 
 An entity page's overview ends with "Revised later" when knowledge recorded after
