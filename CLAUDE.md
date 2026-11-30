@@ -3809,16 +3809,23 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   or disputed), not inferred, between two different identities. An identity no such claim ties to another belongs to no
   community (`isolatedCount`). Identical for any page order; more than 4,096 linked identities is refused
   (`Failure.tooLarge`), never partitioned from a prefix.
-- **A community is a membership.** `Community.memberHash` (FNV-1a over the sorted member IDs, 16 hex digits) is its identity,
-  so a community whose members change is another one. It lists its members, the stated claims inside it (the premises a
-  future narrative may cite) and up to five leaders by claims inside it. It is orientation, never evidence.
+- **A community is a connected membership.** A label can outlive the path that spread it (an identity passes it to two
+  groups, then moves to another label), so each label's members are split into the groups the claims between them
+  connect: every member of a community reaches every other through its own claims. `Community.memberHash` (FNV-1a over
+  the sorted member IDs, 16 hex digits) is its identity, so a community whose members change is another one. It lists
+  its members, the stated claims inside it (the premises a future narrative may cite) and up to five leaders by claims
+  inside it. It is orientation, never evidence. The hash names the membership only: a kept narrative must still have
+  every claim it cites in `claimIDs`, or it is regenerated, because a claim retracted from a triangle changes the
+  premises and not the members.
 - **Detection is a full pass every time; what is incremental is what costs money.** `changes(from:to:)` reports the
   communities of the new partition whose member hash the old one did not have (their narratives are regenerated), the
   hashes that disappeared (dropped) and the ones both have (kept). A full rebuild is the definition of the result, so
   "incremental equals full rebuild" holds by construction, with no local-update algorithm to prove equivalent.
   `churn(from:to:)` is the share of identities both partitions place that are not in the best-matching community of the
-  other (0 to 1, symmetric: a split and a merge both count, a newcomer or a growth does not); the bound per added meeting
-  is checked on measured libraries, not asserted here.
+  other (0 to 1, symmetric: a split and a merge both count, a newcomer or a growth does not). It is the larger of the two
+  one-sided shares, not their sum, so one reorganisation seen from both sides is not counted twice and a split here with a
+  merge there reads as the larger of the two; the bound per added meeting is set against that reading and checked on
+  measured libraries, not asserted here.
 - Not yet: the cited community pages (the narrative contract and prompt), the `search_communities`/`get_community`
   tools, and the measured churn bound.
 

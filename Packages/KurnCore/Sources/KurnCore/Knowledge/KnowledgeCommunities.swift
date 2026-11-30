@@ -11,7 +11,10 @@ import Foundation
 /// `changes(from:to:)` reports a community whose members changed. A full rebuild is the definition of the result, so
 /// an "incremental equals full rebuild" guarantee needs no local-update algorithm to prove.
 public enum KnowledgeCommunities {
-    /// A community: its members, the stated claims inside it and who leads it.
+    /// A community: its members, the stated claims inside it and who leads it. Its members are connected: every one
+    /// reaches every other through `claimIDs`. The member hash names the membership only, so a narrative kept
+    /// because its hash is unchanged must still be checked against `claimIDs`: a claim it cites that the community no
+    /// longer holds (retracted, or no longer strong) makes it stale even when the members are the same.
     public struct Community: Equatable, Sendable, Identifiable {
         /// The member hash: the identity of this exact membership. A community whose members change is another one.
         public var id: String { memberHash }
@@ -97,11 +100,34 @@ public enum KnowledgeCommunities {
 
         var groups: [UUID: [UUID]] = [:]
         for node in nodes { groups[labels[node] ?? node, default: []].append(node) }
-        let communities = groups.values.map { members in community(members, claims: claims) }.sorted { lhs, rhs in
+        // A label can outlive the path that spread it: two groups may keep one label after the identity between them
+        // moved to another, so a label's members are split into the groups claims actually connect.
+        let connected = groups.values.flatMap { members in components(of: members, weights: weights) }
+        let communities = connected.map { members in community(members, claims: claims) }.sorted { lhs, rhs in
             lhs.members.count != rhs.members.count ? lhs.members.count > rhs.members.count : lhs.memberHash < rhs.memberHash
         }
         return Partition(communities: communities, linkedCount: nodes.count, isolatedCount: max(0, entityIDs.count - nodes.count),
                          converged: converged)
+    }
+
+    /// `members` split into the groups the claims between them connect; two members with no claim path inside
+    /// `members` are in different groups. Deterministic: groups are sorted by their callers.
+    private static func components(of members: [UUID], weights: [UUID: [UUID: Int]]) -> [[UUID]] {
+        let inside = Set(members)
+        var seen = Set<UUID>()
+        var result: [[UUID]] = []
+        for start in members.sorted(by: { $0.uuidString < $1.uuidString }) where seen.insert(start).inserted {
+            var group: [UUID] = []
+            var pending = [start]
+            while let node = pending.popLast() {
+                group.append(node)
+                for neighbour in (weights[node] ?? [:]).keys where inside.contains(neighbour) && seen.insert(neighbour).inserted {
+                    pending.append(neighbour)
+                }
+            }
+            result.append(group)
+        }
+        return result
     }
 
     /// The label with the most claim weight among `node`'s neighbours; the node's own label wins a tie, otherwise the
@@ -169,8 +195,10 @@ public enum KnowledgeCommunities {
 
     /// How much of the library moved between two partitions, from 0 (every identity kept its community) to 1: of the
     /// identities both partitions place, the share that is not in the best-matching community of the other. A merge of
-    /// two communities and a split of one both count, so it is symmetric. The stated bound per added meeting is the
-    /// caller's to check.
+    /// two communities and a split of one both count, so it is symmetric. It is the larger of the two one-sided
+    /// shares, not their sum, so one reorganisation seen from both sides is not counted twice: a split in one place
+    /// and a merge in another read as the larger of the two, and a bound per added meeting is set against that
+    /// reading. The stated bound is the caller's to check.
     public static func churn(from old: Partition, to new: Partition) -> Double {
         let common = Set(old.communities.flatMap(\.members)).intersection(new.communities.flatMap(\.members))
         guard !common.isEmpty else { return 0 }
