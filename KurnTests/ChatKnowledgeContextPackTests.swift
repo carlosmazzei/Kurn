@@ -18,12 +18,14 @@ struct ChatKnowledgeContextPackTests {
     }
 
     private nonisolated static func fact(_ subject: UUID, _ predicate: KnowledgePredicate, object: UUID? = nil,
-                                         value: KnowledgeTypedValue? = nil, from: KnowledgeTemporalValue? = nil)
+                                         value: KnowledgeTypedValue? = nil, from: KnowledgeTemporalValue? = nil,
+                                         modality: KnowledgeModality = .reported,
+                                         recordedAt: Date = Date(timeIntervalSince1970: 1_790_000_000))
         -> KnowledgeWikiSnapshot.Fact {
         .init(id: UUID(), subjectID: subject, predicate: predicate, objectID: object, value: value,
-              qualifiers: .init(modality: .reported, polarity: .positive, claimKind: .internalStatusReport, authority: .attributed,
+              qualifiers: .init(modality: modality, polarity: .positive, claimKind: .internalStatusReport, authority: .attributed,
                                 confidence: .medium, review: .machineExtracted, validFrom: from, validTo: nil),
-              source: .init(meetingID: meeting, recordedAt: Date(timeIntervalSince1970: 1_790_000_000), evidence: [
+              source: .init(meetingID: meeting, recordedAt: recordedAt, evidence: [
                   .init(id: UUID(), recordingID: recording, segmentIDs: ["s1"], quote: "Quoted.", startMs: 0, endMs: 1_000,
                         attributedSpeaker: "Speaker 1"),
               ]))
@@ -41,14 +43,17 @@ struct ChatKnowledgeContextPackTests {
             fact(action, .partOf, object: project),
             fact(action, .hasStatus, value: .enumeration("committed"), from: day("2026-10-20")),
             fact(action, .dueOn, value: day("2026-12-01").map { .date($0) }),
+            // A proposed date for the same slot: shown with its modality, never as the settled due date.
+            fact(action, .dueOn, value: day("2026-12-15").map { .date($0) }, modality: .proposed),
         ]
         return try KnowledgeBrowserRead(meetingIDs: [meeting], wiki: .init(revision: 4, entities: entities, facts: facts),
                                         meetingTitles: [meeting: "Planning"])
     }
 
-    private func run(_ arguments: [String: JSONValue]) async throws -> AgentToolOutput {
+    private func run(_ arguments: [String: JSONValue],
+                     read: @escaping @Sendable () throws -> KnowledgeBrowserRead = { try Self.read() }) async throws -> AgentToolOutput {
         let source = ChatKnowledgeSource(
-            read: { _, _ in try Self.read() },
+            read: { _, _ in try read() },
             authorization: { ids in
                 KnowledgeSourceAuthorization(featureEnabled: true, meetingIDs: ids, policies: [
                     KnowledgeProcessingPolicy(allowedRemoteProviderIDs: [AIProvider.openAI.id], maxRemoteClassification: .internal),
@@ -89,6 +94,64 @@ struct ChatKnowledgeContextPackTests {
         #expect(lines(before)[0].contains("holding the end of 2026-10-10"))
         let after = try await run(["entityID": .string(Self.action.uuidString), "at": .string("2026-10-25")])
         #expect(lines(after).contains { $0.hasPrefix("- state |") && $0.contains("hasStatus committed") })
+    }
+
+    @Test func aProposedClaimKeepsItsModalityInTheStateAndAmongTheCitations() async throws {
+        let all = lines(try await run(["entityID": .string(Self.action.uuidString)]))
+        let state = try #require(all.first { $0.hasPrefix("- state |") && $0.contains("dueOn 2026-12-15") })
+        #expect(state.contains("modality: proposed") && state.contains("| tentative"))
+        let cite = try #require(all.first { $0.hasPrefix("- cite assertion ") && $0.contains("dueOn 2026-12-15") })
+        #expect(cite.contains("modality: proposed"))
+        // A claim stated for a later day than the one asked about is still cited, with its modality.
+        let early = lines(try await run(["entityID": .string(Self.action.uuidString), "at": .string("2026-10-10")]))
+        #expect(early.contains { $0.hasPrefix("- cite assertion ") && $0.contains("modality: proposed") })
+    }
+
+    @Test func theHeaderSaysWhatTheDayLimitsAndWhatItDoesNot() async throws {
+        let header = try #require(lines(try await run(["entityID": .string(Self.action.uuidString), "at": .string("2026-10-25")])).first)
+        #expect(header.contains("state holding at the end of 2026-10-25, from everything recorded so far"))
+        #expect(header.contains("neighbours, latest changes and evidence are the current ones"))
+    }
+
+    @Test func moreNeighboursThanTheBoundAreCutWithANoticeOnEveryPage() async throws {
+        let hub = UUID()
+        let others = (0..<14).map { _ in UUID() }
+        let entities: [KnowledgeWikiSnapshot.Entity] = [.init(id: hub, kind: .project, name: "Hub")]
+            + others.enumerated().map { .init(id: $0.element, kind: .team, name: "Team \($0.offset)") }
+        let facts = others.map { Self.fact($0, .blocks, object: hub) }
+        let wide: @Sendable () throws -> KnowledgeBrowserRead = {
+            try KnowledgeBrowserRead(meetingIDs: [Self.meeting], wiki: .init(revision: 6, entities: entities, facts: facts),
+                                     meetingTitles: [Self.meeting: "Planning"])
+        }
+        let first = try await run(["entityID": .string(hub.uuidString)], read: wide)
+        #expect(first.content.contains("neighbours cut: only the 10 nearest are shown"))
+        #expect(lines(first).filter { $0.hasPrefix("- node ") }.count == ChatKnowledgeTools.contextPackNeighbours)
+        // The notice is in the header, so a later page carries it too.
+        let last = try await run(["entityID": .string(hub.uuidString), "offset": .number(20)], read: wide)
+        #expect(last.content.contains("neighbours cut: only the 10 nearest are shown"))
+        // Within the bound nothing is announced.
+        #expect(!(try await run(["entityID": .string(Self.action.uuidString)])).content.contains("neighbours cut"))
+    }
+
+    @Test func theNewestChangesAreTheLatestStatedNotTheLatestCompiled() async throws {
+        let ship = UUID()
+        // Ten due dates stated one after the other, compiled in the opposite order: the oldest statements arrive last.
+        let facts = (1...10).map { number -> KnowledgeWikiSnapshot.Fact in
+            let stated = String(format: "2026-10-%02d", number)
+            return Self.fact(ship, .dueOn, value: Self.day(String(format: "2026-12-%02d", number)).map { .date($0) },
+                             from: Self.day(stated), recordedAt: Date(timeIntervalSince1970: 1_790_000_000 + Double(10 - number) * 1_000))
+        }
+        let read: @Sendable () throws -> KnowledgeBrowserRead = {
+            try KnowledgeBrowserRead(meetingIDs: [Self.meeting], wiki: .init(
+                revision: 7, entities: [.init(id: ship, kind: .actionItem, name: "Ship it")], facts: facts),
+                meetingTitles: [Self.meeting: "Planning"])
+        }
+        let output = try await run(["entityID": .string(ship.uuidString), "limit": .number(60)], read: read)
+        let changes = lines(output).filter { $0.hasPrefix("- change dueDateChanged") }
+        #expect(changes.count == ChatKnowledgeTools.contextPackRecent)
+        // The eight latest by stated date, in that order: the third through the tenth.
+        let stated = changes.compactMap { $0.components(separatedBy: "| stated ").dropFirst().first?.prefix(10) }.map(String.init)
+        #expect(stated == (3...10).map { String(format: "2026-10-%02d", $0) })
     }
 
     @Test func anEntityWithoutClaimsStillAnswersWithNoSections() async throws {
