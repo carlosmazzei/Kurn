@@ -264,8 +264,9 @@ struct HarnessChatService {
     static let knowledgePolicy = """
         Knowledge tools are available for some of the selected meetings. For those meetings, query
         knowledge first, before list_sources, search or read_summary: resolve_entity or search_knowledge
-        to find what the question is about, then get_entity, get_timeline, compare_state,
-        list_open_actions or get_graph for its facts. Each fact keeps its modality, negation and time:
+        to find what the question is about, then get_context_pack for one entity (its state on a day, its
+        relationships, its latest changes and the evidence to cite, in one call) and get_entity, get_timeline,
+        compare_state, list_open_actions or get_graph only for what the pack does not show. Each fact keeps its modality, negation and time:
         report proposed, disputed or negated claims as such, never as agreed. Cite a fact through its
         meeting and the [m:ss] its evidence gives (get_evidence).
         Knowledge holds only what was compiled. Call get_coverage (without a meetingID it lists every meeting knowledge may cover, compiled or not) before answering: for

@@ -3960,7 +3960,7 @@ On a day (evolution), Compare and Contexts (lanes).
 
 ### Knowledge tools for Ask (K5.1)
 
-Ask can read canonical knowledge through ten read-only tools (`Application/Agent/Tools/ChatKnowledgeTools`):
+Ask can read canonical knowledge through read-only tools (`Application/Agent/Tools/ChatKnowledgeTools`):
 `search_knowledge`, `get_entity` (an entity's page), `get_timeline` (claims by stated time, undated last),
 `get_evidence` (one cited passage) and the structure tools of `ChatKnowledgeTools+Structure`: `resolve_entity`,
 `get_graph`, `compare_state`, `list_open_actions`, `list_contexts` and `get_context`. They read through `ChatKnowledgeSource`, the same authorized,
@@ -3992,6 +3992,13 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   that hold at that moment (`KnowledgeTemporalReducer`, proposals marked tentative) and lifecycle anomalies; an entity filter keeps actions with a claim naming it. `list_contexts`/`get_context`
   group the selected meetings by `KnowledgeBrowserContext` in the Graph Explorer's lane order, meetings with
   none under context `unknown`.
+- **`get_context_pack` (K7.3)** answers a question about one entity in a single call: what held for it on a day
+  (`at`, the end of that UTC day, default now) with its certainty, its direct relationships (the graph query at depth 1),
+  its newest stated changes (`KnowledgeEventDerivation`) and the evidence ID of each of its newest claims
+  (`KnowledgeInfluenceTrace`), in that order. Every section is the same projection the single-purpose tools use, computed
+  on read and never stored, so a retracted claim drops out on the next call; its page is 60 lines (40 by default) where
+  the other tools' is 20. `knowledge_policy` sends the model to it first for one entity. The `knowledge_brief` system
+  section (top entities, open actions, recent changes) is not built yet.
 - **`get_coverage` is the K2.2 coverage measure**, not a projection of the browser read: `ChatKnowledgeSource.coverage`
   reads `KnowledgeStore.coverageRead` (the maintenance report's per-recording examined/total segment counts and
   state, grouped by meeting, under the same `.semanticLint` source authorization, without the wiki, catalog or

@@ -77,7 +77,7 @@ enum ChatKnowledgeGate {
 enum ChatKnowledgeTools {
     static let names = ["search_knowledge", "get_entity", "get_timeline", "get_evidence", "resolve_entity", "get_graph",
                         "compare_state", "list_open_actions", "list_contexts", "get_context", "get_coverage",
-                        "trace_influence", "get_wiki_page"]
+                        "trace_influence", "get_wiki_page", "get_context_pack"]
     /// The ranked window search pages, the index's own maximum.
     static let searchWindow = 100
 
@@ -194,7 +194,8 @@ enum ChatKnowledgeTools {
     private static func spec(_ name: String) -> AgentToolSpec {
         var properties: [String: JSONValue] = [
             "offset": .object(["type": .string("integer"), "minimum": .number(0)]),
-            "limit": .object(["type": .string("integer"), "minimum": .number(1), "maximum": .number(20)])
+            "limit": .object(["type": .string("integer"), "minimum": .number(1),
+                              "maximum": .number(Double(name == "get_context_pack" ? contextPackLimit : 20))])
         ]
         var required: [JSONValue] = []
         let uuid: JSONValue = .object(["type": .string("string"), "format": .string("uuid")])
@@ -276,7 +277,10 @@ enum ChatKnowledgeTools {
             guard Set(values.keys).isSubset(of: permitted) else { throw Invalid("Unknown argument.") }
             self.values = values
             offset = try Self.integer(values["offset"], fallback: 0, range: 0...100_000)
-            limit = try Self.integer(values["limit"], fallback: 10, range: 1...20)
+            // The context pack answers several sections in one call, so its page is larger than the others'.
+            let isPack = name == "get_context_pack"
+            limit = try Self.integer(values["limit"], fallback: isPack ? ChatKnowledgeTools.contextPackDefaultLimit : 10,
+                                     range: 1...(isPack ? ChatKnowledgeTools.contextPackLimit : 20))
             if name == "get_evidence" {
                 let assertion = try Self.uuid(values["assertionID"], key: "assertionID")
                 let evidence = try Self.uuid(values["evidenceID"], key: "evidenceID")

@@ -103,6 +103,13 @@ class GeneratedCorpusTests(unittest.TestCase):
                 others = [other for other in same if other != name and name in other]
                 self.assertEqual(others, [], f"{name} is part of another {kind} name")
 
+    def test_the_largest_corpus_the_name_pools_can_name_is_generated_and_sound(self):
+        # 2 * limit + 1 meetings still need only `limit` storylines, so it is the last size accepted: it must build whole.
+        limit = generate.max_storylines()
+        fixture, questions = generate.generate(seed=7, meetings=2 * limit + 1, min_minutes=30, max_minutes=31)
+        self.assertEqual(len(fixture["sources"]), 2 * limit + 1)
+        self.assertEqual(validate.problems(fixture, questions), [])
+
     def test_a_question_asks_for_what_its_golden_answer_expects(self):
         fixture, questions = corpus(meetings=8, storylines=4)
         by_ref = {a["ref"]: a for a in fixture["expected"]["assertions"]}
