@@ -28,7 +28,7 @@ struct ChatKnowledgeBriefTests {
               ]))
     }
 
-    private nonisolated static func read() throws -> KnowledgeBrowserRead {
+    private nonisolated static func read(revision: Int = 11) throws -> KnowledgeBrowserRead {
         let entities: [KnowledgeWikiSnapshot.Entity] = [
             .init(id: project, kind: .project, name: "Example portal"),
             .init(id: person, kind: .person, name: "Avery Example"),
@@ -40,7 +40,7 @@ struct ChatKnowledgeBriefTests {
             fact(action, .hasStatus, value: .enumeration("committed"), from: day("2026-10-20")),
             fact(project, .hasStatus, value: .enumeration("open"), from: day("2026-10-05")),
         ]
-        return try KnowledgeBrowserRead(meetingIDs: [meeting], wiki: .init(revision: 11, entities: entities, facts: facts),
+        return try KnowledgeBrowserRead(meetingIDs: [meeting], wiki: .init(revision: revision, entities: entities, facts: facts),
                                         meetingTitles: [meeting: "Planning"])
     }
 
@@ -81,14 +81,10 @@ struct ChatKnowledgeBriefTests {
     }
 
     @Test func theBriefIgnoresTheGlobalRevisionSoUnrelatedCompilationsKeepThePromptStable() async throws {
-        func read(revision: Int) -> KnowledgeBrowserRead {
-            let pages = (try? Self.read()) ?? { fatalError("fixture") }()
-            return (try? KnowledgeBrowserRead(meetingIDs: [Self.meeting], wiki: .init(
-                revision: revision, entities: pages.pages.map(\.entity), facts: pages.pages.flatMap { $0.sections.flatMap(\.entries) }.map(\.fact)),
-                meetingTitles: [Self.meeting: "Planning"])) ?? pages
-        }
-        let first = await ChatKnowledgeBrief.text(source: Self.source(read: { read(revision: 11) }), meetings: [Self.meeting], provider: .openAI)
-        let later = await ChatKnowledgeBrief.text(source: Self.source(read: { read(revision: 99) }), meetings: [Self.meeting], provider: .openAI)
+        let first = await ChatKnowledgeBrief.text(source: Self.source(read: { try Self.read(revision: 11) }),
+                                                  meetings: [Self.meeting], provider: .openAI)
+        let later = await ChatKnowledgeBrief.text(source: Self.source(read: { try Self.read(revision: 99) }),
+                                                  meetings: [Self.meeting], provider: .openAI)
         #expect(first != nil && first == later)
         #expect(first?.contains("revision") == false)
     }
