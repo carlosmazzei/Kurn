@@ -121,6 +121,49 @@ struct KnowledgeCommunitiesTests {
         #expect(KnowledgeCommunities.churn(from: partition([]), to: whole) == 0)
     }
 
+    @Test func aCommunityIsAlwaysConnectedThroughItsOwnClaims() throws {
+        // Seven identities in UUID order A..G: A and B both reach E, and E is pulled to the heavy C-D pair, so a label can
+        // stay on groups the claims no longer join.
+        let ids = (1...7).map { UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", $0))! }
+        let names = ["A", "B", "C", "D", "E", "F", "G"]
+        let entities = zip(ids, names).map { KnowledgeWikiSnapshot.Entity(id: $0, kind: .project, name: $1) }
+        let (a, b, c, d, e, f, g) = (ids[0], ids[1], ids[2], ids[3], ids[4], ids[5], ids[6])
+        let links: [(UUID, UUID, Int)] = [(a, e, 1), (a, f, 1), (b, e, 1), (b, g, 1), (c, e, 2), (d, e, 2), (c, d, 3)]
+        let facts = links.flatMap { link in (0..<link.2).map { _ in fact(link.0, link.1) } }
+        let partition = try KnowledgeCommunities.detect(pages: pages(entities, facts))
+        #expect(partition.communities.flatMap(\.members).count == 7)
+        for community in partition.communities {
+            // Every member reaches every other over claims between members of this community.
+            let members = Set(community.members)
+            let inside = facts.filter { members.contains($0.subjectID) && ($0.objectID.map(members.contains) ?? false) }
+            #expect(Set(community.claimIDs) == Set(inside.map(\.id)))
+            var reached: Set<UUID> = [community.members[0]], pending = [community.members[0]]
+            while let node = pending.popLast() {
+                for claim in inside {
+                    let other = claim.subjectID == node ? claim.objectID : (claim.objectID == node ? claim.subjectID : nil)
+                    if let other, reached.insert(other).inserted { pending.append(other) }
+                }
+            }
+            #expect(reached == members)
+        }
+    }
+
+    @Test func aSplitHereAndAMergeThereReadAsTheLargerOfTheTwoNotTheirSum() {
+        let ids = (0..<8).map { _ in UUID() }
+        func community(_ members: [UUID]) -> KnowledgeCommunities.Community {
+            let sorted = members.sorted { $0.uuidString < $1.uuidString }
+            return .init(memberHash: KnowledgeCommunities.hash(of: sorted), members: sorted, claimIDs: [], leaders: [])
+        }
+        func partition(_ groups: [[UUID]]) -> KnowledgeCommunities.Partition {
+            .init(communities: groups.map(community), linkedCount: groups.flatMap { $0 }.count, isolatedCount: 0, converged: true)
+        }
+        // One group of four splits in two while two pairs merge into one: 2 of 8 identities moved on each side.
+        let before = partition([Array(ids[0..<4]), Array(ids[4..<6]), Array(ids[6..<8])])
+        let after = partition([Array(ids[0..<2]), Array(ids[2..<4]), Array(ids[4..<8])])
+        #expect(KnowledgeCommunities.churn(from: before, to: after) == 0.25)
+        #expect(KnowledgeCommunities.churn(from: after, to: before) == 0.25)
+    }
+
     @Test func aLibraryPastTheBoundIsRefusedNotPartitionedFromAPrefix() throws {
         let count = KnowledgeCommunities.maximumNodes + 2
         let members = (0..<count).map { entity("N\($0)") }
