@@ -39,12 +39,7 @@ extension KnowledgeGraphPresentation {
     /// shows none rather than failing the drawing.
     static func suggestions(pages: [KnowledgeWikiPage], touching nodeIDs: Set<UUID>, now: Date) -> Suggestions {
         guard let found = try? KnowledgeInference.suggestions(from: pages, touching: nodeIDs, at: now) else { return .none }
-        let names = Dictionary(
-            pages.flatMap { page in
-                [(page.entity.id, page.entity.name)] + page.sections.flatMap(\.entries).flatMap { entry in
-                    [(entry.subject.id, entry.subject.name)] + (entry.object.map { [($0.id, $0.name)] } ?? [])
-                }
-            }, uniquingKeysWith: { first, _ in first })
+        let names = entityNames(pages)
         let routes = evidenceRoutes(pages)
         func name(_ id: UUID) -> String { names[id] ?? copy("unnamed") }
 
@@ -71,6 +66,36 @@ extension KnowledgeGraphPresentation {
                 detail: String(format: copy("suggestion.same_as_detail"), candidate.score), evidence: nil)
         }
         return Suggestions(items: edges + commitments + sameAs, isTruncated: found.isTruncated)
+    }
+
+    /// `scene` with the derived relations between its shown nodes, to draw dotted (K7.4). Only while the
+    /// suggestions are offered; a derivation that cannot run adds none. Nothing is stored: a retracted premise
+    /// drops its relation on the next read.
+    static func drawingDerived(_ scene: Scene, exploration: Exploration, pages: [KnowledgeWikiPage], now: Date) -> Scene {
+        guard offersSuggestions(exploration) else { return scene }
+        let shown = Set(scene.nodes.map(\.id))
+        guard let found = try? KnowledgeInference.suggestions(from: pages, touching: shown, at: now) else { return scene }
+        let names = entityNames(pages)
+        let routes = evidenceRoutes(pages)
+        var result = scene
+        result.derived = found.edges.filter { shown.contains($0.sourceID) && shown.contains($0.targetID) }.map { edge in
+            let predicate = NSLocalizedString("knowledge.predicate." + edge.predicate.rawValue, comment: "Claim predicate")
+            return Derived(
+                id: "edge:" + edge.premiseFactIDs.map(\.uuidString).joined(separator: ","), sourceID: edge.sourceID, targetID: edge.targetID,
+                text: String(format: NSLocalizedString("detail.knowledge.claim", comment: "Subject, predicate and object in source direction"),
+                             names[edge.sourceID] ?? copy("unnamed"), predicate, names[edge.targetID] ?? copy("unnamed")),
+                premiseCount: edge.premiseFactIDs.count, evidence: edge.premiseFactIDs.first.flatMap { routes[$0] })
+        }
+        return result
+    }
+
+    private static func entityNames(_ pages: [KnowledgeWikiPage]) -> [UUID: String] {
+        Dictionary(
+            pages.flatMap { page in
+                [(page.entity.id, page.entity.name)] + page.sections.flatMap(\.entries).flatMap { entry in
+                    [(entry.subject.id, entry.subject.name)] + (entry.object.map { [($0.id, $0.name)] } ?? [])
+                }
+            }, uniquingKeysWith: { first, _ in first })
     }
 
     /// Each stated claim's first cited passage, by claim ID.

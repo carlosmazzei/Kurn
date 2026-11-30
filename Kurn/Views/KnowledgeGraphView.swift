@@ -32,8 +32,9 @@ struct KnowledgeGraphView: View {
                 let days = KnowledgeGraphPresentation.days(exploration, pages: read.pages, entityID: entityID, now: Date())
                 let states = KnowledgeGraphPresentation.states(exploration, graph: laidOut.graph, pages: read.pages, days: days)
                 let scene = KnowledgeGraphPresentation.scene(laidOut.graph, layout: laidOut.layout, pages: read.pages, states: states)
-                content(exploration.mode == .lanes
-                    ? KnowledgeGraphPresentation.laned(scene, pages: read.pages, contexts: read.meetingContexts) : scene, days: days)
+                let laned = exploration.mode == .lanes
+                    ? KnowledgeGraphPresentation.laned(scene, pages: read.pages, contexts: read.meetingContexts) : scene
+                content(KnowledgeGraphPresentation.drawingDerived(laned, exploration: exploration, pages: read.pages, now: Date()), days: days)
             } else {
                 KnowledgeBrowserUnavailable()
             }
@@ -69,10 +70,10 @@ struct KnowledgeGraphView: View {
                 suggestionsCard(scene)
                 if isList {
                     ForEach(KnowledgeGraphPresentation.listSections(scene)) { item in
-                        nodeCard(item.node, edges: item.edges)
+                        nodeCard(item.node, edges: item.edges, derived: scene.derived(touching: item.node.id))
                     }
                 } else if let node = scene.node(selected) ?? scene.node(scene.rootID) {
-                    nodeCard(node, edges: scene.edges(touching: node.id))
+                    nodeCard(node, edges: scene.edges(touching: node.id), derived: scene.derived(touching: node.id))
                 }
             }
             .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
@@ -135,7 +136,8 @@ struct KnowledgeGraphView: View {
         }
     }
 
-    private func nodeCard(_ node: KnowledgeGraphPresentation.Node, edges: [KnowledgeGraphPresentation.Edge]) -> some View {
+    private func nodeCard(_ node: KnowledgeGraphPresentation.Node, edges: [KnowledgeGraphPresentation.Edge],
+                          derived: [KnowledgeGraphPresentation.Derived]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 KnowledgeIconWell(systemImage: node.isRoot ? "scope" : "circle.hexagongrid")
@@ -159,6 +161,10 @@ struct KnowledgeGraphView: View {
             ForEach(edges) { edge in
                 Divider().overlay(Theme.separator).accessibilityHidden(true)
                 edgeRow(edge)
+            }
+            ForEach(derived) { relation in
+                Divider().overlay(Theme.separator).accessibilityHidden(true)
+                derivedRow(relation)
             }
             if node.hasMore {
                 Text(KnowledgeGraphPresentation.copy("has_more")).font(Theme.caption).foregroundStyle(Theme.textSecondary)
@@ -206,6 +212,30 @@ struct KnowledgeGraphView: View {
             .accessibilityIdentifier("knowledge.graph.suggestion")
         } else {
             content.accessibilityIdentifier("knowledge.graph.suggestion")
+        }
+    }
+
+    /// A derived relation beside the stated claims, marked inferred in words like its dotted line.
+    @ViewBuilder
+    private func derivedRow(_ relation: KnowledgeGraphPresentation.Derived) -> some View {
+        let content = VStack(alignment: .leading, spacing: 4) {
+            Text(verbatim: relation.text).font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
+            Text(verbatim: KnowledgeGraphPresentation.derivedNote(relation)).font(Theme.caption2Emphasized)
+                .foregroundStyle(Theme.textSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        if let route = relation.evidence {
+            NavigationLink(value: route) {
+                HStack(spacing: 12) {
+                    content
+                    KnowledgeChevron()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("knowledge.graph.derived")
+        } else {
+            content.accessibilityIdentifier("knowledge.graph.derived")
         }
     }
 
@@ -297,6 +327,18 @@ private struct KnowledgeGraphCanvas: View {
             context.fill(arrowhead(from: from, to: to), with: shading)
             if edge.isNegated { context.stroke(cross(at: midpoint(from, to)), with: shading, lineWidth: 2) }
             if let mark = stateMark(edge.state, at: along(from, to, 0.35)) { context.stroke(mark, with: shading, lineWidth: 2) }
+        }
+        // Derived relations are dotted and thin, drawn under the nodes: a shape, never only a colour.
+        for relation in scene.derived {
+            guard let source = scene.node(relation.sourceID), let target = scene.node(relation.targetID) else { continue }
+            let from = KnowledgeGraphPresentation.point(source.point, in: size)
+            let to = KnowledgeGraphPresentation.point(target.point, in: size)
+            var line = Path()
+            line.move(to: from)
+            line.addLine(to: to)
+            let shading: GraphicsContext.Shading = .color(Theme.textSecondary)
+            context.stroke(line, with: shading, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [0.5, 5]))
+            context.fill(arrowhead(from: from, to: to), with: shading)
         }
         for node in scene.nodes {
             let centre = KnowledgeGraphPresentation.point(node.point, in: size)

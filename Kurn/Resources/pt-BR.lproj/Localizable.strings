@@ -1521,6 +1521,7 @@
 "knowledge.graph.view.graph" = "Grafo";
 "knowledge.graph.view.list" = "Lista";
 "knowledge.graph.summary" = "%1$d entidades e %2$d relações exibidas.";
+"knowledge.graph.summary.derived" = "%d relações derivadas desenhadas pontilhadas.";
 "knowledge.graph.truncated" = "Só as mais próximas aparecem; algumas relações ficaram de fora.";
 "knowledge.graph.has_more_footer" = "Um anel pontilhado marca uma entidade com mais relações do que as exibidas.";
 "knowledge.graph.has_more" = "Tem mais relações não exibidas";

@@ -1521,6 +1521,7 @@
 "knowledge.graph.view.graph" = "Graph";
 "knowledge.graph.view.list" = "List";
 "knowledge.graph.summary" = "%1$d entities and %2$d relationships shown.";
+"knowledge.graph.summary.derived" = "%d derived relationships drawn dotted.";
 "knowledge.graph.truncated" = "Only the nearest are shown; some relationships are left out.";
 "knowledge.graph.has_more_footer" = "A dotted ring marks an entity with more relationships than are shown.";
 "knowledge.graph.has_more" = "Has more relationships not shown";
