@@ -307,6 +307,15 @@ struct KnowledgeAskEvalRunner {
 
     // MARK: Report
 
+    /// The corpus a run measured: each fixture the questions use, with its meetings and segments, so a log always says what was read.
+    /// Fixture IDs name the generator version and seed, never content.
+    static func corpusLine(_ fixtures: [KnowledgeAskEvalFixture]) -> String {
+        let parts = fixtures.sorted { $0.id < $1.id }.map { fixture in
+            "\(fixture.id)(meetings=\(fixture.sources.count),segments=\(fixture.sources.reduce(0) { $0 + $1.segments.count }))"
+        }
+        return "[ask-eval] corpus=\(parts.joined(separator: ";"))"
+    }
+
     /// One content-free line: the question's ID and kind, the scores and the cost in tokens.
     static func line(_ observation: Observation) -> String {
         let score = observation.score

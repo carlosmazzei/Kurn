@@ -502,7 +502,7 @@ def generate(seed=7, meetings=12, storylines=None, max_speakers=10, min_minutes=
     # Refused before anything is built, with the number that fits, instead of failing part way through the plot.
     limit = max_storylines()
     if storylines > limit:
-        raise SystemExit(f"the name pools hold at most {limit} storylines ({2 * limit} meetings at one storyline per two): "
+        raise SystemExit(f"the name pools hold at most {limit} storylines ({2 * limit + 1} meetings at one storyline per two): "
                          f"lower --meetings, or pass --storylines {limit} or fewer")
     corpus = Corpus(seed, meetings, storylines, max_speakers, min_minutes, max_minutes)
     return corpus.fixture(), corpus.question_file()
