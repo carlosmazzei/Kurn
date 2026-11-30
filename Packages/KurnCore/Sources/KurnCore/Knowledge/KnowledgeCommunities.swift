@@ -181,11 +181,15 @@ public enum KnowledgeCommunities {
         public let regenerate: [Community]
         /// Member hashes of `from` that `to` no longer has: their narratives are dropped.
         public let removed: [String]
-        /// Member hashes both have: their narratives stay.
+        /// Member hashes both have: the composition is unchanged, so their narratives may stay. This confirms the
+        /// members only, not the citations: each kept narrative must still be checked against the community's
+        /// `claimIDs` and regenerated when a claim it cites is gone.
         public let kept: [String]
     }
 
-    /// The communities whose narrative must be regenerated, dropped or kept: only a changed membership costs a call.
+    /// The communities whose narrative must be regenerated, dropped or kept. A changed membership always costs a call;
+    /// a kept one (same members) costs none unless a claim its narrative cites is no longer in `claimIDs`, which the
+    /// caller checks, because the member hash does not name the claims.
     public static func changes(from old: Partition, to new: Partition) -> Changes {
         let before = Set(old.communities.map(\.memberHash)), after = Set(new.communities.map(\.memberHash))
         return Changes(regenerate: new.communities.filter { !before.contains($0.memberHash) },
