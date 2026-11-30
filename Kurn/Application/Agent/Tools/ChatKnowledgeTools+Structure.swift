@@ -16,6 +16,7 @@ extension ChatKnowledgeTools {
         "list_contexts": ["offset", "limit"],
         "get_context": ["contextID", "offset", "limit"],
         "trace_influence": ["entityID", "offset", "limit"],
+        "get_context_pack": ["entityID", "at", "offset", "limit"],
     ]
 
     /// Action statuses after which nothing is left to do, unless reopened.
@@ -30,6 +31,7 @@ extension ChatKnowledgeTools {
         case "list_open_actions": return try openActions(params, read: read, now: now)
         case "list_contexts": return contexts(params, read: read)
         case "trace_influence": return try traceInfluence(params, read: read)
+        case "get_context_pack": return try contextPack(params, read: read, now: now)
         default: return try context(params, read: read)
         }
     }
@@ -255,6 +257,8 @@ extension ChatKnowledgeTools {
                     "Compare what held for one entity at the end of two days (yyyy-MM-dd): what changed, started, ended "
                         + "or stayed, as known now or, with asKnownThen, as known on each day; conflicts stay conflicts; the dated "
                         + "changes stated between the two days follow.")
+        case "get_context_pack":
+            return contextPackSchema()
         case "trace_influence":
             return (["entityID": uuid], ["entityID"],
                     "Trace what shaped one entity's current state, in stated order: each claim about or naming it, "
