@@ -79,7 +79,7 @@ struct KnowledgeCompareView: View {
             if !meetings.isEmpty {
                 Menu {
                     ForEach(meetings) { meeting in
-                        Button(meeting.title.isEmpty ? meeting.date.formatted(date: .abbreviated, time: .omitted) : meeting.title) {
+                        Button(KnowledgeComparePresentation.menuTitle(meeting)) {
                             selection.wrappedValue = meeting.date
                         }
                     }
