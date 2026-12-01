@@ -6,6 +6,8 @@ import KurnCore
 /// together (`KnowledgeCommunities`). Both tools are projections of the same authorized read as the other knowledge
 /// tools, computed on every call and never stored, so a retracted claim changes the next answer. A community is a map
 /// for choosing what to read, never evidence: its claims are read and cited through `get_evidence`.
+/// The detector refuses more than `KnowledgeCommunities.maximumNodes` linked identities, but the wiki projection that
+/// feeds every knowledge read already refuses more than 2,048 entities, so in practice that bound is a backstop.
 extension ChatKnowledgeTools {
     static let communityArguments: [String: Set<String>] = [
         "search_communities": ["query", "offset", "limit"],

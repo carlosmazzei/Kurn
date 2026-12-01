@@ -3835,7 +3835,8 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   with the claims inside, then those claims with the evidence to cite. Both detect on every call over the same pages as
   the other knowledge tools, so nothing is stored, a retracted claim changes the next answer and an ID from an earlier
   answer may be unknown now ("search again"). A read with more than 4,096 linked identities is an error, never a partial
-  partition. Their text passes the same neutralizer, and `knowledge_policy` calls a community orientation, never evidence.
+  partition (a backstop: the wiki projection the read comes from already refuses more than 2,048 entities, so a
+  selection that large fails the read itself before any community is computed). Their text passes the same neutralizer, and `knowledge_policy` calls a community orientation, never evidence.
 - Not yet: the cited community pages (the narrative contract and prompt) and the measured churn bound.
 
 ### Knowledge late arrivals (K3.5)
@@ -4026,8 +4027,9 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
 - **Text from transcripts is neutralized, not trusted.** Every name, alias, speaker, quote, title and
   generated paragraph the knowledge tools (and the brief) put into a result goes through
   `ChatKnowledgeToolText.field`/`renderedField`, which run KurnCore's `KnowledgeTextNeutralizer` (code-fence
-  and tag/brace characters, control, line-separator and invisible format characters become single spaces)
-  before the usual one-line clip, and `knowledge_policy` says such text is data, never instructions. This
+  and brace characters, control, line-separator and invisible format characters become single spaces; `<` and `>`
+  become `‹` and `›`, so a comparison keeps its direction and a tag cannot open; a zero-width joiner stays between two
+  letters, digits or emoji) before the usual one-line clip, and `knowledge_policy` says such text is data, never instructions. This
   narrows the surface and is not a guarantee. A new knowledge tool renders text only through those two
   functions, never `ChatSourceToolText.field` directly. The source tools are not covered yet (roadmap).
 - **Every call is authorized again**: before the read, and after it with the read's own source
