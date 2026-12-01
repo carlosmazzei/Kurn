@@ -1506,8 +1506,14 @@
 "knowledge.compare.from" = "Desde";
 "knowledge.compare.to" = "Hasta";
 "knowledge.compare.as_known_then" = "Como se sabía en cada fecha";
-"knowledge.compare.as_known_then_footer" = "Cada día muestra solo lo registrado hasta su final.";
-"knowledge.compare.as_known_now_footer" = "Ambos días se leen con todo lo registrado hasta ahora.";
+"knowledge.compare.basis" = "Conocimiento";
+"knowledge.compare.basis.recordedNow" = "Todo lo registrado hasta ahora";
+"knowledge.compare.basis.recordedThen" = "Como se registró en cada fecha";
+"knowledge.compare.basis.saidThen" = "Como se dijo hasta cada fecha";
+"knowledge.compare.basis.recordedNow.footer" = "Los dos días se leen con todo lo registrado hasta ahora.";
+"knowledge.compare.basis.recordedThen.footer" = "Cada día muestra solo lo que se había registrado hasta su final.";
+"knowledge.compare.basis.saidThen.footer" = "Cada día muestra solo lo que se había dicho en reuniones celebradas hasta su final, aunque la reunión se añadiera después.";
+"knowledge.compare.use_meeting" = "Usar la fecha de una reunión";
 "knowledge.compare.empty" = "Nada se cumplía en ninguno de los dos días.";
 "knowledge.compare.kind.changed" = "Cambió";
 "knowledge.compare.kind.started" = "Empezó";

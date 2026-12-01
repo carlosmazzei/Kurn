@@ -1506,8 +1506,14 @@
 "knowledge.compare.from" = "From";
 "knowledge.compare.to" = "To";
 "knowledge.compare.as_known_then" = "As known on each date";
-"knowledge.compare.as_known_then_footer" = "Each day shows only what had been recorded by its end.";
-"knowledge.compare.as_known_now_footer" = "Both days are read with everything recorded so far.";
+"knowledge.compare.basis" = "Knowledge";
+"knowledge.compare.basis.recordedNow" = "Everything recorded so far";
+"knowledge.compare.basis.recordedThen" = "As recorded on each date";
+"knowledge.compare.basis.saidThen" = "As said by each date";
+"knowledge.compare.basis.recordedNow.footer" = "Both days are read with everything recorded so far.";
+"knowledge.compare.basis.recordedThen.footer" = "Each day shows only what had been recorded by its end.";
+"knowledge.compare.basis.saidThen.footer" = "Each day shows only what had been said in meetings held by its end, even if a meeting was added later.";
+"knowledge.compare.use_meeting" = "Use a meeting's date";
 "knowledge.compare.empty" = "Nothing held on either day.";
 "knowledge.compare.kind.changed" = "Changed";
 "knowledge.compare.kind.started" = "Started";

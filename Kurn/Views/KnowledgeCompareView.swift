@@ -7,36 +7,40 @@ import SwiftUI
 struct KnowledgeCompareView: View {
     let page: KnowledgeWikiPage
     let pages: [KnowledgeWikiPage]
+    let meetings: [KnowledgeComparePresentation.MeetingChoice]
     @State private var earlier: Date
     @State private var later = Date()
-    @State private var asKnownThen = false
+    @State private var basis = KnowledgeComparePresentation.Basis.recordedNow
 
-    init(page: KnowledgeWikiPage, pages: [KnowledgeWikiPage], now: Date = Date()) {
+    init(page: KnowledgeWikiPage, pages: [KnowledgeWikiPage], meetingTitles: [UUID: String] = [:], now: Date = Date()) {
         self.page = page
         self.pages = pages
+        meetings = KnowledgeComparePresentation.meetingChoices(pages: pages, titles: meetingTitles)
         _earlier = State(initialValue: KnowledgeComparePresentation.defaultEarlierDate(page: page, now: now))
         _later = State(initialValue: now)
     }
 
     var body: some View {
         let comparison = KnowledgeComparePresentation.compare(entityID: page.entity.id, from: earlier, to: later,
-                                                              asKnownThen: asKnownThen, pages: pages)
+                                                              basis: basis, pages: pages)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 10) {
-                    DatePicker(KnowledgeComparePresentation.copy("from"), selection: $earlier, displayedComponents: .date)
-                        .accessibilityIdentifier("knowledge.compare.from")
+                    dayRow("from", selection: $earlier)
                     Divider().overlay(Theme.separator).accessibilityHidden(true)
-                    DatePicker(KnowledgeComparePresentation.copy("to"), selection: $later, displayedComponents: .date)
-                        .accessibilityIdentifier("knowledge.compare.to")
+                    dayRow("to", selection: $later)
                     Divider().overlay(Theme.separator).accessibilityHidden(true)
-                    Toggle(KnowledgeComparePresentation.copy("as_known_then"), isOn: $asKnownThen)
-                        .accessibilityIdentifier("knowledge.compare.asKnownThen")
+                    Picker(KnowledgeComparePresentation.copy("basis"), selection: $basis) {
+                        ForEach(KnowledgeComparePresentation.Basis.allCases, id: \.self) { basis in
+                            Text(KnowledgeComparePresentation.copy("basis." + basis.rawValue)).tag(basis)
+                        }
+                    }
+                    .accessibilityIdentifier("knowledge.compare.basis")
                 }
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .font(Theme.subheadline)
                 .knowledgeGroup()
-                Text(KnowledgeComparePresentation.copy(asKnownThen ? "as_known_then_footer" : "as_known_now_footer"))
+                Text(KnowledgeComparePresentation.copy("basis." + basis.rawValue + ".footer"))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let comparison {
@@ -65,5 +69,26 @@ struct KnowledgeCompareView: View {
         }
         .knowledgeReadingSurface()
         .accessibilityIdentifier("knowledge.compare")
+    }
+
+    /// A day picker with, when meetings are known, a menu that sets it to the day one of them was held.
+    private func dayRow(_ key: String, selection: Binding<Date>) -> some View {
+        HStack {
+            DatePicker(KnowledgeComparePresentation.copy(key), selection: selection, displayedComponents: .date)
+                .accessibilityIdentifier("knowledge.compare." + key)
+            if !meetings.isEmpty {
+                Menu {
+                    ForEach(meetings) { meeting in
+                        Button(meeting.title.isEmpty ? meeting.date.formatted(date: .abbreviated, time: .omitted) : meeting.title) {
+                            selection.wrappedValue = meeting.date
+                        }
+                    }
+                } label: {
+                    Image(systemName: "calendar.badge.clock")
+                }
+                .accessibilityLabel(KnowledgeComparePresentation.copy("use_meeting"))
+                .accessibilityIdentifier("knowledge.compare." + key + ".meeting")
+            }
+        }
     }
 }

@@ -1506,8 +1506,14 @@
 "knowledge.compare.from" = "Du";
 "knowledge.compare.to" = "Au";
 "knowledge.compare.as_known_then" = "Tel que connu à chaque date";
-"knowledge.compare.as_known_then_footer" = "Chaque jour ne montre que ce qui avait été enregistré à sa fin.";
-"knowledge.compare.as_known_now_footer" = "Les deux jours sont lus avec tout ce qui a été enregistré jusqu’ici.";
+"knowledge.compare.basis" = "Connaissances";
+"knowledge.compare.basis.recordedNow" = "Tout ce qui est enregistré à ce jour";
+"knowledge.compare.basis.recordedThen" = "Tel qu'enregistré à chaque date";
+"knowledge.compare.basis.saidThen" = "Tel que dit jusqu'à chaque date";
+"knowledge.compare.basis.recordedNow.footer" = "Les deux jours sont lus avec tout ce qui est enregistré à ce jour.";
+"knowledge.compare.basis.recordedThen.footer" = "Chaque jour n'affiche que ce qui avait été enregistré à sa fin.";
+"knowledge.compare.basis.saidThen.footer" = "Chaque jour n'affiche que ce qui avait été dit en réunion jusqu'à sa fin, même si la réunion a été ajoutée plus tard.";
+"knowledge.compare.use_meeting" = "Utiliser la date d'une réunion";
 "knowledge.compare.empty" = "Rien ne valait à aucun des deux jours.";
 "knowledge.compare.kind.changed" = "Modifié";
 "knowledge.compare.kind.started" = "Commencé";

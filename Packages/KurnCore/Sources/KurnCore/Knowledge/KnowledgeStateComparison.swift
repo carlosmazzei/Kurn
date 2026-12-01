@@ -18,20 +18,25 @@ public struct KnowledgeStateComparison: Equatable, Sendable {
     public struct Point: Equatable, Sendable {
         public let validAt: Date
         public let knownAt: Date
+        /// Source time (K7.1): when set, only claims said in a meeting held before it count at this point. Nil
+        /// leaves source time out of it, as before.
+        public let saidBefore: Date?
 
-        public init(validAt: Date, knownAt: Date) {
+        public init(validAt: Date, knownAt: Date, saidBefore: Date? = nil) {
             self.validAt = validAt
             self.knownAt = knownAt
+            self.saidBefore = saidBefore
         }
 
         /// The last second of `day` (UTC, like every stated date), known as of
         /// `knownAt`, or as of that same moment when `knownAt` is nil. Claims
         /// stated for that day are `possible` there: a day's precision cannot
         /// say whether it had already happened by its last second.
-        public static func endOfDay(_ day: KnowledgeTemporalValue, knownAt: Date? = nil) -> Point? {
+        /// With `saidByThen`, only what had been said by the end of that day counts (`KnowledgeObservedTime`).
+        public static func endOfDay(_ day: KnowledgeTemporalValue, knownAt: Date? = nil, saidByThen: Bool = false) -> Point? {
             guard day.precision == .day, let upper = day.bounds?.upper else { return nil }
             let moment = upper.addingTimeInterval(-1)
-            return Point(validAt: moment, knownAt: knownAt ?? moment)
+            return Point(validAt: moment, knownAt: knownAt ?? moment, saidBefore: saidByThen ? upper : nil)
         }
     }
 
@@ -72,8 +77,8 @@ public struct KnowledgeStateComparison: Equatable, Sendable {
 
     public static func compare(entityID: UUID, earlier: Point, later: Point,
                                claims: [KnowledgeTemporalClaim]) -> KnowledgeStateComparison {
-        let before = KnowledgeTemporalReducer.state(of: entityID, validAt: earlier.validAt, knownAt: earlier.knownAt, claims: claims)
-        let after = KnowledgeTemporalReducer.state(of: entityID, validAt: later.validAt, knownAt: later.knownAt, claims: claims)
+        let before = state(of: entityID, at: earlier, claims: claims)
+        let after = state(of: entityID, at: later, claims: claims)
         var beforeByStatement: [String: KnowledgeTemporalState.Holding] = [:]
         for holding in before.holdings { beforeByStatement[statement(holding)] = holding }
         var afterByStatement: [String: KnowledgeTemporalState.Holding] = [:]
@@ -129,6 +134,11 @@ public struct KnowledgeStateComparison: Equatable, Sendable {
                 recordedAt: fact.source.recordedAt, observedAt: fact.source.observedAt))
         }
         return claims.sorted { $0.id.uuidString < $1.id.uuidString }
+    }
+
+    private static func state(of entityID: UUID, at point: Point, claims: [KnowledgeTemporalClaim]) -> KnowledgeTemporalState {
+        let visible = point.saidBefore.map { KnowledgeObservedTime.saidBefore($0, in: claims) } ?? claims
+        return KnowledgeTemporalReducer.state(of: entityID, validAt: point.validAt, knownAt: point.knownAt, claims: visible)
     }
 
     private static func slot(_ holding: KnowledgeTemporalState.Holding) -> String {

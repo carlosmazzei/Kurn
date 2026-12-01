@@ -3688,6 +3688,12 @@ picks, from the same authorized pages the reader shows, offline.
   meeting by then".
 - `KnowledgeStateComparison.claims(from:)` turns pages into temporal claims that
   name the identities the pages show, so a merged identity compares as one.
+- **Three bases** (`KnowledgeComparePresentation.Basis`, a picker, not a toggle): everything recorded so far,
+  as recorded by each day's end (transaction time), or as said by each day's end (source time, K7.1). The last sets
+  `KnowledgeStateComparison.Point.saidBefore` (`endOfDay(_:knownAt:saidByThen:)`), which makes `compare` read only
+  the claims `KnowledgeObservedTime.saidBefore` keeps at that point, so a meeting imported late is known late but said
+  early. A menu beside each day picker (`meetingChoices`, from `KnowledgeObservedTime.meetings(in:)`, titled from the
+  read) sets that day to the day a meeting was held, which with the third basis is "as known after meeting X".
 - Rows read like the reader's claims, in their own direction (an incoming
   `blocks` names the other side first), mark tentative and uncertain holdings,
   show what a change replaced, and open the first cited passage through the
@@ -3703,8 +3709,8 @@ before it existed decodes with nil. It rides on `KnowledgeTemporalClaim`, which 
 `KnowledgeTimeline.Entry`. The app's timeline row adds "said <date>" before "recorded <date>" only when the two days
 differ (a meeting imported late); `get_timeline` prints `said` beside `recorded`, and `get_entity` prints it after the
 claim's meeting (that line has no `recorded`). Both only when the source time is known. KurnCore's
-`KnowledgeObservedTime.saidBy(_:in:)` answers "what had been said by then" (inclusive, claims with an unknown source
-time left out) so a meeting imported long after it happened is known late but said early;
+`KnowledgeObservedTime.saidBefore(_:in:)` answers "what had been said by then" (an exclusive upper bound, the midnight
+that ends a day; claims with an unknown source time left out) so a meeting imported long after it happened is known late but said early;
 `KnowledgeObservedTimeTests` checks it, and that the timeline keeps the two dates apart, on the late-import fixtures.
 A projection published before this change no longer equals a fresh snapshot, so the generated narratives it cached are
 not shown until "Rebuild pages" regenerates them (which needs a provider; without one the page publishes without

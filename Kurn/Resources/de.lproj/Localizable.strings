@@ -1506,8 +1506,14 @@
 "knowledge.compare.from" = "Von";
 "knowledge.compare.to" = "Bis";
 "knowledge.compare.as_known_then" = "Wie an jedem Datum bekannt";
-"knowledge.compare.as_known_then_footer" = "Jeder Tag zeigt nur, was bis zu seinem Ende aufgezeichnet war.";
-"knowledge.compare.as_known_now_footer" = "Beide Tage werden mit allem gelesen, was bisher aufgezeichnet wurde.";
+"knowledge.compare.basis" = "Wissensstand";
+"knowledge.compare.basis.recordedNow" = "Alles bisher Erfasste";
+"knowledge.compare.basis.recordedThen" = "Wie an jedem Datum erfasst";
+"knowledge.compare.basis.saidThen" = "Wie bis zu jedem Datum gesagt";
+"knowledge.compare.basis.recordedNow.footer" = "Beide Tage werden mit allem bisher Erfassten gelesen.";
+"knowledge.compare.basis.recordedThen.footer" = "Jeder Tag zeigt nur, was bis zu seinem Ende erfasst war.";
+"knowledge.compare.basis.saidThen.footer" = "Jeder Tag zeigt nur, was in Besprechungen bis zu seinem Ende gesagt wurde, auch wenn die Besprechung später hinzukam.";
+"knowledge.compare.use_meeting" = "Datum einer Besprechung verwenden";
 "knowledge.compare.empty" = "An keinem der beiden Tage galt etwas.";
 "knowledge.compare.kind.changed" = "Geändert";
 "knowledge.compare.kind.started" = "Begonnen";
