@@ -77,8 +77,10 @@ enum KnowledgeComparePresentation {
         guard let point = KnowledgeStateComparison.Point.endOfDay(day, knownAt: basis == .recordedThen ? nil : .distantFuture)
         else { return nil }
         guard basis == .saidThen else { return point }
-        guard let next = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date)) else { return nil }
-        return point.saying(before: next)
+        // `startOfDay` of the following day, not "midnight plus 24 hours": where a zone skips midnight at a daylight-saving
+        // change the day starts at 01:00, and stepping from one day's start would land at a wall time that does not exist.
+        guard let following = calendar.date(byAdding: .day, value: 1, to: date) else { return nil }
+        return point.saying(before: calendar.startOfDay(for: following))
     }
 
     /// The earliest stated start among the page's claims, else a month before
