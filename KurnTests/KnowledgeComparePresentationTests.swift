@@ -203,6 +203,30 @@ struct KnowledgeComparePresentationTests {
         #expect(earlierComparison.later.holdings.isEmpty)
     }
 
+    @Test func theSaidByCutEndsWhereTheCalendarDayEndsAcrossADaylightSavingJump() throws {
+        // Santiago skips 00:00 on 2026-09-06 (the day starts at 01:00). A meeting at 00:30 on the 7th belongs to the 7th.
+        var santiago = Calendar(identifier: .gregorian)
+        santiago.timeZone = try #require(TimeZone(identifier: "America/Santiago"))
+        let item = UUID()
+        let said = try #require(santiago.date(from: DateComponents(year: 2026, month: 9, day: 7, hour: 0, minute: 30)))
+        let fact = KnowledgeWikiSnapshot.Fact(
+            id: UUID(), subjectID: item, predicate: .hasStatus, value: .enumeration("approved"),
+            qualifiers: .init(modality: .reported, polarity: .positive, claimKind: .internalStatusReport, authority: .attributed,
+                              confidence: .medium, review: .machineExtracted, validFrom: try Self.day("2026-09-01")),
+            source: .init(meetingID: UUID(), recordedAt: said, observedAt: said, evidence: [
+                .init(id: UUID(), recordingID: UUID(), segmentIDs: ["s1"], quote: "q", startMs: 0, endMs: 500, attributedSpeaker: "S"),
+            ]))
+        let pages = try KnowledgeWikiProjector.project(.init(
+            revision: 1, entities: [.init(id: item, kind: .decisionThread, name: "Plan")], facts: [fact]))
+        func holdings(on day: Int) throws -> Int {
+            let picked = try #require(santiago.date(from: DateComponents(year: 2026, month: 9, day: day, hour: 12)))
+            return try #require(KnowledgeComparePresentation.compare(
+                entityID: item, from: picked, to: picked, basis: .saidThen, pages: pages, calendar: santiago)).later.holdings.count
+        }
+        #expect(try holdings(on: 6) == 0)
+        #expect(try holdings(on: 7) == 1)
+    }
+
     @Test func theMeetingMenuNamesTheDayBesideTheTitle() throws {
         let day = try Self.date("2026-03-01")
         let titled = KnowledgeComparePresentation.MeetingChoice(id: UUID(), title: "Weekly", date: day)
