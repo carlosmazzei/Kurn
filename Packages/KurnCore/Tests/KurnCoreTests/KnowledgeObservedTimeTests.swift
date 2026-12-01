@@ -23,18 +23,21 @@ struct KnowledgeObservedTimeTests {
         #expect(blocker.recordedAt == KnowledgeFixtureTimeline.date("2026-11-14T10:00:00Z"))
 
         let cutoff = KnowledgeFixtureTimeline.date("2026-10-25")
-        let said = KnowledgeObservedTime.saidBy(cutoff, in: line.claims)
+        let said = KnowledgeObservedTime.saidBefore(cutoff, in: line.claims)
         #expect(said.contains { $0.id == blocker.id })
         // Known by the same day: the blocker had not been imported, so the reducer does not see it.
         let known = line.claims.filter { $0.recordedAt <= cutoff }
         #expect(!known.contains { $0.id == blocker.id })
     }
 
-    @Test func saidByIsInclusiveAndExcludesLaterMeetings() throws {
+    @Test func saidBeforeIsExclusiveAndExcludesLaterMeetings() throws {
         let line = try KnowledgeFixtureTimeline.load("pt-provisioning-timeline")
         let cutoff = KnowledgeFixtureTimeline.date("2026-10-15T13:00:00Z")
-        let said = Set(KnowledgeObservedTime.saidBy(cutoff, in: line.claims).map(\.id))
-        #expect(said.contains(try #require(line.assertions["a5"])))        // m3, 2026-10-15, inclusive
+        let a5 = try #require(Self.claims("a5", in: line))
+        #expect(a5.observedAt == cutoff)
+        #expect(!KnowledgeObservedTime.saidBefore(cutoff, in: line.claims).contains { $0.id == a5.id })
+        let said = Set(KnowledgeObservedTime.saidBefore(cutoff.addingTimeInterval(1), in: line.claims).map(\.id))
+        #expect(said.contains(a5.id))                                      // m3, 2026-10-15
         #expect(!said.contains(try #require(line.assertions["a6"])))       // m4, 2026-10-20
         #expect(!said.contains(try #require(line.assertions["a8"])))       // m6, 2026-11-10
     }
@@ -43,19 +46,61 @@ struct KnowledgeObservedTimeTests {
         let unknown = KnowledgeTemporalClaim(
             id: UUID(), subjectID: UUID(), predicate: .hasStatus, modality: .agreed, validFrom: nil,
             recordedAt: Date(timeIntervalSince1970: 0))
-        #expect(KnowledgeObservedTime.saidBy(.distantFuture, in: [unknown]).isEmpty)
+        #expect(KnowledgeObservedTime.saidBefore(.distantFuture, in: [unknown]).isEmpty)
         #expect(KnowledgeObservedTime.unplaced(in: [unknown]).count == 1)
     }
 
     @Test func theMovedDeadlineIsAnsweredFromWhatWasSaidByThen() throws {
         // en-moved-deadline: as of October 10 the due date said so far is October 16 (a3), not November 6 (a5).
         let line = try KnowledgeFixtureTimeline.load("en-moved-deadline")
-        let said = KnowledgeObservedTime.saidBy(KnowledgeFixtureTimeline.date("2026-10-10"), in: line.claims)
+        let said = KnowledgeObservedTime.saidBefore(KnowledgeFixtureTimeline.date("2026-10-11"), in: line.claims)
         let ids = Set(said.map(\.id))
         #expect(ids.contains(try #require(line.assertions["a3"])))
         #expect(!ids.contains(try #require(line.assertions["a5"])))
         // The blocker (a4) was said on 2026-10-14 and imported on 2026-11-20: not said, not known, by October 10.
         #expect(!ids.contains(try #require(line.assertions["a4"])))
+    }
+
+    @Test func meetingsAreListedOldestFirstWithTheirOwnDay() throws {
+        let line = try KnowledgeFixtureTimeline.load("en-moved-deadline")
+        let pages = try KnowledgeWikiProjector.project(line.snapshot)
+        let meetings = KnowledgeObservedTime.meetings(in: pages)
+        #expect(meetings.map(\.date) == [
+            "2026-10-05T14:00:00Z", "2026-10-08T14:00:00Z", "2026-10-14T14:00:00Z", "2026-10-20T14:00:00Z"
+        ].map(KnowledgeFixtureTimeline.date))
+        #expect(Set(meetings.map(\.id)).count == 4)
+    }
+
+    @Test func comparingTwoMeetingsReadsEachSideFromWhatHadBeenSaidThen() throws {
+        // Both points look at the same valid day; only source time differs: after m2 the due date is October 16 and
+        // Maria owns it, after m4 it is November 6 and Lee owns it as well.
+        let line = try KnowledgeFixtureTimeline.load("en-moved-deadline")
+        let item = try #require(line.entities["e1"])
+        let validAt = KnowledgeFixtureTimeline.date("2026-11-30")
+        let earlier = KnowledgeStateComparison.Point(validAt: validAt, knownAt: .distantFuture,
+                                                     saidBefore: KnowledgeFixtureTimeline.date("2026-10-09"))
+        let later = KnowledgeStateComparison.Point(validAt: validAt, knownAt: .distantFuture,
+                                                   saidBefore: KnowledgeFixtureTimeline.date("2026-10-21"))
+        let comparison = KnowledgeStateComparison.compare(entityID: item, earlier: earlier, later: later, claims: line.claims)
+        let due = try #require(comparison.changes.first { $0.predicate == .dueOn })
+        #expect(due.kind == .changed)
+        #expect(due.before?.claimIDs == [try #require(line.assertions["a3"])])
+        #expect(due.after?.claimIDs == [try #require(line.assertions["a5"])])
+        let started = comparison.changes.filter { $0.kind == .started }
+        #expect(started.contains { $0.after?.claimIDs == [line.assertions["a6"]].compactMap { $0 } })
+        // Without a source bound the same two points see every claim, so nothing differs.
+        let open = KnowledgeStateComparison.compare(
+            entityID: item, earlier: .init(validAt: validAt, knownAt: .distantFuture),
+            later: .init(validAt: validAt, knownAt: .distantFuture), claims: line.claims)
+        #expect(!open.hasDifferences)
+    }
+
+    @Test func endOfDayCanBoundSourceTimeByThatDay() throws {
+        let point = try #require(KnowledgeStateComparison.Point.endOfDay(
+            KnowledgeFixtureTimeline.day("2026-10-10"), knownAt: .distantFuture, saidByThen: true))
+        #expect(point.saidBefore == KnowledgeFixtureTimeline.date("2026-10-11"))
+        let plain = try #require(KnowledgeStateComparison.Point.endOfDay(KnowledgeFixtureTimeline.day("2026-10-10")))
+        #expect(plain.saidBefore == nil)
     }
 
     @Test func theTimelineKeepsSourceTimeAndRecordedTimeApartPerClaim() throws {

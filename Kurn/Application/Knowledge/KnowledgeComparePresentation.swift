@@ -20,6 +20,27 @@ enum KnowledgeComparePresentation {
         let rows: [Row]
     }
 
+    /// What each compared day is allowed to know. Three clocks, never mixed (K7.1): everything recorded so far, only
+    /// what the store had recorded by each day's end (transaction time), or only what had been said in meetings held
+    /// by each day's end (source time).
+    enum Basis: String, CaseIterable, Sendable {
+        case recordedNow, recordedThen, saidThen
+    }
+
+    /// A meeting the claims were said in, to pick a comparison day from.
+    struct MeetingChoice: Equatable, Identifiable {
+        let id: UUID
+        let title: String
+        let date: Date
+    }
+
+    /// The meetings with a known day, oldest first, titled from the read.
+    static func meetingChoices(pages: [KnowledgeWikiPage], titles: [UUID: String]) -> [MeetingChoice] {
+        KnowledgeObservedTime.meetings(in: pages).map {
+            MeetingChoice(id: $0.id, title: titles[$0.id] ?? "", date: $0.date)
+        }
+    }
+
     /// The day `date` falls on in `calendar`'s time zone, as a stated day.
     /// Stated days are Gregorian whatever calendar the person reads in.
     static func day(_ date: Date, calendar: Calendar = .current) -> KnowledgeTemporalValue? {
@@ -30,17 +51,20 @@ enum KnowledgeComparePresentation {
         return KnowledgeTemporalValue(text: String(format: "%04d-%02d-%02d", year, month, day), precision: .day)
     }
 
-    /// The comparison of `entityID` between the ends of two days, as known now
-    /// or, with `asKnownThen`, as known at the end of each day.
-    static func compare(entityID: UUID, from earlier: Date, to later: Date, asKnownThen: Bool, pages: [KnowledgeWikiPage],
+    /// The comparison of `entityID` between the ends of two days, read on `basis`.
+    static func compare(entityID: UUID, from earlier: Date, to later: Date, basis: Basis, pages: [KnowledgeWikiPage],
                         calendar: Calendar = .current) -> KnowledgeStateComparison? {
         let first = min(earlier, later), second = max(earlier, later)
         guard let firstDay = day(first, calendar: calendar), let secondDay = day(second, calendar: calendar),
-              let from = KnowledgeStateComparison.Point.endOfDay(firstDay, knownAt: asKnownThen ? nil : .distantFuture),
-              let to = KnowledgeStateComparison.Point.endOfDay(secondDay, knownAt: asKnownThen ? nil : .distantFuture)
+              let from = point(firstDay, basis: basis), let to = point(secondDay, basis: basis)
         else { return nil }
         return KnowledgeStateComparison.compare(entityID: entityID, earlier: from, later: to,
                                                 claims: KnowledgeStateComparison.claims(from: pages))
+    }
+
+    private static func point(_ day: KnowledgeTemporalValue, basis: Basis) -> KnowledgeStateComparison.Point? {
+        KnowledgeStateComparison.Point.endOfDay(day, knownAt: basis == .recordedThen ? nil : .distantFuture,
+                                                saidByThen: basis == .saidThen)
     }
 
     /// The earliest stated start among the page's claims, else a month before

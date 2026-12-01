@@ -297,7 +297,7 @@ final class MeetingKnowledgeUITests: XCTestCase {
         XCTAssertTrue(compare.waitForExistence(timeout: 10))
         compare.tap()
         XCTAssertTrue(app.descendants(matching: .any)["knowledge.compare.from"].firstMatch.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.descendants(matching: .any)["knowledge.compare.asKnownThen"].firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any)["knowledge.compare.basis"].firstMatch.exists)
         capture(app, named: "knowledge-compare")
     }
 

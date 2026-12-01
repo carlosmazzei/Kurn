@@ -1506,8 +1506,14 @@
 "knowledge.compare.from" = "从";
 "knowledge.compare.to" = "到";
 "knowledge.compare.as_known_then" = "按每个日期当时所知";
-"knowledge.compare.as_known_then_footer" = "每一天只显示到当天结束时已记录的内容。";
-"knowledge.compare.as_known_now_footer" = "两天都按目前已记录的全部内容来看。";
+"knowledge.compare.basis" = "知识范围";
+"knowledge.compare.basis.recordedNow" = "截至目前记录的全部内容";
+"knowledge.compare.basis.recordedThen" = "按各日期当时的记录";
+"knowledge.compare.basis.saidThen" = "按各日期之前所说的内容";
+"knowledge.compare.basis.recordedNow.footer" = "两天都按截至目前记录的全部内容来读取。";
+"knowledge.compare.basis.recordedThen.footer" = "每一天只显示截至当天结束时已记录的内容。";
+"knowledge.compare.basis.saidThen.footer" = "每一天只显示截至当天结束时会议上说过的内容，即使该会议是之后才添加的。";
+"knowledge.compare.use_meeting" = "使用某次会议的日期";
 "knowledge.compare.empty" = "这两天都没有任何成立的内容。";
 "knowledge.compare.kind.changed" = "已变化";
 "knowledge.compare.kind.started" = "开始";

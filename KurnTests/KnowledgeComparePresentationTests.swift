@@ -66,7 +66,7 @@ struct KnowledgeComparePresentationTests {
         let fixture = try Self.fixture()
         let comparison = try #require(KnowledgeComparePresentation.compare(
             entityID: fixture.decision, from: try Self.date("2026-04-15"), to: try Self.date("2026-05-15"),
-            asKnownThen: false, pages: fixture.pages, calendar: Self.utc))
+            basis: .recordedNow, pages: fixture.pages, calendar: Self.utc))
         let sections = KnowledgeComparePresentation.sections(comparison, pages: fixture.pages)
         #expect(sections.map(\.kind) == [.changed, .unchanged])
         let change = try #require(sections.first?.rows.first)
@@ -88,7 +88,7 @@ struct KnowledgeComparePresentationTests {
         let fixture = try Self.fixture()
         let comparison = try #require(KnowledgeComparePresentation.compare(
             entityID: fixture.decision, from: try Self.date("2026-06-15"), to: try Self.date("2026-05-15"),
-            asKnownThen: false, pages: fixture.pages, calendar: Self.utc))
+            basis: .recordedNow, pages: fixture.pages, calendar: Self.utc))
         #expect(comparison.earlier.validAt < comparison.later.validAt)
         let sections = KnowledgeComparePresentation.sections(comparison, pages: fixture.pages)
         let change = try #require(sections.first { $0.kind == .changed }?.rows.first)
@@ -101,10 +101,10 @@ struct KnowledgeComparePresentationTests {
         let fixture = try Self.fixture()
         let now = try #require(KnowledgeComparePresentation.compare(
             entityID: fixture.decision, from: try Self.date("2026-03-15"), to: try Self.date("2026-05-15"),
-            asKnownThen: false, pages: fixture.pages, calendar: Self.utc))
+            basis: .recordedNow, pages: fixture.pages, calendar: Self.utc))
         let then = try #require(KnowledgeComparePresentation.compare(
             entityID: fixture.decision, from: try Self.date("2026-03-15"), to: try Self.date("2026-05-15"),
-            asKnownThen: true, pages: fixture.pages, calendar: Self.utc))
+            basis: .recordedThen, pages: fixture.pages, calendar: Self.utc))
         #expect(now.earlier.knownAt == .distantFuture)
         #expect(then.earlier.knownAt == then.earlier.validAt && then.later.knownAt == then.later.validAt)
         // Every claim here was recorded on the day it states, so both readings agree.
@@ -130,15 +130,58 @@ struct KnowledgeComparePresentationTests {
         ])
         let pages = try KnowledgeWikiProjector.project(snapshot)
         let shifted = try #require(KnowledgeComparePresentation.compare(
-            entityID: item, from: try Self.date("2026-03-15"), to: try Self.date("2026-04-15"), asKnownThen: false,
+            entityID: item, from: try Self.date("2026-03-15"), to: try Self.date("2026-04-15"), basis: .recordedNow,
             pages: pages, calendar: Self.utc))
         let unchanged = try #require(KnowledgeComparePresentation.sections(shifted, pages: pages).first?.rows.first)
         #expect(unchanged.notes == [KnowledgeComparePresentation.copy("certainty_changed")])
         let proposed = try #require(KnowledgeComparePresentation.compare(
-            entityID: item, from: try Self.date("2026-07-01"), to: try Self.date("2026-08-15"), asKnownThen: false,
+            entityID: item, from: try Self.date("2026-07-01"), to: try Self.date("2026-08-15"), basis: .recordedNow,
             pages: pages, calendar: Self.utc))
         let started = try #require(KnowledgeComparePresentation.sections(proposed, pages: pages).first { $0.kind == .started }?.rows.first)
         #expect(started.notes == [KnowledgeTimelinePresentation.text("tentative"), KnowledgeComparePresentation.copy("possible")])
+    }
+
+    /// A status approved on March 1 and revised on May 1, said in meetings held on those days, the second imported in
+    /// August: known late, said early.
+    private static func lateImport() throws -> (pages: [KnowledgeWikiPage], item: UUID, meetings: [UUID]) {
+        let item = UUID(), first = UUID(), second = UUID()
+        func fact(_ status: String, from: String, meeting: UUID, recorded: String) throws -> KnowledgeWikiSnapshot.Fact {
+            KnowledgeWikiSnapshot.Fact(
+                id: UUID(), subjectID: item, predicate: .hasStatus, value: .enumeration(status),
+                qualifiers: .init(modality: .reported, polarity: .positive, claimKind: .internalStatusReport, authority: .attributed,
+                                  confidence: .medium, review: .machineExtracted, validFrom: try day(from)),
+                source: .init(meetingID: meeting, recordedAt: try date(recorded), observedAt: try date(from), evidence: [
+                    .init(id: UUID(), recordingID: UUID(), segmentIDs: ["s1"], quote: "quoted", startMs: 0, endMs: 500,
+                          attributedSpeaker: "Speaker 1"),
+                ]))
+        }
+        let snapshot = KnowledgeWikiSnapshot(revision: 1, entities: [.init(id: item, kind: .decisionThread, name: "Rollout")], facts: [
+            try fact("approved", from: "2026-03-01", meeting: first, recorded: "2026-03-01"),
+            try fact("revised", from: "2026-05-01", meeting: second, recorded: "2026-08-01"),
+        ])
+        return (try KnowledgeWikiProjector.project(snapshot), item, [first, second])
+    }
+
+    @Test func aMeetingImportedLateIsKnownLateButWasSaidEarly() throws {
+        let line = try Self.lateImport()
+        func kinds(_ basis: KnowledgeComparePresentation.Basis) throws -> [KnowledgeStateComparison.ChangeKind] {
+            let comparison = try #require(KnowledgeComparePresentation.compare(
+                entityID: line.item, from: try Self.date("2026-03-15"), to: try Self.date("2026-05-15"),
+                basis: basis, pages: line.pages, calendar: Self.utc))
+            return comparison.changes.map(\.kind)
+        }
+        #expect(try kinds(.recordedNow) == [.changed])
+        // Recorded by May 15 the revision was not in the store yet; said by then it already was.
+        #expect(try kinds(.recordedThen) == [.unchanged])
+        #expect(try kinds(.saidThen) == [.changed])
+    }
+
+    @Test func meetingChoicesAreTitledOldestFirstAndFallBackToNoTitle() throws {
+        let line = try Self.lateImport()
+        let choices = KnowledgeComparePresentation.meetingChoices(pages: line.pages, titles: [line.meetings[1]: "Kickoff"])
+        #expect(choices.map(\.id) == line.meetings)
+        #expect(choices.map(\.title) == ["", "Kickoff"])
+        #expect(choices.map(\.date) == [try Self.date("2026-03-01"), try Self.date("2026-05-01")])
     }
 
     @Test func theEarlierDayDefaultsToTheFirstStatedStart() throws {

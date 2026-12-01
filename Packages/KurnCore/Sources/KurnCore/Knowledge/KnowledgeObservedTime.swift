@@ -6,15 +6,37 @@ import Foundation
 /// import, yet "what had been said by then" must still include it. The three are never mixed: this filter reads only
 /// `observedAt`, the reducer only the other two.
 public enum KnowledgeObservedTime {
-    /// The claims said in a meeting held at or before `cutoff`. A claim whose source time is unknown is left out:
-    /// nothing says it had been said by then.
-    public static func saidBy(_ cutoff: Date, in claims: [KnowledgeTemporalClaim]) -> [KnowledgeTemporalClaim] {
-        claims.filter { claim in claim.observedAt.map { $0 <= cutoff } ?? false }
+    /// The claims said in a meeting held before `upper` (exclusive: a recording keeps fractions of a second, so a day
+    /// ends at the midnight that starts the next one). A claim whose source time is unknown is left out: nothing says
+    /// it had been said by then.
+    public static func saidBefore(_ upper: Date, in claims: [KnowledgeTemporalClaim]) -> [KnowledgeTemporalClaim] {
+        claims.filter { claim in claim.observedAt.map { $0 < upper } ?? false }
     }
 
-    /// The claims whose source time is unknown, which `saidBy` cannot place and a reader should say so about.
+    /// The claims whose source time is unknown, which `saidBefore` cannot place and a reader should say so about.
     public static func unplaced(in claims: [KnowledgeTemporalClaim]) -> [KnowledgeTemporalClaim] {
         claims.filter { $0.observedAt == nil }
+    }
+}
+
+extension KnowledgeObservedTime {
+    /// A meeting the pages' claims were said in, with the day it was held (the earliest recording its claims quote).
+    public struct Meeting: Equatable, Sendable {
+        public let id: UUID
+        public let date: Date
+    }
+
+    /// The meetings with a known date among `pages`' claims, oldest first (ties by ID): the choices for "as said
+    /// by meeting X". A meeting none of whose claims has a source time cannot be placed and is not listed.
+    public static func meetings(in pages: [KnowledgeWikiPage]) -> [Meeting] {
+        var dates: [UUID: Date] = [:]
+        for entry in pages.flatMap({ $0.sections.flatMap(\.entries) }) {
+            guard let observed = entry.fact.source.observedAt else { continue }
+            let id = entry.fact.source.meetingID
+            dates[id] = min(dates[id] ?? observed, observed)
+        }
+        return dates.map { Meeting(id: $0.key, date: $0.value) }
+            .sorted { ($0.date, $0.id.uuidString) < ($1.date, $1.id.uuidString) }
     }
 }
 

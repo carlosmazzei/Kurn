@@ -227,7 +227,7 @@ struct KnowledgeBrowserView: View {
             KnowledgeTimelineView(read: read)
         case let .compare(id):
             if let page = read.pages.first(where: { $0.entity.id == id }) {
-                KnowledgeCompareView(page: page, pages: read.pages)
+                KnowledgeCompareView(page: page, pages: read.pages, meetingTitles: read.meetingTitles)
             } else { KnowledgeBrowserUnavailable(scopeText: scopeChipText, onChooseSources: onChooseSources) }
         case let .graph(id):
             if read.pages.contains(where: { $0.entity.id == id }) {
