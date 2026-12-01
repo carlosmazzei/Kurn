@@ -1089,10 +1089,63 @@ Open items the owner decided are to be done, each with the step that carries it:
 - **Deferred findings from #478** — re-read its threads and either fix or close each with a reason.
 - **`common-voice-pt` fixture environment** — fix the corpus fetch so the Portuguese pipeline
   evaluation can run unattended.
-- **Whole-library Knowledge plan** — the reader and tools cap at 16 meetings; write the plan for
-  paging or scoping beyond it (explicit policy, no silent truncation) before building anything.
+- **Whole-library Knowledge** — planned in "Whole-library Knowledge (K8)" below.
 - **On-device private-corpus measurement** — needs the owner's phone and recordings; nothing is
   built for it here and no real meeting content leaves the device.
+
+### Whole-library Knowledge (K8)
+
+Goal (owner, 2026-12-01): the context layer exists to answer questions the source tools cannot, and to do it
+cheaper and faster through the harness. The library is larger than the 16 meetings the reader, tools, search index
+and projection accept (`meetingIDs.count <= 16` in `KnowledgeBrowserRead`, `KnowledgeWikiSourceRows`,
+`KnowledgeEntityResolutionRows`, `KnowledgeSearchIndex`, `ChatKnowledgeTools.meetingLimit`). Two rules decide the
+design: nothing already extracted is ever reprocessed (a change to a meeting updates only what it touches), and
+no limit is raised by truncating silently.
+
+**What already scales.** Compilation is per meeting and idempotent on the meeting's source fingerprint
+(`KnowledgeCompilationIdentity`), backfill skips current sources, assertions are read per meeting
+(`sourceMeetingID`), community detection is a pure full pass whose cost is in narratives, and narratives are
+regenerated only for a new member hash or a lost citation (`KnowledgeCommunityNarrative.plan`). What does not
+scale is the unit of read and publication: one snapshot over an explicit set of at most 16 meeting IDs, rebuilt
+whole.
+
+**Steps, each its own change with its measurement.**
+
+- **K8.0 · Measure the cap.** Let the synthetic corpus (`Tools/evaluation/synthetic_meetings`, up to 327 meetings)
+  run the knowledge variants past 16 once K8.1 exists, and record per question tool calls, input tokens,
+  latency and cost per correct answer against `sources`. Without this a larger scope is a feature, not a result.
+- **K8.1 · A library source set instead of an ID list.** Authorization takes a `KnowledgeSourceSet`: the explicit
+  IDs of today (1–16) or a library rule derived from `KnowledgeControls` (all or selected, exclusions win) plus
+  the classification ceiling and context policies, evaluated against the store at read time. The count is bounded
+  (a fixed ceiling, refused explicitly above it), and the set carries a root digest over per-meeting source tokens so
+  one changed meeting changes the root and still names which meeting changed. Scope strings stay non-ACLs.
+- **K8.2 · Entity-indexed reads.** Tools and the reader stop loading every page: `search_knowledge` and
+  `resolve_entity` run over a per-entity index, and `get_entity`, the graph, timeline and compare read only the
+  requested entity's claims (both directions, merged identities as one), paged, from authorized sources. The
+  search corpus is rebuilt by entity from a content digest of that entity's claim set, so a revision rebuilds only the
+  entities whose digest moved. It stays in memory (disposable); a persisted index needs a schema change and waits
+  for a measured cost.
+- **K8.3 · Dirty-set projection.** A compilation, merge, undo or deletion records the entities it touched (the
+  subjects and objects of the assertions it adds or retracts, plus merge groups) in the revision's outbox payload
+  (JSON in the existing row, no migration). Publication rebuilds and republishes only those pages, and a page's cache
+  is valid by its own claim digest rather than by the global canonical revision. Communities are re-detected on read
+  (cheap and pure); only changed member hashes regenerate narratives, and page narratives regenerate only for pages
+  whose digest moved.
+- **K8.4 · Tools and brief for a library.** `knowledge_brief` reads the index (busiest entities, open actions,
+  latest changes) instead of a snapshot; list tools page; every answer says how many meetings the scope covers and
+  how many of them are compiled (`get_coverage`), so "absent" is never read as "never said" at library scale.
+- **K8.5 · Reader and Settings.** Knowledge Home gains a "Whole library" scope next to the explicit picker, loading
+  entity pages lazily; Settings shows library coverage and queued work. No new default: whole-library reading stays
+  an explicit choice, and an unreadable or oversized scope fails closed.
+
+**Not changed.** Corporate policy, consent and the live re-check before every read and request; deletion
+tombstones; transcript revisions as the only evidence anchors; the cap of what one *prompt* may carry stays with
+`ContextBudget` and the tool page limits.
+
+**Open risks.** Merge redirects crossing the dirty set (a redirect target outside it must still invalidate its group);
+projection cost of entities with thousands of claims (needs a per-page bound with an explicit "more" line); and the
+authorization cost of proving origins per fact at library size (`KnowledgeEntityOriginRows.prove` is per
+fact today and needs a per-meeting memo before K8.2).
 
 ### Topic-aware correction
 
