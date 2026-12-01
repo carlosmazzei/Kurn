@@ -77,7 +77,7 @@ enum ChatKnowledgeGate {
 enum ChatKnowledgeTools {
     static let names = ["search_knowledge", "get_entity", "get_timeline", "get_evidence", "resolve_entity", "get_graph",
                         "compare_state", "list_open_actions", "list_contexts", "get_context", "get_coverage",
-                        "trace_influence", "get_wiki_page", "get_context_pack"]
+                        "trace_influence", "get_wiki_page", "get_context_pack", "search_communities", "get_community"]
     /// The ranked window search pages, the index's own maximum.
     static let searchWindow = 100
 

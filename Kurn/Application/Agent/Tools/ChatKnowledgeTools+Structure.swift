@@ -17,6 +17,8 @@ extension ChatKnowledgeTools {
         "get_context": ["contextID", "offset", "limit"],
         "trace_influence": ["entityID", "offset", "limit"],
         "get_context_pack": ["entityID", "at", "offset", "limit"],
+        "search_communities": communityArguments["search_communities"] ?? [],
+        "get_community": communityArguments["get_community"] ?? [],
     ]
 
     /// Action statuses after which nothing is left to do, unless reopened.
@@ -32,6 +34,7 @@ extension ChatKnowledgeTools {
         case "list_contexts": return contexts(params, read: read)
         case "trace_influence": return try traceInfluence(params, read: read)
         case "get_context_pack": return try contextPack(params, read: read, now: now)
+        case "search_communities", "get_community": return try executeCommunity(name, params: params, read: read)
         default: return try context(params, read: read)
         }
     }
@@ -259,6 +262,8 @@ extension ChatKnowledgeTools {
                         + "changes stated between the two days follow.")
         case "get_context_pack":
             return contextPackSchema()
+        case "search_communities", "get_community":
+            return communitySchema(name)
         case "trace_influence":
             return (["entityID": uuid], ["entityID"],
                     "Trace what shaped one entity's current state, in stated order: each claim about or naming it, "

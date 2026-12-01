@@ -106,10 +106,11 @@ enum ChatKnowledgeToolText {
         let title = ChatKnowledgeToolText.renderedField(read.meetingTitle, limit: 200)
         let quote = ChatKnowledgeToolText.renderedField(read.evidence.quote, limit: 2000)
         let speaker = ChatKnowledgeToolText.field(read.evidence.attributedSpeaker, limit: 100)
+        let claim = ChatKnowledgeToolText.renderedField(claimText(read.entry), limit: 400)
         let line = "meeting \(read.entry.fact.source.meetingID.uuidString) | \(title.text)"
-            + " | assertion \(read.entry.fact.id.uuidString) | \(claimText(read.entry)) | \(qualifiers(read.entry.fact.qualifiers))"
+            + " | assertion \(read.entry.fact.id.uuidString) | \(claim.text) | \(qualifiers(read.entry.fact.qualifiers))"
             + "\n\(timestamp(read.evidence.startMs))–\(timestamp(read.evidence.endMs)) \(speaker): \"\(quote.text)\""
-        return Rendered(text: line, omittedScalars: title.omittedScalars + quote.omittedScalars)
+        return Rendered(text: line, omittedScalars: title.omittedScalars + claim.omittedScalars + quote.omittedScalars)
     }
 
     /// Subject, predicate and object (or value) in the claim's stated direction, `NOT` first when

@@ -287,6 +287,8 @@ struct HarnessChatService {
         compare_state, list_open_actions or get_graph only for what the pack does not show. Each fact keeps its modality, negation and time:
         report proposed, disputed or negated claims as such, never as agreed. Cite a fact through its
         meeting and the [m:ss] its evidence gives (get_evidence).
+        For a broad question (what a part of the library is about, which groups or themes exist), search_communities then
+        get_community map the groups the claims tie together; a community is orientation, never evidence.
         The knowledge_brief section, when present, maps what the compiled knowledge holds (its busiest entities, open
         actions and latest changes): use it to choose what to query, never as evidence or as a fact to state.
         Knowledge holds only what was compiled. Call get_coverage (without a meetingID it lists every meeting knowledge may cover, compiled or not) before answering: for
