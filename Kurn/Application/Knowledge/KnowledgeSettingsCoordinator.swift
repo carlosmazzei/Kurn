@@ -120,12 +120,9 @@ final class KnowledgeSettingsCoordinator {
             guard !Task.isCancelled else { break }
             // The provider, its consent and the policy are evaluated again before every request, so a grant withdrawn
             // while a rebuild runs stops what is sent from then on.
-            guard let llm = compilation.narrativeModel(classifications: classifications),
-                  let request = KnowledgeCommunityNarrative.request(for: community, pages: pages),
-                  let text = try? await withResourceReservation(.knowledgeGeneration(onDevice: llm.provider.kind == .appleOnDevice), {
-                      try await llm.chat(systemPrompt: KnowledgeCommunityNarrative.systemPrompt,
-                                         messages: [ChatMessage(role: .user, content: request.userPrompt)])
-                  }),
+            guard let request = KnowledgeCommunityNarrative.request(for: community, pages: pages),
+                  let text = await generate(system: KnowledgeCommunityNarrative.systemPrompt, prompt: request.userPrompt,
+                                            classifications: classifications),
                   let narrative = KnowledgeCommunityNarrative.parse(text, memberHash: community.memberHash, references: request.references)
             else { continue }
             narratives.append(narrative)
@@ -144,16 +141,26 @@ final class KnowledgeSettingsCoordinator {
         var narratives: [KnowledgeWikiNarrative] = []
         for page in ranked.prefix(Self.narrativePageLimit) {
             guard !Task.isCancelled else { break }
-            guard let llm = compilation.narrativeModel(classifications: classifications),
-                  let request = KnowledgeNarrativePrompt.request(page),
-                  let text = try? await withResourceReservation(.knowledgeGeneration(onDevice: llm.provider.kind == .appleOnDevice), {
-                      try await llm.chat(systemPrompt: KnowledgeNarrativePrompt.systemPrompt,
-                                         messages: [ChatMessage(role: .user, content: request.userPrompt)])
-                  }),
+            guard let request = KnowledgeNarrativePrompt.request(page),
+                  let text = await generate(system: KnowledgeNarrativePrompt.systemPrompt, prompt: request.userPrompt,
+                                            classifications: classifications),
                   let narrative = KnowledgeNarrativePrompt.parse(text, entityID: page.entity.id, references: request.references) else { continue }
             narratives.append(narrative)
         }
         return narratives
+    }
+
+    /// One narrative request. The provider, its consent and the policy are evaluated before the work waits for the
+    /// scheduler and again once it is admitted, since a held request can wait long enough for a grant to be withdrawn;
+    /// a request that is no longer allowed sends nothing. Nil on any failure: generation is best effort.
+    private func generate(system: String, prompt: String, classifications: [KnowledgeClassification]) async -> String? {
+        guard let llm = compilation.narrativeModel(classifications: classifications) else { return nil }
+        return try? await withResourceReservation(.knowledgeGeneration(onDevice: llm.provider.kind == .appleOnDevice), {
+            guard let live = compilation.narrativeModel(classifications: classifications), live.provider == llm.provider else {
+                throw CancellationError()
+            }
+            return try await live.chat(systemPrompt: system, messages: [ChatMessage(role: .user, content: prompt)])
+        })
     }
 
     private func read(meetingIDs: Set<UUID>) async throws -> KnowledgeBackfillRead {

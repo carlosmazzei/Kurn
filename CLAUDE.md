@@ -3149,7 +3149,7 @@ references and keeps only paragraphs citing them, within the projector limits.
 Narratives go to the 24 pages with the most claims, from the Knowledge provider
 under the extraction host checks (`narrativeModel`: a cloud provider only with its
 automatic grant, `.pageNarrative` evaluated over the meetings' classifications,
-checked again before every request). Generation is best effort: a failed or uncited page
+checked before every request and again once the scheduler admits it). Generation is best effort: a failed or uncited page
 keeps its claims alone. The browser read loads the published narratives and drops
 any that no longer validate; the entity page shows them under "Notes", labelled
 as generated, above the claims, and Ask reads them with `get_wiki_page`.
@@ -3851,7 +3851,7 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   community overviews: it detects the communities of the fresh pages, runs `plan(stored:partition:)` against the overviews the
   last publication stored (`KnowledgeStore.storedCommunityNarratives`) and generates only the communities with no current
   one, with at least 3 members, the 12 with the most claims first, through the same provider and `.pageNarrative` checks as
-  the page narratives (`narrativeModel`, evaluated again before every request so a grant withdrawn mid-rebuild stops what is
+  the page narratives (`narrativeModel`, evaluated before every request and again once the scheduler admits it, so a grant withdrawn meanwhile stops what is
   sent; no usable model keeps what is current and generates nothing).
   They are best effort and stored as the optional `communityNarratives` of the wiki projection (a cache like the page
   narratives: `KnowledgeWikiProjectionRows.currentCommunityNarratives` keeps only those current for the communities the pages
