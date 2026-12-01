@@ -3786,16 +3786,51 @@ checksummed projection like the wiki pages and shows it dotted and off by defaul
   opens the first one's cited passage through the ID-only evidence route (for a commitment that is the ownership claim; the
   due date's passage is not linked yet). The card is offered only in All and Contexts: the derivations read every claim of
   the read, so a chosen day's known-then cut-offs cannot apply and the day and compare modes show none. A derivation bound
-  is announced ("some suggestions may be missing"). They are computed on read, never drawn on the
-  canvas, never stored and never merged. Seven languages cover the card.
+  is announced ("some suggestions may be missing"). They are computed on read, never stored and never merged; only derived relations are drawn on the canvas
+  (below), never commitments or name matches. Seven languages cover the card.
 - **Drawn dotted on the canvas.** With "Show inferred relationships" on (All and Contexts only, like the card),
   `KnowledgeGraphPresentation.drawingDerived` adds the derived relations whose two ends are both shown nodes to the
   scene (`Scene.derived`, tested): thin dotted lines with an arrowhead beneath the nodes, never counted among the stated
   claims, and listed in the node card and the list with "Inferred, not stated · inferred from N stated claims", the first
   premise's passage opening. Still computed on read from the same pages, so a retracted premise drops its line on the
-  next read; the summary sentence gains the count.
+  next read; the summary sentence gains the count. The derivation runs once per body: the card and the drawing share one
+  `Suggestions` value (`drawing(_:using:)`). A derived line between a pair a stated claim already joins bows to a side
+  (a quadratic curve, its head from the end of the path), so the two stay two lines; every arrowhead is drawn after the
+  nodes and stops at the centre's rectangle instead of under it.
 - Not yet: the stored, checksummed projection. Nothing needs it today (the derivations are bounded and run on read),
   so it waits for a measured cost.
+
+### Knowledge communities (K7.5)
+
+KurnCore's `KnowledgeCommunities.detect(pages:)` partitions the identities one authorized read's pages tie together.
+Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a narrative page.
+
+- **Weighted label propagation, in a fixed order.** Nodes are visited in UUID order and adopt the label with the most
+  claim weight among their neighbours (a tie keeps the node's own label, otherwise the smallest), for at most 20 rounds
+  (`converged` says whether it settled). The weight between two identities is the number of distinct stated claims
+  between them. Only strong premises count, as for derived edges: positive, established (not proposed, hypothetical
+  or disputed), not inferred, between two different identities. An identity no such claim ties to another belongs to no
+  community (`isolatedCount`). Identical for any page order; more than 4,096 linked identities is refused
+  (`Failure.tooLarge`), never partitioned from a prefix.
+- **A community is a connected membership.** A label can outlive the path that spread it (an identity passes it to two
+  groups, then moves to another label), so each label's members are split into the groups the claims between them
+  connect: every member of a community reaches every other through its own claims. `Community.memberHash` (FNV-1a over
+  the sorted member IDs, 16 hex digits) is its identity, so a community whose members change is another one. It lists
+  its members, the stated claims inside it (the premises a future narrative may cite) and up to five leaders by claims
+  inside it. It is orientation, never evidence. The hash names the membership only: a kept narrative must still have
+  every claim it cites in `claimIDs`, or it is regenerated, because a claim retracted from a triangle changes the
+  premises and not the members.
+- **Detection is a full pass every time; what is incremental is what costs money.** `changes(from:to:)` reports the
+  communities of the new partition whose member hash the old one did not have (their narratives are regenerated), the
+  hashes that disappeared (dropped) and the ones both have (kept). A full rebuild is the definition of the result, so
+  "incremental equals full rebuild" holds by construction, with no local-update algorithm to prove equivalent.
+  `churn(from:to:)` is the share of identities both partitions place that are not in the best-matching community of the
+  other (0 to 1, symmetric: a split and a merge both count, a newcomer or a growth does not). It is the larger of the two
+  one-sided shares, not their sum, so one reorganisation seen from both sides is not counted twice and a split here with a
+  merge there reads as the larger of the two; the bound per added meeting is set against that reading and checked on
+  measured libraries, not asserted here.
+- Not yet: the cited community pages (the narrative contract and prompt), the `search_communities`/`get_community`
+  tools, and the measured churn bound.
 
 ### Knowledge late arrivals (K3.5)
 

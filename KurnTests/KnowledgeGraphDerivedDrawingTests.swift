@@ -75,4 +75,52 @@ struct KnowledgeGraphDerivedDrawingTests {
         let note = KnowledgeGraphPresentation.derivedNote(relation)
         #expect(note.contains(KnowledgeGraphPresentation.copy("inferred")) && note.contains("2"))
     }
+
+    @Test func theCardAndTheDrawingShareOneDerivation() throws {
+        let read = try Self.read()
+        var exploration = KnowledgeGraphPresentation.Exploration(root: Self.middle)
+        exploration.options.includesInferred = true
+        let laidOut = try #require(KnowledgeGraphQueryService().laidOut(exploration.options.query(root: Self.middle), in: read))
+        let scene = KnowledgeGraphPresentation.scene(laidOut.graph, layout: laidOut.layout, pages: read.pages)
+        let suggestions = KnowledgeGraphPresentation.suggestions(pages: read.pages, touching: Set(scene.nodes.map(\.id)), now: Date())
+        // The derived edge is both a card row and a drawn relation, with the same identity and text.
+        let relation = try #require(suggestions.derived.first)
+        let row = try #require(suggestions.items.first { $0.kind == .derivedEdge })
+        #expect(row.id == relation.id && row.text == relation.text && row.evidence == relation.evidence)
+        #expect(KnowledgeGraphPresentation.drawing(scene, using: suggestions).derived == suggestions.derived)
+        #expect(KnowledgeGraphPresentation.drawing(scene, using: .none).derived.isEmpty)
+    }
+
+    @Test func aDerivedRelationBesideAStatedClaimOnTheSamePairKeepsBoth() throws {
+        // A refers to C by a stated claim, and A blocks C by derivation: both are in the scene for one pair.
+        func fact(_ subject: UUID, _ predicate: KnowledgePredicate, _ object: UUID) -> KnowledgeWikiSnapshot.Fact {
+            KnowledgeWikiSnapshot.Fact(
+                id: UUID(), subjectID: subject, predicate: predicate, objectID: object,
+                qualifiers: .init(modality: .reported, polarity: .positive, claimKind: .internalStatusReport, authority: .attributed,
+                                  confidence: .medium, review: .machineExtracted),
+                source: .init(meetingID: Self.meeting, recordedAt: Date(timeIntervalSince1970: 1_800_000_000), evidence: [
+                    .init(id: UUID(), recordingID: UUID(), segmentIDs: ["s1"], quote: "quoted", startMs: 0, endMs: 500,
+                          attributedSpeaker: "Speaker 1"),
+                ]))
+        }
+        let entities: [KnowledgeWikiSnapshot.Entity] = [
+            .init(id: Self.first, kind: .team, name: "Platform"), .init(id: Self.middle, kind: .project, name: "Portal"),
+            .init(id: Self.last, kind: .project, name: "Launch"),
+        ]
+        let facts = [fact(Self.first, .blocks, Self.middle), fact(Self.middle, .blocks, Self.last), fact(Self.first, .relatesTo, Self.last)]
+        let read = try KnowledgeBrowserRead(meetingIDs: [Self.meeting], wiki: .init(revision: 1, entities: entities, facts: facts),
+                                            meetingTitles: [Self.meeting: "Weekly"], policyRevisionKey: "p1")
+        var exploration = KnowledgeGraphPresentation.Exploration(root: Self.middle)
+        exploration.options.includesInferred = true
+        let laidOut = try #require(KnowledgeGraphQueryService().laidOut(exploration.options.query(root: Self.middle), in: read))
+        let scene = KnowledgeGraphPresentation.drawingDerived(
+            KnowledgeGraphPresentation.scene(laidOut.graph, layout: laidOut.layout, pages: read.pages),
+            exploration: exploration, pages: read.pages, now: Date(timeIntervalSince1970: 1_800_000_000))
+        // The pair has a stated claim of another predicate, and the chain still derives its own relation for it: two
+        // things share the pair, one stated and one derived, and the drawing keeps both.
+        let stated = scene.edges.filter { $0.sourceID == Self.first && $0.targetID == Self.last }
+        #expect(stated.count == 1 && stated.allSatisfy { !$0.isInferred })
+        let relation = try #require(scene.derived.first)
+        #expect(scene.derived.count == 1 && relation.sourceID == Self.first && relation.targetID == Self.last)
+    }
 }

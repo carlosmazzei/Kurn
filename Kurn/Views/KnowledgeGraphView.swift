@@ -34,7 +34,9 @@ struct KnowledgeGraphView: View {
                 let scene = KnowledgeGraphPresentation.scene(laidOut.graph, layout: laidOut.layout, pages: read.pages, states: states)
                 let laned = exploration.mode == .lanes
                     ? KnowledgeGraphPresentation.laned(scene, pages: read.pages, contexts: read.meetingContexts) : scene
-                content(KnowledgeGraphPresentation.drawingDerived(laned, exploration: exploration, pages: read.pages, now: Date()), days: days)
+                let suggestions = KnowledgeGraphPresentation.offersSuggestions(exploration)
+                    ? KnowledgeGraphPresentation.suggestions(pages: read.pages, touching: Set(laned.nodes.map(\.id)), now: Date()) : .none
+                content(KnowledgeGraphPresentation.drawing(laned, using: suggestions), suggestions: suggestions, days: days)
             } else {
                 KnowledgeBrowserUnavailable()
             }
@@ -46,7 +48,8 @@ struct KnowledgeGraphView: View {
         .accessibilityIdentifier("knowledge.graph")
     }
 
-    private func content(_ scene: KnowledgeGraphPresentation.Scene, days: KnowledgeGraphPresentation.Days) -> some View {
+    private func content(_ scene: KnowledgeGraphPresentation.Scene, suggestions: KnowledgeGraphPresentation.Suggestions,
+                         days: KnowledgeGraphPresentation.Days) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 modeCard(days: days)
@@ -67,7 +70,7 @@ struct KnowledgeGraphView: View {
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 summary(scene)
-                suggestionsCard(scene)
+                suggestionsCard(suggestions)
                 if isList {
                     ForEach(KnowledgeGraphPresentation.listSections(scene)) { item in
                         nodeCard(item.node, edges: item.edges, derived: scene.derived(touching: item.node.id))
@@ -175,9 +178,7 @@ struct KnowledgeGraphView: View {
 
     /// What the stated claims suggest, only while inferred relationships are asked for.
     @ViewBuilder
-    private func suggestionsCard(_ scene: KnowledgeGraphPresentation.Scene) -> some View {
-        let suggestions = KnowledgeGraphPresentation.offersSuggestions(exploration)
-            ? KnowledgeGraphPresentation.suggestions(pages: read.pages, touching: Set(scene.nodes.map(\.id)), now: Date()) : .none
+    private func suggestionsCard(_ suggestions: KnowledgeGraphPresentation.Suggestions) -> some View {
         if !suggestions.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 KnowledgeSectionLabel(KnowledgeGraphPresentation.copy("suggestions.title"))
@@ -288,6 +289,14 @@ private struct KnowledgeGraphCanvas: View {
     let onSelect: (UUID) -> Void
     private let radius: CGFloat = 9
 
+    /// One arrowhead to draw once the nodes are down: the line's end, the node it points at and its colour.
+    private struct ArrowHead {
+        let from: CGPoint
+        let to: CGPoint
+        let target: UUID
+        let shading: GraphicsContext.Shading
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let size = geometry.size
@@ -312,6 +321,18 @@ private struct KnowledgeGraphCanvas: View {
     private func draw(in context: inout GraphicsContext, size: CGSize) {
         drawLanes(in: &context, size: size)
         let touching = Set(scene.edges(touching: selected).map(\.factID))
+        // The centre's label is measured first: its rectangle is what an arrowhead must clear.
+        var rootLabels: [UUID: GraphicsContext.ResolvedText] = [:]
+        var rootFrames: [UUID: CGRect] = [:]
+        for node in scene.nodes where node.isRoot {
+            let centre = KnowledgeGraphPresentation.point(node.point, in: size)
+            let resolved = context.resolve(Text(verbatim: node.name).font(Theme.captionEmphasized).foregroundStyle(Theme.onInk))
+            let width = max(resolved.measure(in: size).width + 18, radius * 2 + 10)
+            rootLabels[node.id] = resolved
+            rootFrames[node.id] = CGRect(x: centre.x - width / 2, y: centre.y - radius - 4, width: width, height: (radius + 4) * 2)
+        }
+        // Arrowheads are drawn after the nodes, so a node never covers one.
+        var heads: [ArrowHead] = []
         for edge in scene.edges {
             guard let source = scene.node(edge.sourceID), let target = scene.node(edge.targetID) else { continue }
             let from = KnowledgeGraphPresentation.point(source.point, in: size)
@@ -324,31 +345,34 @@ private struct KnowledgeGraphCanvas: View {
             let style = StrokeStyle(lineWidth: touching.contains(edge.factID) ? 2.5 : 1.2, dash: edge.isTentative ? [6, 4] : edge.isInferred ? [1, 4] : [])
             let shading: GraphicsContext.Shading = .color(touching.contains(edge.factID) ? Theme.ink : Theme.decorationTertiary)
             context.stroke(line, with: shading, style: style)
-            context.fill(arrowhead(from: from, to: to), with: shading)
+            heads.append(ArrowHead(from: from, to: to, target: target.id, shading: shading))
             if edge.isNegated { context.stroke(cross(at: midpoint(from, to)), with: shading, lineWidth: 2) }
             if let mark = stateMark(edge.state, at: along(from, to, 0.35)) { context.stroke(mark, with: shading, lineWidth: 2) }
         }
-        // Derived relations are dotted and thin, drawn under the nodes: a shape, never only a colour.
+        // Derived relations are dotted and thin, drawn under the nodes: a shape, never only a colour. One that runs
+        // between a pair a stated claim already joins bows to a side, so the two stay two lines.
         for relation in scene.derived {
             guard let source = scene.node(relation.sourceID), let target = scene.node(relation.targetID) else { continue }
             let from = KnowledgeGraphPresentation.point(source.point, in: size)
             let to = KnowledgeGraphPresentation.point(target.point, in: size)
+            let shared = scene.edges.contains {
+                ($0.sourceID == relation.sourceID && $0.targetID == relation.targetID)
+                    || ($0.sourceID == relation.targetID && $0.targetID == relation.sourceID)
+            }
+            let control = shared ? bowed(from, to) : midpoint(from, to)
             var line = Path()
             line.move(to: from)
-            line.addLine(to: to)
+            if shared { line.addQuadCurve(to: to, control: control) } else { line.addLine(to: to) }
             let shading: GraphicsContext.Shading = .color(Theme.textSecondary)
             context.stroke(line, with: shading, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [0.5, 5]))
-            context.fill(arrowhead(from: from, to: to), with: shading)
+            // The head points along the end of the path: from the control point when it bows.
+            heads.append(ArrowHead(from: shared ? control : from, to: to, target: target.id, shading: shading))
         }
         for node in scene.nodes {
             let centre = KnowledgeGraphPresentation.point(node.point, in: size)
             // The centre is an ink-filled rounded rect carrying its name; every
             // other node is a paper circle with an ink stroke and the name below.
-            if node.isRoot {
-                let label = Text(verbatim: node.name).font(Theme.captionEmphasized).foregroundStyle(Theme.onInk)
-                let resolved = context.resolve(label)
-                let width = max(resolved.measure(in: size).width + 18, radius * 2 + 10)
-                let frame = CGRect(x: centre.x - width / 2, y: centre.y - radius - 4, width: width, height: (radius + 4) * 2)
+            if node.isRoot, let resolved = rootLabels[node.id], let frame = rootFrames[node.id] {
                 context.fill(Path(roundedRect: frame, cornerRadius: 8), with: .color(Theme.ink))
                 context.draw(resolved, at: centre, anchor: .center)
             } else {
@@ -371,6 +395,9 @@ private struct KnowledgeGraphCanvas: View {
                 context.draw(Text(verbatim: node.name).font(Theme.captionEmphasized).foregroundStyle(Theme.textPrimary),
                              at: CGPoint(x: centre.x, y: centre.y + radius + 14), anchor: .center)
             }
+        }
+        for head in heads {
+            context.fill(arrowhead(from: head.from, to: head.to, clearing: rootFrames[head.target]), with: head.shading)
         }
     }
 
@@ -427,12 +454,27 @@ private struct KnowledgeGraphCanvas: View {
         return path
     }
 
-    /// A small arrowhead on the target's rim, pointing in the claim's direction.
-    private func arrowhead(from: CGPoint, to: CGPoint) -> Path {
+    /// The control point of a bowed line: the midpoint pushed to one side of the line, by a fifth of its length. The
+    /// side follows the direction (a line one way bows opposite to the same pair the other way), so it is stable.
+    private func bowed(_ from: CGPoint, _ to: CGPoint) -> CGPoint {
+        let mid = midpoint(from, to)
+        let dx = to.x - from.x, dy = to.y - from.y
+        return CGPoint(x: mid.x - dy * 0.2, y: mid.y + dx * 0.2)
+    }
+
+    /// A small arrowhead on the target's rim, pointing in the claim's direction. When the target is the centre,
+    /// `frame` is its rectangle and the head stops at its edge instead of under it.
+    private func arrowhead(from: CGPoint, to: CGPoint, clearing frame: CGRect? = nil) -> Path {
         let dx = to.x - from.x, dy = to.y - from.y
         let length = max((dx * dx + dy * dy).squareRoot(), 0.001)
         let ux = dx / length, uy = dy / length
-        let tip = CGPoint(x: to.x - ux * (radius + 2), y: to.y - uy * (radius + 2))
+        var inset = radius + 2
+        if let frame {
+            let toSide = abs(ux) > 0.001 ? (frame.width / 2 + 2) / abs(ux) : CGFloat.infinity
+            let toEnd = abs(uy) > 0.001 ? (frame.height / 2 + 2) / abs(uy) : CGFloat.infinity
+            if min(toSide, toEnd).isFinite { inset = min(toSide, toEnd) }
+        }
+        let tip = CGPoint(x: to.x - ux * inset, y: to.y - uy * inset)
         let base = CGPoint(x: tip.x - ux * 8, y: tip.y - uy * 8)
         var path = Path()
         path.move(to: tip)
