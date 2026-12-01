@@ -34,6 +34,8 @@ struct KnowledgeTextNeutralizerTests {
         #expect(KnowledgeTextNeutralizer.neutralized(persian) == persian)
         let family = "👩\u{200D}💻"
         #expect(KnowledgeTextNeutralizer.neutralized(family) == family)
+        let heartOnFire = "\u{2764}\u{FE0F}\u{200D}\u{1F525}"
+        #expect(KnowledgeTextNeutralizer.neutralized(heartOnFire) == heartOnFire)
         #expect(KnowledgeTextNeutralizer.neutralized("a\u{200D}") == "a")
         #expect(KnowledgeTextNeutralizer.neutralized("\u{200C}a") == "a")
         #expect(KnowledgeTextNeutralizer.neutralized("a \u{200D} b") == "a b")

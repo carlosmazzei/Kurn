@@ -45,10 +45,11 @@ public enum KnowledgeTextNeutralizer {
         return String(result)
     }
 
-    /// A scalar a joiner may sit next to: a letter, a digit or an emoji.
+    /// A scalar a joiner may sit next to: a letter, a digit, an emoji or the variation selector that follows one
+    /// (`❤️‍🔥` is a heart, U+FE0F, a joiner and a fire).
     private static func joinable(_ scalar: Unicode.Scalar) -> Bool {
         scalar.properties.isAlphabetic || scalar.properties.numericType != nil
-            || (scalar.properties.isEmoji && scalar.value > 0x7F)
+            || (scalar.properties.isEmoji && scalar.value > 0x7F) || (0xFE00...0xFE0F).contains(scalar.value)
     }
 
     private static func isControlOrInvisible(_ scalar: Unicode.Scalar) -> Bool {
