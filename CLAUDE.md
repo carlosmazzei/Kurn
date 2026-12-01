@@ -280,7 +280,7 @@ of console verbosity. No prompts, excerpts, bodies, tool arguments or raw errors
 enter diagnostic records. Failed/cancelled partial answer text is removed, while
 its trace and reported usage persist on the retryable question.
 
-Transcript tool pagination preserves full passage text. A page is bounded by
+Transcript tool pagination preserves the full passage text, neutralized (see "Text from transcripts is neutralized"; its `textOffset` counts the neutralized scalars). A page is bounded by
 8,000 Unicode scalars and an 18,000-byte budget including framing; a partial
 passage returns the same passage `offset` plus `textOffset` for its unread suffix.
 Search previews and metadata may still be clipped, but canonical transcript

@@ -70,4 +70,23 @@ struct ChatTranscriptToolPageTests {
         #expect(tail.content.contains("[0:12] Pat: " + String(neutral.dropFirst(3))))
         #expect(output.metrics[.availableScalars] == neutral.unicodeScalars.count)
     }
+
+    @Test func followingTheEmittedCursorRebuildsTheNeutralizedTextAcrossPages() throws {
+        // Framing runs shrink to one space each, and the passage is longer than one page.
+        let chunk = "word `` {x} <b> "
+        let text = String(repeating: chunk, count: 1_500)
+        let neutral = KnowledgeTextNeutralizer.neutralized(text)
+        #expect(neutral.unicodeScalars.count > 8_000 && neutral.unicodeScalars.count < text.unicodeScalars.count)
+        var recovered = ""
+        var textOffset = 0
+        for _ in 0..<20 {
+            let output = try ChatTranscriptToolPage.output(page(text), offset: 0, textOffset: textOffset)
+            let line = try #require(output.content.split(separator: "\n").first { $0.hasPrefix("[0:12] Pat: ") })
+            recovered += line.dropFirst("[0:12] Pat: ".count)
+            if output.content.contains("page: end") { break }
+            let cursor = try #require(output.content.range(of: "textOffset: ").map { output.content[$0.upperBound...] })
+            textOffset = try #require(Int(cursor.prefix { $0.isNumber }))
+        }
+        #expect(recovered == neutral)
+    }
 }
