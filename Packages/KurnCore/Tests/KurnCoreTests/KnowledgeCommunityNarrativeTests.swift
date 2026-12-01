@@ -183,4 +183,15 @@ struct KnowledgeCommunityNarrativeTests {
                             count: KnowledgeCommunityNarrative.paragraphLimit + 1)
         #expect(!current(tooMany))
     }
+
+    @Test func membersAreListedByTheirClaimsInsideNotByUUID() throws {
+        let hub = entity("Hub")
+        let spokes = (1...8).map { entity("Spoke\($0)") }
+        let facts = spokes.map { fact(hub.id, $0.id) }
+        let all = try pages([hub] + spokes, facts)
+        let community = try #require(try KnowledgeCommunities.detect(pages: all).communities.first)
+        let request = try #require(KnowledgeCommunityNarrative.request(for: community, pages: all))
+        let header = try #require(request.userPrompt.split(separator: "\n").first)
+        #expect(header.contains("most connected first: Hub;"))
+    }
 }
