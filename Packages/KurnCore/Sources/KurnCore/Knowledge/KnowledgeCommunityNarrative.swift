@@ -26,7 +26,7 @@ public enum KnowledgeCommunityNarrative {
         by a blank line, no headings, lists or Markdown, saying what the group is about and how its \
         members relate. End every sentence with the references it relies on, like [c1] or [c2][c3]. \
         Keep each claim's modality, negation and time: a proposed, disputed or negated claim stays \
-        proposed, disputed or negated. Do not add facts that are not in the claims. Write in the language \
+        proposed, disputed or negated. Members are listed by number of connections, not importance. Do not add facts that are not in the claims. Write in the language \
         of the claims.
         """
 
@@ -85,7 +85,7 @@ public enum KnowledgeCommunityNarrative {
         let leaders = Set(community.leaders)
         let ordered = community.leaders + community.members.filter { !leaders.contains($0) }
         let members = ordered.prefix(memberLimit).map { shown(names[$0] ?? "") }.filter { !$0.isEmpty }
-        var lines = ["Group of \(community.members.count) entities, led by: " + members.joined(separator: "; "), "Claims:"]
+        var lines = ["Group of \(community.members.count) entities, most connected first: " + members.joined(separator: "; "), "Claims:"]
         var references: [String: UUID] = [:]
         for (index, entry) in kept.enumerated() {
             let label = "c\(index + 1)"
@@ -135,8 +135,18 @@ public enum KnowledgeCommunityNarrative {
     /// it cites still one the community holds. The hash names the membership only, so a claim retracted from a community
     /// whose members did not change makes its narrative stale all the same.
     public static func isCurrent(_ narrative: Narrative, for community: KnowledgeCommunities.Community) -> Bool {
-        narrative.version == version && narrative.memberHash == community.memberHash
+        narrative.version == version && narrative.memberHash == community.memberHash && hasValidStructure(narrative)
             && narrative.citedClaimIDs.isSubset(of: Set(community.claimIDs))
+    }
+
+    /// The bounds `parse` enforces, checked again on a stored value so a hand-edited or damaged one is regenerated.
+    private static func hasValidStructure(_ narrative: Narrative) -> Bool {
+        let paragraphs = narrative.paragraphs
+        guard !paragraphs.isEmpty, paragraphs.count <= paragraphLimit,
+              paragraphs.reduce(0, { $0 + $1.text.utf8.count }) <= byteLimit else { return false }
+        return paragraphs.allSatisfy {
+            !$0.text.isEmpty && $0.text.utf8.count <= paragraphByteLimit && (1...citationLimit).contains($0.claimIDs.count)
+        }
     }
 
     /// What to do with the stored narratives once `partition` is the current one.

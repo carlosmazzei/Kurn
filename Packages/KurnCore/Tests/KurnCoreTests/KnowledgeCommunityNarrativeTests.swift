@@ -22,15 +22,21 @@ struct KnowledgeCommunityNarrativeTests {
     }
 
     /// A triangle (one community) and a separate pair (another).
-    private func library() throws -> (entities: [KnowledgeWikiSnapshot.Entity], pages: [KnowledgeWikiPage],
-                                      triangle: [KnowledgeWikiSnapshot.Fact], pair: [KnowledgeWikiSnapshot.Fact],
-                                      partition: KnowledgeCommunities.Partition) {
+    private struct Library {
+        let entities: [KnowledgeWikiSnapshot.Entity]
+        let pages: [KnowledgeWikiPage]
+        let triangle: [KnowledgeWikiSnapshot.Fact]
+        let pair: [KnowledgeWikiSnapshot.Fact]
+        let partition: KnowledgeCommunities.Partition
+    }
+
+    private func library() throws -> Library {
         let members = ["Alpha", "Beta", "Gamma", "Delta", "Echo"].map(entity)
         let triangle = [fact(members[0].id, members[1].id), fact(members[1].id, members[2].id), fact(members[0].id, members[2].id)]
         let pair = [fact(members[3].id, members[4].id)]
         let all = try pages(members, triangle + pair)
         let partition = try KnowledgeCommunities.detect(pages: all)
-        return (members, all, triangle, pair, partition)
+        return Library(entities: members, pages: all, triangle: triangle, pair: pair, partition: partition)
     }
 
     @Test func theRequestShowsOnlyTheCommunitysOwnClaimsAsNumberedReferences() throws {
@@ -157,5 +163,24 @@ struct KnowledgeCommunityNarrativeTests {
         #expect(KnowledgeCommunityNarrative.plan(stored: [], partition: library.partition).regenerate.count == 2)
         let empty = try KnowledgeCommunities.detect(pages: [])
         #expect(KnowledgeCommunityNarrative.plan(stored: stored, partition: empty).dropped.count == 2)
+    }
+
+    @Test func aNarrativeWithoutValidStructureIsNotCurrent() throws {
+        let library = try library()
+        let community = try #require(library.partition.communities.first { $0.members.count == 3 })
+        let id = try #require(community.claimIDs.first)
+        func current(_ paragraphs: [KnowledgeCommunityNarrative.Narrative.Paragraph]) -> Bool {
+            KnowledgeCommunityNarrative.isCurrent(.init(memberHash: community.memberHash, paragraphs: paragraphs), for: community)
+        }
+        #expect(current([.init(text: "Ok.", claimIDs: [id])]))
+        #expect(!current([]))
+        #expect(!current([.init(text: "", claimIDs: [id])]))
+        #expect(!current([.init(text: "No citation.", claimIDs: [])]))
+        let many = Array(repeating: id, count: KnowledgeCommunityNarrative.citationLimit + 1)
+        #expect(!current([.init(text: "Too many.", claimIDs: many)]))
+        #expect(!current([.init(text: String(repeating: "a", count: KnowledgeCommunityNarrative.paragraphByteLimit + 1), claimIDs: [id])]))
+        let tooMany = Array(repeating: KnowledgeCommunityNarrative.Narrative.Paragraph(text: "Ok.", claimIDs: [id]),
+                            count: KnowledgeCommunityNarrative.paragraphLimit + 1)
+        #expect(!current(tooMany))
     }
 }
