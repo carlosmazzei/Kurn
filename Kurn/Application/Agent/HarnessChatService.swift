@@ -291,6 +291,12 @@ struct HarnessChatService {
         get_community map the groups the claims tie together; a community is orientation, never evidence.
         The knowledge_brief section, when present, maps what the compiled knowledge holds (its busiest entities, open
         actions and latest changes): use it to choose what to query, never as evidence or as a fact to state.
+        Route by the kind of question. Local (one person, project or decision): resolve_entity, then get_context_pack.
+        Temporal (what held on a day, what changed, who owns it now, what was said by a meeting): get_context_pack with
+        `at`, compare_state between two days, get_timeline, trace_influence; pass `as_of` to search_knowledge or get_entity
+        for what had been said by then. Open work: list_open_actions. Links between things (what blocks or depends on
+        what): get_graph. Global (themes, groups, what the library is about): search_communities, then get_community.
+        Verbatim wording or anything knowledge lacks: the transcript tools.
         Knowledge holds only what was compiled. Call get_coverage (without a meetingID it lists every meeting knowledge may cover, compiled or not) before answering: for
         any meeting not compiled, stale or not fully examined, and for meetings without knowledge, use
         the other source tools you have (search, read_transcript, read_summary) for that meeting, or say

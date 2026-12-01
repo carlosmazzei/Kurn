@@ -35,7 +35,8 @@ struct ChatPromptContextTests {
                                                    locale: Locale(identifier: "en_US"))
         #expect(prompt.sections.map(\.name) == ["instructions", "user_context", "documents", "knowledge_policy"])
         #expect(prompt.sections[3].text == HarnessChatService.knowledgePolicy)
-        for tool in ["get_coverage", "search_knowledge", "read_transcript", "get_context_pack"] {
+        for tool in ["get_coverage", "search_knowledge", "read_transcript", "get_context_pack", "compare_state",
+                     "list_open_actions", "get_graph", "search_communities", "trace_influence"] {
             #expect(HarnessChatService.knowledgePolicy.contains(tool))
         }
         let without = try HarnessChatService.system(artifacts: [], now: now, timeZone: .gmt, locale: Locale(identifier: "en_US"))
