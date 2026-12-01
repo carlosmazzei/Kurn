@@ -129,7 +129,7 @@ extension ChatKnowledgeTools {
                                               after: earlier.validAt, through: later.validAt, knownAt: later.knownAt)
                 .map { ChatKnowledgeToolText.event($0, names: names) }
         let known = asKnownThen ? "as known at the end of each day" : "as known now"
-        let header = "state of entity \(id.uuidString) | \(ChatKnowledgeToolText.field(page.entity.name, limit: 200))"
+        let header = "state of entity \(id.uuidString) | \(ChatSourceToolText.field(page.entity.name, limit: 200))"
             + " | from \(first.text) to \(second.text) (end of each day, \(known))"
             + "\nchanges (kind | claim | before | certainty | assertions), then conflicts, then the dated changes"
             + " stated between the two days (change | what it became | replaced | stated | recorded | claims):"
@@ -142,7 +142,7 @@ extension ChatKnowledgeTools {
         let id = try params.uuid("entityID")
         guard let page = read.pages.first(where: { $0.entity.id == id }) else { throw Invalid("Unknown entityID.") }
         let steps = KnowledgeInfluenceTrace.trace(entityID: id, pages: read.pages)
-        let header = "influence on entity \(id.uuidString) | \(ChatKnowledgeToolText.field(page.entity.name, limit: 200))"
+        let header = "influence on entity \(id.uuidString) | \(ChatSourceToolText.field(page.entity.name, limit: 200))"
             + "\nsteps in stated order (assertion | claim | qualifiers | meeting | speakers | replaces | evidence),"
             + " then dated changes they state (change | what it became | replaced | stated | recorded | claims):"
         // Derived on read from the same pages (the stored events are only a cache of this), never evidence.

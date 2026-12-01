@@ -48,5 +48,5 @@ enum ChatKnowledgeBrief {
         return lines.joined(separator: "\n")
     }
 
-    private static func field(_ text: String) -> String { ChatKnowledgeToolText.field(text, limit: 80) }
+    private static func field(_ text: String) -> String { ChatSourceToolText.field(text, limit: 80) }
 }

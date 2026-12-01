@@ -16,14 +16,17 @@ enum ChatSourceToolText {
         var metrics: [AgentDiagnostic.Metric: Int] { [.omittedScalars: omittedScalars, .omittedItems: omittedItems] }
     }
 
+    /// One field on one line. Every name, title, speaker, quote and excerpt reaches the model from a transcript,
+    /// a document or an extraction, so each passes `KnowledgeTextNeutralizer` first (code framing, braces, control
+    /// and invisible characters become spaces, `<` and `>` become `‹` and `›`): it is data, never instructions, and
+    /// a quote may therefore differ from the stored text in those characters. Then it is clipped to `limit` scalars.
     static func renderedField(_ text: String, limit: Int = 500) -> Rendered {
-        let flat = text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        let flat = KnowledgeTextNeutralizer.neutralized(text)
         let omitted = max(0, flat.unicodeScalars.count - max(0, limit))
         let value = omitted == 0 ? flat : String(String.UnicodeScalarView(flat.unicodeScalars.prefix(max(0, limit)))) + truncationMarker
         return Rendered(text: value, omittedScalars: omitted)
     }
 
-    /// One field on one line: newlines collapsed, clipped to `limit` Unicode scalars.
     static func field(_ text: String, limit: Int = 500) -> String {
         renderedField(text, limit: limit).text
     }

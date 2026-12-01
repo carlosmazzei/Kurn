@@ -40,7 +40,7 @@ extension ChatKnowledgeTools {
         let state = KnowledgeTemporalReducer.state(of: id, validAt: point.validAt, knownAt: point.knownAt,
                                                    claims: KnowledgeStateComparison.claims(from: read.pages))
         for holding in state.holdings {
-            let text = ChatKnowledgeToolText.renderedField(ChatKnowledgeToolText.holding(holding, entity: page.entity, names: names), limit: 400)
+            let text = ChatSourceToolText.renderedField(ChatKnowledgeToolText.holding(holding, entity: page.entity, names: names), limit: 400)
             let claims = holding.claimIDs.prefix(4).map(\.uuidString).joined(separator: ", ")
             let modalities = holding.modalities.map(\.rawValue).joined(separator: ", ")
             lines.append(.init(text: "- state | \(text.text) | certainty: \(holding.certainty.rawValue) | modality: \(modalities)"
@@ -71,7 +71,7 @@ extension ChatKnowledgeTools {
         let steps = KnowledgeInfluenceTrace.trace(entityID: id, pages: read.pages).suffix(contextPackRecent)
         lines += steps.compactMap { step -> ChatKnowledgeToolText.Rendered? in
             guard let evidence = step.entry.fact.source.evidence.first else { return nil }
-            let claim = ChatKnowledgeToolText.renderedField(ChatKnowledgeToolText.claimText(step.entry), limit: 200)
+            let claim = ChatSourceToolText.renderedField(ChatKnowledgeToolText.claimText(step.entry), limit: 200)
             return .init(text: "- cite assertion \(step.entry.fact.id.uuidString) | \(claim.text) | "
                 + ChatKnowledgeToolText.qualifiers(step.entry.fact.qualifiers)
                 + " | evidence \(evidence.id.uuidString) | meeting \(step.entry.fact.source.meetingID.uuidString)",

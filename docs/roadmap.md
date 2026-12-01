@@ -1076,10 +1076,6 @@ is listed so it is not rediscovered.
 
 Open items the owner decided are to be done, each with the step that carries it:
 
-- **Neutralize transcript-derived text in knowledge tool results** — done with
-  `KnowledgeTextNeutralizer` (KurnCore) plus the `knowledge_policy` sentence that names it data.
-  Still to do: the source tools (`read_transcript` passages, summaries) carry the same kind of
-  text through `ChatSourceToolText.field`; decide there whether quotes may be altered.
 - **Graph canvas, after #502 merges** — arrowhead tangent on the bowed derived line, and the line
   geometry as a pure function with a test for overlapping lines. Carried by the next K7.4 change.
 - **K7.5 remainder** — a reader page for the community overviews and the measured churn bound (the tools, the

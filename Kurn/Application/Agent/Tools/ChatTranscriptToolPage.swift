@@ -12,13 +12,16 @@ enum ChatTranscriptToolPage {
         var body = "transcript:\n"
         var nextPassage = offset
         var nextText = 0
-        let available = page.passages.enumerated().reduce(0) {
-            $0 + max(0, $1.element.text.unicodeScalars.count - ($1.offset == 0 ? textOffset : 0))
+        // Offsets count the neutralized text (`ChatSourceToolText.renderedField` explains why): the same input always
+        // neutralizes to the same scalars, so a `textOffset` from one call still points at the same place in the next.
+        let texts = page.passages.map { KnowledgeTextNeutralizer.neutralized($0.text) }
+        let available = texts.enumerated().reduce(0) {
+            $0 + max(0, $1.element.unicodeScalars.count - ($1.offset == 0 ? textOffset : 0))
         }
         var omitted = 0
         var returned = 0
         for (index, passage) in page.passages.enumerated() {
-            let scalars = passage.text.unicodeScalars
+            let scalars = texts[index].unicodeScalars
             let start = index == 0 ? textOffset : 0
             guard start <= scalars.count else { throw InvalidOffset() }
             let speaker = ChatSourceToolText.renderedField(passage.speaker, limit: 100)

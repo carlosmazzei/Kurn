@@ -9,17 +9,6 @@ import KurnCore
 enum ChatKnowledgeToolText {
     typealias Rendered = ChatSourceToolText.Rendered
 
-    /// One knowledge text field on one line: framing and invisible characters neutralized
-    /// (`KnowledgeTextNeutralizer`), then clipped like every source-tool field. Names, aliases, speakers,
-    /// quotes, titles and narratives all come from transcripts or extraction, so they all pass here.
-    static func renderedField(_ text: String, limit: Int = 500) -> Rendered {
-        ChatSourceToolText.renderedField(KnowledgeTextNeutralizer.neutralized(text), limit: limit)
-    }
-
-    static func field(_ text: String, limit: Int = 500) -> String {
-        renderedField(text, limit: limit).text
-    }
-
     static func output(header: String, lines: [Rendered], offset: Int, limit: Int,
                        read: KnowledgeBrowserRead) -> AgentToolOutput {
         output(header: header, lines: lines, offset: offset, limit: limit, scope: (read.revision, read.meetingIDs.count))
@@ -52,8 +41,8 @@ enum ChatKnowledgeToolText {
     }
 
     static func hit(_ document: KnowledgeSearchDocument, query: String) -> Rendered {
-        let title = ChatKnowledgeToolText.renderedField(document.title, limit: 200)
-        let snippet = ChatKnowledgeToolText.renderedField(document.snippet(query: query), limit: 300)
+        let title = ChatSourceToolText.renderedField(document.title, limit: 200)
+        let snippet = ChatSourceToolText.renderedField(document.snippet(query: query), limit: 300)
         var line = "- \(document.kind.rawValue) | entity \(document.entityID.uuidString) | \(title.text) | \(snippet.text)"
         if let assertion = document.assertionID { line += " | assertion \(assertion.uuidString)" }
         if let evidence = document.evidenceID { line += " | evidence \(evidence.uuidString)" }
@@ -61,29 +50,29 @@ enum ChatKnowledgeToolText {
     }
 
     static func entityHeader(_ page: KnowledgeWikiPage) -> String {
-        var line = "entity \(page.entity.id.uuidString) | \(ChatKnowledgeToolText.field(page.entity.name, limit: 200))"
+        var line = "entity \(page.entity.id.uuidString) | \(ChatSourceToolText.field(page.entity.name, limit: 200))"
             + " | kind: \(page.entity.kind.rawValue)"
         if !page.entity.aliases.isEmpty {
-            line += " | aliases: " + page.entity.aliases.prefix(10).map { ChatKnowledgeToolText.field($0, limit: 100) }.joined(separator: ", ")
+            line += " | aliases: " + page.entity.aliases.prefix(10).map { ChatSourceToolText.field($0, limit: 100) }.joined(separator: ", ")
         }
         return line + "\nclaims (assertion | claim | qualifiers | meeting | first evidence):"
     }
 
     static func paragraph(_ paragraph: KnowledgeWikiNarrative.Paragraph, index: Int) -> Rendered {
-        let text = ChatKnowledgeToolText.renderedField(paragraph.text, limit: 2_000)
+        let text = ChatSourceToolText.renderedField(paragraph.text, limit: 2_000)
         let cites = paragraph.assertionIDs.map(\.uuidString).joined(separator: ", ")
         return Rendered(text: "- \(index) | \(text.text) | \(cites)", omittedScalars: text.omittedScalars)
     }
 
     static func claim(_ entry: KnowledgeWikiPage.Entry) -> Rendered {
-        let text = ChatKnowledgeToolText.renderedField(claimText(entry), limit: 400)
+        let text = ChatSourceToolText.renderedField(claimText(entry), limit: 400)
         var line = "- \(entry.fact.id.uuidString) | \(text.text) | \(qualifiers(entry.fact.qualifiers))"
             + " | meeting \(entry.fact.source.meetingID.uuidString)"
         if let said = entry.fact.source.observedAt { line += " | said \(ChatSourceToolText.date(said))" }
         var omitted = text.omittedScalars
         if let evidence = entry.fact.source.evidence.first {
-            let quote = ChatKnowledgeToolText.renderedField(evidence.quote, limit: 300)
-            let speaker = ChatKnowledgeToolText.field(evidence.attributedSpeaker, limit: 100)
+            let quote = ChatSourceToolText.renderedField(evidence.quote, limit: 300)
+            let speaker = ChatSourceToolText.field(evidence.attributedSpeaker, limit: 100)
             line += " | evidence \(evidence.id.uuidString) \(timestamp(evidence.startMs)) \(speaker): \"\(quote.text)\""
             omitted += quote.omittedScalars
         }
@@ -91,7 +80,7 @@ enum ChatKnowledgeToolText {
     }
 
     static func timeline(_ entry: KnowledgeTimeline.Entry) -> Rendered {
-        let text = ChatKnowledgeToolText.renderedField(claimText(entry.item), limit: 400)
+        let text = ChatSourceToolText.renderedField(claimText(entry.item), limit: 400)
         var line = "- \(entry.stated?.text ?? "undated") | \(text.text) | \(qualifiers(entry.item.fact.qualifiers))"
             + " | assertion \(entry.factID.uuidString) | recorded \(ChatSourceToolText.date(entry.recordedAt))"
         if let said = entry.observedAt { line += " | said \(ChatSourceToolText.date(said))" }
@@ -103,10 +92,10 @@ enum ChatKnowledgeToolText {
     }
 
     static func evidence(_ read: KnowledgeEvidenceRead) -> Rendered {
-        let title = ChatKnowledgeToolText.renderedField(read.meetingTitle, limit: 200)
-        let quote = ChatKnowledgeToolText.renderedField(read.evidence.quote, limit: 2000)
-        let speaker = ChatKnowledgeToolText.field(read.evidence.attributedSpeaker, limit: 100)
-        let claim = ChatKnowledgeToolText.renderedField(claimText(read.entry), limit: 400)
+        let title = ChatSourceToolText.renderedField(read.meetingTitle, limit: 200)
+        let quote = ChatSourceToolText.renderedField(read.evidence.quote, limit: 2000)
+        let speaker = ChatSourceToolText.field(read.evidence.attributedSpeaker, limit: 100)
+        let claim = ChatSourceToolText.renderedField(claimText(read.entry), limit: 400)
         let line = "meeting \(read.entry.fact.source.meetingID.uuidString) | \(title.text)"
             + " | assertion \(read.entry.fact.id.uuidString) | \(claim.text) | \(qualifiers(read.entry.fact.qualifiers))"
             + "\n\(timestamp(read.evidence.startMs))–\(timestamp(read.evidence.endMs)) \(speaker): \"\(quote.text)\""

@@ -21,6 +21,7 @@ import KurnCore
         #expect(ChatSourceToolText.field("  first\nsecond\r\nthird ") == "first second third")
         #expect(ChatSourceToolText.field("abcdef", limit: 3) == "abc [truncated]")
         #expect(ChatSourceToolText.field("abc", limit: 3) == "abc")
+        #expect(ChatSourceToolText.field("Q3 <plan> `x` {y}") == "Q3 ‹plan› x y")
     }
 
     @Test func pageLines() {
