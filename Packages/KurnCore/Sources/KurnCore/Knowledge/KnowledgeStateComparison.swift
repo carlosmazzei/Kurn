@@ -19,7 +19,8 @@ public struct KnowledgeStateComparison: Equatable, Sendable {
         public let validAt: Date
         public let knownAt: Date
         /// Source time (K7.1): when set, only claims said in a meeting held before it count at this point. Nil
-        /// leaves source time out of it, as before.
+        /// leaves source time out of it, as before. Only `compare` honours it: `KnowledgeGraphTimeline` takes the same
+        /// point type but reads the reducer's two clocks alone, so the graph explorer shows no source-time cut.
         public let saidBefore: Date?
 
         public init(validAt: Date, knownAt: Date, saidBefore: Date? = nil) {
@@ -32,11 +33,15 @@ public struct KnowledgeStateComparison: Equatable, Sendable {
         /// `knownAt`, or as of that same moment when `knownAt` is nil. Claims
         /// stated for that day are `possible` there: a day's precision cannot
         /// say whether it had already happened by its last second.
-        /// With `saidByThen`, only what had been said by the end of that day counts (`KnowledgeObservedTime`).
-        public static func endOfDay(_ day: KnowledgeTemporalValue, knownAt: Date? = nil, saidByThen: Bool = false) -> Point? {
+        public static func endOfDay(_ day: KnowledgeTemporalValue, knownAt: Date? = nil) -> Point? {
             guard day.precision == .day, let upper = day.bounds?.upper else { return nil }
             let moment = upper.addingTimeInterval(-1)
-            return Point(validAt: moment, knownAt: knownAt ?? moment, saidBefore: saidByThen ? upper : nil)
+            return Point(validAt: moment, knownAt: knownAt ?? moment)
+        }
+
+        /// This point with source time bounded: only what was said before `upper` counts.
+        public func saying(before upper: Date) -> Point {
+            Point(validAt: validAt, knownAt: knownAt, saidBefore: upper)
         }
     }
 

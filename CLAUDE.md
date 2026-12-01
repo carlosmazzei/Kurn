@@ -3690,8 +3690,9 @@ picks, from the same authorized pages the reader shows, offline.
   name the identities the pages show, so a merged identity compares as one.
 - **Three bases** (`KnowledgeComparePresentation.Basis`, a picker, not a toggle): everything recorded so far,
   as recorded by each day's end (transaction time), or as said by each day's end (source time, K7.1). The last sets
-  `KnowledgeStateComparison.Point.saidBefore` (`endOfDay(_:knownAt:saidByThen:)`), which makes `compare` read only
-  the claims `KnowledgeObservedTime.saidBefore` keeps at that point, so a meeting imported late is known late but said
+  `KnowledgeStateComparison.Point.saidBefore` (`saying(before:)`), which makes `compare` read only
+  the claims `KnowledgeObservedTime.saidBefore` keeps at that point (stated dates stay UTC days, but the bound is the
+  start of the next day in the person's calendar, so an evening meeting is on the day shown), so a meeting imported late is known late but said
   early. A menu beside each day picker (`meetingChoices`, from `KnowledgeObservedTime.meetings(in:)`, titled from the
   read) sets that day to the day a meeting was held, which with the third basis is "as known after meeting X".
 - Rows read like the reader's claims, in their own direction (an incoming
@@ -3723,8 +3724,8 @@ It restricts the pages before the search index is built, so a page or alias hit 
 with nothing said by then still answers (an empty page), never "unknown", and counts only its own page's claims;
 `search_knowledge` counts the whole selection. Names, aliases and merged identities are today's: the day limits the
 claims, not the names used to find them. It is source time only: it does not read
-the stated validity or what the store had compiled by then (`compare_state`'s `asKnownThen` does). Not yet:
-comparison "as known after meeting X" in the app (a meeting picker).
+the stated validity or what the store had compiled by then (`compare_state`'s `asKnownThen` does). The comparison screen reads it as "as said by each day" and a menu sets a day
+to a meeting's day (K3.4); the graph explorer's day modes read only the reducer's two clocks and show no such cut.
 
 ### Knowledge derived edges (K7.4)
 

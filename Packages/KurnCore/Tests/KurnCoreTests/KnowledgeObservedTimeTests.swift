@@ -95,12 +95,12 @@ struct KnowledgeObservedTimeTests {
         #expect(!open.hasDifferences)
     }
 
-    @Test func endOfDayCanBoundSourceTimeByThatDay() throws {
-        let point = try #require(KnowledgeStateComparison.Point.endOfDay(
-            KnowledgeFixtureTimeline.day("2026-10-10"), knownAt: .distantFuture, saidByThen: true))
-        #expect(point.saidBefore == KnowledgeFixtureTimeline.date("2026-10-11"))
-        let plain = try #require(KnowledgeStateComparison.Point.endOfDay(KnowledgeFixtureTimeline.day("2026-10-10")))
-        #expect(plain.saidBefore == nil)
+    @Test func sayingBeforeKeepsBothOtherClocks() throws {
+        let point = try #require(KnowledgeStateComparison.Point.endOfDay(KnowledgeFixtureTimeline.day("2026-10-10"), knownAt: .distantFuture))
+        #expect(point.saidBefore == nil)
+        let bounded = point.saying(before: KnowledgeFixtureTimeline.date("2026-10-11"))
+        #expect(bounded.saidBefore == KnowledgeFixtureTimeline.date("2026-10-11"))
+        #expect(bounded.validAt == point.validAt && bounded.knownAt == point.knownAt)
     }
 
     @Test func theTimelineKeepsSourceTimeAndRecordedTimeApartPerClaim() throws {

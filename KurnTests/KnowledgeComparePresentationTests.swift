@@ -176,6 +176,42 @@ struct KnowledgeComparePresentationTests {
         #expect(try kinds(.saidThen) == [.changed])
     }
 
+    @Test func theSaidByCutFollowsThePersonsCalendarDay() throws {
+        // A meeting at 02:00 UTC on the 11th is 18:00 on the 10th in Los Angeles: picking that day must include it.
+        var la = Calendar(identifier: .gregorian)
+        la.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+        let item = UUID(), meeting = UUID()
+        let said = try #require(ISO8601DateFormatter().date(from: "2026-11-11T02:00:00Z"))
+        let fact = KnowledgeWikiSnapshot.Fact(
+            id: UUID(), subjectID: item, predicate: .hasStatus, value: .enumeration("approved"),
+            qualifiers: .init(modality: .reported, polarity: .positive, claimKind: .internalStatusReport, authority: .attributed,
+                              confidence: .medium, review: .machineExtracted, validFrom: try Self.day("2026-11-10")),
+            source: .init(meetingID: meeting, recordedAt: said, observedAt: said, evidence: [
+                .init(id: UUID(), recordingID: UUID(), segmentIDs: ["s1"], quote: "q", startMs: 0, endMs: 500, attributedSpeaker: "S"),
+            ]))
+        let pages = try KnowledgeWikiProjector.project(.init(
+            revision: 1, entities: [.init(id: item, kind: .decisionThread, name: "Plan")], facts: [fact]))
+        // The 10th in Los Angeles is 2026-11-10T08:00Z…11-11T08:00Z, which contains 02:00Z on the 11th.
+        let picked = try #require(la.date(from: DateComponents(year: 2026, month: 11, day: 10, hour: 18)))
+        let pickedComparison = try #require(KnowledgeComparePresentation.compare(
+            entityID: item, from: picked, to: picked, basis: .saidThen, pages: pages, calendar: la))
+        #expect(pickedComparison.later.holdings.count == 1)
+        // The 9th there ends before the meeting, in any zone.
+        let earlier = try #require(la.date(from: DateComponents(year: 2026, month: 11, day: 9, hour: 18)))
+        let earlierComparison = try #require(KnowledgeComparePresentation.compare(
+            entityID: item, from: earlier, to: earlier, basis: .saidThen, pages: pages, calendar: la))
+        #expect(earlierComparison.later.holdings.isEmpty)
+    }
+
+    @Test func theMeetingMenuNamesTheDayBesideTheTitle() throws {
+        let day = try Self.date("2026-03-01")
+        let titled = KnowledgeComparePresentation.MeetingChoice(id: UUID(), title: "Weekly", date: day)
+        let untitled = KnowledgeComparePresentation.MeetingChoice(id: UUID(), title: "", date: day)
+        let shown = day.formatted(date: .abbreviated, time: .omitted)
+        #expect(KnowledgeComparePresentation.menuTitle(titled) == "Weekly · " + shown)
+        #expect(KnowledgeComparePresentation.menuTitle(untitled) == shown)
+    }
+
     @Test func meetingChoicesAreTitledOldestFirstAndFallBackToNoTitle() throws {
         let line = try Self.lateImport()
         let choices = KnowledgeComparePresentation.meetingChoices(pages: line.pages, titles: [line.meetings[1]: "Kickoff"])

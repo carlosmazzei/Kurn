@@ -41,6 +41,12 @@ enum KnowledgeComparePresentation {
         }
     }
 
+    /// What the meeting menu shows: the title with the day, so two meetings with one title stay apart (and read apart).
+    static func menuTitle(_ meeting: MeetingChoice) -> String {
+        let day = meeting.date.formatted(date: .abbreviated, time: .omitted)
+        return meeting.title.isEmpty ? day : "\(meeting.title) · \(day)"
+    }
+
     /// The day `date` falls on in `calendar`'s time zone, as a stated day.
     /// Stated days are Gregorian whatever calendar the person reads in.
     static func day(_ date: Date, calendar: Calendar = .current) -> KnowledgeTemporalValue? {
@@ -56,15 +62,23 @@ enum KnowledgeComparePresentation {
                         calendar: Calendar = .current) -> KnowledgeStateComparison? {
         let first = min(earlier, later), second = max(earlier, later)
         guard let firstDay = day(first, calendar: calendar), let secondDay = day(second, calendar: calendar),
-              let from = point(firstDay, basis: basis), let to = point(secondDay, basis: basis)
+              let from = point(firstDay, of: first, basis: basis, calendar: calendar),
+              let to = point(secondDay, of: second, basis: basis, calendar: calendar)
         else { return nil }
         return KnowledgeStateComparison.compare(entityID: entityID, earlier: from, later: to,
                                                 claims: KnowledgeStateComparison.claims(from: pages))
     }
 
-    private static func point(_ day: KnowledgeTemporalValue, basis: Basis) -> KnowledgeStateComparison.Point? {
-        KnowledgeStateComparison.Point.endOfDay(day, knownAt: basis == .recordedThen ? nil : .distantFuture,
-                                                saidByThen: basis == .saidThen)
+    /// The point at the end of `day`. Stated dates are UTC days, but "said by" follows the day the person picked in
+    /// their own calendar: a meeting held at 18:00 in Los Angeles is on the 10th there although it is the 11th in UTC,
+    /// so the source-time bound is the start of the next day in `calendar`, not the UTC midnight.
+    private static func point(_ day: KnowledgeTemporalValue, of date: Date, basis: Basis,
+                              calendar: Calendar) -> KnowledgeStateComparison.Point? {
+        guard let point = KnowledgeStateComparison.Point.endOfDay(day, knownAt: basis == .recordedThen ? nil : .distantFuture)
+        else { return nil }
+        guard basis == .saidThen else { return point }
+        guard let next = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date)) else { return nil }
+        return point.saying(before: next)
     }
 
     /// The earliest stated start among the page's claims, else a month before
