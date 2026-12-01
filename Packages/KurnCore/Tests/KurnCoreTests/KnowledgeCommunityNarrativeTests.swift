@@ -194,4 +194,23 @@ struct KnowledgeCommunityNarrativeTests {
         let header = try #require(request.userPrompt.split(separator: "\n").first)
         #expect(header.contains("most connected first: Hub;"))
     }
+
+    @Test func membersBeyondTheLeadersAreOrderedByClaimsNotUUID() throws {
+        func fixed(_ id: String, _ name: String) -> KnowledgeWikiSnapshot.Entity {
+            .init(id: UUID(uuidString: id) ?? UUID(), kind: .project, name: name)
+        }
+        let core = (1...5).map { fixed("FFFFFFFF-0000-0000-0000-00000000000\($0)", "Core\($0)") }
+        let busier = fixed("EEEEEEEE-0000-0000-0000-000000000001", "Busier")
+        let quieter = fixed("00000000-0000-0000-0000-000000000001", "Quieter")
+        var facts: [KnowledgeWikiSnapshot.Fact] = []
+        for i in 0..<5 { for j in (i + 1)..<5 { facts.append(fact(core[i].id, core[j].id)) } }
+        facts += [fact(busier.id, core[0].id), fact(busier.id, core[1].id), fact(quieter.id, core[2].id)]
+        let all = try pages(core + [busier, quieter], facts)
+        let community = try #require(try KnowledgeCommunities.detect(pages: all).communities.first)
+        let request = try #require(KnowledgeCommunityNarrative.request(for: community, pages: all))
+        let header = String(try #require(request.userPrompt.split(separator: "\n").first))
+        let busierAt = try #require(header.range(of: "Busier")?.lowerBound)
+        let quieterAt = try #require(header.range(of: "Quieter")?.lowerBound)
+        #expect(busierAt < quieterAt)
+    }
 }
