@@ -82,8 +82,15 @@ public enum KnowledgeCommunityNarrative {
         }.prefix(claimLimit)
         guard !kept.isEmpty else { return nil }
 
-        let leaders = Set(community.leaders)
-        let ordered = community.leaders + community.members.filter { !leaders.contains($0) }
+        var degree: [UUID: Int] = [:]
+        for entry in entries {
+            degree[entry.subject.id, default: 0] += 1
+            if let object = entry.object { degree[object.id, default: 0] += 1 }
+        }
+        let ordered = community.members.sorted {
+            degree[$0, default: 0] != degree[$1, default: 0]
+                ? degree[$0, default: 0] > degree[$1, default: 0] : $0.uuidString < $1.uuidString
+        }
         let members = ordered.prefix(memberLimit).map { shown(names[$0] ?? "") }.filter { !$0.isEmpty }
         var lines = ["Group of \(community.members.count) entities, most connected first: " + members.joined(separator: "; "), "Claims:"]
         var references: [String: UUID] = [:]
