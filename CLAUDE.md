@@ -3837,7 +3837,18 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   answer may be unknown now ("search again"). A read with more than 4,096 linked identities is an error, never a partial
   partition (a backstop: the wiki projection the read comes from already refuses more than 2,048 entities, so a
   selection that large fails the read itself before any community is computed). Their text passes the same neutralizer, and `knowledge_policy` calls a community orientation, never evidence.
-- Not yet: the cited community pages (the narrative contract and prompt) and the measured churn bound.
+- **A community's narrative is cited, bounded and never evidence** (`KnowledgeCommunityNarrative`, KurnCore, pure; not yet
+  wired to a provider, a store or a view). The prompt shows the model the community's own claims (up to 40, newest first) as
+  numbered references `[c1]…` plus its leaders' names, neutralized like every transcript-derived text and called data;
+  `parse` keeps only paragraphs citing at least one of those references (so a citation outside the community cannot
+  survive), strips the markers and bounds paragraphs (12, 2,048 bytes each, 8,192 in all, 16 citations a paragraph).
+  A `Narrative` belongs to one member hash. `isCurrent` is the contract the hash alone cannot give: same hash, same
+  schema version and every cited claim still in the community's `claimIDs`, so a claim retracted from a community whose
+  members did not change makes its narrative stale. `plan(stored:partition:)` keeps the current narratives, lists the
+  communities to regenerate (new, changed in membership or with a lost citation) and the hashes to drop, so cost scales
+  with the change and not with the library.
+- Not yet: generating and storing the narratives (provider, consent, job and cache), showing them (a page and
+  `get_community`), and the measured churn bound.
 
 ### Knowledge late arrivals (K3.5)
 
