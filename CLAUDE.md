@@ -3829,8 +3829,14 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   one-sided shares, not their sum, so one reorganisation seen from both sides is not counted twice and a split here with a
   merge there reads as the larger of the two; the bound per added meeting is set against that reading and checked on
   measured libraries, not asserted here.
-- Not yet: the cited community pages (the narrative contract and prompt), the `search_communities`/`get_community`
-  tools, and the measured churn bound.
+- **Ask reads them through two tools** (`ChatKnowledgeTools+Communities`): `search_communities` lists the communities of
+  the authorized read, largest first, with member and claim counts and the leaders' names and IDs (optionally only those
+  with a member a query names, by `resolve_entity`'s matching), and `get_community` reads one by its member hash: members
+  with the claims inside, then those claims with the evidence to cite. Both detect on every call over the same pages as
+  the other knowledge tools, so nothing is stored, a retracted claim changes the next answer and an ID from an earlier
+  answer may be unknown now ("search again"). A read with more than 4,096 linked identities is an error, never a partial
+  partition. Their text passes the same neutralizer, and `knowledge_policy` calls a community orientation, never evidence.
+- Not yet: the cited community pages (the narrative contract and prompt) and the measured churn bound.
 
 ### Knowledge late arrivals (K3.5)
 
