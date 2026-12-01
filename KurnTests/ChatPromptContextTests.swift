@@ -35,9 +35,23 @@ struct ChatPromptContextTests {
                                                    locale: Locale(identifier: "en_US"))
         #expect(prompt.sections.map(\.name) == ["instructions", "user_context", "documents", "knowledge_policy"])
         #expect(prompt.sections[3].text == HarnessChatService.knowledgePolicy)
-        for tool in ["get_coverage", "search_knowledge", "read_transcript", "get_context_pack", "compare_state",
-                     "list_open_actions", "get_graph", "search_communities", "trace_influence"] {
+        for tool in ["get_coverage", "search_knowledge", "read_transcript", "get_context_pack"] {
             #expect(HarnessChatService.knowledgePolicy.contains(tool))
+        }
+        // Each route names its own tools, not just somewhere in the prompt.
+        let routes: [(String, [String])] = [
+            ("- Local", ["resolve_entity", "get_context_pack", "get_entity"]),
+            ("- Temporal", ["compare_state", "get_timeline", "trace_influence"]),
+            ("- Said by", ["as_of", "search_knowledge", "get_entity"]),
+            ("- Open work", ["list_open_actions"]),
+            ("- Links", ["get_graph", "includeInferred"]),
+            ("- Global", ["search_communities", "get_community"]),
+            ("- Verbatim", ["transcript tools"])
+        ]
+        let lines = HarnessChatService.knowledgePolicy.split(separator: "\n").map(String.init)
+        for (prefix, tools) in routes {
+            let line = try #require(lines.first { $0.hasPrefix(prefix) })
+            for tool in tools { #expect(line.contains(tool)) }
         }
         let without = try HarnessChatService.system(artifacts: [], now: now, timeZone: .gmt, locale: Locale(identifier: "en_US"))
         #expect(!without.sections.map(\.name).contains("knowledge_policy"))
