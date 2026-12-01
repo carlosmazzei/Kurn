@@ -79,11 +79,13 @@ struct KnowledgeWikiProjectionTests {
     }
 
     private func publish(_ f: Fixture, snapshot: KnowledgeWikiProjectionSnapshot? = nil,
-                         narratives: [KnowledgeWikiNarrative] = []) async throws -> KnowledgeWikiProjection {
+                         narratives: [KnowledgeWikiNarrative] = [],
+                         communityNarratives: [KnowledgeCommunityNarrative.Narrative] = []) async throws -> KnowledgeWikiProjection {
         let token: KnowledgeWikiProjectionSnapshot
         if let snapshot { token = snapshot } else { token = try await self.snapshot(f) }
         let auth = f.auth
-        return try await f.store.publishWikiProjection(token, narratives: narratives, authorization: { auth })
+        return try await f.store.publishWikiProjection(token, narratives: narratives, communityNarratives: communityNarratives,
+                                                       authorization: { auth })
     }
 
     private func read(_ f: Fixture, ids: Set<UUID>? = nil) async throws -> KnowledgeWikiProjection? {
@@ -211,6 +213,30 @@ struct KnowledgeWikiProjectionTests {
         #expect(try await reopened.wikiProjection(meetingIDs: f.ids, scope: "workspace", authorization: { auth }) == projection)
         #expect(try await f.store.queuedJobs(kinds: [KnowledgeJobKind.projection.rawValue]).isEmpty)
         #expect(try ModelContext(f.container).fetchCount(FetchDescriptor<KnowledgeAssertion>()) == 1)
+    }
+
+    @Test func communityNarrativesAreStoredOnlyWhileTheyStayCurrent() async throws {
+        let f = try fixture()
+        try await compile(f)
+        let token = try await snapshot(f)
+        let pages = try KnowledgeWikiProjector.project(token.wiki)
+        let community = try #require(try KnowledgeCommunities.detect(pages: pages).communities.first)
+        let cited = try #require(community.claimIDs.first)
+        let good = KnowledgeCommunityNarrative.Narrative(memberHash: community.memberHash, paragraphs: [.init(text: "A pair.", claimIDs: [cited])])
+        let foreign = KnowledgeCommunityNarrative.Narrative(memberHash: "0123456789abcdef", paragraphs: [.init(text: "Gone.", claimIDs: [cited])])
+        let lost = KnowledgeCommunityNarrative.Narrative(memberHash: community.memberHash, paragraphs: [.init(text: "Lost.", claimIDs: [UUID()])])
+
+        let published = try await publish(f, snapshot: token, communityNarratives: [foreign, lost, good])
+        #expect(published.communityNarratives == [good])
+        let auth = f.auth
+        #expect(await f.store.storedCommunityNarratives(meetingIDs: f.ids, scope: "workspace", authorization: { auth }) == [good])
+        #expect(try await read(f)?.communityNarratives == [good])
+        let browsed = try await f.store.browserRead(meetingIDs: f.ids, authorization: { auth })
+        #expect(browsed.communityNarratives == [good])
+
+        let none = try await publish(f, snapshot: token)
+        #expect(none.communityNarratives == [])
+        #expect(await f.store.storedCommunityNarratives(meetingIDs: [UUID()], scope: "workspace", authorization: { auth }).isEmpty)
     }
 
     @Test func invalidNarrativeCannotReplaceAValidPageOrClearPendingWork() async throws {

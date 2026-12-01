@@ -3847,8 +3847,16 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   members did not change makes its narrative stale. `plan(stored:partition:)` keeps the current narratives, lists the
   communities to regenerate (new, changed in membership or with a lost citation) and the hashes to drop, so cost scales
   with the change and not with the library.
-- Not yet: generating and storing the narratives (provider, consent, job and cache), showing them (a page and
-  `get_community`), and the measured churn bound.
+- **Generated, stored and shown (K7.5).** "Rebuild pages" (`KnowledgeSettingsCoordinator.rebuildPages`) also writes the
+  community overviews: it detects the communities of the fresh pages, runs `plan(stored:partition:)` against the overviews the
+  last publication stored (`KnowledgeStore.storedCommunityNarratives`) and generates only the communities with no current
+  one, with at least 3 members, the 12 with the most claims first, through the same provider and `.pageNarrative` checks as
+  the page narratives (`narrativeModel`, evaluated once; no usable model keeps what is current and generates nothing).
+  They are best effort and stored as the optional `communityNarratives` of the wiki projection (a cache like the page
+  narratives: `KnowledgeWikiProjectionRows.currentCommunityNarratives` keeps only those current for the communities the pages
+  detect, on publication and on every read). `KnowledgeBrowserRead.communityNarratives` carries them and `get_community`
+  prints one first (`- overview n | text | cited assertions`, neutralized, labelled not evidence) only while
+  `isCurrent` holds for the community it detects now. Not yet: a page for them in the reader, and the measured churn bound.
 
 ### Knowledge late arrivals (K3.5)
 
