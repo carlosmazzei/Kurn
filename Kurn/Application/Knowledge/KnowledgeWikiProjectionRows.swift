@@ -108,6 +108,21 @@ enum KnowledgeWikiProjectionRows {
         return stored.communityNarratives ?? []
     }
 
+    /// The stored community narratives for a reader: authorized sources and the policy they were published under must
+    /// still match, but not the global canonical revision, which any meeting's compilation advances. A narrative is a
+    /// cache that the reader checks claim by claim against the communities its fresh pages detect (`isCurrent`), so a
+    /// compilation of an unrelated meeting does not hide it.
+    static func readableCommunityNarratives(meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization,
+                                            container: ModelContainer) throws -> [KnowledgeCommunityNarrative.Narrative] {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, in: context)
+        let key = try key(scope: scope, meetingIDs: meetingIDs)
+        guard let row = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.idempotencyKey == key })).first,
+              let stored = try? payload(row), stored.policyRevisionKey == sources.first?.policyRevisionKey else { return [] }
+        return stored.communityNarratives ?? []
+    }
+
     static func read(meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization,
                      container: ModelContainer) throws -> KnowledgeWikiProjection? {
         let context = ModelContext(container)

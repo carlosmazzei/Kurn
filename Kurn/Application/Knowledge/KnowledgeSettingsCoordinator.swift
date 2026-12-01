@@ -91,10 +91,9 @@ final class KnowledgeSettingsCoordinator {
         }
         let snapshot = try await store.wikiProjectionSnapshot(meetingIDs: meetingIDs, scope: "workspace", authorization: authorization)
         let classifications = try await store.browserRead(meetingIDs: meetingIDs, authorization: authorization).sourceClassifications
-        let llm = compilation.narrativeModel(classifications: classifications)
-        let narratives = await pageNarratives(snapshot.wiki, llm: llm)
+        let narratives = await pageNarratives(snapshot.wiki, classifications: classifications)
         let previous = await store.storedCommunityNarratives(meetingIDs: meetingIDs, scope: "workspace", authorization: authorization)
-        let communities = await communityNarratives(snapshot.wiki, previous: previous, llm: llm)
+        let communities = await communityNarratives(snapshot.wiki, previous: previous, classifications: classifications)
         _ = try await store.publishWikiProjection(snapshot, narratives: narratives, communityNarratives: communities,
                                                   authorization: authorization)
     }
@@ -108,18 +107,21 @@ final class KnowledgeSettingsCoordinator {
     /// (or one that lost a cited claim) is generated, up to the limit. Without a usable model, what is current is kept.
     /// Best effort like the page narratives: a community whose generation fails or cites none of its claims has none.
     private func communityNarratives(_ wiki: KnowledgeWikiSnapshot, previous: [KnowledgeCommunityNarrative.Narrative],
-                                     llm: LLMProvider?) async -> [KnowledgeCommunityNarrative.Narrative] {
+                                     classifications: [KnowledgeClassification]) async -> [KnowledgeCommunityNarrative.Narrative] {
         guard let pages = try? KnowledgeWikiProjector.project(wiki), let partition = try? KnowledgeCommunities.detect(pages: pages) else {
             return []
         }
         let plan = KnowledgeCommunityNarrative.plan(stored: previous, partition: partition)
-        guard let llm else { return plan.keep }
+        guard compilation.narrativeModel(classifications: classifications) != nil else { return plan.keep }
         let due = plan.regenerate.filter { $0.members.count >= Self.communityNarrativeMinimumMembers }
             .sorted { $0.claimIDs.count != $1.claimIDs.count ? $0.claimIDs.count > $1.claimIDs.count : $0.memberHash < $1.memberHash }
         var narratives = plan.keep
         for community in due.prefix(Self.communityNarrativeLimit) {
             guard !Task.isCancelled else { break }
-            guard let request = KnowledgeCommunityNarrative.request(for: community, pages: pages),
+            // The provider, its consent and the policy are evaluated again before every request, so a grant withdrawn
+            // while a rebuild runs stops what is sent from then on.
+            guard let llm = compilation.narrativeModel(classifications: classifications),
+                  let request = KnowledgeCommunityNarrative.request(for: community, pages: pages),
                   let text = try? await withResourceReservation(.knowledgeGeneration(onDevice: llm.provider.kind == .appleOnDevice), {
                       try await llm.chat(systemPrompt: KnowledgeCommunityNarrative.systemPrompt,
                                          messages: [ChatMessage(role: .user, content: request.userPrompt)])
@@ -135,14 +137,15 @@ final class KnowledgeSettingsCoordinator {
     static let narrativePageLimit = 24
 
     /// Best effort: a page whose generation fails or cites none of its claims keeps its claims alone.
-    private func pageNarratives(_ wiki: KnowledgeWikiSnapshot, llm: LLMProvider?) async -> [KnowledgeWikiNarrative] {
-        guard let llm,
+    private func pageNarratives(_ wiki: KnowledgeWikiSnapshot, classifications: [KnowledgeClassification]) async -> [KnowledgeWikiNarrative] {
+        guard compilation.narrativeModel(classifications: classifications) != nil,
               let pages = try? KnowledgeWikiProjector.project(wiki) else { return [] }
         let ranked = pages.sorted { $0.sections.flatMap(\.entries).count > $1.sections.flatMap(\.entries).count }
         var narratives: [KnowledgeWikiNarrative] = []
         for page in ranked.prefix(Self.narrativePageLimit) {
             guard !Task.isCancelled else { break }
-            guard let request = KnowledgeNarrativePrompt.request(page),
+            guard let llm = compilation.narrativeModel(classifications: classifications),
+                  let request = KnowledgeNarrativePrompt.request(page),
                   let text = try? await withResourceReservation(.knowledgeGeneration(onDevice: llm.provider.kind == .appleOnDevice), {
                       try await llm.chat(systemPrompt: KnowledgeNarrativePrompt.systemPrompt,
                                          messages: [ChatMessage(role: .user, content: request.userPrompt)])
