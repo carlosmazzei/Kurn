@@ -22,7 +22,16 @@ enum KnowledgeWikiProjectionRows {
         // replaces it with a fresh derivation. A later change to the derivation therefore never makes an older
         // payload unreadable, and never blocks republishing over it.
         value.events = KnowledgeEventDerivation.events(from: value.pages)
+        value.communityNarratives = currentCommunityNarratives(value.communityNarratives, pages: value.pages)
         return value
+    }
+
+    /// The stored community narratives that still describe a community the pages detect now (same members, same
+    /// schema, every cited claim still inside); anything else, or a library the detection refuses, keeps none.
+    static func currentCommunityNarratives(_ stored: [KnowledgeCommunityNarrative.Narrative]?,
+                                           pages: [KnowledgeWikiPage]) -> [KnowledgeCommunityNarrative.Narrative] {
+        guard let stored, !stored.isEmpty, let partition = try? KnowledgeCommunities.detect(pages: pages) else { return [] }
+        return KnowledgeCommunityNarrative.plan(stored: stored, partition: partition).keep
     }
 
     /// Maintenance may inspect well-formed but structurally broken pages. The
@@ -44,7 +53,8 @@ enum KnowledgeWikiProjectionRows {
         return value
     }
 
-    static func publish(_ expected: KnowledgeWikiProjectionSnapshot, narratives: [KnowledgeWikiNarrative], auth: KnowledgeWikiAuthorization,
+    static func publish(_ expected: KnowledgeWikiProjectionSnapshot, narratives: [KnowledgeWikiNarrative],
+                        communityNarratives: [KnowledgeCommunityNarrative.Narrative] = [], auth: KnowledgeWikiAuthorization,
                         container: ModelContainer, beforeSave: () throws -> Void) throws -> KnowledgeWikiProjection {
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -59,7 +69,8 @@ enum KnowledgeWikiProjectionRows {
                 let pages = try KnowledgeWikiProjector.project(current.wiki, narratives: narratives)
                 let result = KnowledgeWikiProjection(scope: current.scope, policyRevisionKey: current.policyRevisionKey,
                     sources: current.sources, snapshot: current.wiki, pages: pages,
-                    events: KnowledgeEventDerivation.events(from: pages))
+                    events: KnowledgeEventDerivation.events(from: pages),
+                    communityNarratives: currentCommunityNarratives(communityNarratives, pages: pages))
                 let key = try key(scope: current.scope, meetingIDs: Set(current.sources.map(\.meetingID)))
                 let old = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.idempotencyKey == key })).first
                 if let old { _ = try payload(old) } // Never replace unreadable/future bytes.
@@ -82,6 +93,19 @@ enum KnowledgeWikiProjectionRows {
             context.rollback()
             throw error
         }
+    }
+
+    /// The community narratives stored for this scope, whatever the canonical revision: the caller checks each against
+    /// the communities it detects now (`plan(stored:partition:)`), so a stale one is regenerated and never trusted.
+    static func storedCommunityNarratives(meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization,
+                                          container: ModelContainer) throws -> [KnowledgeCommunityNarrative.Narrative] {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        _ = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, in: context)
+        let key = try key(scope: scope, meetingIDs: meetingIDs)
+        guard let row = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.idempotencyKey == key })).first,
+              let stored = try? payload(row) else { return [] }
+        return stored.communityNarratives ?? []
     }
 
     static func read(meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization,

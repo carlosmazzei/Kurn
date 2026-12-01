@@ -72,7 +72,15 @@ extension ChatKnowledgeTools {
         let header = "community \(community.memberHash) | members: \(community.members.count) | claims: \(inside.count)"
             + "\norientation only, never evidence. members (entity | name | kind | claims inside), then the claims between them "
             + "(assertion | claim | qualifiers | meeting | first evidence): read an entity with get_entity, a passage with get_evidence"
-        return ChatKnowledgeToolText.output(header: header, lines: members + inside.map { ChatKnowledgeToolText.claim($0) },
+        // Only a narrative still current for the community detected now is shown; it is orientation, never evidence.
+        let overview = read.communityNarratives.first { KnowledgeCommunityNarrative.isCurrent($0, for: community) }
+        let paragraphs = (overview?.paragraphs ?? []).enumerated().map {
+            ChatKnowledgeToolText.communityParagraph($1, index: $0 + 1)
+        }
+        let note = paragraphs.isEmpty ? "\nno generated overview for this community yet"
+            : "\ngenerated overview first (paragraph | text | cited assertions); it is not evidence: cite the claims it names"
+        return ChatKnowledgeToolText.output(header: header + note,
+                                            lines: paragraphs + members + inside.map { ChatKnowledgeToolText.claim($0) },
                                             offset: params.offset, limit: params.limit, read: read)
     }
 
@@ -105,6 +113,12 @@ extension ChatKnowledgeToolText {
         let leaders = community.leaders.map { "\(field(names[$0] ?? "", limit: 60)) (\($0.uuidString))" }.joined(separator: ", ")
         return Rendered(text: "- community \(community.memberHash) | members: \(community.members.count)"
             + " | claims: \(community.claimIDs.count) | leaders: \(leaders)")
+    }
+
+    static func communityParagraph(_ paragraph: KnowledgeCommunityNarrative.Narrative.Paragraph, index: Int) -> Rendered {
+        let text = renderedField(paragraph.text, limit: 2_000)
+        let cites = paragraph.claimIDs.map(\.uuidString).joined(separator: ", ")
+        return Rendered(text: "- overview \(index) | \(text.text) | \(cites)", omittedScalars: text.omittedScalars)
     }
 
     static func communityMember(_ id: UUID, name: String, kind: KnowledgeEntityKind?, claims: Int, isLeader: Bool) -> Rendered {
