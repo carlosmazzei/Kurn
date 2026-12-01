@@ -3795,8 +3795,9 @@ checksummed projection like the wiki pages and shows it dotted and off by defaul
   premise's passage opening. Still computed on read from the same pages, so a retracted premise drops its line on the
   next read; the summary sentence gains the count. The derivation runs once per body: the card and the drawing share one
   `Suggestions` value (`drawing(_:using:)`). A derived line between a pair a stated claim already joins bows to a side
-  (a quadratic curve, its head from the end of the path), so the two stay two lines; every arrowhead is drawn after the
-  nodes and stops at the centre's rectangle instead of under it.
+  (a quadratic curve), so the two stay two lines; every arrowhead is drawn after the nodes and stops at the centre's
+  rectangle instead of under it. The geometry is `KnowledgeGraphGeometry` (Application, tested): the bowed control point and
+  the head placed on the curve itself, at the inset from the node, with the curve's direction there.
 - Not yet: the stored, checksummed projection. Nothing needs it today (the derivations are bounded and run on read),
   so it waits for a measured cost.
 
