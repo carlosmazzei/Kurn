@@ -67,13 +67,17 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
     let selectedEvidence: KnowledgeEvidenceRead?
     let policyRevisionKey: String
     let allowsEmbedding: Bool
+    /// Generated community overviews as published; a tool shows one only while it is current for the community it
+    /// detects now. Orientation, never evidence.
+    let communityNarratives: [KnowledgeCommunityNarrative.Narrative]
 
     var searchCorpus: KnowledgeSearchCorpus {
         KnowledgeSearchCorpus(pages: pages, meetingIDs: meetingIDs, allowsEmbedding: allowsEmbedding)
     }
 
     init(meetingIDs: Set<UUID>, wiki: KnowledgeWikiSnapshot, meetingTitles: [UUID: String],
-         narratives: [KnowledgeWikiNarrative] = [], selectedEvidence: KnowledgeEvidenceRead? = nil, policyRevisionKey: String = "", allowsEmbedding: Bool = false,
+         narratives: [KnowledgeWikiNarrative] = [], communityNarratives: [KnowledgeCommunityNarrative.Narrative] = [],
+         selectedEvidence: KnowledgeEvidenceRead? = nil, policyRevisionKey: String = "", allowsEmbedding: Bool = false,
          meetingContexts: [UUID: KnowledgeBrowserContext] = [:]) throws {
         guard !meetingIDs.isEmpty, meetingIDs.count <= 16, Set(meetingTitles.keys) == meetingIDs,
               Set(meetingContexts.keys).isSubset(of: meetingIDs),
@@ -98,6 +102,7 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
         self.selectedEvidence = selectedEvidence
         self.policyRevisionKey = policyRevisionKey
         self.allowsEmbedding = allowsEmbedding
+        self.communityNarratives = communityNarratives
     }
 }
 

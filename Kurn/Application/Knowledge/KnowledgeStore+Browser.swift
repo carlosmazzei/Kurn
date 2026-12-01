@@ -32,9 +32,12 @@ extension KnowledgeStore {
             contexts[source.meetingID] = KnowledgeBrowserContext(id: contextID, kind: source.contextKind, name: occasion.name,
                                                                   classification: source.contextClassification)
         }
-        let narratives = (try? KnowledgeWikiProjectionRows.read(meetingIDs: meetingIDs, scope: "workspace", auth: auth,
-                                                                container: modelContainer))?.pages.compactMap(\.narrative) ?? []
+        let projection = try? KnowledgeWikiProjectionRows.read(meetingIDs: meetingIDs, scope: "workspace", auth: auth,
+                                                               container: modelContainer)
+        let narratives = projection?.pages.compactMap(\.narrative) ?? []
         return try KnowledgeBrowserRead(meetingIDs: meetingIDs, wiki: snapshot.wiki, meetingTitles: titles, narratives: narratives,
+                                        communityNarratives: (try? KnowledgeWikiProjectionRows.readableCommunityNarratives(
+                                            meetingIDs: meetingIDs, scope: "workspace", auth: auth, container: modelContainer)) ?? [],
                                         selectedEvidence: evidence,
             policyRevisionKey: snapshot.policyRevisionKey, allowsEmbedding: allowsEmbedding, meetingContexts: contexts)
     }

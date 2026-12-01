@@ -41,10 +41,13 @@ struct KnowledgeWikiProjection: Codable, Equatable, Sendable {
     /// K7.2: the dated changes the pages' claims state, a pure function of `pages` that is checked on every read.
     /// Absent in a projection published before it existed; the next publication writes it.
     var events: [KnowledgeEventDerivation.Event]?
+    /// K7.5: the generated, cited narratives of the communities these pages tie together. Optional and a cache like
+    /// the page narratives: every read keeps only those still current for the communities the pages detect now.
+    var communityNarratives: [KnowledgeCommunityNarrative.Narrative]?
 }
 
 extension KnowledgeWikiProjection {
-    enum CodingKeys: String, CodingKey { case version, scope, policyRevisionKey, sources, snapshot, pages, events }
+    enum CodingKeys: String, CodingKey { case version, scope, policyRevisionKey, sources, snapshot, pages, events, communityNarratives }
 
     /// `events` is derived data (`KnowledgeWikiProjectionRows.payload` replaces it on every read), so a stored list
     /// this build cannot decode, for instance one written with an older event shape, is dropped rather than making
@@ -58,6 +61,7 @@ extension KnowledgeWikiProjection {
         snapshot = try values.decode(KnowledgeWikiSnapshot.self, forKey: .snapshot)
         pages = try values.decode([KnowledgeWikiPage].self, forKey: .pages)
         events = try? values.decodeIfPresent([KnowledgeEventDerivation.Event].self, forKey: .events)
+        communityNarratives = try? values.decodeIfPresent([KnowledgeCommunityNarrative.Narrative].self, forKey: .communityNarratives)
     }
 }
 

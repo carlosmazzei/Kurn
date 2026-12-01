@@ -10,10 +10,20 @@ extension KnowledgeStore {
         return try KnowledgeWikiProjectionReader.snapshot(meetingIDs: meetingIDs, scope: scope, auth: auth, container: modelContainer)
     }
 
+    /// What the last publication stored for this scope's communities, for `KnowledgeCommunityNarrative.plan`; empty when
+    /// the scope is unauthorized, unpublished or unreadable.
+    func storedCommunityNarratives(meetingIDs: Set<UUID>, scope: String,
+                                   authorization: @Sendable () async -> KnowledgeWikiAuthorization) async -> [KnowledgeCommunityNarrative.Narrative] {
+        let auth = await authorization()
+        return (try? KnowledgeWikiProjectionRows.storedCommunityNarratives(meetingIDs: meetingIDs, scope: scope, auth: auth,
+                                                                           container: modelContainer)) ?? []
+    }
+
     /// The caller may supply optional local narrative output. This API performs
     /// no model call and cannot authorize egress; publication revalidates every
     /// input against the live canonical/source/policy snapshot without awaits.
     func publishWikiProjection(_ snapshot: KnowledgeWikiProjectionSnapshot, narratives: [KnowledgeWikiNarrative] = [],
+                               communityNarratives: [KnowledgeCommunityNarrative.Narrative] = [],
                                authorization: @Sendable () async -> KnowledgeWikiAuthorization,
                                beforeSave: @Sendable () throws -> Void = {}) async throws -> KnowledgeWikiProjection {
         let auth = await authorization()
@@ -21,7 +31,8 @@ extension KnowledgeStore {
         let started = Date()
         let operationID = OperationID()
         do {
-            let result = try KnowledgeWikiProjectionRows.publish(snapshot, narratives: narratives, auth: auth,
+            let result = try KnowledgeWikiProjectionRows.publish(snapshot, narratives: narratives,
+                communityNarratives: communityNarratives, auth: auth,
                 container: modelContainer, beforeSave: beforeSave)
             ReliabilityLog.record(ReliabilityEvent(operationID: operationID, operation: "knowledge_wiki_projection", stage: "publish",
                 outcome: .succeeded, elapsedSeconds: Date().timeIntervalSince(started)))
