@@ -357,11 +357,7 @@ private struct KnowledgeGraphCanvas: View {
             guard let source = scene.node(relation.sourceID), let target = scene.node(relation.targetID) else { continue }
             let from = KnowledgeGraphPresentation.point(source.point, in: size)
             let to = KnowledgeGraphPresentation.point(target.point, in: size)
-            let shared = scene.edges.contains {
-                ($0.sourceID == relation.sourceID && $0.targetID == relation.targetID)
-                    || ($0.sourceID == relation.targetID && $0.targetID == relation.sourceID)
-            }
-            let control = shared ? KnowledgeGraphGeometry.bowedControl(from: from, to: to) : nil
+            let control = scene.bows(relation) ? KnowledgeGraphGeometry.bowedControl(from: from, to: to) : nil
             var line = Path()
             line.move(to: from)
             if let control { line.addQuadCurve(to: to, control: control) } else { line.addLine(to: to) }
@@ -459,8 +455,9 @@ private struct KnowledgeGraphCanvas: View {
     /// A small arrowhead on the target's rim, pointing in the claim's direction. When the target is the centre,
     /// `frame` is its rectangle and the head stops at its edge instead of under it.
     private func arrowhead(_ head: ArrowHead, clearing frame: CGRect? = nil) -> Path {
-        let placed = KnowledgeGraphGeometry.arrowPlacement(from: head.from, to: head.to, control: head.control,
-                                                           radius: radius, clearing: frame)
+        // No head where the line has no part outside the node (a relation that starts and ends on one point).
+        guard let placed = KnowledgeGraphGeometry.arrowPlacement(from: head.from, to: head.to, control: head.control,
+                                                                 radius: radius, clearing: frame) else { return Path() }
         let tip = placed.tip, ux = placed.direction.dx, uy = placed.direction.dy
         let base = CGPoint(x: tip.x - ux * 8, y: tip.y - uy * 8)
         var path = Path()

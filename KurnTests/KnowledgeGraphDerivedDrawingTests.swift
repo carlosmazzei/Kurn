@@ -122,5 +122,13 @@ struct KnowledgeGraphDerivedDrawingTests {
         #expect(stated.count == 1 && stated.allSatisfy { !$0.isInferred })
         let relation = try #require(scene.derived.first)
         #expect(scene.derived.count == 1 && relation.sourceID == Self.first && relation.targetID == Self.last)
+        // The drawing bows that relation so the two lines stay two, whichever way the stated claim runs.
+        #expect(scene.bows(relation))
+        let reversed = KnowledgeGraphPresentation.Derived(id: relation.id, sourceID: relation.targetID, targetID: relation.sourceID,
+                                                          text: relation.text, premiseCount: relation.premiseCount, evidence: relation.evidence)
+        #expect(scene.bows(reversed))
+        let unrelated = KnowledgeGraphPresentation.Derived(id: "unrelated", sourceID: Self.first, targetID: UUID(),
+                                                           text: "", premiseCount: 2, evidence: nil)
+        #expect(!scene.bows(unrelated))
     }
 }

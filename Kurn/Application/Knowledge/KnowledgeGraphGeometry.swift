@@ -6,7 +6,7 @@ import Foundation
 enum KnowledgeGraphGeometry {
     /// Where an arrowhead sits and which way it points.
     struct Placement: Equatable {
-        /// The head's tip, on the line (not on the tangent line beside it) and clear of the node it points at.
+        /// The head's tip, on the line (not on the tangent line beside it) and outside the node it points at.
         let tip: CGPoint
         /// A unit vector along the line at the tip.
         let direction: CGVector
@@ -32,38 +32,35 @@ enum KnowledgeGraphGeometry {
         return unit(dx, dy, fallback: CGVector(dx: to.x - from.x, dy: to.y - from.y))
     }
 
-    /// How far from the node's centre an arrowhead's tip stops: `radius + 2` for a circle, or the rectangle's edge
-    /// along `direction` when the node is the centre of the graph.
-    static func inset(radius: CGFloat, direction: CGVector, clearing frame: CGRect?) -> CGFloat {
-        guard let frame else { return radius + 2 }
-        let toSide = abs(direction.dx) > 0.001 ? (frame.width / 2 + 2) / abs(direction.dx) : CGFloat.infinity
-        let toEnd = abs(direction.dy) > 0.001 ? (frame.height / 2 + 2) / abs(direction.dy) : CGFloat.infinity
-        let nearest = min(toSide, toEnd)
-        return nearest.isFinite ? nearest : radius + 2
-    }
-
     /// The arrowhead of a line ending at `to`: straight when `control` is nil, otherwise on the curve the control point
-    /// bends. The tip is the point of the line `inset` away from `to`, with the line's own direction there, so a bowed
-    /// head follows the curve instead of a tangent drawn from its far end.
+    /// bends. The tip is the last point of the line outside the node it points at, so a bowed head follows the curve and
+    /// never lands under the node: the node is the circle of `radius + 2` around `to`, or `frame` (the centre's
+    /// rectangle) grown by two points. Nil when the line has no part outside it (both ends on one point, or a line
+    /// that lies inside the node), where no head should be drawn.
     static func arrowPlacement(from: CGPoint, to: CGPoint, control: CGPoint? = nil, radius: CGFloat,
-                               clearing frame: CGRect? = nil) -> Placement {
-        guard let control else {
-            let direction = unit(to.x - from.x, to.y - from.y, fallback: CGVector(dx: 1, dy: 0))
-            let distance = inset(radius: radius, direction: direction, clearing: frame)
-            return Placement(tip: CGPoint(x: to.x - direction.dx * distance, y: to.y - direction.dy * distance),
-                             direction: direction)
+                               clearing frame: CGRect? = nil) -> Placement? {
+        guard from != to else { return nil }
+        // A straight line is the curve whose control point is its midpoint.
+        let bend = control ?? CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
+        let expanded = frame.map { $0.insetBy(dx: -2, dy: -2) }
+        func isInside(_ point: CGPoint) -> Bool {
+            if let expanded { return expanded.contains(point) }
+            return hypot(point.x - to.x, point.y - to.y) <= radius + 2
         }
-        let ending = direction(on: from, to: to, control: control, at: 1)
-        let distance = inset(radius: radius, direction: ending, clearing: frame)
-        // The distance to `to` falls as t grows, so the curve's point `distance` away is found by bisection.
-        var low: CGFloat = 0, high: CGFloat = 1
+        // Walk back from the end to the first sample outside the node, then bisect the crossing.
+        let steps = 512
+        var outside: CGFloat?
+        for index in stride(from: steps - 1, through: 0, by: -1) {
+            let t = CGFloat(index) / CGFloat(steps)
+            if !isInside(point(on: from, to: to, control: bend, at: t)) { outside = t; break }
+        }
+        guard var low = outside else { return nil }
+        var high = min(1, low + 1 / CGFloat(steps))
         for _ in 0..<32 {
             let middle = (low + high) / 2
-            let here = point(on: from, to: to, control: control, at: middle)
-            if hypot(here.x - to.x, here.y - to.y) > distance { low = middle } else { high = middle }
+            if isInside(point(on: from, to: to, control: bend, at: middle)) { high = middle } else { low = middle }
         }
-        let t = (low + high) / 2
-        return Placement(tip: point(on: from, to: to, control: control, at: t), direction: direction(on: from, to: to, control: control, at: t))
+        return Placement(tip: point(on: from, to: to, control: bend, at: low), direction: direction(on: from, to: to, control: bend, at: low))
     }
 
     private static func unit(_ dx: CGFloat, _ dy: CGFloat, fallback: CGVector) -> CGVector {
@@ -71,5 +68,16 @@ enum KnowledgeGraphGeometry {
         if length > 0.001 { return CGVector(dx: dx / length, dy: dy / length) }
         let backup = hypot(fallback.dx, fallback.dy)
         return backup > 0.001 ? CGVector(dx: fallback.dx / backup, dy: fallback.dy / backup) : CGVector(dx: 1, dy: 0)
+    }
+}
+
+extension KnowledgeGraphPresentation.Scene {
+    /// Whether a derived relation is drawn bowed: when a stated claim already joins the same pair, in either direction, so
+    /// the two stay two lines instead of one drawn over the other.
+    func bows(_ relation: KnowledgeGraphPresentation.Derived) -> Bool {
+        edges.contains {
+            ($0.sourceID == relation.sourceID && $0.targetID == relation.targetID)
+                || ($0.sourceID == relation.targetID && $0.targetID == relation.sourceID)
+        }
     }
 }
