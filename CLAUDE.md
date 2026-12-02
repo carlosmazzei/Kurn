@@ -4123,7 +4123,7 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   (`HarnessChatService.knowledgePolicy`): query knowledge first, keep modality/negation, cite through evidence, call
   `get_coverage` for the meetings it answers from and use the offered source tools for meetings not compiled, stale,
   not fully examined or without knowledge; a missing fact is reported as absent from the compiled knowledge, never as
-  never said; the transcript wins a disagreement.
+  never said; the transcript wins a disagreement. K7.6 adds routing by question kind to the same section: local → `resolve_entity` + `get_context_pack`; temporal → `get_context_pack` with `at`, `compare_state`, `get_timeline`, `trace_influence`, `as_of`; open work → `list_open_actions`; links → `get_graph`; global → communities; verbatim wording or gaps → transcript tools. Automatic redirects for non-person kinds stay off: nothing enables them before the K0.4 holdout meets the auto-merge precision target, so every link is still a human review decision.
 - **Knowledge egress (K6.1)**: the `knowledge-network` rule in `Tools/check_static_policy.py` rejects `URLSession`,
   `URLRequest`, `LLMHTTP`, `ProviderHTTPTransport`, `NWConnection` and CloudKit/iCloud key-value stores in Knowledge
   code (`Application/Knowledge/`, `ChatKnowledgeTools*`, `Views/Knowledge*`, `Views/MeetingKnowledge*`, KurnCore
