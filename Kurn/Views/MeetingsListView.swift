@@ -421,7 +421,7 @@ extension MeetingsListView {
             if !listSelection.handleTap(on: meeting.id) { selectedMeeting = meeting }
         } label: {
             selectableCard(for: meeting, showsDate: showsDate)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, MeetingRowBackground.sideMargin + 16)
                 .padding(.vertical, 12)
         }
         .buttonStyle(.plain)
@@ -431,7 +431,7 @@ extension MeetingsListView {
         .accessibilityIdentifier("meetingCard")
         .listRowBackground(MeetingRowBackground(position: position))
         .listRowSeparator(.hidden)
-        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+        .listRowInsets(EdgeInsets())
         .swipeActions(edge: .leading, allowsFullSwipe: false) {
             Button { toggleFavorite(meeting) } label: {
                 Label(

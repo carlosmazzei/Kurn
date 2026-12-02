@@ -133,7 +133,13 @@ struct MeetingRowBackground: View {
                     .padding(.leading, 16)
             }
         }
+        // A plain `List` paints a row background across the whole cell and ignores
+        // `listRowInsets`, so the card's side margin is drawn here instead.
+        .padding(.horizontal, MeetingRowBackground.sideMargin)
     }
+
+    /// The gap between the screen edge and the card.
+    static let sideMargin: CGFloat = 16
 }
 
 /// One row in the meetings list: title, a metadata-or-status line, an optional
