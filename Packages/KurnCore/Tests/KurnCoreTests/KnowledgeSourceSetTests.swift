@@ -27,6 +27,7 @@ struct KnowledgeSourceSetTests {
     @Test func aboveTheLimitIsRefusedNotTruncated() {
         let ids = (0..<5).map { _ in UUID() }
         let set = KnowledgeSourceSet(rule: .library(KnowledgeControls()), limit: 4)
+        #expect(KnowledgeSourceSet(rule: .explicit([]), limit: 99).limit == KnowledgeSourceSet.maximumMeetings)
         #expect(throws: KnowledgeSourceSet.Failure.tooMany(limit: 4)) { try set.resolve(candidates(ids)) }
         #expect(KnowledgeSourceSet.maximumMeetings == 16)
     }
@@ -46,5 +47,14 @@ struct KnowledgeSourceSetTests {
 
     @Test func digestSeparatesLinesThatConcatenateAlike() {
         #expect(KnowledgeSourceSet.digest(["ab", "c"]) != KnowledgeSourceSet.digest(["a", "bc"]))
+    }
+
+    @Test func conflictingTokensForOneMeetingAreRefused() {
+        let a = UUID()
+        let set = KnowledgeSourceSet(rule: .library(KnowledgeControls()))
+        #expect(throws: KnowledgeSourceSet.Failure.conflictingTokens(a)) {
+            try set.resolve([.init(id: a, token: "1"), .init(id: a, token: "2")])
+        }
+        #expect((try? set.resolve([.init(id: a, token: "1"), .init(id: a, token: "1")]))?.meetingIDs == [a])
     }
 }

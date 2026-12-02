@@ -20,17 +20,19 @@ public struct KnowledgeSourceSet: Sendable, Equatable {
     public enum Failure: Error, Sendable, Equatable {
         case empty
         case tooMany(limit: Int)
+        case conflictingTokens(UUID)
     }
 
     /// The fixed ceiling on one scoped read. Above it a set is refused, never truncated.
     public static let maximumMeetings = 16
 
     public let rule: Rule
+    /// The bound in force: never above `maximumMeetings`, since every reader refuses more.
     public let limit: Int
 
     public init(rule: Rule, limit: Int = KnowledgeSourceSet.maximumMeetings) {
         self.rule = rule
-        self.limit = max(1, limit)
+        self.limit = min(max(1, limit), Self.maximumMeetings)
     }
 
     public func allows(_ id: UUID) -> Bool {
@@ -57,10 +59,13 @@ public struct KnowledgeSourceSet: Sendable, Equatable {
     }
 
     /// Keeps the candidates the rule allows. An explicit ID with no existing meeting is dropped (a
-    /// deleted meeting is not a source); an empty result or one above the limit is refused.
+    /// deleted meeting is not a source); an empty result or one above the limit is refused, as is one meeting offered with two different tokens.
     public func resolve(_ candidates: [Candidate]) throws -> Resolved {
         var tokens: [UUID: String] = [:]
-        for candidate in candidates where allows(candidate.id) { tokens[candidate.id] = candidate.token }
+        for candidate in candidates where allows(candidate.id) {
+            if let known = tokens[candidate.id], known != candidate.token { throw Failure.conflictingTokens(candidate.id) }
+            tokens[candidate.id] = candidate.token
+        }
         guard !tokens.isEmpty else { throw Failure.empty }
         guard tokens.count <= limit else { throw Failure.tooMany(limit: limit) }
         let ids = tokens.keys.sorted { $0.uuidString < $1.uuidString }
