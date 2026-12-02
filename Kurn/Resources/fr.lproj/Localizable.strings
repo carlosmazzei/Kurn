@@ -454,7 +454,6 @@
 "knowledge.updated_empty" = "Aucun nouveau fait — le modèle n’a trouvé aucune affirmation";
 "knowledge.updated_none" = "Aucun nouveau fait";
 "knowledge.updated_rejected" = "Sortie rejetée par le contrôle d’intégrité";
-"knowledge.update_failed" = "La mise à jour des connaissances a échoué.";
 
 /* Formulaire de réunion */
 "form.title_section" = "Titre";
@@ -855,7 +854,6 @@
 "error.wiki_deferred.recording" = "La génération du wiki attend la fin de l'enregistrement en cours.";
 "error.wiki_deferred.no_transcript" = "Il n'y a pas encore de transcription à partir de laquelle créer une page.";
 "error.wiki_deferred.last_attempt_failed" = "La dernière tentative a échoué.";
-"error.wiki_deferred.other" = "La génération du wiki a été différée.";
 "knowledge.last_attempt_failed" = "Dernière tentative échouée : %@";
 "error.wiki_unavailable" = "Le wiki de la réunion n'est pas encore prêt. Réessayez une fois sa génération terminée.";
 "error.title_generation" = "Impossible de générer le titre de la réunion : %@";
@@ -2002,3 +2000,15 @@
 "detail.wiki.failed_title" = "La génération du wiki a échoué";
 "knowledge.updated.discarded.one" = "%d écarté";
 "knowledge.updated.discarded.other" = "%d écartés";
+
+/* Why a Wiki or Knowledge update stopped (KnowledgeFailureReason) */
+"knowledge.failure.retry_required" = "La tentative précédente s’est arrêtée alors que la requête avait déjà été envoyée ; elle n’est donc pas répétée automatiquement. Touchez Actualiser pour réessayer.";
+"knowledge.failure.interrupted" = "La tentative précédente a été interrompue avant la fin. Réessayez.";
+"knowledge.failure.cancelling" = "Une annulation est encore en cours. Réessayez dans un instant.";
+"knowledge.failure.source_not_ready" = "L’enregistrement n’est pas encore prêt. Attendez la fin de l’enregistrement ou de la transcription.";
+"knowledge.failure.changed" = "La réunion, le fournisseur ou les réglages de confidentialité ont changé pendant la mise à jour ; le résultat n’a donc pas été utilisé. Réessayez.";
+"knowledge.failure.source_missing" = "La réunion ou sa transcription n’est plus disponible.";
+"knowledge.failure.reply_unusable" = "La réponse du modèle n’a pas pu être utilisée (%@). Réessayez ou choisissez un autre modèle.";
+"knowledge.failure.too_large" = "La transcription est trop volumineuse pour ce modèle. Choisissez un modèle avec une fenêtre de contexte plus grande.";
+"knowledge.failure.storage" = "Le résultat n’a pas pu être enregistré (%@). Réessayez.";
+"knowledge.failure.other" = "La mise à jour n’a pas pu se terminer (%@). Réessayez ; si l’échec persiste, exportez le diagnostic depuis les Réglages.";

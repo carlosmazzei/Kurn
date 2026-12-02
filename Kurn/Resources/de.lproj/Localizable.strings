@@ -454,7 +454,6 @@
 "knowledge.updated_empty" = "Keine neuen Fakten — das Modell hat keine Aussagen gefunden";
 "knowledge.updated_none" = "Keine neuen Fakten";
 "knowledge.updated_rejected" = "Ausgabe von der Integritätsprüfung abgelehnt";
-"knowledge.update_failed" = "Die Wissensaktualisierung ist fehlgeschlagen.";
 
 /* Meeting-Formular */
 "form.title_section" = "Titel";
@@ -855,7 +854,6 @@
 "error.wiki_deferred.recording" = "Die Wiki-Erstellung wartet, während eine Aufnahme läuft.";
 "error.wiki_deferred.no_transcript" = "Es gibt noch kein Transkript, aus dem eine Seite erstellt werden könnte.";
 "error.wiki_deferred.last_attempt_failed" = "Der letzte Versuch ist fehlgeschlagen.";
-"error.wiki_deferred.other" = "Die Wiki-Erstellung wurde zurückgestellt.";
 "knowledge.last_attempt_failed" = "Letzter Versuch fehlgeschlagen: %@";
 "error.wiki_unavailable" = "Das Meeting-Wiki ist noch nicht bereit. Versuche es erneut, sobald es fertig generiert ist.";
 "error.title_generation" = "Der Meeting-Titel konnte nicht generiert werden: %@";
@@ -2002,3 +2000,15 @@
 "detail.wiki.failed_title" = "Wiki-Erstellung fehlgeschlagen";
 "knowledge.updated.discarded.one" = "%d verworfen";
 "knowledge.updated.discarded.other" = "%d verworfen";
+
+/* Why a Wiki or Knowledge update stopped (KnowledgeFailureReason) */
+"knowledge.failure.retry_required" = "Der vorherige Versuch wurde gestoppt, nachdem die Anfrage bereits gesendet war, und wird deshalb nicht von selbst wiederholt. Tippe auf Aktualisieren, um es erneut zu versuchen.";
+"knowledge.failure.interrupted" = "Der vorherige Versuch wurde vor dem Ende unterbrochen. Versuche es erneut.";
+"knowledge.failure.cancelling" = "Ein Abbruch wird noch abgeschlossen. Versuche es gleich noch einmal.";
+"knowledge.failure.source_not_ready" = "Die Aufnahme ist noch nicht bereit. Warte, bis das Speichern oder Transkribieren abgeschlossen ist.";
+"knowledge.failure.changed" = "Das Meeting, der Anbieter oder die Datenschutzeinstellungen haben sich während der Aktualisierung geändert, daher wurde das Ergebnis nicht verwendet. Versuche es erneut.";
+"knowledge.failure.source_missing" = "Das Meeting oder sein Transkript ist nicht mehr verfügbar.";
+"knowledge.failure.reply_unusable" = "Die Antwort des Modells konnte nicht verwendet werden (%@). Versuche es erneut oder wähle ein anderes Modell.";
+"knowledge.failure.too_large" = "Das Transkript ist für dieses Modell zu groß. Wähle ein Modell mit größerem Kontextfenster.";
+"knowledge.failure.storage" = "Das Ergebnis konnte nicht gespeichert werden (%@). Versuche es erneut.";
+"knowledge.failure.other" = "Die Aktualisierung konnte nicht abgeschlossen werden (%@). Versuche es erneut; bei weiteren Fehlern exportiere die Diagnose in den Einstellungen.";

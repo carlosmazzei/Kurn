@@ -454,7 +454,6 @@
 "knowledge.updated_empty" = "No hay hechos nuevos: el modelo no encontró afirmaciones";
 "knowledge.updated_none" = "No hay hechos nuevos";
 "knowledge.updated_rejected" = "Salida rechazada por la comprobación de integridad";
-"knowledge.update_failed" = "La actualización del conocimiento falló.";
 
 /* Formulario de reunión */
 "form.title_section" = "Título";
@@ -855,7 +854,6 @@
 "error.wiki_deferred.recording" = "La generación de wiki espera mientras hay una grabación en curso.";
 "error.wiki_deferred.no_transcript" = "Todavía no hay una transcripción con la que crear una página.";
 "error.wiki_deferred.last_attempt_failed" = "El último intento falló.";
-"error.wiki_deferred.other" = "La generación de wiki se pospuso.";
 "knowledge.last_attempt_failed" = "El último intento falló: %@";
 "error.wiki_unavailable" = "La wiki de la reunión aún no está lista. Inténtalo de nuevo cuando termine de generarse.";
 "error.title_generation" = "No se pudo generar el título de la reunión: %@";
@@ -2002,3 +2000,15 @@
 "detail.wiki.failed_title" = "La generación de la wiki falló";
 "knowledge.updated.discarded.one" = "%d descartado";
 "knowledge.updated.discarded.other" = "%d descartados";
+
+/* Why a Wiki or Knowledge update stopped (KnowledgeFailureReason) */
+"knowledge.failure.retry_required" = "El intento anterior se detuvo cuando la solicitud ya se había enviado, por eso no se repite solo. Toca actualizar para intentarlo de nuevo.";
+"knowledge.failure.interrupted" = "El intento anterior se interrumpió antes de terminar. Inténtalo de nuevo.";
+"knowledge.failure.cancelling" = "Una cancelación aún se está completando. Inténtalo de nuevo en un momento.";
+"knowledge.failure.source_not_ready" = "La grabación aún no está lista. Espera a que termine de guardarse o transcribirse.";
+"knowledge.failure.changed" = "La reunión, el proveedor o los ajustes de privacidad cambiaron durante la actualización, así que no se usó el resultado. Inténtalo de nuevo.";
+"knowledge.failure.source_missing" = "La reunión o su transcripción ya no está disponible.";
+"knowledge.failure.reply_unusable" = "No se pudo usar la respuesta del modelo (%@). Inténtalo de nuevo o elige otro modelo.";
+"knowledge.failure.too_large" = "La transcripción es demasiado grande para este modelo. Elige un modelo con una ventana de contexto mayor.";
+"knowledge.failure.storage" = "No se pudo guardar el resultado en el almacenamiento (%@). Inténtalo de nuevo.";
+"knowledge.failure.other" = "La actualización no pudo terminar (%@). Inténtalo de nuevo; si sigue fallando, exporta el diagnóstico desde Ajustes.";

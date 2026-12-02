@@ -139,7 +139,7 @@ extension AppError {
                  "knowledge_paused", "knowledge_automatic_disabled", "feature_disabled":
                 return .openSettings
             default:
-                return nil
+                return KnowledgeFailureReason(code: reason).isRetryable ? .retry : nil
             }
         default:
             return nil

@@ -285,7 +285,7 @@ public enum AppError: LocalizedError, Identifiable {
             case "recording": key = "error.wiki_deferred.recording"
             case "no_transcript": key = "error.wiki_deferred.no_transcript"
             case "last_attempt_failed": key = "error.wiki_deferred.last_attempt_failed"
-            default: key = "error.wiki_deferred.other"
+            default: return KnowledgeFailureReason.message(forCode: reason)
             }
             return NSLocalizedString(key, comment: "Wiki generation deferred reason")
         case .titleGenerationFailed(let detail):
