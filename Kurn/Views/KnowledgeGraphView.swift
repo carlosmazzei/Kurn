@@ -289,10 +289,12 @@ private struct KnowledgeGraphCanvas: View {
     let onSelect: (UUID) -> Void
     private let radius: CGFloat = 9
 
-    /// One arrowhead to draw once the nodes are down: the line's end, the node it points at and its colour.
+    /// One arrowhead to draw once the nodes are down: the line's end, its control point when it bows, the node it
+    /// points at and its colour.
     private struct ArrowHead {
         let from: CGPoint
         let to: CGPoint
+        var control: CGPoint?
         let target: UUID
         let shading: GraphicsContext.Shading
     }
@@ -355,18 +357,14 @@ private struct KnowledgeGraphCanvas: View {
             guard let source = scene.node(relation.sourceID), let target = scene.node(relation.targetID) else { continue }
             let from = KnowledgeGraphPresentation.point(source.point, in: size)
             let to = KnowledgeGraphPresentation.point(target.point, in: size)
-            let shared = scene.edges.contains {
-                ($0.sourceID == relation.sourceID && $0.targetID == relation.targetID)
-                    || ($0.sourceID == relation.targetID && $0.targetID == relation.sourceID)
-            }
-            let control = shared ? bowed(from, to) : midpoint(from, to)
+            let control = scene.bows(relation) ? KnowledgeGraphGeometry.bowedControl(from: from, to: to) : nil
             var line = Path()
             line.move(to: from)
-            if shared { line.addQuadCurve(to: to, control: control) } else { line.addLine(to: to) }
+            if let control { line.addQuadCurve(to: to, control: control) } else { line.addLine(to: to) }
             let shading: GraphicsContext.Shading = .color(Theme.textSecondary)
             context.stroke(line, with: shading, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [0.5, 5]))
-            // The head points along the end of the path: from the control point when it bows.
-            heads.append(ArrowHead(from: shared ? control : from, to: to, target: target.id, shading: shading))
+            // The head sits on the path and follows it, curved or not.
+            heads.append(ArrowHead(from: from, to: to, control: control, target: target.id, shading: shading))
         }
         for node in scene.nodes {
             let centre = KnowledgeGraphPresentation.point(node.point, in: size)
@@ -397,7 +395,7 @@ private struct KnowledgeGraphCanvas: View {
             }
         }
         for head in heads {
-            context.fill(arrowhead(from: head.from, to: head.to, clearing: rootFrames[head.target]), with: head.shading)
+            context.fill(arrowhead(head, clearing: rootFrames[head.target]), with: head.shading)
         }
     }
 
@@ -454,27 +452,13 @@ private struct KnowledgeGraphCanvas: View {
         return path
     }
 
-    /// The control point of a bowed line: the midpoint pushed to one side of the line, by a fifth of its length. The
-    /// side follows the direction (a line one way bows opposite to the same pair the other way), so it is stable.
-    private func bowed(_ from: CGPoint, _ to: CGPoint) -> CGPoint {
-        let mid = midpoint(from, to)
-        let dx = to.x - from.x, dy = to.y - from.y
-        return CGPoint(x: mid.x - dy * 0.2, y: mid.y + dx * 0.2)
-    }
-
     /// A small arrowhead on the target's rim, pointing in the claim's direction. When the target is the centre,
     /// `frame` is its rectangle and the head stops at its edge instead of under it.
-    private func arrowhead(from: CGPoint, to: CGPoint, clearing frame: CGRect? = nil) -> Path {
-        let dx = to.x - from.x, dy = to.y - from.y
-        let length = max((dx * dx + dy * dy).squareRoot(), 0.001)
-        let ux = dx / length, uy = dy / length
-        var inset = radius + 2
-        if let frame {
-            let toSide = abs(ux) > 0.001 ? (frame.width / 2 + 2) / abs(ux) : CGFloat.infinity
-            let toEnd = abs(uy) > 0.001 ? (frame.height / 2 + 2) / abs(uy) : CGFloat.infinity
-            if min(toSide, toEnd).isFinite { inset = min(toSide, toEnd) }
-        }
-        let tip = CGPoint(x: to.x - ux * inset, y: to.y - uy * inset)
+    private func arrowhead(_ head: ArrowHead, clearing frame: CGRect? = nil) -> Path {
+        // No head where the line has no part outside the node (a relation that starts and ends on one point).
+        guard let placed = KnowledgeGraphGeometry.arrowPlacement(from: head.from, to: head.to, control: head.control,
+                                                                 radius: radius, clearing: frame) else { return Path() }
+        let tip = placed.tip, ux = placed.direction.dx, uy = placed.direction.dy
         let base = CGPoint(x: tip.x - ux * 8, y: tip.y - uy * 8)
         var path = Path()
         path.move(to: tip)
