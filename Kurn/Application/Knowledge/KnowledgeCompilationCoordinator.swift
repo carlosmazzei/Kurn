@@ -41,7 +41,8 @@ final class KnowledgeCompilationCoordinator {
     private static func failureCode(_ error: any Error) -> String {
         (error as? AppError)?.logCode ?? (error as? KnowledgeStoreError)?.rawValue
             ?? (error as? KnowledgeExtractionError)?.rawValue ?? (error as? KnowledgeExtractionServiceError)?.rawValue
-            ?? (error as? KnowledgeQueueError)?.rawValue ?? "compilation_failed"
+            ?? (error as? KnowledgeQueueError)?.rawValue ?? (error as? KnowledgeTranscriptSnapshotError)?.rawValue
+            ?? error.publicLogCode
     }
 
     private func markFailure(_ code: String, meetingID: UUID, trigger: ProviderAutomationTrigger) {
