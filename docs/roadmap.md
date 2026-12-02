@@ -1076,10 +1076,6 @@ is listed so it is not rediscovered.
 
 Open items the owner decided are to be done, each with the step that carries it:
 
-- **Neutralize transcript-derived text in knowledge tool results** — done with
-  `KnowledgeTextNeutralizer` (KurnCore) plus the `knowledge_policy` sentence that names it data.
-  Still to do: the source tools (`read_transcript` passages, summaries) carry the same kind of
-  text through `ChatSourceToolText.field`; decide there whether quotes may be altered.
 - **K7.5 remainder** — a reader page for the community overviews and the measured churn bound (the tools, the
   narrative contract, and generating, storing and showing the overviews in `get_community` are done).
 - **`secrets: inherit` in `swift.yml`'s `store-assets`** — pass the named secrets the reusable

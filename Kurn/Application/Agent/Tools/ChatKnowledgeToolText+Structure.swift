@@ -5,18 +5,18 @@ import KurnCore
 /// the other knowledge tools: IDs the model passes back and vocabulary raw values.
 extension ChatKnowledgeToolText {
     static func resolved(_ page: KnowledgeWikiPage, match: ChatKnowledgeTools.NameMatch) -> Rendered {
-        let name = ChatKnowledgeToolText.renderedField(page.entity.name, limit: 200)
+        let name = ChatSourceToolText.renderedField(page.entity.name, limit: 200)
         var line = "- entity \(page.entity.id.uuidString) | \(name.text) | kind: \(page.entity.kind.rawValue)"
             + " | match: \(match.rawValue) | claims: \(Set(page.sections.flatMap(\.entries).map(\.fact.id)).count)"
         if !page.entity.aliases.isEmpty {
-            line += " | aliases: " + page.entity.aliases.prefix(10).map { ChatKnowledgeToolText.field($0, limit: 100) }.joined(separator: ", ")
+            line += " | aliases: " + page.entity.aliases.prefix(10).map { ChatSourceToolText.field($0, limit: 100) }.joined(separator: ", ")
         }
         return Rendered(text: line, omittedScalars: name.omittedScalars)
     }
 
     static func graphHeader(_ graph: KnowledgeGraph, names: [UUID: String]) -> String {
         let root = graph.query.rootID
-        var header = "graph around entity \(root.uuidString) | \(ChatKnowledgeToolText.field(names[root] ?? "", limit: 200))"
+        var header = "graph around entity \(root.uuidString) | \(ChatSourceToolText.field(names[root] ?? "", limit: 200))"
             + " | depth: \(graph.query.depth) | nodes: \(graph.nodes.count) | edges: \(graph.edges.count)"
         if graph.isTruncated { header += " | truncated: a node or edge bound was reached" }
         if !graph.frontier.isEmpty {
@@ -30,14 +30,14 @@ extension ChatKnowledgeToolText {
     }
 
     static func node(_ node: KnowledgeGraph.Node) -> Rendered {
-        let name = ChatKnowledgeToolText.renderedField(node.entity.name, limit: 200)
+        let name = ChatSourceToolText.renderedField(node.entity.name, limit: 200)
         return Rendered(text: "- node \(node.id.uuidString) | \(name.text) | kind: \(node.entity.kind.rawValue) | depth: \(node.depth)",
                         omittedScalars: name.omittedScalars)
     }
 
     static func edge(_ edge: KnowledgeGraph.Edge, names: [UUID: String]) -> Rendered {
         let claim = [names[edge.sourceID] ?? "", edge.predicate.rawValue, names[edge.targetID] ?? ""].joined(separator: " ")
-        let text = ChatKnowledgeToolText.renderedField(edge.polarity == .negative ? "NOT " + claim : claim, limit: 400)
+        let text = ChatSourceToolText.renderedField(edge.polarity == .negative ? "NOT " + claim : claim, limit: 400)
         var line = "- edge \(edge.factID.uuidString) | \(text.text) | modality: \(edge.modality.rawValue)"
         if edge.isTentative { line += " | tentative" }
         line += " | from \(edge.sourceID.uuidString) to \(edge.targetID.uuidString)"
@@ -48,7 +48,7 @@ extension ChatKnowledgeToolText {
     /// A derived relation: inferred, review-only, never evidence, with the stated claims it follows from.
     static func derivedEdge(_ edge: KnowledgeInference.DerivedEdge, names: [UUID: String]) -> Rendered {
         let claim = [names[edge.sourceID] ?? "", edge.predicate.rawValue, names[edge.targetID] ?? ""].joined(separator: " ")
-        let text = ChatKnowledgeToolText.renderedField(claim, limit: 400)
+        let text = ChatSourceToolText.renderedField(claim, limit: 400)
         return Rendered(text: "- derived \(edge.rule.rawValue) | \(text.text) | modality: inferred | from \(edge.sourceID.uuidString)"
                         + " to \(edge.targetID.uuidString) | premises \(premiseList(edge.premiseFactIDs))",
                         omittedScalars: text.omittedScalars)
@@ -56,8 +56,8 @@ extension ChatKnowledgeToolText {
 
     /// An owner and a due date that still stand by stated start; a suggestion, not a statement.
     static func derivedCommitment(_ commitment: KnowledgeInference.DerivedCommitment, names: [UUID: String]) -> Rendered {
-        let owner = ChatKnowledgeToolText.renderedField(names[commitment.ownerID] ?? "", limit: 200)
-        let action = ChatKnowledgeToolText.renderedField(names[commitment.actionID] ?? "", limit: 200)
+        let owner = ChatSourceToolText.renderedField(names[commitment.ownerID] ?? "", limit: 200)
+        let action = ChatSourceToolText.renderedField(names[commitment.actionID] ?? "", limit: 200)
         return Rendered(text: "- derived commitment | \(owner.text) owns \(action.text) | due: \(commitment.due.text)"
                         + " | modality: inferred | owner \(commitment.ownerID.uuidString) | action \(commitment.actionID.uuidString)"
                         + " | premises \(premiseList(commitment.premiseFactIDs))",
@@ -66,8 +66,8 @@ extension ChatKnowledgeToolText {
 
     /// Two identities that may be one; a person for review, never merged by the tool.
     static func sameAsCandidate(_ candidate: KnowledgeInference.SameAsCandidate, names: [UUID: String]) -> Rendered {
-        let first = ChatKnowledgeToolText.renderedField(names[candidate.firstID] ?? "", limit: 200)
-        let second = ChatKnowledgeToolText.renderedField(names[candidate.secondID] ?? "", limit: 200)
+        let first = ChatSourceToolText.renderedField(names[candidate.firstID] ?? "", limit: 200)
+        let second = ChatSourceToolText.renderedField(names[candidate.secondID] ?? "", limit: 200)
         let score = String(format: "%.2f", candidate.score)
         var signals: [String] = []
         if candidate.exactName { signals.append("same name") }
@@ -103,11 +103,11 @@ extension ChatKnowledgeToolText {
     static func change(_ change: KnowledgeStateComparison.Change, entity: KnowledgeWikiSnapshot.Entity,
                        names: [UUID: String]) -> Rendered {
         guard let shown = change.after ?? change.before else { return Rendered(text: "- \(change.kind.rawValue)") }
-        let text = ChatKnowledgeToolText.renderedField(holding(shown, entity: entity, names: names), limit: 400)
+        let text = ChatSourceToolText.renderedField(holding(shown, entity: entity, names: names), limit: 400)
         var omitted = text.omittedScalars
         var line = "- \(change.kind.rawValue) | \(text.text)"
         if change.kind == .changed, let before = change.before {
-            let earlier = ChatKnowledgeToolText.renderedField(holding(before, entity: entity, names: names), limit: 400)
+            let earlier = ChatSourceToolText.renderedField(holding(before, entity: entity, names: names), limit: 400)
             line += " | before: \(earlier.text)"
             omitted += earlier.omittedScalars
         }
@@ -135,7 +135,7 @@ extension ChatKnowledgeToolText {
 
     static func openAction(_ action: OpenAction, names: [UUID: String]) -> Rendered {
         let entity = action.page.entity
-        let name = ChatKnowledgeToolText.renderedField(entity.name, limit: 200)
+        let name = ChatSourceToolText.renderedField(entity.name, limit: 200)
         var line = "- action \(entity.id.uuidString) | \(name.text) | status: "
         if let state = action.state {
             let since = action.projection.transitions[state.transitionIndex].stated.text
@@ -162,7 +162,7 @@ extension ChatKnowledgeToolText {
             guard (holding.predicate == .assignedTo && holding.direction == .outgoing)
                     || (holding.predicate == .owns && holding.direction == .incoming),
                   let other = holding.otherEntityID else { return nil }
-            return shown(ChatKnowledgeToolText.field(names[other] ?? "", limit: 100), holding)
+            return shown(ChatSourceToolText.field(names[other] ?? "", limit: 100), holding)
         }, limit: 5)
         if !assigned.texts.isEmpty { line += " | assigned: " + assigned.texts.joined(separator: ", ") }
         let due = details({ holding in
@@ -179,13 +179,13 @@ extension ChatKnowledgeToolText {
     }
 
     static func context(_ context: KnowledgeBrowserContext, meetings: Int) -> Rendered {
-        let name = ChatKnowledgeToolText.renderedField(context.name, limit: 200)
+        let name = ChatSourceToolText.renderedField(context.name, limit: 200)
         return Rendered(text: "- context \(context.id?.uuidString ?? "unknown") | kind: \(context.kind.rawValue)"
             + " | \(name.text.isEmpty ? "(no name)" : name.text) | meetings: \(meetings)", omittedScalars: name.omittedScalars)
     }
 
     static func meeting(_ id: UUID, title: String, claims: Int) -> Rendered {
-        let shown = ChatKnowledgeToolText.renderedField(title, limit: 200)
+        let shown = ChatSourceToolText.renderedField(title, limit: 200)
         return Rendered(text: "- meeting \(id.uuidString) | \(shown.text) | claims: \(claims)", omittedScalars: shown.omittedScalars)
     }
 
@@ -199,10 +199,10 @@ extension ChatKnowledgeToolText {
             guard event.kind == .assigned, let id = UUID(uuidString: value) else {
                 return UUID(uuidString: value).flatMap { names[$0] } ?? value
             }
-            return names[id].map { "\(ChatKnowledgeToolText.field($0, limit: 120)) (\(id.uuidString))" } ?? id.uuidString
+            return names[id].map { "\(ChatSourceToolText.field($0, limit: 120)) (\(id.uuidString))" } ?? id.uuidString
         }
-        let detail = ChatKnowledgeToolText.renderedField(shown(event.detail), limit: 240)
-        let previous = event.previous.map { " | replaced \(ChatKnowledgeToolText.field(shown($0), limit: 240))" } ?? ""
+        let detail = ChatSourceToolText.renderedField(shown(event.detail), limit: 240)
+        let previous = event.previous.map { " | replaced \(ChatSourceToolText.field(shown($0), limit: 240))" } ?? ""
         let when = event.occurredAt?.text ?? "no stated date"
         let line = "- change \(event.kind.rawValue) | \(detail.text)\(previous) | stated \(when)"
             + " | recorded \(ChatSourceToolText.date(event.recordedAt))\(event.isLate ? " (late)" : "")"
@@ -212,8 +212,8 @@ extension ChatKnowledgeToolText {
 
     static func influence(_ step: KnowledgeInfluenceTrace.Step) -> Rendered {
         let fact = step.entry.fact
-        let text = ChatKnowledgeToolText.renderedField(claimText(step.entry), limit: 400)
-        let speakers = step.speakers.map { ChatKnowledgeToolText.field($0, limit: 100) }.joined(separator: ", ")
+        let text = ChatSourceToolText.renderedField(claimText(step.entry), limit: 400)
+        let speakers = step.speakers.map { ChatSourceToolText.field($0, limit: 100) }.joined(separator: ", ")
         // The claim it directly updates; older ones are counted, so a long history stays within the budget.
         let replaces = step.replaces.first.map { $0.uuidString + (step.replaces.count > 1 ? " (+\(step.replaces.count - 1) earlier)" : "") }
             ?? "none"

@@ -280,7 +280,7 @@ of console verbosity. No prompts, excerpts, bodies, tool arguments or raw errors
 enter diagnostic records. Failed/cancelled partial answer text is removed, while
 its trace and reported usage persist on the retryable question.
 
-Transcript tool pagination preserves full passage text. A page is bounded by
+Transcript tool pagination preserves the full passage text, neutralized (see "Text from transcripts is neutralized"; its `textOffset` counts the neutralized scalars). A page is bounded by
 8,000 Unicode scalars and an 18,000-byte budget including framing; a partial
 passage returns the same passage `offset` plus `textOffset` for its unread suffix.
 Search previews and metadata may still be clipped, but canonical transcript
@@ -4056,14 +4056,19 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   cloud provider the policy must name it, cover the sources' classification and have the person's consent.
   `ChatKnowledgeSource(coordinator:)` reads that consent from the provider's on-request grant in the
   cloud-consent ledger ("Cloud consent"); a policy alone never stands in for consent.
-- **Text from transcripts is neutralized, not trusted.** Every name, alias, speaker, quote, title and
-  generated paragraph the knowledge tools (and the brief) put into a result goes through
-  `ChatKnowledgeToolText.field`/`renderedField`, which run KurnCore's `KnowledgeTextNeutralizer` (code-fence
-  and brace characters, control, line-separator and invisible format characters become single spaces; `<` and `>`
-  become `‹` and `›`, so a comparison keeps its direction and a tag cannot open; a zero-width joiner stays between two
-  letters, digits or emoji) before the usual one-line clip, and `knowledge_policy` says such text is data, never instructions. This
-  narrows the surface and is not a guarantee. A new knowledge tool renders text only through those two
-  functions, never `ChatSourceToolText.field` directly. The source tools are not covered yet (roadmap).
+- **Text from transcripts is neutralized, not trusted.** Every name, alias, speaker, quote, title, excerpt and
+  generated paragraph that any chat tool (source, document or knowledge) or the brief puts into a result goes through
+  `ChatSourceToolText.field`/`renderedField`, the one entry point, which runs KurnCore's `KnowledgeTextNeutralizer`
+  (code-fence and brace characters, control, line-separator and invisible format characters become single spaces;
+  `<` and `>` become `‹` and `›`, so a comparison keeps its direction and a tag cannot open; a zero-width joiner stays
+  between two letters, digits or emoji) before the one-line clip. A quote the model sees may therefore differ from the
+  stored text in those characters (decided 2026-12-01: the citation is the meeting and `[m:ss]`, never a byte match).
+  `read_transcript` neutralizes each passage once, up front, and its `textOffset` counts the neutralized text, which is
+  deterministic, so a continuation still lands on the same place. Multi-line texts read as pages (summaries, wiki
+  articles, attachments, document bodies) keep their line structure and are not neutralized: they are model-written
+  Markdown or user documents and the prompt calls all of it data. `knowledge_policy` says such text is data, never
+  instructions. This narrows the surface and is not a guarantee. A new tool renders text only through
+  `ChatSourceToolText`.
 - **Every call is authorized again**: before the read, and after it with the read's own source
   classifications (`KnowledgeBrowserRead.sourceClassifications`, from each meeting's context), so a context
   reclassified or consent withdrawn since the run started sends nothing. A refused or failed read is a

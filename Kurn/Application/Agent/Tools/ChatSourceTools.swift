@@ -72,7 +72,8 @@ public enum ChatSourceTools {
                              window. Omit attachmentID to list attachments. Each result ends with a "page:" line; pass
                              its "next offset" to continue. Passages are "[m:ss] Speaker: text" ([h:mm:ss] past an
                              hour). A transcript page may end inside a passage: pass BOTH next offset and textOffset
-                             from its page line to recover the unread suffix. textOffset counts Unicode scalars.
+                             from its page line to recover the unread suffix. textOffset counts Unicode scalars of the text as returned
+                             (code framing and braces already replaced by spaces, < > shown as ‹ ›), not of the original.
                              Passages appear under "meeting <id>:"; clipped metadata fields end with [truncated].
                              """,
                              inputSchema: .object(["type": .string("object"), "properties": .object(properties),
