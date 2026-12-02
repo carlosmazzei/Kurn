@@ -296,9 +296,17 @@ final class WikiCoordinator {
             .prefix(Self.backfillBatchLimit)
         guard !stale.isEmpty else { return }
         AppLog.transcription.atNotice.notice("wiki: backfill \(stale.count, privacy: .public) meeting(s)")
+        var generated = 0, skipped = 0
+        defer {
+            AppLog.transcription.atNotice.notice("wiki: backfill done generated=\(generated, privacy: .public) skipped_or_deferred=\(skipped, privacy: .public) requested=\(stale.count, privacy: .public)")
+        }
         for meeting in stale {
             if Task.isCancelled { return }
-            if await generate(meeting) == .failed { return }
+            switch await generate(meeting) {
+            case .generated: generated += 1
+            case .skipped: skipped += 1
+            case .failed: return
+            }
         }
     }
 

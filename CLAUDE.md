@@ -4662,6 +4662,13 @@ enforced by lint and by a CI audit test, not just convention:
   otherwise NSError domain and numeric code) at `.public` and the text at
   `.private`. `Tools/check_static_policy.py` fails CI on a new `.public`
   description, and its baseline only shrinks (a stale entry is an error).
+  A failure log always names its cause: the `publicLogCode` of the caught error
+  and, where it applies, what happens next (what was removed, what stays
+  disabled and until when). A cancellation is not an error and is logged as a
+  notice with its reason. A code shown to the person goes through a pure table
+  rather than a catch-all sentence: `KnowledgeFailureReason` (KurnCore) maps every
+  Wiki/Knowledge stop code to a localized explanation and keeps the code itself
+  when it does not know it, so no stop reads as a bare "deferred" or "failed".
 - **Reliability events:** a failure the user may need to recover from later —
   capture, store boot, journal replay, model install, provider circuit,
   transcription/document stages — is recorded as a `ReliabilityEvent`
