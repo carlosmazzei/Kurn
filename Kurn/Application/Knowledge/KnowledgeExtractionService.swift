@@ -221,6 +221,13 @@ struct KnowledgeExtractionService: Sendable {
                     Tally.current?.usage.add(used)
                     AppLog.knowledge.atNotice.notice("knowledge extraction pass usage attempt=\(attempt + 1, privacy: .public) promptTokens=\(used.promptTokens, privacy: .public) completionTokens=\(used.completionTokens, privacy: .public)")
                 }
+            } catch is CancellationError {
+                // Not a provider failure: the run was stopped, or the app left the
+                // foreground, while the request was in flight. The reply (and any
+                // charge for it) is unknown, which is why the queue asks for an
+                // explicit retry instead of resending on its own.
+                AppLog.knowledge.atNotice.notice("knowledge extraction pass cancelled attempt=\(attempt + 1, privacy: .public) elapsed=\(Int(Date().timeIntervalSince(startedAt)), privacy: .public)s reason=run_stopped_or_app_left_foreground")
+                throw CancellationError()
             } catch {
                 AppLog.knowledge.atError.error("knowledge extraction pass request failed attempt=\(attempt + 1, privacy: .public) elapsed=\(Int(Date().timeIntervalSince(startedAt)), privacy: .public)s code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
                 throw error

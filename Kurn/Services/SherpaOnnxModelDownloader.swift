@@ -143,7 +143,7 @@ enum SherpaOnnxModelDownloader {
         } catch {
             try? FileManager.default.removeItem(at: segmentationModelURL)
             try? FileManager.default.removeItem(at: embeddingModelURL)
-            AppLog.transcription.atError.error("sherpaOnnxDownload: failed post-install verification")
+            AppLog.transcription.atError.error("sherpaOnnxDownload: models failed post-install verification code=\(error.publicLogCode, privacy: .public); the files were removed")
             throw AppError.modelDownloadFailed("downloaded models failed to load — the files may be corrupt")
         }
         ModelVerification.record(

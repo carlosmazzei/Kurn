@@ -90,7 +90,7 @@ enum ResourceGuard {
             }
         } catch {
             if logFailure {
-                AppLog.transcription.atError.error("resource: storage capacity query failed")
+                AppLog.transcription.atError.error("resource: storage capacity query failed code=\(error.publicLogCode, privacy: .public); free space is unknown")
             }
         }
         return nil
