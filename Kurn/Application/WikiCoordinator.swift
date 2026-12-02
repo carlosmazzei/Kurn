@@ -50,10 +50,6 @@ final class WikiCoordinator {
     /// Meetings whose article is being generated, so the UI can reflect progress
     /// and repeat requests for the same meeting coalesce instead of racing.
     private(set) var generatingMeetingIDs: Set<UUID> = []
-    /// Meetings whose last automatic attempt stopped at `explicit_retry_required`. The queue refuses them
-    /// until the person asks again, so `backfill` leaves them alone instead of submitting them on every
-    /// activation; an explicit request clears the entry.
-    private(set) var retryRequiredMeetingIDs: Set<UUID> = []
 
     /// Most recent failure from an *explicit* run (a per-meeting menu tap, a
     /// bulk Settings run), for a view to surface via `.errorAlert`. Never set
@@ -125,11 +121,7 @@ final class WikiCoordinator {
         localOnly: Bool = false
     ) async -> GenerationOutcome {
         let meetingID = meeting.id
-        if trigger == .explicit {
-            lastError = nil
-            lastErrorMeetingID = nil
-            retryRequiredMeetingIDs.remove(meetingID)
-        }
+        if trigger == .explicit { lastError = nil; lastErrorMeetingID = nil }
         guard !generatingMeetingIDs.contains(meetingID), let settings = appSettings,
               settings.wikiEnabled || trigger == .explicit else { return .skipped }
         let provider = settings.wikiGenerationProvider
@@ -159,7 +151,6 @@ final class WikiCoordinator {
                 return .generated
             case .deferred:
                 AppLog.wiki.atNotice.notice("wiki generate deferred meeting=\(meetingID, privacy: .private) reason=\(result.code ?? "unknown", privacy: .public)")
-                noteDeferral(code: result.code, meetingID: meetingID)
                 if trigger == .explicit {
                     recordExplicitError(.wikiGenerationDeferred(reason: result.code ?? "unknown"), meetingID: meetingID)
                 }
@@ -179,11 +170,6 @@ final class WikiCoordinator {
             }
             return .failed
         }
-    }
-
-    /// Remembers a meeting the queue will not run again without an explicit request.
-    func noteDeferral(code: String?, meetingID: UUID) {
-        if code == "explicit_retry_required" { retryRequiredMeetingIDs.insert(meetingID) }
     }
 
     private func performQueued(_ handle: KnowledgeJobHandle) async throws {
@@ -304,8 +290,12 @@ final class WikiCoordinator {
         let generator = Self.generatorIdentifier(
             provider: settings.wikiGenerationProvider, model: settings.wikiGenerationModel
         )
+        // Meetings the queue holds for an explicit retry would only be refused again; skip them so they do
+        // not use the batch or log a deferral on every activation.
+        let held = await jobQueue.heldArticles(provider: settings.wikiGenerationProvider,
+            model: settings.wikiGenerationModel, generation: clearedGeneration)
         let stale = ((try? modelContext.fetch(FetchDescriptor<Meeting>())) ?? [])
-            .filter { needsWiki($0, generator: generator) && !retryRequiredMeetingIDs.contains($0.id) }
+            .filter { needsWiki($0, generator: generator) && !isHeld($0, in: held) }
             .prefix(Self.backfillBatchLimit)
         guard !stale.isEmpty else { return }
         AppLog.transcription.atNotice.notice("wiki: backfill \(stale.count, privacy: .public) meeting(s)")
@@ -396,6 +386,11 @@ final class WikiCoordinator {
     /// its article was produced by a different provider/model/prompt version.
     /// Content drift (re-transcription) is caught by the completion path, which
     /// runs `generate` and compares the transcript hash there.
+    private func isHeld(_ meeting: Meeting, in held: [UUID: Set<String>]) -> Bool {
+        guard let fingerprints = held[meeting.id] else { return false }
+        return fingerprints.contains(Self.contentHash(meeting.assembledContextText()))
+    }
+
     private func needsWiki(_ meeting: Meeting, generator: String) -> Bool {
         guard meeting.hasAnyTranscript else { return false }
         guard let article = meeting.wikiArticle else { return true }
