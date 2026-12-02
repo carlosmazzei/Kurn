@@ -58,9 +58,9 @@ public enum KnowledgeFailureReason: Equatable, Sendable {
     public var isRetryable: Bool {
         switch self {
         case .retryRequired, .interrupted, .cancelling, .sourceNotReady, .changedMeanwhile,
-             .replyUnusable, .storage, .other:
+             .replyUnusable, .storage:
             true
-        case .sourceMissing, .tooLarge:
+        case .sourceMissing, .tooLarge, .other:
             false
         }
     }

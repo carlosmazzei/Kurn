@@ -43,7 +43,7 @@ import Testing
 
     @Test func retryableMatchesWhatAPersonCanDo() {
         #expect(KnowledgeFailureReason.retryRequired.isRetryable)
-        #expect(KnowledgeFailureReason.other(code: "x").isRetryable)
+        #expect(!KnowledgeFailureReason.other(code: "x").isRetryable)
         #expect(!KnowledgeFailureReason.sourceMissing.isRetryable)
         #expect(!KnowledgeFailureReason.tooLarge.isRetryable)
     }
