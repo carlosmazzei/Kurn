@@ -257,4 +257,27 @@ extension WikiCoordinatorGenerationTests {
         _ = await harness.coordinator.generate(meeting, trigger: .explicit, force: true)
         #expect(harness.coordinator.lastErrorMeetingID == meeting.id)
     }
+
+    @Test func backfillLeavesMeetingsThatNeedAnExplicitRetry() async {
+        let harness = Harness()
+        let held = MeetingFixtures.transcribed("Held", in: harness.context)
+        MeetingFixtures.transcribed("Free", in: harness.context)
+        harness.coordinator.noteDeferral(code: "explicit_retry_required", meetingID: held.id)
+        await harness.coordinator.backfill()
+        #expect(harness.coordinator.articleCount() == 1)
+        #expect(held.wikiArticle == nil)
+        // Other deferral codes are not remembered.
+        harness.coordinator.noteDeferral(code: "recording", meetingID: UUID())
+        #expect(harness.coordinator.retryRequiredMeetingIDs == [held.id])
+    }
+
+    @Test func anExplicitRequestClearsTheRetryHold() async {
+        let harness = Harness()
+        let held = MeetingFixtures.transcribed("Held", in: harness.context)
+        harness.coordinator.noteDeferral(code: "explicit_retry_required", meetingID: held.id)
+        let outcome = await harness.coordinator.generate(held, trigger: .explicit)
+        #expect(outcome == .generated)
+        #expect(harness.coordinator.retryRequiredMeetingIDs.isEmpty)
+        #expect(held.wikiArticle != nil)
+    }
 }

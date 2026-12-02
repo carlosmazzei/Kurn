@@ -50,6 +50,10 @@ final class WikiCoordinator {
     /// Meetings whose article is being generated, so the UI can reflect progress
     /// and repeat requests for the same meeting coalesce instead of racing.
     private(set) var generatingMeetingIDs: Set<UUID> = []
+    /// Meetings whose last automatic attempt stopped at `explicit_retry_required`. The queue refuses them
+    /// until the person asks again, so `backfill` leaves them alone instead of submitting them on every
+    /// activation; an explicit request clears the entry.
+    private(set) var retryRequiredMeetingIDs: Set<UUID> = []
 
     /// Most recent failure from an *explicit* run (a per-meeting menu tap, a
     /// bulk Settings run), for a view to surface via `.errorAlert`. Never set
@@ -121,7 +125,11 @@ final class WikiCoordinator {
         localOnly: Bool = false
     ) async -> GenerationOutcome {
         let meetingID = meeting.id
-        if trigger == .explicit { lastError = nil; lastErrorMeetingID = nil }
+        if trigger == .explicit {
+            lastError = nil
+            lastErrorMeetingID = nil
+            retryRequiredMeetingIDs.remove(meetingID)
+        }
         guard !generatingMeetingIDs.contains(meetingID), let settings = appSettings,
               settings.wikiEnabled || trigger == .explicit else { return .skipped }
         let provider = settings.wikiGenerationProvider
@@ -151,6 +159,7 @@ final class WikiCoordinator {
                 return .generated
             case .deferred:
                 AppLog.wiki.atNotice.notice("wiki generate deferred meeting=\(meetingID, privacy: .private) reason=\(result.code ?? "unknown", privacy: .public)")
+                noteDeferral(code: result.code, meetingID: meetingID)
                 if trigger == .explicit {
                     recordExplicitError(.wikiGenerationDeferred(reason: result.code ?? "unknown"), meetingID: meetingID)
                 }
@@ -170,6 +179,11 @@ final class WikiCoordinator {
             }
             return .failed
         }
+    }
+
+    /// Remembers a meeting the queue will not run again without an explicit request.
+    func noteDeferral(code: String?, meetingID: UUID) {
+        if code == "explicit_retry_required" { retryRequiredMeetingIDs.insert(meetingID) }
     }
 
     private func performQueued(_ handle: KnowledgeJobHandle) async throws {
@@ -232,9 +246,8 @@ final class WikiCoordinator {
             ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "wiki_generation", outcome: .succeeded,
                 elapsedSeconds: Date().timeIntervalSince(startedAt)))
         } catch is CancellationError {
-            if work.provider.kind != .appleOnDevice {
-                await providerCircuitBreaker.recordFailure(providerID: work.provider.id, failure: .ambiguous)
-            }
+            // A stop or the app leaving the foreground is local: it says nothing about the provider, so
+            // the circuit stays closed. The job itself still requires an explicit retry (queue rule).
             throw CancellationError()
         } catch KnowledgeQueueError.staleLease {
             throw KnowledgeWorkObsolete.sourceDeleted
@@ -292,7 +305,7 @@ final class WikiCoordinator {
             provider: settings.wikiGenerationProvider, model: settings.wikiGenerationModel
         )
         let stale = ((try? modelContext.fetch(FetchDescriptor<Meeting>())) ?? [])
-            .filter { needsWiki($0, generator: generator) }
+            .filter { needsWiki($0, generator: generator) && !retryRequiredMeetingIDs.contains($0.id) }
             .prefix(Self.backfillBatchLimit)
         guard !stale.isEmpty else { return }
         AppLog.transcription.atNotice.notice("wiki: backfill \(stale.count, privacy: .public) meeting(s)")
