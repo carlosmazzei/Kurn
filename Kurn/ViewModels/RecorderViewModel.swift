@@ -583,7 +583,7 @@ final class RecorderViewModel {
         do {
             try lifecycleSaver.save(modelContext)
         } catch {
-            AppLog.persistence.atError.error("recording: finalizing transition save failed")
+            AppLog.persistence.atError.error("recording: finalizing transition save failed code=\(error.publicLogCode, privacy: .public); stopping anyway so the audio is kept")
         }
         let result = recorder.stop()
         let finalized = finalizeCapture(recording, result: result)

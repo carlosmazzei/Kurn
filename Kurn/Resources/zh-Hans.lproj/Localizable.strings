@@ -454,7 +454,6 @@
 "knowledge.updated_empty" = "没有新事实——模型未找到任何陈述";
 "knowledge.updated_none" = "没有新事实";
 "knowledge.updated_rejected" = "输出被完整性检查拒绝";
-"knowledge.update_failed" = "知识更新失败。";
 
 /* 会议表单 */
 "form.title_section" = "标题";
@@ -855,7 +854,6 @@
 "error.wiki_deferred.recording" = "Wiki 生成会等待录音结束。";
 "error.wiki_deferred.no_transcript" = "还没有可用于生成页面的转录内容。";
 "error.wiki_deferred.last_attempt_failed" = "上次尝试失败。";
-"error.wiki_deferred.other" = "Wiki 生成已被推迟。";
 "knowledge.last_attempt_failed" = "上次尝试失败：%@";
 "error.wiki_unavailable" = "会议维基尚未准备好。请在生成完成后重试。";
 "error.title_generation" = "无法生成会议标题：%@";
@@ -2002,3 +2000,15 @@
 "detail.wiki.failed_title" = "Wiki 生成失败";
 "knowledge.updated.discarded.one" = "已丢弃 %d 条";
 "knowledge.updated.discarded.other" = "已丢弃 %d 条";
+
+/* Why a Wiki or Knowledge update stopped (KnowledgeFailureReason) */
+"knowledge.failure.retry_required" = "上一次尝试在请求已发出后中止，因此不会自动重试。轻点“更新”再试一次。";
+"knowledge.failure.interrupted" = "上一次尝试在完成前被中断。请重试。";
+"knowledge.failure.cancelling" = "取消操作仍在完成中。请稍后重试。";
+"knowledge.failure.source_not_ready" = "录音尚未就绪。请等待保存或转写完成。";
+"knowledge.failure.changed" = "更新期间会议、提供商或隐私设置发生了变化，因此未使用该结果。请重试。";
+"knowledge.failure.source_missing" = "该会议或其转写已不可用。";
+"knowledge.failure.reply_unusable" = "无法使用模型的回复（%@）。请重试，或选择其他模型。";
+"knowledge.failure.too_large" = "转写内容对此模型来说过大。请选择上下文窗口更大的模型。";
+"knowledge.failure.storage" = "无法将结果保存到存储中（%@）。请重试。";
+"knowledge.failure.other" = "更新未能完成（%@）。请重试；若持续失败，请在“设置”中导出诊断信息。";

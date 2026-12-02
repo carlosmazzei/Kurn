@@ -454,7 +454,6 @@
 "knowledge.updated_empty" = "Nessun nuovo fatto: il modello non ha trovato affermazioni";
 "knowledge.updated_none" = "Nessun nuovo fatto";
 "knowledge.updated_rejected" = "Output rifiutato dal controllo di integrità";
-"knowledge.update_failed" = "L'aggiornamento delle conoscenze non è riuscito.";
 
 /* Modulo riunione */
 "form.title_section" = "Titolo";
@@ -855,7 +854,6 @@
 "error.wiki_deferred.recording" = "La generazione del wiki attende mentre è in corso una registrazione.";
 "error.wiki_deferred.no_transcript" = "Non c'è ancora una trascrizione da cui creare una pagina.";
 "error.wiki_deferred.last_attempt_failed" = "L'ultimo tentativo è fallito.";
-"error.wiki_deferred.other" = "La generazione del wiki è stata rimandata.";
 "knowledge.last_attempt_failed" = "Ultimo tentativo non riuscito: %@";
 "error.wiki_unavailable" = "La wiki della riunione non è ancora pronta. Riprova quando la generazione è terminata.";
 "error.title_generation" = "Impossibile generare il titolo della riunione: %@";
@@ -2002,3 +2000,15 @@
 "detail.wiki.failed_title" = "La generazione del wiki non è riuscita";
 "knowledge.updated.discarded.one" = "%d scartato";
 "knowledge.updated.discarded.other" = "%d scartati";
+
+/* Why a Wiki or Knowledge update stopped (KnowledgeFailureReason) */
+"knowledge.failure.retry_required" = "Il tentativo precedente si è fermato quando la richiesta era già stata inviata, quindi non viene ripetuto da solo. Tocca Aggiorna per riprovare.";
+"knowledge.failure.interrupted" = "Il tentativo precedente è stato interrotto prima della fine. Riprova.";
+"knowledge.failure.cancelling" = "Un annullamento è ancora in corso. Riprova tra un momento.";
+"knowledge.failure.source_not_ready" = "La registrazione non è ancora pronta. Attendi che finisca il salvataggio o la trascrizione.";
+"knowledge.failure.changed" = "La riunione, il provider o le impostazioni di privacy sono cambiati durante l’aggiornamento, quindi il risultato non è stato usato. Riprova.";
+"knowledge.failure.source_missing" = "La riunione o la sua trascrizione non è più disponibile.";
+"knowledge.failure.reply_unusable" = "La risposta del modello non è utilizzabile (%@). Riprova o scegli un altro modello.";
+"knowledge.failure.too_large" = "La trascrizione è troppo grande per questo modello. Scegli un modello con una finestra di contesto più ampia.";
+"knowledge.failure.storage" = "Non è stato possibile salvare il risultato (%@). Riprova.";
+"knowledge.failure.other" = "L’aggiornamento non è stato completato (%@). Riprova; se continua a fallire, esporta la diagnostica da Impostazioni.";

@@ -353,7 +353,7 @@ struct MeetingKnowledgeView: View {
             AppError.wikiGenerationDeferred(reason: code).errorDescription
                 ?? AppError.wikiGenerationDeferred(reason: code).localizedDescription
         } else {
-            NSLocalizedString("knowledge.update_failed", comment: "Generic knowledge update failure")
+            KnowledgeFailureReason.message(forCode: code)
         }
         return String(format: NSLocalizedString("knowledge.last_attempt_failed", comment: "Inline failure reason"), description)
     }

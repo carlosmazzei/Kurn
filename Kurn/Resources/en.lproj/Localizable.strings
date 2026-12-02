@@ -454,7 +454,6 @@
 "knowledge.updated_empty" = "No new facts — the model found no statements";
 "knowledge.updated_none" = "No new facts";
 "knowledge.updated_rejected" = "Output rejected by the integrity check";
-"knowledge.update_failed" = "The knowledge update failed.";
 
 /* Meeting form */
 "form.title_section" = "Title";
@@ -855,7 +854,6 @@
 "error.wiki_deferred.recording" = "Wiki generation waits while a recording is in progress.";
 "error.wiki_deferred.no_transcript" = "There is no transcript to build a page from yet.";
 "error.wiki_deferred.last_attempt_failed" = "The last attempt failed.";
-"error.wiki_deferred.other" = "Wiki generation was deferred.";
 "knowledge.last_attempt_failed" = "Last attempt failed: %@";
 "error.wiki_unavailable" = "The meeting wiki isn't ready yet. Try again after it finishes generating.";
 "error.title_generation" = "Could not generate the meeting title: %@";
@@ -2002,3 +2000,15 @@
 "detail.wiki.failed_title" = "Wiki generation failed";
 "knowledge.updated.discarded.one" = "%d discarded";
 "knowledge.updated.discarded.other" = "%d discarded";
+
+/* Why a Wiki or Knowledge update stopped (KnowledgeFailureReason) */
+"knowledge.failure.retry_required" = "The previous attempt stopped after the request had already been sent, so it is not repeated on its own. Tap update to try again.";
+"knowledge.failure.interrupted" = "The previous attempt was interrupted before it finished. Try again.";
+"knowledge.failure.cancelling" = "A cancellation is still finishing. Try again in a moment.";
+"knowledge.failure.source_not_ready" = "The recording is not ready yet. Wait for it to finish saving or transcribing.";
+"knowledge.failure.changed" = "The meeting, provider or privacy settings changed while the update was running, so the result was not used. Try again.";
+"knowledge.failure.source_missing" = "The meeting or its transcript is no longer available.";
+"knowledge.failure.reply_unusable" = "The model's reply could not be used (%@). Try again, or choose another model.";
+"knowledge.failure.too_large" = "The transcript is too large for this model. Choose a model with a larger context window.";
+"knowledge.failure.storage" = "The result could not be saved to storage (%@). Try again.";
+"knowledge.failure.other" = "The update could not finish (%@). Try again; if it keeps failing, export the diagnostics from Settings.";

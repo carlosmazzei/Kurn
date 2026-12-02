@@ -92,7 +92,7 @@ actor ProviderCircuitBreaker {
         } catch {
             records = [:]
             storageHealthy = false
-            AppLog.persistence.atError.error("providerCircuit: state unreadable; automatic work disabled")
+            AppLog.persistence.atError.error("providerCircuit: state unreadable code=\(error.publicLogCode, privacy: .public); automatic cloud work disabled until it can be read")
         }
     }
 
@@ -138,6 +138,8 @@ actor ProviderCircuitBreaker {
             )
         }
         records[providerID] = record
+        let blockedFor = record.blockedUntil.map { max(0, Int($0.timeIntervalSince(now()))) }
+        AppLog.persistence.atNotice.notice("providerCircuit: opened provider=\(providerID, privacy: .public) kind=\(String(describing: failure), privacy: .public) failures=\(failures, privacy: .public) blockedFor=\(blockedFor.map { "\($0)s" } ?? "none", privacy: .public) needsExplicitRetry=\(record.requiresExplicitRetry, privacy: .public)")
         report(providerID: providerID, outcome: .failed, attempt: failures, code: "circuit_open_\(failure)")
         persist()
     }
@@ -184,7 +186,7 @@ actor ProviderCircuitBreaker {
             storageHealthy = true
         } catch {
             storageHealthy = false
-            AppLog.persistence.atError.error("providerCircuit: state save failed; automatic work disabled")
+            AppLog.persistence.atError.error("providerCircuit: state save failed code=\(error.publicLogCode, privacy: .public); automatic cloud work disabled until it can be written")
             report(providerID: "", outcome: .failed, code: "circuit_state_unwritable")
         }
     }

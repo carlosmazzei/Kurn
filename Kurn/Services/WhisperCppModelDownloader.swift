@@ -84,7 +84,7 @@ enum WhisperCppModelDownloader {
         } catch {
             try? FileManager.default.removeItem(at: directory(for: model))
             AppLog.transcription.atError.error(
-                "whisperCppDownload: \(model.fileName, privacy: .public) failed post-install verification"
+                "whisperCppDownload: \(model.fileName, privacy: .public) failed post-install verification code=\(error.publicLogCode, privacy: .public); the file was removed"
             )
             throw AppError.modelDownloadFailed("downloaded model failed to load — the file may be corrupt")
         }
