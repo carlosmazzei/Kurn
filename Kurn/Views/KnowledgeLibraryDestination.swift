@@ -178,7 +178,7 @@ struct KnowledgeMeetingSelectionView: View {
                         }
                         .accessibilityAddTraits(selectedIDs.contains(meeting.id) ? .isSelected : [])
                         .accessibilityIdentifier("knowledge.sourceMeeting")
-                        .disabled(!selectedIDs.contains(meeting.id) && selectedIDs.count >= 16)
+                        .disabled(!selectedIDs.contains(meeting.id) && selectedIDs.count >= KnowledgeSourceSet.maximumMeetings)
                     }
                 } footer: { Text(KnowledgeBrowserCopy.text("choose_sources_detail")) }
             }
@@ -194,7 +194,7 @@ struct KnowledgeMeetingSelectionView: View {
                         onDone(selectedIDs.intersection(Set(allowedIDs)))
                     }
                     .inkProminent()
-                    .disabled(selectedIDs.isEmpty || selectedIDs.count > 16)
+                    .disabled(selectedIDs.isEmpty || selectedIDs.count > KnowledgeSourceSet.maximumMeetings)
                     .accessibilityIdentifier("knowledge.sources.done")
                 }
             }
@@ -219,6 +219,6 @@ struct KnowledgeMeetingSelectionView: View {
 
     private func toggle(_ id: UUID) {
         mode = .choose
-        if selectedIDs.contains(id) { selectedIDs.remove(id) } else if selectedIDs.count < 16 { selectedIDs.insert(id) }
+        if selectedIDs.contains(id) { selectedIDs.remove(id) } else if selectedIDs.count < KnowledgeSourceSet.maximumMeetings { selectedIDs.insert(id) }
     }
 }

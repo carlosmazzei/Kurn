@@ -53,7 +53,7 @@ public struct KnowledgeSearchIndex: Sendable {
     public let documents: [KnowledgeSearchDocument]
 
     public init(pages: [KnowledgeWikiPage], meetingIDs: Set<UUID>) throws {
-        guard !meetingIDs.isEmpty, meetingIDs.count <= 16,
+        guard !meetingIDs.isEmpty, meetingIDs.count <= KnowledgeSourceSet.maximumMeetings,
               pages.count <= KnowledgeWikiProjector.entityLimit,
               Set(pages.map(\.entity.id)).count == pages.count,
               Set(pages.map(\.revision)).count <= 1 else { throw KnowledgeSearchError.invalidScope }

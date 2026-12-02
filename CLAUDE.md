@@ -3871,6 +3871,16 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   prints one first (`- overview n | text | cited assertions`, neutralized, labelled not evidence) only while
   `isCurrent` holds for the community it detects now. Not yet: a page for them in the reader, and the measured churn bound.
 
+### Knowledge source set (K8.1)
+
+KurnCore's `KnowledgeSourceSet` is the meetings one Knowledge read may draw from: an `explicit` ID set or a
+`library` rule from `KnowledgeControls` (exclusions win), resolved against the meetings that exist with their
+source tokens. `resolve` refuses an empty result and one above `maximumMeetings` (16, the single constant the
+reader, search index, projection, review and Ask gate now share), never truncating. `Resolved` carries the
+meetings in UUID order, their tokens and a root digest (FNV-1a over length-prefixed lines, a change detector, not a
+security hash); `changedMeetings(from:)` names which meeting moved the root. Pure and not yet wired to the store:
+the cap stays 16 until K8.2's entity-indexed reads make a larger scope cheap. A scope string is still no ACL.
+
 ### Knowledge late arrivals (K3.5)
 
 An entity page's overview ends with "Revised later" when knowledge recorded after

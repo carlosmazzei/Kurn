@@ -11,7 +11,7 @@ public enum WikiDefaultScope {
     ///   - limit: the maximum selection size.
     /// - Returns: candidate ids, newest first.
     public static func select(candidates: [(id: UUID, createdAt: Date)], now: Date,
-                              calendar: Calendar = .current, limit: Int = 16) -> [UUID] {
+                              calendar: Calendar = .current, limit: Int = KnowledgeSourceSet.maximumMeetings) -> [UUID] {
         guard limit > 0 else { return [] }
         let newest = candidates.sorted { $0.createdAt > $1.createdAt }
         guard let startOfWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start else {
@@ -34,7 +34,7 @@ public enum WikiDefaultScope {
     /// - Returns: the reconciled scope (empty when there are no candidates).
     public static func reconcile(selected: Set<UUID>,
                                  candidates: [(id: UUID, createdAt: Date)],
-                                 now: Date, calendar: Calendar = .current, limit: Int = 16) -> Set<UUID> {
+                                 now: Date, calendar: Calendar = .current, limit: Int = KnowledgeSourceSet.maximumMeetings) -> Set<UUID> {
         let allowed = Set(candidates.map(\.id))
         let kept = selected.intersection(allowed)
         guard kept.isEmpty else { return kept }

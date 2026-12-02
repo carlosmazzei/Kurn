@@ -42,7 +42,7 @@ struct ChatKnowledgeSource: Sendable {
 /// (ADR-008), checked before the tools are offered and again on every call after a fresh read.
 enum ChatKnowledgeGate {
     /// The reader's own bound on one scoped read.
-    static let meetingLimit = 16
+    static let meetingLimit = KnowledgeSourceSet.maximumMeetings
 
     /// The meetings the run may read knowledge from, or nil when it may not read any: the feature
     /// is off, no meeting is allowed by the controls, more than `meetingLimit` are selected, or the
