@@ -110,19 +110,19 @@ extension ChatKnowledgeTools {
 extension ChatKnowledgeToolText {
     /// Leaders show as `name (id)` with the name clipped well inside the line, so a long one never cuts the ID after it.
     static func community(_ community: KnowledgeCommunities.Community, names: [UUID: String]) -> Rendered {
-        let leaders = community.leaders.map { "\(field(names[$0] ?? "", limit: 60)) (\($0.uuidString))" }.joined(separator: ", ")
+        let leaders = community.leaders.map { "\(ChatSourceToolText.field(names[$0] ?? "", limit: 60)) (\($0.uuidString))" }.joined(separator: ", ")
         return Rendered(text: "- community \(community.memberHash) | members: \(community.members.count)"
             + " | claims: \(community.claimIDs.count) | leaders: \(leaders)")
     }
 
     static func communityParagraph(_ paragraph: KnowledgeCommunityNarrative.Narrative.Paragraph, index: Int) -> Rendered {
-        let text = renderedField(paragraph.text, limit: 2_000)
+        let text = ChatSourceToolText.renderedField(paragraph.text, limit: 2_000)
         let cites = paragraph.claimIDs.map(\.uuidString).joined(separator: ", ")
         return Rendered(text: "- overview \(index) | \(text.text) | \(cites)", omittedScalars: text.omittedScalars)
     }
 
     static func communityMember(_ id: UUID, name: String, kind: KnowledgeEntityKind?, claims: Int, isLeader: Bool) -> Rendered {
-        let shown = renderedField(name, limit: 200)
+        let shown = ChatSourceToolText.renderedField(name, limit: 200)
         return Rendered(text: "- entity \(id.uuidString) | \(shown.text) | kind: \(kind?.rawValue ?? "unknown")"
             + " | claims inside: \(claims)\(isLeader ? " | leader" : "")", omittedScalars: shown.omittedScalars)
     }
