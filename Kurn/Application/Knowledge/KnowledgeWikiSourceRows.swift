@@ -14,7 +14,7 @@ enum KnowledgeWikiSourceRows {
 
     static func sources(meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization,
                         operation: KnowledgeOperation = .pageNarrative, in context: ModelContext) throws -> [KnowledgeStoreSnapshot] {
-        guard !meetingIDs.isEmpty, meetingIDs.count <= 16, meetingIDs.isSubset(of: auth.meetingIDs),
+        guard !meetingIDs.isEmpty, meetingIDs.count <= KnowledgeSourceSet.maximumMeetings, meetingIDs.isSubset(of: auth.meetingIDs),
               !scope.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, scope.utf8.count <= 256 else {
             throw KnowledgeWikiStoreError.scopeDenied
         }

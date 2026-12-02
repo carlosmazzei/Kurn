@@ -28,7 +28,7 @@ final class KnowledgeSettingsViewModel {
         invalidate()
         let request = requestID
         guard settings.knowledgeEnabled, let controls = settings.knowledgeControls,
-              !meetingIDs.isEmpty, meetingIDs.count <= 16, meetingIDs.allSatisfy(controls.allows) else { reportError(); return }
+              !meetingIDs.isEmpty, meetingIDs.count <= KnowledgeSourceSet.maximumMeetings, meetingIDs.allSatisfy(controls.allows) else { reportError(); return }
         isBusy = true
         defer { if requestID == request { isBusy = false } }
         do {

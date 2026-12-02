@@ -79,7 +79,7 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
          narratives: [KnowledgeWikiNarrative] = [], communityNarratives: [KnowledgeCommunityNarrative.Narrative] = [],
          selectedEvidence: KnowledgeEvidenceRead? = nil, policyRevisionKey: String = "", allowsEmbedding: Bool = false,
          meetingContexts: [UUID: KnowledgeBrowserContext] = [:]) throws {
-        guard !meetingIDs.isEmpty, meetingIDs.count <= 16, Set(meetingTitles.keys) == meetingIDs,
+        guard !meetingIDs.isEmpty, meetingIDs.count <= KnowledgeSourceSet.maximumMeetings, Set(meetingTitles.keys) == meetingIDs,
               Set(meetingContexts.keys).isSubset(of: meetingIDs),
               wiki.facts.allSatisfy({ meetingIDs.contains($0.source.meetingID) }) else { throw KnowledgeWikiStoreError.scopeDenied }
         // A published narrative that no longer validates against the current claims is dropped, never shown.

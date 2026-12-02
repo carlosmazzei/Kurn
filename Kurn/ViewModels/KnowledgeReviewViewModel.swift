@@ -1,4 +1,5 @@
 import Foundation
+import KurnCore
 import Observation
 
 enum KnowledgeReviewLoadState: Equatable {
@@ -75,7 +76,7 @@ final class KnowledgeReviewViewModel {
     }
 
     private static func matches(_ read: KnowledgeReviewRead, meetingIDs: Set<UUID>) -> Bool {
-        !meetingIDs.isEmpty && meetingIDs.count <= 16 && read.meetingIDs == meetingIDs
+        !meetingIDs.isEmpty && meetingIDs.count <= KnowledgeSourceSet.maximumMeetings && read.meetingIDs == meetingIDs
             && read.snapshot.sources.count == meetingIDs.count && read.snapshot.scope == "workspace" && read.snapshot.revision >= 0
     }
 }

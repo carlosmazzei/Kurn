@@ -78,7 +78,7 @@ enum KnowledgeEntityResolutionRows {
 
     static func sources(meetingIDs: Set<UUID>, scope: String, auth: KnowledgeEntityResolutionAuthorization,
                         in context: ModelContext) throws -> [KnowledgeStoreSnapshot] {
-        guard !meetingIDs.isEmpty, meetingIDs.count <= 16, !scope.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        guard !meetingIDs.isEmpty, meetingIDs.count <= KnowledgeSourceSet.maximumMeetings, !scope.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               meetingIDs.isSubset(of: auth.meetingIDs), auth.extraction.decision(for: .appleOnDevice).isAllowed else {
             throw KnowledgeEntityStoreError.scopeDenied
         }

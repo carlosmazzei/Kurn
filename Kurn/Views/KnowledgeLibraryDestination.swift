@@ -194,7 +194,7 @@ struct KnowledgeMeetingSelectionView: View {
                         onDone(selectedIDs.intersection(Set(allowedIDs)))
                     }
                     .inkProminent()
-                    .disabled(selectedIDs.isEmpty || selectedIDs.count > 16)
+                    .disabled(selectedIDs.isEmpty || selectedIDs.count > KnowledgeSourceSet.maximumMeetings)
                     .accessibilityIdentifier("knowledge.sources.done")
                 }
             }
