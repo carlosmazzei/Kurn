@@ -1072,6 +1072,14 @@ VoiceOver, so no U-phase is "done" on audits alone.
 Gaps each shipped track recorded about itself. None blocks feature work; each
 is listed so it is not rediscovered.
 
+### Local anonymizer and real-meeting fixtures (2026-12-03)
+
+`Tools/evaluation/anonymize` (#520) lets the owner derive synthetic Ask-eval material from a real meeting on their own
+machine; nothing derived from a real meeting is ever committed. Open: the owner runs it on real meetings, paraphrases
+and checks the result, and the local-only fixture runs through `KURN_ASK_EVAL_CORPUS`. Also open: a zero-duration
+segment no longer fails knowledge compilation with `invalid_time_range` (#519), so the owner should retry "update" on
+the meeting that failed once that fix is installed.
+
 ### Decided, queued (2026-11-30)
 
 Open items the owner decided are to be done, each with the step that carries it:
@@ -1105,15 +1113,21 @@ whole.
 
 **Steps, each its own change with its measurement.**
 
-- **K8.0 · Measure the cap.** Let the synthetic corpus (`Tools/evaluation/synthetic_meetings`, up to 327 meetings)
-  run the knowledge variants past 16 once K8.1 exists, and record per question tool calls, input tokens,
-  latency and cost per correct answer against `sources`. Without this a larger scope is a feature, not a result.
+- **K8.0 · Measure the cap.** Measured (2026-12-02/03, `knowledge-ask-eval`, golden fixtures and a 16-meeting
+  synthetic corpus). At scale the knowledge layer cost about 8× less per correct answer than `sources`, and `sources`
+  answered 1/17 fully correct against 8/17. Weak spots: temporal questions (2/8), absence questions (0/3), low
+  `cites_grounded`, and input tokens that are not lower. One seed, and the two runs used different models, so it is
+  directional only. Next: repeat with more seeds and `gpt-6.1-terra`, investigate the temporal and absence failures
+  and the citations, and find out why input tokens do not fall (two `sources` runs also hit network failures).
+  A corpus past 16 meetings waits for K8.2.
 - **K8.1 · A library source set instead of an ID list.** Authorization takes a `KnowledgeSourceSet`: the explicit
   IDs of today (1–16) or a library rule derived from `KnowledgeControls` (all or selected, exclusions win) plus
   the classification ceiling and context policies, evaluated against the store at read time. The count is bounded
   (a fixed ceiling, refused explicitly above it), and the set carries a root digest over per-meeting source tokens so
   one changed meeting changes the root and still names which meeting changed. Scope strings stay non-ACLs.
-- **K8.2 · Entity-indexed reads.** Tools and the reader stop loading every page: `search_knowledge` and
+- **K8.2 · Entity-indexed reads.** Started: `KnowledgeWikiSourceRows.snapshot` memoizes job provenance and origin proofs
+  per snapshot, and `prove` decodes each job's entities once (#518). Remaining: the rest of this step, and the
+  per-call job-list fetch in `prove`. Tools and the reader stop loading every page: `search_knowledge` and
   `resolve_entity` run over a per-entity index, and `get_entity`, the graph, timeline and compare read only the
   requested entity's claims (both directions, merged identities as one), paged, from authorized sources. The
   search corpus is rebuilt by entity from a content digest of that entity's claim set, so a revision rebuilds only the
