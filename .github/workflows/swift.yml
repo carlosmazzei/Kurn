@@ -658,6 +658,9 @@ jobs:
     needs: [lint-and-validate, static-policy, unit-tests, ui-accessibility-tests, kurncore-linux, coverage-gate]
     if: startsWith(github.ref, 'refs/tags/v')
     uses: ./.github/workflows/screenshots.yml
+    permissions:
+      contents: read
+      actions: read
     with:
       upload: true
     secrets: inherit

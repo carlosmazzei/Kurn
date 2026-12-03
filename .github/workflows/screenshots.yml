@@ -14,6 +14,10 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+  actions: read # marketing-screenshots downloads an artifact from another run when dispatched with run_id
+
 # A release tag never cancels its own capture: re-running failed jobs on a tag
 # used to cancel the slices still running (swift.yml's concurrency already
 # exempts tags for the same reason). Branch dispatches still supersede.

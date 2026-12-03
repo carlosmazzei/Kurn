@@ -30,6 +30,10 @@ on:
         type: string
         required: false
 
+permissions:
+  contents: read
+  actions: read # marketing-screenshots downloads an artifact from another run when dispatched with run_id
+
 jobs:
   render-marketing:
     name: Render marketing screenshots (Playwright)

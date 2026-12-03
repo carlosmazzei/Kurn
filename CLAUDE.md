@@ -4732,7 +4732,7 @@ enforced by lint and by a CI audit test, not just convention:
   `evals-open`, which holds no secrets and allows any branch, so a pipeline
   change can be measured on its own branch; anything else uses `paid-evals`.
   That only holds while no paid key is left at repository level, because the
-  repository's own secrets reach every environment. `Tools/check_workflow_security.py` (in `static-policy`, tested in
+  repository's own secrets reach every environment. `.github/workflows/codeql.yml` runs CodeQL (actions, Python, JavaScript/TypeScript; Swift is not analysed, it needs an Xcode build) on push, pull request and weekly, with `security-events: write` only on its job. `Tools/check_workflow_security.py` (in `static-policy`, tested in
   `Tools/tests/test_workflow_security.py`) fails CI when a job reads a paid or
   release secret without its environment, when a secret is not classified there,
   when a paid workflow is anything but `workflow_dispatch`, when a workflow uses
