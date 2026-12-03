@@ -59,7 +59,7 @@ final class AITitleCoordinator {
             trigger: trigger,
             provider: provider,
             cloudEnabled: settings.aiTitleCloudEnabled
-        ), settings.allowsCloudSend(to: provider, trigger: trigger) else {
+        ) else {
             AppLog.transcription.atInfo.info("AI title: automatic cloud title not enabled")
             return nil
         }
@@ -68,6 +68,11 @@ final class AITitleCoordinator {
             trigger: trigger
         ) else {
             AppLog.transcription.atInfo.info("AI title: skipped by provider circuit")
+            return nil
+        }
+        // Checked last, after every wait, where the request starts.
+        guard settings.allowsCloudSend(to: provider, trigger: trigger) else {
+            AppLog.transcription.atInfo.info("AI title: provider has no cloud grant")
             return nil
         }
 

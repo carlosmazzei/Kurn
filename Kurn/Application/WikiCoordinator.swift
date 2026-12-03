@@ -126,7 +126,10 @@ final class WikiCoordinator {
               settings.wikiEnabled || trigger == .explicit else { return .skipped }
         let provider = settings.wikiGenerationProvider
         guard !localOnly || provider.kind == .appleOnDevice else { return .skipped }
-        guard settings.allowsCloudSend(to: provider, trigger: trigger) else { return .skipped }
+        guard settings.allowsCloudSend(to: provider, trigger: trigger) else {
+            if trigger == .explicit { recordExplicitError(.wikiGenerationDeferred(reason: "cloud_review_required"), meetingID: meetingID) }
+            return .skipped
+        }
         let model = settings.wikiGenerationModel
         let generator = Self.generatorIdentifier(provider: provider, model: model)
         let text = meeting.assembledContextText()
@@ -181,11 +184,6 @@ final class WikiCoordinator {
         guard settings.wikiGenerationProvider == work.provider, settings.wikiGenerationModel == work.model else {
             throw KnowledgeWorkObsolete.providerChanged
         }
-        // Checked where the request starts; a build already sending finishes under the grant it started with.
-        let trigger: ProviderAutomationTrigger = handle.isExplicit || work.explicitlyRequested ? .explicit : .automatic
-        guard settings.allowsCloudSend(to: work.provider, trigger: trigger) else {
-            throw KnowledgeJobDeferred(reason: .cloudReviewRequired)
-        }
         let requestedMeetingID = work.meetingID
         guard let meeting = try modelContext.fetch(FetchDescriptor<Meeting>(predicate: #Predicate { $0.id == requestedMeetingID })).first else {
             throw KnowledgeWorkObsolete.sourceDeleted
@@ -207,6 +205,11 @@ final class WikiCoordinator {
             checkpoint = progress
         } else {
             checkpoint = meeting.summaryMapCheckpoint.flatMap { $0.isStructurallyValid ? $0 : nil }
+        }
+        // Checked last, where the request starts; a build already sending finishes under the grant it started with.
+        let trigger: ProviderAutomationTrigger = handle.isExplicit || work.explicitlyRequested ? .explicit : .automatic
+        guard settings.allowsCloudSend(to: work.provider, trigger: trigger) else {
+            throw KnowledgeJobDeferred(reason: .cloudReviewRequired)
         }
         let meetingID = meeting.id
         generatingMeetingIDs.insert(meetingID)
