@@ -243,5 +243,27 @@ class ReviewFixesTests(unittest.TestCase):
         self.assertIn("a1: evidence cites no segment", anonymize.fixture_problems(fixture, {"questions": []}))
 
 
+    def test_english_and_one_is_not_swallowed_but_a_portuguese_quantity_is(self):
+        text, _ = anonymize.pseudonymize_text("we invited twenty and one declined, e vinte e um casos", seed=3)
+        self.assertIn("and one declined", text)
+        self.assertNotRegex(text, r"vinte|\bum\b")
+
+    def test_the_same_date_is_replaced_the_same_way(self):
+        text, _ = anonymize.pseudonymize_text("em 12 de março de 2025 e de novo 12 de março de 2025", seed=5)
+        days = re.findall(r"(\d+) de \w+ de (\d{4})", text)
+        self.assertEqual(len(days), 2)
+        self.assertEqual(days[0], days[1])
+
+    def test_cited_segments_must_be_consecutive_and_in_order(self):
+        fixture = anonymize.scaffold([(0, "S", "We will"), (5, "S", "not"), (9, "S", "approve the pilot")],
+                                     "x", "en", "2026-11-06T12:00:00Z")
+        fixture["expected"]["entities"] = [{"ref": "e1", "kind": "project", "name": "Pilot", "aliases": []}]
+        for ids, ok in ((["s1", "s2", "s3"], True), (["s1", "s3"], False), (["s3", "s2"], False)):
+            fixture["expected"]["assertions"] = [{"ref": "a1", "subject": "e1", "evidence": [
+                {"source": "m1", "segmentIDs": ids, "quote": "approve the pilot"}]}]
+            found = anonymize.fixture_problems(fixture, {"questions": []})
+            self.assertEqual("a1: cited segments are not consecutive and in order" in found, not ok)
+
+
 if __name__ == "__main__":
     unittest.main()

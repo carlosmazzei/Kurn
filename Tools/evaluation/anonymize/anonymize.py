@@ -146,7 +146,8 @@ def ends_in_one(tokens, first, last):
     if tokens[last][3].casefold() not in ONES:
         return False
     before = last - 1
-    if before > first and tokens[before][3].casefold() in ("e", "and"):
+    # Only the Portuguese "e": an English "and" before "one" usually opens a new clause ("twenty and one declined").
+    if before > first and tokens[before][3].casefold() == "e":
         before -= 1
     return before >= first and tokens[before][3].casefold() in TENS
 
@@ -159,7 +160,7 @@ def pseudonymize_text(text, seed=1, terms=(), keep=(), strict=True):
     rng = random.Random(seed)
     entities = entity_words(text, terms, keep, strict)
     pseudo = Pseudonyms(rng, {m.group(0) for m in re.finditer(WORD, text)})
-    month_map = {}
+    month_map, dates = {}, {}
     for names in MONTHS.values():
         order = list(range(12))
         while any(i == j for i, j in zip(order, range(12))):
@@ -189,9 +190,10 @@ def pseudonymize_text(text, seed=1, terms=(), keep=(), strict=True):
             following = [t[3].casefold() for t in tokens[index + 1:index + 3]]
             if (following[:1] and following[0] in month_map) or (
                     len(following) == 2 and following[0] in ("de", "of") and following[1] in month_map):
-                replacement = str(rng.randint(1, 28))  # a day of the month stays a possible day
+                # a day of the month stays a possible day; the same day or year is replaced the same way each time
+                replacement = dates.setdefault(("day", word), str(rng.randint(1, 28)))
             elif re.fullmatch(r"(19|20)\d\d", word):
-                replacement = str(rng.choice([y for y in range(2018, 2031) if str(y) != word]))
+                replacement = dates.setdefault(("year", word), str(rng.choice([y for y in range(2018, 2031) if str(y) != word])))
             else:
                 replacement = pseudo.number(word)
         elif key in month_map:
@@ -274,6 +276,7 @@ def strings(value):
 def fixture_problems(fixture, questions):
     found = []
     segments = {(s["id"], seg["id"]): seg for s in fixture["sources"] for seg in s["segments"]}
+    positions = {(s["id"], seg["id"]): index for s in fixture["sources"] for index, seg in enumerate(s["segments"])}
     entities = {e["ref"] for e in fixture["expected"]["entities"]}
     assertions = {a["ref"]: a for a in fixture["expected"]["assertions"]}
     forbidden = fixture["expected"]["mustNotAssert"]
@@ -290,6 +293,11 @@ def fixture_problems(fixture, questions):
         if not item["segmentIDs"]:
             found.append(f"{owner}: evidence cites no segment")
         texts = []
+        places = [positions.get((item["source"], segment_id)) for segment_id in item["segmentIDs"]]
+        # The app only accepts evidence over consecutive segments in transcript order: a skipped "not" would change the meaning.
+        known = bool(places) and all(place is not None for place in places)
+        if known and places != list(range(places[0], places[0] + len(places))):
+            found.append(f"{owner}: cited segments are not consecutive and in order")
         for segment_id in item["segmentIDs"]:
             segment = segments.get((item["source"], segment_id))
             if segment is None:
