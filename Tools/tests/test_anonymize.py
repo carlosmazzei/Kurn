@@ -1,3 +1,4 @@
+import os
 import io
 import re
 import json
@@ -168,6 +169,76 @@ class FixtureTests(unittest.TestCase):
             {"source": "m1", "segmentIDs": ["s1"], "quote": "The pilot is done"}]}]
         questions = {"questions": [{"id": "q1", "fixture": "x", "expected": ["a1"], "forbidden": [], "citable": ["m1/s1"]}]}
         self.assertEqual(anonymize.fixture_problems(fixture, questions), [])
+
+
+class ReviewFixesTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.addCleanup(self.tmp.cleanup)
+
+    def test_a_highlighted_segment_is_still_a_segment(self):
+        self.assertEqual(anonymize.parse("⭐ **[0:05] Speaker 1:** keep this line"), [(5, "Speaker 1", "keep this line")])
+
+    def test_a_number_ending_in_one_is_replaced_whole_and_a_figure_is_replaced_the_same_way_each_time(self):
+        text, _ = anonymize.pseudonymize_text("we had twenty one cases and 4500 cases then 4500 again", seed=3)
+        self.assertNotRegex(text, r"\bone\b")
+        figures = re.findall(r"\b\d{4}\b", text)
+        self.assertEqual(len(figures), 2)
+        self.assertEqual(figures[0], figures[1])
+
+    def test_an_early_repeat_of_a_prefix_does_not_hide_a_long_copied_run(self):
+        original = " ".join(["a b c d e pausa"] * 25) + " a b c d e f g h i"
+        candidate = "a b c d e f g h i " + " ".join(f"novo{n}" for n in range(300))
+        result = anonymize.audit(original, candidate, strict=False)
+        self.assertEqual(result["longest_run"], 9)
+
+    def test_an_audit_with_no_recognised_segments_fails_instead_of_passing(self):
+        original = self.dir / "o.md"
+        original.write_text("**[0:00] Speaker 1:** some words here\n", encoding="utf-8")
+        flowing = self.dir / "c.md"
+        flowing.write_text("some words here without headers\n", encoding="utf-8")
+        code, _, err = run("audit", "--original", str(original), "--candidate", str(flowing))
+        self.assertEqual(code, 1)
+        self.assertIn("no segments", err)
+        code, _, err = run("audit", "--original", str(flowing), "--candidate", str(original))
+        self.assertEqual(code, 1)
+
+    def test_the_mapping_is_private_from_the_moment_it_exists(self):
+        source = self.dir / "in.md"
+        source.write_text("**[0:00] Speaker 1:** Zorblax joined.\n", encoding="utf-8")
+        old = os.umask(0o022)
+        try:
+            code, _, _ = run("pseudonymize", "--in", str(source), "--out", str(self.dir / "o.md"),
+                             "--map", str(self.dir / "map.json"))
+        finally:
+            os.umask(old)
+        self.assertEqual(code, 0)
+        self.assertEqual((self.dir / "map.json").stat().st_mode & 0o777, 0o600)
+
+    def sound(self):
+        fixture = anonymize.scaffold([(0, "S1", "The pilot is done."), (30, "S2", "Rollout next quarter.")],
+                                     "x", "en", "2026-11-06T12:00:00Z")
+        fixture["expected"]["entities"] = [{"ref": "e1", "kind": "project", "name": "Pilot", "aliases": []}]
+        fixture["expected"]["assertions"] = [{"ref": "a1", "subject": "e1", "evidence": [
+            {"source": "m1", "segmentIDs": ["s1", "s2"], "quote": "Rollout next"}]}]
+        return fixture
+
+    def test_a_quote_in_one_of_the_cited_segments_is_accepted_and_duplicates_are_caught(self):
+        questions = {"questions": []}
+        fixture = self.sound()
+        self.assertEqual(anonymize.fixture_problems(fixture, questions), [])
+        fixture["expected"]["assertions"].append(dict(fixture["expected"]["assertions"][0]))
+        fixture["expected"]["entities"].append(dict(fixture["expected"]["entities"][0]))
+        fixture["sources"].append({"id": "m1", "segments": []})
+        found = anonymize.fixture_problems(fixture, questions)
+        for label in ("duplicate assertion ref", "duplicate entity ref", "duplicate source id"):
+            self.assertIn(label, found)
+
+    def test_evidence_that_cites_no_segment_is_a_problem(self):
+        fixture = self.sound()
+        fixture["expected"]["assertions"][0]["evidence"][0]["segmentIDs"] = []
+        self.assertIn("a1: evidence cites no segment", anonymize.fixture_problems(fixture, {"questions": []}))
 
 
 if __name__ == "__main__":

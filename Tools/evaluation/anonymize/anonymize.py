@@ -16,12 +16,13 @@ is dropped, since it identifies the meeting.
 
 import argparse
 import json
+import os
 import random
 import re
 import sys
 from pathlib import Path
 
-LINE = re.compile(r"^\*\*\[((?:\d+:)?\d+:\d{2})\]\s*([^:*]+?):\*\*\s*(.*)$")
+LINE = re.compile(r"^(?:⭐\s*)?\*\*\[((?:\d+:)?\d+:\d{2})\]\s*([^:*]+?):\*\*\s*(.*)$")
 NUM = r"\d+(?:[.,]\d+)*"
 WORD = r"[^\W\d_]+(?:['’\-][^\W\d_]+)*"
 TOKEN = re.compile(f"({NUM})|({WORD})")
@@ -97,6 +98,7 @@ def numbers_in(text):
 class Pseudonyms:
     def __init__(self, rng, taken):
         self.rng, self.taken, self.names, self.digits = rng, {t.casefold() for t in taken}, {}, {}
+        self.numbers = {}
 
     def name(self, original, acronym):
         key = original.casefold()
@@ -113,6 +115,8 @@ class Pseudonyms:
 
     def number(self, text):
         """The same shape (digit count, separators) with other digits; never the original."""
+        if text in self.numbers:
+            return self.numbers[text]
         digits = sum(c.isdigit() for c in text)
         for _ in range(50):
             out, first = [], True
@@ -123,12 +127,28 @@ class Pseudonyms:
                 else:
                     out.append(char)
             if "".join(out) != text or digits == 0:
-                return "".join(out)
-        return text[::-1]
+                self.numbers[text] = "".join(out)
+                return self.numbers[text]
+        self.numbers[text] = text[::-1]
+        return self.numbers[text]
 
     def word_number(self, magnitude):
         low = 10 ** max(magnitude - 1, 0)
         return str(self.rng.randint(low, 10 * low - 1))
+
+
+TENS = set("vinte trinta quarenta cinquenta sessenta setenta oitenta noventa twenty thirty forty fifty sixty seventy eighty ninety".split())
+ONES = {"um", "uma", "one"}
+
+
+def ends_in_one(tokens, first, last):
+    """"vinte e um" / "twenty one": the final one is part of the quantity, unlike a pronoun after a number."""
+    if tokens[last][3].casefold() not in ONES:
+        return False
+    before = last - 1
+    if before > first and tokens[before][3].casefold() in ("e", "and"):
+        before -= 1
+    return before >= first and tokens[before][3].casefold() in TENS
 
 
 def match_case(original, replacement):
@@ -159,7 +179,7 @@ def pseudonymize_text(text, seed=1, terms=(), keep=(), strict=True):
                 if nxt[2] or "\n" in gap or gap.strip() or nxt[3].casefold() not in NUMBER_WORDS | BRIDGES:
                     break
                 last += 1
-            while last > index and tokens[last][3].casefold() in BRIDGES:
+            while last > index and tokens[last][3].casefold() in BRIDGES and not ends_in_one(tokens, index, last):
                 last -= 1
             magnitude = 4 if any(tokens[k][3].casefold() in ("mil", "thousand") for k in range(index, last + 1)) else 2
             out += [text[cursor:start], pseudo.word_number(magnitude)]
@@ -219,7 +239,7 @@ def audit(original, candidate, terms=(), keep=(), gram=5, strict=True):
         if not positions:
             continue
         shared += 1
-        for j in positions[:20]:
+        for j in positions:
             run = gram
             while i + run < len(cand) and j + run < len(base) and cand[i + run] == base[j + run]:
                 run += 1
@@ -257,16 +277,28 @@ def fixture_problems(fixture, questions):
     entities = {e["ref"] for e in fixture["expected"]["entities"]}
     assertions = {a["ref"]: a for a in fixture["expected"]["assertions"]}
     forbidden = fixture["expected"]["mustNotAssert"]
+    # The evaluation builds dictionaries keyed by these and stops on a repeat, so a copied entry must be caught here.
+    for label, ids in (("source id", [s["id"] for s in fixture["sources"]]),
+                       ("entity ref", [e["ref"] for e in fixture["expected"]["entities"]]),
+                       ("assertion ref", [a["ref"] for a in fixture["expected"]["assertions"]])):
+        if len(ids) != len(set(ids)):
+            found.append(f"duplicate {label}")
     if len(segments) != sum(len(s["segments"]) for s in fixture["sources"]):
         found.append("duplicate segment id")
 
     def evidence(owner, item):
+        if not item["segmentIDs"]:
+            found.append(f"{owner}: evidence cites no segment")
+        texts = []
         for segment_id in item["segmentIDs"]:
             segment = segments.get((item["source"], segment_id))
             if segment is None:
                 found.append(f"{owner}: unknown segment {item['source']}/{segment_id}")
-            elif item["quote"] not in segment["text"]:
-                found.append(f"{owner}: quote not verbatim in {item['source']}/{segment_id}")
+            else:
+                texts.append(segment["text"])
+        # A quote may sit in one cited segment or run across the cited ones in order.
+        if texts and not any(item["quote"] in text for text in texts) and item["quote"] not in " ".join(texts):
+            found.append(f"{owner}: quote not verbatim in {item['source']}/{','.join(item['segmentIDs'])}")
 
     for ref, item in assertions.items():
         for key in ("subject", "object"):
@@ -353,7 +385,10 @@ def main(argv=None):
         pieces = joined.split("\n")
         converted = [(s, sp, pieces[i]) for i, (s, sp, _) in enumerate(segments)]
         Path(args.out).write_text(render(converted), encoding="utf-8")
-        map_path.write_text(json.dumps(names, ensure_ascii=False, indent=2), encoding="utf-8")
+        # Created private from the start: a later chmod leaves a window in which another user could open it.
+        descriptor = os.open(map_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(names, ensure_ascii=False, indent=2))
         map_path.chmod(0o600)
         print(f"{len(segments)} segments, {len(names)} names replaced. Mapping written outside the repository; "
               f"it is the key to the original, keep it private. Now read the result and rewrite it, then run audit.")
@@ -365,9 +400,19 @@ def main(argv=None):
         print(f"{len(segments)} segments written; fill `expected`, `caseSegments` and the questions by hand.")
         return 0
 
-    original = "\n".join(text for _, _, text in parse(Path(args.original).read_text(encoding="utf-8")))
+    original_segments = parse(Path(args.original).read_text(encoding="utf-8"))
+    if not original_segments:
+        print("FAIL: the original has no segments in the export format (`**[m:ss] Speaker N:** text`), so nothing can be compared",
+              file=sys.stderr)
+        return 1
+    original = "\n".join(text for _, _, text in original_segments)
     if args.command == "audit":
-        candidate = "\n".join(text for _, _, text in parse(Path(args.candidate).read_text(encoding="utf-8")))
+        candidate_segments = parse(Path(args.candidate).read_text(encoding="utf-8"))
+        if not candidate_segments:
+            print("FAIL: the candidate has no segments in the export format (`**[m:ss] Speaker N:** text`); keep the "
+                  "timestamp and speaker headers when rewriting", file=sys.stderr)
+            return 1
+        candidate = "\n".join(text for _, _, text in candidate_segments)
         failures = []
     else:
         fixture = json.loads(Path(args.fixture).read_text(encoding="utf-8"))

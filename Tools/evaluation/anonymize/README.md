@@ -26,8 +26,8 @@ Title, date and duration are dropped: they identify the meeting.
 1. **Pseudonymize** (mechanical first pass). Names, acronyms and capitalised
    terms become invented ones; figures keep their shape but change value; number
    words become digits; dates move (days stay 1–28, years stay 2018–2030,
-   months are deranged consistently). The mapping from real to invented values
-   is written to `--map`, mode 600. The tool **refuses to write the map inside a
+   months are deranged consistently). The mapping from real to invented names
+   (figures and dates are replaced consistently but not recorded) is written to `--map`, created with mode 600. The tool **refuses to write the map inside a
    git repository**; keep it somewhere private.
 
    ```
@@ -40,7 +40,7 @@ Title, date and duration are dropped: they identify the meeting.
    looking like it), `--loose` (turn off strict detection, where an unseen
    capitalised sentence-initial word of four or more letters counts as a name).
 
-2. **Rewrite by hand** (or with a local model). Replacement is not
+2. **Rewrite by hand** (or with a local model; keep the `**[m:ss] Speaker N:**` headers, which `audit` needs). Replacement is not
    anonymization: sentence structure, rare phrasing and the order of ideas still
    identify a meeting. Paraphrase every segment until the text is yours, keeping
    the facts the questions need.
@@ -79,6 +79,9 @@ Title, date and duration are dropped: they identify the meeting.
 6. For a local run, put the fixture at `DIR/knowledge/<id>.json` and the questions at
    `DIR/knowledge-questions/questions.json` (the layout `synthetic_meetings/generate.py`
    writes) and point `KURN_ASK_EVAL_CORPUS` at `DIR`. The paid workflow never sees it.
+   **A local run still sends the fixture's text to the providers you give keys for**
+   (the answering model and the judge). Do that only for text you have rewritten and
+   audited, and only to providers you are allowed to send it to.
 
 ## What the audit does not do
 
