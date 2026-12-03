@@ -126,6 +126,7 @@ final class WikiCoordinator {
               settings.wikiEnabled || trigger == .explicit else { return .skipped }
         let provider = settings.wikiGenerationProvider
         guard !localOnly || provider.kind == .appleOnDevice else { return .skipped }
+        guard settings.allowsCloudSend(to: provider, trigger: trigger) else { return .skipped }
         let model = settings.wikiGenerationModel
         let generator = Self.generatorIdentifier(provider: provider, model: model)
         let text = meeting.assembledContextText()
@@ -179,6 +180,11 @@ final class WikiCoordinator {
         }
         guard settings.wikiGenerationProvider == work.provider, settings.wikiGenerationModel == work.model else {
             throw KnowledgeWorkObsolete.providerChanged
+        }
+        // Checked where the request starts; a build already sending finishes under the grant it started with.
+        let trigger: ProviderAutomationTrigger = handle.isExplicit || work.explicitlyRequested ? .explicit : .automatic
+        guard settings.allowsCloudSend(to: work.provider, trigger: trigger) else {
+            throw KnowledgeJobDeferred(reason: .cloudReviewRequired)
         }
         let requestedMeetingID = work.meetingID
         guard let meeting = try modelContext.fetch(FetchDescriptor<Meeting>(predicate: #Predicate { $0.id == requestedMeetingID })).first else {
@@ -283,7 +289,8 @@ final class WikiCoordinator {
     /// the feature is off or no API key is available. Low priority, cancellable.
     func backfill() async {
         guard appSettings?.wikiEnabled ?? false, !isBackfilling,
-              let settings = appSettings, hasProviderKey else { return }
+              let settings = appSettings, hasProviderKey,
+              settings.allowsCloudSend(to: settings.wikiGenerationProvider, trigger: .automatic) else { return }
         isBackfilling = true
         defer { isBackfilling = false }
 

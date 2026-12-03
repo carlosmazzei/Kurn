@@ -47,7 +47,10 @@ final class AppSettings {
     var aiProviderID: String {
         didSet {
             defaults.set(aiProviderID, forKey: Keys.provider)
-            grantCloudConsent(aiProvider, for: .onRequest)
+            // A fallback never brings back a destination whose permissions were all removed.
+            if !isRepointingSelection || !cloudConsents.isWithdrawn(cloudConsentDestination(for: aiProvider)) {
+                grantCloudConsent(aiProvider, for: .onRequest)
+            }
             guard wikiEnabled || correctionEnabled || aiTitleCloudEnabled else { return }
             if !isRepointingSelection {
                 grantCloudConsent(aiProvider, for: .automatic)
@@ -130,7 +133,7 @@ final class AppSettings {
     /// "synthesis" questions are answered over the articles instead of raw
     /// passages.
     var wikiEnabled: Bool {
-        didSet { defaults.set(wikiEnabled, forKey: Keys.wikiEnabled); if wikiEnabled { grantCloudConsent(aiProvider, for: .automatic) } }
+        didSet { defaults.set(wikiEnabled, forKey: Keys.wikiEnabled); if wikiEnabled { grantCloudConsent(wikiGenerationProvider, for: .automatic) } }
     }
 
     /// Whether the opt-in LLM transcription-correction stage runs after fusion,

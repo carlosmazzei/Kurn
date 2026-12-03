@@ -15,7 +15,7 @@ struct PrivacyCoverView: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 14) {
                 Image(systemName: "lock.fill")
-                    .font(.system(size: 46))
+                    .font(.largeTitle)
                     .foregroundStyle(Theme.textSecondary)
                     .accessibilityHidden(true)
                 Text("Kurn")

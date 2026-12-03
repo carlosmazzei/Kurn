@@ -549,7 +549,7 @@ private extension RecorderContent {
             VStack(spacing: 14) {
                 Spacer()
                 Image(systemName: "mic.slash")
-                    .font(.system(size: 44))
+                    .font(.largeTitle)
                     .foregroundStyle(.white.opacity(0.6))
                     .accessibilityHidden(true)
                 Text(NSLocalizedString("recorder.permission.title", comment: "Mic permission"))

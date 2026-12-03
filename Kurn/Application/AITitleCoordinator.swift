@@ -59,7 +59,7 @@ final class AITitleCoordinator {
             trigger: trigger,
             provider: provider,
             cloudEnabled: settings.aiTitleCloudEnabled
-        ) else {
+        ), settings.allowsCloudSend(to: provider, trigger: trigger) else {
             AppLog.transcription.atInfo.info("AI title: automatic cloud title not enabled")
             return nil
         }
