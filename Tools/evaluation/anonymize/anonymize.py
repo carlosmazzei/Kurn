@@ -191,9 +191,18 @@ def pseudonymize_text(text, seed=1, terms=(), keep=(), strict=True):
             if (following[:1] and following[0] in month_map) or (
                     len(following) == 2 and following[0] in ("de", "of") and following[1] in month_map):
                 # a day of the month stays a possible day; the same day or year is replaced the same way each time
-                replacement = dates.setdefault(("day", word.lstrip("0")), str(rng.randint(1, 28)))
+                replacement = dates.get(("day", word.lstrip("0")))
+                if replacement is None:
+                    used = {v for (kind, _), v in dates.items() if kind == "day"}
+                    free = [d for d in range(1, 29) if str(d) not in used] or list(range(1, 29))
+                    replacement = dates[("day", word.lstrip("0"))] = str(rng.choice(free))
             elif re.fullmatch(r"(19|20)\d\d", word):
-                replacement = dates.setdefault(("year", word), str(rng.choice([y for y in range(2018, 2031) if str(y) != word])))
+                replacement = dates.get(("year", word))
+                if replacement is None:
+                    used = {v for (kind, _), v in dates.items() if kind == "year"}
+                    free = [y for y in range(2018, 2031) if str(y) != word and str(y) not in used] or [
+                        y for y in range(2018, 2031) if str(y) != word]
+                    replacement = dates[("year", word)] = str(rng.choice(free))
             else:
                 replacement = pseudo.number(word)
         elif key in month_map:
@@ -289,14 +298,14 @@ def fixture_problems(fixture, questions):
     if len(segments) != sum(len(s["segments"]) for s in fixture["sources"]):
         found.append("duplicate segment id")
 
-    def evidence(owner, item):
+    def evidence(owner, item, consecutive=True):
         if not item["segmentIDs"]:
             found.append(f"{owner}: evidence cites no segment")
         texts = []
         places = [positions.get((item["source"], segment_id)) for segment_id in item["segmentIDs"]]
         # The app only accepts evidence over consecutive segments in transcript order: a skipped "not" would change the meaning.
         known = bool(places) and all(place is not None for place in places)
-        if known and places != list(range(places[0], places[0] + len(places))):
+        if consecutive and known and places != list(range(places[0], places[0] + len(places))):
             found.append(f"{owner}: cited segments are not consecutive and in order")
         for segment_id in item["segmentIDs"]:
             segment = segments.get((item["source"], segment_id))
@@ -315,7 +324,8 @@ def fixture_problems(fixture, questions):
         for entry in item["evidence"]:
             evidence(ref, entry)
     for index, item in enumerate(forbidden):
-        evidence(f"forbidden {index}", item)
+        # A refusal's segments are read one by one by the judge (a tempting span plus context), not as one quote.
+        evidence(f"forbidden {index}", item, consecutive=False)
     for question in questions["questions"]:
         if question["fixture"] != fixture["id"]:
             found.append(f"{question['id']}: wrong fixture")
@@ -387,6 +397,10 @@ def main(argv=None):
         if repository_root(map_path.parent):
             print("refusing to write the mapping inside a git repository: it would reverse the anonymization", file=sys.stderr)
             return 2
+        if map_path.exists() and not os.access(map_path, os.W_OK):
+            print("refusing to replace a write-protected mapping: it is the key to another meeting; choose another --map",
+                  file=sys.stderr)
+            return 2
         segments = parse(Path(args.source).read_text(encoding="utf-8"))
         # One mapping for the whole meeting, so a name is the same everywhere.
         joined, names = pseudonymize_text("\n".join(t for _, _, t in segments), args.seed, read_list(args.terms), read_list(args.keep), not args.loose)
@@ -394,12 +408,14 @@ def main(argv=None):
         converted = [(s, sp, pieces[i]) for i, (s, sp, _) in enumerate(segments)]
         Path(args.out).write_text(render(converted), encoding="utf-8")
         # Created private from the start: a later chmod leaves a window in which another user could open it.
-        # An existing file would keep its own, possibly wider, mode: replace it rather than truncate it.
-        map_path.unlink(missing_ok=True)
-        descriptor = os.open(map_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        # Written private to a temporary file beside it and then swapped in, so a reader never sees a wider mode and an
+        # existing map is never truncated half-way.
+        temporary = map_path.with_name(f".{map_path.name}.{os.getpid()}.tmp")
+        temporary.unlink(missing_ok=True)
+        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             handle.write(json.dumps(names, ensure_ascii=False, indent=2))
-        map_path.chmod(0o600)
+        os.replace(temporary, map_path)
         print(f"{len(segments)} segments, {len(names)} names replaced. Mapping written outside the repository; "
               f"it is the key to the original, keep it private. Now read the result and rewrite it, then run audit.")
         return 0

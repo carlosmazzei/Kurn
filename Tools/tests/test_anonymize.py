@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -269,6 +270,29 @@ class ReviewFixesTests(unittest.TestCase):
         text, _ = anonymize.pseudonymize_text("em 05 de março e de novo 5 de março", seed=5)
         first, second = re.findall(r"(\d+) de \w+", text)
         self.assertEqual(int(first), int(second))
+
+
+    def test_distinct_days_stay_distinct_and_a_write_protected_map_is_never_replaced(self):
+        text, _ = anonymize.pseudonymize_text("dia 3 de março, dia 4 de março, dia 5 de março e dia 6 de março", seed=7)
+        days = re.findall(r"dia (\d+) de", text)
+        self.assertEqual(len(set(days)), 4)
+        source = self.dir / "in.md"
+        source.write_text("**[0:00] Speaker 1:** Zorblax joined.\n", encoding="utf-8")
+        existing = self.dir / "map.json"
+        existing.write_text("first meeting", encoding="utf-8")
+        existing.chmod(0o400)
+        # root ignores file modes, so state the protection the way the tool asks for it
+        with mock.patch.object(anonymize.os, "access", return_value=False):
+            code, _, err = run("pseudonymize", "--in", str(source), "--out", str(self.dir / "o.md"), "--map", str(existing))
+        self.assertEqual(code, 2)
+        self.assertIn("write-protected", err)
+        self.assertEqual(existing.read_text(encoding="utf-8"), "first meeting")
+
+    def test_a_refusal_may_cite_separate_segments_but_an_assertion_may_not(self):
+        fixture = anonymize.scaffold([(0, "S", "Close the project?"), (5, "S", "Other topic"), (9, "S", "It was not approved")],
+                                     "x", "en", "2026-11-06T12:00:00Z")
+        fixture["expected"]["mustNotAssert"] = [{"source": "m1", "segmentIDs": ["s1", "s3"], "quote": "Close the project"}]
+        self.assertEqual(anonymize.fixture_problems(fixture, {"questions": []}), [])
 
 
 if __name__ == "__main__":
