@@ -387,7 +387,8 @@ struct KnowledgeWikiProjectionTests {
 
     @Test func restrictedRedirectTargetsDoNotLeakNamesIDsOrAliases() async throws {
         let f = try fixture(count: 2)
-        try await compile(f, meetingID: f.meetings[0].id)
+        // A second fact over the same entities in the selected meeting reuses the cached refusal.
+        try await compile(f, meetingID: f.meetings[0].id, withBlock: true)
         try await compile(f, meetingID: f.meetings[1].id)
         let all = try await snapshot(f)
         let first = try #require(all.wiki.facts.first { $0.source.meetingID == f.meetings[0].id })

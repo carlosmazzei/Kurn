@@ -33,8 +33,25 @@ enum KnowledgeWikiSourceRows {
         return sources
     }
 
+    /// What one snapshot has already proved, so the cost of a read follows its distinct compilations and entities
+    /// rather than its facts: every assertion of a compilation shares one job and its provenance, and the facts
+    /// naming an entity share one redirect path and one origin proof. Lives for a single read; nothing is kept.
+    private final class ReadMemo {
+        enum Job {
+            case foreign
+            case current(identity: KnowledgeCompilationIdentity, provenance: KnowledgeCommitProvenance)
+        }
+
+        var jobs: [UUID: Job] = [:]
+        var paths: [UUID: [UUID: KnowledgeEntity]] = [:]
+        var proven: Set<UUID> = []
+        var denied: Set<Set<UUID>> = []
+        let proofs = KnowledgeEntityOriginRows.ProofCache()
+    }
+
     static func snapshot(sources: [KnowledgeStoreSnapshot], in context: ModelContext) throws -> KnowledgeWikiProjectionSnapshot {
         guard let first = sources.first else { throw KnowledgeWikiStoreError.scopeDenied }
+        let memo = ReadMemo()
         var facts: [KnowledgeWikiSnapshot.Fact] = []
         var entities: [UUID: KnowledgeWikiSnapshot.Entity] = [:]
         for source in sources {
@@ -45,16 +62,24 @@ enum KnowledgeWikiSourceRows {
             guard rows.count <= KnowledgeWikiProjector.factLimit else { throw KnowledgeWikiProjectionError.projectionLimit }
             for row in rows {
                 try Task.checkCancellation()
-                guard let origin = try origin(row, source: source, in: context) else { continue }
+                guard let origin = try origin(row, source: source, memo: memo, in: context) else { continue }
                 guard let fact = try KnowledgeWikiFactRows.fact(row, origin: origin, source: source, in: context) else { continue }
                 let ids = Set([row.subjectEntityID] + (row.objectEntityID.map { [$0] } ?? []))
                 var paths: [UUID: KnowledgeEntity] = [:]
-                for id in ids { paths.merge(try KnowledgeEntityOriginRows.targetPath(id, in: context)) { old, _ in old } }
+                for id in ids {
+                    if memo.paths[id] == nil { memo.paths[id] = try KnowledgeEntityOriginRows.targetPath(id, in: context) }
+                    paths.merge(memo.paths[id] ?? [:]) { old, _ in old }
+                }
+                let reached = Set(paths.keys)
+                guard !memo.denied.contains(reached) else { continue }
                 do {
-                    _ = try KnowledgeEntityOriginRows.prove(Set(paths.keys), sources: sources, in: context)
+                    let unproven = reached.subtracting(memo.proven)
+                    _ = try KnowledgeEntityOriginRows.prove(unproven, sources: sources, cache: memo.proofs, in: context)
+                    memo.proven.formUnion(unproven)
                 } catch KnowledgeEntityStoreError.scopeDenied {
                     // A redirect outside the explicitly selected sources must
                     // disclose neither its target nor its name/aliases.
+                    memo.denied.insert(reached)
                     continue
                 }
                 let values = try paths.values.map { try entity($0) }
@@ -79,17 +104,29 @@ enum KnowledgeWikiSourceRows {
             aliases: try KnowledgeEntityResolutionRows.decode([String].self, row.aliasesData), targetID: row.mergedIntoID)
     }
 
-    private static func origin(_ row: KnowledgeAssertion, source: KnowledgeStoreSnapshot, in context: ModelContext) throws -> Origin? {
+    private static func origin(_ row: KnowledgeAssertion, source: KnowledgeStoreSnapshot, memo: ReadMemo,
+                               in context: ModelContext) throws -> Origin? {
         let revisionID = row.revisionID
-        guard let revision = try context.fetch(FetchDescriptor<KnowledgeRevision>(predicate: #Predicate { $0.id == revisionID })).first,
-              let jobID = revision.jobID,
-              let job = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.id == jobID })).first,
-              let identity = KnowledgeCompilationIdentity(idempotencyKey: job.idempotencyKey) else { throw KnowledgeWikiStoreError.invalidCanonical }
-        guard identity.scope == source.scope, revision.policyRevisionKey == source.policyRevisionKey else { return nil }
-        _ = try KnowledgeEntityOriginRows.entityIDs(job, source: source, historicalPolicies: false, in: context)
+        let job: ReadMemo.Job
+        if let known = memo.jobs[revisionID] {
+            job = known
+        } else {
+            guard let revision = try context.fetch(FetchDescriptor<KnowledgeRevision>(predicate: #Predicate { $0.id == revisionID })).first,
+                  let jobID = revision.jobID,
+                  let jobRow = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.id == jobID })).first,
+                  let identity = KnowledgeCompilationIdentity(idempotencyKey: jobRow.idempotencyKey) else { throw KnowledgeWikiStoreError.invalidCanonical }
+            if identity.scope == source.scope, revision.policyRevisionKey == source.policyRevisionKey {
+                _ = try KnowledgeEntityOriginRows.entityIDs(jobRow, source: source, historicalPolicies: false, in: context)
+                job = .current(identity: identity, provenance: try KnowledgeEntityResolutionRows.decode(KnowledgeCommitProvenance.self,
+                                                                                                      jobRow.checkpointData ?? Data()))
+            } else {
+                job = .foreign
+            }
+            memo.jobs[revisionID] = job
+        }
+        guard case let .current(identity, provenance) = job else { return nil }
         guard row.extractorVersion == identity.extractorVersion, row.contextID == source.contextID,
               row.predicateRegistryVersion == KnowledgePredicate.registryVersion else { throw KnowledgeWikiStoreError.invalidCanonical }
-        let provenance = try KnowledgeEntityResolutionRows.decode(KnowledgeCommitProvenance.self, job.checkpointData ?? Data())
         var origins: [Origin] = []
         for recording in provenance.recordings {
             for pass in recording.passes where pass.assertionIDs.values.contains(row.id) {
