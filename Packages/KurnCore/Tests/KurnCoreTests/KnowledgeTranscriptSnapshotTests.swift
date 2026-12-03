@@ -66,12 +66,28 @@ struct KnowledgeTranscriptSnapshotTests {
         #expect(try KnowledgeEvidenceValidator(segments: snapshot.sourceSegments).validate(claim).get().normalizedQuote == first.text)
     }
 
+    @Test func aSegmentWithNoDurationIsCitableThroughAOneMillisecondAnchor() throws {
+        var instant = segment()
+        instant.startTime = 5
+        instant.endTime = 5
+        let snapshot = try KnowledgeTranscriptSnapshot(segments: [instant], language: "pt")
+        #expect(snapshot.sourceSegments[0].startMs == 5_000)
+        #expect(snapshot.sourceSegments[0].endMs == 5_001)
+        let claim = KnowledgeEvidenceClaim(segmentIDs: [snapshot.sourceSegments[0].id], quote: instant.text)
+        #expect(try KnowledgeEvidenceValidator(segments: snapshot.sourceSegments).validate(claim).get().endMs == 5_001)
+        // Its exact times stay in the revision: another instant is another fingerprint.
+        var later = instant
+        later.startTime = 6
+        later.endTime = 6
+        #expect(try KnowledgeTranscriptSnapshot(segments: [later], language: "pt").canonicalData != snapshot.canonicalData)
+    }
+
     @Test func malformedSourcesFailClosedWithoutTrapping() {
         let base = segment()
         #expect(throws: KnowledgeTranscriptSnapshotError.duplicateSegmentID) {
             try KnowledgeTranscriptSnapshot(segments: [base, base], language: "pt")
         }
-        for start in [-1, Double.nan, .infinity, .greatestFiniteMagnitude, 2] {
+        for start in [-1, Double.nan, .infinity, .greatestFiniteMagnitude, 3] {
             var invalid = base
             invalid.startTime = start
             #expect(throws: KnowledgeTranscriptSnapshotError.invalidTimeRange) {
