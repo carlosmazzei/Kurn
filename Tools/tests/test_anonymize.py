@@ -207,6 +207,8 @@ class ReviewFixesTests(unittest.TestCase):
     def test_the_mapping_is_private_from_the_moment_it_exists(self):
         source = self.dir / "in.md"
         source.write_text("**[0:00] Speaker 1:** Zorblax joined.\n", encoding="utf-8")
+        (self.dir / "map.json").write_text("old", encoding="utf-8")
+        (self.dir / "map.json").chmod(0o644)  # a pre-existing, readable file must not be written into
         old = os.umask(0o022)
         try:
             code, _, _ = run("pseudonymize", "--in", str(source), "--out", str(self.dir / "o.md"),

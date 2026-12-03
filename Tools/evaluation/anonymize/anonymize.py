@@ -386,7 +386,9 @@ def main(argv=None):
         converted = [(s, sp, pieces[i]) for i, (s, sp, _) in enumerate(segments)]
         Path(args.out).write_text(render(converted), encoding="utf-8")
         # Created private from the start: a later chmod leaves a window in which another user could open it.
-        descriptor = os.open(map_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        # An existing file would keep its own, possibly wider, mode: replace it rather than truncate it.
+        map_path.unlink(missing_ok=True)
+        descriptor = os.open(map_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             handle.write(json.dumps(names, ensure_ascii=False, indent=2))
         map_path.chmod(0o600)
