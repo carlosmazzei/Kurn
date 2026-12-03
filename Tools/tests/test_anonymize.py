@@ -295,5 +295,20 @@ class ReviewFixesTests(unittest.TestCase):
         self.assertEqual(anonymize.fixture_problems(fixture, {"questions": []}), [])
 
 
+    def test_a_directory_as_the_map_is_refused_and_a_refusal_quote_cannot_skip_a_segment(self):
+        source = self.dir / "in.md"
+        source.write_text("**[0:00] Speaker 1:** Zorblax joined.\n", encoding="utf-8")
+        folder = self.dir / "private"
+        folder.mkdir()
+        code, _, err = run("pseudonymize", "--in", str(source), "--out", str(self.dir / "o.md"), "--map", str(folder))
+        self.assertEqual(code, 2)
+        self.assertEqual([p.name for p in self.dir.iterdir() if p.name.endswith(".tmp")], [])
+        fixture = anonymize.scaffold([(0, "S", "The project was"), (5, "S", "not"), (9, "S", "approved after talks")],
+                                     "x", "en", "2026-11-06T12:00:00Z")
+        for quote, ok in (("The project was", True), ("approved after", True), ("The project was approved", False)):
+            fixture["expected"]["mustNotAssert"] = [{"source": "m1", "segmentIDs": ["s1", "s3"], "quote": quote}]
+            self.assertEqual(anonymize.fixture_problems(fixture, {"questions": []}) == [], ok)
+
+
 if __name__ == "__main__":
     unittest.main()

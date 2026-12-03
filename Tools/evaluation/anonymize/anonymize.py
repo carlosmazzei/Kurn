@@ -313,8 +313,15 @@ def fixture_problems(fixture, questions):
                 found.append(f"{owner}: unknown segment {item['source']}/{segment_id}")
             else:
                 texts.append(segment["text"])
-        # A quote may sit in one cited segment or run across the cited ones in order.
-        if texts and not any(item["quote"] in text for text in texts) and item["quote"] not in " ".join(texts):
+        # A quote may sit in one cited segment or run across consecutive ones in order, never across a skipped segment.
+        runs = list(texts)
+        if known:
+            start = 0
+            for index in range(1, len(places) + 1):
+                if index == len(places) or places[index] != places[index - 1] + 1:
+                    runs.append(" ".join(texts[start:index]))
+                    start = index
+        if texts and not any(item["quote"] in text for text in runs):
             found.append(f"{owner}: quote not verbatim in {item['source']}/{','.join(item['segmentIDs'])}")
 
     for ref, item in assertions.items():
@@ -397,6 +404,9 @@ def main(argv=None):
         if repository_root(map_path.parent):
             print("refusing to write the mapping inside a git repository: it would reverse the anonymization", file=sys.stderr)
             return 2
+        if map_path.is_dir():
+            print("--map must name a file, not a directory", file=sys.stderr)
+            return 2
         if map_path.exists() and not os.access(map_path, os.W_OK):
             print("refusing to replace a write-protected mapping: it is the key to another meeting; choose another --map",
                   file=sys.stderr)
@@ -412,10 +422,13 @@ def main(argv=None):
         # existing map is never truncated half-way.
         temporary = map_path.with_name(f".{map_path.name}.{os.getpid()}.tmp")
         temporary.unlink(missing_ok=True)
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            handle.write(json.dumps(names, ensure_ascii=False, indent=2))
-        os.replace(temporary, map_path)
+        try:
+            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(names, ensure_ascii=False, indent=2))
+            os.replace(temporary, map_path)
+        finally:
+            temporary.unlink(missing_ok=True)  # never leave a second copy of the key behind
         print(f"{len(segments)} segments, {len(names)} names replaced. Mapping written outside the repository; "
               f"it is the key to the original, keep it private. Now read the result and rewrite it, then run audit.")
         return 0
