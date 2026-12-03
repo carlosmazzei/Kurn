@@ -111,6 +111,36 @@ struct KnowledgeWikiQueueTests {
         #expect(meeting.wikiArticle == nil)
     }
 
+    @Test func anInterruptedExplicitGenerationIsHeldAgainstAutomaticRepeatsButNotAgainstOtherMeetings() async throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let settings = try makeSettings()
+        settings.wikiEnabled = true
+        settings.aiProviderID = AIProvider.openAI.id
+        let gate = Gate()
+        let llm = DelayedProvider(gate: gate)
+        let queue = KnowledgeJobQueue(container: container)
+        let wiki = WikiCoordinator(modelContext: context, appSettings: settings, providerCircuitBreaker: freshCircuit(),
+            wikiService: WikiService(summaryService: SummaryService(resolveProvider: { _, _ in llm })), isProviderUsable: { _ in true }, jobQueue: queue)
+        let held = try transcribed("Held meeting", in: context)
+        let other = try transcribed("Other meeting", in: context)
+        let task = Task { await wiki.generate(held, trigger: .explicit) }
+        try await wait(gate)
+        queue.setRecording(true)
+        await gate.release()
+        _ = await task.value
+        queue.setRecording(false)
+        await queue.waitUntilIdle()
+        let heldIDs = await queue.heldArticles(provider: settings.wikiGenerationProvider,
+            model: settings.wikiGenerationModel, generation: "")
+        #expect(heldIDs[held.id] != nil)
+        // The automatic backfill must not send the interrupted request again, and it must not hold the circuit
+        // against another meeting on the same provider.
+        await wiki.backfill()
+        #expect(held.wikiArticle == nil)
+        #expect(other.wikiArticle != nil)
+    }
+
     @Test func deletingAMeetingPurgesItsJobsAndALateResponseCannotRecreateThem() async throws {
         let container = try makeContainer()
         let context = container.mainContext

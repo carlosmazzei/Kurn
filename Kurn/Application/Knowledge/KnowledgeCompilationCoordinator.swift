@@ -324,9 +324,8 @@ final class KnowledgeCompilationCoordinator {
             ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "knowledge_compilation", outcome: .succeeded,
                 elapsedSeconds: Date().timeIntervalSince(started)))
         } catch is CancellationError {
-            if handle.work.provider.kind != .appleOnDevice {
-                await providerCircuitBreaker.recordFailure(providerID: handle.work.provider.id, failure: .ambiguous)
-            }
+            // Local cancellation says nothing about the provider: the circuit stays closed, while the
+            // job itself still requires an explicit retry (queue rule).
             ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "knowledge_compilation", outcome: .cancelled,
                 elapsedSeconds: Date().timeIntervalSince(started), code: "interrupted"))
             throw CancellationError()

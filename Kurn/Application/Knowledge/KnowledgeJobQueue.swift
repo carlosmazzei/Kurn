@@ -197,6 +197,19 @@ final class KnowledgeJobQueue {
         activeJobID == handle.id && activeEpoch == executionEpoch && canRun(handle.work) && !Task.isCancelled
     }
 
+    /// Meeting articles the queue holds at `explicit_retry_required` for this configuration and generation:
+    /// a cloud call was interrupted after it started, so only the person's own request may send it again.
+    /// Read from the persisted rows, so it survives a restart and ends with a provider change or Clear.
+    func heldArticles(provider: AIProvider, model: String, generation: String) async -> [UUID: Set<String>] {
+        guard let records = try? await storeHost.writer().queuedJobs(kinds: [KnowledgeJobKind.meetingArticle.rawValue]) else { return [:] }
+        var held: [UUID: Set<String>] = [:]
+        for work in records.filter({ $0.code == "explicit_retry_required" }).compactMap(\.envelope?.work)
+        where work.provider == provider && work.model == model && work.generation == generation {
+            held[work.meetingID, default: []].insert(work.sourceFingerprint)
+        }
+        return held
+    }
+
     func hasLocalWork() async -> Bool {
         guard let records = try? await storeHost.writer().queuedJobs(kinds: Set(handlers.keys)) else { return false }
         return records.contains { $0.envelope.map { eligibility[$0.work.kind.rawValue]?($0.work) ?? true } == true

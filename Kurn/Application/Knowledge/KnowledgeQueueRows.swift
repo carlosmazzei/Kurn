@@ -83,7 +83,8 @@ enum KnowledgeQueueRows {
                 if old.force == requested.force, old.generation == requested.generation,
                    old.provider == requested.provider, old.model == requested.model,
                    old.pipelineVersion == requested.pipelineVersion, old.sourceFingerprint == requested.sourceFingerprint,
-                   old.explicitlyRequested == requested.explicitlyRequested {
+                   old.explicitlyRequested == requested.explicitlyRequested
+                    || (!requested.explicitlyRequested && candidate.lastErrorCode == "explicit_retry_required") {
                     requested = old
                     break
                 }

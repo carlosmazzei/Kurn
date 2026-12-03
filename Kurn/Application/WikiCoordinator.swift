@@ -232,9 +232,8 @@ final class WikiCoordinator {
             ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "wiki_generation", outcome: .succeeded,
                 elapsedSeconds: Date().timeIntervalSince(startedAt)))
         } catch is CancellationError {
-            if work.provider.kind != .appleOnDevice {
-                await providerCircuitBreaker.recordFailure(providerID: work.provider.id, failure: .ambiguous)
-            }
+            // A stop or the app leaving the foreground is local: it says nothing about the provider, so
+            // the circuit stays closed. The job itself still requires an explicit retry (queue rule).
             throw CancellationError()
         } catch KnowledgeQueueError.staleLease {
             throw KnowledgeWorkObsolete.sourceDeleted
@@ -291,8 +290,12 @@ final class WikiCoordinator {
         let generator = Self.generatorIdentifier(
             provider: settings.wikiGenerationProvider, model: settings.wikiGenerationModel
         )
+        // Meetings the queue holds for an explicit retry would only be refused again; skip them so they do
+        // not use the batch or log a deferral on every activation.
+        let held = await jobQueue.heldArticles(provider: settings.wikiGenerationProvider,
+            model: settings.wikiGenerationModel, generation: clearedGeneration)
         let stale = ((try? modelContext.fetch(FetchDescriptor<Meeting>())) ?? [])
-            .filter { needsWiki($0, generator: generator) }
+            .filter { needsWiki($0, generator: generator) && !isHeld($0, in: held) }
             .prefix(Self.backfillBatchLimit)
         guard !stale.isEmpty else { return }
         AppLog.transcription.atNotice.notice("wiki: backfill \(stale.count, privacy: .public) meeting(s)")
@@ -383,6 +386,11 @@ final class WikiCoordinator {
     /// its article was produced by a different provider/model/prompt version.
     /// Content drift (re-transcription) is caught by the completion path, which
     /// runs `generate` and compares the transcript hash there.
+    private func isHeld(_ meeting: Meeting, in held: [UUID: Set<String>]) -> Bool {
+        guard let fingerprints = held[meeting.id] else { return false }
+        return fingerprints.contains(Self.contentHash(meeting.assembledContextText()))
+    }
+
     private func needsWiki(_ meeting: Meeting, generator: String) -> Bool {
         guard meeting.hasAnyTranscript else { return false }
         guard let article = meeting.wikiArticle else { return true }
