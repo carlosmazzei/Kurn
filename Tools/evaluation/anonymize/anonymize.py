@@ -191,7 +191,7 @@ def pseudonymize_text(text, seed=1, terms=(), keep=(), strict=True):
             if (following[:1] and following[0] in month_map) or (
                     len(following) == 2 and following[0] in ("de", "of") and following[1] in month_map):
                 # a day of the month stays a possible day; the same day or year is replaced the same way each time
-                replacement = dates.setdefault(("day", word), str(rng.randint(1, 28)))
+                replacement = dates.setdefault(("day", word.lstrip("0")), str(rng.randint(1, 28)))
             elif re.fullmatch(r"(19|20)\d\d", word):
                 replacement = dates.setdefault(("year", word), str(rng.choice([y for y in range(2018, 2031) if str(y) != word])))
             else:

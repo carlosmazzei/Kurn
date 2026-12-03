@@ -265,5 +265,11 @@ class ReviewFixesTests(unittest.TestCase):
             self.assertEqual("a1: cited segments are not consecutive and in order" in found, not ok)
 
 
+    def test_a_day_written_with_or_without_a_leading_zero_is_replaced_alike(self):
+        text, _ = anonymize.pseudonymize_text("em 05 de março e de novo 5 de março", seed=5)
+        first, second = re.findall(r"(\d+) de \w+", text)
+        self.assertEqual(int(first), int(second))
+
+
 if __name__ == "__main__":
     unittest.main()
