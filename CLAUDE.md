@@ -775,6 +775,14 @@ other. Each failed `knowledge` answer is classified with KurnCore's `KnowledgeAs
 tests in that suite (fixture to read, prompts, verdict parsing, report lines) run in every CI; the K5.4 variants A and B
 (hybrid transcript search, a plain Markdown wiki) and C–F are not built.
 
+**Real meetings never enter the repository.** `Tools/evaluation/anonymize/anonymize.py` (stdlib Python, tested in
+`static-policy` through `Tools/tests/test_anonymize.py` with invented text) is a local-only helper for the owner of a real
+transcript: `pseudonymize` replaces names, figures and dates and writes the real-to-invented map outside any git repository
+(it refuses otherwise), `audit` measures how much wording of the original survives a rewrite (counts only, words with
+`--show`) and fails until it is under the limits, `scaffold` starts a `kurn.knowledge-fixture` from the rewritten text and
+`check-fixture` checks it. Replacement is only a first step; the person paraphrases and decides. Neither the original, an
+intermediate, the map nor a fixture derived from a real meeting is committed or pasted into a PR, issue or log.
+
 **A corpus of long meetings (K7.0).** The golden fixtures are a few segments long, so a transcript fits in the prompt and the
 token saving the knowledge layer is for cannot show. `Tools/evaluation/synthetic_meetings/generate.py` (stdlib Python, tested on
 Linux in `static-policy` through `Tools/tests/test_synthetic_meetings.py`) writes a `kurn.knowledge-fixture` and its questions
