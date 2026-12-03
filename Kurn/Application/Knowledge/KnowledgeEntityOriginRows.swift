@@ -5,6 +5,12 @@ import SwiftData
 /// Discovery is bounded; mutation origin proofs are not a candidate page.
 /// Audits pin exact origin jobs, so undo never depends on recent-job/UUID caps.
 enum KnowledgeEntityOriginRows {
+    /// The entities each compilation introduced, decoded once for the life of one read. A job with nothing to
+    /// offer these sources (another scope or policy) is held as an empty set, which proves nothing.
+    final class ProofCache {
+        var jobEntities: [UUID: Set<UUID>] = [:]
+    }
+
     static func entityIDs(_ job: KnowledgeJob, source: KnowledgeStoreSnapshot, historicalPolicies: Bool,
                           in context: ModelContext) throws -> Set<UUID>? {
         guard let identity = KnowledgeCompilationIdentity(idempotencyKey: job.idempotencyKey) else {
@@ -24,7 +30,7 @@ enum KnowledgeEntityOriginRows {
     }
 
     static func prove(_ required: Set<UUID>, sources: [KnowledgeStoreSnapshot], historicalPolicies: Bool = false,
-                      in context: ModelContext) throws -> [KnowledgeEntityOrigin] {
+                      cache: ProofCache? = nil, in context: ModelContext) throws -> [KnowledgeEntityOrigin] {
         guard !required.isEmpty else { return [] }
         var missing = required
         var origins: [KnowledgeEntityOrigin] = []
@@ -42,7 +48,13 @@ enum KnowledgeEntityOriginRows {
                 descriptor.fetchOffset = offset
                 let jobs = try context.fetch(descriptor)
                 for job in jobs {
-                    guard let ids = try entityIDs(job, source: source, historicalPolicies: historicalPolicies, in: context) else { continue }
+                    let ids: Set<UUID>
+                    if let known = cache?.jobEntities[job.id] {
+                        ids = known
+                    } else {
+                        ids = try entityIDs(job, source: source, historicalPolicies: historicalPolicies, in: context) ?? []
+                        cache?.jobEntities[job.id] = ids
+                    }
                     for id in missing.intersection(ids) {
                         origins.append(KnowledgeEntityOrigin(entityID: id, meetingID: meetingID, jobID: job.id))
                         missing.remove(id)

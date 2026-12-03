@@ -46,6 +46,7 @@ enum KnowledgeWikiSourceRows {
         var paths: [UUID: [UUID: KnowledgeEntity]] = [:]
         var proven: Set<UUID> = []
         var denied: Set<Set<UUID>> = []
+        let proofs = KnowledgeEntityOriginRows.ProofCache()
     }
 
     static func snapshot(sources: [KnowledgeStoreSnapshot], in context: ModelContext) throws -> KnowledgeWikiProjectionSnapshot {
@@ -73,7 +74,7 @@ enum KnowledgeWikiSourceRows {
                 guard !memo.denied.contains(reached) else { continue }
                 do {
                     let unproven = reached.subtracting(memo.proven)
-                    _ = try KnowledgeEntityOriginRows.prove(unproven, sources: sources, in: context)
+                    _ = try KnowledgeEntityOriginRows.prove(unproven, sources: sources, cache: memo.proofs, in: context)
                     memo.proven.formUnion(unproven)
                 } catch KnowledgeEntityStoreError.scopeDenied {
                     // A redirect outside the explicitly selected sources must
