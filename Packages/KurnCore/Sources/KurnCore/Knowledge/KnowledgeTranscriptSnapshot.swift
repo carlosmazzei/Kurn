@@ -14,6 +14,7 @@ public struct KnowledgeTranscriptSnapshot: Sendable {
     public let canonicalData: Data
     public let sourceSegments: [KnowledgeSourceSegment]
 
+    /// A segment may have no duration (end equal to start, as the integrity gate allows); its anchor is then 1 ms wide.
     /// Array order is transcript order, never sorted by timestamp (overlapping
     /// speech is valid). UUIDs are the anchors, scoped to this revision.
     /// The encoding is versioned, length-prefixed UTF-8 fields: domain, language,
@@ -27,7 +28,7 @@ public struct KnowledgeTranscriptSnapshot: Sendable {
         for segment in segments {
             guard ids.insert(segment.id).inserted else { throw KnowledgeTranscriptSnapshotError.duplicateSegmentID }
             guard segment.startTime.isFinite, segment.endTime.isFinite,
-                  segment.startTime >= 0, segment.endTime > segment.startTime,
+                  segment.startTime >= 0, segment.endTime >= segment.startTime,
                   let start = Int(exactly: (segment.startTime * 1_000).rounded(.down)),
                   let end = Int(exactly: (segment.endTime * 1_000).rounded(.up)) else {
                 throw KnowledgeTranscriptSnapshotError.invalidTimeRange
@@ -39,7 +40,10 @@ public struct KnowledgeTranscriptSnapshot: Sendable {
             fields += [id, segment.speakerLabel, String(segment.startTime.bitPattern),
                        String(segment.endTime.bitPattern), segment.text,
                        segment.confidence.map { String($0.bitPattern) } ?? "nil"]
-            sources.append(KnowledgeSourceSegment(id: id, startMs: start, endMs: end, text: segment.text))
+            // A zero-duration span (a single timed word, an untimed span) passes the integrity gate every saved
+            // transcript went through, so it must be citable: its anchor is at least one millisecond wide, which
+            // is what the evidence checks require. The canonical bytes keep the exact times.
+            sources.append(KnowledgeSourceSegment(id: id, startMs: start, endMs: max(end, start + 1), text: segment.text))
         }
         var data = Data()
         for field in fields {
