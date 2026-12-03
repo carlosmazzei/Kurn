@@ -310,5 +310,17 @@ class ReviewFixesTests(unittest.TestCase):
             self.assertEqual(anonymize.fixture_problems(fixture, {"questions": []}) == [], ok)
 
 
+    def test_a_failed_swap_leaves_no_temporary_copy_and_the_previous_map_intact(self):
+        source = self.dir / "in.md"
+        source.write_text("**[0:00] Speaker 1:** Zorblax joined.\n", encoding="utf-8")
+        existing = self.dir / "map.json"
+        existing.write_text("first meeting", encoding="utf-8")
+        with mock.patch.object(anonymize.os, "replace", side_effect=OSError("disk")):
+            with self.assertRaises(OSError):
+                run("pseudonymize", "--in", str(source), "--out", str(self.dir / "o.md"), "--map", str(existing))
+        self.assertEqual(existing.read_text(encoding="utf-8"), "first meeting")
+        self.assertEqual([p.name for p in self.dir.iterdir() if p.name.endswith(".tmp")], [])
+
+
 if __name__ == "__main__":
     unittest.main()
