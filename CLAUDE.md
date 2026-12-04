@@ -662,7 +662,10 @@ Markdown outside the target and package source directories) skips `build-for-tes
 simulator jobs, and `coverage-gate` with them (no covered line changed); the Linux jobs still run, and pushes to `main` and release tags never skip. The `release` job
 needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
 Sanitizer run over the concurrency-sensitive suites, a Release-configuration
-test run and a UI-test flake measurement. The test jobs also upload
+test run and a UI-test flake measurement. `codeql.yml` (`CodeQL`) replaces CodeQL's default
+setup, which must stay off in the repository settings: it cancels the run of a superseded commit and, on a
+pull request, analyses Swift (about 55 minutes on a macOS runner) only when Swift sources, the project,
+the packages or the workflow changed; `main` and the weekly run always analyse it. The test jobs also upload
 lcov coverage to Codecov (flags `unittests`/`uitests`/`kurncore`/`agentharness`, via
 `.github/actions/upload-xcode-coverage`, which converts the `.xcresult`
 coverage archive with `Tools/xccov_to_lcov.py`, and `llvm-cov export` on
