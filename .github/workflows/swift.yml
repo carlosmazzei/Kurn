@@ -25,8 +25,19 @@ jobs:
   # unit, simulator integration, and UI/accessibility signals") reports a
   # lint/config failure in the time SwiftLint itself takes, not after a
   # multi-minute simulator-runtime download.
+  #
+  # Runs on Linux: nothing here needs Xcode, and a macOS runner is the scarce
+  # one (this 35-second job used to wait up to 16 minutes for it, and held a
+  # slot the build and test jobs were queued for). SwiftLint's official image
+  # ships SourceKit, so every rule runs and the violations are the ones the
+  # macOS binary reports (518 of 518 when this moved); the static Linux binary
+  # skips the SourceKit rules and is not a substitute. The image is pinned by
+  # digest, like the actions.
   lint-and-validate:
-    runs-on: macos-26
+    runs-on: ubuntu-latest
+
+    env:
+      SWIFTLINT_IMAGE: ghcr.io/realm/swiftlint@sha256:f47e083201e47a136cda5ae847595bfe00226c444ca226fa74fa5dc648a9b057 # 0.65.1
 
     steps:
       - name: Checkout
@@ -34,17 +45,15 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Install SwiftLint
-        run: |
-          if ! command -v swiftlint >/dev/null 2>&1; then
-            brew install swiftlint
-          fi
-
+      # SwiftLint 0.65.1 on Linux lints each included file twice, so every
+      # violation is reported twice; `awk` drops the repeats. `pipefail` keeps
+      # SwiftLint's exit status, so an error-severity violation still fails.
       - name: Lint
-        run: swiftlint lint --config .swiftlint.yml --reporter github-actions-logging
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD":/work -w /work "$SWIFTLINT_IMAGE" \
+            swiftlint lint --config .swiftlint.yml --reporter github-actions-logging \
+            | awk '!seen[$0]++'
 
       # The github-actions-logging reporter above doesn't include file/line in
       # its console output, and SwiftLint lints in parallel, so "Linting 'X'"
@@ -56,7 +65,20 @@ jobs:
       # without a local Xcode/swiftlint install.
       - name: Generate lint report (file/line diagnostics)
         if: always()
-        run: swiftlint lint --config .swiftlint.yml --reporter json > swiftlint-report.json || true
+        run: |
+          docker run --rm -v "$PWD":/work -w /work "$SWIFTLINT_IMAGE" \
+            swiftlint lint --config .swiftlint.yml --reporter json > swiftlint-report-raw.json || true
+          python3 - <<'PY' || true
+          import json
+          seen, unique = set(), []
+          for violation in json.load(open("swiftlint-report-raw.json")):
+              violation["file"] = violation["file"].removeprefix("/work/")
+              key = json.dumps(violation, sort_keys=True)
+              if key not in seen:
+                  seen.add(key)
+                  unique.append(violation)
+          json.dump(unique, open("swiftlint-report.json", "w"), indent=2)
+          PY
 
       - name: Upload lint report
         if: always()
@@ -121,6 +143,40 @@ jobs:
       - name: Test the coverage tools
         run: python3 -m unittest discover -s Tools/tests -t .
 
+  # A pull request that changes documentation only (Tools/ci_changes.py
+  # decides what counts) skips the macOS build and simulator jobs: none of
+  # those files is compiled, bundled or read by an Xcode test, and the three
+  # jobs cost about an hour of macOS runner time. The Linux jobs still run.
+  # Pushes to main and release tags always build and test, so main keeps its
+  # coverage base report and a release is never cut from a skipped run.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.detect.outputs.app }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The pull_request checkout is GitHub's merge commit; its first
+          # parent is the base branch.
+          fetch-depth: 2
+
+      - name: Detect whether the app jobs are needed
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "app=true" | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # A diff that fails leaves the list empty, which runs everything.
+          changed=$(git diff --name-only HEAD^1 HEAD || true)
+          echo "$changed"
+          echo "$changed" | python3 Tools/ci_changes.py | tee -a "$GITHUB_OUTPUT"
+
   # Build once, test many (docs/roadmap.md): the app and every test bundle are
   # compiled here, once, and the products plus the generated .xctestrun are
   # handed to unit-tests and both ui-tests shards, which run
@@ -128,7 +184,12 @@ jobs:
   # `clean test`, so a PR compiled the app three times, and a UI shard compiled
   # it beside a booted simulator on a 3-core runner (about 15 minutes against
   # 8 here). No simulator is booted in this job for the same reason.
+  #
+  # Skipped, with the test jobs that need it, on a pull request that changes
+  # documentation only (see `changes`).
   build-for-testing:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: macos-26
     timeout-minutes: 45
 
@@ -278,9 +339,12 @@ jobs:
   # UI tests run serially on one simulator and each relaunches the app, so
   # the suite is sharded across two runners (about half the wall time each)
   # rather than parallelized on clones of one simulator, which a 3-core
-  # runner would make flakier. The `flows` shard names the two long flow
-  # suites; `main` runs everything else in KurnUITests, so a new test class
-  # lands in a shard without anyone having to list it.
+  # runner would make flakier. The `flows` shard names four flow suites;
+  # `main` runs everything else in KurnUITests, so a new test class lands in
+  # a shard without anyone having to list it. The split follows measured
+  # test time: with two suites in `flows`, `main` ran about 1,020 s of tests
+  # against 620 s; AttachmentDeleteFlowUITests and BulkSelectionFlowUITests
+  # (about 200 s together) moved to bring both near 820 s.
   #
   # Test timeouts turn a hung UI test (a dialog nothing dismisses, a wait on
   # an element that never comes) into a failure with diagnostics after four
@@ -301,10 +365,14 @@ jobs:
               -skip-testing:KurnUITests/AccessibilityBaselineUITests
               -skip-testing:KurnUITests/LibraryFlowUITests
               -skip-testing:KurnUITests/SettingsFlowUITests
+              -skip-testing:KurnUITests/AttachmentDeleteFlowUITests
+              -skip-testing:KurnUITests/BulkSelectionFlowUITests
           - shard: flows
             selection: >-
               -only-testing:KurnUITests/LibraryFlowUITests
               -only-testing:KurnUITests/SettingsFlowUITests
+              -only-testing:KurnUITests/AttachmentDeleteFlowUITests
+              -only-testing:KurnUITests/BulkSelectionFlowUITests
 
     env:
       IOS_DESTINATION: platform=iOS Simulator,name=iPhone 17
@@ -410,8 +478,12 @@ jobs:
   # One stable check for the sharded UI suite, so branch protection, the
   # release jobs and coverage-gate keep depending on a single
   # `ui-accessibility-tests` result however many shards there are.
+  #
+  # The only result other than success it accepts is the shards being skipped
+  # because `changes` found a documentation-only pull request. A cancelled or
+  # timed-out shard, or a failed build, still fails this check.
   ui-accessibility-tests:
-    needs: ui-tests
+    needs: [changes, ui-tests]
     if: always()
     runs-on: ubuntu-latest
 
@@ -419,8 +491,13 @@ jobs:
       - name: Require every UI test shard to pass
         env:
           SHARDS_RESULT: ${{ needs.ui-tests.result }}
+          APP_CHANGED: ${{ needs.changes.outputs.app }}
         run: |
-          echo "ui-tests shards: $SHARDS_RESULT"
+          echo "ui-tests shards: $SHARDS_RESULT (app jobs needed: $APP_CHANGED)"
+          if [ "$APP_CHANGED" = "false" ] && [ "$SHARDS_RESULT" = "skipped" ]; then
+            echo "documentation-only change: UI tests were not needed"
+            exit 0
+          fi
           [ "$SHARDS_RESULT" = "success" ]
 
   # Fast, Xcode-free signal for both Foundation-only packages (see CLAUDE.md,

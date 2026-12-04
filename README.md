@@ -482,13 +482,14 @@ xcodebuild \
 CI is configured in `.github/workflows/swift.yml` (`iOS CI`) and runs on every
 push to `main` and every pull request, regardless of target branch, as five independent jobs
 followed by a `coverage-gate`:
-`lint-and-validate` (SwiftLint, localization and store-metadata checks),
+`lint-and-validate` (SwiftLint, localization and store-metadata checks, on Ubuntu),
 `static-policy` (`python3 Tools/check_static_policy.py` — bans unchecked
 `save()`, `fatalError`, ad-hoc `URLSession`s and raw error text in public
 logs, against an allow-list baseline that fails when it goes stale),
 `unit-tests` (`KurnTests` + `KurnSwiftDataTests` on a macOS simulator),
 `ui-accessibility-tests` (`KurnUITests`, sharded across two runners) and `kurncore-linux` (`swift test`
-for both `Packages/KurnCore` and `Packages/AgentHarness` on Ubuntu).
+for both `Packages/KurnCore` and `Packages/AgentHarness` on Ubuntu). A pull request that changes
+documentation only skips the macOS build and simulator jobs.
 
 ### Coverage
 
