@@ -659,7 +659,7 @@ coverage separately for `Packages/KurnCore` and `Packages/AgentHarness`). `unit-
 compile error shows up in `build-for-testing`. A cancelled or timed-out shard still fails
 `ui-accessibility-tests`. A pull request that changes documentation only (`Tools/ci_changes.py`: `docs/`,
 Markdown outside the target and package source directories) skips `build-for-testing` and the three
-simulator jobs; the Linux jobs still run, and pushes to `main` and release tags never skip. The `release` job
+simulator jobs, and `coverage-gate` with them (no covered line changed); the Linux jobs still run, and pushes to `main` and release tags never skip. The `release` job
 needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
 Sanitizer run over the concurrency-sensitive suites, a Release-configuration
 test run and a UI-test flake measurement. The test jobs also upload
