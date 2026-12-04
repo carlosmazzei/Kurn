@@ -173,7 +173,8 @@ jobs:
             exit 0
           fi
           # A diff that fails leaves the list empty, which runs everything.
-          changed=$(git diff --name-only HEAD^1 HEAD || true)
+          # --no-renames lists both paths of a file moved into the docs.
+          changed=$(git diff --name-only --no-renames HEAD^1 HEAD || true)
           echo "$changed"
           echo "$changed" | python3 Tools/ci_changes.py | tee -a "$GITHUB_OUTPUT"
 
