@@ -1,0 +1,122 @@
+name: CodeQL
+
+# Replaces CodeQL's default setup, which must be switched off in the repository
+# settings (Security > Code scanning) for these uploads to be accepted. Same
+# languages, same default query suite, same build modes. Two things the default
+# setup cannot do are the reason this file exists:
+#
+# - a run for a commit that a newer push has replaced is cancelled. The Swift
+#   analysis builds the app under CodeQL's tracer for about 55 minutes on a
+#   macOS runner, the scarce kind, and the default setup let it finish for
+#   every superseded commit while `iOS CI` waited in the queue behind it;
+# - on a pull request, Swift is analysed only when the diff can change the
+#   result (Swift sources, the Xcode project, the packages, this workflow).
+#   Every push to main and the weekly run analyse it unconditionally, so the
+#   default branch's results stay complete.
+#
+# The other languages take under a minute each on Linux and always run.
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+  schedule:
+    # Monday 04:00 UTC: picks up new queries from CodeQL releases.
+    - cron: "0 4 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript, python, ruby]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
+
+  swift-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      swift: ${{ steps.detect.outputs.swift }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The pull_request checkout is GitHub's merge commit; its first
+          # parent is the base branch.
+          fetch-depth: 2
+
+      - name: Detect whether the Swift analysis is needed
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          swift=true
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            # A diff that fails keeps `swift=true`: when in doubt, analyse.
+            if changed=$(git diff --name-only HEAD^1 HEAD) && [ -n "$changed" ]; then
+              echo "$changed"
+              if ! echo "$changed" | grep -Eq '(\.swift$|^Kurn\.xcodeproj/|^Packages/|^\.github/workflows/codeql\.yml$)'; then
+                swift=false
+              fi
+            fi
+          fi
+          echo "swift=$swift" | tee -a "$GITHUB_OUTPUT"
+
+  analyze-swift:
+    name: Analyze (swift)
+    needs: swift-changes
+    if: needs.swift-changes.outputs.swift == 'true'
+    runs-on: macos-26
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: swift
+          build-mode: autobuild
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:swift
