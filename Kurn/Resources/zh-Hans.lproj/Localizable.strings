@@ -37,6 +37,7 @@
 "error.transcript_integrity_failed" = "新的转录未通过完整性检查（%@），因此未被保存。您之前的转录（如果有）保持不变。";
 "error.summary_encode_failed" = "无法准备摘要以便保存。";
 "error.recognizer_timeout" = "设备端语音识别超时。";
+"error.no_speech_detected" = "录音中未检测到语音。";
 "error.recorder_start" = "无法启动录音。";
 "error.recorder_engine" = "无法启动音频引擎。";
 "error.audio_cleanup" = "无法为转录清理音频。";

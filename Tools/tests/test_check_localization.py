@@ -1,0 +1,200 @@
+"""Tests for Tools/check_localization.py."""
+
+import os
+import plistlib
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import check_localization as cl  # noqa: E402
+
+
+LANGUAGES = cl.LANGUAGES
+SHORTCUTS = (
+    "Start recording in ${applicationName}",
+    "${applicationName} start recording",
+)
+
+
+def make_repo(root):
+    root = Path(root)
+    for target in ("Kurn/Resources", "KurnWatch", "KurnLiveActivityExtension"):
+        for language in LANGUAGES:
+            directory = root / target / f"{language}.lproj"
+            directory.mkdir(parents=True)
+            table = "app" if target == "Kurn/Resources" else target
+            (directory / "Localizable.strings").write_text(
+                f'"{table}.title" = "Title";\n',
+                encoding="utf-8",
+            )
+
+    app_resources = root / "Kurn/Resources"
+    info = {
+        "NSCameraUsageDescription": "Camera.",
+        "NSFaceIDUsageDescription": "Face ID.",
+        "NSMicrophoneUsageDescription": "Microphone.",
+        "NSSpeechRecognitionUsageDescription": "Speech.",
+    }
+    (root / "Kurn/Info.plist").parent.mkdir(parents=True, exist_ok=True)
+    with (root / "Kurn/Info.plist").open("wb") as plist_file:
+        plistlib.dump(info, plist_file)
+
+    shortcut_text = "".join(f'"{phrase}" = "{phrase}";\n' for phrase in SHORTCUTS)
+    for language in LANGUAGES:
+        directory = app_resources / f"{language}.lproj"
+        (directory / "InfoPlist.strings").write_text(
+            "".join(f'"{key}" = "{value}";\n' for key, value in info.items()),
+            encoding="utf-8",
+        )
+        (directory / "AppShortcuts.strings").write_text(shortcut_text, encoding="utf-8")
+
+    app_intent = root / "Kurn/AppIntents/StartRecordingIntent.swift"
+    app_intent.parent.mkdir(parents=True, exist_ok=True)
+    app_intent.write_text(
+        'struct TestIntent {\n'
+        '    let title = LocalizedStringResource("app.title")\n'
+        '    let shortTitle = "app.title"\n'
+        '    let shortcut = AppShortcut(\n'
+        '        phrases: [\n'
+        '        "Start recording in \\(.applicationName)",\n'
+        '        "\\(.applicationName) start recording"\n'
+        '        ]\n'
+        '    )\n'
+        '}\n',
+        encoding="utf-8",
+    )
+
+    for relative in (
+        "Kurn/Infrastructure/RecordingActivityAttributes.swift",
+        "Kurn/AppIntents/RecordingControlIntent.swift",
+        "Kurn/Services/WatchSessionProtocol.swift",
+    ):
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("", encoding="utf-8")
+    return root
+
+
+class CheckLocalizationTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.root = make_repo(self.temporary_directory.name)
+
+    def tearDown(self):
+        self.temporary_directory.cleanup()
+
+    def test_missing_key_in_language_fails(self):
+        path = self.root / "Kurn/Resources/pt-BR.lproj/Localizable.strings"
+        path.write_text('"app.other" = "Other";\n', encoding="utf-8")
+
+        problems = cl.check_tables(self.root)
+
+        self.assertTrue(any("key set differs" in message for _, message in problems))
+
+    def test_duplicate_key_fails(self):
+        path = self.root / "Kurn/Resources/de.lproj/Localizable.strings"
+        path.write_text('"app.title" = "Title";\n"app.title" = "Again";\n', encoding="utf-8")
+
+        problems = cl.check_tables(self.root)
+
+        self.assertTrue(any("duplicate key" in message for _, message in problems))
+
+    def test_extra_table_in_non_english_language_fails(self):
+        path = self.root / "Kurn/Resources/pt-BR.lproj/Extra.strings"
+        path.write_text('"extra" = "Extra";\n', encoding="utf-8")
+
+        problems = cl.check_tables(self.root)
+
+        self.assertTrue(any("table is missing from en.lproj" in message for _, message in problems))
+
+    def test_empty_value_fails(self):
+        path = self.root / "Kurn/Resources/es.lproj/Localizable.strings"
+        path.write_text('"app.title" = "";\n', encoding="utf-8")
+
+        problems = cl.check_tables(self.root)
+
+        self.assertTrue(any("empty value" in message for _, message in problems))
+
+    def test_missing_literal_code_key_fails(self):
+        path = self.root / "Kurn/Services/Example.swift"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('let title = NSLocalizedString("app.missing", comment: "")\n', encoding="utf-8")
+
+        problems = cl.check_code_keys(self.root)
+
+        self.assertTrue(any("app.missing" in message for _, message in problems))
+
+    def test_interpolated_code_key_is_ignored(self):
+        path = self.root / "Kurn/Services/Example.swift"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('let title = NSLocalizedString("app.\\(name)", comment: "")\n', encoding="utf-8")
+
+        problems = cl.check_code_keys(self.root)
+
+        self.assertFalse(any("app.\\(name)" in message for _, message in problems))
+
+    def test_shared_source_key_is_checked_against_extension(self):
+        shared = self.root / "Kurn/Infrastructure/RecordingActivityAttributes.swift"
+        shared.write_text('let title = NSLocalizedString("app.shared", comment: "")\n', encoding="utf-8")
+        app_localizable = self.root / "Kurn/Resources/en.lproj/Localizable.strings"
+        app_localizable.write_text(
+            app_localizable.read_text(encoding="utf-8") + '"app.shared" = "Shared";\n',
+            encoding="utf-8",
+        )
+
+        problems = cl.check_code_keys(self.root)
+
+        self.assertTrue(any(
+            "KurnLiveActivityExtension/en.lproj/Localizable.strings" in message
+            for _, message in problems
+        ))
+
+    def test_info_plist_usage_key_without_entry_fails(self):
+        path = self.root / "Kurn/Resources/en.lproj/InfoPlist.strings"
+        path.write_text(
+            path.read_text(encoding="utf-8").replace('"NSMicrophoneUsageDescription" = "Microphone.";\n', ""),
+            encoding="utf-8",
+        )
+
+        problems = cl.check_info_plist(self.root)
+
+        self.assertTrue(any("NSMicrophoneUsageDescription" in message for _, message in problems))
+
+    def test_app_shortcut_phrase_missing_from_english_fails(self):
+        path = self.root / "Kurn/AppIntents/StartRecordingIntent.swift"
+        path.write_text(
+            path.read_text(encoding="utf-8").replace(
+                '"Start recording in \\(.applicationName)"',
+                '"Capture notes in \\(.applicationName)"',
+            ),
+            encoding="utf-8",
+        )
+
+        problems = cl.check_app_shortcuts(self.root)
+
+        self.assertTrue(any("Capture notes in ${applicationName}" in message for _, message in problems))
+
+    def test_shortcut_translation_without_application_name_fails(self):
+        path = self.root / "Kurn/Resources/pt-BR.lproj/AppShortcuts.strings"
+        path.write_text(
+            path.read_text(encoding="utf-8").replace(
+                '"Start recording in ${applicationName}" = "Start recording in ${applicationName}";',
+                '"Start recording in ${applicationName}" = "Começar gravação";',
+            ),
+            encoding="utf-8",
+        )
+
+        problems = cl.check_app_shortcuts(self.root)
+
+        self.assertTrue(any("phrase value" in message for _, message in problems))
+
+    def test_real_repository_passes_main(self):
+        repository_root = Path(__file__).resolve().parents[2]
+
+        self.assertEqual(cl.main(["--root", str(repository_root)]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

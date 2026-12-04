@@ -37,6 +37,7 @@
 "error.transcript_integrity_failed" = "Das neue Transkript hat eine Sicherheitsprüfung (%@) nicht bestanden und wurde nicht gespeichert. Ihr vorheriges Transkript, falls vorhanden, bleibt unverändert.";
 "error.summary_encode_failed" = "Die Zusammenfassung konnte nicht zum Speichern vorbereitet werden.";
 "error.recognizer_timeout" = "Die Spracherkennung auf dem Gerät hat das Zeitlimit überschritten.";
+"error.no_speech_detected" = "In der Aufnahme wurde keine Sprache erkannt.";
 "error.recorder_start" = "Die Aufnahme konnte nicht gestartet werden.";
 "error.recorder_engine" = "Die Audio-Engine konnte nicht gestartet werden.";
 "error.audio_cleanup" = "Audio konnte für die Transkription nicht bereinigt werden.";

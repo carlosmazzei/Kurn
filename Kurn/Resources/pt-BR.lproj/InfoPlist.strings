@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "O Kurn precisa da câmera para tirar fotos (por exemplo, de um quadro branco ou slide) durante uma gravação.";
+"NSFaceIDUsageDescription" = "O Kurn usa o Face ID para proteger as gravações das suas reuniões contra acesso não autorizado.";
+"NSMicrophoneUsageDescription" = "O Kurn precisa do microfone para gravar reuniões.";
+"NSSpeechRecognitionUsageDescription" = "O Kurn usa o reconhecimento de fala para transcrever suas reuniões no dispositivo.";

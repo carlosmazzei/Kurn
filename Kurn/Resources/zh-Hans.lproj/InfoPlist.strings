@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Kurn 需要使用相机，以便在录音期间拍摄照片（例如白板或幻灯片）。";
+"NSFaceIDUsageDescription" = "Kurn 使用面容 ID 保护你的会议录音，防止未经授权的访问。";
+"NSMicrophoneUsageDescription" = "Kurn 需要使用麦克风来录制会议。";
+"NSSpeechRecognitionUsageDescription" = "Kurn 使用语音识别在设备上转写你的会议。";

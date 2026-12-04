@@ -37,6 +37,7 @@
 "error.transcript_integrity_failed" = "La nouvelle transcription n'a pas réussi un contrôle de sécurité (%@) et n'a pas été enregistrée. Votre transcription précédente, le cas échéant, reste inchangée.";
 "error.summary_encode_failed" = "Impossible de préparer le résumé pour l'enregistrement.";
 "error.recognizer_timeout" = "La reconnaissance vocale sur l'appareil a expiré.";
+"error.no_speech_detected" = "Aucune parole n'a été détectée dans l'enregistrement.";
 "error.recorder_start" = "Impossible de démarrer l'enregistrement.";
 "error.recorder_engine" = "Impossible de démarrer le moteur audio.";
 "error.audio_cleanup" = "Impossible de nettoyer l'audio pour la transcription.";
