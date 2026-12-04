@@ -93,6 +93,28 @@ class CheckLocalizationTests(unittest.TestCase):
 
         self.assertTrue(any("key set differs" in message for _, message in problems))
 
+    def test_discovered_locale_missing_key_fails(self):
+        directory = self.root / "Kurn/Resources/ja.lproj"
+        directory.mkdir()
+        english_directory = self.root / "Kurn/Resources/en.lproj"
+        for table in ("InfoPlist.strings", "AppShortcuts.strings"):
+            (directory / table).write_text(
+                (english_directory / table).read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+        (directory / "Localizable.strings").write_text(
+            '"app.other" = "Other";\n',
+            encoding="utf-8",
+        )
+
+        problems = cl.check_tables(self.root)
+
+        self.assertTrue(any(
+            path.endswith("ja.lproj/Localizable.strings") and "app.title" in message
+            for path, message in problems
+        ))
+        self.assertFalse(any("extra locale" in message for _, message in problems))
+
     def test_duplicate_key_fails(self):
         path = self.root / "Kurn/Resources/de.lproj/Localizable.strings"
         path.write_text('"app.title" = "Title";\n"app.title" = "Again";\n', encoding="utf-8")

@@ -55,6 +55,14 @@ def _root_path(root):
     return Path(root).resolve()
 
 
+def _locale_directories(base):
+    return {
+        path.name[:-6]: path
+        for path in base.glob("*.lproj")
+        if path.is_dir() and path.name != "Base.lproj"
+    }
+
+
 def _relative_path(path, root):
     try:
         return Path(path).resolve().relative_to(_root_path(root)).as_posix()
@@ -169,10 +177,14 @@ def check_tables(root):
             for name, path in english_tables.items()
         }
 
+        localized_directories = _locale_directories(base)
         for language in LANGUAGES:
-            directory = base / f"{language}.lproj"
-            if not directory.is_dir():
+            if language not in localized_directories:
+                directory = base / f"{language}.lproj"
                 problems.append((_relative_path(directory, root), "missing localization directory"))
+
+        for language, directory in sorted(localized_directories.items()):
+            if language == "en":
                 continue
             localized_tables = {path.name: path for path in directory.glob("*.strings")}
             for table_name in sorted(english_tables.keys() - localized_tables.keys()):
@@ -256,7 +268,6 @@ def check_info_plist(root):
     root = _root_path(root)
     problems = []
     plist_path = root / "Kurn/Info.plist"
-    strings_path = root / "Kurn/Resources/en.lproj/InfoPlist.strings"
     try:
         with plist_path.open("rb") as plist_file:
             plist = plistlib.load(plist_file)
@@ -268,27 +279,32 @@ def check_info_plist(root):
         for key, value in plist.items()
         if key.endswith("UsageDescription")
     }
-    actual = _load_strings(strings_path, root, problems)
     expected_keys = set(expected)
-    actual_keys = set(actual)
-    if expected_keys != actual_keys:
-        missing = sorted(expected_keys - actual_keys)
-        extra = sorted(actual_keys - expected_keys)
-        details = []
-        if missing:
-            details.append(f"missing keys: {', '.join(missing)}")
-        if extra:
-            details.append(f"extra keys: {', '.join(extra)}")
-        problems.append((
-            _relative_path(strings_path, root),
-            f"key set differs from UsageDescription keys in Kurn/Info.plist ({'; '.join(details)})",
-        ))
-    for key in sorted(expected_keys & actual_keys):
-        if actual[key] != expected[key]:
+    resource_root = root / "Kurn/Resources"
+    locales = _locale_directories(resource_root)
+    for language in sorted(set(LANGUAGES) | set(locales)):
+        path = locales.get(language, resource_root / f"{language}.lproj") / "InfoPlist.strings"
+        actual = _load_strings(path, root, problems)
+        actual_keys = set(actual)
+        if expected_keys != actual_keys:
+            missing = sorted(expected_keys - actual_keys)
+            extra = sorted(actual_keys - expected_keys)
+            details = []
+            if missing:
+                details.append(f"missing keys: {', '.join(missing)}")
+            if extra:
+                details.append(f"extra keys: {', '.join(extra)}")
             problems.append((
-                _relative_path(strings_path, root),
-                f"value for {key!r} differs from Kurn/Info.plist",
+                _relative_path(path, root),
+                f"key set differs from UsageDescription keys in Kurn/Info.plist ({'; '.join(details)})",
             ))
+        if language == "en":
+            for key in sorted(expected_keys & actual_keys):
+                if actual[key] != expected[key]:
+                    problems.append((
+                        _relative_path(path, root),
+                        f"value for {key!r} differs from Kurn/Info.plist",
+                    ))
     return problems
 
 
@@ -321,8 +337,11 @@ def check_app_shortcuts(root):
             f"key set differs from Swift App Shortcut phrases ({'; '.join(details)})",
         ))
 
-    for language in LANGUAGES:
-        path = root / f"Kurn/Resources/{language}.lproj/AppShortcuts.strings"
+    resource_root = root / "Kurn/Resources"
+    locales = _locale_directories(resource_root)
+    for language in sorted(set(LANGUAGES) | set(locales)):
+        directory = locales.get(language, resource_root / f"{language}.lproj")
+        path = directory / "AppShortcuts.strings"
         values = _load_strings(path, root, problems)
         for key, value in values.items():
             if _APPLICATION_NAME_MARKER not in key:
