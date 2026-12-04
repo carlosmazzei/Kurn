@@ -148,6 +148,22 @@ class CheckLocalizationTests(unittest.TestCase):
 
         self.assertTrue(any("app.missing" in message for _, message in problems))
 
+    def test_kurn_core_missing_literal_key_fails_against_app(self):
+        path = self.root / "Packages/KurnCore/Sources/Example.swift"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            'let title = NSLocalizedString("core.missing", comment: "")\n',
+            encoding="utf-8",
+        )
+
+        problems = cl.check_code_keys(self.root)
+
+        self.assertTrue(any(
+            "core.missing" in message
+            and "Kurn/Resources/en.lproj/Localizable.strings" in message
+            for _, message in problems
+        ))
+
     def test_interpolated_code_key_is_ignored(self):
         path = self.root / "Kurn/Services/Example.swift"
         path.parent.mkdir(parents=True, exist_ok=True)
