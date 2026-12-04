@@ -647,8 +647,8 @@ Builds and tests require macOS + Xcode, so they can't run in Linux/CI agents or
 any environment without the Apple toolchain. When you cannot build or test
 locally, **do not claim a change compiles or passes — verify it through the
 GitHub Actions `iOS CI` workflow** (`.github/workflows/swift.yml`). It is five
-independently-reporting test/check jobs plus the `coverage-gate` that follows them: `lint-and-validate` (SwiftLint, localization and
-store-metadata checks), `static-policy` (`Tools/check_static_policy.py`, Linux),
+independently-reporting test/check jobs plus the `coverage-gate` that follows them: `lint-and-validate` (SwiftLint from its official Linux image, localization and
+store-metadata checks; Linux, so it never waits for a macOS runner), `static-policy` (`Tools/check_static_policy.py`, Linux),
 `unit-tests` (`KurnTests` + `KurnSwiftDataTests` on a macOS simulator),
 `ui-accessibility-tests` (`KurnUITests` minus the screenshot suite, run as two
 `ui-tests` shards — `main` and `flows` — on separate runners and reported as
@@ -657,7 +657,9 @@ coverage separately for `Packages/KurnCore` and `Packages/AgentHarness`). `unit-
 `build-for-testing` job, which builds once and uploads the products and
 `.xctestrun` (artifact `test-products`), and run `test-without-building`, so a
 compile error shows up in `build-for-testing`. A cancelled or timed-out shard still fails
-`ui-accessibility-tests`. The `release` job
+`ui-accessibility-tests`. A pull request that changes documentation only (`Tools/ci_changes.py`: `docs/`,
+Markdown outside the target and package source directories) skips `build-for-testing` and the three
+simulator jobs; the Linux jobs still run, and pushes to `main` and release tags never skip. The `release` job
 needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
 Sanitizer run over the concurrency-sensitive suites, a Release-configuration
 test run and a UI-test flake measurement. The test jobs also upload

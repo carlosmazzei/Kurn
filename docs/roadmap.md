@@ -1293,9 +1293,11 @@ measured `ui-flake-rate` lane. Open, in the order they pay off:
    CI runner); checks that share a screen belong in one test, as
    `testMeetingDetailTabs` already does for the audit. Separate tests only
    where a failure would otherwise hide the next check.
-4. **Rebalance the shards from measured times.** `main` now also runs
-   `BulkSelectionFlowUITests`; read the per-suite durations from the
-   `.xcresult` and move suites so neither shard waits on the other.
+4. **Rebalance the shards from measured times** (done). `main` ran about
+   1,020 s of tests against 620 s in `flows`; `AttachmentDeleteFlowUITests`
+   and `BulkSelectionFlowUITests` (about 200 s together) moved to `flows`.
+   Re-measure when a suite is added: `MeetingKnowledgeUITests` alone is
+   about 490 s of `main`.
 5. **Replace the remaining text handles.** Menu-picker options, segmented
    segments ("Single file") and the selection title ("Selected: N") are still
    matched by their en string, because SwiftUI does not surface an identifier
