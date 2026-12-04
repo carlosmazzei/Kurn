@@ -164,6 +164,22 @@ class CheckLocalizationTests(unittest.TestCase):
             for _, message in problems
         ))
 
+    def test_swiftui_text_key_is_checked_and_plain_text_ignored(self):
+        path = self.root / "KurnWatch/WatchRecorderView.swift"
+        path.write_text(
+            'Text("watch.missing")\n'
+            'Text("Hello")\n'
+            'LocalizedStringKey("watch.localized_missing")\n',
+            encoding="utf-8",
+        )
+
+        problems = cl.check_code_keys(self.root)
+
+        messages = [message for _, message in problems]
+        self.assertTrue(any("watch.missing" in message for message in messages))
+        self.assertTrue(any("watch.localized_missing" in message for message in messages))
+        self.assertFalse(any("Hello" in message for message in messages))
+
     def test_interpolated_code_key_is_ignored(self):
         path = self.root / "Kurn/Services/Example.swift"
         path.parent.mkdir(parents=True, exist_ok=True)
