@@ -46,6 +46,11 @@ _CODE_KEY_PATTERNS = (
     re.compile(rf'IntentDescription\s*\(\s*(?P<literal>{_QUOTED_STRING})'),
     re.compile(rf'shortTitle\s*:\s*(?P<literal>{_QUOTED_STRING})'),
 )
+_SWIFTUI_KEY_PATTERNS = (
+    re.compile(rf'\bText\s*\(\s*(?P<literal>{_QUOTED_STRING})'),
+    re.compile(rf'\bLocalizedStringKey\s*\(\s*(?P<literal>{_QUOTED_STRING})'),
+)
+_SWIFTUI_LOCALIZATION_KEY = re.compile(r"^[a-z0-9_]+(?:\.[a-z0-9_]+)+$")
 _PHRASES_ARRAY = re.compile(r'phrases\s*:\s*\[(.*?)\]', re.DOTALL)
 _APPLICATION_NAME = r"\(.applicationName)"
 _APPLICATION_NAME_MARKER = "${applicationName}"
@@ -253,18 +258,24 @@ def check_code_keys(root):
             except OSError as error:
                 problems.append((_relative_path(source, root), f"cannot read source file: {error}"))
                 continue
-            for pattern in _CODE_KEY_PATTERNS:
-                for match in pattern.finditer(contents):
-                    token = match.group("literal")
-                    if r"\(" in token or contents[match.end():].lstrip().startswith("+"):
-                        continue
-                    key = _swift_literal_value(token)
-                    if key not in english_keys:
-                        problems.append((
-                            _relative_path(source, root),
-                            f"literal localization key {key!r} is missing from "
-                            f"{resource_root}/en.lproj/Localizable.strings",
-                        ))
+            for patterns, key_only in (
+                (_CODE_KEY_PATTERNS, False),
+                (_SWIFTUI_KEY_PATTERNS, True),
+            ):
+                for pattern in patterns:
+                    for match in pattern.finditer(contents):
+                        token = match.group("literal")
+                        if r"\(" in token or contents[match.end():].lstrip().startswith("+"):
+                            continue
+                        key = _swift_literal_value(token)
+                        if key_only and not _SWIFTUI_LOCALIZATION_KEY.fullmatch(key):
+                            continue
+                        if key not in english_keys:
+                            problems.append((
+                                _relative_path(source, root),
+                                f"literal localization key {key!r} is missing from "
+                                f"{resource_root}/en.lproj/Localizable.strings",
+                            ))
     return problems
 
 
