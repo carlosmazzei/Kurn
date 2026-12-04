@@ -180,6 +180,18 @@ class CheckLocalizationTests(unittest.TestCase):
         self.assertTrue(any("watch.localized_missing" in message for message in messages))
         self.assertFalse(any("Hello" in message for message in messages))
 
+    def test_swiftui_live_activity_camel_case_key_is_checked(self):
+        path = self.root / "KurnLiveActivityExtension/RecordingLiveActivityWidget.swift"
+        path.write_text('Text("widget.startRecording.missing")\n', encoding="utf-8")
+
+        problems = cl.check_code_keys(self.root)
+
+        self.assertTrue(any(
+            "widget.startRecording.missing" in message
+            and "KurnLiveActivityExtension/en.lproj/Localizable.strings" in message
+            for _, message in problems
+        ))
+
     def test_interpolated_code_key_is_ignored(self):
         path = self.root / "Kurn/Services/Example.swift"
         path.parent.mkdir(parents=True, exist_ok=True)

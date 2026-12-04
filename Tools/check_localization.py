@@ -50,7 +50,7 @@ _SWIFTUI_KEY_PATTERNS = (
     re.compile(rf'\bText\s*\(\s*(?P<literal>{_QUOTED_STRING})'),
     re.compile(rf'\bLocalizedStringKey\s*\(\s*(?P<literal>{_QUOTED_STRING})'),
 )
-_SWIFTUI_LOCALIZATION_KEY = re.compile(r"^[a-z0-9_]+(?:\.[a-z0-9_]+)+$")
+_SWIFTUI_LOCALIZATION_KEY = re.compile(r"^[a-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
 _PHRASES_ARRAY = re.compile(r'phrases\s*:\s*\[(.*?)\]', re.DOTALL)
 _APPLICATION_NAME = r"\(.applicationName)"
 _APPLICATION_NAME_MARKER = "${applicationName}"
