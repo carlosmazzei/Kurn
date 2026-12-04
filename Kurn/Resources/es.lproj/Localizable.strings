@@ -37,6 +37,7 @@
 "error.transcript_integrity_failed" = "La nueva transcripción no superó una verificación de seguridad (%@) y no se guardó. Tu transcripción anterior, si existe, no se modificó.";
 "error.summary_encode_failed" = "No se pudo preparar el resumen para guardarlo.";
 "error.recognizer_timeout" = "El reconocimiento de voz en el dispositivo agotó el tiempo de espera.";
+"error.no_speech_detected" = "No se detectó voz en la grabación.";
 "error.recorder_start" = "No se pudo iniciar la grabadora.";
 "error.recorder_engine" = "No se pudo iniciar el motor de audio.";
 "error.audio_cleanup" = "No se pudo limpiar el audio para la transcripción.";

@@ -1,0 +1,4 @@
+"NSCameraUsageDescription" = "Kurn a besoin de l'appareil photo pour prendre des photos (par exemple d'un tableau blanc ou d'une diapositive) pendant un enregistrement.";
+"NSFaceIDUsageDescription" = "Kurn utilise Face ID pour protéger les enregistrements de vos réunions contre tout accès non autorisé.";
+"NSMicrophoneUsageDescription" = "Kurn a besoin du micro pour enregistrer les réunions.";
+"NSSpeechRecognitionUsageDescription" = "Kurn utilise la reconnaissance vocale pour transcrire vos réunions sur l'appareil.";

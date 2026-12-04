@@ -37,6 +37,7 @@
 "error.transcript_integrity_failed" = "The new transcript failed a safety check (%@) and was not saved. Your previous transcript, if any, is unchanged.";
 "error.summary_encode_failed" = "The summary could not be prepared for saving.";
 "error.recognizer_timeout" = "On-device speech recognition timed out.";
+"error.no_speech_detected" = "No speech was detected in the recording.";
 "error.recorder_start" = "The recorder could not start.";
 "error.recorder_engine" = "The audio engine could not start.";
 "error.audio_cleanup" = "Could not clean up the audio for transcription.";

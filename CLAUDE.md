@@ -4635,9 +4635,8 @@ enforced by lint and by a CI audit test, not just convention:
   the same 7 locales as the main app (`en`, `pt-BR`, `es`, `fr`, `it`, `de`,
   `zh-Hans`), not just `en`/`pt-BR` — a VoiceOver user on the Watch or reading
   the widget in one of the other 5 languages would otherwise hear/read
-  English. Keep new strings in these two targets in sync across all 7 the
-  same way the main app's `Localizable.strings` are — which CI enforces for
-  the main app (see the Localization convention below).
+  English. CI checks all three targets' `.strings` tables and literal code
+  keys, plus the app's `InfoPlist.strings` and `AppShortcuts.strings`.
 - **Known gaps, left out of scope deliberately**: `ScreenshotUITests` and the
   accessibility audit both run at the system's default text size, so neither
   catches a layout break at large accessibility text sizes — that needs
@@ -4666,13 +4665,9 @@ enforced by lint and by a CI audit test, not just convention:
   German, and Simplified Chinese (`Kurn/Resources/{en,pt-BR,es,fr,it,de,zh-Hans}.lproj/`).
   Every new user-facing string must be added as a key to **all seven**
   `Localizable.strings` files in the same change — none skipped. `displayName` on
-  enums is the localization seam. This is **enforced by CI, not by convention**:
-  the "Check localization files" step in `.github/workflows/swift.yml` fails the
-  build when any locale's key set differs from `en.lproj`, or when a file
-  contains a duplicate key. That step exists because neither of those is
-  otherwise detectable — SwiftLint does not read `.strings`, and Xcode compiles
-  them into a binary plist that silently collapses duplicates, so a duplicated
-  key is invisible to the linter and to the test suite alike.
+  enums is the localization seam. CI runs `Tools/check_localization.py` across
+  all three targets, checks `InfoPlist.strings` and `AppShortcuts.strings`, and
+  requires literal code keys to exist in the target's English `Localizable.strings`.
 - **Logging:** use `AppLog.<category>` (subsystem `ai.kurn.app`), which wraps
   `os.Logger` in a `CategoryLogger` that gates every message by `AppLog.minimumLevel`.
   Pick the severity per call site — `.debug` for high-frequency/per-iteration traces,

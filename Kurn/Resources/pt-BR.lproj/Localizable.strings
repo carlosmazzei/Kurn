@@ -37,6 +37,7 @@
 "error.transcript_integrity_failed" = "A nova transcrição não passou em uma verificação de integridade (%@) e não foi salva. Sua transcrição anterior, se houver, permanece inalterada.";
 "error.summary_encode_failed" = "Não foi possível preparar o resumo para salvar.";
 "error.recognizer_timeout" = "O reconhecimento de fala no dispositivo expirou.";
+"error.no_speech_detected" = "Nenhuma fala foi detectada na gravação.";
 "error.recorder_start" = "Não foi possível iniciar a gravação.";
 "error.recorder_engine" = "Não foi possível iniciar o mecanismo de áudio.";
 "error.audio_cleanup" = "Não foi possível limpar o áudio para transcrição.";
@@ -371,7 +372,7 @@
 "filter.has_summary" = "Com resumo";
 "filter.yes" = "Sim";
 "filter.no" = "Não";
-"filter.speaker" = "Speaker";
+"filter.speaker" = "Participante";
 "filter.duration" = "Duração";
 "filter.min_duration" = "Mín: %@s";
 "filter.max_duration" = "Máx: %@s";
@@ -385,7 +386,7 @@
 "smart_folder.delete.message" = "As reuniões não são afetadas.";
 "smart_folder.save_error" = "Não foi possível salvar a pasta inteligente.";
 "smart_folder.empty" = "Nenhuma pasta inteligente ainda.";
-"settings.auto_tagging" = "Auto-tagging";
+"settings.auto_tagging" = "Marcação automática";
 "settings.auto_tagging_footer" = "Sugerir tags após a transcrição usando o provedor de IA configurado.";
 "tag.auto_suggest" = "Sugerir tags";
 "tag.auto_suggest.empty" = "Nenhuma tag sugerida.";
@@ -403,9 +404,9 @@
 "analytics.average_duration" = "Duração média";
 "analytics.status" = "Status da transcrição";
 "analytics.popular_tags" = "Tags populares";
-"analytics.top_speakers" = "Top speakers";
-"analytics.no_speakers" = "Nenhum speaker identificado";
-"analytics.insights" = "Insights";
+"analytics.top_speakers" = "Principais participantes";
+"analytics.no_speakers" = "Nenhum participante identificado";
+"analytics.insights" = "Destaques";
 "status.none" = "Sem transcrição";
 
 /* Comum */
@@ -552,7 +553,7 @@
 "detail.summary.empty.title" = "Nenhum resumo ainda";
 "detail.section" = "Seção";
 "tab.recordings" = "Áudio";
-"tab.transcript" = "Transcript";
+"tab.transcript" = "Transcrição";
 "tab.summary" = "Resumo";
 "quality.high" = "Alta";
 "quality.standard" = "Padrão";
