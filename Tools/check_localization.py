@@ -15,9 +15,9 @@ RESOURCE_ROOTS = (
     Path("KurnLiveActivityExtension"),
 )
 CODE_SOURCE_ROOTS = {
-    "Kurn": Path("Kurn"),
-    "KurnWatch": Path("KurnWatch"),
-    "KurnLiveActivityExtension": Path("KurnLiveActivityExtension"),
+    "Kurn": (Path("Kurn"), Path("Packages/KurnCore/Sources")),
+    "KurnWatch": (Path("KurnWatch"),),
+    "KurnLiveActivityExtension": (Path("KurnLiveActivityExtension"),),
 }
 CODE_RESOURCE_ROOTS = {
     "Kurn": Path("Kurn/Resources"),
@@ -229,8 +229,12 @@ def check_code_keys(root):
     root = _root_path(root)
     problems = []
     target_sources = {}
-    for target, source_root in CODE_SOURCE_ROOTS.items():
-        target_sources[target] = sorted((root / source_root).rglob("*.swift"))
+    for target, source_roots in CODE_SOURCE_ROOTS.items():
+        target_sources[target] = sorted(
+            source
+            for source_root in source_roots
+            for source in (root / source_root).rglob("*.swift")
+        )
 
     for target, shared_paths in SHARED_SOURCE_TARGETS.items():
         for shared_path in shared_paths:
