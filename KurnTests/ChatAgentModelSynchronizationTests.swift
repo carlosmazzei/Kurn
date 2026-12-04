@@ -1,8 +1,11 @@
 import Foundation
 import Testing
 
+// Every time limit here is a backstop against a hang, not a duration: the suite
+// starts with the whole parallel run, where a 3-core runner takes over a minute
+// to give these tests a thread (68 s on a passing run, 130 s on a failing one).
 struct ChatAgentModelSynchronizationTests {
-    @Test(.timeLimit(.minutes(1))) func cancellationBeforeRegistrationCannotLoseItsSignal() async {
+    @Test(.timeLimit(.minutes(5))) func cancellationBeforeRegistrationCannotLoseItsSignal() async {
         let pause = ChatAgentCancellationPause()
         pause.cancel()
         await #expect(throws: CancellationError.self) { try await pause.wait() }
@@ -24,7 +27,7 @@ struct ChatAgentModelSynchronizationTests {
         #expect(!pause.hasWaiter)
     }
 
-    @Test(.timeLimit(.minutes(1))) func registrationSignalWakesAWaiterAlreadySuspended() async throws {
+    @Test(.timeLimit(.minutes(5))) func registrationSignalWakesAWaiterAlreadySuspended() async throws {
         let pause = ChatAgentCancellationPause()
         let (queued, signalQueued) = AsyncStream.makeStream(of: Void.self)
         let signalled = Task { await pause.waitUntilRegistered(onEnqueued: { signalQueued.yield() }) }
@@ -38,7 +41,7 @@ struct ChatAgentModelSynchronizationTests {
         await #expect(throws: CancellationError.self) { try await parked.value }
     }
 
-    @Test(.timeLimit(.minutes(1))) func aCancelledWaiterIsReleasedWithoutARegistration() async {
+    @Test(.timeLimit(.minutes(5))) func aCancelledWaiterIsReleasedWithoutARegistration() async {
         let pause = ChatAgentCancellationPause()
         let (queued, signalQueued) = AsyncStream.makeStream(of: Void.self)
         let waiter = Task { await pause.waitUntilRegistered(onEnqueued: { signalQueued.yield() }) }
@@ -48,7 +51,7 @@ struct ChatAgentModelSynchronizationTests {
         #expect(!pause.hasWaiter)
     }
 
-    @Test(.timeLimit(.minutes(1))) func registrationSignalDoesNotHangOnACancelledPause() async {
+    @Test(.timeLimit(.minutes(5))) func registrationSignalDoesNotHangOnACancelledPause() async {
         let pause = ChatAgentCancellationPause()
         pause.cancel()
         await pause.waitUntilRegistered()
