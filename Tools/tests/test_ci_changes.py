@@ -42,6 +42,7 @@ class CIChangesTests(unittest.TestCase):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         changes = workflow.split("\n  changes:\n", 1)[1].split("\n  build-for-testing:\n", 1)[0]
         self.assertIn("if [ \"$EVENT_NAME\" != \"pull_request\" ]; then", changes)
+        self.assertIn("git diff --name-only --no-renames HEAD^1 HEAD", changes)
         build = workflow.split("\n  build-for-testing:\n", 1)[1].split("\n    steps:\n", 1)[0]
         self.assertIn("needs: changes", build)
         self.assertIn("if: needs.changes.outputs.app == 'true'", build)
