@@ -54,7 +54,7 @@ struct TranscriptView: View {
                 ZStack {
                     Circle().fill(color.opacity(0.18)).frame(width: avatarSize, height: avatarSize)
                     Text(String(name.prefix(1)).uppercased())
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(.caption2.weight(.semibold))
                         .foregroundStyle(color)
                 }
                 .accessibilityHidden(true)

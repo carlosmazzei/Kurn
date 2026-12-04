@@ -219,6 +219,22 @@ extension WikiCoordinatorGenerationTests {
         #expect(harness.coordinator.lastError?.errorDescription?.isEmpty == false)
     }
 
+    @Test func aWriterWithoutAGrantReceivesNothingAndAnExplicitTapSaysWhy() async {
+        // The Wiki is on, but its writer was never allowed to receive anything.
+        let harness = Harness()
+        harness.settings.wikiProviderID = AIProvider.openAI.id
+        let meeting = MeetingFixtures.transcribed("Ungranted", in: harness.context)
+        #expect(await harness.coordinator.generate(meeting) == .skipped)
+        #expect(harness.coordinator.lastError == nil)
+        #expect(await harness.coordinator.generate(meeting, trigger: .explicit, force: true) == .skipped)
+        guard case .wikiGenerationDeferred(let reason)? = harness.coordinator.lastError else {
+            Issue.record("expected a wikiGenerationDeferred lastError")
+            return
+        }
+        #expect(reason == "cloud_review_required")
+        #expect(harness.llm.summarizeCalls.isEmpty)
+    }
+
     @Test func explicitGenerateWithoutTranscriptSurfacesNoTranscript() async {
         let harness = Harness()
         let meeting = Meeting(title: "Empty")

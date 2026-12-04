@@ -38,6 +38,7 @@ extension HealthRecoveryView {
                             Image(systemName: "arrow.clockwise")
                         }
                         .buttonStyle(.borderless)
+                        .accessibilityLabel(NSLocalizedString("detail.retry_recovery", comment: "Retry recording recovery"))
                     }
                 }
             } header: {
@@ -72,6 +73,7 @@ extension HealthRecoveryView {
                             Image(systemName: "arrow.clockwise")
                         }
                         .buttonStyle(.borderless)
+                        .accessibilityLabel(NSLocalizedString("detail.try_again", comment: "Retry transcription"))
                         .disabled(transcription?.isTranscribing(recording) == true)
                     }
                 }
@@ -108,6 +110,7 @@ extension HealthRecoveryView {
                                 Image(systemName: "arrow.clockwise")
                             }
                             .buttonStyle(.borderless)
+                            .accessibilityLabel(NSLocalizedString("detail.retry_correction", comment: "Retry correction"))
                             .disabled(transcription?.correctionRetryIDs.contains(item.recording.id) == true)
                         }
                     }
@@ -139,18 +142,21 @@ extension HealthRecoveryView {
                             Image(systemName: "arrow.uturn.backward")
                         }
                         .buttonStyle(.borderless)
+                        .accessibilityLabel(NSLocalizedString("store_recovery.restore_button", comment: "Recover quarantined item"))
                         Button {
                             exportQuarantined(item)
                         } label: {
                             Image(systemName: "square.and.arrow.up")
                         }
                         .buttonStyle(.borderless)
+                        .accessibilityLabel(NSLocalizedString("meetings.selection.export", comment: "Export quarantined item"))
                         Button {
                             pendingQuarantineDeletion = item
                         } label: {
                             Image(systemName: "trash")
                         }
                         .buttonStyle(.borderless)
+                        .accessibilityLabel(NSLocalizedString("common.delete", comment: "Delete"))
                         .tint(Theme.destructive)
                     }
                 }
@@ -181,6 +187,7 @@ extension HealthRecoveryView {
                             Image(systemName: "trash")
                         }
                         .buttonStyle(.borderless)
+                        .accessibilityLabel(NSLocalizedString("common.delete", comment: "Delete"))
                         .tint(Theme.destructive)
                         .disabled(downloads.isDownloading)
                     }
@@ -215,6 +222,7 @@ extension HealthRecoveryView {
                             Image(systemName: "arrow.clockwise")
                         }
                         .buttonStyle(.borderless)
+                        .accessibilityLabel(NSLocalizedString("error.recovery.retry", comment: "Retry provider"))
                     }
                     .accessibilityIdentifier("health.blocked_provider")
                 }

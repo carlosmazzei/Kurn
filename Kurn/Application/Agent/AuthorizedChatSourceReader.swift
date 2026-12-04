@@ -21,14 +21,20 @@ final class AuthorizedChatSourceReader: ChatSourceReader {
     private let context: ModelContext
     private let sources: [UUID: Source]
     private let retrieve: LibraryChatSourceReader.Search
-    let revisions: [UUID: String]
+    /// Hashed on first use: encoding every transcript, attachment and vector
+    /// on the main actor before each question is work no run reads.
+    private(set) lazy var revisions: [UUID: String] = {
+        let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
+        return sources.compactMapValues { source in
+            (try? encoder.encode(source)).map { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() }
+        }
+    }()
     let workload: AgentWorkload
 
     init(context: ModelContext, scope: ChatSourceScope, meetings: [Meeting], search: @escaping LibraryChatSourceReader.Search) throws {
         self.context = context; retrieve = search
         workload = ChatWorkloadEstimator.estimate(meetings: meetings, scope: scope)
         var sources: [UUID: Source] = [:]
-        var revisions: [UUID: String] = [:]
         for meeting in meetings {
             let parts = scope.parts(for: meeting.id)
             let summary = parts.contains(.summary) ? meeting.latestSummary.map { SummaryService.markdownText(from: $0.sections) } : nil
@@ -48,10 +54,8 @@ final class AuthorizedChatSourceReader: ChatSourceReader {
                 attachmentText: Dictionary(uniqueKeysWithValues: attachments.compactMap { attachment in attachment.extractedText.map { (attachment.id.uuidString, $0) } }),
                 candidates: parts.contains(.transcript) ? meeting.semanticChunks.map(\.searchCandidate).sorted { $0.chunkID.uuidString < $1.chunkID.uuidString } : [])
             sources[meeting.id] = source
-            let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
-            revisions[meeting.id] = SHA256.hash(data: try encoder.encode(source)).map { String(format: "%02x", $0) }.joined()
         }
-        self.sources = sources; self.revisions = revisions
+        self.sources = sources
     }
 
     private func require(_ id: UUID) throws -> Source {

@@ -22,6 +22,13 @@ extension AppSettings {
         provider.kind == .appleOnDevice || cloudConsents.allows(cloudConsentDestination(for: provider), for: purpose)
     }
 
+    /// The check made where a send starts: a toggle left on is not a grant, so
+    /// per-recording work needs the provider's automatic grant, and a send the
+    /// person asked for needs its on-request one.
+    func allowsCloudSend(to provider: AIProvider, trigger: ProviderAutomationTrigger) -> Bool {
+        allowsCloud(provider, for: trigger == .explicit ? .onRequest : .automatic)
+    }
+
     func grantCloudConsent(_ provider: AIProvider, for purpose: CloudConsentPurpose, at date: Date = Date()) {
         guard provider.kind != .appleOnDevice else { return }
         var ledger = cloudConsents
@@ -58,17 +65,24 @@ extension AppSettings {
             revokeCloudTranscriptionConsent(destination)
         }
         if cloudConsentDestination(for: aiProvider) == destination {
-            wikiEnabled = false
             correctionEnabled = false
             aiTitleCloudEnabled = false
+        }
+        // The Wiki writer can be a provider other than the summary one.
+        if cloudConsentDestination(for: wikiGenerationProvider) == destination {
+            wikiEnabled = false
         }
     }
 
     /// Withdrawing every grant also moves the summary and Knowledge providers
-    /// that use this destination to on-device, since choosing a provider is
+    /// that use this destination to on-device, and the Wiki writer back to
+    /// "Same as summaries", since choosing a provider is
     /// what grants on-request use.
     func revokeAllCloudConsent(_ destination: String) {
         revokeAutomaticCloudConsent(destination)
+        if wikiProviderID != nil, cloudConsentDestination(for: wikiGenerationProvider) == destination {
+            wikiProviderID = nil
+        }
         if cloudConsentDestination(for: aiProvider) == destination {
             aiProviderID = AIProvider.appleOnDevice.id
         }

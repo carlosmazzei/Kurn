@@ -117,7 +117,8 @@ extension AppSettings {
         }
         if aiProviderID == provider.id {
             isRepointingSelection = true
-            aiProviderID = providers.first?.id ?? AIProvider.openAI.id
+            let fallback = providers.first { $0.supportsSummarization && !cloudConsents.isWithdrawn(cloudConsentDestination(for: $0)) }
+            aiProviderID = fallback?.id ?? AIProvider.appleOnDevice.id
             isRepointingSelection = false
         }
         if transcriptionProviderID == provider.id {

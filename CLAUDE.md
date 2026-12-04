@@ -4261,15 +4261,21 @@ a new destination, and the on-device provider never needs a grant. Feature
 toggles still choose which features run, and `wikiEnabled`, `correctionEnabled`
 and `aiTitleCloudEnabled` mean "send to my summary provider": turning one on, or
 choosing a summary provider while one is on, records that provider's automatic
-grant, so the ledger always shows where they send. Audio keeps its own
+grant, so the ledger always shows where they send. The Wiki sends to its writer
+(`wikiGenerationProvider`), which is the summary provider unless one was picked
+(`wikiProviderID`). A toggle is not a grant: the Wiki (submission, queued build,
+backfill), titles and the correction pass call `allowsCloudSend(to:trigger:)` or
+`allowsCloud` where the send starts. Audio keeps its own
 per-destination upload consent (`hasCloudTranscriptionConsent`, the cloud-upload
 dialog): audio and text consent never authorize each other.
 `revokeAutomaticCloudConsent` withdraws the grant, clears the legacy transcription
-consent key and turns off the summary provider's per-recording features. Choosing a cloud summary provider
+consent key and turns off the per-recording features sending to that destination
+(correction and titles for the summary provider, the Wiki for its writer). Choosing a cloud summary provider
 records its on-request grant, and `revokeAllCloudConsent` (Privacy & Cloud's "Remove
 all permissions") also moves the summary and Knowledge providers on that
-destination, and Read Aloud on it, to on-device. A summary-provider fallback
-(`ensureProviderSelectionsAreUsable`) never picks a destination marked withdrawn
+destination, and Read Aloud on it, to on-device, and a Wiki writer on it back to
+"Same as summaries". A summary-provider fallback
+(`ensureProviderSelectionsAreUsable`, `removeProvider`) never picks a destination marked withdrawn
 (`CloudConsentLedger.withdrawn`, set by removing all permissions, cleared by a new grant). The
 first launch with no stored ledger migrates what was already allowed (a keyed
 cloud summary provider and its enabled per-recording features; audio consent is

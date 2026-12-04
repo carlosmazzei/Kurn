@@ -70,6 +70,11 @@ final class AITitleCoordinator {
             AppLog.transcription.atInfo.info("AI title: skipped by provider circuit")
             return nil
         }
+        // Checked last, after every wait, where the request starts.
+        guard settings.allowsCloudSend(to: provider, trigger: trigger) else {
+            AppLog.transcription.atInfo.info("AI title: provider has no cloud grant")
+            return nil
+        }
 
         let groups = meeting.recordings
             .sorted { $0.recordedAt < $1.recordedAt }

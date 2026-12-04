@@ -257,6 +257,79 @@ struct AppSettingsCloudConsentTests {
         settings.ensureProviderSelectionsAreUsable()
         #expect(settings.aiProviderID != AIProvider.openAI.id)
     }
+
+    // MARK: - A Wiki writer other than the summary provider
+
+    private func separateWikiWriterSettings() -> AppSettings {
+        let settings = cloudSettings()
+        settings.grantCloudConsent(.anthropic, for: .automatic)
+        settings.wikiProviderID = AIProvider.anthropic.id
+        settings.wikiEnabled = true
+        return settings
+    }
+
+    @Test func enablingTheWikiGrantsAutomaticSendingToItsWriter() {
+        let settings = cloudSettings()
+        settings.wikiProviderID = AIProvider.anthropic.id
+        settings.wikiEnabled = true
+        #expect(settings.allowsCloud(.anthropic, for: .automatic))
+        #expect(!settings.allowsCloud(.openAI, for: .automatic))
+    }
+
+    @Test func revokingAutomaticForTheWikiWriterTurnsTheWikiOff() {
+        let settings = separateWikiWriterSettings()
+        settings.correctionEnabled = true
+        settings.revokeAutomaticCloudConsent(settings.cloudConsentDestination(for: .anthropic))
+        #expect(!settings.wikiEnabled)
+        #expect(settings.correctionEnabled)
+        #expect(!settings.allowsCloudSend(to: settings.wikiGenerationProvider, trigger: .automatic))
+        #expect(settings.allowsCloudSend(to: settings.wikiGenerationProvider, trigger: .explicit))
+    }
+
+    @Test func revokingAutomaticForTheSummaryProviderKeepsASeparateWikiWriterRunning() {
+        let settings = separateWikiWriterSettings()
+        settings.correctionEnabled = true
+        settings.revokeAutomaticCloudConsent(settings.cloudConsentDestination(for: .openAI))
+        #expect(settings.wikiEnabled)
+        #expect(!settings.correctionEnabled)
+        #expect(settings.allowsCloudSend(to: settings.wikiGenerationProvider, trigger: .automatic))
+    }
+
+    @Test func removingAllPermissionsResetsTheWikiWriter() {
+        let settings = separateWikiWriterSettings()
+        settings.revokeAllCloudConsent(settings.cloudConsentDestination(for: .anthropic))
+        #expect(settings.wikiProviderID == nil)
+        #expect(!settings.wikiEnabled)
+        #expect(!settings.allowsCloudSend(to: .anthropic, trigger: .explicit))
+        #expect(settings.aiProviderID == AIProvider.openAI.id)
+    }
+
+    // MARK: - The check where a send starts
+
+    @Test func anAutomaticSendNeedsTheAutomaticGrantAndAnExplicitOneTheOnRequestGrant() {
+        let settings = cloudSettings()
+        #expect(settings.allowsCloudSend(to: .openAI, trigger: .explicit))
+        #expect(!settings.allowsCloudSend(to: .openAI, trigger: .automatic))
+        #expect(!settings.allowsCloudSend(to: .anthropic, trigger: .explicit))
+        #expect(settings.allowsCloudSend(to: .appleOnDevice, trigger: .automatic))
+        settings.aiTitleCloudEnabled = true
+        #expect(settings.allowsCloudSend(to: .openAI, trigger: .automatic))
+    }
+
+    @Test func removingTheSelectedProviderNeverFallsBackToAWithdrawnOne() {
+        let settings = MeetingFixtures.isolatedSettings()
+        let custom = AIProvider(id: "custom-removed", displayName: "Custom", kind: .openAICompatible,
+                                baseURLString: "https://one.example.com/v1")
+        settings.addProvider(custom)
+        for provider in settings.providers where provider.id != custom.id && provider.kind != .appleOnDevice {
+            settings.aiProviderID = provider.id
+            settings.revokeAllCloudConsent(settings.cloudConsentDestination(for: provider))
+        }
+        settings.aiProviderID = custom.id
+        settings.removeProvider(custom)
+        #expect(settings.aiProvider.kind == .appleOnDevice)
+        #expect(!settings.allowsCloud(.openAI, for: .onRequest))
+    }
 }
 
 private final class ConsentTestKeychain: KeychainAccessing, @unchecked Sendable {

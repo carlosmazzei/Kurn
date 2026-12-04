@@ -25,7 +25,7 @@ struct KnowledgeSettingsView: View {
     /// provider or the Wiki writer pick.
     @State private var pendingProviderTarget: PendingProviderTarget = .compilation
 
-    private enum PendingProviderTarget { case compilation, wikiWriter }
+    private enum PendingProviderTarget { case compilation, wikiWriter, wikiSameAsSummaries }
     /// Per-meeting generated articles (the old `WikiSettingsView` content,
     /// merged into this screen): count refreshes on appear and after bulk runs.
     @State private var wikiArticleCount = 0
@@ -393,6 +393,8 @@ struct KnowledgeSettingsView: View {
                 choose(provider.id, controls: controls)
             case .wikiWriter:
                 settings.wikiProviderID = provider.id
+            case .wikiSameAsSummaries:
+                settings.wikiProviderID = nil
             }
         case .cancelled: return
         case .denied(let error): model.error = error
@@ -421,7 +423,18 @@ struct KnowledgeSettingsView: View {
     /// dialog as the compilation provider — automatic Wiki updates send every
     /// new transcript to it. `nil` restores "Same as summaries".
     private func chooseWikiWriter(_ id: String?) {
-        guard let id else { settings.wikiProviderID = nil; return }
+        guard let id else {
+            // With the Wiki on, "Same as summaries" starts sending every new
+            // transcript to the summary provider, so it asks like any other writer.
+            let summary = settings.aiProvider
+            guard !settings.wikiEnabled || settings.allowsCloud(summary, for: .automatic) else {
+                pendingProviderTarget = .wikiSameAsSummaries
+                pendingCloudProvider = summary
+                return
+            }
+            settings.wikiProviderID = nil
+            return
+        }
         guard let provider = settings.providers.first(where: { $0.id == id }) else { return }
         guard settings.allowsCloud(provider, for: .automatic) else {
             pendingProviderTarget = .wikiWriter
