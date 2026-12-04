@@ -664,7 +664,7 @@ needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
 Sanitizer run over the concurrency-sensitive suites, a Release-configuration
 test run and a UI-test flake measurement. `codeql.yml` (`CodeQL`) replaces CodeQL's default
 setup, which must stay off in the repository settings: it cancels the run of a superseded commit and, on a
-pull request, analyses Swift (about 55 minutes on a macOS runner) only when Swift sources, the project,
+pull request, analyses Swift (about 55 minutes on a macOS runner) only when Swift sources, the app target directories, the project,
 the packages or the workflow changed; `main` and the weekly run always analyse it. The test jobs also upload
 lcov coverage to Codecov (flags `unittests`/`uitests`/`kurncore`/`agentharness`, via
 `.github/actions/upload-xcode-coverage`, which converts the `.xcresult`

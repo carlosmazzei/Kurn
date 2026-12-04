@@ -10,7 +10,7 @@ name: CodeQL
 #   macOS runner, the scarce kind, and the default setup let it finish for
 #   every superseded commit while `iOS CI` waited in the queue behind it;
 # - on a pull request, Swift is analysed only when the diff can change the
-#   result (Swift sources, the Xcode project, the packages, this workflow).
+#   result (Swift sources, the app target directories, the Xcode project, the packages, this workflow).
 #   Every push to main and the weekly run analyse it unconditionally, so the
 #   default branch's results stay complete.
 #
@@ -82,9 +82,9 @@ jobs:
           swift=true
           if [ "$EVENT_NAME" = "pull_request" ]; then
             # A diff that fails keeps `swift=true`: when in doubt, analyse.
-            if changed=$(git diff --name-only HEAD^1 HEAD) && [ -n "$changed" ]; then
+            if changed=$(git diff --name-only --no-renames HEAD^1 HEAD) && [ -n "$changed" ]; then
               echo "$changed"
-              if ! echo "$changed" | grep -Eq '(\.swift$|^Kurn\.xcodeproj/|^Packages/|^\.github/workflows/codeql\.yml$)'; then
+              if ! echo "$changed" | grep -Eq '(\.swift$|^(Kurn|KurnWatch|KurnLiveActivityExtension|Kurn\.xcodeproj|Packages)/|^\.github/workflows/codeql\.yml$)'; then
                 swift=false
               fi
             fi
