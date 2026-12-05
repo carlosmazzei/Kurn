@@ -226,11 +226,10 @@ struct MeetingsListView: View {
         settings.meetingsSortOrder == .dateNewest || settings.meetingsSortOrder == .dateOldest
     }
 
-    private var daySections: [DaySection<Meeting>] {
-        DaySections.group(filtered, date: { $0.createdAt })
-    }
-
     var body: some View {
+        // Filter once per render: `filtered` walks the whole library, and with
+        // a search term it reads every meeting's transcript text.
+        let visible = filtered
         List {
             // No chips on the true first-use empty state; they stay whenever
             // meetings exist but a filter/search/chip hides them all.
@@ -241,13 +240,14 @@ struct MeetingsListView: View {
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             }
 
-            if filtered.isEmpty {
+            if visible.isEmpty {
                 emptyState
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else if usesDayGrouping {
                 // Flat rows, not `Section`s: a plain list pins section headers,
                 // and the day title is just another row that scrolls away.
+                let daySections = DaySections.group(visible, date: { $0.createdAt })
                 ForEach(Array(daySections.enumerated()), id: \.element.day) { index, section in
                     dayHeader(for: section.day)
                         .padding(.top, index == 0 ? 0 : 16)
@@ -264,11 +264,11 @@ struct MeetingsListView: View {
                     }
                 }
             } else {
-                ForEach(Array(filtered.enumerated()), id: \.element.id) { itemIndex, meeting in
+                ForEach(Array(visible.enumerated()), id: \.element.id) { itemIndex, meeting in
                     meetingRow(
                         meeting,
                         showsDate: true,
-                        position: .init(index: itemIndex, count: filtered.count)
+                        position: .init(index: itemIndex, count: visible.count)
                     )
                 }
             }
