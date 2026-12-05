@@ -19,10 +19,18 @@ final class LibraryChatSourceReader: ChatSourceReader {
         self.retrieve = search
     }
 
+    /// Fetches only what the scope kind reads: a meeting selection never
+    /// loads the rest of the library, and tags/folders load only for their kind.
     private func meetings() throws -> [Meeting] {
-        SourceScopeResolver.resolve(scope, meetings: try context.fetch(FetchDescriptor<Meeting>()),
-                                    tags: try context.fetch(FetchDescriptor<Tag>()),
-                                    folders: try context.fetch(FetchDescriptor<Folder>())).meetings
+        let selected = Array(scope.selectedIDs)
+        let descriptor = scope.kind == .meetings
+            ? FetchDescriptor<Meeting>(predicate: #Predicate { selected.contains($0.id) })
+            : FetchDescriptor<Meeting>()
+        return SourceScopeResolver.resolve(
+            scope, meetings: try context.fetch(descriptor),
+            tags: scope.kind == .tags ? try context.fetch(FetchDescriptor<Tag>()) : [],
+            folders: scope.kind == .folders ? try context.fetch(FetchDescriptor<Folder>()) : []
+        ).meetings
     }
 
     private func meeting(_ id: UUID) throws -> Meeting? {
