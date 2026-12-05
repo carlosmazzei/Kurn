@@ -2,9 +2,8 @@
 //  PlaybackScrubberLayout.swift
 //  Kurn
 //
-//  The arithmetic behind `SegmentPlaybackScrubber`: slider bounds, the
-//  clamped playhead, and where the floating time marker sits so it never
-//  overhangs either edge.
+//  The arithmetic behind `SegmentPlaybackScrubber`: slider bounds and the
+//  clamped playhead.
 //
 
 import Foundation
