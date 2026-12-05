@@ -10,6 +10,7 @@
 //
 
 import AVFoundation
+import Accelerate
 import Foundation
 import KurnCore
 
@@ -95,21 +96,27 @@ actor EnergyVAD: VoiceActivityDetecting {
         var result: [Float] = []
         var carry: [Float] = []
 
-        while true {
+        // Ask only for the frames that remain: `AVAudioFile.read` past the end
+        // throws instead of returning zero frames, which would discard every
+        // frame measured so far.
+        while file.framePosition < file.length {
+            let wanted = AVAudioFrameCount(min(Int64(chunkCapacity), file.length - file.framePosition))
             buffer.frameLength = 0
-            try file.read(into: buffer)
+            try file.read(into: buffer, frameCount: wanted)
             let read = Int(buffer.frameLength)
             if read == 0 { break }
             guard let channelData = buffer.floatChannelData else { break }
 
             var mono = [Float](repeating: 0, count: read)
-            for ch in 0..<channelCount {
-                let ptr = channelData[ch]
-                for i in 0..<read { mono[i] += ptr[i] }
-            }
-            if channelCount > 1 {
-                let inv = 1.0 / Float(channelCount)
-                for i in 0..<read { mono[i] *= inv }
+            mono.withUnsafeMutableBufferPointer { out in
+                guard let base = out.baseAddress else { return }
+                for ch in 0..<channelCount {
+                    vDSP_vadd(base, 1, channelData[ch], 1, base, 1, vDSP_Length(read))
+                }
+                if channelCount > 1 {
+                    var inv = 1.0 / Float(channelCount)
+                    vDSP_vsmul(base, 1, &inv, base, 1, vDSP_Length(read))
+                }
             }
             carry.append(contentsOf: mono)
 
@@ -129,7 +136,10 @@ actor EnergyVAD: VoiceActivityDetecting {
 
     private static func dbfs(of samples: ArraySlice<Float>) -> Float {
         var sumSquares: Float = 0
-        for s in samples { sumSquares += s * s }
+        samples.withUnsafeBufferPointer { buffer in
+            guard let base = buffer.baseAddress else { return }
+            vDSP_svesq(base, 1, &sumSquares, vDSP_Length(buffer.count))
+        }
         let rms = sqrt(sumSquares / Float(max(1, samples.count)))
         return rms > 0 ? 20 * log10(rms) : -160
     }
