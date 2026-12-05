@@ -137,29 +137,37 @@ struct VADAudioCompactorTests {
             let prefixSource = try AudioFixtures.wav(segments: [(440, 4.0)])
             defer { try? FileManager.default.removeItem(at: prefixSource) }
 
-            let beforePrefix = recentTempFiles(prefix: "kurn_vad_", seconds: 5)
+            let capturedPrefix = CapturedURL()
             #expect(throws: ProtectionFailure.self) {
                 _ = try VADAudioCompactor.prefixClip(
                     url: prefixSource,
                     seconds: 1.5,
-                    applyProtection: { _ in throw ProtectionFailure.rejected }
+                    applyProtection: { url in
+                        capturedPrefix.set(url)
+                        throw ProtectionFailure.rejected
+                    }
                 )
             }
-            #expect(recentTempFiles(prefix: "kurn_vad_", seconds: 5).subtracting(beforePrefix).isEmpty)
+            let prefixURL = try #require(capturedPrefix.value)
+            #expect(!FileManager.default.fileExists(atPath: prefixURL.path))
 
             let compactSource = try AudioFixtures.wav(segments: [(440, 1.0), (0, 4.0), (440, 1.0)])
             defer { try? FileManager.default.removeItem(at: compactSource) }
-            let beforeCompact = recentTempFiles(prefix: "kurn_vad_", seconds: 5)
+            let capturedCompact = CapturedURL()
             await #expect(throws: ProtectionFailure.self) {
                 _ = try await VADAudioCompactor().compact(
                     url: compactSource,
                     regions: [SpeechRegion(start: 0, end: 1.0), SpeechRegion(start: 5.0, end: 6.0)],
                     pad: 0.1,
                     gap: 0.1,
-                    applyProtection: { _ in throw ProtectionFailure.rejected }
+                    applyProtection: { url in
+                        capturedCompact.set(url)
+                        throw ProtectionFailure.rejected
+                    }
                 )
             }
-            #expect(recentTempFiles(prefix: "kurn_vad_", seconds: 5).subtracting(beforeCompact).isEmpty)
+            let compactURL = try #require(capturedCompact.value)
+            #expect(!FileManager.default.fileExists(atPath: compactURL.path))
         }
     }
 
@@ -207,21 +215,6 @@ struct VADAudioCompactorTests {
         case rejected
     }
 
-    private func recentTempFiles(prefix: String, seconds: TimeInterval) -> Set<URL> {
-        let tmp = FileManager.default.temporaryDirectory
-        let cutoff = Date().addingTimeInterval(-seconds)
-        guard let files = try? FileManager.default.contentsOfDirectory(
-            at: tmp,
-            includingPropertiesForKeys: [.nameKey, .creationDateKey],
-            options: .skipsHiddenFiles
-        ) else { return [] }
-        return Set(files.filter { file in
-            guard file.lastPathComponent.hasPrefix(prefix) else { return false }
-            let date = (try? file.resourceValues(forKeys: [.creationDateKey]))?.creationDate
-            return date.map { $0 >= cutoff } ?? false
-        })
-    }
-
     @Test func prefixClipReturnsNilForClipsAlreadyShortEnough() async throws {
         try await tempFileTestLock.run {
             let url = try AudioFixtures.wav(segments: [(440, 1.0)])
@@ -259,5 +252,18 @@ struct VADAudioCompactorTests {
                 _ = try await VADAudioCompactor().compact(url: url, regions: [SpeechRegion(start: 0, end: 1)])
             }
         }
+    }
+}
+
+private final class CapturedURL: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: URL?
+
+    var value: URL? {
+        lock.withLock { stored }
+    }
+
+    func set(_ url: URL) {
+        lock.withLock { stored = url }
     }
 }
