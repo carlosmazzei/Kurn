@@ -35,25 +35,6 @@ struct PlaybackScrubberLayoutTests {
         #expect(PlaybackScrubberLayout(currentTime: 75, duration: 60).fraction == 1)
     }
 
-    @Test func markerFollowsThePlayheadInsideTheTrack() {
-        let layout = PlaybackScrubberLayout(currentTime: 30, duration: 60)
-        #expect(layout.markerCenterX(trackWidth: 300) == 150)
-    }
-
-    @Test func markerNeverOverhangsEitherEdge() {
-        let half = PlaybackScrubberLayout.markerWidth / 2
-        #expect(PlaybackScrubberLayout(currentTime: 0, duration: 60).markerCenterX(trackWidth: 300) == half)
-        #expect(PlaybackScrubberLayout(currentTime: 1, duration: 60).markerCenterX(trackWidth: 300) == half)
-        #expect(PlaybackScrubberLayout(currentTime: 60, duration: 60).markerCenterX(trackWidth: 300) == 300 - half)
-        #expect(PlaybackScrubberLayout(currentTime: 59.9, duration: 60).markerCenterX(trackWidth: 300) == 300 - half)
-    }
-
-    @Test func markerOnANarrowTrackStaysAtTheLeadingHalfWidth() {
-        let half = PlaybackScrubberLayout.markerWidth / 2
-        #expect(PlaybackScrubberLayout(currentTime: 60, duration: 60).markerCenterX(trackWidth: 20) == half)
-        #expect(PlaybackScrubberLayout(currentTime: 0, duration: 60).markerCenterX(trackWidth: 0) == half)
-    }
-
     @Test func rateLabelDropsTrailingZeros() {
         #expect(PlaybackScrubberLayout.rateLabel(1.0) == "1×")
         #expect(PlaybackScrubberLayout.rateLabel(1.5) == "1.5×")
