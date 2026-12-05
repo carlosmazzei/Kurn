@@ -30,8 +30,7 @@ struct ChatArtifactSources: Codable, Sendable, Equatable {
 
     @MainActor
     static func capture(scope: ChatSourceScope, context: ModelContext) throws -> Self {
-        let resolved = SourceScopeResolver.resolve(scope, meetings: try context.fetch(FetchDescriptor<Meeting>()),
-            tags: try context.fetch(FetchDescriptor<Tag>()), folders: try context.fetch(FetchDescriptor<Folder>()))
+        let resolved = try SourceScopeResolver.resolve(scope, context: context)
         let kind: DocumentSourceKind = scope.kind == .tags ? .tags : scope.kind == .folders ? .folders : .transcripts
         return Self(kind: kind, meetingIDs: resolved.meetings.map(\.id), names: resolved.sourceNames,
                     meetingNames: Dictionary(uniqueKeysWithValues: resolved.meetings.map { ($0.id, $0.title) }))

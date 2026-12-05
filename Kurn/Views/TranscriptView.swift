@@ -12,9 +12,8 @@ import SwiftUI
 
 struct TranscriptView: View {
     let segments: [TranscriptSegment]
-    let speakers: [Speaker]
-    /// Current playback time within the owning recording (or nil if not playing).
-    let activeTime: TimeInterval?
+    let speakerStyles: [String: TranscriptSpeakerStyle]
+    let playhead: TranscriptPlayhead
     /// Seconds from the meeting start to this recording, added only to the
     /// displayed timestamp so a multi-segment transcript reads as one continuous
     /// timeline. Seeking and active-segment highlighting still use the raw,
@@ -42,10 +41,10 @@ struct TranscriptView: View {
 
     @ViewBuilder
     private func segmentRow(_ segment: TranscriptSegment) -> some View {
-        let speaker = speakers.first { $0.label == segment.speakerLabel }
-        let name = speaker?.displayName ?? segment.speakerLabel
-        let color = Color(hex: speaker?.color ?? "#888888")
-        let isActive = activeTime.map { $0 >= segment.startTime && $0 < segment.endTime } ?? false
+        let style = speakerStyles[segment.speakerLabel]
+        let name = style?.name ?? segment.speakerLabel
+        let color = Color(hex: style?.colorHex ?? "#888888")
+        let isActive = playhead.activeSegmentIDs.contains(segment.id)
         let matchingHighlights = highlights.filter { $0.timestamp >= segment.startTime && $0.timestamp < segment.endTime }
         let matchingPhotos = photos.filter { $0.capturedAt >= segment.startTime && $0.capturedAt < segment.endTime }
 
