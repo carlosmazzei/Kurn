@@ -4,7 +4,7 @@
 //
 //  Covers the modular recognition pipeline: the legacy→`TranscriptionEngine`
 //  settings migration, the per-stage engine metadata (storage mode / required
-//  model set), language-code mapping, the shared energy-VAD segmentation, and
+//  model set), language-code mapping, heuristic silence-gap segmentation, and
 //  the default `PipelineConfiguration`.
 //
 
@@ -82,7 +82,7 @@ struct RecognitionPipelineTests {
         #expect(DiarizationEngine.heuristic.requiredModelSet == nil)
         #expect(DiarizationEngine.fluidAudio.requiredModelSet == .diarization)
         #expect(DiarizationEngine.sherpaOnnx.requiredModelSet == .sherpaOnnxDiarization)
-        #expect(VADEngine.energyThreshold.requiredModelSet == nil)
+        #expect(VADEngine.none.requiredModelSet == nil)
         #expect(VADEngine.fluidAudio.requiredModelSet == .vad)
     }
 
@@ -118,12 +118,12 @@ struct RecognitionPipelineTests {
         #expect(MeetingLanguage(detectedCode: code) == expected)
     }
 
-    // MARK: - Energy VAD segmentation
+    // MARK: - Heuristic diarizer segmentation
 
     @Test func vadFindsSpeechRegionSeparatedBySilence() {
         // Two loud frames then a >=0.5s silence gap (5 frames) then the rest silent.
         let dbfs: [Float] = [-50, -50, -10, -10, -10, -50, -50, -50, -50, -50, -50]
-        let ranges = EnergyVAD.speechFrameRanges(dbfs: dbfs)
+        let ranges = SpeakerDiarizer.speechFrameRanges(dbfs: dbfs)
         #expect(ranges.count == 1)
         #expect(ranges.first?.start == 2)
         #expect(ranges.first?.end == 4)
@@ -131,7 +131,7 @@ struct RecognitionPipelineTests {
 
     @Test func vadKeepsTrailingSpeechWithoutTrailingSilence() {
         let dbfs: [Float] = [-50, -10, -10]
-        let ranges = EnergyVAD.speechFrameRanges(dbfs: dbfs)
+        let ranges = SpeakerDiarizer.speechFrameRanges(dbfs: dbfs)
         #expect(ranges.count == 1)
         #expect(ranges.first?.start == 1)
         #expect(ranges.first?.end == 2)
@@ -140,11 +140,17 @@ struct RecognitionPipelineTests {
     @Test func vadDropsSubMinimumBlips() {
         // A single loud frame is shorter than `minRegionFrames` (2) and dropped.
         let dbfs: [Float] = [-50, -10, -50, -50, -50, -50, -50]
-        let ranges = EnergyVAD.speechFrameRanges(dbfs: dbfs)
+        let ranges = SpeakerDiarizer.speechFrameRanges(dbfs: dbfs)
         #expect(ranges.isEmpty)
     }
 
     // MARK: - Default configuration
+
+    @Test func legacyEnergyThresholdVADDecodesAsNone() throws {
+        #expect(VADEngine(rawValue: "energyThreshold") == VADEngine.none)
+        let decoded = try JSONDecoder().decode(VADEngine.self, from: Data("\"energyThreshold\"".utf8))
+        #expect(decoded == VADEngine.none)
+    }
 
     /// A fresh install must still work with nothing downloaded. Diarization is
     /// the one stage whose *choice* is now a model-backed engine, and the
@@ -154,7 +160,7 @@ struct RecognitionPipelineTests {
     @Test func defaultConfigurationRunsWithNothingDownloaded() {
         let config = PipelineConfiguration()
         #expect(config.preprocessing == .standardDSP)
-        #expect(config.vad == .energyThreshold)
+        #expect(config.vad == .none)
         #expect(config.languageDetection == .byTranscriber)
         #expect(config.transcription == .appleSpeech)
         #expect(config.whisperCppModel == .small)

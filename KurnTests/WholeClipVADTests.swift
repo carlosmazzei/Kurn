@@ -1,8 +1,8 @@
 //
-//  EnergyVADTests.swift
+//  WholeClipVADTests.swift
 //  KurnTests
 //
-//  `EnergyVAD.detectSpeech` reports the whole clip as one region, whatever the
+//  `WholeClipVAD.detectSpeech` reports the whole clip as one region, whatever the
 //  clip contains.
 //
 
@@ -12,7 +12,7 @@ import KurnCore
 import Testing
 @testable import Kurn
 
-struct EnergyVADTests {
+struct WholeClipVADTests {
     private static let sampleRate = 16_000.0
 
     /// One second per entry: `nil` is silence, otherwise the right channel's
@@ -25,7 +25,7 @@ struct EnergyVADTests {
     /// channel, and the same tone times `rightSign` on the right.
     private func stereoFile(_ seconds: [(peak: Float, rightSign: Float)]) throws -> URL {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("energy-vad-\(UUID().uuidString).wav")
+            .appendingPathComponent("whole-clip-vad-\(UUID().uuidString).wav")
         let format = try #require(AVAudioFormat(
             commonFormat: .pcmFormatFloat32, sampleRate: Self.sampleRate, channels: 2, interleaved: false
         ))
@@ -58,7 +58,7 @@ struct EnergyVADTests {
         let url = try stereoFile([1, nil, 1])
         defer { try? FileManager.default.removeItem(at: url) }
 
-        let regions = await EnergyVAD().detectSpeech(url: url)
+        let regions = await WholeClipVAD().detectSpeech(url: url)
 
         #expect(regions.count == 1)
         #expect(regions.first?.start == 0)
@@ -67,9 +67,9 @@ struct EnergyVADTests {
 
     @Test func anUnreadableFileIsOneEmptyRegion() async {
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("energy-vad-missing-\(UUID().uuidString).wav")
+            .appendingPathComponent("whole-clip-vad-missing-\(UUID().uuidString).wav")
 
-        let regions = await EnergyVAD().detectSpeech(url: url)
+        let regions = await WholeClipVAD().detectSpeech(url: url)
 
         #expect(regions == [SpeechRegion(start: 0, end: 0)])
     }

@@ -103,7 +103,7 @@
 "transcription.whisper_cpp" = "Whisper (sur l'appareil)";
 "preprocessing.standard" = "Nettoyage standard";
 "preprocessing.none" = "Aucun";
-"vad.energy" = "Seuil d'énergie";
+"vad.none" = "Aucun";
 "vad.fluid_audio" = "FluidAudio (Silero)";
 "langdetect.by_transcriber" = "Par le transcripteur";
 "langdetect.fluid_lid" = "Détection FluidAudio";
@@ -621,7 +621,7 @@
 "pipeline.preprocessing" = "Nettoyage audio";
 "pipeline.preprocessing_footer" = "Réduit le bruit et normalise le niveau avant la transcription.";
 "pipeline.vad" = "Détection d'activité vocale";
-"pipeline.vad_footer" = "Détecte la parole et le silence pour réduire ce qui est envoyé au transcripteur.";
+"pipeline.vad_footer" = "Détecte la parole et le silence pour réduire ce qui est envoyé au transcripteur. Aucun envoie l'enregistrement entier.";
 "pipeline.language_detection" = "Détection de la langue";
 "pipeline.language_detection_footer" = "Choisit automatiquement la langue parlée plutôt que de se fier à l'estimation du transcripteur.";
 "settings.transcription_provider" = "Fournisseur de transcription";

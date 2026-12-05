@@ -28,7 +28,7 @@ struct PipelineEngineCatalogLiveTests {
     }
 
     @Test func everyVADChoiceResolves() {
-        #expect(live.vad(.energyThreshold) is EnergyVAD)
+        #expect(live.vad(.none) is WholeClipVAD)
         #expect(live.vad(.fluidAudio) is FluidAudioVAD)
     }
 

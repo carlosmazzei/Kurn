@@ -28,7 +28,7 @@ struct PipelineEvaluationMatrixTests {
         #expect(essential.allSatisfy { $0.configuration.diarization == .sherpaOnnx })
         #expect(essential.allSatisfy { $0.configuration.transcription == .whisperCpp })
         #expect(Set(essential.map(\.configuration.preprocessing)) == Set(PreprocessingEngine.allCases))
-        #expect(Set(essential.map(\.configuration.vad)) == [.energyThreshold, .fluidAudio])
+        #expect(Set(essential.map(\.configuration.vad)) == [.none, .fluidAudio])
     }
 
     /// `.transcriptionProviderNative` falls back to `.heuristic` for anything

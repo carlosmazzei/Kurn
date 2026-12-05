@@ -447,7 +447,7 @@ final class ModelDownloadController {
             }
         case .vad:
             settings.fluidAudioVADModelsConsented = false
-            settings.vadEngine = .energyThreshold
+            settings.vadEngine = .none
         case .whisperCpp:
             // Variants are listed and deleted one at a time, so only tear the
             // engine down once the last set of weights is gone.

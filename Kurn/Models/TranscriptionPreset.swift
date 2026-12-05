@@ -58,7 +58,7 @@ enum TranscriptionPreset: String, CaseIterable, Identifiable {
                 diarization: .fluidAudio,
                 diarizationModel: .nemotron3,
                 preprocessing: .standardDSP,
-                vad: .energyThreshold
+                vad: .none
             )
         case .fastCloud:
             return TranscriptionPipelineChoice(
@@ -69,7 +69,7 @@ enum TranscriptionPreset: String, CaseIterable, Identifiable {
                 diarization: .fluidAudio,
                 diarizationModel: .pyannote,
                 preprocessing: .standardDSP,
-                vad: .energyThreshold
+                vad: .none
             )
         case .basic:
             return TranscriptionPipelineChoice(
@@ -80,7 +80,7 @@ enum TranscriptionPreset: String, CaseIterable, Identifiable {
                 diarization: .heuristic,
                 diarizationModel: nil,
                 preprocessing: .standardDSP,
-                vad: .energyThreshold
+                vad: .none
             )
         }
     }

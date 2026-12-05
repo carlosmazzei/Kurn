@@ -603,7 +603,7 @@ final class AppSettings {
             )
         transcriptionEngine = resolvedTranscriptionEngine
         preprocessingEngine = defaults.enumValue(forKey: Keys.preprocessingEngine, default: .standardDSP)
-        vadEngine = defaults.enumValue(forKey: Keys.vadEngine, default: .energyThreshold)
+        vadEngine = defaults.enumValue(forKey: Keys.vadEngine, default: .none)
         languageDetectionEngine = defaults.enumValue(forKey: Keys.languageDetectionEngine, default: .byTranscriber)
         whisperCppModel = defaults.enumValue(forKey: Keys.whisperCppModel, default: WhisperCppModel.default)
         fluidAudioASRModel = defaults.enumValue(forKey: Keys.fluidAudioASRModel, default: FluidAudioASRModel.default)

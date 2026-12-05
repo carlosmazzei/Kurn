@@ -112,7 +112,7 @@ struct CloudTranscriptionTransfer: Sendable, Equatable {
 /// no-download engines so a fresh install works offline with no model fetch.
 struct PipelineConfiguration: Sendable, Equatable {
     var preprocessing: PreprocessingEngine = .standardDSP
-    var vad: VADEngine = .energyThreshold
+    var vad: VADEngine = .none
     var languageDetection: LanguageDetectionEngine = .byTranscriber
     var diarization: DiarizationEngine = .fluidAudio
     /// Whether the user has consented to downloading the FluidAudio diarization

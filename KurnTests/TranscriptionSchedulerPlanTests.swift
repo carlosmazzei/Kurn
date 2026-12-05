@@ -20,7 +20,7 @@ struct TranscriptionSchedulerPlanTests {
     private static func backgroundCapableSettings() -> AppSettings {
         let settings = MeetingFixtures.isolatedSettings()
         settings.transcriptionEngine = .appleSpeech
-        settings.vadEngine = .energyThreshold
+        settings.vadEngine = .none
         settings.diarizationEngine = .heuristic
         settings.languageDetectionEngine = .byTranscriber
         return settings

@@ -103,7 +103,7 @@
 "transcription.whisper_cpp" = "Whisper (on-device)";
 "preprocessing.standard" = "Standard cleanup";
 "preprocessing.none" = "None";
-"vad.energy" = "Energy threshold";
+"vad.none" = "None";
 "vad.fluid_audio" = "FluidAudio (Silero)";
 "langdetect.by_transcriber" = "By transcriber";
 "langdetect.fluid_lid" = "FluidAudio detection";
@@ -621,7 +621,7 @@
 "pipeline.preprocessing" = "Audio Cleanup";
 "pipeline.preprocessing_footer" = "Reduces noise and normalizes level before transcription.";
 "pipeline.vad" = "Voice Activity Detection";
-"pipeline.vad_footer" = "Detects speech versus silence to trim what's sent to the transcriber.";
+"pipeline.vad_footer" = "Detects speech versus silence to trim what's sent to the transcriber. None sends the whole recording.";
 "pipeline.language_detection" = "Language Detection";
 "pipeline.language_detection_footer" = "Chooses the spoken language automatically instead of relying on the transcriber's guess.";
 "settings.transcription_provider" = "Transcription Provider";

@@ -41,7 +41,7 @@ extension TranscriptionService {
         sourceDuration: TimeInterval = 0,
         sourceDigest: String? = nil,
         preprocessing: PreprocessingEngine = .standardDSP,
-        vad: VADEngine = .energyThreshold,
+        vad: VADEngine = .none,
         checkpoint: TranscriptionCheckpoint? = nil,
         onPhase: @escaping PhaseHandler,
         onCheckpoint: CheckpointHandler? = nil

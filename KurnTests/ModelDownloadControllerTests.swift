@@ -292,7 +292,7 @@ struct ModelDownloadControllerTests {
                 return
             }
             #expect(!h.settings.fluidAudioVADModelsConsented)
-            #expect(h.settings.vadEngine == .energyThreshold)
+            #expect(h.settings.vadEngine == .none)
         }
     }
 
@@ -450,8 +450,8 @@ struct ModelDownloadControllerTests {
 
     @Test func vadGateAndCancel() async throws {
         try await withScopedDefaults { h in
-            h.controller.selectVADEngine(.energyThreshold, settings: h.settings)
-            #expect(h.settings.vadEngine == .energyThreshold)
+            h.controller.selectVADEngine(.none, settings: h.settings)
+            #expect(h.settings.vadEngine == .none)
 
             h.controller.selectVADEngine(.fluidAudio, settings: h.settings)
             #expect(h.controller.showingVADConsent)
@@ -540,7 +540,7 @@ struct ModelDownloadControllerDeleteModelTests {
             h.settings.vadEngine = .fluidAudio
             h.controller.deleteModel(installed(.vad), settings: h.settings)
             #expect(!h.settings.fluidAudioVADModelsConsented)
-            #expect(h.settings.vadEngine == .energyThreshold)
+            #expect(h.settings.vadEngine == .none)
         }
     }
 
