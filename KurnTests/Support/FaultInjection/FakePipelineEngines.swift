@@ -150,6 +150,7 @@ final class FakeDiarizer: PipelineDiarizing {
         var requests: [PipelineDiarizationRequest] = []
         var requestedEngines: [DiarizationEngine] = []
         var eventLog: Locked<[String]>?
+        var outcome: DiarizationOutcome?
     }
 
     private let state = Locked(State())
@@ -159,6 +160,7 @@ final class FakeDiarizer: PipelineDiarizing {
 
     func record(_ engine: DiarizationEngine) { state.write { $0.requestedEngines.append(engine) } }
     func setEventLog(_ eventLog: Locked<[String]>) { state.write { $0.eventLog = eventLog } }
+    func setOutcome(_ outcome: DiarizationOutcome) { state.write { $0.outcome = outcome } }
 
     func recordEvent(_ event: String) {
         let eventLog = state.read { $0.eventLog }
@@ -167,10 +169,11 @@ final class FakeDiarizer: PipelineDiarizing {
 
     func diarize(_ request: PipelineDiarizationRequest) async -> DiarizationOutcome {
         recordEvent("diarizer")
+        let configuredOutcome = state.read { $0.outcome }
         state.write { $0.requests.append(request) }
         request.onProgress(0.5)
         request.onProgress(1.0)
-        return DiarizationOutcome(turns: [
+        return configuredOutcome ?? DiarizationOutcome(turns: [
             SpeakerTurn(speakerLabel: "Speaker 1", start: 0.0, end: 1.5),
             SpeakerTurn(speakerLabel: "Speaker 2", start: 1.5, end: 3.0)
         ])

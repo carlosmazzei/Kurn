@@ -139,9 +139,12 @@ extension TranscriptionService {
                 fluidAudioDiarizationModel: fluidAudioModel,
                 fluidAudioSegmentationBatchSize: segmentationBatchSize
             ))
-            shouldRetry = lossCheck?() == true && attempts < 3
+            let protectedDataWasLost = lossCheck?() == true
+            let isFallbackOutcome = outcome.degradation != nil
+                || Set(outcome.turns.map(\.speakerLabel)).count <= 1
+            shouldRetry = protectedDataWasLost && isFallbackOutcome && attempts < 3
             if shouldRetry {
-                AppLog.transcription.atNotice.notice("diarize: protected data became unavailable during diarization; retrying after unlock attempt=\(attempts, privacy: .public)")
+                AppLog.transcription.atNotice.notice("diarize: protected data became unavailable and diarization returned a fallback; retrying after unlock attempt=\(attempts, privacy: .public)")
             }
         } while shouldRetry
         try Task.checkCancellation()
