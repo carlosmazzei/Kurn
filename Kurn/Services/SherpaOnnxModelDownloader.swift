@@ -82,10 +82,10 @@ enum SherpaOnnxModelDownloader {
     )!
     /// ~28 MB upstream.
     private static let embeddingMinimumPlausibleBytes: Int64 = 15 * 1_000_000
-    /// SHA-256 of the release asset above (28,281,164 bytes). A GitHub
+    /// SHA-256 of the release asset above (28,281,165 bytes). A GitHub
     /// release asset can be replaced in place and GitHub sends no content
     /// digest with it, so this pin is the only integrity check it gets.
-    static let embeddingSHA256 = "aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2"
+    static let embeddingSHA256 = "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b"
 
     /// Whether both model files are on disk and large enough to be complete.
     static var isInstalled: Bool {
