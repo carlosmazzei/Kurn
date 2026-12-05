@@ -1486,7 +1486,8 @@ stage (enums in `Models/PipelineEngines.swift`; `TranscriptionEngine` in KurnCor
 
 **The energy VAD's silence floor follows the recording.** `EnergySilenceFloor`
 (KurnCore) derives it from the clip's own frame levels: 6 dB above the
-10th-percentile frame, at least 25 dB under the 95th-percentile frame, and
+10th-percentile frame when the 95th-percentile frame stands at least 15 dB over
+it, otherwise (a clip with no pauses) 25 dB under the 95th-percentile frame, and
 always within -70 to -40 dBFS. `EnergyVAD` and the heuristic `SpeakerDiarizer`'s
 self-segmentation both use it. A fixed -40 dBFS floor dropped most of the speech
 in quietly recorded meetings.

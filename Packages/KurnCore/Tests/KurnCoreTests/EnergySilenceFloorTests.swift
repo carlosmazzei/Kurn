@@ -47,6 +47,13 @@ struct EnergySilenceFloorTests {
         #expect(EnergySilenceFloor.floor(frameLevels: levels) < -52)
     }
 
+    @Test func aNoisyBackgroundStaysUnderTheFloor() {
+        // Background 20 dB under the speech: the floor must stay above it, or
+        // every pause counts as speech.
+        let levels = frames(-50, 40) + frames(-30, 60)
+        #expect(EnergySilenceFloor.floor(frameLevels: levels) == -44)
+    }
+
     @Test func anEmptySeriesUsesTheFixedFloor() {
         #expect(EnergySilenceFloor.floor(frameLevels: []) == EnergySilenceFloor.highest)
     }
