@@ -36,16 +36,12 @@
 "error.transcript_encode_failed" = "The transcript could not be prepared for saving.";
 "error.transcript_integrity_failed" = "The new transcript failed a safety check (%@) and was not saved. Your previous transcript, if any, is unchanged.";
 "error.summary_encode_failed" = "The summary could not be prepared for saving.";
-"error.recognizer_timeout" = "On-device speech recognition timed out.";
 "error.no_speech_detected" = "No speech was detected in the recording.";
-"error.recorder_start" = "The recorder could not start.";
 "error.recorder_engine" = "The audio engine could not start.";
 "error.audio_cleanup" = "Could not clean up the audio for transcription.";
 "error.audio_compaction" = "Could not compact this recording. It was left unchanged.";
 "error.audio_enhancement" = "Could not create the enhanced audio for this recording.";
-"error.recognizer_unavailable" = "Speech recognition is not available for this language.";
 "error.transcription_language_unsupported" = "%@ is not supported by %@.";
-"error.recognizer_offline" = "On-device speech recognition is not ready. Try again shortly.";
 "error.export_session" = "Could not prepare the audio for upload.";
 "error.export_failed" = "Audio export failed.";
 "error.no_transcript" = "There is no transcript to summarize yet.";
@@ -258,7 +254,6 @@
 "photo.delete" = "Delete Photo";
 "photo.delete.confirm" = "Delete this photo?";
 "photo.delete.message" = "Its recognized text and any summary references to it are removed too.";
-"recorder.paused" = "PAUSED";
 "recorder.permission.title" = "Kurn needs the microphone";
 "recorder.permission.message" = "Allow microphone access in the iPhone Settings to record meetings.";
 "recorder.live_listening" = "Listening…";
@@ -282,8 +277,6 @@
 
 /* Meetings */
 "meeting.default_title" = "Meeting – %@";
-"meeting.has_summary" = "Has summary";
-"meetings.title" = "Meetings";
 "meetings.record" = "Record";
 "meetings.search" = "Search meetings";
 "filter.all" = "All";
@@ -291,7 +284,6 @@
 "filter.this_week" = "This week";
 "meetings.empty.title" = "No meetings yet";
 "meetings.empty.subtitle" = "Record a conversation and Kurn transcribes it, separates who spoke and writes the summary. By default everything stays on this device; a cloud provider only receives what you choose to send.";
-"meetings.delete.confirm" = "Delete this meeting and its recordings?";
 "meetings.rename" = "Rename";
 "meetings.sort" = "Sort";
 "meetings.list_actions" = "List options";
@@ -359,41 +351,23 @@
 "tag.empty" = "No tags yet.";
 "tag.manage" = "Manage Tags";
 "tag.select" = "Select Tags";
-"tag.filter" = "Filter by tag";
-"tag.all" = "All tags";
 "meetings.tag.add" = "Add tag";
 "meetings.tag.edit" = "Edit tags";
 "filter.title" = "Filters";
 "filter.clear" = "Clear filters";
 "filter.date" = "Period";
-"filter.folder" = "Folder";
 "filter.tags" = "Tags";
 "filter.status" = "Status";
-"filter.has_summary" = "Has summary";
-"filter.yes" = "Yes";
-"filter.no" = "No";
-"filter.speaker" = "Speaker";
 "filter.duration" = "Duration";
-"filter.min_duration" = "Min: %@s";
-"filter.max_duration" = "Max: %@s";
-"filter.active" = "Active filters";
 "smart_folder.title" = "Smart Folders";
-"smart_folder.new" = "New Smart Folder";
 "smart_folder.name" = "Smart folder name";
 "smart_folder.save" = "Save as Smart Folder";
-"smart_folder.delete" = "Delete Smart Folder";
-"smart_folder.delete.confirm" = "Delete this smart folder?";
-"smart_folder.delete.message" = "The underlying meetings are not affected.";
 "smart_folder.save_error" = "Could not save the smart folder.";
-"smart_folder.empty" = "No smart folders yet.";
 "settings.auto_tagging" = "Auto-tagging";
 "settings.auto_tagging_footer" = "Suggest tags after transcription using the configured AI provider.";
 "tag.auto_suggest" = "Suggest tags";
 "tag.auto_suggest.empty" = "No tags suggested.";
-"tag.auto_suggest.error" = "Could not suggest tags.";
 "tag.auto_suggest.disclaimer" = "AI-suggested tags may be inaccurate. Review before applying.";
-"tag.auto_suggest.selection_hint" = "Select the tags you want to apply.";
-"tag.suggested_new" = "new";
 "tag.merge" = "Merge";
 "tag.merge_title" = "Merge Tag";
 "tag.merge_into" = "Merge \"%@\" into…";
@@ -426,7 +400,6 @@
 "status.todo" = "Transcribe";
 "status.pending" = "Paused";
 "detail.cancel_transcription" = "Pause Transcription";
-"detail.stop_transcription" = "Stop Transcription";
 
 /* Transcription phases */
 "phase.preparing" = "Preparing…";
@@ -467,7 +440,6 @@
 "form.edit_title" = "Edit Meeting";
 
 /* Detail */
-"detail.total_duration" = "Total duration: %@";
 "detail.recordings" = "Recordings";
 "detail.photos" = "Photos";
 "detail.attachments" = "Attachments";
@@ -482,18 +454,11 @@
 "attachment.error.locked" = "The PDF is protected by a password. Remove the password and try again.";
 "attachment.error.too_large" = "The PDF is too large to add.";
 "attach.title" = "Attach to a meeting";
-"attach.files" = "Files";
 "attach.new_meeting" = "New meeting with this PDF";
-"attach.meetings" = "Meetings";
 "attach.done.title" = "Added to “%@”";
 "attach.done.message" = "The meeting's summaries will use this document together with the transcript and photos.";
-"detail.record_new" = "Record New Segment";
 "detail.transcribe" = "Transcribe";
-"detail.transcript" = "Transcript";
-"detail.speakers" = "Speakers";
 "detail.speakers.note" = "Speakers are auto-detected and may need correction. Tap a name to rename.";
-"detail.summary" = "Summary";
-"detail.summarizing" = "Generating summary…";
 "detail.summary.needs_transcript" = "Transcribe a recording first, then generate a summary.";
 "detail.summary.model_nudge" = "Will use %1$@ · model %2$@";
 "detail.generate.on_device" = "Apple Intelligence · on this device";
@@ -501,18 +466,10 @@
 "detail.summary.new" = "New Summary";
 "detail.summary.untitled" = "Summary";
 "detail.summary.generate" = "Generate summary";
-"detail.summary.cancel" = "Cancel Summary";
-"detail.summary.cancelling" = "Cancelling summary…";
-"detail.summary.cancelling.subtitle" = "Stopping the current request. Summaries already generated are kept.";
-"detail.summary.progress.subtitle" = "Processing the transcript in sections. You can keep this screen open or cancel the run.";
-"detail.summary.progress.single.subtitle" = "Asking the selected model to write the summary. This can take a moment.";
-"detail.summary.progress.streaming" = "The model is writing — about %d words so far.";
 "detail.summary.draft.title" = "Draft — formatted when complete";
-"detail.summary.delete_confirm.title" = "Delete this summary?";
 "detail.summary.delete_confirm.message" = "The other summaries and the transcript are kept.";
 "detail.share" = "Share";
 "detail.more_options" = "Meeting actions";
-"detail.segment_count" = "%d segments";
 "detail.recording_n" = "Recording %d";
 "detail.playback_position" = "Playback position";
 "detail.playback_speed" = "Playback speed";
@@ -531,7 +488,6 @@
 "speaker.cross_meeting_match.disclaimer" = "Based on a voice match. Review before applying — this can be undone by editing the speaker's name.";
 "speaker.cross_meeting_match.confirm" = "Yes, it's %@";
 "speaker.cross_meeting_match.dismiss" = "Not now";
-"detail.add_segment" = "Add segment";
 "detail.retranscribe" = "Re-transcribe";
 "detail.retry_correction" = "Retry Correction";
 "detail.retranscribe.confirm.title" = "Re-transcribe this recording?";
@@ -562,16 +518,12 @@
 "error.no_model_selected" = "Select a model before generating a summary.";
 
 /* Summary */
-"summary.key_decisions" = "Key Decisions";
-"summary.action_items" = "Action Items";
 "summary.footer" = "Written by %1$@ · %2$@";
 "summary.photo_reference" = "View photo at %@";
 "summary.footer_with_model" = "Written by %1$@ · %2$@ · %3$@";
-"summary.template_label" = "Template: %@";
 
 /* Summary translation */
 "detail.summary.translate" = "Translate";
-"detail.summary.translating" = "Translating to %@…";
 "detail.summary.cancel_translate" = "Cancel translation";
 "detail.summary.choose_language" = "Translate To";
 "detail.summary.choose_language.suggested" = "Suggested";
@@ -799,7 +751,6 @@
 "error.summary_truncated" = "The summary was cut off because it reached the model's output limit. Try a template with fewer sections or a model with a larger output limit.";
 "error.generation_truncated" = "The response reached the model's output limit. Try a shorter request or select fewer transcripts.";
 "error.log_export" = "Could not export logs: %@";
-"detail.summarizing.progress" = "Summarizing part %1$d of %2$d…";
 
 /* Usage insights ("My Data") */
 "usage_insights.title" = "Usage Insights";
@@ -861,12 +812,7 @@
 "error.embedding_no_model" = "No on-device embedding model is available for this device.";
 "error.embedding_no_assets" = "The on-device language model could not be downloaded.";
 "tab.chat" = "Chat";
-"meetings.ask" = "Ask";
 "chat.thinking" = "Thinking…";
-"chat.starter.title" = "Ask about this meeting";
-"chat.starter.subtitle" = "Answers are grounded in the transcript, with timestamps you can tap.";
-"chat.starter.library.title" = "Ask about your meetings";
-"chat.starter.library.subtitle" = "Answers are grounded in your library's transcribed meetings, with citations you can tap to jump to what was said.";
 "chat.placeholder" = "Ask a question…";
 "chat.send" = "Send";
 "chat.model_chip" = "Model: %@";
@@ -937,7 +883,6 @@
 "detail.wiki.updated" = "Updated %@";
 
 /* Generated documents */
-"navigation.meetings" = "Meetings";
 "documents.title" = "Documents";
 "documents.new" = "Open chat";
 "documents.empty.title" = "No documents yet";
@@ -949,7 +894,6 @@
 "documents.source.tags" = "Tags";
 "documents.source.folders" = "Folders";
 "documents.delete.confirm" = "Delete this document?";
-"documents.details" = "Document details";
 "documents.generated_at" = "Generated";
 "error.summary_translation" = "Could not translate the summary: %@";
 "error.summary_translation_empty" = "The translation came back empty.";
@@ -1387,16 +1331,10 @@
 /* Meeting knowledge contributions (K2.3). */
 "tab.knowledge" = "Wiki";
 "detail.knowledge.counts" = "Entities: %ld · Claims: %ld · Passages: %ld";
-"detail.knowledge.contributions" = "Changed pages";
-"detail.knowledge.refresh" = "Refresh";
-"detail.knowledge.notes" = "Meeting wiki";
-"detail.knowledge.notes_empty" = "Generate a wiki from this meeting’s transcript.";
 "detail.knowledge.loading" = "Loading contributions…";
 "detail.knowledge.unavailable" = "Wiki is unavailable";
 "detail.knowledge.unavailable_detail" = "Access or source data may have changed. Refresh to try again.";
 "detail.knowledge.empty" = "No contributions yet";
-"detail.knowledge.empty_detail" = "Contributions appear after knowledge is processed for this meeting.";
-"detail.knowledge.claim_count" = "Claims: %ld";
 "detail.knowledge.negated" = "Negated claim";
 "detail.knowledge.attribution" = "Attributed to %@";
 "knowledge.modality.reported" = "Reported";
@@ -1802,7 +1740,6 @@
 "detail.transcript.open_settings" = "Transcription settings";
 "detail.try_again" = "Try again";
 "detail.recording.not_transcribed" = "not transcribed";
-"detail.recording.queued" = "Queued";
 "detail.recording.try_again" = "Try again";
 "detail.resume_transcription" = "Resume transcription";
 "detail.recording.actions" = "Recording actions";
@@ -1851,8 +1788,6 @@
 "knowledge.review.kept" = "Kept";
 "knowledge.search.aliases" = "Aliases";
 "detail.knowledge.changed_summary" = "%1$@ · %2$@";
-"detail.knowledge.entity_facts" = "%1$@ · +%2$@";
-"detail.wiki.provenance" = "Written by the AI · %@";
 "detail.knowledge.no_page" = "No wiki yet";
 "detail.knowledge.no_page_detail" = "Generate a wiki from this meeting’s transcript.";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
@@ -1872,7 +1807,6 @@
 "knowledge.entity_kind.risk" = "Risk";
 "knowledge.entity_kind.question" = "Question";
 "knowledge.entity_kind.metric" = "Metric";
-"knowledge.entity.day_facts" = "%1$@ · %2$@";
 
 // P3 — plural counts (key selection by count, no stringsdict needed)
 "knowledge.count.fact.one" = "%d fact";
