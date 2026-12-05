@@ -172,7 +172,8 @@ qualified.
 
 **`energyThreshold` here is "no VAD".** On `main` the energy VAD returns one
 region covering the whole clip (see the 2026-12-05 `852ee79` entry), so every
-`energyThreshold` row in this file measures the unsplit recording. With the
+`energyThreshold` row recorded before that run measures the unsplit recording.
+With the
 read fixed in [#531](https://github.com/carlosmazzei/Kurn/pull/531), WER on
 `EN2002a` rose from ~32% to ~75%.
 
@@ -402,8 +403,10 @@ read was fixed. **So every `energyThreshold` row recorded in this file before
 this run measured a VAD that never cut anything.**
 
 The full 160-config matrix did not fit the 360-minute job limit: the job was
-cancelled after the 80 English configurations of `EN2002a` (Apple Speech
-skipped), so this is one meeting, not the corpus. It was also keyless
+cancelled while still on `EN2002a`, with 80 configurations scored (`none` +
+`energyThreshold`: 8; `standardDSP` + `energyThreshold`: 36; `standardDSP` +
+`fluidAudio`: 36; no `none` + `fluidAudio` row; Apple Speech skipped). This is
+part of one meeting, not the corpus. It was also keyless
 (`evals-open`, empty `HF_TOKEN`), so LibriSpeech, CAMOES and CORAA failed to
 fetch. Against the same meeting in the
 [2026-12-05 `c67cd8e` run](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117)
@@ -417,18 +420,21 @@ fetch. Against the same meeting in the
 | standardDSP | energyThreshold | heuristic | fluidAudioParakeet | 32.23% | 75.73% | 63.26% | 76.95% |
 | none | energyThreshold | heuristic | fluidAudioParakeet | 34.03% | 74.31% | 63.53% | 79.79% |
 | none | energyThreshold | heuristic | whisperCpp@small | 39.53% | 77.63% | 59.25% | 64.01% |
-| standardDSP | fluidAudio | any | fluidAudioParakeet / whisperCpp@small | unchanged | unchanged | unchanged | unchanged |
+| standardDSP | fluidAudio | heuristic / fluidAudio / sherpaOnnx | fluidAudioParakeet / whisperCpp@small | unchanged | unchanged | unchanged | unchanged |
 
 What this run says:
 
 - **The loss is deleted speech.** With Parakeet v3, 776 of the 1055 reference
   words are deletions (22 substitutions, 1 insertion); every ASR engine and
   model lands at 74–81% WER with the energy VAD and 31–43% with the
-  `fluidAudio` VAD. The VAD now drops about three quarters of the meeting
-  before it reaches the recognizer. The likely reason is the −40 dBFS
+  `fluidAudio` VAD. About three quarters of the reference words are missing
+  from the transcript; this run did not log how much audio the compactor
+  kept, so how much speech the VAD dropped is not measured. The likely reason is the −40 dBFS
   `silenceFloorDBFS`, which is above much of AMI's mix-headset speech; this
   run does not isolate it.
-- **The `fluidAudio` VAD rows reproduce `c67cd8e` exactly**, and the raw DER
+- **The `fluidAudio` VAD rows present in both runs reproduce `c67cd8e`
+  exactly** (the Nemotron 3 diarizer and the extra ASR models were not in
+  `c67cd8e`'s matrix), and the raw DER
   of `fluidAudio` (31.14%) and `sherpaOnnx` (43.02%) is the same with either
   VAD, so the change is confined to what the energy VAD passes on.
 - **The heuristic diarizer moved with it**: raw DER 67.73% on `main` for both
@@ -436,10 +442,11 @@ What this run says:
   69.30% (`standardDSP`) and 70.13% (`none`) here.
 - **Consequence for the findings above.** On `main`, `energyThreshold` means
   "no VAD": the configurations recorded as best with it are measurements of
-  the whole clip reaching the recognizer. As #531 stands it would cost the
-  shipped default (`vadEngine = .energyThreshold`) over 40pp of WER on this
-  meeting; the threshold (or the default VAD) needs revisiting before it
-  merges.
+  the whole clip reaching the recognizer. As #531 stands, the default VAD
+  (`vadEngine = .energyThreshold`) costs Parakeet v3 and whisper.cpp over 40pp
+  of WER on this meeting. Apple Speech, the default `transcriptionEngine`, was
+  not measured, so the effect on the full default configuration is unknown.
+  The threshold (or the default VAD) needs revisiting before #531 merges.
 
 - matrix: full (160 configuration(s))
 - preprocessing: standardDSP, none
