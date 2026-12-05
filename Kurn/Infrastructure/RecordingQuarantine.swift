@@ -181,11 +181,6 @@ enum RecordingQuarantine {
         return result.sorted { $0.quarantinedAt > $1.quarantinedAt }
     }
 
-    /// Total bytes preserved, for the Settings storage breakdown.
-    static func totalBytes() -> Int64 {
-        items().reduce(0) { $0 + $1.byteSize }
-    }
-
     /// Confirmed, user-initiated deletion of one item. The only path that
     /// removes quarantined audio.
     static func delete(_ item: QuarantinedRecording, fileManager: FileManager = .default) {
