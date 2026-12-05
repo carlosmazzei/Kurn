@@ -17,6 +17,10 @@ private final class AvailabilityState {
         checkCount += 1
         return isAvailable
     }
+
+    func markReturned() {
+        didReturn = true
+    }
 }
 
 private struct ProtectedDataWaitTimedOut: Error {}
@@ -121,7 +125,7 @@ struct ProtectedDataAvailabilityTests {
                 isAvailable: { state.checkAvailability() },
                 notificationCenter: notificationCenter
             )
-            state.didReturn = true
+            state.markReturned()
         }
     }
 
