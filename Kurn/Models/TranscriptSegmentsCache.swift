@@ -42,11 +42,18 @@ final class TranscriptSegmentsCache: @unchecked Sendable {
         }
     }
 
+    typealias Decode = @Sendable (Data) -> JSONDecodeOutcome<[TranscriptSegment]>
+
     private let cache = NSCache<NSUUID, Entry>()
+    private let decode: Decode
 
     /// `costLimit` bounds the stored source bytes; decoded values scale with them.
-    init(costLimit: Int = 48 * 1024 * 1024) {
+    init(
+        costLimit: Int = 48 * 1024 * 1024,
+        decode: @escaping Decode = { JSONStorage.decodeAuthoritative([TranscriptSegment].self, from: $0) }
+    ) {
         cache.totalCostLimit = costLimit
+        self.decode = decode
     }
 
     func outcome(for id: UUID, data: Data) -> JSONDecodeOutcome<[TranscriptSegment]> {
@@ -65,7 +72,7 @@ final class TranscriptSegmentsCache: @unchecked Sendable {
     private func entry(for id: UUID, data: Data) -> Entry {
         let key = id as NSUUID
         if let cached = cache.object(forKey: key), cached.data == data { return cached }
-        let entry = Entry(data: data, outcome: JSONStorage.decodeAuthoritative([TranscriptSegment].self, from: data))
+        let entry = Entry(data: data, outcome: decode(data))
         cache.setObject(entry, forKey: key, cost: data.count)
         return entry
     }
