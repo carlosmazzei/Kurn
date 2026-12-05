@@ -8,6 +8,20 @@ import KurnCore
 import Testing
 @testable import Kurn
 
+private final class DecodeCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = 0
+
+    var count: Int { lock.withLock { value } }
+
+    func cache() -> TranscriptSegmentsCache {
+        TranscriptSegmentsCache { data in
+            self.lock.withLock { self.value += 1 }
+            return JSONStorage.decodeAuthoritative([TranscriptSegment].self, from: data)
+        }
+    }
+}
+
 @MainActor
 struct TranscriptSegmentsCacheTests {
     private func segment(_ text: String, speaker: String = "Speaker 1", start: TimeInterval = 0) -> TranscriptSegment {
@@ -19,7 +33,8 @@ struct TranscriptSegmentsCacheTests {
     }
 
     @Test func servesTheDecodedSegmentsAndPlainText() throws {
-        let cache = TranscriptSegmentsCache()
+        let counter = DecodeCounter()
+        let cache = counter.cache()
         let segments = [segment("Hello"), segment("World", speaker: "Speaker 2", start: 2)]
         let data = try encoded(segments)
         let id = UUID()
@@ -28,17 +43,23 @@ struct TranscriptSegmentsCacheTests {
         #expect(cache.outcome(for: id, data: data).decodedValue == segments)
         #expect(cache.plainText(for: id, data: data) == "Speaker 1: Hello\nSpeaker 2: World")
         #expect(cache.plainText(for: id, data: data) == "Speaker 1: Hello\nSpeaker 2: World")
+        #expect(counter.count == 1)
     }
 
     @Test func changedBytesAreDecodedAgain() throws {
-        let cache = TranscriptSegmentsCache()
+        let counter = DecodeCounter()
+        let cache = counter.cache()
         let id = UUID()
         let first = [segment("Before")]
         let second = [segment("After")]
 
-        #expect(cache.outcome(for: id, data: try encoded(first)).decodedValue == first)
-        #expect(cache.outcome(for: id, data: try encoded(second)).decodedValue == second)
-        #expect(cache.plainText(for: id, data: try encoded(second)) == "Speaker 1: After")
+        let firstData = try encoded(first)
+        let secondData = try encoded(second)
+
+        #expect(cache.outcome(for: id, data: firstData).decodedValue == first)
+        #expect(cache.outcome(for: id, data: secondData).decodedValue == second)
+        #expect(cache.plainText(for: id, data: secondData) == "Speaker 1: After")
+        #expect(counter.count == 2)
     }
 
     @Test func corruptedAndEmptyBytesKeepTheirOutcome() {
