@@ -51,6 +51,7 @@ _SWIFTUI_KEY_PATTERNS = (
     re.compile(rf'\bLocalizedStringKey\s*\(\s*(?P<literal>{_QUOTED_STRING})'),
 )
 _SWIFTUI_LOCALIZATION_KEY = re.compile(r"^[a-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
+_ACCESSIBILITY_ID_CALL = re.compile(rf'\.accessibilityIdentifier\s*\(\s*{_QUOTED_STRING}\s*\)')
 _KEY_LITERAL_ANYWHERE = re.compile(r'"([a-z0-9_]+(?:\.[A-Za-z0-9_]+)+)"')
 _CONCAT_PREFIX = re.compile(r'"([a-z0-9_]+(?:\.[A-Za-z0-9_]+)*\.)"\s*\+')
 _INTERP_PREFIX = re.compile(r'"([a-z0-9_]+(?:\.[A-Za-z0-9_]+)*\.)\\\(')
@@ -312,13 +313,14 @@ def check_unused_keys(root):
                 contents = source.read_text(encoding="utf-8")
             except OSError:
                 continue
-            for match in _KEY_LITERAL_ANYWHERE.finditer(contents):
+            searchable = _ACCESSIBILITY_ID_CALL.sub("", contents)
+            for match in _KEY_LITERAL_ANYWHERE.finditer(searchable):
                 literals.add(match.group(1))
-            for match in _CONCAT_PREFIX.finditer(contents):
+            for match in _CONCAT_PREFIX.finditer(searchable):
                 dynamic_prefixes.add(match.group(1))
-            for match in _INTERP_PREFIX.finditer(contents):
+            for match in _INTERP_PREFIX.finditer(searchable):
                 dynamic_prefixes.add(match.group(1))
-            if _PLURAL_HELPER.search(contents):
+            if _PLURAL_HELPER.search(searchable):
                 has_plural_helper = True
 
         relative_english = _relative_path(english_path, root)
