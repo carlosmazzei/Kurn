@@ -14,12 +14,7 @@ extension Date {
         formatter.timeStyle = .short
         return formatter
     }()
-
-    private static let isoDayFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        return formatter
-    }()
+()
 
     // POSIX locale keeps the shape stable ("GMT-3", 24-hour clock) in every UI language.
     private static let titleStampFormatter: DateFormatter = {
@@ -61,9 +56,6 @@ extension Date {
         }
         return formatted(date: .abbreviated, time: .omitted)
     }
-
-    /// Compact date used in default meeting titles. e.g. "2025-06-16".
-    var isoDay: String { Self.isoDayFormatter.string(from: self) }
 
     /// Date, time and time zone used in default meeting titles.
     /// e.g. "2025-06-16 09:30 GMT-3".
