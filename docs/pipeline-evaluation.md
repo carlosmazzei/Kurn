@@ -88,6 +88,7 @@ everything.
 
 | Date | Commit | Scope | Corpora | Workflow run(s) |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | `c67cd8e` | CAM++ asset re-pin check ([#533](https://github.com/carlosmazzei/Kurn/pull/533)): `heuristic` / `fluidAudio` / `sherpaOnnx` × `fluidAudioParakeet` / `whisperCpp@small`, `matrix: full` (24 scored configs, prep × VAD × diarizer × ASR; Apple Speech skipped). Keyless `evals-open` run, so the three Hugging Face corpora were not fetched | AMI (4, WER+DER) | [47512339117](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) |
 | 2026-11-06 | `b8d6db1` | sherpa-onnx 2.0.1 regression check: `sherpaOnnx` × `fluidAudioParakeet`, `matrix: full` (4 configs, prep × VAD) | AMI (4, WER+DER) | [42229034531](https://github.com/carlosmazzei/Kurn/actions/runs/42229034531) |
 | 2026-11-05 | `3a81c91` / `21c414a` | LLM correction before and after the topic-critique rewrite (#312): the same Nemotron Unified matrix (prep × VAD, Pyannote, 4 configs) with `correction: on` (baseline + corrected twin, OpenAI) on the old corrector (`main`) and the new one (branch) | AMI (4, WER+DER), LibriSpeech (6), CAMOES (40), CORAA (40) | [old corrector](https://github.com/carlosmazzei/Kurn/actions/runs/42097203848), [new corrector](https://github.com/carlosmazzei/Kurn/actions/runs/42097769947) |
 | 2026-11-03 | `5cfc919` | Six dispatches to fill the gaps the 2026-11-01 runs left: Parakeet v3 + whisper.cpp `largeTurbo` (8 configs); Parakeet v3 in Portuguese (4); Nemotron 3 diarization × Parakeet v3 / Phonon-2 (8); ElevenLabs `scribe_v1` + `scribe_v2` × `fluidAudio` / native diarization (16); whisper.cpp `small` (4); Groq `whisper-large-v3` + turbo (8). All four AMI meetings fetched in every English run | AMI (4, WER+DER), LibriSpeech (6), CAMOES (40), CORAA (40) | [Parakeet + largeTurbo](https://github.com/carlosmazzei/Kurn/actions/runs/41693244971), [Parakeet pt](https://github.com/carlosmazzei/Kurn/actions/runs/41693250571), [Nemotron 3 AMI](https://github.com/carlosmazzei/Kurn/actions/runs/41694750856), [ElevenLabs](https://github.com/carlosmazzei/Kurn/actions/runs/41699659363), [whisper.cpp small](https://github.com/carlosmazzei/Kurn/actions/runs/41699664893), [Groq](https://github.com/carlosmazzei/Kurn/actions/runs/41702642987) |
@@ -107,7 +108,11 @@ built, and their logs and artifacts have expired; `36258542329` selected zero
 configurations; `33025851651` failed on a sherpa-onnx model download (HTTP
 404) before scoring; `41316277469` (whisper.cpp `largeTurbo`) was cancelled
 after 324 rows and superseded by `41336081989`/`41336084871`; `41336079434`
-failed in the AMI fetch; every other cancelled run scored nothing.
+failed in the AMI fetch; every other cancelled run scored nothing. Since
+then, `47508204999` (2026-12-05) failed before scoring because the
+sherpa-onnx CAM++ embedding asset had been replaced upstream and no longer
+matched its pinned SHA-256 (re-pinned in
+[#533](https://github.com/carlosmazzei/Kurn/pull/533)).
 
 Open questions no run has answered yet:
 
@@ -217,6 +222,12 @@ constant across preprocessing × VAD, since the diarizer reads its own copy:
 | AMI (4 meetings, 4 speakers each) | **18.28%** | 37.41% | 49.92–78.27% |
 | VoxConverse (4 files, first run) | **10.62%** | 23.32% | 30.54–40.94% |
 
+2026-12-05, after the CAM++ embedding asset was replaced upstream and
+re-pinned ([#533](https://github.com/carlosmazzei/Kurn/pull/533)), AMI only,
+same run: `fluidAudio` **18.11%**, `sherpaOnnx` 32.54%, `heuristic`
+49.92–78.27%. sherpa-onnx is ~4.9pp better than its 37.41% and still ~1.8×
+Pyannote's error. VoxConverse has not been re-measured with the new asset.
+
 `fluidAudio@nemotron3` (Nemotron 3, 2026-11-01) on VoxConverse: **1.39%**.
 Raw DER does not depend on the ASR engine, and Pyannote reproduced its 10.62%
 as 10.61% in that run, so the comparison holds across the two dates. On AMI
@@ -225,7 +236,8 @@ almost all missed speech (197.9 s of 762.1 s), with less than half Pyannote's
 confusion (12.6 s against 28.5 s), and cpWER ~8pp better.
 
 This settles D4 as far as these eight files go: the segmentation-first
-engine is about twice FluidAudio's error on both corpora. FluidAudio's VBx
+engine is about twice FluidAudio's error on both corpora (~1.8× on AMI with
+the replaced CAM++ asset, 2026-12-05). FluidAudio's VBx
 step still collapses to two centroids on a four-speaker AMI meeting
 (`TS3003a`: 141/10 assignment) and still scores 11.7% there, so the
 collapse is real but not what dominates DER on this material.
@@ -246,6 +258,17 @@ recording show Pyannote collapsing while sherpa-onnx holds? Raw DER per file,
 | AMI `ES2004a` | 9.4% | 28.1% | 119.9% | 29.4% |
 | AMI `IS1009a` | 13.4% | 24.0% | 76.4% | 24.4% |
 | AMI `TS3003a` | 11.7% | 42.4% | 67.4% | 32.0% |
+
+With the replaced CAM++ asset (2026-12-05, same run as Pyannote) the AMI
+column moves but the order does not: sherpa-onnx is behind Pyannote on every
+meeting.
+
+| File | `fluidAudio` (Pyannote) | `sherpaOnnx` | Change in `sherpaOnnx` vs. 2026-09-26 |
+| --- | --- | --- | --- |
+| AMI `EN2002a` | 31.1% | 43.0% (70.9 s) | −2.4pp |
+| AMI `ES2004a` | 9.4% | 28.6% | +0.5pp |
+| AMI `IS1009a` | 13.5% | 25.8% | +1.8pp |
+| AMI `TS3003a` | 11.1% | 27.1% | −15.3pp |
 
 `voxconverse-en-0000` is the one file where Pyannote's clustering visibly
 fails, and sherpa-onnx confuses **more** speech there, not less. It is ahead
@@ -295,6 +318,13 @@ not contain. The per-file numbers that would settle it are in the run's
 `fluidAudio` has no recorded raw-turn DER, since D2 landed after 2026-08-03.
 A same-run dispatch with `diarization_engines: fluidAudio,sherpaOnnx` would
 give both raw numbers side by side and supersede this table.*
+
+The 2026-12-05 run is that same-run dispatch for raw DER (`fluidAudio`
+18.11%, `sherpaOnnx` 32.54%, with the replaced CAM++ asset; see "Diarizers
+head to head"). Its `whisperCpp@small` fused DER keeps the order but narrows
+the gap from 17.6–18.5pp to 12.7–13.6pp: 36.23% / 47.01% / 45.18% / 47.92%
+for `fluidAudio` against 49.87% / 59.72% / 58.29% / 60.59% for `sherpaOnnx`,
+in the row order above.
 
 ### The VAD choice swings Parakeet's DER by ~15pp while improving its WER
 
@@ -347,6 +377,141 @@ faithfulness check (which blocks *added* words, not removed ones) changes
 that the ungated path corrects speech that was already right.
 
 ## Runs
+
+### 2026-12-05 — `c67cd8e` ([workflow run](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117))
+
+**The replaced CAM++ asset loads, and sherpa-onnx's AMI raw DER improves
+from 37.41% to 32.54%.** The upstream release asset was replaced in place, so
+`47508204999` failed its checksum; this dispatch ran the re-pin
+([#533](https://github.com/carlosmazzei/Kurn/pull/533), the same tree as
+`f95dcbbe` on `main`) with every local diarizer and both on-device ASR engines.
+It used the keyless `evals-open` environment, which has no `HF_TOKEN`, so
+LibriSpeech, CAMOES and CORAA failed to fetch (`Illegal header value b'Bearer '`)
+and only AMI was scored.
+
+sherpa-onnx raw DER, the same in every configuration (±0.25 s collar), against
+2026-11-06:
+
+| File | Raw DER | Output turns | Output speakers | 2026-11-06 |
+| --- | --- | --- | --- | --- |
+| EN2002a | 43.0% | 46 | 14 | 45.4%, 42 turns, 16 speakers |
+| ES2004a | 28.6% | 16 | 5 | 28.1%, 17 turns, 5 speakers |
+| IS1009a | 25.8% | 23 | 10 | 24.0%, 24 turns, 10 speakers |
+| TS3003a | 27.1% | 27 | 6 | 42.4%, 29 turns, 7 speakers |
+
+What this run says:
+
+- **sherpa-onnx moved, for the first time since 2026-09-26.** Corpus raw DER
+  is 32.54% against 37.41% on both 1.13.8 and 2.0.1. Almost all of it is
+  `TS3003a` (−15.3pp); two meetings got slightly worse. Between `b8d6db1`
+  and `c67cd8e` the sherpa-onnx package and Kurn's sherpa-onnx code are
+  unchanged apart from comments and the pinned checksum, so the replaced
+  embedding model is the likely cause. No run isolates it.
+- **It is still behind Pyannote on every meeting** (18.11% corpus raw DER),
+  and its speaker-attributed transcript is far worse: cpWER 53.03–54.76% with
+  Parakeet, against 33.31–33.99% for Pyannote. The D4 verdict does not change.
+- **Pyannote with Parakeet reproduces 2026-11-03.** WER 21.31–23.85%
+  (identical), fused DER 24.66–51.04% (51.03% before), raw DER 18.11%
+  (18.08% before); FluidAudio moved from 0.18.0 to 0.18.3 in between.
+- **whisper.cpp `small` on AMI after the fusion fix.** Best WER 26.84%
+  (`standardDSP` + `fluidAudio` VAD) and best fused DER 36.23%
+  (`none` + `energyThreshold`), against 27.65% and 44.65% measured before
+  2026-11-01. Its raw DER is the diarizer's, so it matches the Parakeet rows.
+- **The heuristic diarizer is unchanged**: 49.92–78.27% raw DER, as on
+  2026-09-26.
+
+- matrix: full (36 configuration(s))
+- preprocessing: standardDSP, none
+- VAD: energyThreshold, fluidAudio
+- diarization: heuristic, fluidAudio, sherpaOnnx, transcriptionProviderNative
+- on-device ASR: appleSpeech, fluidAudioParakeet, whisperCpp
+- whisper.cpp models: small
+- FluidAudio ASR models: parakeetV3
+- FluidAudio diarization models: pyannote
+- cloud mode: none
+- cloud ASR providers: none
+- LLM correction: off
+- total: 36 configuration(s) x 4 item(s) = ~144 run(s)
+- corpora:
+  - AMI Meeting Corpus (Mix-Headset, first 5 min) (english, 4 item(s), WER+DER) [CC BY 4.0 (AMI Corpus, audio + manual annotation); MIT (pyannote/AMI-diarization-setup RTTM)]
+- 96 scored (item, configuration) row(s)
+
+#### English
+
+| Preprocessing | VAD | Diarization | ASR | WER | WER items | DER (fused) | DER (fused) items | DER (raw) | DER (raw) items |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none | fluidAudio | fluidAudio | fluidAudioParakeet | 21.31% | 4 | 44.90% | 4 | 18.11% | 4 |
+| none | fluidAudio | heuristic | fluidAudioParakeet | 21.31% | 4 | 71.56% | 4 | 55.99% | 4 |
+| none | fluidAudio | sherpaOnnx | fluidAudioParakeet | 21.31% | 4 | 56.16% | 4 | 32.54% | 4 |
+| standardDSP | energyThreshold | fluidAudio | fluidAudioParakeet | 22.27% | 4 | 24.66% | 4 | 18.11% | 4 |
+| standardDSP | energyThreshold | heuristic | fluidAudioParakeet | 22.27% | 4 | 64.01% | 4 | 78.27% | 4 |
+| standardDSP | energyThreshold | sherpaOnnx | fluidAudioParakeet | 22.27% | 4 | 35.26% | 4 | 32.54% | 4 |
+| none | energyThreshold | fluidAudio | fluidAudioParakeet | 23.58% | 4 | 25.01% | 4 | 18.11% | 4 |
+| none | energyThreshold | heuristic | fluidAudioParakeet | 23.58% | 4 | 63.98% | 4 | 78.27% | 4 |
+| none | energyThreshold | sherpaOnnx | fluidAudioParakeet | 23.58% | 4 | 35.70% | 4 | 32.54% | 4 |
+| standardDSP | fluidAudio | fluidAudio | fluidAudioParakeet | 23.85% | 4 | 51.04% | 4 | 18.11% | 4 |
+| standardDSP | fluidAudio | heuristic | fluidAudioParakeet | 23.85% | 4 | 72.03% | 4 | 49.92% | 4 |
+| standardDSP | fluidAudio | sherpaOnnx | fluidAudioParakeet | 23.85% | 4 | 61.04% | 4 | 32.54% | 4 |
+| standardDSP | fluidAudio | fluidAudio | whisperCpp@small | 26.84% | 4 | 47.92% | 4 | 18.11% | 4 |
+| standardDSP | fluidAudio | heuristic | whisperCpp@small | 26.84% | 4 | 71.53% | 4 | 49.92% | 4 |
+| standardDSP | fluidAudio | sherpaOnnx | whisperCpp@small | 26.84% | 4 | 60.59% | 4 | 32.54% | 4 |
+| none | fluidAudio | fluidAudio | whisperCpp@small | 27.76% | 4 | 47.01% | 4 | 18.11% | 4 |
+| none | fluidAudio | heuristic | whisperCpp@small | 27.76% | 4 | 74.90% | 4 | 55.99% | 4 |
+| none | fluidAudio | sherpaOnnx | whisperCpp@small | 27.76% | 4 | 59.72% | 4 | 32.54% | 4 |
+| none | energyThreshold | fluidAudio | whisperCpp@small | 29.80% | 4 | 36.23% | 4 | 18.11% | 4 |
+| none | energyThreshold | heuristic | whisperCpp@small | 29.80% | 4 | 75.85% | 4 | 78.27% | 4 |
+| none | energyThreshold | sherpaOnnx | whisperCpp@small | 29.80% | 4 | 49.87% | 4 | 32.54% | 4 |
+| standardDSP | energyThreshold | fluidAudio | whisperCpp@small | 41.17% | 4 | 45.18% | 4 | 18.11% | 4 |
+| standardDSP | energyThreshold | heuristic | whisperCpp@small | 41.17% | 4 | 85.67% | 4 | 78.27% | 4 |
+| standardDSP | energyThreshold | sherpaOnnx | whisperCpp@small | 41.17% | 4 | 58.29% | 4 | 32.54% | 4 |
+
+Skipped, and therefore absent from the tables above — a skip is not a 0%:
+
+- `prep=standardDSP|vad=energyThreshold|diar=heuristic|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=energyThreshold|diar=fluidAudio|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=energyThreshold|diar=sherpaOnnx|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=fluidAudio|diar=heuristic|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=fluidAudio|diar=fluidAudio|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=fluidAudio|diar=sherpaOnnx|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=none|vad=energyThreshold|diar=heuristic|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=none|vad=energyThreshold|diar=fluidAudio|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=none|vad=energyThreshold|diar=sherpaOnnx|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=none|vad=fluidAudio|diar=heuristic|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=none|vad=fluidAudio|diar=fluidAudio|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=none|vad=fluidAudio|diar=sherpaOnnx|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+
+#### Re-scored with reference tools
+
+`english/ami-en` (4 item(s))
+
+| Configuration | WER (kurn) | WER (standard) | cpWER | DER fused ±0.25s | DER fused no collar | DER raw ±0.25s | DER raw no collar |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `prep=none\|vad=energyThreshold\|diar=fluidAudio\|asr=fluidAudioParakeet` | 23.58% | 21.69% | 33.35% | 25.01% | 33.91% | 18.11% | 25.28% |
+| `prep=none\|vad=energyThreshold\|diar=fluidAudio\|asr=whisperCpp@small` | 29.80% | 24.27% | 36.60% | 36.23% | 42.48% | 18.11% | 25.28% |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet` | 23.58% | 21.69% | 84.69% | 63.98% | 68.70% | 78.27% | 78.99% |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=whisperCpp@small` | 29.80% | 24.27% | 87.06% | 75.85% | 78.21% | 78.27% | 78.99% |
+| `prep=none\|vad=energyThreshold\|diar=sherpaOnnx\|asr=fluidAudioParakeet` | 23.58% | 21.69% | 54.76% | 35.70% | 45.00% | 32.54% | 39.97% |
+| `prep=none\|vad=energyThreshold\|diar=sherpaOnnx\|asr=whisperCpp@small` | 29.80% | 24.27% | 57.13% | 49.87% | 57.01% | 32.54% | 39.97% |
+| `prep=none\|vad=fluidAudio\|diar=fluidAudio\|asr=fluidAudioParakeet` | 21.31% | 19.64% | 33.31% | 44.90% | 50.53% | 18.11% | 25.28% |
+| `prep=none\|vad=fluidAudio\|diar=fluidAudio\|asr=whisperCpp@small` | 27.76% | 22.33% | 35.84% | 47.01% | 51.61% | 18.11% | 25.28% |
+| `prep=none\|vad=fluidAudio\|diar=heuristic\|asr=fluidAudioParakeet` | 21.31% | 19.64% | 70.75% | 71.56% | 74.44% | 55.99% | 60.86% |
+| `prep=none\|vad=fluidAudio\|diar=heuristic\|asr=whisperCpp@small` | 27.76% | 22.33% | 72.24% | 74.90% | 76.99% | 55.99% | 60.86% |
+| `prep=none\|vad=fluidAudio\|diar=sherpaOnnx\|asr=fluidAudioParakeet` | 21.31% | 19.64% | 53.96% | 56.16% | 62.63% | 32.54% | 39.97% |
+| `prep=none\|vad=fluidAudio\|diar=sherpaOnnx\|asr=whisperCpp@small` | 27.76% | 22.33% | 56.13% | 59.72% | 65.34% | 32.54% | 39.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=fluidAudioParakeet` | 22.27% | 20.28% | 33.51% | 24.66% | 33.73% | 18.11% | 25.28% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=whisperCpp@small` | 41.17% | 38.23% | 53.23% | 45.18% | 50.20% | 18.11% | 25.28% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet` | 22.27% | 20.28% | 84.13% | 64.01% | 69.07% | 78.27% | 78.99% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=whisperCpp@small` | 41.17% | 38.23% | 97.19% | 85.67% | 86.51% | 78.27% | 78.99% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=fluidAudioParakeet` | 22.27% | 20.28% | 54.00% | 35.26% | 44.77% | 32.54% | 39.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=whisperCpp@small` | 41.17% | 38.23% | 75.09% | 58.29% | 64.26% | 32.54% | 39.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=fluidAudioParakeet` | 23.85% | 22.25% | 33.99% | 51.04% | 55.84% | 18.11% | 25.28% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=whisperCpp@small` | 26.84% | 22.09% | 36.24% | 47.92% | 52.20% | 18.11% | 25.28% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=fluidAudioParakeet` | 23.85% | 22.25% | 65.53% | 72.03% | 74.50% | 49.92% | 55.23% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=whisperCpp@small` | 26.84% | 22.09% | 66.25% | 71.53% | 73.60% | 49.92% | 55.23% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=fluidAudioParakeet` | 23.85% | 22.25% | 53.03% | 61.04% | 66.40% | 32.54% | 39.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=whisperCpp@small` | 26.84% | 22.09% | 57.29% | 60.59% | 65.90% | 32.54% | 39.97% |
+
+Cross-check against the harness CSV over 96 cell(s): max |ΔWER| = 0.0000 pp (kurn normalizer), max |ΔDER| = 0.0000 pp (fused, ±0.25 s). Anything above rounding noise means the two scorers disagree.
 
 ### 2026-11-06 — `b8d6db1` ([workflow run](https://github.com/carlosmazzei/Kurn/actions/runs/42229034531))
 
