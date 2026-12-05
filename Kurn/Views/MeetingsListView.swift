@@ -280,7 +280,7 @@ struct MeetingsListView: View {
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(Theme.background.ignoresSafeArea())
-        .navigationTitle(listTitle)
+        .navigationTitle(listSelection.navigationTitle(visible: visible))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(
             text: $searchText,
@@ -365,7 +365,7 @@ struct MeetingsListView: View {
         )
         .bulkDeleteDialog(
             isPresented: $pendingBulkDelete,
-            count: selectedMeetings.count,
+            count: listSelection.selected(from: visible).count,
             onConfirm: deleteSelectedMeetings
         )
         .errorAlert($saveError)
