@@ -108,4 +108,17 @@ struct EnergyVADTests {
         #expect(abs((regions.last?.start ?? -1) - 5) < 0.11)
         #expect(abs((regions.last?.end ?? -1) - 7) < 0.11)
     }
+
+    @Test func aQuietRecordingStillSplitsIntoItsSpeechRegions() async throws {
+        // A 0.005 peak is about -49 dBFS: under a fixed -40 dBFS floor the whole
+        // clip would read as silence.
+        let url = try stereoFile([(peak: 0.005, rightSign: 1), (peak: 0, rightSign: 0), (peak: 0.005, rightSign: 1)])
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let regions = await EnergyVAD().detectSpeech(url: url)
+
+        #expect(regions.count == 2)
+        #expect(abs((regions.first?.end ?? -1) - 1) < 0.11)
+        #expect(abs((regions.last?.start ?? -1) - 2) < 0.11)
+    }
 }

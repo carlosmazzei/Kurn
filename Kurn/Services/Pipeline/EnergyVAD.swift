@@ -3,7 +3,8 @@
 //  Kurn
 //
 //  Energy-threshold voice-activity detection: split a clip into speech regions
-//  separated by silence gaps, using per-100ms-frame dBFS. This is the single
+//  separated by silence gaps, using per-100ms-frame dBFS against a silence floor
+//  that follows the recording's own level (`EnergySilenceFloor`). This is the single
 //  source of truth for the gap-detection state machine — `SpeakerDiarizer`
 //  reuses `speechFrameRanges(...)` over its own (richer) frames so the app has
 //  exactly one VAD algorithm.
@@ -18,7 +19,8 @@ actor EnergyVAD: VoiceActivityDetecting {
 
     /// Tunables shared with the heuristic diarizer's segmentation.
     static let frameDuration: TimeInterval = 0.1   // 100 ms frames
-    static let silenceFloorDBFS: Float = -40       // below this is "silence"
+    /// The silence floor when there is no recording to derive one from.
+    static let silenceFloorDBFS = EnergySilenceFloor.highest
     static let minSilenceFrames = 5                // 0.5 s gap splits regions
     static let minRegionFrames = 2                 // ignore < 200 ms blips
 
@@ -29,7 +31,7 @@ actor EnergyVAD: VoiceActivityDetecting {
             let duration = (try? await AVURLAsset(url: url).load(.duration)).map(CMTimeGetSeconds) ?? 0
             return [SpeechRegion(start: 0, end: max(0, duration))]
         }
-        let ranges = Self.speechFrameRanges(dbfs: dbfs)
+        let ranges = Self.speechFrameRanges(dbfs: dbfs, silenceFloor: EnergySilenceFloor.floor(frameLevels: dbfs))
         guard !ranges.isEmpty else {
             return [SpeechRegion(start: 0, end: Double(dbfs.count) * Self.frameDuration)]
         }

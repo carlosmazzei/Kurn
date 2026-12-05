@@ -46,7 +46,6 @@ actor SpeakerDiarizer: Diarizing {
     // algorithm and one set of thresholds (the diarizer just feeds it richer
     // per-frame features afterwards).
     private let frameDuration = EnergyVAD.frameDuration       // 100 ms frames
-    private let silenceFloorDBFS = EnergyVAD.silenceFloorDBFS // below this is "silence"
     private let minSilenceFrames = EnergyVAD.minSilenceFrames // 0.5 s gap splits regions
     private let minRegionFrames = EnergyVAD.minRegionFrames   // ignore < 200 ms blips
     /// Weighted-Euclidean distance below which a region joins an existing
@@ -243,9 +242,10 @@ actor SpeakerDiarizer: Diarizing {
     private func speechRegions(from frames: [Frame]) -> [Region] {
         // Reuse the shared VAD state machine for silence-gap segmentation, then
         // layer this engine's timbre features over each detected range.
+        let levels = frames.map { $0.dbfs }
         let ranges = EnergyVAD.speechFrameRanges(
-            dbfs: frames.map { $0.dbfs },
-            silenceFloor: silenceFloorDBFS,
+            dbfs: levels,
+            silenceFloor: EnergySilenceFloor.floor(frameLevels: levels),
             minSilenceFrames: minSilenceFrames,
             minRegionFrames: minRegionFrames
         )
