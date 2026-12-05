@@ -132,6 +132,37 @@ struct VADAudioCompactorTests {
         }
     }
 
+    @Test func protectionFailureRemovesVADTempFiles() async throws {
+        try await tempFileTestLock.run {
+            let prefixSource = try AudioFixtures.wav(segments: [(440, 4.0)])
+            defer { try? FileManager.default.removeItem(at: prefixSource) }
+
+            let beforePrefix = recentTempFiles(prefix: "kurn_vad_", seconds: 5)
+            #expect(throws: ProtectionFailure.self) {
+                _ = try VADAudioCompactor.prefixClip(
+                    url: prefixSource,
+                    seconds: 1.5,
+                    applyProtection: { _ in throw ProtectionFailure.rejected }
+                )
+            }
+            #expect(recentTempFiles(prefix: "kurn_vad_", seconds: 5).subtracting(beforePrefix).isEmpty)
+
+            let compactSource = try AudioFixtures.wav(segments: [(440, 1.0), (0, 4.0), (440, 1.0)])
+            defer { try? FileManager.default.removeItem(at: compactSource) }
+            let beforeCompact = recentTempFiles(prefix: "kurn_vad_", seconds: 5)
+            await #expect(throws: ProtectionFailure.self) {
+                _ = try await VADAudioCompactor().compact(
+                    url: compactSource,
+                    regions: [SpeechRegion(start: 0, end: 1.0), SpeechRegion(start: 5.0, end: 6.0)],
+                    pad: 0.1,
+                    gap: 0.1,
+                    applyProtection: { _ in throw ProtectionFailure.rejected }
+                )
+            }
+            #expect(recentTempFiles(prefix: "kurn_vad_", seconds: 5).subtracting(beforeCompact).isEmpty)
+        }
+    }
+
     @Test func adjacentRegionsMergeIntoOneMapEntry() async throws {
         try await tempFileTestLock.run {
             let url = try AudioFixtures.wav(segments: [(440, 2.0), (0, 3.0)])
@@ -170,6 +201,25 @@ struct VADAudioCompactorTests {
         defer { try? FileManager.default.removeItem(at: outside) }
         compactor.cleanup(outside)
         #expect(FileManager.default.fileExists(atPath: outside.path))
+    }
+
+    private enum ProtectionFailure: Error {
+        case rejected
+    }
+
+    private func recentTempFiles(prefix: String, seconds: TimeInterval) -> Set<URL> {
+        let tmp = FileManager.default.temporaryDirectory
+        let cutoff = Date().addingTimeInterval(-seconds)
+        guard let files = try? FileManager.default.contentsOfDirectory(
+            at: tmp,
+            includingPropertiesForKeys: [.nameKey, .creationDateKey],
+            options: .skipsHiddenFiles
+        ) else { return [] }
+        return Set(files.filter { file in
+            guard file.lastPathComponent.hasPrefix(prefix) else { return false }
+            let date = (try? file.resourceValues(forKeys: [.creationDateKey]))?.creationDate
+            return date.map { $0 >= cutoff } ?? false
+        })
     }
 
     @Test func prefixClipReturnsNilForClipsAlreadyShortEnough() async throws {
