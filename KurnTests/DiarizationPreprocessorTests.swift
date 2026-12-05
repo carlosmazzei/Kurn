@@ -18,6 +18,7 @@ private final class ProtectionRecorder: @unchecked Sendable {
     struct Call {
         let url: URL
         let fileExists: Bool
+        let fileSize: Int?
     }
 
     private let lock = NSLock()
@@ -27,9 +28,9 @@ private final class ProtectionRecorder: @unchecked Sendable {
         lock.withLock { recordedCalls }
     }
 
-    func record(url: URL, fileExists: Bool) {
+    func record(url: URL, fileExists: Bool, fileSize: Int?) {
         lock.withLock {
-            recordedCalls.append(Call(url: url, fileExists: fileExists))
+            recordedCalls.append(Call(url: url, fileExists: fileExists, fileSize: fileSize))
         }
     }
 }
@@ -60,7 +61,13 @@ struct DiarizationPreprocessorTests {
 
             let recorder = ProtectionRecorder()
             let preprocessor = DiarizationPreprocessor { url in
-                recorder.record(url: url, fileExists: FileManager.default.fileExists(atPath: url.path))
+                let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+                let fileSize = (attributes[.size] as? NSNumber)?.intValue
+                recorder.record(
+                    url: url,
+                    fileExists: FileManager.default.fileExists(atPath: url.path),
+                    fileSize: fileSize
+                )
             }
             let outURL = try await preprocessor.process(url: inputURL)
             defer { try? FileManager.default.removeItem(at: outURL) }
@@ -70,6 +77,11 @@ struct DiarizationPreprocessorTests {
             let call = try #require(calls.first)
             #expect(call.url == outURL)
             #expect(call.fileExists)
+            let initialFileSize = try #require(call.fileSize)
+            #expect(initialFileSize <= 4096)
+            let finalAttributes = try FileManager.default.attributesOfItem(atPath: outURL.path)
+            let finalFileSize = try #require((finalAttributes[.size] as? NSNumber)?.intValue)
+            #expect(initialFileSize < finalFileSize)
 
             let defaultOutURL = try await DiarizationPreprocessor().process(url: inputURL)
             defer { try? FileManager.default.removeItem(at: defaultOutURL) }
@@ -87,7 +99,13 @@ struct DiarizationPreprocessorTests {
 
             let recorder = ProtectionRecorder()
             let preprocessor = DiarizationPreprocessor { url in
-                recorder.record(url: url, fileExists: FileManager.default.fileExists(atPath: url.path))
+                let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+                let fileSize = (attributes[.size] as? NSNumber)?.intValue
+                recorder.record(
+                    url: url,
+                    fileExists: FileManager.default.fileExists(atPath: url.path),
+                    fileSize: fileSize
+                )
                 throw CocoaError(.fileWriteUnknown)
             }
             await #expect(throws: (any Error).self) {
