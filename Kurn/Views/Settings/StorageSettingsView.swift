@@ -55,7 +55,7 @@ struct StorageSettingsView: View {
                     HStack(spacing: 12) {
                         legendDot(Theme.ink, NSLocalizedString("settings.storage.audio", comment: "Audio"), usageAudio)
                         legendDot(Theme.textSecondary, NSLocalizedString("settings.models", comment: "On-device models"), usageModels)
-                        legendDot(Theme.textTertiary, NSLocalizedString("settings.storage.other", comment: "Other"), usageOther)
+                        legendDot(Theme.info, NSLocalizedString("settings.storage.other", comment: "Other"), usageOther)
                     }
                     .font(Theme.caption)
                     .foregroundStyle(Theme.textSecondary)
@@ -421,7 +421,7 @@ struct StorageUsageBar: View {
             HStack(spacing: 2) {
                 segment(Theme.ink, fraction: CGFloat(audio) / CGFloat(total), width: geo.size.width)
                 segment(Theme.textSecondary, fraction: CGFloat(models) / CGFloat(total), width: geo.size.width)
-                segment(Theme.textTertiary, fraction: CGFloat(other) / CGFloat(total), width: geo.size.width)
+                segment(Theme.info, fraction: CGFloat(other) / CGFloat(total), width: geo.size.width)
             }
         }
         .frame(height: 10)
