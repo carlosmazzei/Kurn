@@ -36,16 +36,12 @@
 "error.transcript_encode_failed" = "无法准备转录内容以便保存。";
 "error.transcript_integrity_failed" = "新的转录未通过完整性检查（%@），因此未被保存。您之前的转录（如果有）保持不变。";
 "error.summary_encode_failed" = "无法准备摘要以便保存。";
-"error.recognizer_timeout" = "设备端语音识别超时。";
 "error.no_speech_detected" = "录音中未检测到语音。";
-"error.recorder_start" = "无法启动录音。";
 "error.recorder_engine" = "无法启动音频引擎。";
 "error.audio_cleanup" = "无法为转录清理音频。";
 "error.audio_compaction" = "无法压缩此录音，已保持原样。";
 "error.audio_enhancement" = "无法为此录音创建增强音频。";
-"error.recognizer_unavailable" = "此语言不支持语音识别。";
 "error.transcription_language_unsupported" = "%@ 不支持 %@。";
-"error.recognizer_offline" = "设备端语音识别尚未就绪，请稍后重试。";
 "error.export_session" = "无法准备用于上传的音频。";
 "error.export_failed" = "音频导出失败。";
 "error.no_transcript" = "目前还没有可供总结的转录内容。";
@@ -258,7 +254,6 @@
 "photo.delete" = "删除照片";
 "photo.delete.confirm" = "删除这张照片？";
 "photo.delete.message" = "其识别的文字以及摘要中对它的引用也将一并删除。";
-"recorder.paused" = "已暂停";
 "recorder.permission.title" = "Kurn 需要使用麦克风";
 "recorder.permission.message" = "请在 iPhone 设置中允许访问麦克风以录制会议。";
 "recorder.live_listening" = "正在聆听…";
@@ -282,8 +277,6 @@
 
 /* 会议 */
 "meeting.default_title" = "会议 – %@";
-"meeting.has_summary" = "有摘要";
-"meetings.title" = "会议";
 "meetings.record" = "录制";
 "meetings.search" = "搜索会议";
 "filter.all" = "全部";
@@ -291,7 +284,6 @@
 "filter.this_week" = "本周";
 "meetings.empty.title" = "还没有会议";
 "meetings.empty.subtitle" = "录制一段对话，Kurn 会转写内容、区分说话人并生成摘要。默认情况下一切都保留在本设备上；云服务提供商只会收到你选择发送的内容。";
-"meetings.delete.confirm" = "删除此会议及其录音？";
 "meetings.rename" = "重命名";
 "meetings.sort" = "排序";
 "meetings.list_actions" = "列表选项";
@@ -359,41 +351,23 @@
 "tag.empty" = "暂无标签。";
 "tag.manage" = "管理标签";
 "tag.select" = "选择标签";
-"tag.filter" = "按标签筛选";
-"tag.all" = "所有标签";
 "meetings.tag.add" = "添加标签";
 "meetings.tag.edit" = "编辑标签";
 "filter.title" = "筛选";
 "filter.clear" = "清除筛选";
 "filter.date" = "时间段";
-"filter.folder" = "文件夹";
 "filter.tags" = "标签";
 "filter.status" = "状态";
-"filter.has_summary" = "有摘要";
-"filter.yes" = "是";
-"filter.no" = "否";
-"filter.speaker" = "说话人";
 "filter.duration" = "时长";
-"filter.min_duration" = "最短：%@ 秒";
-"filter.max_duration" = "最长：%@ 秒";
-"filter.active" = "已启用的筛选条件";
 "smart_folder.title" = "智能文件夹";
-"smart_folder.new" = "新建智能文件夹";
 "smart_folder.name" = "智能文件夹名称";
 "smart_folder.save" = "另存为智能文件夹";
-"smart_folder.delete" = "删除智能文件夹";
-"smart_folder.delete.confirm" = "删除此智能文件夹？";
-"smart_folder.delete.message" = "相关会议不会受到影响。";
 "smart_folder.save_error" = "无法保存智能文件夹。";
-"smart_folder.empty" = "暂无智能文件夹。";
 "settings.auto_tagging" = "自动标记";
 "settings.auto_tagging_footer" = "转录完成后，使用已配置的 AI 提供方推荐标签。";
 "tag.auto_suggest" = "推荐标签";
 "tag.auto_suggest.empty" = "没有推荐的标签。";
-"tag.auto_suggest.error" = "无法推荐标签。";
 "tag.auto_suggest.disclaimer" = "AI 推荐的标签可能不准确，应用前请先检查。";
-"tag.auto_suggest.selection_hint" = "选择要应用的标签。";
-"tag.suggested_new" = "新建";
 "tag.merge" = "合并";
 "tag.merge_title" = "合并标签";
 "tag.merge_into" = "将「%@」合并到…";
@@ -426,7 +400,6 @@
 "status.todo" = "转录";
 "status.pending" = "已暂停";
 "detail.cancel_transcription" = "暂停转录";
-"detail.stop_transcription" = "停止转录";
 
 /* 转录阶段 */
 "phase.preparing" = "正在准备…";
@@ -467,7 +440,6 @@
 "form.edit_title" = "编辑会议";
 
 /* 详情 */
-"detail.total_duration" = "总时长：%@";
 "detail.recordings" = "录音";
 "detail.photos" = "照片";
 "detail.attachments" = "附件";
@@ -482,18 +454,11 @@
 "attachment.error.locked" = "该 PDF 受密码保护。请移除密码后重试。";
 "attachment.error.too_large" = "该 PDF 太大，无法添加。";
 "attach.title" = "附加到会议";
-"attach.files" = "文件";
 "attach.new_meeting" = "新建包含此 PDF 的会议";
-"attach.meetings" = "会议";
 "attach.done.title" = "已添加到“%@”";
 "attach.done.message" = "会议摘要将结合转录文本和照片使用此文档。";
-"detail.record_new" = "录制新片段";
 "detail.transcribe" = "转录";
-"detail.transcript" = "转录内容";
-"detail.speakers" = "发言人";
 "detail.speakers.note" = "发言人为自动检测，可能需要更正。点击姓名即可重命名。";
-"detail.summary" = "摘要";
-"detail.summarizing" = "正在生成摘要…";
 "detail.summary.needs_transcript" = "先转录一段录音，然后生成摘要。";
 "detail.summary.model_nudge" = "将使用 %1$@ · 模型 %2$@";
 "detail.generate.on_device" = "Apple Intelligence · 在此设备上";
@@ -501,18 +466,10 @@
 "detail.summary.new" = "新建摘要";
 "detail.summary.untitled" = "摘要";
 "detail.summary.generate" = "生成摘要";
-"detail.summary.cancel" = "取消摘要";
-"detail.summary.cancelling" = "正在取消摘要…";
-"detail.summary.cancelling.subtitle" = "正在停止当前请求，已生成的摘要将被保留。";
-"detail.summary.progress.subtitle" = "正在分段处理转录内容。您可以让此页面保持打开，或取消本次生成。";
-"detail.summary.progress.single.subtitle" = "正在请求所选模型撰写摘要，这可能需要一点时间。";
-"detail.summary.progress.streaming" = "模型正在撰写，目前约 %d 个词。";
 "detail.summary.draft.title" = "草稿 — 完成后排版";
-"detail.summary.delete_confirm.title" = "删除此摘要？";
 "detail.summary.delete_confirm.message" = "其他摘要和转录内容将保留。";
 "detail.share" = "分享";
 "detail.more_options" = "会议操作";
-"detail.segment_count" = "%d 个片段";
 "detail.recording_n" = "录音 %d";
 "detail.playback_position" = "播放位置";
 "detail.playback_speed" = "播放速度";
@@ -531,7 +488,6 @@
 "speaker.cross_meeting_match.disclaimer" = "基于声音匹配。应用前请核实——可通过编辑说话人姓名撤销。";
 "speaker.cross_meeting_match.confirm" = "是的，是 %@";
 "speaker.cross_meeting_match.dismiss" = "暂不";
-"detail.add_segment" = "添加片段";
 "detail.retranscribe" = "重新转录";
 "detail.retry_correction" = "重试校正";
 "detail.retranscribe.confirm.title" = "重新转录这段录音？";
@@ -562,16 +518,12 @@
 "error.no_model_selected" = "生成摘要前请先选择一个模型。";
 
 /* 摘要 */
-"summary.key_decisions" = "关键决策";
-"summary.action_items" = "行动事项";
 "summary.footer" = "由 %1$@ 撰写 · %2$@";
 "summary.photo_reference" = "查看 %@ 的照片";
 "summary.footer_with_model" = "由 %1$@ 撰写 · %2$@ · %3$@";
-"summary.template_label" = "模板：%@";
 
 /* 摘要翻译 */
 "detail.summary.translate" = "翻译";
-"detail.summary.translating" = "正在翻译为%@…";
 "detail.summary.cancel_translate" = "取消翻译";
 "detail.summary.choose_language" = "翻译成";
 "detail.summary.choose_language.suggested" = "建议";
@@ -799,7 +751,6 @@
 "error.summary_truncated" = "由于达到模型的输出上限，摘要被截断。请尝试使用分节较少的模板，或使用输出上限更大的模型。";
 "error.generation_truncated" = "响应已达到模型的输出上限。请尝试缩短请求或选择更少的转录。";
 "error.log_export" = "无法导出日志：%@";
-"detail.summarizing.progress" = "正在总结第 %1$d 部分，共 %2$d 部分…";
 
 /* Usage insights ("我的数据") */
 "usage_insights.title" = "使用情况";
@@ -861,12 +812,7 @@
 "error.embedding_no_model" = "此设备没有可用的设备端嵌入模型。";
 "error.embedding_no_assets" = "无法下载设备端语言模型。";
 "tab.chat" = "聊天";
-"meetings.ask" = "提问";
 "chat.thinking" = "思考中…";
-"chat.starter.title" = "询问这次会议";
-"chat.starter.subtitle" = "回答基于转录内容，并附有可点按的时间戳。";
-"chat.starter.library.title" = "询问你的所有会议";
-"chat.starter.library.subtitle" = "回答基于你资料库中已转录的会议，并附有可点按的引用，可直接跳转到相关内容。";
 "chat.placeholder" = "输入问题…";
 "chat.send" = "发送";
 "chat.model_chip" = "模型：%@";
@@ -937,7 +883,6 @@
 "detail.wiki.updated" = "更新于 %@";
 
 /* 生成的文档 */
-"navigation.meetings" = "会议";
 "documents.title" = "文档";
 "documents.new" = "打开聊天";
 "documents.empty.title" = "还没有文档";
@@ -949,7 +894,6 @@
 "documents.source.tags" = "标签";
 "documents.source.folders" = "文件夹";
 "documents.delete.confirm" = "删除此文档？";
-"documents.details" = "文档详情";
 "documents.generated_at" = "生成时间";
 "error.summary_translation" = "无法翻译摘要：%@";
 "error.summary_translation_empty" = "翻译结果为空。";
@@ -1387,16 +1331,10 @@
 /* Meeting knowledge contributions (K2.3). */
 "tab.knowledge" = "Wiki";
 "detail.knowledge.counts" = "实体：%ld · 陈述：%ld · 片段：%ld";
-"detail.knowledge.contributions" = "变更的页面";
-"detail.knowledge.refresh" = "刷新";
-"detail.knowledge.notes" = "会议 Wiki";
-"detail.knowledge.notes_empty" = "根据本次会议的转录生成 Wiki。";
 "detail.knowledge.loading" = "正在加载贡献…";
 "detail.knowledge.unavailable" = "维基暂不可用";
 "detail.knowledge.unavailable_detail" = "访问权限或源数据可能已更改。请刷新后重试。";
 "detail.knowledge.empty" = "暂无贡献";
-"detail.knowledge.empty_detail" = "处理本次会议的维基后，将在此显示贡献。";
-"detail.knowledge.claim_count" = "陈述：%ld";
 "detail.knowledge.negated" = "否定陈述";
 "detail.knowledge.attribution" = "归属于 %@";
 "knowledge.modality.reported" = "已报告";
@@ -1802,7 +1740,6 @@
 "detail.transcript.open_settings" = "转写设置";
 "detail.try_again" = "重试";
 "detail.recording.not_transcribed" = "未转写";
-"detail.recording.queued" = "排队中";
 "detail.recording.try_again" = "重试";
 "detail.resume_transcription" = "继续转写";
 "detail.recording.actions" = "录音操作";
@@ -1851,8 +1788,6 @@
 "knowledge.review.kept" = "已保留";
 "knowledge.search.aliases" = "别名";
 "detail.knowledge.changed_summary" = "%1$@ · %2$@";
-"detail.knowledge.entity_facts" = "%1$@ · +%2$@";
-"detail.wiki.provenance" = "由 AI 撰写 · %@";
 "detail.knowledge.no_page" = "暂无 Wiki";
 "detail.knowledge.no_page_detail" = "根据本次会议的转录生成 Wiki。";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
@@ -1872,7 +1807,6 @@
 "knowledge.entity_kind.risk" = "风险";
 "knowledge.entity_kind.question" = "问题";
 "knowledge.entity_kind.metric" = "指标";
-"knowledge.entity.day_facts" = "%1$@ · %2$@";
 
 // P3 — plural counts (key selection by count, no stringsdict needed)
 "knowledge.count.fact.one" = "%d 条事实";
