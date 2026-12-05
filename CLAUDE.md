@@ -1265,6 +1265,14 @@ called from `RecordingRecovery.recoverOrphans` at launch. Every read path
 resolves files through `AudioFileStore.resolveURL(fileName:)`, which prefers
 the protected directory and falls back to `Documents/` for any
 not-yet-migrated leftovers.
+The diarization preprocessor's `kurn_diar_` WAV is stamped `.completeUnlessOpen` via
+`RecordingProtection.applyAndVerify` before any audio is written, and is removed if
+protection or writing fails. Before the diarizer opens that WAV,
+`TranscriptionService` waits for protected data (`ProtectedDataAvailability`), so a
+lock during preprocessing delays diarization instead of collapsing it to one speaker.
+If protected data is lost during diarization and the result looks like the unreadable
+fallback (one speaker or degraded), it reruns diarization up to three attempts because
+the WAV cannot be reopened while the device is locked.
 
 A separate access layer, `RecordingAccessGate`
 (`Services/RecordingAccessGate.swift`), guards the app behind
