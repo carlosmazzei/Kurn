@@ -1,9 +1,12 @@
 import io
+import json
 import sys
 import tempfile
+import types
 import unittest
 import urllib.error
 from pathlib import Path
+from unittest import mock
 
 FETCH_DIR = Path(__file__).resolve().parents[2] / "Tools/evaluation/public_datasets"
 sys.path.insert(0, str(FETCH_DIR))
@@ -110,6 +113,37 @@ class CacheReuseTests(unittest.TestCase):
 
 
 class FetchFailurePolicyTests(unittest.TestCase):
+    def test_empty_hf_token_is_passed_as_none_to_huggingface_fetcher(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            directory = Path(temporary_directory)
+            manifest = directory / "manifest.json"
+            manifest.write_text(
+                json.dumps({"corpora": [{"id": "public-audio", "kind": "huggingface_audio"}]}),
+                encoding="utf-8",
+            )
+            output = directory / "out"
+            tokens = []
+            fetcher_module = types.ModuleType("fetch_huggingface_audio_dataset")
+
+            def fetch(entry, out_dir, token=None):
+                tokens.append(token)
+
+            fetcher_module.fetch = fetch
+            with (
+                mock.patch.dict(sys.modules, {fetcher_module.__name__: fetcher_module}),
+                mock.patch.dict(fetch_all.os.environ, {"HF_TOKEN": ""}),
+                mock.patch.object(
+                    sys,
+                    "argv",
+                    ["fetch_all.py", "--manifest", str(manifest), "--out", str(output)],
+                ),
+                mock.patch.object(fetch_all.os, "_exit") as process_exit,
+            ):
+                fetch_all.main()
+
+        self.assertEqual(tokens, [None])
+        process_exit.assert_called_once_with(0)
+
     def test_one_failed_corpus_does_not_fail_the_others(self):
         self.assertFalse(fetch_all.fetch_should_fail(["ami-en", "voxconverse-en"], ["ami-en"]))
         self.assertFalse(fetch_all.fetch_should_fail(["ami-en"], []))
