@@ -97,6 +97,25 @@ struct SemanticSearchTests {
         #expect(hits.isEmpty)
     }
 
+    @Test func limitKeepsTheBestHitsAfterSkippedCandidates() async throws {
+        let query = normalize([1, 0, 0])
+        let meeting = UUID()
+        let service = SemanticSearchService(embedder: StubEmbedder(table: ["q": query]))
+        let candidates = [
+            candidate(UUID(), meeting: meeting, text: "wrongdim", vector: [1, 0]),
+            candidate(UUID(), meeting: meeting, text: "weak", vector: normalize([0, 1, 0])),
+            candidate(UUID(), meeting: meeting, text: "good", vector: normalize([0.8, 0.2, 0])),
+            candidate(UUID(), meeting: meeting, text: "best", vector: normalize([1, 0, 0]))
+        ]
+
+        let top = try await service.search(query: "q", in: candidates, limit: 1, minScore: 0.5)
+        #expect(top.map(\.text) == ["best"])
+        let two = try await service.search(query: "q", in: candidates, limit: 5, minScore: 0.5)
+        #expect(two.map(\.text) == ["best", "good"])
+        let none = try await service.search(query: "q", in: candidates, limit: -1, minScore: 0.5)
+        #expect(none.isEmpty)
+    }
+
     @Test func bestPerMeetingKeepsHighestRankedPerMeeting() {
         let meeting = UUID()
         let hits = [
