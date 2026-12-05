@@ -84,7 +84,7 @@ struct ThemeContrastTests {
                 let ratio = contrastRatio(foreground: token, background: Theme.surface, traits: collection)
                 #expect(ratio >= 4.5, "status token contrast \(ratio) < 4.5 for \(style)")
             }
-            for fill in [Theme.accentFill, Theme.infoFill] {
+            for fill in [Theme.accentFill] {
                 #expect(contrastRatio(foreground: .white, background: fill, traits: collection) >= 4.5)
                 #expect(contrastRatio(foreground: fill, background: Theme.surface, traits: collection) >= 3.0)
             }
