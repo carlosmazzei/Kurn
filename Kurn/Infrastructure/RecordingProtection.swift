@@ -119,8 +119,8 @@ enum RecordingProtection {
 
     /// Apply the protection attribute to a single file. Silently ignored for
     /// missing files so callers can fire-and-forget after writing.
-    static func apply(to fileURL: URL) {
-        apply(protectionType, to: fileURL)
+    static func apply(to fileURL: URL, fileManager: FileManager = .default) {
+        apply(protectionType, to: fileURL, fileManager: fileManager)
     }
 
     static func applyAndVerify(to fileURL: URL) throws {
@@ -143,8 +143,12 @@ enum RecordingProtection {
         apply(inFlightProtectionType, to: fileURL)
     }
 
-    private static func apply(_ type: FileProtectionType, to fileURL: URL) {
-        let fm = FileManager.default
+    private static func apply(
+        _ type: FileProtectionType,
+        to fileURL: URL,
+        fileManager: FileManager = .default
+    ) {
+        let fm = fileManager
         guard fm.fileExists(atPath: fileURL.path) else { return }
         do {
             try fm.setAttributes(
@@ -153,7 +157,7 @@ enum RecordingProtection {
             )
         } catch {
             AppLog.recorder.atError.error(
-                "protection: failed to set on \(fileURL.lastPathComponent, privacy: .public) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)"
+                "protection: failed to set on \(fileURL.lastPathComponent, privacy: .private) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)"
             )
         }
     }
@@ -186,11 +190,11 @@ enum RecordingProtection {
                     try fm.moveItem(at: legacy, to: destination)
                     apply(to: destination)
                     AppLog.recorder.atNotice.notice(
-                        "protection: migrated \(legacy.lastPathComponent, privacy: .public)"
+                        "protection: migrated \(legacy.lastPathComponent, privacy: .private)"
                     )
                 } catch {
                     AppLog.recorder.atError.error(
-                        "protection: migrate failed for \(legacy.lastPathComponent, privacy: .public) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)"
+                        "protection: migrate failed for \(legacy.lastPathComponent, privacy: .private) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)"
                     )
                 }
             }

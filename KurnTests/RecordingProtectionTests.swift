@@ -35,6 +35,11 @@ struct RecordingProtectionTests {
         RecordingProtection.apply(to: url)
     }
 
+    @Test func applyLogsWhenSettingProtectionFails() {
+        let url = URL(fileURLWithPath: "/recording.m4a")
+        RecordingProtection.apply(to: url, fileManager: ProtectionRefusingFileManager())
+    }
+
     @Test func migrationMovesLegacyFilesIntoTheRecordingsDirectory() throws {
         let parent = try Self.makeTempParent()
         defer { try? FileManager.default.removeItem(at: parent) }
@@ -89,10 +94,37 @@ struct RecordingProtectionTests {
         #expect(kept == Data("current".utf8))
     }
 
+    @Test func migrationLogsWhenMovingLegacyFileFails() throws {
+        let parent = try Self.makeTempParent()
+        defer { try? FileManager.default.removeItem(at: parent) }
+
+        let recordings = parent.appendingPathComponent("Recordings")
+        FileManager.default.createFile(atPath: recordings.path, contents: Data())
+        let legacy = parent.appendingPathComponent("legacy.m4a")
+        FileManager.default.createFile(atPath: legacy.path, contents: Data("legacy".utf8))
+
+        RecordingProtection.migrateLegacyRecordings(
+            documentsURL: parent,
+            recordingsURL: recordings
+        )
+
+        #expect(FileManager.default.fileExists(atPath: legacy.path))
+    }
+
     private static func makeTempParent() throws -> URL {
         let url = URL(fileURLWithPath: NSTemporaryDirectory())
             .appendingPathComponent("kurn-protection-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
+    }
+}
+
+private final class ProtectionRefusingFileManager: FileManager, @unchecked Sendable {
+    override func fileExists(atPath path: String) -> Bool {
+        true
+    }
+
+    override func setAttributes(_ attributes: [FileAttributeKey: Any], ofItemAtPath path: String) throws {
+        throw CocoaError(.fileWriteNoPermission)
     }
 }
