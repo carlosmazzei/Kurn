@@ -149,6 +149,7 @@ final class FakeDiarizer: PipelineDiarizing {
     private struct State {
         var requests: [PipelineDiarizationRequest] = []
         var requestedEngines: [DiarizationEngine] = []
+        var eventLog: Locked<[String]>?
     }
 
     private let state = Locked(State())
@@ -157,8 +158,15 @@ final class FakeDiarizer: PipelineDiarizing {
     var requestedEngines: [DiarizationEngine] { state.read { $0.requestedEngines } }
 
     func record(_ engine: DiarizationEngine) { state.write { $0.requestedEngines.append(engine) } }
+    func setEventLog(_ eventLog: Locked<[String]>) { state.write { $0.eventLog = eventLog } }
+
+    func recordEvent(_ event: String) {
+        let eventLog = state.read { $0.eventLog }
+        eventLog?.write { $0.append(event) }
+    }
 
     func diarize(_ request: PipelineDiarizationRequest) async -> DiarizationOutcome {
+        recordEvent("diarizer")
         state.write { $0.requests.append(request) }
         request.onProgress(0.5)
         request.onProgress(1.0)

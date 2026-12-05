@@ -15,6 +15,7 @@ import KurnCore
 
 extension TranscriptionService {
 
+    // swiftlint:disable function_parameter_count
     /// Dispatch to the chosen diarization engine. Both engines satisfy
     /// `Diarizing` and never throw, so this always returns usable turns. The
     /// heuristic engine reuses the pipeline's VAD regions; FluidAudio diarization
@@ -67,6 +68,7 @@ extension TranscriptionService {
             )
         }
     }
+    // swiftlint:enable function_parameter_count
 
     // swiftlint:disable:next function_parameter_count
     private func diarizeAdmitted(
@@ -112,6 +114,9 @@ extension TranscriptionService {
                 let preprocessor = engines.diarizationPreprocessor
                 Task { await preprocessor.cleanup(url) }
             }
+        }
+        if cleanupURL != nil {
+            try await engines.awaitProtectedData()
         }
         try await ResourceGuard.requireTranscriptionHeadroom()
         try Task.checkCancellation()

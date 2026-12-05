@@ -94,6 +94,7 @@ struct PipelineEngineCatalog: Sendable {
     var corrector: @Sendable (CorrectionEngine) -> any TranscriptCorrecting
     var diarizationPreprocessor: any DiarizationPreprocessing
     var compactor: any AudioCompacting
+    var awaitProtectedData: @Sendable () async throws -> Void = {}
 
     /// The real engines, instantiated once for the process.
     static let live: PipelineEngineCatalog = {
@@ -165,7 +166,10 @@ struct PipelineEngineCatalog: Sendable {
                 }
             },
             diarizationPreprocessor: DiarizationPreprocessor(),
-            compactor: VADAudioCompactor()
+            compactor: VADAudioCompactor(),
+            awaitProtectedData: {
+                try await ProtectedDataAvailability.waitUntilAvailable()
+            }
         )
     }()
 }

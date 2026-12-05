@@ -1,0 +1,70 @@
+import Foundation
+import KurnCore
+import Testing
+@testable import Kurn
+
+@Suite("TranscriptionService protected-data ordering")
+struct TranscriptionServiceProtectedDataTests {
+    private static let regions = [
+        SpeechRegion(start: 0.2, end: 1.2),
+        SpeechRegion(start: 1.8, end: 2.8)
+    ]
+
+    private static func fixture() throws -> URL {
+        try AudioFixtures.wav(segments: [(220, 3.0)])
+    }
+
+    private static func config() -> PipelineConfiguration {
+        var config = PipelineConfiguration()
+        config.preprocessing = .none
+        config.transcription = .appleSpeech
+        config.diarization = .heuristic
+        return config
+    }
+
+    @Test func protectedDataIsAvailableBeforeDiarizingPreprocessedAudio() async throws {
+        let url = try Self.fixture()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let harness = FakeEngines(regions: Self.regions)
+        let eventLog = Locked<[String]>([])
+        harness.diarizer.setEventLog(eventLog)
+        var engines = harness.catalog
+        engines.awaitProtectedData = {
+            eventLog.write { $0.append("protected data") }
+        }
+        var config = Self.config()
+        config.diarizationPreprocessingEnabled = true
+
+        _ = try await TranscriptionService(engines: engines).transcribe(
+            fileURL: url,
+            fileName: "fixture.wav",
+            language: .english,
+            config: config
+        )
+
+        #expect(eventLog.read { $0 } == ["protected data", "diarizer"])
+    }
+
+    @Test func protectedDataWaitIsSkippedWhenDiarizationPreprocessingIsDisabled() async throws {
+        let url = try Self.fixture()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let harness = FakeEngines(regions: Self.regions)
+        let eventLog = Locked<[String]>([])
+        harness.diarizer.setEventLog(eventLog)
+        var engines = harness.catalog
+        engines.awaitProtectedData = {
+            eventLog.write { $0.append("protected data") }
+        }
+        var config = Self.config()
+        config.diarizationPreprocessingEnabled = false
+
+        _ = try await TranscriptionService(engines: engines).transcribe(
+            fileURL: url,
+            fileName: "fixture.wav",
+            language: .english,
+            config: config
+        )
+
+        #expect(eventLog.read { $0 } == ["diarizer"])
+    }
+}
