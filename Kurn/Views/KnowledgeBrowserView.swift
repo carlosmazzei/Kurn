@@ -123,7 +123,15 @@ struct KnowledgeBrowserView: View {
                       document: exportDocument, contentType: .json, defaultFilename: "Wiki") { result in
             if case .failure = result { exportFailed = true }
         }
-        .alert(KnowledgeBrowserCopy.text("export_failed"), isPresented: $exportFailed) {}
+        .kurnDialog(
+            isPresented: $exportFailed,
+            iconSystemName: "exclamationmark.triangle.fill",
+            iconTint: Theme.destructive,
+            title: KnowledgeBrowserCopy.text("export_failed"),
+            message: "",
+            primaryTitle: NSLocalizedString("common.ok", comment: "OK"),
+            primaryAction: {}
+        )
         // Turning export off withdraws a bundle still waiting for its save location.
         .onChange(of: settings.knowledgeExportEnabled) { _, enabled in if !enabled { exportDocument = nil } }
         .sheet(item: $entityAsk) { request in

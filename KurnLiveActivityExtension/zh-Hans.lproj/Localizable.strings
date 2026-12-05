@@ -20,3 +20,5 @@
 /* Live Activity button intent (hidden from Shortcuts) */
 "intent.recordingControl.title" = "控制录音";
 "intent.recordingControl.action" = "操作";
+"live_activity.highlights.one" = "%d 个重点";
+"live_activity.highlights.other" = "%d 个重点";

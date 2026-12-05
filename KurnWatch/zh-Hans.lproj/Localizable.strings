@@ -9,3 +9,5 @@
 "watch.start.queued" = "在 iPhone 上打开 Kurn 以开始";
 "watch.state.recording" = "录制中";
 "watch.state.paused" = "已暂停";
+"watch.highlights.one" = "%d 个重点";
+"watch.highlights.other" = "%d 个重点";

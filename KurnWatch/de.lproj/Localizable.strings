@@ -9,3 +9,5 @@
 "watch.start.queued" = "Kurn auf dem iPhone öffnen, um zu starten";
 "watch.state.recording" = "Aufnahme";
 "watch.state.paused" = "Pausiert";
+"watch.highlights.one" = "%d Markierung";
+"watch.highlights.other" = "%d Markierungen";

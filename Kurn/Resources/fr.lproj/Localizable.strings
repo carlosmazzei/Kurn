@@ -421,8 +421,8 @@
 "phase.knowledge.extracting" = "Extraction des faits · enregistrement %1$d sur %2$d";
 "phase.knowledge.checking" = "Vérification des faits";
 "phase.knowledge.publishing" = "Publication";
-"detail.knowledge.update" = "Mettre à jour les connaissances";
-"detail.knowledge.updating" = "Connaissances · mise à jour…";
+"detail.knowledge.update" = "Mettre à jour le Wiki";
+"detail.knowledge.updating" = "Wiki · mise à jour…";
 "knowledge.updated.fact.one" = "%d nouveau fait";
 "knowledge.updated.fact.other" = "%d nouveaux faits";
 "knowledge.updated_empty" = "Aucun nouveau fait — le modèle n’a trouvé aucune affirmation";
@@ -811,14 +811,14 @@
 "error.title_generation" = "Impossible de générer le titre de la réunion : %@";
 "error.embedding_no_model" = "Aucun modèle d'embedding sur l'appareil n'est disponible pour cet appareil.";
 "error.embedding_no_assets" = "Impossible de télécharger le modèle de langue sur l'appareil.";
-"tab.chat" = "Chat";
+"tab.chat" = "Demander";
 "chat.thinking" = "Réflexion…";
 "chat.placeholder" = "Posez une question…";
 "chat.send" = "Envoyer";
 "chat.model_chip" = "Modèle : %@";
 "chat.model.title" = "Modèle et raisonnement";
 "chat.model.choose.hint" = "Choisit le modèle et son niveau de raisonnement";
-"chat.model.shared" = "Le chat utilise le même modèle que les résumés.";
+"chat.model.shared" = "Demander utilise le même modèle que les résumés.";
 "chat.model.list_failed" = "Impossible de lister les modèles du fournisseur ; les modèles connus sont affichés.";
 "chat.reasoning.title" = "Raisonnement";
 "chat.reasoning.automatic" = "Par défaut du fournisseur";
@@ -830,24 +830,24 @@
 "chat.context.gauge.accessibility" = "Contexte utilisé : %d %% de %@ jetons";
 "chat.stop" = "Arrêter";
 "chat.disabled.title" = "La recherche sémantique est désactivée";
-"chat.disabled.subtitle" = "Activez la recherche sémantique dans les Réglages pour discuter de vos réunions.";
+"chat.disabled.subtitle" = "Activez la recherche sémantique dans les Réglages pour poser des questions sur vos réunions.";
 "chat.ask.title" = "Demander";
 "chat.retry" = "Réessayer";
 "chat.usage.tokens" = "%d jetons";
 "chat.usage.cost" = "~%.4f $ US";
 "chat.usage.duration" = "%.1f s";
-"chat.history.title" = "Historique des discussions";
-"chat.history.button" = "Historique des discussions";
+"chat.history.title" = "Historique de Demander";
+"chat.history.button" = "Historique de Demander";
 "chat.history.empty.title" = "Aucune conversation enregistrée";
 "chat.history.empty.subtitle" = "Les conversations sont enregistrées automatiquement dès l'envoi d'un message.";
 "chat.new.button" = "Nouvelle conversation";
-"settings.semantic_search_title" = "Recherche sémantique et chat";
+"settings.semantic_search_title" = "Recherche sémantique et Demander";
 "settings.semantic_search" = "Recherche sémantique";
 "settings.semantic_indexed_passages" = "Passages indexés";
 "settings.semantic_rebuild" = "Reconstruire l'index";
 "settings.semantic_rebuilding" = "Reconstruction…";
 "settings.semantic_clear" = "Effacer l'index";
-"settings.semantic_search_footer" = "Trouve les réunions par leur sens et alimente le chat, à l'aide d'un modèle sur l'appareil. Le texte et les vecteurs restent chiffrés sur votre appareil.";
+"settings.semantic_search_footer" = "Trouve les réunions par leur sens et alimente Demander, à l'aide d'un modèle sur l'appareil. Le texte et les vecteurs restent chiffrés sur votre appareil.";
 
 /* Settings hub groups */
 "settings.group.intelligence" = "Intelligence";
@@ -884,7 +884,7 @@
 
 /* Documents générés */
 "documents.title" = "Documents";
-"documents.new" = "Ouvrir le chat";
+"documents.new" = "Ouvrir Demander";
 "documents.empty.title" = "Aucun document pour l'instant";
 "documents.empty.subtitle" = "Les documents sont créés depuis Ask : demandez un compte rendu, un rapport ou un plan.";
 "documents.ask" = "Demandez un document dans Ask";
@@ -1043,7 +1043,7 @@
 "chat.sources.custom" = "Éléments personnalisés";
 "chat.sources.search" = "Rechercher des réunions";
 "chat.sources.library.detail" = "Toutes les réunions transcrites";
-"chat.sources.wiki_disabled" = "Activez le Wiki dans les réglages pour l’inclure dans la conversation.";
+"chat.sources.wiki_disabled" = "Activez le Wiki dans les réglages pour l’inclure dans Demander.";
 "chat.sources.validation.meetings" = "Sélectionnez au moins une réunion transcrite.";
 "chat.sources.validation.parts" = "Sélectionnez au moins un élément de source activé.";
 "chat.sources.part.transcript" = "Transcription";
@@ -1103,8 +1103,8 @@
 "chat.artifact.copy" = "Copier le Markdown";
 "chat.artifact.version" = "v%d";
 "chat.artifact.version.current" = "v%d (actuelle v%d)";
-"documents.chat.provenance" = "Créé dans le chat · v%d";
-"chat.artifact.cloud_required" = "Pour utiliser le chat et créer des documents, configurez et sélectionnez un fournisseur d’IA cloud dans les réglages. Les requêtes lui envoient les sources sélectionnées.";
+"documents.chat.provenance" = "Créé dans Demander · v%d";
+"chat.artifact.cloud_required" = "Pour utiliser Demander et créer des documents, configurez et sélectionnez un fournisseur d’IA cloud dans les réglages. Les requêtes lui envoient les sources sélectionnées.";
 "chat.artifact.configure_provider" = "Configurer le fournisseur dans les réglages";
 
 /* Harness context provenance and execution diagnostics */
@@ -1443,7 +1443,7 @@
 "knowledge.compare.from" = "Du";
 "knowledge.compare.to" = "Au";
 "knowledge.compare.as_known_then" = "Tel que connu à chaque date";
-"knowledge.compare.basis" = "Connaissances";
+"knowledge.compare.basis" = "Wiki";
 "knowledge.compare.basis.recordedNow" = "Tout ce qui est enregistré à ce jour";
 "knowledge.compare.basis.recordedThen" = "Tel qu'enregistré à chaque date";
 "knowledge.compare.basis.saidThen" = "Tel que dit jusqu'à chaque date";
@@ -1631,7 +1631,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Confidentialité et cloud";
-"privacy.cloud.rule" = "Le contenu ne quitte cet appareil que vers un fournisseur que vous avez autorisé. Sur demande : seulement quand vous le demandez (résumés, chat, documents). Automatique : à chaque enregistrement (titres automatiques, wiki, correction, Wiki). Envoi audio : transcription cloud, avec sa propre autorisation.";
+"privacy.cloud.rule" = "Le contenu ne quitte cet appareil que vers un fournisseur que vous avez autorisé. Sur demande : seulement quand vous le demandez (résumés, Demander, documents). Automatique : à chaque enregistrement (titres automatiques, Wiki, correction). Envoi audio : transcription cloud, avec sa propre autorisation.";
 "privacy.cloud.none" = "Aucun fournisseur cloud n’est autorisé. Tout reste sur cet appareil.";
 "privacy.cloud.other" = "Autres partages";
 "privacy.cloud.downloads" = "Les téléchargements de modèles sur l’appareil ne récupèrent que des fichiers de modèle ; aucun de vos contenus n’est envoyé. Gérez-les dans Stockage.";
@@ -1644,8 +1644,8 @@
 "privacy.cloud.revoke_title" = "Arrêter l’envoi automatique ?";
 "privacy.cloud.revoke_text_title" = "Arrêter l’envoi automatique de texte ?";
 "privacy.cloud.revoke_automatic" = "Arrêter l’envoi automatique";
-"privacy.cloud.revoke_detail" = "La transcription cloud, les titres automatiques, le wiki, la correction et Wiki cessent d’envoyer à ce fournisseur et sont désactivés pour lui. Demander un résumé ou une réponse dans le chat fonctionne toujours.";
-"privacy.cloud.revoke_text_detail" = "Les titres automatiques, le wiki et la correction sont désactivés pour ce fournisseur, et Wiki cesse de lui envoyer du contenu. L’envoi audio pour la transcription cloud ne change pas ; désactivez-le séparément. Demander un résumé ou une réponse dans le chat fonctionne toujours.";
+"privacy.cloud.revoke_detail" = "La transcription cloud, les titres automatiques, le Wiki et la correction cessent d’envoyer à ce fournisseur et sont désactivés pour lui. Demander un résumé ou une réponse dans Demander fonctionne toujours.";
+"privacy.cloud.revoke_text_detail" = "Les titres automatiques, le Wiki et la correction sont désactivés pour ce fournisseur. L’envoi audio pour la transcription cloud ne change pas ; désactivez-le séparément. Demander un résumé ou une réponse dans Demander fonctionne toujours.";
 "privacy.cloud.feature.transcription" = "Transcription cloud";
 "privacy.cloud.feature.title" = "Titres automatiques";
 "privacy.cloud.feature.wiki" = "Wiki des réunions";
@@ -1791,7 +1791,7 @@
 "detail.knowledge.no_page" = "Pas encore de wiki";
 "detail.knowledge.no_page_detail" = "Générez un wiki à partir de la transcription de cette réunion.";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
-"detail.knowledge.facts_title" = "Connaissances de cette réunion";
+"detail.knowledge.facts_title" = "Wiki de cette réunion";
 "detail.knowledge.page_written" = "Wiki · rédigé %@";
 "detail.wiki.writing" = "Rédaction du wiki de la réunion · %@";
 "knowledge.entity_kind.topic" = "Sujet";
@@ -1930,8 +1930,8 @@
 "recorder.discard.confirm.message" = "L’audio enregistré jusqu’ici sera effacé de l’appareil. Arrêter, au contraire, le conserve.";
 "recorder.discard.confirm.keep" = "Continuer l’enregistrement";
 "recorder.mic.builtin_forced_hint" = "L’option Toujours utiliser le micro de l’iPhone est activée dans Réglages";
-"knowledge.update.title" = "Mise à jour des connaissances";
-"knowledge.update.failed_title" = "La mise à jour des connaissances a échoué";
+"knowledge.update.title" = "Mise à jour du Wiki";
+"knowledge.update.failed_title" = "La mise à jour du Wiki a échoué";
 "detail.wiki.failed_title" = "La génération du wiki a échoué";
 "knowledge.updated.discarded.one" = "%d écarté";
 "knowledge.updated.discarded.other" = "%d écartés";

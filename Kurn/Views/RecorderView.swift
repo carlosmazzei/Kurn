@@ -482,13 +482,23 @@ struct PulsingDot: View {
             .fill(color)
             .frame(width: size, height: size)
             .opacity(dim ? 0.25 : 1)
-            .onAppear {
-                // Reduce Motion: never start the infinite pulse, just render solid.
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) {
-                    dim = true
+            .accessibilityHidden(true)
+            .onAppear { startPulseIfAllowed() }
+            .onChange(of: reduceMotion) { _, reduced in
+                if reduced {
+                    dim = false
+                } else {
+                    startPulseIfAllowed()
                 }
             }
+    }
+
+    private func startPulseIfAllowed() {
+        // Reduce Motion: never start the infinite pulse, just render solid.
+        guard !reduceMotion else { return }
+        withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) {
+            dim = true
+        }
     }
 }
 

@@ -527,7 +527,7 @@ struct MeetingChatConversationView: View {
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 36, height: 36)
-                    .background(Theme.warning, in: Circle())
+                    .background(Theme.accentFill, in: Circle())
                     .padding(4)
                     .contentShape(Rectangle())
             }
@@ -565,15 +565,12 @@ struct MeetingChatConversationView: View {
     }
 
     private func infoState(icon: String, title: String, subtitle: String) -> some View {
-        VStack(spacing: 12) {
-            Image(systemName: icon).font(.largeTitle).foregroundStyle(Theme.textTertiary)
-                .accessibilityHidden(true)
-            Text(title).font(.headline).foregroundStyle(Theme.textPrimary)
-            Text(subtitle).font(.subheadline).foregroundStyle(Theme.textSecondary)
-                .multilineTextAlignment(.center)
+        ContentUnavailableView {
+            Label(title, systemImage: icon)
+        } description: {
+            Text(subtitle)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.horizontal, 32)
         .accessibilityElement(children: .contain)
     }
 

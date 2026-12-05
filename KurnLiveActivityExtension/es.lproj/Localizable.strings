@@ -20,3 +20,5 @@
 /* Live Activity button intent (hidden from Shortcuts) */
 "intent.recordingControl.title" = "Controlar Grabación";
 "intent.recordingControl.action" = "Acción";
+"live_activity.highlights.one" = "%d destacado";
+"live_activity.highlights.other" = "%d destacados";
