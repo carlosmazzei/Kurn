@@ -55,6 +55,7 @@ Owner: meeting content and provider API keys matter **equally** and are top prio
 ## Existing controls
 
 - Data Protection on the store and recordings; `RecordingProtection`, `ModelStoreProtection`; Face ID gate (`RecordingAccessGate`, `SecurityCoverWindow`) with no Settings escape hatch while the device has a passcode.
+- Pipeline audio copies (`kurn_vad_`, `kurn_clean_`, `kurn_diar_`, `kurn_enh_`) apply and verify `completeUnlessOpen` immediately after creation, failing closed if it cannot be set; `kurn_chunk_` retains `completeUntilFirstUserAuthentication` for locked background uploads.
 - Keychain with this-device-only accessibility; keys never in UserDefaults/iCloud.
 - `ProviderURLPolicy`: base-URL validation, unsafe-path rejection, same-origin redirect policy.
 - Model downloads: SHA-256 verification at install (`ModelFileDownloader.verify`, `ModelVerification`), explicit download consent.

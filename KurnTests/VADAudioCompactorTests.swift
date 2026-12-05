@@ -101,6 +101,37 @@ struct VADAudioCompactorTests {
         }
     }
 
+    @Test func tempAudioOutputsUseCompleteUnlessOpenProtection() async throws {
+        try await tempFileTestLock.run {
+            let prefixSource = try AudioFixtures.wav(segments: [(440, 4.0)])
+            defer { try? FileManager.default.removeItem(at: prefixSource) }
+
+            let prefixClip = try #require(try VADAudioCompactor.prefixClip(url: prefixSource, seconds: 1.5))
+            defer { try? FileManager.default.removeItem(at: prefixClip) }
+            #expect(FileManager.default.fileExists(atPath: prefixClip.path))
+            #if !targetEnvironment(simulator)
+            let prefixAttributes = try FileManager.default.attributesOfItem(atPath: prefixClip.path)
+            #expect(prefixAttributes[.protectionKey] as? FileProtectionType == .completeUnlessOpen)
+            #endif
+
+            let compactSource = try AudioFixtures.wav(segments: [(440, 1.0), (0, 4.0), (440, 1.0)])
+            defer { try? FileManager.default.removeItem(at: compactSource) }
+            let compactor = VADAudioCompactor()
+            let result = try #require(try await compactor.compact(
+                url: compactSource,
+                regions: [SpeechRegion(start: 0, end: 1.0), SpeechRegion(start: 5.0, end: 6.0)],
+                pad: 0.1,
+                gap: 0.1
+            ))
+            defer { compactor.cleanup(result.url) }
+            #expect(FileManager.default.fileExists(atPath: result.url.path))
+            #if !targetEnvironment(simulator)
+            let compactAttributes = try FileManager.default.attributesOfItem(atPath: result.url.path)
+            #expect(compactAttributes[.protectionKey] as? FileProtectionType == .completeUnlessOpen)
+            #endif
+        }
+    }
+
     @Test func adjacentRegionsMergeIntoOneMapEntry() async throws {
         try await tempFileTestLock.run {
             let url = try AudioFixtures.wav(segments: [(440, 2.0), (0, 3.0)])
