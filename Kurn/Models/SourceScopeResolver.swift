@@ -1,8 +1,23 @@
 import Foundation
 import KurnCore
+import SwiftData
 
 @MainActor
 enum SourceScopeResolver {
+    /// Fetches only what the scope kind reads: a meeting selection never
+    /// loads the rest of the library, and tags/folders load only for their kind.
+    static func resolve(_ scope: ChatSourceScope, context: ModelContext) throws -> ResolvedDocumentSources {
+        let selected = Array(scope.selectedIDs)
+        let descriptor = scope.kind == .meetings
+            ? FetchDescriptor<Meeting>(predicate: #Predicate { selected.contains($0.id) })
+            : FetchDescriptor<Meeting>()
+        return resolve(
+            scope, meetings: try context.fetch(descriptor),
+            tags: scope.kind == .tags ? try context.fetch(FetchDescriptor<Tag>()) : [],
+            folders: scope.kind == .folders ? try context.fetch(FetchDescriptor<Folder>()) : []
+        )
+    }
+
     static func resolve(_ scope: ChatSourceScope, meetings: [Meeting], tags: [Tag],
                         folders: [Folder]) -> ResolvedDocumentSources {
         let transcribed = meetings.filter(\.hasAnyTranscript)

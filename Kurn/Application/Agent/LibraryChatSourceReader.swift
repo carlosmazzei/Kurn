@@ -20,9 +20,7 @@ final class LibraryChatSourceReader: ChatSourceReader {
     }
 
     private func meetings() throws -> [Meeting] {
-        SourceScopeResolver.resolve(scope, meetings: try context.fetch(FetchDescriptor<Meeting>()),
-                                    tags: try context.fetch(FetchDescriptor<Tag>()),
-                                    folders: try context.fetch(FetchDescriptor<Folder>())).meetings
+        try SourceScopeResolver.resolve(scope, context: context).meetings
     }
 
     private func meeting(_ id: UUID) throws -> Meeting? {
