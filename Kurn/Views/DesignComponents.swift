@@ -257,12 +257,14 @@ struct KurnDialogModifier: ViewModifier {
                     ZStack {
                         Color.black.opacity(0.42)
                             .ignoresSafeArea()
+                            .accessibilityHidden(true)
 
                         dialog
                             .padding(.horizontal, 24)
                     }
                     .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     .zIndex(100)
+                    .accessibilityElement(children: .contain)
                     .accessibilityAddTraits(.isModal)
                 }
             }
@@ -320,6 +322,7 @@ struct KurnDialogModifier: ViewModifier {
         )
         .shadow(color: .black.opacity(0.24), radius: 22, x: 0, y: 12)
         .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
     }
 
     private func primaryButton(singleLine: Bool) -> some View {
