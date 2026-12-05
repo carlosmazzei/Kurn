@@ -1476,13 +1476,13 @@ stage (enums in `Models/PipelineEngines.swift`; `TranscriptionEngine` in KurnCor
 | Transcription      | `transcriptionEngine`     | `.appleSpeech` (`OnDeviceTranscriber`, fixed device locale)                                                                                                                      | `.fluidAudioParakeet` (the stored engine ID for all six FluidAudio ASR choices; default Parakeet v3), `.whisperCpp` (`Pipeline/WhisperCppTranscriber.swift`, Whisper on device via whisper.cpp) or `.whisperAPI` (cloud, any provider whose `AIProvider.supportsTranscription` is true — OpenAI's `whisper-1`/`gpt-4o-transcribe`/`gpt-4o-mini-transcribe`, Groq, ElevenLabs Scribe, or a custom OpenAI-compatible endpoint) |
 | Correction         | `correctionEnabled`       | `.none` (`NoOpTranscriptCorrector` — returns the input with no allocation or network work)                                                                                       | `.llm` (`Pipeline/LLMTranscriptCorrector.swift`, cloud LLM pass over the fused segments; off by default, see "LLM transcript correction" below), preceded by a topic/vocabulary critique, `Pipeline/TranscriptTopicAnalyzer.swift`)                                                          |
 
-**The energy VAD's silence floor follows the recording.** `EnergySilenceFloor`
-(KurnCore) derives it from the clip's own frame levels: 6 dB above the
-10th-percentile frame when the 95th-percentile frame stands at least 15 dB over
-it, otherwise (a clip with no pauses) 25 dB under the 95th-percentile frame, and
-always within -70 to -40 dBFS. `EnergyVAD` and the heuristic `SpeakerDiarizer`'s
-self-segmentation both use it. A fixed -40 dBFS floor dropped most of the speech
-in quietly recorded meetings.
+**The default VAD removes no audio.** `EnergyVAD` reports the whole clip as one
+speech region, so transcription receives the full recording; only the FluidAudio
+VAD produces regions that `VADAudioCompactor` cuts on. Cutting on an energy
+threshold (fixed at -40 dBFS, or derived from the clip's own levels) dropped
+quiet speech and gave no consistent WER or DER gain on the AMI clips, with
+Whisper hallucination swinging either way. The heuristic `SpeakerDiarizer` still
+segments its own frames with `EnergyVAD.speechFrameRanges` at -40 dBFS.
 
 **FluidAudio has a model axis, not new engine IDs.** The KurnCore catalogs
 `FluidAudioASRModel`, `FluidAudioLiveModel`, `FluidAudioDiarizationModel`, and

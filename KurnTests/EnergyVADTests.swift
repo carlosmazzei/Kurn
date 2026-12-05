@@ -2,9 +2,8 @@
 //  EnergyVADTests.swift
 //  KurnTests
 //
-//  Drives `EnergyVAD.detectSpeech` over synthetic stereo PCM so the channel
-//  mixdown and the frame-energy measurement are exercised, not only the
-//  frame-range state machine.
+//  `EnergyVAD.detectSpeech` reports the whole clip as one region, whatever the
+//  clip contains.
 //
 
 import AVFoundation
@@ -55,70 +54,23 @@ struct EnergyVADTests {
         return url
     }
 
-    @Test func inPhaseStereoIsSpeechAndSilenceSplitsIt() async throws {
+    @Test func aClipWithASilentSecondIsOneWholeClipRegion() async throws {
         let url = try stereoFile([1, nil, 1])
         defer { try? FileManager.default.removeItem(at: url) }
 
         let regions = await EnergyVAD().detectSpeech(url: url)
 
-        #expect(regions.count == 2)
-        #expect(abs((regions.first?.start ?? -1) - 0) < 0.11)
-        #expect(abs((regions.first?.end ?? -1) - 1) < 0.11)
-        #expect(abs((regions.last?.start ?? -1) - 2) < 0.11)
-        #expect(abs((regions.last?.end ?? -1) - 3) < 0.11)
+        #expect(regions.count == 1)
+        #expect(regions.first?.start == 0)
+        #expect(abs((regions.first?.end ?? -1) - 3) < 0.01)
     }
 
-    @Test func channelsInPhaseOppositionCancelInTheMixdown() async throws {
-        let url = try stereoFile([1, -1, 1])
-        defer { try? FileManager.default.removeItem(at: url) }
+    @Test func anUnreadableFileIsOneEmptyRegion() async {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("energy-vad-missing-\(UUID().uuidString).wav")
 
         let regions = await EnergyVAD().detectSpeech(url: url)
 
-        // The middle second averages to silence, so it splits the clip exactly
-        // as real silence does.
-        #expect(regions.count == 2)
-        #expect(abs((regions.first?.end ?? -1) - 1) < 0.11)
-        #expect(abs((regions.last?.start ?? -1) - 2) < 0.11)
-    }
-
-    @Test func quietInPhaseStereoStaysBelowTheSilenceFloor() async throws {
-        // A 0.01 peak is about -43 dBFS, under the -40 dBFS floor. Summing the
-        // channels without averaging, or the squares without dividing by the
-        // sample count, would lift it over the floor and join the two regions.
-        let url = try stereoFile([(peak: 0.5, rightSign: 1), (peak: 0.01, rightSign: 1), (peak: 0.5, rightSign: 1)])
-        defer { try? FileManager.default.removeItem(at: url) }
-
-        let regions = await EnergyVAD().detectSpeech(url: url)
-
-        #expect(regions.count == 2)
-        #expect(abs((regions.first?.end ?? -1) - 1) < 0.11)
-        #expect(abs((regions.last?.start ?? -1) - 2) < 0.11)
-    }
-
-    @Test func speechInTheLastPartialReadIsKept() async throws {
-        // Seven seconds span two reads (5 s, then a 2 s partial one); the tone
-        // after the gap sits entirely in the second.
-        let url = try stereoFile([1, 1, 1, 1, nil, 1, 1])
-        defer { try? FileManager.default.removeItem(at: url) }
-
-        let regions = await EnergyVAD().detectSpeech(url: url)
-
-        #expect(regions.count == 2)
-        #expect(abs((regions.first?.end ?? -1) - 4) < 0.11)
-        #expect(abs((regions.last?.start ?? -1) - 5) < 0.11)
-        #expect(abs((regions.last?.end ?? -1) - 7) < 0.11)
-    }
-
-    @Test func aQuietRecordingStillSplitsIntoItsSpeechRegions() async throws {
-        // A 0.005 peak is about -49 dBFS: under a fixed -40 dBFS floor the whole
-        // clip would read as silence.
-        let url = try stereoFile([(peak: 0.005, rightSign: 1), (peak: 0, rightSign: 0), (peak: 0.005, rightSign: 1)])
-        defer { try? FileManager.default.removeItem(at: url) }
-
-        let regions = await EnergyVAD().detectSpeech(url: url)
-
-        #expect(regions.count == 2)
-        #expect(abs((regions.first?.end ?? -1) - 1) < 0.11)
-        #expect(abs((regions.last?.start ?? -1) - 2) < 0.11)
+        #expect(regions == [SpeechRegion(start: 0, end: 0)])
     }
 }
