@@ -144,13 +144,4 @@ extension View {
     func knowledgeGroup() -> some View {
         background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
-
-    /// A hairline separator between rows of a `knowledgeGroup()`.
-    func knowledgeHairline() -> some View {
-        overlay(alignment: .bottom) {
-            Rectangle().fill(Theme.separator).frame(height: 0.5)
-                .padding(.leading, 14)
-                .accessibilityHidden(true)
-        }
-    }
 }
