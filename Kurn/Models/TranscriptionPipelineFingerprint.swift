@@ -96,11 +96,19 @@ struct TranscriptionPipelineFingerprint: Codable, Sendable, Equatable {
         guard let lhsDigest = lhs.sourceDigest, let rhsDigest = rhs.sourceDigest, lhsDigest == rhsDigest else {
             return false
         }
+        let lhsVAD = VADEngine(rawValue: lhs.vadRaw)
+        let rhsVAD = VADEngine(rawValue: rhs.vadRaw)
+        let sameVAD: Bool
+        if let lhsVAD, let rhsVAD {
+            sameVAD = lhsVAD == rhsVAD
+        } else {
+            sameVAD = lhs.vadRaw == rhs.vadRaw
+        }
         return lhs.algorithmVersion == rhs.algorithmVersion
             && lhs.sourceFileSize == rhs.sourceFileSize
             && (lhs.sourceDuration * 100).rounded() == (rhs.sourceDuration * 100).rounded()
             && lhs.preprocessingRaw == rhs.preprocessingRaw
-            && lhs.vadRaw == rhs.vadRaw
+            && sameVAD
             && lhs.languageRaw == rhs.languageRaw
             && lhs.engineRaw == rhs.engineRaw
             && lhs.providerID == rhs.providerID

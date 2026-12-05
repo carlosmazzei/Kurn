@@ -88,7 +88,7 @@ struct TranscriptionPresetTests {
         settings.transcriptionEngine = .appleSpeech
         settings.diarizationEngine = .heuristic
         settings.preprocessingEngine = .standardDSP
-        settings.vadEngine = .energyThreshold
+        settings.vadEngine = .none
         // Stale picks from a previous FluidAudio configuration.
         settings.fluidAudioASRModel = .parakeetV3
         settings.fluidAudioDiarizationModel = .pyannote

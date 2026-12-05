@@ -99,7 +99,7 @@
 "transcription.whisper_cpp" = "Whisper（设备端）";
 "preprocessing.standard" = "标准清理";
 "preprocessing.none" = "无";
-"vad.energy" = "能量阈值";
+"vad.none" = "无";
 "vad.fluid_audio" = "FluidAudio（Silero）";
 "langdetect.by_transcriber" = "由转录器判断";
 "langdetect.fluid_lid" = "FluidAudio 检测";
@@ -573,7 +573,7 @@
 "pipeline.preprocessing" = "音频清理";
 "pipeline.preprocessing_footer" = "在转录前降噪并规范音量。";
 "pipeline.vad" = "语音活动检测";
-"pipeline.vad_footer" = "检测语音与静音，以减少发送给转录器的内容。";
+"pipeline.vad_footer" = "检测语音与静音，以减少发送给转录器的内容。选择“无”则发送完整录音。";
 "pipeline.language_detection" = "语言检测";
 "pipeline.language_detection_footer" = "自动判断所说的语言，而不是依赖转录器的猜测。";
 "settings.transcription_provider" = "转录提供方";

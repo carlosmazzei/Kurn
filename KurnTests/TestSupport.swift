@@ -65,7 +65,7 @@ extension TranscriptionCheckpoint {
         sourceDuration: TimeInterval = 60,
         sourceDigest: String? = "fixture-source",
         preprocessing: PreprocessingEngine = .standardDSP,
-        vad: VADEngine = .energyThreshold,
+        vad: VADEngine = .none,
         compactionDigest: String? = nil,
         chunkPlanDigest: String = "fixture-plan"
     ) -> TranscriptionCheckpoint {

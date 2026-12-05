@@ -27,6 +27,48 @@ import KurnCore
 
 actor SpeakerDiarizer: Diarizing {
 
+    static let frameDuration: TimeInterval = 0.1
+    static let silenceFloorDBFS: Float = -40
+    static let minSilenceFrames = 5
+    static let minRegionFrames = 2
+
+    /// The gap-detection state machine: turn a per-frame dBFS series into speech
+    /// frame-index ranges `[start, end]` (inclusive), dropping sub-`minRegionFrames`
+    /// blips.
+    static func speechFrameRanges(
+        dbfs: [Float],
+        silenceFloor: Float = SpeakerDiarizer.silenceFloorDBFS,
+        minSilenceFrames: Int = SpeakerDiarizer.minSilenceFrames,
+        minRegionFrames: Int = SpeakerDiarizer.minRegionFrames
+    ) -> [(start: Int, end: Int)] {
+        var ranges: [(start: Int, end: Int)] = []
+        var inSpeech = false
+        var regionStart = 0
+        var silentRun = 0
+
+        for (i, value) in dbfs.enumerated() {
+            let isSpeech = value > silenceFloor
+            if isSpeech {
+                if !inSpeech {
+                    inSpeech = true
+                    regionStart = i
+                }
+                silentRun = 0
+            } else if inSpeech {
+                silentRun += 1
+                if silentRun >= minSilenceFrames {
+                    ranges.append((regionStart, i - silentRun))
+                    inSpeech = false
+                    silentRun = 0
+                }
+            }
+        }
+        if inSpeech {
+            ranges.append((regionStart, dbfs.count - 1))
+        }
+        return ranges.filter { $0.end - $0.start + 1 >= minRegionFrames }
+    }
+
     struct Frame: Equatable, Sendable {
         let time: TimeInterval
         let rms: Float
@@ -42,13 +84,6 @@ actor SpeakerDiarizer: Diarizing {
         let feature: [Float]   // [normalizedPitch, meanZCR, meanHighBand]
     }
 
-    // Segmentation tunables come from `EnergyVAD` so the app has one VAD
-    // algorithm and one set of thresholds (the diarizer just feeds it richer
-    // per-frame features afterwards).
-    private let frameDuration = EnergyVAD.frameDuration       // 100 ms frames
-    private let silenceFloorDBFS = EnergyVAD.silenceFloorDBFS // below this is "silence"
-    private let minSilenceFrames = EnergyVAD.minSilenceFrames // 0.5 s gap splits regions
-    private let minRegionFrames = EnergyVAD.minRegionFrames   // ignore < 200 ms blips
     /// Weighted-Euclidean distance below which a region joins an existing
     /// centroid. Tuned empirically: same-speaker regions cluster well under
     /// 0.15, different-pitched speakers land around 0.30+. Lowered to 0.16
@@ -72,9 +107,9 @@ actor SpeakerDiarizer: Diarizing {
     private let voicingThreshold: Float = 0.3
     private let pitchNormalizer: Float = 300          // brings Hz into ~[0,1.3] to match other dims
 
-    /// Produce ordered speaker turns for the file, segmenting speech with the
-    /// built-in energy VAD. On any failure returns a single turn covering the
-    /// whole clip so callers always get usable output.
+    /// Produce ordered speaker turns for the file, segmenting speech with its
+    /// own silence-gap segmentation. On any failure returns a single turn
+    /// covering the whole clip so callers always get usable output.
     func diarize(url: URL) async -> [SpeakerTurn] {
         let started = Date()
         guard let frames = loadFrames(url: url), !frames.isEmpty else {
@@ -86,7 +121,7 @@ actor SpeakerDiarizer: Diarizing {
     }
 
     /// Same as `diarize(url:)` but uses speech regions produced by an external
-    /// VAD engine (e.g. FluidAudio Silero) instead of the built-in energy VAD,
+    /// VAD engine (e.g. FluidAudio Silero) instead of its own silence-gap segmentation,
     /// then layers this engine's timbre features over those regions.
     func diarize(url: URL, speechRegions externalRegions: [SpeechRegion]) async -> [SpeakerTurn] {
         let started = Date()
@@ -98,8 +133,8 @@ actor SpeakerDiarizer: Diarizing {
         // speakers as the segmentation hands it. An upstream VAD that fails and
         // returns a single whole-clip region (see `FluidAudioVAD`'s fallback)
         // would therefore cap the result at one speaker. When the external VAD is
-        // that degenerate, fall back to the built-in energy VAD's silence-gap
-        // segmentation so diarization stays useful regardless of the VAD engine.
+        // that degenerate, fall back to its own silence-gap segmentation so
+        // diarization stays useful regardless of the VAD engine.
         let regions: [Region]
         if externalRegions.count <= 1 {
             regions = speechRegions(from: frames)
@@ -116,7 +151,7 @@ actor SpeakerDiarizer: Diarizing {
     /// whole-clip turn when there are none.
     private func finalize(regions: [Region], frames: [Frame]) -> [SpeakerTurn] {
         guard !regions.isEmpty else {
-            let end = frames.last.map { $0.time + frameDuration } ?? 0
+            let end = frames.last.map { $0.time + Self.frameDuration } ?? 0
             AppLog.transcription.atInfo.info("SpeakerDiarizer: no speech regions — single whole-clip turn")
             return [SpeakerTurn(speakerLabel: "Speaker 1", start: 0, end: end)]
         }
@@ -147,7 +182,7 @@ actor SpeakerDiarizer: Diarizing {
     private let analysisSampleRate: Double = 16_000
 
     func readFrames(url: URL) throws -> [Frame] {
-        let samplesPerFrame = max(1, Int(analysisSampleRate * frameDuration))
+        let samplesPerFrame = max(1, Int(analysisSampleRate * Self.frameDuration))
         var frames: [Frame] = []
         var sampleOffset = 0
         try VADAudioChunkReader.read(url: url, sampleRate: analysisSampleRate, chunkSize: samplesPerFrame) { samples in
@@ -243,12 +278,7 @@ actor SpeakerDiarizer: Diarizing {
     private func speechRegions(from frames: [Frame]) -> [Region] {
         // Reuse the shared VAD state machine for silence-gap segmentation, then
         // layer this engine's timbre features over each detected range.
-        let ranges = EnergyVAD.speechFrameRanges(
-            dbfs: frames.map { $0.dbfs },
-            silenceFloor: silenceFloorDBFS,
-            minSilenceFrames: minSilenceFrames,
-            minRegionFrames: minRegionFrames
-        )
+        let ranges = Self.speechFrameRanges(dbfs: frames.map { $0.dbfs })
         return ranges.map { featureRegion(from: frames, startFrame: $0.start, endFrame: $0.end) }
     }
 
@@ -256,8 +286,8 @@ actor SpeakerDiarizer: Diarizing {
     /// external VAD, mapping each interval to the corresponding 100 ms frames.
     private func featureRegions(from frames: [Frame], speechRegions: [SpeechRegion]) -> [Region] {
         speechRegions.compactMap { region in
-            let startFrame = max(0, Int(region.start / frameDuration))
-            let endFrame = min(frames.count - 1, Int(region.end / frameDuration))
+            let startFrame = max(0, Int(region.start / Self.frameDuration))
+            let endFrame = min(frames.count - 1, Int(region.end / Self.frameDuration))
             guard endFrame >= startFrame else { return nil }
             return featureRegion(from: frames, startFrame: startFrame, endFrame: endFrame)
         }
@@ -278,7 +308,7 @@ actor SpeakerDiarizer: Diarizing {
 
         return Region(
             start: frames[startFrame].time,
-            end: frames[endFrame].time + frameDuration,
+            end: frames[endFrame].time + Self.frameDuration,
             feature: [normalizedPitch, meanZCR, meanHighBand]
         )
     }

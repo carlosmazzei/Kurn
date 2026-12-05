@@ -101,7 +101,7 @@ struct PipelineEngineCatalog: Sendable {
     static let live: PipelineEngineCatalog = {
         let standardPreprocessor = AudioPreprocessor()
         let passthroughPreprocessor = PassthroughPreprocessor()
-        let energyVAD = EnergyVAD()
+        let wholeClipVAD = WholeClipVAD()
         let fluidAudioVAD = FluidAudioVAD()
         let noOpLanguageDetector = NoOpLanguageDetector()
         let fluidAudioLanguageDetector = FluidAudioLanguageDetector()
@@ -134,7 +134,7 @@ struct PipelineEngineCatalog: Sendable {
             },
             vad: { engine in
                 switch engine {
-                case .energyThreshold: return energyVAD
+                case .none: return wholeClipVAD
                 case .fluidAudio: return fluidAudioVAD
                 }
             },
