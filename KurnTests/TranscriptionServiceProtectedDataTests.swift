@@ -50,10 +50,15 @@ struct TranscriptionServiceProtectedDataTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let harness = FakeEngines(regions: Self.regions)
         let eventLog = Locked<[String]>([])
+        let lossObservationCount = Locked(0)
         harness.diarizer.setEventLog(eventLog)
         var engines = harness.catalog
         engines.awaitProtectedData = {
             eventLog.write { $0.append("protected data") }
+        }
+        engines.observeProtectedDataLoss = {
+            lossObservationCount.write { $0 += 1 }
+            return { false }
         }
         var config = Self.config()
         config.diarizationPreprocessingEnabled = false
@@ -66,5 +71,67 @@ struct TranscriptionServiceProtectedDataTests {
         )
 
         #expect(eventLog.read { $0 } == ["diarizer"])
+        #expect(lossObservationCount.read { $0 } == 0)
+    }
+
+    @Test func retriesWhenProtectedDataIsLostDuringDiarization() async throws {
+        let url = try Self.fixture()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let harness = FakeEngines(regions: Self.regions)
+        let eventLog = Locked<[String]>([])
+        let lossObservationCount = Locked(0)
+        harness.diarizer.setEventLog(eventLog)
+        var engines = harness.catalog
+        engines.awaitProtectedData = {
+            eventLog.write { $0.append("protected data") }
+        }
+        engines.observeProtectedDataLoss = {
+            let attempt = lossObservationCount.read { $0 }
+            lossObservationCount.write { $0 += 1 }
+            return { attempt == 0 }
+        }
+        var config = Self.config()
+        config.diarizationPreprocessingEnabled = true
+
+        _ = try await TranscriptionService(engines: engines).transcribe(
+            fileURL: url,
+            fileName: "fixture.wav",
+            language: .english,
+            config: config
+        )
+
+        #expect(eventLog.read { $0 } == ["protected data", "diarizer", "protected data", "diarizer"])
+        #expect(lossObservationCount.read { $0 } == 2)
+    }
+
+    @Test func stopsRetryingAfterThreeProtectedDataLosses() async throws {
+        let url = try Self.fixture()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let harness = FakeEngines(regions: Self.regions)
+        let eventLog = Locked<[String]>([])
+        harness.diarizer.setEventLog(eventLog)
+        var engines = harness.catalog
+        engines.awaitProtectedData = {
+            eventLog.write { $0.append("protected data") }
+        }
+        engines.observeProtectedDataLoss = {
+            { true }
+        }
+        var config = Self.config()
+        config.diarizationPreprocessingEnabled = true
+
+        _ = try await TranscriptionService(engines: engines).transcribe(
+            fileURL: url,
+            fileName: "fixture.wav",
+            language: .english,
+            config: config
+        )
+
+        #expect(harness.diarizer.requests.count == 3)
+        #expect(eventLog.read { $0 } == [
+            "protected data", "diarizer",
+            "protected data", "diarizer",
+            "protected data", "diarizer"
+        ])
     }
 }

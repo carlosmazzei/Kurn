@@ -23,6 +23,32 @@ private struct ProtectedDataWaitTimedOut: Error {}
 
 @MainActor
 struct ProtectedDataAvailabilityTests {
+    @Test func observesNoProtectedDataLossWithoutNotification() {
+        let observation = ProtectedDataAvailability.observeLoss(notificationCenter: NotificationCenter())
+        #expect(!observation.finish())
+    }
+
+    @Test func observesProtectedDataLossNotification() {
+        let center = NotificationCenter()
+        let observation = ProtectedDataAvailability.observeLoss(notificationCenter: center)
+        center.post(
+            name: UIApplication.protectedDataWillBecomeUnavailableNotification,
+            object: nil
+        )
+        #expect(observation.finish())
+    }
+
+    @Test func finishRemovesObserverAndIsIdempotent() {
+        let center = NotificationCenter()
+        let observation = ProtectedDataAvailability.observeLoss(notificationCenter: center)
+        #expect(!observation.finish())
+        center.post(
+            name: UIApplication.protectedDataWillBecomeUnavailableNotification,
+            object: nil
+        )
+        #expect(!observation.finish())
+    }
+
     @Test func returnsImmediatelyWhenProtectedDataIsAvailable() async throws {
         let state = AvailabilityState(isAvailable: true)
         try await ProtectedDataAvailability.waitUntilAvailable(

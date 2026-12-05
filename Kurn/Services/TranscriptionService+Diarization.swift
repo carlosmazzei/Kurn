@@ -115,21 +115,37 @@ extension TranscriptionService {
                 Task { await preprocessor.cleanup(url) }
             }
         }
-        if cleanupURL != nil {
-            try await engines.awaitProtectedData()
-        }
-        try await ResourceGuard.requireTranscriptionHeadroom()
-        try Task.checkCancellation()
-        onProgress(0.60)
-        let outcome = await engines.diarizer(engine).diarize(PipelineDiarizationRequest(
-            url: diarURL,
-            regions: regions,
-            speakerCount: speakerCount,
-            onWarning: onWarning,
-            onProgress: { onProgress(0.60 + 0.36 * $0) },
-            fluidAudioDiarizationModel: fluidAudioModel,
-            fluidAudioSegmentationBatchSize: segmentationBatchSize
-        ))
+        var attempts = 0
+        var shouldRetry: Bool
+        var outcome: DiarizationOutcome
+        repeat {
+            attempts += 1
+            if cleanupURL != nil {
+                try await engines.awaitProtectedData()
+            }
+            let lossCheck: (@Sendable () -> Bool)?
+            if cleanupURL != nil {
+                lossCheck = engines.observeProtectedDataLoss()
+            } else {
+                lossCheck = nil
+            }
+            try await ResourceGuard.requireTranscriptionHeadroom()
+            try Task.checkCancellation()
+            onProgress(0.60)
+            outcome = await engines.diarizer(engine).diarize(PipelineDiarizationRequest(
+                url: diarURL,
+                regions: regions,
+                speakerCount: speakerCount,
+                onWarning: onWarning,
+                onProgress: { onProgress(0.60 + 0.36 * $0) },
+                fluidAudioDiarizationModel: fluidAudioModel,
+                fluidAudioSegmentationBatchSize: segmentationBatchSize
+            ))
+            shouldRetry = lossCheck?() == true && attempts < 3
+            if shouldRetry {
+                AppLog.transcription.atNotice.notice("diarize: protected data became unavailable during diarization; retrying after unlock attempt=\(attempts, privacy: .public)")
+            }
+        } while shouldRetry
         try Task.checkCancellation()
         try await ResourceGuard.requireTranscriptionHeadroom()
         let speakers = Set(outcome.turns.map { $0.speakerLabel }).count

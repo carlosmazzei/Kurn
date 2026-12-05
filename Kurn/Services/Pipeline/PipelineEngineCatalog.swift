@@ -95,6 +95,7 @@ struct PipelineEngineCatalog: Sendable {
     var diarizationPreprocessor: any DiarizationPreprocessing
     var compactor: any AudioCompacting
     var awaitProtectedData: @Sendable () async throws -> Void = {}
+    var observeProtectedDataLoss: @Sendable () -> @Sendable () -> Bool = { { false } }
 
     /// The real engines, instantiated once for the process.
     static let live: PipelineEngineCatalog = {
@@ -169,6 +170,10 @@ struct PipelineEngineCatalog: Sendable {
             compactor: VADAudioCompactor(),
             awaitProtectedData: {
                 try await ProtectedDataAvailability.waitUntilAvailable()
+            },
+            observeProtectedDataLoss: {
+                let observation = ProtectedDataAvailability.observeLoss()
+                return { observation.finish() }
             }
         )
     }()
