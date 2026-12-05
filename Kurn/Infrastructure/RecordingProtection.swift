@@ -119,8 +119,8 @@ enum RecordingProtection {
 
     /// Apply the protection attribute to a single file. Silently ignored for
     /// missing files so callers can fire-and-forget after writing.
-    static func apply(to fileURL: URL) {
-        apply(protectionType, to: fileURL)
+    static func apply(to fileURL: URL, fileManager: FileManager = .default) {
+        apply(protectionType, to: fileURL, fileManager: fileManager)
     }
 
     static func applyAndVerify(to fileURL: URL) throws {
@@ -143,8 +143,12 @@ enum RecordingProtection {
         apply(inFlightProtectionType, to: fileURL)
     }
 
-    private static func apply(_ type: FileProtectionType, to fileURL: URL) {
-        let fm = FileManager.default
+    private static func apply(
+        _ type: FileProtectionType,
+        to fileURL: URL,
+        fileManager: FileManager = .default
+    ) {
+        let fm = fileManager
         guard fm.fileExists(atPath: fileURL.path) else { return }
         do {
             try fm.setAttributes(
