@@ -112,12 +112,5 @@ struct GeneratedDocumentTests {
 
         #expect(Set(result.meetings.map { $0.title }) == Set(["Root meeting", "Child meeting"]))
         #expect(result.sourceNames == ["Root"])
-        #expect(
-            DocumentSourceResolver.transcriptCount(
-                in: root,
-                meetings: [rootMeeting, childMeeting, elsewhere],
-                folders: [root, child]
-            ) == 2
-        )
     }
 }

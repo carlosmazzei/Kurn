@@ -37,14 +37,6 @@ enum DocumentSourceResolver {
                                            meetings: meetings, tags: tags, folders: folders)
     }
 
-    static func transcriptCount(in folder: Folder, meetings: [Meeting], folders: [Folder]) -> Int {
-        let includedFolderIDs = descendantIDs(startingWith: [folder.id], in: folders)
-        return meetings.lazy.filter { meeting in
-            meeting.hasAnyTranscript
-                && (meeting.folder.map { includedFolderIDs.contains($0.id) } ?? false)
-        }.count
-    }
-
     static func descendantIDs(startingWith selectedIDs: Set<UUID>, in folders: [Folder]) -> Set<UUID> {
         var result = selectedIDs
         var pending = folders.filter { selectedIDs.contains($0.id) }
