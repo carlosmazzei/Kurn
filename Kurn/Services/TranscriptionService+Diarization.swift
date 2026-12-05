@@ -15,6 +15,7 @@ import KurnCore
 
 extension TranscriptionService {
 
+    // swiftlint:disable function_parameter_count
     /// Dispatch to the chosen diarization engine. Both engines satisfy
     /// `Diarizing` and never throw, so this always returns usable turns. The
     /// heuristic engine reuses the pipeline's VAD regions; FluidAudio diarization
@@ -67,6 +68,7 @@ extension TranscriptionService {
             )
         }
     }
+    // swiftlint:enable function_parameter_count
 
     // swiftlint:disable:next function_parameter_count
     private func diarizeAdmitted(
@@ -113,18 +115,38 @@ extension TranscriptionService {
                 Task { await preprocessor.cleanup(url) }
             }
         }
-        try await ResourceGuard.requireTranscriptionHeadroom()
-        try Task.checkCancellation()
-        onProgress(0.60)
-        let outcome = await engines.diarizer(engine).diarize(PipelineDiarizationRequest(
-            url: diarURL,
-            regions: regions,
-            speakerCount: speakerCount,
-            onWarning: onWarning,
-            onProgress: { onProgress(0.60 + 0.36 * $0) },
-            fluidAudioDiarizationModel: fluidAudioModel,
-            fluidAudioSegmentationBatchSize: segmentationBatchSize
-        ))
+        var attempts = 0
+        var shouldRetry: Bool
+        var outcome: DiarizationOutcome
+        repeat {
+            attempts += 1
+            let lossCheck: (@Sendable () -> Bool)?
+            if cleanupURL != nil {
+                lossCheck = engines.observeProtectedDataLoss()
+                try await engines.awaitProtectedData()
+            } else {
+                lossCheck = nil
+            }
+            try await ResourceGuard.requireTranscriptionHeadroom()
+            try Task.checkCancellation()
+            onProgress(0.60)
+            outcome = await engines.diarizer(engine).diarize(PipelineDiarizationRequest(
+                url: diarURL,
+                regions: regions,
+                speakerCount: speakerCount,
+                onWarning: onWarning,
+                onProgress: { onProgress(0.60 + 0.36 * $0) },
+                fluidAudioDiarizationModel: fluidAudioModel,
+                fluidAudioSegmentationBatchSize: segmentationBatchSize
+            ))
+            let protectedDataWasLost = lossCheck?() == true
+            let isFallbackOutcome = outcome.degradation != nil
+                || Set(outcome.turns.map(\.speakerLabel)).count <= 1
+            shouldRetry = protectedDataWasLost && isFallbackOutcome && attempts < 3
+            if shouldRetry {
+                AppLog.transcription.atNotice.notice("diarize: protected data became unavailable and diarization returned a fallback; retrying after unlock attempt=\(attempts, privacy: .public)")
+            }
+        } while shouldRetry
         try Task.checkCancellation()
         try await ResourceGuard.requireTranscriptionHeadroom()
         let speakers = Set(outcome.turns.map { $0.speakerLabel }).count

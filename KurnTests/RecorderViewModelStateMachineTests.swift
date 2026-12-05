@@ -301,6 +301,13 @@ struct RecorderViewModelStateMachineTests {
             finalizer: StubRecordingFileFinalizer(result: FinalizedRecordingFile(duration: 0.2, fileSize: 64))
         )
         await harness.viewModel.startRecording()
+        let fileName = try #require(try harness.recordings().first?.fileName)
+        let audioURL = AudioFileStore.recordingsDirectoryURL.appendingPathComponent(fileName)
+        try FileManager.default.createDirectory(
+            at: AudioFileStore.recordingsDirectoryURL, withIntermediateDirectories: true
+        )
+        try Data([1, 2, 3]).write(to: audioURL)
+        defer { try? FileManager.default.removeItem(at: audioURL) }
 
         let finalized = harness.viewModel.stopAndSave()
 
@@ -308,7 +315,33 @@ struct RecorderViewModelStateMachineTests {
         #expect(harness.viewModel.didSaveRecording)
         #expect(harness.viewModel.error == nil)
         #expect(try harness.recordings().isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: audioURL.path))
         #expect(harness.recordingsSaved == 0)
+    }
+
+    @Test func tooShortDiscardKeepsTheAudioWhenTheDeleteCannotBeSaved() async throws {
+        let harness = try Harness(
+            finalizer: StubRecordingFileFinalizer(result: FinalizedRecordingFile(duration: 0.2, fileSize: 64)),
+            failSaveOnCall: 4
+        )
+        await harness.viewModel.startRecording()
+        let fileName = try #require(try harness.recordings().first?.fileName)
+        let audioURL = AudioFileStore.recordingsDirectoryURL.appendingPathComponent(fileName)
+        try FileManager.default.createDirectory(
+            at: AudioFileStore.recordingsDirectoryURL, withIntermediateDirectories: true
+        )
+        try Data([1, 2, 3]).write(to: audioURL)
+        defer { try? FileManager.default.removeItem(at: audioURL) }
+
+        let finalized = harness.viewModel.stopAndSave()
+
+        #expect(!finalized)
+        #expect(!harness.viewModel.didSaveRecording)
+        guard case .persistenceFailed = harness.viewModel.error else {
+            Issue.record("expected a persistence error")
+            return
+        }
+        #expect(try Data(contentsOf: audioURL) == Data([1, 2, 3]))
     }
 
     @Test func finalSaveFailureSurfacesAPersistenceErrorAndDoesNotComplete() async throws {

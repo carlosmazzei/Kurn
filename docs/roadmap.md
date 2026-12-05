@@ -1229,8 +1229,7 @@ The H1–H10 hardening track is closed; its invariants and types are in
   `exportDiagnostics` yet; a short reference ID shared by an error
   dialog and the reliability-events list (needs widening `errorAlert`'s shared
   binding at ~19 call sites); optimistic-UI rollback; `persist()` and AI-title
-  errors are not yet recording-scoped; the non-`AppError` raw-log sweep (~46
-  sites) is unaudited.
+  errors are not yet recording-scoped.
 - **Untested by construction today.** End-to-end resume of a staged
   summary/wiki against a mocked `LLMProvider` (the `SummaryMapRunner` loop is
   tested in isolation); `TranscriptionService.transcribe` actually throwing
