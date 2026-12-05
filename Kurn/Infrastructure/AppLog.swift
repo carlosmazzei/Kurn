@@ -169,7 +169,4 @@ struct CategoryLogger: Sendable {
 
     /// Recoverable failures.
     var atError: Logger { AppLog.allows(.error) ? logger : Self.disabled }
-
-    /// Programmer errors / unexpected invariants. Emitted whenever logging is on.
-    var atFault: Logger { AppLog.allows(.error) ? logger : Self.disabled }
 }
