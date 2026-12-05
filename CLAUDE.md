@@ -1270,7 +1270,7 @@ The diarization preprocessor's `kurn_diar_` WAV is stamped `.completeUnlessOpen`
 protection or writing fails. Before the diarizer opens that WAV,
 `TranscriptionService` waits for protected data (`ProtectedDataAvailability`), so a
 lock during preprocessing delays diarization instead of collapsing it to one speaker.
-If protected data is lost during diarization, it retries up to three times because the
+If protected data is lost during diarization, it reruns it (up to three attempts) because the
 WAV cannot be reopened while the device is locked.
 
 A separate access layer, `RecordingAccessGate`
