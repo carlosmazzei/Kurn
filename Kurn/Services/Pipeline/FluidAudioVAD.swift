@@ -37,7 +37,7 @@ actor FluidAudioVAD: VoiceActivityDetecting {
             let regions = try await segment(url: url)
             let elapsed = Date().timeIntervalSince(started)
             if elapsed > self.budget {
-                AppLog.transcription.atNotice.notice("FluidAudioVAD: exceeded its \(Int(self.budget))s budget (took \(String(format: "%.1f", elapsed), privacy: .public)s) — FluidAudio's VadManager exposes no abort hook, so processing ran to completion rather than being interrupted")
+                AppLog.transcription.atNotice.notice("FluidAudioVAD: exceeded its \(Int(self.budget), privacy: .public)s budget (took \(String(format: "%.1f", elapsed), privacy: .public)s) — FluidAudio's VadManager exposes no abort hook, so processing ran to completion rather than being interrupted")
             }
             return regions
         } catch is CancellationError {
