@@ -10,6 +10,58 @@
 import KurnCore
 import SwiftUI
 
+/// One recording's transcript. Owns the playhead so the player's 10 Hz
+/// position reaches only `TranscriptPlayheadTracker`, never the rows.
+private struct RecordingTranscriptSection: View {
+    let recording: Recording
+    let segments: [TranscriptSegment]
+    let speakerStyles: [String: TranscriptSpeakerStyle]
+    let player: AudioPlayerService
+    let offset: TimeInterval
+    let onSeek: (TimeInterval) -> Void
+    let onShowPhoto: (MeetingPhoto) -> Void
+
+    @State private var playhead = TranscriptPlayhead()
+
+    var body: some View {
+        TranscriptView(
+            segments: segments,
+            speakerStyles: speakerStyles,
+            playhead: playhead,
+            offset: offset,
+            highlights: recording.highlights,
+            photos: recording.photos,
+            onSeek: onSeek,
+            onShowPhoto: onShowPhoto
+        )
+        .background(
+            TranscriptPlayheadTracker(
+                player: player, fileName: recording.fileName, segments: segments, playhead: playhead
+            )
+        )
+    }
+}
+
+/// The only view that reads `player.currentTime` for the transcript.
+private struct TranscriptPlayheadTracker: View {
+    let player: AudioPlayerService
+    let fileName: String
+    let segments: [TranscriptSegment]
+    let playhead: TranscriptPlayhead
+
+    var body: some View {
+        let time = player.loadedFileName == fileName ? player.currentTime : nil
+        Color.clear
+            .accessibilityHidden(true)
+            .onChange(of: time, initial: true) { _, time in
+                playhead.update(time: time, segments: segments)
+            }
+            .onChange(of: segments) { _, segments in
+                playhead.update(time: time, segments: segments)
+            }
+    }
+}
+
 /// Transcript tab content: speaker filter chips + speaker-attributed bubbles +
 /// inline speaker renaming.
 struct TranscriptTab: View {
@@ -53,13 +105,16 @@ struct TranscriptTab: View {
     }
 
     var body: some View {
+        // Read once: each of these walks every decoded segment.
+        let speakers = sortedSpeakers
+        let speakerStyles = TranscriptSpeakerStyle.styles(for: meeting.speakers)
         VStack(alignment: .leading, spacing: 16) {
-            if !sortedSpeakers.isEmpty {
+            if !speakers.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         FilterChip(title: NSLocalizedString("filter.all", comment: "All"),
                                    isSelected: selectedSpeaker == nil) { selectedSpeaker = nil }
-                        ForEach(sortedSpeakers) { speaker in
+                        ForEach(speakers) { speaker in
                             FilterChip(
                                 title: speaker.displayName,
                                 isSelected: selectedSpeaker == speaker.label,
@@ -73,29 +128,27 @@ struct TranscriptTab: View {
             }
 
             ForEach(recordings) { recording in
-                let segments = (recording.transcript?.segments ?? [])
-                    .filter { selectedSpeaker == nil || $0.speakerLabel == selectedSpeaker }
-                TranscriptView(
-                    segments: segments,
-                    speakers: meeting.speakers,
-                    activeTime: player.loadedFileName == recording.fileName ? player.currentTime : nil,
+                RecordingTranscriptSection(
+                    recording: recording,
+                    segments: (recording.transcript?.segments ?? [])
+                        .filter { selectedSpeaker == nil || $0.speakerLabel == selectedSpeaker },
+                    speakerStyles: speakerStyles,
+                    player: player,
                     offset: offsetFor(recording),
-                    highlights: recording.highlights,
-                    photos: recording.photos,
                     onSeek: { time in onSeek(recording, time) },
                     onShowPhoto: { presentedPhoto = $0 }
                 )
             }
 
-            if !sortedSpeakers.isEmpty {
+            if !speakers.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(NSLocalizedString("detail.participants", comment: "Participants").uppercased())
                         .font(Theme.caption2Emphasized).tracking(0.8)
                         .foregroundStyle(Theme.textTertiary)
                     VStack(spacing: 0) {
-                        ForEach(Array(sortedSpeakers.enumerated()), id: \.element.id) { index, speaker in
+                        ForEach(Array(speakers.enumerated()), id: \.element.id) { index, speaker in
                             SpeakerRow(speaker: speaker, onCommit: onRenameCommit)
-                            if index < sortedSpeakers.count - 1 {
+                            if index < speakers.count - 1 {
                                 Divider().overlay(Theme.separator)
                                     .padding(.leading, 44)
                             }

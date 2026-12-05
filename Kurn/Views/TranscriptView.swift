@@ -10,11 +10,44 @@
 import KurnCore
 import SwiftUI
 
+/// What a transcript row shows for a speaker label, as plain values so the
+/// rows compare without reading the `Speaker` models.
+struct TranscriptSpeakerStyle: Equatable {
+    var name: String
+    var colorHex: String
+
+    static func styles(for speakers: [Speaker]) -> [String: TranscriptSpeakerStyle] {
+        Dictionary(
+            speakers.map { ($0.label, TranscriptSpeakerStyle(name: $0.displayName, colorHex: $0.color)) },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
+}
+
+/// Which segments sit under the playhead. The player publishes its position
+/// ten times a second; this changes only when the playhead crosses a segment
+/// boundary, so the rows that read it are rebuilt once per segment.
+@MainActor
+@Observable
+final class TranscriptPlayhead {
+    private(set) var activeSegmentIDs: Set<UUID> = []
+
+    /// `time` is recording-relative, or nil when the recording is not loaded.
+    func update(time: TimeInterval?, segments: [TranscriptSegment]) {
+        var active: Set<UUID> = []
+        if let time {
+            for segment in segments where time >= segment.startTime && time < segment.endTime {
+                active.insert(segment.id)
+            }
+        }
+        if active != activeSegmentIDs { activeSegmentIDs = active }
+    }
+}
+
 struct TranscriptView: View {
     let segments: [TranscriptSegment]
-    let speakers: [Speaker]
-    /// Current playback time within the owning recording (or nil if not playing).
-    let activeTime: TimeInterval?
+    let speakerStyles: [String: TranscriptSpeakerStyle]
+    let playhead: TranscriptPlayhead
     /// Seconds from the meeting start to this recording, added only to the
     /// displayed timestamp so a multi-segment transcript reads as one continuous
     /// timeline. Seeking and active-segment highlighting still use the raw,
@@ -42,10 +75,10 @@ struct TranscriptView: View {
 
     @ViewBuilder
     private func segmentRow(_ segment: TranscriptSegment) -> some View {
-        let speaker = speakers.first { $0.label == segment.speakerLabel }
-        let name = speaker?.displayName ?? segment.speakerLabel
-        let color = Color(hex: speaker?.color ?? "#888888")
-        let isActive = activeTime.map { $0 >= segment.startTime && $0 < segment.endTime } ?? false
+        let style = speakerStyles[segment.speakerLabel]
+        let name = style?.name ?? segment.speakerLabel
+        let color = Color(hex: style?.colorHex ?? "#888888")
+        let isActive = playhead.activeSegmentIDs.contains(segment.id)
         let matchingHighlights = highlights.filter { $0.timestamp >= segment.startTime && $0.timestamp < segment.endTime }
         let matchingPhotos = photos.filter { $0.capturedAt >= segment.startTime && $0.capturedAt < segment.endTime }
 
