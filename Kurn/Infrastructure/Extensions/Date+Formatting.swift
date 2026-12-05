@@ -14,7 +14,6 @@ extension Date {
         formatter.timeStyle = .short
         return formatter
     }()
-()
 
     // POSIX locale keeps the shape stable ("GMT-3", 24-hour clock) in every UI language.
     private static let titleStampFormatter: DateFormatter = {
