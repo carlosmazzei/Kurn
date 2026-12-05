@@ -21,8 +21,6 @@ extension MeetingsListView {
     /// to these only, never to a selection the current filter hides.
     var selectedMeetings: [Meeting] { listSelection.selected(from: filtered) }
 
-    var listTitle: String { listSelection.navigationTitle(visible: filtered) }
-
     @ViewBuilder
     func selectableCard(for meeting: Meeting, showsDate: Bool) -> some View {
         let card = MeetingCard(meeting: meeting, showsDate: showsDate)
