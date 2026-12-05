@@ -36,16 +36,12 @@
 "error.transcript_encode_failed" = "Impossibile preparare la trascrizione per il salvataggio.";
 "error.transcript_integrity_failed" = "La nuova trascrizione non ha superato un controllo di sicurezza (%@) e non è stata salvata. La trascrizione precedente, se presente, resta invariata.";
 "error.summary_encode_failed" = "Impossibile preparare il riassunto per il salvataggio.";
-"error.recognizer_timeout" = "Il riconoscimento vocale sul dispositivo è scaduto.";
 "error.no_speech_detected" = "Nessun parlato rilevato nella registrazione.";
-"error.recorder_start" = "Impossibile avviare la registrazione.";
 "error.recorder_engine" = "Impossibile avviare il motore audio.";
 "error.audio_cleanup" = "Impossibile pulire l'audio per la trascrizione.";
 "error.audio_compaction" = "Impossibile compattare questa registrazione. È stata lasciata invariata.";
 "error.audio_enhancement" = "Impossibile creare l'audio migliorato di questa registrazione.";
-"error.recognizer_unavailable" = "Il riconoscimento vocale non è disponibile per questa lingua.";
 "error.transcription_language_unsupported" = "%@ non è supportato da %@.";
-"error.recognizer_offline" = "Il riconoscimento vocale sul dispositivo non è pronto. Riprova tra poco.";
 "error.export_session" = "Impossibile preparare l'audio per il caricamento.";
 "error.export_failed" = "Esportazione audio non riuscita.";
 "error.no_transcript" = "Non c'è ancora una trascrizione da riassumere.";
@@ -258,7 +254,6 @@
 "photo.delete" = "Elimina Foto";
 "photo.delete.confirm" = "Eliminare questa foto?";
 "photo.delete.message" = "Anche il testo riconosciuto e i riferimenti nel riepilogo verranno rimossi.";
-"recorder.paused" = "IN PAUSA";
 "recorder.permission.title" = "Kurn ha bisogno del microfono";
 "recorder.permission.message" = "Consenti l’accesso al microfono nelle Impostazioni dell’iPhone per registrare le riunioni.";
 "recorder.live_listening" = "In ascolto…";
@@ -282,8 +277,6 @@
 
 /* Riunioni */
 "meeting.default_title" = "Riunione – %@";
-"meeting.has_summary" = "Ha un riassunto";
-"meetings.title" = "Riunioni";
 "meetings.record" = "Registra";
 "meetings.search" = "Cerca riunioni";
 "filter.all" = "Tutte";
@@ -291,7 +284,6 @@
 "filter.this_week" = "Questa settimana";
 "meetings.empty.title" = "Nessuna riunione";
 "meetings.empty.subtitle" = "Registra una conversazione e Kurn la trascrive, distingue chi ha parlato e scrive il riepilogo. Per impostazione predefinita tutto resta su questo dispositivo; un provider cloud riceve solo ciò che scegli di inviare.";
-"meetings.delete.confirm" = "Eliminare questa riunione e le sue registrazioni?";
 "meetings.rename" = "Rinomina";
 "meetings.sort" = "Ordina";
 "meetings.list_actions" = "Opzioni elenco";
@@ -359,41 +351,23 @@
 "tag.empty" = "Ancora nessun tag.";
 "tag.manage" = "Gestisci Tag";
 "tag.select" = "Seleziona Tag";
-"tag.filter" = "Filtra per tag";
-"tag.all" = "Tutti i tag";
 "meetings.tag.add" = "Aggiungi tag";
 "meetings.tag.edit" = "Modifica tag";
 "filter.title" = "Filtri";
 "filter.clear" = "Cancella filtri";
 "filter.date" = "Periodo";
-"filter.folder" = "Cartella";
 "filter.tags" = "Tag";
 "filter.status" = "Stato";
-"filter.has_summary" = "Ha un riassunto";
-"filter.yes" = "Sì";
-"filter.no" = "No";
-"filter.speaker" = "Speaker";
 "filter.duration" = "Durata";
-"filter.min_duration" = "Min: %@s";
-"filter.max_duration" = "Max: %@s";
-"filter.active" = "Filtri attivi";
 "smart_folder.title" = "Cartelle Intelligenti";
-"smart_folder.new" = "Nuova Cartella Intelligente";
 "smart_folder.name" = "Nome cartella intelligente";
 "smart_folder.save" = "Salva come Cartella Intelligente";
-"smart_folder.delete" = "Elimina Cartella Intelligente";
-"smart_folder.delete.confirm" = "Eliminare questa cartella intelligente?";
-"smart_folder.delete.message" = "Le riunioni sottostanti non sono interessate.";
 "smart_folder.save_error" = "Impossibile salvare la cartella intelligente.";
-"smart_folder.empty" = "Ancora nessuna cartella intelligente.";
 "settings.auto_tagging" = "Tag automatici";
 "settings.auto_tagging_footer" = "Suggerisci tag dopo la trascrizione usando il provider AI configurato.";
 "tag.auto_suggest" = "Suggerisci tag";
 "tag.auto_suggest.empty" = "Nessun tag suggerito.";
-"tag.auto_suggest.error" = "Impossibile suggerire tag.";
 "tag.auto_suggest.disclaimer" = "I tag suggeriti dall'IA possono essere imprecisi. Rivedili prima di applicarli.";
-"tag.auto_suggest.selection_hint" = "Seleziona i tag da applicare.";
-"tag.suggested_new" = "nuovo";
 "tag.merge" = "Unisci";
 "tag.merge_title" = "Unisci Tag";
 "tag.merge_into" = "Unisci \"%@\" con…";
@@ -426,7 +400,6 @@
 "status.todo" = "Trascrivi";
 "status.pending" = "In pausa";
 "detail.cancel_transcription" = "Metti in pausa trascrizione";
-"detail.stop_transcription" = "Interrompi trascrizione";
 
 /* Fasi della trascrizione */
 "phase.preparing" = "Preparazione…";
@@ -467,7 +440,6 @@
 "form.edit_title" = "Modifica Riunione";
 
 /* Dettaglio */
-"detail.total_duration" = "Durata totale: %@";
 "detail.recordings" = "Registrazioni";
 "detail.photos" = "Foto";
 "detail.attachments" = "Allegati";
@@ -482,18 +454,11 @@
 "attachment.error.locked" = "Il PDF è protetto da password. Rimuovi la password e riprova.";
 "attachment.error.too_large" = "Il PDF è troppo grande per essere aggiunto.";
 "attach.title" = "Allega a una riunione";
-"attach.files" = "File";
 "attach.new_meeting" = "Nuova riunione con questo PDF";
-"attach.meetings" = "Riunioni";
 "attach.done.title" = "Aggiunto a «%@»";
 "attach.done.message" = "I riepiloghi della riunione useranno questo documento insieme alla trascrizione e alle foto.";
-"detail.record_new" = "Registra Nuovo Segmento";
 "detail.transcribe" = "Trascrivi";
-"detail.transcript" = "Trascrizione";
-"detail.speakers" = "Speaker";
 "detail.speakers.note" = "Gli speaker vengono rilevati automaticamente e potrebbero richiedere correzioni. Tocca un nome per rinominarlo.";
-"detail.summary" = "Riassunto";
-"detail.summarizing" = "Generazione riassunto…";
 "detail.summary.needs_transcript" = "Trascrivi prima una registrazione, poi genera un riepilogo.";
 "detail.summary.model_nudge" = "Userà %1$@ · modello %2$@";
 "detail.generate.on_device" = "Apple Intelligence · su questo dispositivo";
@@ -501,18 +466,10 @@
 "detail.summary.new" = "Nuovo Riassunto";
 "detail.summary.untitled" = "Riassunto";
 "detail.summary.generate" = "Genera riepilogo";
-"detail.summary.cancel" = "Annulla Riassunto";
-"detail.summary.cancelling" = "Annullamento riassunto…";
-"detail.summary.cancelling.subtitle" = "Interruzione della richiesta in corso. I riassunti già generati vengono mantenuti.";
-"detail.summary.progress.subtitle" = "Elaborazione della trascrizione in sezioni. Puoi lasciare aperta questa schermata o annullare l'operazione.";
-"detail.summary.progress.single.subtitle" = "Richiesta al modello selezionato di scrivere il riassunto. Potrebbe richiedere qualche istante.";
-"detail.summary.progress.streaming" = "Il modello sta scrivendo: circa %d parole finora.";
 "detail.summary.draft.title" = "Bozza: formattata al termine";
-"detail.summary.delete_confirm.title" = "Eliminare questo riassunto?";
 "detail.summary.delete_confirm.message" = "Gli altri riepiloghi e la trascrizione vengono mantenuti.";
 "detail.share" = "Condividi";
 "detail.more_options" = "Azioni della riunione";
-"detail.segment_count" = "%d segmenti";
 "detail.recording_n" = "Registrazione %d";
 "detail.playback_position" = "Posizione riproduzione";
 "detail.playback_speed" = "Velocità riproduzione";
@@ -531,7 +488,6 @@
 "speaker.cross_meeting_match.disclaimer" = "Basato su una corrispondenza vocale. Rivedi prima di applicare — puoi annullare modificando il nome del parlante.";
 "speaker.cross_meeting_match.confirm" = "Sì, è %@";
 "speaker.cross_meeting_match.dismiss" = "Non ora";
-"detail.add_segment" = "Aggiungi segmento";
 "detail.retranscribe" = "Ritrascrivi";
 "detail.retry_correction" = "Riprova correzione";
 "detail.retranscribe.confirm.title" = "Ritrascrivere questa registrazione?";
@@ -562,16 +518,12 @@
 "error.no_model_selected" = "Seleziona un modello prima di generare un riassunto.";
 
 /* Riassunto */
-"summary.key_decisions" = "Decisioni Chiave";
-"summary.action_items" = "Azioni da Svolgere";
 "summary.footer" = "Scritto da %1$@ · %2$@";
 "summary.photo_reference" = "Visualizza foto alle %@";
 "summary.footer_with_model" = "Scritto da %1$@ · %2$@ · %3$@";
-"summary.template_label" = "Modello: %@";
 
 /* Traduzione del riassunto */
 "detail.summary.translate" = "Traduci";
-"detail.summary.translating" = "Traduzione in %@…";
 "detail.summary.cancel_translate" = "Annulla traduzione";
 "detail.summary.choose_language" = "Traduci In";
 "detail.summary.choose_language.suggested" = "Suggerito";
@@ -799,7 +751,6 @@
 "error.summary_truncated" = "Il riassunto è stato troncato perché ha raggiunto il limite di output del modello. Prova un modello con meno sezioni o uno con un limite di output più ampio.";
 "error.generation_truncated" = "La risposta ha raggiunto il limite di output del modello. Prova una richiesta più breve o seleziona meno trascrizioni.";
 "error.log_export" = "Impossibile esportare i log: %@";
-"detail.summarizing.progress" = "Riassunto della parte %1$d di %2$d…";
 
 /* Usage insights ("I Miei Dati") */
 "usage_insights.title" = "Statistiche di Utilizzo";
@@ -861,12 +812,7 @@
 "error.embedding_no_model" = "Nessun modello di embedding sul dispositivo è disponibile per questo dispositivo.";
 "error.embedding_no_assets" = "Impossibile scaricare il modello linguistico sul dispositivo.";
 "tab.chat" = "Chat";
-"meetings.ask" = "Chiedi";
 "chat.thinking" = "Sto pensando…";
-"chat.starter.title" = "Fai una domanda su questa riunione";
-"chat.starter.subtitle" = "Le risposte si basano sulla trascrizione, con timestamp che puoi toccare.";
-"chat.starter.library.title" = "Fai una domanda sulle tue riunioni";
-"chat.starter.library.subtitle" = "Le risposte si basano sulle riunioni trascritte nella tua libreria, con citazioni che puoi toccare per andare direttamente a ciò che è stato detto.";
 "chat.placeholder" = "Fai una domanda…";
 "chat.send" = "Invia";
 "chat.model_chip" = "Modello: %@";
@@ -937,7 +883,6 @@
 "detail.wiki.updated" = "Aggiornata il %@";
 
 /* Documenti generati */
-"navigation.meetings" = "Riunioni";
 "documents.title" = "Documenti";
 "documents.new" = "Apri chat";
 "documents.empty.title" = "Nessun documento";
@@ -949,7 +894,6 @@
 "documents.source.tags" = "Tag";
 "documents.source.folders" = "Cartelle";
 "documents.delete.confirm" = "Eliminare questo documento?";
-"documents.details" = "Dettagli del documento";
 "documents.generated_at" = "Generato";
 "error.summary_translation" = "Impossibile tradurre il riassunto: %@";
 "error.summary_translation_empty" = "La traduzione è tornata vuota.";
@@ -1387,16 +1331,10 @@
 /* Meeting knowledge contributions (K2.3). */
 "tab.knowledge" = "Wiki";
 "detail.knowledge.counts" = "Entità: %ld · Affermazioni: %ld · Passaggi: %ld";
-"detail.knowledge.contributions" = "Pagine modificate";
-"detail.knowledge.refresh" = "Aggiorna";
-"detail.knowledge.notes" = "Wiki della riunione";
-"detail.knowledge.notes_empty" = "Genera un wiki dalla trascrizione di questa riunione.";
 "detail.knowledge.loading" = "Caricamento dei contributi…";
 "detail.knowledge.unavailable" = "Wiki non disponibile";
 "detail.knowledge.unavailable_detail" = "L’accesso o i dati di origine potrebbero essere cambiati. Aggiorna per riprovare.";
 "detail.knowledge.empty" = "Nessun contributo ancora";
-"detail.knowledge.empty_detail" = "I contributi appaiono dopo l’elaborazione del wiki di questa riunione.";
-"detail.knowledge.claim_count" = "Affermazioni: %ld";
 "detail.knowledge.negated" = "Affermazione negata";
 "detail.knowledge.attribution" = "Attribuito a %@";
 "knowledge.modality.reported" = "Riferito";
@@ -1802,7 +1740,6 @@
 "detail.transcript.open_settings" = "Impostazioni di trascrizione";
 "detail.try_again" = "Riprova";
 "detail.recording.not_transcribed" = "non trascritta";
-"detail.recording.queued" = "In coda";
 "detail.recording.try_again" = "Riprova";
 "detail.resume_transcription" = "Riprendi trascrizione";
 "detail.recording.actions" = "Azioni della registrazione";
@@ -1851,8 +1788,6 @@
 "knowledge.review.kept" = "Mantenute";
 "knowledge.search.aliases" = "Alias";
 "detail.knowledge.changed_summary" = "%1$@ · %2$@";
-"detail.knowledge.entity_facts" = "%1$@ · +%2$@";
-"detail.wiki.provenance" = "Scritta dall’IA · %@";
 "detail.knowledge.no_page" = "Ancora nessun wiki";
 "detail.knowledge.no_page_detail" = "Genera un wiki dalla trascrizione di questa riunione.";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
@@ -1872,7 +1807,6 @@
 "knowledge.entity_kind.risk" = "Rischio";
 "knowledge.entity_kind.question" = "Domanda";
 "knowledge.entity_kind.metric" = "Metrica";
-"knowledge.entity.day_facts" = "%1$@ · %2$@";
 
 // P3 — plural counts (key selection by count, no stringsdict needed)
 "knowledge.count.fact.one" = "%d fatto";
