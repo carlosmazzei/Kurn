@@ -74,16 +74,18 @@ struct SemanticSearchService {
         let queryVector = try await embedder.embed(trimmed)
         guard !queryVector.isEmpty else { return [] }
 
-        var hits: [Hit] = []
-        hits.reserveCapacity(candidates.count)
-        for candidate in candidates where candidate.vector.count == queryVector.count {
+        // Rank (index, score) pairs and build a `Hit` only for the `limit`
+        // that are returned, not for every passage that clears the threshold.
+        var scored: [(index: Int, score: Float)] = []
+        scored.reserveCapacity(candidates.count)
+        for (index, candidate) in candidates.enumerated() where candidate.vector.count == queryVector.count {
             let score = vDSP.dot(queryVector, candidate.vector)
             guard score >= minScore else { continue }
-            hits.append(makeHit(from: candidate, score: score))
+            scored.append((index, score))
         }
 
-        hits.sort { $0.score > $1.score }
-        return Array(hits.prefix(limit))
+        scored.sort { $0.score > $1.score }
+        return scored.prefix(max(limit, 0)).map { makeHit(from: candidates[$0.index], score: $0.score) }
     }
 
     // MARK: - Hybrid retrieval (dense + lexical, RRF-fused)
