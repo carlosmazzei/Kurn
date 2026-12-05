@@ -153,18 +153,20 @@ struct MeetingDetailSummaryBar: View {
     /// drag gesture on the summary body competed with the ScrollView and
     /// stopped vertical scrolling; the dots and the pill menu switch instead.
     private func pageDots(selected: Summary) -> some View {
-        HStack(spacing: 0) {
-            ForEach(summaries) { summary in
-                Button { onSelectSummary(summary) } label: {
-                    Circle()
-                        .fill(summary.id == selected.id ? Theme.ink : Theme.textTertiary)
-                        .frame(width: 8, height: 8)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 0) {
+                ForEach(summaries) { summary in
+                    Button { onSelectSummary(summary) } label: {
+                        Circle()
+                            .fill(summary.id == selected.id ? Theme.ink : Theme.textTertiary)
+                            .frame(width: 8, height: 8)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(summaryTitle(for: summary))
+                    .accessibilityAddTraits(summary.id == selected.id ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(summaryTitle(for: summary))
-                .accessibilityAddTraits(summary.id == selected.id ? .isSelected : [])
             }
         }
     }
