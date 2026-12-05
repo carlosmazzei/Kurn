@@ -181,6 +181,9 @@ qualified.
 | Portuguese, short clips (CORAA), cloud | `standardDSP` + `energyThreshold` + `whisperAPI:elevenLabs` | 12.50% | not measured | 2026-09-26 |
 | Speaker turns (VoxConverse, en), on-device | `none` + `energyThreshold` + `fluidAudio@nemotron3` | — | 4.44% (raw **1.39%**) | 2026-11-01, same run as Pyannote's 13.13% (raw 10.61%) |
 
+Rows labeled `energyThreshold` predate its removal. On WAV input, its read loop
+failed at EOF, so those rows behaved as `none`.
+
 The AMI on-device row stays on Parakeet v3, the shipped FluidAudio ASR
 default. On the same code Phonon-2 ties it on WER (22.35–24.73% against
 22.27–23.85%) and is ~2.3–2.6pp ahead on fused DER, which is inside what four
@@ -205,7 +208,7 @@ leads every engine measured on CAMOES and aggregate Portuguese, and is within
 (28.07% on AMI), so it is a per-language choice, not a new default.
 
 **How this lines up with the app's shipped defaults.** Preprocessing
-(`.standardDSP`), VAD (`.energyThreshold`), diarization (`.fluidAudio`) and
+(`.standardDSP`), VAD (`.none`), diarization (`.fluidAudio`) and
 correction (`.none`) all match the best measured option, or the evidence
 supports them. The transcription default (`.appleSpeech`) does not — not
 because it measured worse, but because **it has never measured at all** (see

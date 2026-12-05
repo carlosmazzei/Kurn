@@ -20,7 +20,7 @@ struct TranscriptionPipelineFingerprintTests {
             sourceDuration: 900.123,
             sourceDigest: "abc123",
             preprocessing: .standardDSP,
-            vad: .energyThreshold,
+            vad: .none,
             language: .english,
             engine: .whisperCpp,
             providerID: "whispercpp:small",
@@ -31,6 +31,12 @@ struct TranscriptionPipelineFingerprintTests {
 
     @Test func identicalFingerprintsAreEqual() {
         #expect(base() == base())
+    }
+
+    @Test func legacyEnergyThresholdFingerprintMatchesNone() {
+        var legacy = base()
+        legacy.vadRaw = "energyThreshold"
+        #expect(legacy == base())
     }
 
     @Test func durationIsRoundedSoFloatJitterDoesNotBreakEquality() {

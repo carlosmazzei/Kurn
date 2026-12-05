@@ -32,10 +32,10 @@ struct TranscriptionSchedulerTests {
 
     // MARK: - pipelineUsesCoreML
 
-    @Test func appleSpeechWithEnergyVADAndHeuristicDiarizerCanRunInBackground() {
+    @Test func appleSpeechWithNoVADAndHeuristicDiarizerCanRunInBackground() {
         var config = PipelineConfiguration()
         config.transcription = .appleSpeech
-        config.vad = .energyThreshold
+        config.vad = .none
         config.diarization = .heuristic
         config.languageDetection = .byTranscriber
         #expect(!TranscriptionScheduler.pipelineUsesCoreML(config))
@@ -44,7 +44,7 @@ struct TranscriptionSchedulerTests {
     @Test func whisperAPIWithoutOnDeviceStagesCanRunInBackground() {
         var config = PipelineConfiguration()
         config.transcription = .whisperAPI
-        config.vad = .energyThreshold
+        config.vad = .none
         config.diarization = .heuristic
         config.languageDetection = .byTranscriber
         #expect(!TranscriptionScheduler.pipelineUsesCoreML(config))
@@ -54,7 +54,7 @@ struct TranscriptionSchedulerTests {
     func onDeviceGPUTranscribersAreNotSchedulable(engine: TranscriptionEngine) {
         var config = PipelineConfiguration()
         config.transcription = engine
-        config.vad = .energyThreshold
+        config.vad = .none
         config.diarization = .heuristic
         config.languageDetection = .byTranscriber
         #expect(TranscriptionScheduler.pipelineUsesCoreML(config))
@@ -63,7 +63,7 @@ struct TranscriptionSchedulerTests {
     @Test func anySingleFluidAudioStageMakesThePipelineUnschedulable() {
         var base = PipelineConfiguration()
         base.transcription = .appleSpeech
-        base.vad = .energyThreshold
+        base.vad = .none
         base.diarization = .heuristic
         base.languageDetection = .byTranscriber
 

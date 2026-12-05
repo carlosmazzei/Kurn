@@ -3,7 +3,7 @@
 //  KurnTests
 //
 //  `TranscriptionService.prepareInput` with the engines that need nothing
-//  downloaded (passthrough or DSP preprocessing, energy VAD, no-op language
+//  downloaded (passthrough or DSP preprocessing, no VAD, no-op language
 //  detection). Checks the stage reports, which are the only place the
 //  degraded paths — cleanup failing, a detector deferring to its hint, VAD
 //  finding nothing — leave a trace.
@@ -32,7 +32,7 @@ struct TranscriptionInputPreparationTests {
     private func onDeviceConfig(preprocessing: PreprocessingEngine) -> PipelineConfiguration {
         var config = PipelineConfiguration()
         config.preprocessing = preprocessing
-        config.vad = .energyThreshold
+        config.vad = .none
         config.languageDetection = .byTranscriber
         return config
     }
@@ -69,11 +69,13 @@ struct TranscriptionInputPreparationTests {
             #expect(lid.reason == .notRequested)
 
             let vad = try #require(report(prepared.stages, .voiceActivityDetection))
-            #expect(vad.outcome == .succeeded)
-            #expect(vad.reason == nil)
+            #expect(vad.outcome == .skipped)
+            #expect(vad.reason == .notRequested)
+            #expect(vad.requestedEngine == VADEngine.none.rawValue)
+            #expect(vad.effectiveEngine == VADEngine.none.rawValue)
 
-            // The no-op detector does no work, so its phase must not flash in the UI.
-            #expect(phases.recorded == [.preprocessing, .detectingSpeech])
+            // No-op language detection and VAD do no work, so neither phase flashes.
+            #expect(phases.recorded == [.preprocessing])
         }
     }
 
@@ -122,13 +124,12 @@ struct TranscriptionInputPreparationTests {
             #expect(pre.fellBack)
             #expect(pre.isWarning)
 
-            // The energy VAD never returns nothing — an unreadable file yields a
-            // single zero-length region, which the report records as a success
-            // because the stage did produce output. The transcription stage is
-            // what fails on this file.
+            // No VAD returns the whole clip, even when its duration cannot be
+            // read; the transcription stage is what fails on this file.
             let vad = try #require(report(prepared.stages, .voiceActivityDetection))
             #expect(prepared.regions == [SpeechRegion(start: 0, end: 0)])
-            #expect(vad.outcome == .succeeded)
+            #expect(vad.outcome == .skipped)
+            #expect(vad.reason == .notRequested)
         }
     }
 
@@ -151,7 +152,8 @@ struct TranscriptionInputPreparationTests {
             #expect(region.start == 0)
             #expect(abs(region.end - 2.0) < 0.15)
             let vad = try #require(report(prepared.stages, .voiceActivityDetection))
-            #expect(vad.outcome == .succeeded)
+            #expect(vad.outcome == .skipped)
+            #expect(vad.reason == .notRequested)
             #expect(!vad.isWarning)
         }
     }

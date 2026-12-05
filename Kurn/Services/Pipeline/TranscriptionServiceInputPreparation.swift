@@ -84,10 +84,11 @@ extension TranscriptionService {
         }
         try await ResourceGuard.requireTranscriptionHeadroom()
 
-        // 3. Detect speech regions with the selected VAD engine. They drive both
-        // the heuristic diarizer's segmentation and the silence-gating of the
-        // audio fed to transcription.
-        onPhase(.detectingSpeech)
+        // 3. Resolve speech regions for the heuristic diarizer and silence
+        // gating. The `.none` engine reports the whole clip without detecting.
+        if config.vad != VADEngine.none {
+            onPhase(.detectingSpeech)
+        }
         let regions = await resolveVAD(config.vad).detectSpeech(url: cleanedURL)
         try Task.checkCancellation()
         stages.append(Self.voiceActivityReport(engine: config.vad, regions: regions))
@@ -161,7 +162,16 @@ extension TranscriptionService {
         engine: VADEngine,
         regions: [SpeechRegion]
     ) -> PipelineStageReport {
-        PipelineStageReport(
+        guard engine != VADEngine.none else {
+            return PipelineStageReport(
+                stage: .voiceActivityDetection,
+                outcome: .skipped,
+                requestedEngine: engine.rawValue,
+                effectiveEngine: engine.rawValue,
+                reason: .notRequested
+            )
+        }
+        return PipelineStageReport(
             stage: .voiceActivityDetection,
             outcome: regions.isEmpty ? .degraded : .succeeded,
             requestedEngine: engine.rawValue,

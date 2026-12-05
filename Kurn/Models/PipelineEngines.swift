@@ -108,23 +108,32 @@ enum PreprocessingEngine: String, Codable, Sendable, CaseIterable, Identifiable 
 
 /// Voice-activity detection engine used to find speech regions.
 enum VADEngine: String, Codable, Sendable, CaseIterable, Identifiable {
-    /// Energy-threshold (dBFS) detection over 100 ms frames. Always available.
-    case energyThreshold
+    /// No VAD; reports the whole clip so no audio is removed.
+    case none
     /// FluidAudio's Silero VAD CoreML model. Requires a model download.
     case fluidAudio
+
+    init?(rawValue: String) {
+        switch rawValue {
+        // "energyThreshold" was the energy VAD, removed; it already behaved as no VAD.
+        case "none", "energyThreshold": self = .none
+        case "fluidAudio": self = .fluidAudio
+        default: return nil
+        }
+    }
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .energyThreshold: return NSLocalizedString("vad.energy", comment: "Energy threshold")
+        case .none: return NSLocalizedString("vad.none", comment: "No voice activity detection")
         case .fluidAudio: return NSLocalizedString("vad.fluid_audio", comment: "FluidAudio (Silero)")
         }
     }
 
     var requiredModelSet: ModelSet? {
         switch self {
-        case .energyThreshold: return nil
+        case .none: return nil
         case .fluidAudio: return .vad
         }
     }
