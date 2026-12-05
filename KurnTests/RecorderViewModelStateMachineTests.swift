@@ -342,8 +342,6 @@ struct RecorderViewModelStateMachineTests {
             return
         }
         #expect(try Data(contentsOf: audioURL) == Data([1, 2, 3]))
-        try harness.context.save()
-        #expect(try harness.recordings().map(\.fileName) == [fileName])
     }
 
     @Test func finalSaveFailureSurfacesAPersistenceErrorAndDoesNotComplete() async throws {

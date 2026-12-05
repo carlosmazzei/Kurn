@@ -662,9 +662,6 @@ final class RecorderViewModel {
                 return nil
             } catch {
                 AppLog.persistence.atError.error("recording: short-recording discard save failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
-                // Drop the pending delete: a later save would commit it and
-                // orphan the restored audio.
-                modelContext.rollback()
                 return .persistenceFailed(error.localizedDescription)
             }
         }
