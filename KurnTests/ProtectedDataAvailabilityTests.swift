@@ -46,8 +46,8 @@ struct ProtectedDataAvailabilityTests {
             )
         }
 
-        try await waiter.value
         try await unlock.value
+        try await waiter.value
         #expect(state.didReturn)
     }
 
