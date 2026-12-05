@@ -24,6 +24,13 @@ import AVFoundation
 import Foundation
 
 actor DiarizationPreprocessor {
+    private let protectFile: @Sendable (URL) throws -> Void
+
+    init(protectFile: @escaping @Sendable (URL) throws -> Void = {
+        try RecordingProtection.applyAndVerify(to: $0)
+    }) {
+        self.protectFile = protectFile
+    }
 
     /// Render the diarization-friendly mono 16 kHz Float32 WAV copy to the
     /// temporary directory and return its URL. Caller owns the file and should
@@ -283,33 +290,43 @@ actor DiarizationPreprocessor {
             AVLinearPCMIsNonInterleaved: false
         ]
         let outFile = try AVAudioFile(forWriting: outURL, settings: settings)
-        guard let format = AVAudioFormat(
-            commonFormat: .pcmFormatFloat32,
-            sampleRate: Self.targetSampleRate,
-            channels: 1,
-            interleaved: false
-        ) else {
-            throw AppError.audioError(
-                NSLocalizedString("error.audio_cleanup", comment: "Audio cleanup failed")
-            )
-        }
-        let chunkFrames = 16_384
-        var written = 0
-        while written < samples.count {
-            let count = min(chunkFrames, samples.count - written)
-            guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)) else {
-                break
+        do {
+            // This decoded whole-meeting copy gets the recordings' `.completeUnlessOpen` class.
+            // It is not an in-flight artifact; the diarizer otherwise reads the equally protected original.
+            try protectFile(outURL)
+            guard let format = AVAudioFormat(
+                commonFormat: .pcmFormatFloat32,
+                sampleRate: Self.targetSampleRate,
+                channels: 1,
+                interleaved: false
+            ) else {
+                throw AppError.audioError(
+                    NSLocalizedString("error.audio_cleanup", comment: "Audio cleanup failed")
+                )
             }
-            buffer.frameLength = AVAudioFrameCount(count)
-            if let channel = buffer.floatChannelData {
-                samples.withUnsafeBufferPointer { ptr in
-                    channel[0].update(from: ptr.baseAddress!.advanced(by: written), count: count)
+            let chunkFrames = 16_384
+            var written = 0
+            while written < samples.count {
+                let count = min(chunkFrames, samples.count - written)
+                guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)) else {
+                    throw AppError.audioError(
+                        NSLocalizedString("error.audio_cleanup", comment: "Audio cleanup failed")
+                    )
                 }
+                buffer.frameLength = AVAudioFrameCount(count)
+                if let channel = buffer.floatChannelData {
+                    samples.withUnsafeBufferPointer { ptr in
+                        channel[0].update(from: ptr.baseAddress!.advanced(by: written), count: count)
+                    }
+                }
+                try outFile.write(from: buffer)
+                written += count
             }
-            try outFile.write(from: buffer)
-            written += count
+            return outURL
+        } catch {
+            try? FileManager.default.removeItem(at: outURL)
+            throw error
         }
-        return outURL
     }
 
     // MARK: - Constants

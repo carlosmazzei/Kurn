@@ -1265,6 +1265,7 @@ called from `RecordingRecovery.recoverOrphans` at launch. Every read path
 resolves files through `AudioFileStore.resolveURL(fileName:)`, which prefers
 the protected directory and falls back to `Documents/` for any
 not-yet-migrated leftovers.
+The diarization preprocessor's `kurn_diar_` WAV is stamped `.completeUnlessOpen` via `RecordingProtection.applyAndVerify` before any audio is written, and is removed if protection or writing fails.
 
 A separate access layer, `RecordingAccessGate`
 (`Services/RecordingAccessGate.swift`), guards the app behind

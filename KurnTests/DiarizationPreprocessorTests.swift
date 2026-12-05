@@ -14,6 +14,26 @@ import Foundation
 import Testing
 @testable import Kurn
 
+private final class ProtectionRecorder: @unchecked Sendable {
+    struct Call {
+        let url: URL
+        let fileExists: Bool
+    }
+
+    private let lock = NSLock()
+    private var recordedCalls: [Call] = []
+
+    var calls: [Call] {
+        lock.withLock { recordedCalls }
+    }
+
+    func record(url: URL, fileExists: Bool) {
+        lock.withLock {
+            recordedCalls.append(Call(url: url, fileExists: fileExists))
+        }
+    }
+}
+
 struct DiarizationPreprocessorTests {
 
     @Test func processProducesMono16kHzFloat32WAV() async throws {
@@ -30,6 +50,55 @@ struct DiarizationPreprocessorTests {
             #expect(outFile.fileFormat.channelCount == 1)
             #expect(outFile.fileFormat.commonFormat == .pcmFormatFloat32)
             #expect(outFile.length > 0)
+        }
+    }
+
+    @Test func processAppliesProtectionToOutputWAV() async throws {
+        try await tempFileTestLock.run {
+            let inputURL = try AudioFixtures.m4aTone(seconds: 1.5)
+            defer { try? FileManager.default.removeItem(at: inputURL) }
+
+            let recorder = ProtectionRecorder()
+            let preprocessor = DiarizationPreprocessor { url in
+                recorder.record(url: url, fileExists: FileManager.default.fileExists(atPath: url.path))
+            }
+            let outURL = try await preprocessor.process(url: inputURL)
+            defer { try? FileManager.default.removeItem(at: outURL) }
+
+            let calls = recorder.calls
+            #expect(calls.count == 1)
+            let call = try #require(calls.first)
+            #expect(call.url == outURL)
+            #expect(call.fileExists)
+
+            let defaultOutURL = try await DiarizationPreprocessor().process(url: inputURL)
+            defer { try? FileManager.default.removeItem(at: defaultOutURL) }
+            #if !targetEnvironment(simulator)
+            let attributes = try FileManager.default.attributesOfItem(atPath: defaultOutURL.path)
+            #expect(attributes[.protectionKey] as? FileProtectionType == .completeUnlessOpen)
+            #endif
+        }
+    }
+
+    @Test func processRemovesOutputWhenProtectionFails() async throws {
+        try await tempFileTestLock.run {
+            let inputURL = try AudioFixtures.m4aTone(seconds: 1.5)
+            defer { try? FileManager.default.removeItem(at: inputURL) }
+
+            let recorder = ProtectionRecorder()
+            let preprocessor = DiarizationPreprocessor { url in
+                recorder.record(url: url, fileExists: FileManager.default.fileExists(atPath: url.path))
+                throw CocoaError(.fileWriteUnknown)
+            }
+            await #expect(throws: (any Error).self) {
+                try await preprocessor.process(url: inputURL)
+            }
+
+            let calls = recorder.calls
+            #expect(calls.count == 1)
+            let call = try #require(calls.first)
+            #expect(call.fileExists)
+            #expect(!FileManager.default.fileExists(atPath: call.url.path))
         }
     }
 
