@@ -94,4 +94,18 @@ struct EnergyVADTests {
         #expect(abs((regions.first?.end ?? -1) - 1) < 0.11)
         #expect(abs((regions.last?.start ?? -1) - 2) < 0.11)
     }
+
+    @Test func speechInTheLastPartialReadIsKept() async throws {
+        // Seven seconds span two reads (5 s, then a 2 s partial one); the tone
+        // after the gap sits entirely in the second.
+        let url = try stereoFile([1, 1, 1, 1, nil, 1, 1])
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let regions = await EnergyVAD().detectSpeech(url: url)
+
+        #expect(regions.count == 2)
+        #expect(abs((regions.first?.end ?? -1) - 4) < 0.11)
+        #expect(abs((regions.last?.start ?? -1) - 5) < 0.11)
+        #expect(abs((regions.last?.end ?? -1) - 7) < 0.11)
+    }
 }
