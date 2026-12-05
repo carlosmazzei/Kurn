@@ -19,6 +19,12 @@ struct EnergyVADTests {
     /// One second per entry: `nil` is silence, otherwise the right channel's
     /// sign relative to the left (+1 in phase, -1 in phase opposition).
     private func stereoFile(_ seconds: [Float?]) throws -> URL {
+        try stereoFile(seconds.map { (peak: $0 == nil ? 0 : 0.5, rightSign: $0 ?? 0) })
+    }
+
+    /// One second per entry: a 440 Hz tone of `peak` amplitude on the left
+    /// channel, and the same tone times `rightSign` on the right.
+    private func stereoFile(_ seconds: [(peak: Float, rightSign: Float)]) throws -> URL {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("energy-vad-\(UUID().uuidString).wav")
         let format = try #require(AVAudioFormat(
@@ -30,13 +36,13 @@ struct EnergyVADTests {
         ))
         buffer.frameLength = buffer.frameCapacity
         let channels = try #require(buffer.floatChannelData)
-        for (second, sign) in seconds.enumerated() {
+        for (second, tone) in seconds.enumerated() {
             for offset in 0..<perSecond {
                 let index = second * perSecond + offset
                 let phase: Float = 2 * .pi * 440 * Float(index) / Float(Self.sampleRate)
-                let sample: Float = sign == nil ? 0 : 0.5 * sin(phase)
+                let sample: Float = tone.peak * sin(phase)
                 channels[0][index] = sample
-                channels[1][index] = sample * (sign ?? 0)
+                channels[1][index] = sample * tone.rightSign
             }
         }
         let file = try AVAudioFile(
@@ -67,6 +73,20 @@ struct EnergyVADTests {
 
         // The middle second averages to silence, so it splits the clip exactly
         // as real silence does.
+        #expect(regions.count == 2)
+        #expect(abs((regions.first?.end ?? -1) - 1) < 0.11)
+        #expect(abs((regions.last?.start ?? -1) - 2) < 0.11)
+    }
+
+    @Test func quietInPhaseStereoStaysBelowTheSilenceFloor() async throws {
+        // A 0.01 peak is about -43 dBFS, under the -40 dBFS floor. Summing the
+        // channels without averaging, or the squares without dividing by the
+        // sample count, would lift it over the floor and join the two regions.
+        let url = try stereoFile([(peak: 0.5, rightSign: 1), (peak: 0.01, rightSign: 1), (peak: 0.5, rightSign: 1)])
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let regions = await EnergyVAD().detectSpeech(url: url)
+
         #expect(regions.count == 2)
         #expect(abs((regions.first?.end ?? -1) - 1) < 0.11)
         #expect(abs((regions.last?.start ?? -1) - 2) < 0.11)
