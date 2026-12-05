@@ -661,17 +661,3 @@ private struct OnDeviceStatusLabel: View {
         }
     }
 }
-
-private struct ProviderIcon: View {
-    let provider: AIProvider
-    var body: some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .fill(Color(hex: provider.brandHex))
-            .frame(width: 32, height: 32)
-            .overlay(
-                Text(String(provider.displayName.prefix(1)))
-                    .font(.system(.subheadline, design: .default, weight: .bold))
-                    .foregroundStyle(.white)
-            )
-    }
-}
