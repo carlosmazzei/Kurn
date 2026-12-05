@@ -471,17 +471,11 @@ struct MeetingDetailView: View {
     /// Elapsed/remaining, the scrub slider and the transport row for the
     /// recording being played — playback logic stays in `player`.
     private func playerCard(_ recording: Recording) -> some View {
-        SegmentPlaybackScrubber(
-            currentTime: player.currentTime,
-            duration: player.duration > 0 ? player.duration : recording.duration,
-            isPlaying: player.isPlaying,
-            playbackRate: player.playbackRate,
-            isEnhanced: player.isPlayingEnhanced,
+        MeetingPlayerCard(
+            player: player,
+            recordingDuration: recording.duration,
             enhancementProgress: enhancement.progress(for: recording),
-            onSeek: { player.seek(to: $0) },
-            onSkip: { player.skip(by: $0) },
             onTogglePlay: { togglePlay(recording) },
-            onCycleRate: { player.cycleRate() },
             onToggleEnhancement: { toggleEnhancement(recording) }
         )
     }
@@ -545,5 +539,31 @@ struct MeetingDetailView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).padding(.top, 60)
+    }
+}
+
+/// Reads the player's position in its own body, so the ten position updates
+/// a second redraw this card and not the whole meeting detail screen.
+private struct MeetingPlayerCard: View {
+    let player: AudioPlayerService
+    let recordingDuration: TimeInterval
+    let enhancementProgress: Double?
+    let onTogglePlay: () -> Void
+    let onToggleEnhancement: () -> Void
+
+    var body: some View {
+        SegmentPlaybackScrubber(
+            currentTime: player.currentTime,
+            duration: player.duration > 0 ? player.duration : recordingDuration,
+            isPlaying: player.isPlaying,
+            playbackRate: player.playbackRate,
+            isEnhanced: player.isPlayingEnhanced,
+            enhancementProgress: enhancementProgress,
+            onSeek: { player.seek(to: $0) },
+            onSkip: { player.skip(by: $0) },
+            onTogglePlay: onTogglePlay,
+            onCycleRate: { player.cycleRate() },
+            onToggleEnhancement: onToggleEnhancement
+        )
     }
 }

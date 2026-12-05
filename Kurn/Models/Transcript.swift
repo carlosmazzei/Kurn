@@ -61,7 +61,7 @@ final class Transcript {
     }
 
     var segments: [TranscriptSegment] {
-        get { JSONStorage.decodeAuthoritative([TranscriptSegment].self, from: segmentsData).decodedValue ?? [] }
+        get { TranscriptSegmentsCache.shared.outcome(for: id, data: segmentsData).decodedValue ?? [] }
         // A failed encode leaves the previously-stored bytes untouched
         // rather than blanking them — losing a transcript to a rare
         // encoding failure on an in-place edit would be worse than keeping
@@ -74,11 +74,11 @@ final class Transcript {
     /// tell apart from corruption. Surfaced in `MeetingDetailView`'s
     /// transcript tab rather than rendered as "no speech detected".
     var isSegmentsDataCorrupted: Bool {
-        JSONStorage.decodeAuthoritative([TranscriptSegment].self, from: segmentsData).isUnreadable
+        TranscriptSegmentsCache.shared.outcome(for: id, data: segmentsData).isUnreadable
     }
 
     /// Flattened plain text, one line per segment, for sharing/export.
     var plainText: String {
-        segments.map { "\($0.speakerLabel): \($0.text)" }.joined(separator: "\n")
+        TranscriptSegmentsCache.shared.plainText(for: id, data: segmentsData)
     }
 }
