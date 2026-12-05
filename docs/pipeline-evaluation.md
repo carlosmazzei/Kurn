@@ -88,6 +88,7 @@ everything.
 
 | Date | Commit | Scope | Corpora | Workflow run(s) |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | `852ee79` | Energy VAD read fix + vDSP ([#531](https://github.com/carlosmazzei/Kurn/pull/531)), not merged: `matrix: full` with every on-device engine and model (160 configs). Hit the 360-minute job limit after the first meeting; keyless `evals-open` run, so the three Hugging Face corpora were not fetched | AMI (1 of 4: `EN2002a`, WER+DER) | [47519573342](https://github.com/carlosmazzei/Kurn/actions/runs/47519573342) |
 | 2026-12-05 | `c67cd8e` | CAM++ asset re-pin check ([#533](https://github.com/carlosmazzei/Kurn/pull/533)): `heuristic` / `fluidAudio` / `sherpaOnnx` × `fluidAudioParakeet` / `whisperCpp@small`, `matrix: full` (24 scored configs, prep × VAD × diarizer × ASR; Apple Speech skipped). Keyless `evals-open` run, so the three Hugging Face corpora were not fetched | AMI (4, WER+DER) | [47512339117](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) |
 | 2026-11-06 | `b8d6db1` | sherpa-onnx 2.0.1 regression check: `sherpaOnnx` × `fluidAudioParakeet`, `matrix: full` (4 configs, prep × VAD) | AMI (4, WER+DER) | [42229034531](https://github.com/carlosmazzei/Kurn/actions/runs/42229034531) |
 | 2026-11-05 | `3a81c91` / `21c414a` | LLM correction before and after the topic-critique rewrite (#312): the same Nemotron Unified matrix (prep × VAD, Pyannote, 4 configs) with `correction: on` (baseline + corrected twin, OpenAI) on the old corrector (`main`) and the new one (branch) | AMI (4, WER+DER), LibriSpeech (6), CAMOES (40), CORAA (40) | [old corrector](https://github.com/carlosmazzei/Kurn/actions/runs/42097203848), [new corrector](https://github.com/carlosmazzei/Kurn/actions/runs/42097769947) |
@@ -168,6 +169,12 @@ explicitly; where it does not hold, the number is left out rather than
 qualified.
 
 ### Best measured configuration, by use case
+
+**`energyThreshold` here is "no VAD".** On `main` the energy VAD returns one
+region covering the whole clip (see the 2026-12-05 `852ee79` entry), so every
+`energyThreshold` row in this file measures the unsplit recording. With the
+read fixed in [#531](https://github.com/carlosmazzei/Kurn/pull/531), WER on
+`EN2002a` rose from ~32% to ~75%.
 
 | Use case | Configuration | WER | DER (fused) | Source |
 | --- | --- | --- | --- | --- |
@@ -328,6 +335,10 @@ in the row order above.
 
 ### The VAD choice swings Parakeet's DER by ~15pp while improving its WER
 
+**Read `energyThreshold` below as "no VAD":** on `main` the energy VAD never
+split a clip (2026-12-05 `852ee79` entry), so this table compares Silero's
+regions against the whole recording, not two VADs.
+
 From the 2026-08-03 English rows, holding diarizer (`fluidAudio`) and ASR
 (`fluidAudioParakeet`) constant and changing only the VAD engine:
 
@@ -377,6 +388,260 @@ faithfulness check (which blocks *added* words, not removed ones) changes
 that the ungated path corrects speech that was already right.
 
 ## Runs
+
+### 2026-12-05 — `852ee79` ([workflow run](https://github.com/carlosmazzei/Kurn/actions/runs/47519573342))
+
+**With the energy VAD actually splitting at silences, `energyThreshold` WER on
+`EN2002a` goes from ~32% to ~75%.** This dispatch ran
+[#531](https://github.com/carlosmazzei/Kurn/pull/531) (not merged), which
+makes `EnergyVAD.frameDBFS` stop reading at the end of the file. On `main`
+the read loop reads past the end, `AVAudioFile.read` throws, `try?` turns the
+whole series into `nil`, and `detectSpeech` returns one region covering the
+clip — #531's `EnergyVADTests` returned one region in every case until the
+read was fixed. **So every `energyThreshold` row recorded in this file before
+this run measured a VAD that never cut anything.**
+
+The full 160-config matrix did not fit the 360-minute job limit: the job was
+cancelled after the 80 English configurations of `EN2002a` (Apple Speech
+skipped), so this is one meeting, not the corpus. It was also keyless
+(`evals-open`, empty `HF_TOKEN`), so LibriSpeech, CAMOES and CORAA failed to
+fetch. Against the same meeting in the
+[2026-12-05 `c67cd8e` run](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117)
+(`main` plus the CAM++ re-pin, which #531's branch also merged):
+
+| Preprocessing | VAD | Diarization | ASR | WER `c67cd8e` | WER `852ee79` | DER (fused) `c67cd8e` | DER (fused) `852ee79` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| standardDSP | energyThreshold | fluidAudio | fluidAudioParakeet | 32.23% | 75.73% | 42.37% | 66.45% |
+| standardDSP | energyThreshold | fluidAudio | whisperCpp@small | 34.31% | 74.22% | 34.99% | 47.20% |
+| standardDSP | energyThreshold | sherpaOnnx | fluidAudioParakeet | 32.23% | 75.73% | 51.29% | 71.10% |
+| standardDSP | energyThreshold | heuristic | fluidAudioParakeet | 32.23% | 75.73% | 63.26% | 76.95% |
+| none | energyThreshold | heuristic | fluidAudioParakeet | 34.03% | 74.31% | 63.53% | 79.79% |
+| none | energyThreshold | heuristic | whisperCpp@small | 39.53% | 77.63% | 59.25% | 64.01% |
+| standardDSP | fluidAudio | any | fluidAudioParakeet / whisperCpp@small | unchanged | unchanged | unchanged | unchanged |
+
+What this run says:
+
+- **The loss is deleted speech.** With Parakeet v3, 776 of the 1055 reference
+  words are deletions (22 substitutions, 1 insertion); every ASR engine and
+  model lands at 74–81% WER with the energy VAD and 31–43% with the
+  `fluidAudio` VAD. The VAD now drops about three quarters of the meeting
+  before it reaches the recognizer. The likely reason is the −40 dBFS
+  `silenceFloorDBFS`, which is above much of AMI's mix-headset speech; this
+  run does not isolate it.
+- **The `fluidAudio` VAD rows reproduce `c67cd8e` exactly**, and the raw DER
+  of `fluidAudio` (31.14%) and `sherpaOnnx` (43.02%) is the same with either
+  VAD, so the change is confined to what the energy VAD passes on.
+- **The heuristic diarizer moved with it**: raw DER 67.73% on `main` for both
+  preprocessing settings (the same whole-clip region either way) against
+  69.30% (`standardDSP`) and 70.13% (`none`) here.
+- **Consequence for the findings above.** On `main`, `energyThreshold` means
+  "no VAD": the configurations recorded as best with it are measurements of
+  the whole clip reaching the recognizer. As #531 stands it would cost the
+  shipped default (`vadEngine = .energyThreshold`) over 40pp of WER on this
+  meeting; the threshold (or the default VAD) needs revisiting before it
+  merges.
+
+- matrix: full (160 configuration(s))
+- preprocessing: standardDSP, none
+- VAD: energyThreshold, fluidAudio
+- diarization: heuristic, fluidAudio, sherpaOnnx, transcriptionProviderNative
+- on-device ASR: appleSpeech, fluidAudioParakeet, whisperCpp
+- whisper.cpp models: base, small, largeTurbo
+- FluidAudio ASR models: parakeetV3, nemotronUnified, bark3, bark3Clean, phonon2, nemotronTranscribeLite
+- FluidAudio diarization models: pyannote, nemotron3
+- cloud mode: none
+- cloud ASR providers: none
+- LLM correction: off
+- total: 160 configuration(s) x 4 item(s) = ~640 run(s)
+- corpora:
+  - AMI Meeting Corpus (Mix-Headset, first 5 min) (english, 4 item(s), WER+DER) [CC BY 4.0 (AMI Corpus, audio + manual annotation); MIT (pyannote/AMI-diarization-setup RTTM)]
+- 80 scored (item, configuration) row(s)
+
+#### English
+
+| Preprocessing | VAD | Diarization | ASR | WER | WER items | DER (fused) | DER (fused) items | DER (raw) | DER (raw) items |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet@nemotronTranscribeLite | 31.47% | 1 | 26.41% | 1 | 26.69% | 1 |
+| standardDSP | fluidAudio | fluidAudio | fluidAudioParakeet@nemotronTranscribeLite | 31.47% | 1 | 35.68% | 1 | 31.14% | 1 |
+| standardDSP | fluidAudio | heuristic | fluidAudioParakeet@nemotronTranscribeLite | 31.47% | 1 | 45.23% | 1 | 41.72% | 1 |
+| standardDSP | fluidAudio | sherpaOnnx | fluidAudioParakeet@nemotronTranscribeLite | 31.47% | 1 | 50.46% | 1 | 43.02% | 1 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | whisperCpp@largeTurbo | 32.23% | 1 | 28.55% | 1 | 26.69% | 1 |
+| standardDSP | fluidAudio | fluidAudio | whisperCpp@largeTurbo | 32.23% | 1 | 36.08% | 1 | 31.14% | 1 |
+| standardDSP | fluidAudio | heuristic | whisperCpp@largeTurbo | 32.23% | 1 | 44.42% | 1 | 41.72% | 1 |
+| standardDSP | fluidAudio | sherpaOnnx | whisperCpp@largeTurbo | 32.23% | 1 | 48.83% | 1 | 43.02% | 1 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet | 34.03% | 1 | 36.13% | 1 | 26.69% | 1 |
+| standardDSP | fluidAudio | fluidAudio | fluidAudioParakeet | 34.03% | 1 | 44.61% | 1 | 31.14% | 1 |
+| standardDSP | fluidAudio | heuristic | fluidAudioParakeet | 34.03% | 1 | 50.79% | 1 | 41.72% | 1 |
+| standardDSP | fluidAudio | sherpaOnnx | fluidAudioParakeet | 34.03% | 1 | 53.11% | 1 | 43.02% | 1 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet@bark3 | 34.60% | 1 | 34.08% | 1 | 26.69% | 1 |
+| standardDSP | fluidAudio | fluidAudio | fluidAudioParakeet@bark3 | 34.60% | 1 | 41.69% | 1 | 31.14% | 1 |
+| standardDSP | fluidAudio | heuristic | fluidAudioParakeet@bark3 | 34.60% | 1 | 47.46% | 1 | 41.72% | 1 |
+| standardDSP | fluidAudio | sherpaOnnx | fluidAudioParakeet@bark3 | 34.60% | 1 | 50.76% | 1 | 43.02% | 1 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet@phonon2 | 34.79% | 1 | 34.69% | 1 | 26.69% | 1 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | whisperCpp@small | 34.79% | 1 | 25.56% | 1 | 26.69% | 1 |
+| standardDSP | fluidAudio | fluidAudio | fluidAudioParakeet@phonon2 | 34.79% | 1 | 40.22% | 1 | 31.14% | 1 |
+| standardDSP | fluidAudio | fluidAudio | whisperCpp@small | 34.79% | 1 | 34.63% | 1 | 31.14% | 1 |
+| standardDSP | fluidAudio | heuristic | fluidAudioParakeet@phonon2 | 34.79% | 1 | 47.57% | 1 | 41.72% | 1 |
+| standardDSP | fluidAudio | heuristic | whisperCpp@small | 34.79% | 1 | 44.19% | 1 | 41.72% | 1 |
+| standardDSP | fluidAudio | sherpaOnnx | fluidAudioParakeet@phonon2 | 34.79% | 1 | 52.26% | 1 | 43.02% | 1 |
+| standardDSP | fluidAudio | sherpaOnnx | whisperCpp@small | 34.79% | 1 | 49.19% | 1 | 43.02% | 1 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | whisperCpp@base | 37.63% | 1 | 26.14% | 1 | 26.69% | 1 |
+| standardDSP | fluidAudio | fluidAudio | whisperCpp@base | 37.63% | 1 | 34.93% | 1 | 31.14% | 1 |
+| standardDSP | fluidAudio | heuristic | whisperCpp@base | 37.63% | 1 | 44.79% | 1 | 41.72% | 1 |
+| standardDSP | fluidAudio | sherpaOnnx | whisperCpp@base | 37.63% | 1 | 49.58% | 1 | 43.02% | 1 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet@nemotronUnified | 40.00% | 1 | 36.88% | 1 | 26.69% | 1 |
+| standardDSP | fluidAudio | fluidAudio | fluidAudioParakeet@nemotronUnified | 40.00% | 1 | 44.06% | 1 | 31.14% | 1 |
+| standardDSP | fluidAudio | heuristic | fluidAudioParakeet@nemotronUnified | 40.00% | 1 | 51.63% | 1 | 41.72% | 1 |
+| standardDSP | fluidAudio | sherpaOnnx | fluidAudioParakeet@nemotronUnified | 40.00% | 1 | 52.22% | 1 | 43.02% | 1 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet@bark3Clean | 43.03% | 1 | 37.07% | 1 | 26.69% | 1 |
+| standardDSP | fluidAudio | fluidAudio | fluidAudioParakeet@bark3Clean | 43.03% | 1 | 44.68% | 1 | 31.14% | 1 |
+| standardDSP | fluidAudio | heuristic | fluidAudioParakeet@bark3Clean | 43.03% | 1 | 49.49% | 1 | 41.72% | 1 |
+| standardDSP | fluidAudio | sherpaOnnx | fluidAudioParakeet@bark3Clean | 43.03% | 1 | 53.96% | 1 | 43.02% | 1 |
+| standardDSP | energyThreshold | fluidAudio@nemotron3 | fluidAudioParakeet@phonon2 | 74.12% | 1 | 56.99% | 1 | 26.69% | 1 |
+| standardDSP | energyThreshold | fluidAudio | fluidAudioParakeet@phonon2 | 74.12% | 1 | 63.55% | 1 | 31.14% | 1 |
+| standardDSP | energyThreshold | heuristic | fluidAudioParakeet@phonon2 | 74.12% | 1 | 71.04% | 1 | 69.30% | 1 |
+| standardDSP | energyThreshold | sherpaOnnx | fluidAudioParakeet@phonon2 | 74.12% | 1 | 68.14% | 1 | 43.02% | 1 |
+| standardDSP | energyThreshold | fluidAudio@nemotron3 | fluidAudioParakeet@nemotronTranscribeLite | 74.22% | 1 | 30.71% | 1 | 26.69% | 1 |
+| standardDSP | energyThreshold | fluidAudio@nemotron3 | whisperCpp@small | 74.22% | 1 | 38.19% | 1 | 26.69% | 1 |
+| standardDSP | energyThreshold | fluidAudio | fluidAudioParakeet@nemotronTranscribeLite | 74.22% | 1 | 40.95% | 1 | 31.14% | 1 |
+| standardDSP | energyThreshold | fluidAudio | whisperCpp@small | 74.22% | 1 | 47.20% | 1 | 31.14% | 1 |
+| standardDSP | energyThreshold | heuristic | fluidAudioParakeet@nemotronTranscribeLite | 74.22% | 1 | 58.56% | 1 | 69.30% | 1 |
+| standardDSP | energyThreshold | heuristic | whisperCpp@small | 74.22% | 1 | 59.35% | 1 | 69.30% | 1 |
+| standardDSP | energyThreshold | sherpaOnnx | fluidAudioParakeet@nemotronTranscribeLite | 74.22% | 1 | 51.45% | 1 | 43.02% | 1 |
+| standardDSP | energyThreshold | sherpaOnnx | whisperCpp@small | 74.22% | 1 | 55.33% | 1 | 43.02% | 1 |
+| none | energyThreshold | heuristic | fluidAudioParakeet | 74.31% | 1 | 79.79% | 1 | 70.13% | 1 |
+| none | energyThreshold | heuristic | fluidAudioParakeet@nemotronTranscribeLite | 74.88% | 1 | 66.12% | 1 | 70.13% | 1 |
+| standardDSP | energyThreshold | fluidAudio@nemotron3 | fluidAudioParakeet@bark3 | 74.88% | 1 | 56.28% | 1 | 26.69% | 1 |
+| standardDSP | energyThreshold | fluidAudio | fluidAudioParakeet@bark3 | 74.88% | 1 | 61.23% | 1 | 31.14% | 1 |
+| standardDSP | energyThreshold | heuristic | fluidAudioParakeet@bark3 | 74.88% | 1 | 73.41% | 1 | 69.30% | 1 |
+| standardDSP | energyThreshold | sherpaOnnx | fluidAudioParakeet@bark3 | 74.88% | 1 | 66.43% | 1 | 43.02% | 1 |
+| standardDSP | energyThreshold | fluidAudio@nemotron3 | whisperCpp@base | 75.07% | 1 | 40.74% | 1 | 26.69% | 1 |
+| standardDSP | energyThreshold | fluidAudio | whisperCpp@base | 75.07% | 1 | 49.54% | 1 | 31.14% | 1 |
+| standardDSP | energyThreshold | heuristic | whisperCpp@base | 75.07% | 1 | 72.32% | 1 | 69.30% | 1 |
+| standardDSP | energyThreshold | sherpaOnnx | whisperCpp@base | 75.07% | 1 | 60.83% | 1 | 43.02% | 1 |
+| none | energyThreshold | heuristic | fluidAudioParakeet@phonon2 | 75.45% | 1 | 81.16% | 1 | 70.13% | 1 |
+| standardDSP | energyThreshold | fluidAudio@nemotron3 | fluidAudioParakeet | 75.73% | 1 | 60.45% | 1 | 26.69% | 1 |
+| standardDSP | energyThreshold | fluidAudio | fluidAudioParakeet | 75.73% | 1 | 66.45% | 1 | 31.14% | 1 |
+| standardDSP | energyThreshold | heuristic | fluidAudioParakeet | 75.73% | 1 | 76.95% | 1 | 69.30% | 1 |
+| standardDSP | energyThreshold | sherpaOnnx | fluidAudioParakeet | 75.73% | 1 | 71.10% | 1 | 43.02% | 1 |
+| standardDSP | energyThreshold | fluidAudio@nemotron3 | whisperCpp@largeTurbo | 76.02% | 1 | 44.91% | 1 | 26.69% | 1 |
+| standardDSP | energyThreshold | fluidAudio | whisperCpp@largeTurbo | 76.02% | 1 | 50.75% | 1 | 31.14% | 1 |
+| standardDSP | energyThreshold | heuristic | whisperCpp@largeTurbo | 76.02% | 1 | 72.40% | 1 | 69.30% | 1 |
+| standardDSP | energyThreshold | sherpaOnnx | whisperCpp@largeTurbo | 76.02% | 1 | 64.75% | 1 | 43.02% | 1 |
+| none | energyThreshold | heuristic | whisperCpp@base | 76.21% | 1 | 62.30% | 1 | 70.13% | 1 |
+| none | energyThreshold | heuristic | fluidAudioParakeet@bark3 | 76.87% | 1 | 73.99% | 1 | 70.13% | 1 |
+| standardDSP | energyThreshold | fluidAudio@nemotron3 | fluidAudioParakeet@nemotronUnified | 77.16% | 1 | 60.58% | 1 | 26.69% | 1 |
+| standardDSP | energyThreshold | fluidAudio | fluidAudioParakeet@nemotronUnified | 77.16% | 1 | 65.33% | 1 | 31.14% | 1 |
+| standardDSP | energyThreshold | heuristic | fluidAudioParakeet@nemotronUnified | 77.16% | 1 | 80.11% | 1 | 69.30% | 1 |
+| standardDSP | energyThreshold | sherpaOnnx | fluidAudioParakeet@nemotronUnified | 77.16% | 1 | 69.38% | 1 | 43.02% | 1 |
+| none | energyThreshold | heuristic | whisperCpp@small | 77.63% | 1 | 64.01% | 1 | 70.13% | 1 |
+| standardDSP | energyThreshold | fluidAudio@nemotron3 | fluidAudioParakeet@bark3Clean | 80.57% | 1 | 66.34% | 1 | 26.69% | 1 |
+| standardDSP | energyThreshold | fluidAudio | fluidAudioParakeet@bark3Clean | 80.57% | 1 | 70.89% | 1 | 31.14% | 1 |
+| standardDSP | energyThreshold | heuristic | fluidAudioParakeet@bark3Clean | 80.57% | 1 | 75.76% | 1 | 69.30% | 1 |
+| standardDSP | energyThreshold | sherpaOnnx | fluidAudioParakeet@bark3Clean | 80.57% | 1 | 73.88% | 1 | 43.02% | 1 |
+| none | energyThreshold | heuristic | fluidAudioParakeet@bark3Clean | 80.85% | 1 | 75.06% | 1 | 70.13% | 1 |
+| none | energyThreshold | heuristic | fluidAudioParakeet@nemotronUnified | 81.61% | 1 | 80.09% | 1 | 70.13% | 1 |
+
+Skipped, and therefore absent from the tables above — a skip is not a 0%:
+
+- `prep=standardDSP|vad=energyThreshold|diar=heuristic|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=energyThreshold|diar=fluidAudio|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=energyThreshold|diar=fluidAudio@nemotron3|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=energyThreshold|diar=sherpaOnnx|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=fluidAudio|diar=heuristic|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=fluidAudio|diar=fluidAudio|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=fluidAudio|diar=fluidAudio@nemotron3|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=standardDSP|vad=fluidAudio|diar=sherpaOnnx|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+- `prep=none|vad=energyThreshold|diar=heuristic|asr=appleSpeech` on ami-en: English is not supported by Apple Speech.
+
+#### Re-scored with reference tools
+
+`english/ami-en` (1 item(s))
+
+| Configuration | WER (kurn) | WER (standard) | cpWER | DER fused ±0.25s | DER fused no collar | DER raw ±0.25s | DER raw no collar |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet` | 74.31% | 74.22% | 89.52% | 79.79% | 82.31% | 70.13% | 74.24% |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@bark3` | 76.87% | 76.95% | 91.37% | 73.99% | 78.62% | 70.13% | 74.24% |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@bark3Clean` | 80.85% | 80.45% | 90.40% | 75.06% | 79.44% | 70.13% | 74.24% |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@nemotronTranscribeLite` | 74.88% | 75.00% | 91.76% | 66.12% | 71.58% | 70.13% | 74.24% |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@nemotronUnified` | 81.61% | 81.71% | 89.91% | 80.09% | 84.39% | 70.13% | 74.24% |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@phonon2` | 75.45% | 75.49% | 90.98% | 81.16% | 83.33% | 70.13% | 74.24% |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=whisperCpp@base` | 76.21% | 75.10% | 91.46% | 62.30% | 67.86% | 70.13% | 74.24% |
+| `prep=none\|vad=energyThreshold\|diar=heuristic\|asr=whisperCpp@small` | 77.63% | 76.65% | 92.73% | 64.01% | 68.38% | 70.13% | 74.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet` | 75.73% | 75.68% | 77.01% | 60.45% | 66.76% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@bark3` | 74.88% | 74.81% | 77.11% | 56.28% | 63.26% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@bark3Clean` | 80.57% | 80.06% | 81.47% | 66.34% | 72.16% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@nemotronTranscribeLite` | 74.22% | 74.12% | 75.85% | 30.71% | 39.83% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@nemotronUnified` | 77.16% | 76.95% | 78.08% | 60.58% | 68.17% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@phonon2` | 74.12% | 74.03% | 75.95% | 56.99% | 62.38% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio@nemotron3\|asr=whisperCpp@base` | 75.07% | 73.64% | 77.89% | 40.74% | 47.78% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio@nemotron3\|asr=whisperCpp@largeTurbo` | 76.02% | 75.00% | 78.47% | 44.91% | 50.60% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio@nemotron3\|asr=whisperCpp@small` | 74.22% | 72.96% | 77.59% | 38.19% | 45.98% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=fluidAudioParakeet` | 75.73% | 75.68% | 81.77% | 66.45% | 71.65% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=fluidAudioParakeet@bark3` | 74.88% | 74.81% | 82.35% | 61.23% | 67.19% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=fluidAudioParakeet@bark3Clean` | 80.57% | 80.06% | 85.55% | 70.89% | 75.76% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=fluidAudioParakeet@nemotronTranscribeLite` | 74.22% | 74.12% | 82.64% | 40.95% | 49.05% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=fluidAudioParakeet@nemotronUnified` | 77.16% | 76.95% | 81.86% | 65.33% | 71.88% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=fluidAudioParakeet@phonon2` | 74.12% | 74.03% | 81.47% | 63.55% | 67.82% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=whisperCpp@base` | 75.07% | 73.64% | 83.80% | 49.54% | 55.20% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=whisperCpp@largeTurbo` | 76.02% | 75.00% | 83.80% | 50.75% | 55.99% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=fluidAudio\|asr=whisperCpp@small` | 74.22% | 72.96% | 81.57% | 47.20% | 53.68% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet` | 75.73% | 75.68% | 85.84% | 76.95% | 80.13% | 69.30% | 72.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@bark3` | 74.88% | 74.81% | 86.13% | 73.41% | 77.18% | 69.30% | 72.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@bark3Clean` | 80.57% | 80.06% | 87.39% | 75.76% | 79.90% | 69.30% | 72.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@nemotronTranscribeLite` | 74.22% | 74.12% | 86.61% | 58.56% | 64.57% | 69.30% | 72.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@nemotronUnified` | 77.16% | 76.95% | 87.88% | 80.11% | 84.68% | 69.30% | 72.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=fluidAudioParakeet@phonon2` | 74.12% | 74.03% | 86.13% | 71.04% | 73.98% | 69.30% | 72.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=whisperCpp@base` | 75.07% | 73.64% | 85.65% | 72.32% | 74.45% | 69.30% | 72.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=whisperCpp@largeTurbo` | 76.02% | 75.00% | 86.81% | 72.40% | 74.95% | 69.30% | 72.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=heuristic\|asr=whisperCpp@small` | 74.22% | 72.96% | 85.74% | 59.35% | 65.42% | 69.30% | 72.24% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=fluidAudioParakeet` | 75.73% | 75.68% | 93.21% | 71.10% | 77.15% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=fluidAudioParakeet@bark3` | 74.88% | 74.81% | 93.40% | 66.43% | 73.05% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=fluidAudioParakeet@bark3Clean` | 80.57% | 80.06% | 91.76% | 73.88% | 79.50% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=fluidAudioParakeet@nemotronTranscribeLite` | 74.22% | 74.12% | 95.44% | 51.45% | 60.84% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=fluidAudioParakeet@nemotronUnified` | 77.16% | 76.95% | 92.43% | 69.38% | 76.18% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=fluidAudioParakeet@phonon2` | 74.12% | 74.03% | 93.02% | 68.14% | 73.58% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=whisperCpp@base` | 75.07% | 73.64% | 98.74% | 60.83% | 66.82% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=whisperCpp@largeTurbo` | 76.02% | 75.00% | 95.64% | 64.75% | 70.50% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=energyThreshold\|diar=sherpaOnnx\|asr=whisperCpp@small` | 74.22% | 72.96% | 96.80% | 55.33% | 63.67% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet` | 34.03% | 33.27% | 37.25% | 36.13% | 45.68% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@bark3` | 34.60% | 34.14% | 37.44% | 34.08% | 44.99% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@bark3Clean` | 43.03% | 41.83% | 44.42% | 37.07% | 47.71% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@nemotronTranscribeLite` | 31.47% | 30.74% | 33.85% | 26.41% | 35.27% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@nemotronUnified` | 40.00% | 38.81% | 41.42% | 36.88% | 47.46% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio@nemotron3\|asr=fluidAudioParakeet@phonon2` | 34.79% | 34.63% | 37.92% | 34.69% | 44.06% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio@nemotron3\|asr=whisperCpp@base` | 37.63% | 35.60% | 44.52% | 26.14% | 34.98% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio@nemotron3\|asr=whisperCpp@largeTurbo` | 32.23% | 29.38% | 36.66% | 28.54% | 37.34% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio@nemotron3\|asr=whisperCpp@small` | 34.79% | 32.20% | 39.57% | 25.56% | 34.50% | 26.69% | 29.97% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=fluidAudioParakeet` | 34.03% | 33.27% | 52.57% | 44.61% | 52.94% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=fluidAudioParakeet@bark3` | 34.60% | 34.14% | 53.06% | 41.69% | 50.91% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=fluidAudioParakeet@bark3Clean` | 43.03% | 41.83% | 54.51% | 44.68% | 53.87% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=fluidAudioParakeet@nemotronTranscribeLite` | 31.47% | 30.74% | 54.51% | 35.68% | 43.69% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=fluidAudioParakeet@nemotronUnified` | 40.00% | 38.81% | 53.25% | 44.06% | 52.87% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=fluidAudioParakeet@phonon2` | 34.79% | 34.63% | 51.31% | 40.22% | 48.46% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=whisperCpp@base` | 37.63% | 35.60% | 61.01% | 34.93% | 42.65% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=whisperCpp@largeTurbo` | 32.23% | 29.38% | 57.03% | 36.08% | 43.80% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=fluidAudio\|asr=whisperCpp@small` | 34.79% | 32.20% | 56.26% | 34.63% | 42.52% | 31.14% | 38.13% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=fluidAudioParakeet` | 34.03% | 33.27% | 64.31% | 50.79% | 58.57% | 41.72% | 49.45% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=fluidAudioParakeet@bark3` | 34.60% | 34.14% | 60.91% | 47.46% | 56.33% | 41.72% | 49.45% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=fluidAudioParakeet@bark3Clean` | 43.03% | 41.83% | 62.75% | 49.49% | 58.02% | 41.72% | 49.45% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=fluidAudioParakeet@nemotronTranscribeLite` | 31.47% | 30.74% | 67.02% | 45.23% | 52.71% | 41.72% | 49.45% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=fluidAudioParakeet@nemotronUnified` | 40.00% | 38.81% | 65.28% | 51.63% | 59.49% | 41.72% | 49.45% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=fluidAudioParakeet@phonon2` | 34.79% | 34.63% | 62.56% | 47.57% | 55.31% | 41.72% | 49.45% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=whisperCpp@base` | 37.63% | 35.60% | 68.87% | 44.79% | 52.02% | 41.72% | 49.45% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=whisperCpp@largeTurbo` | 32.23% | 29.38% | 67.02% | 44.42% | 51.49% | 41.72% | 49.45% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=heuristic\|asr=whisperCpp@small` | 34.79% | 32.20% | 66.54% | 44.19% | 51.62% | 41.72% | 49.45% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=fluidAudioParakeet` | 34.03% | 33.27% | 73.62% | 53.11% | 62.11% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=fluidAudioParakeet@bark3` | 34.60% | 34.14% | 74.68% | 50.76% | 60.45% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=fluidAudioParakeet@bark3Clean` | 43.03% | 41.83% | 74.01% | 53.96% | 63.43% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=fluidAudioParakeet@nemotronTranscribeLite` | 31.47% | 30.74% | 80.99% | 50.46% | 59.62% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=fluidAudioParakeet@nemotronUnified` | 40.00% | 38.81% | 72.16% | 52.22% | 61.84% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=fluidAudioParakeet@phonon2` | 34.79% | 34.63% | 77.11% | 52.26% | 60.81% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=whisperCpp@base` | 37.63% | 35.60% | 82.74% | 49.58% | 58.59% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=whisperCpp@largeTurbo` | 32.23% | 29.38% | 82.25% | 48.83% | 57.83% | 43.02% | 51.39% |
+| `prep=standardDSP\|vad=fluidAudio\|diar=sherpaOnnx\|asr=whisperCpp@small` | 34.79% | 32.20% | 80.89% | 49.19% | 58.20% | 43.02% | 51.39% |
+
+Cross-check against the harness CSV over 80 cell(s): max |ΔWER| = 0.0000 pp (kurn normalizer), max |ΔDER| = 0.0000 pp (fused, ±0.25 s). Anything above rounding noise means the two scorers disagree.
 
 ### 2026-12-05 — `c67cd8e` ([workflow run](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117))
 
