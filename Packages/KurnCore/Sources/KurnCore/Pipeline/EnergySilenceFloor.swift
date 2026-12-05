@@ -9,8 +9,7 @@
 //  captured quietly has most of its speech under -40 dBFS, so a fixed -40 dBFS
 //  floor drops the speech with the silence: on four 5-minute AMI Mix-Headset
 //  clips it missed 62-85% of the annotated speech on three of them. The floor
-//  here sits just above the recording's background level and well under its
-//  loud frames, and missed at most 3.9% on the same clips.
+//  here sits just above the recording's background level and keeps that speech.
 //
 
 import Foundation
@@ -28,8 +27,12 @@ public enum EnergySilenceFloor {
     /// How far above the background level (the 10th-percentile frame) the floor sits.
     public static let backgroundMargin: Float = 6
 
-    /// How far below the loud level (the 95th-percentile frame) the floor stays,
-    /// which protects a recording with no pauses, whose 10th percentile is speech.
+    /// How far the loud level (the 95th-percentile frame) must stand over the
+    /// 10th-percentile frame for that frame to be background. A narrower spread
+    /// means the recording has no pauses and its 10th percentile is speech.
+    public static let speechOverBackground: Float = 15
+
+    /// How far below the loud level the floor sits in a recording with no pauses.
     public static let loudRange: Float = 25
 
     /// The silence floor in dBFS for a series of per-frame levels in dBFS.
@@ -38,7 +41,13 @@ public enum EnergySilenceFloor {
         let sorted = frameLevels.sorted()
         let background = percentile(0.10, of: sorted)
         let loud = percentile(0.95, of: sorted)
-        return max(lowest, min(highest, background + backgroundMargin, loud - loudRange))
+        // Only one bound applies. Taking the lower of the two put the floor
+        // under a background 20-25 dB below the speech, so the pauses counted
+        // as speech and the clip came back as one region.
+        let level = loud - background >= speechOverBackground
+            ? background + backgroundMargin
+            : loud - loudRange
+        return max(lowest, min(highest, level))
     }
 
     private static func percentile(_ fraction: Float, of sorted: [Float]) -> Float {
