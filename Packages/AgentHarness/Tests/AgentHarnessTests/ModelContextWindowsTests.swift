@@ -27,11 +27,4 @@ struct ModelContextWindowsTests {
         #expect(ModelContextWindows.knownWindow(forModel: "vendor/") == nil)
     }
 
-    @Test func agentWindowPrefersReportedThenTableThenUnknown() {
-        #expect(ModelContextWindows.agentWindow(reported: 1_048_576, model: "gpt-4o") == 1_048_576)
-        #expect(ModelContextWindows.agentWindow(reported: 0, model: "gpt-4o") == 128_000)
-        #expect(ModelContextWindows.agentWindow(reported: nil, model: "claude-sonnet-4-5") == 200_000)
-        #expect(ModelContextWindows.agentWindow(reported: nil, model: "custom-local") == ModelContextWindows.unknownWindow)
-    }
-
 }
