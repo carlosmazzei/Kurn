@@ -321,9 +321,10 @@ give both raw numbers side by side and supersede this table.*
 
 The 2026-12-05 run is that same-run dispatch for raw DER (`fluidAudio`
 18.11%, `sherpaOnnx` 32.54%, with the replaced CAM++ asset; see "Diarizers
-head to head"). Its `whisperCpp@small` fused DER keeps the same gap: 36.23% /
-47.01% / 45.18% / 47.92% for `fluidAudio` against 49.87% / 59.72% / 58.29% /
-60.59% for `sherpaOnnx`, in the row order above.
+head to head"). Its `whisperCpp@small` fused DER keeps the order but narrows
+the gap from 17.6–18.5pp to 12.7–13.6pp: 36.23% / 47.01% / 45.18% / 47.92%
+for `fluidAudio` against 49.87% / 59.72% / 58.29% / 60.59% for `sherpaOnnx`,
+in the row order above.
 
 ### The VAD choice swings Parakeet's DER by ~15pp while improving its WER
 
