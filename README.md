@@ -202,7 +202,7 @@ that language, or no run has scored it on that corpus.
 | FluidAudio Nemotron 3.5 Transcribe Lite | 23.00% | 21.88% | 5.26% | — | — | [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41336072736) |
 | FluidAudio Bark 3.0 Clean | 30.34% | 26.93% | 0.53% | — | — | [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41336072736) |
 | whisper.cpp large-v3-turbo | 26.00% | 31.40% | 0.53% | 40.51% | 19.39% | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41693244971) (pt: [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41336084871)) |
-| whisper.cpp small | 26.84% | 36.23% | 1.05% | 54.38% | 29.08% | [2026-12-05](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) (LibriSpeech: [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699664893); pt: 2026-08-03) |
+| whisper.cpp small | 26.84% | 36.23% | 1.05% | 54.38% | 29.08% | [2026-12-05](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) (LibriSpeech: [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699664893); pt: [2026-08-09](https://github.com/carlosmazzei/Kurn/actions/runs/31284831125)) |
 | whisper.cpp base | 31.50%† | 44.04%† | 2.11% | 72.99% | 44.13% | 2026-11-01 ([1](https://github.com/carlosmazzei/Kurn/actions/runs/41315829712), [2](https://github.com/carlosmazzei/Kurn/actions/runs/41336084871)) |
 | **Cloud** | | | | | | |
 | ElevenLabs Scribe `scribe_v1` | **15.86%** | 19.13% | 0.53% | 42.70% | **12.50%** | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699659363) (pt: [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36272374417)) |
