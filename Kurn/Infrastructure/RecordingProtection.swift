@@ -153,7 +153,7 @@ enum RecordingProtection {
             )
         } catch {
             AppLog.recorder.atError.error(
-                "protection: failed to set on \(fileURL.lastPathComponent, privacy: .public) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)"
+                "protection: failed to set on \(fileURL.lastPathComponent, privacy: .private) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)"
             )
         }
     }
@@ -186,11 +186,11 @@ enum RecordingProtection {
                     try fm.moveItem(at: legacy, to: destination)
                     apply(to: destination)
                     AppLog.recorder.atNotice.notice(
-                        "protection: migrated \(legacy.lastPathComponent, privacy: .public)"
+                        "protection: migrated \(legacy.lastPathComponent, privacy: .private)"
                     )
                 } catch {
                     AppLog.recorder.atError.error(
-                        "protection: migrate failed for \(legacy.lastPathComponent, privacy: .public) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)"
+                        "protection: migrate failed for \(legacy.lastPathComponent, privacy: .private) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)"
                     )
                 }
             }
