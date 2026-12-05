@@ -202,7 +202,7 @@ that language, or no run has scored it on that corpus.
 | FluidAudio Nemotron 3.5 Transcribe Lite | 23.00% | 21.88% | 5.26% | — | — | [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41336072736) |
 | FluidAudio Bark 3.0 Clean | 30.34% | 26.93% | 0.53% | — | — | [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41336072736) |
 | whisper.cpp large-v3-turbo | 26.00% | 31.40% | 0.53% | 40.51% | 19.39% | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41693244971) (pt: [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41336084871)) |
-| whisper.cpp small | 27.65% | 44.65% | 1.05% | 54.38% | 29.08% | 2026-08-03 / 2026-08-09 / [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699664893) |
+| whisper.cpp small | 26.84% | 36.23% | 1.05% | 54.38% | 29.08% | [2026-12-05](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) (LibriSpeech: [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699664893); pt: 2026-08-03) |
 | whisper.cpp base | 31.50%† | 44.04%† | 2.11% | 72.99% | 44.13% | 2026-11-01 ([1](https://github.com/carlosmazzei/Kurn/actions/runs/41315829712), [2](https://github.com/carlosmazzei/Kurn/actions/runs/41336084871)) |
 | **Cloud** | | | | | | |
 | ElevenLabs Scribe `scribe_v1` | **15.86%** | 19.13% | 0.53% | 42.70% | **12.50%** | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699659363) (pt: [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36272374417)) |
@@ -213,9 +213,9 @@ that language, or no run has scored it on that corpus.
 | Groq `whisper-large-v3-turbo` | 26.38% | 28.47% | 0.53% | 40.51% | 20.66% | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41702642987) (pt: [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41336088010)) |
 
 † 2–3 meetings (WER on 2, DER on 3); every other AMI cell is all four. AMI
-fused DER measured before 2026-11-01 (whisper.cpp `small`, OpenAI) predates a
-fusion fix that lowered it by ~9pp for Parakeet and ~13pp for ElevenLabs with
-the diarizer unchanged, so those two rows read high for that reason alone.
+fused DER measured before 2026-11-01 (OpenAI) predates a fusion fix that
+lowered it by ~9pp for Parakeet and ~13pp for ElevenLabs with the diarizer
+unchanged, so those rows read high for that reason alone.
 
 Speaker diarization, raw DER of each diarizer's own turns (±0.25 s collar,
 lower is better):
@@ -224,8 +224,8 @@ lower is better):
 | --- | --- | --- | --- | --- |
 | FluidAudio Nemotron 3 | 28.26% | **24.49%** | **1.39%** | 2026-11-03 ([AMI](https://github.com/carlosmazzei/Kurn/actions/runs/41694750856)), [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41339676563) |
 | FluidAudio Pyannote (default) | **18.08%** | 33.28% | 10.62% | 2026-11-03 ([AMI](https://github.com/carlosmazzei/Kurn/actions/runs/41693244971)), [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36258369898) |
-| sherpa-onnx | 37.41% | — | 23.32% | [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36258371882) |
-| Heuristic | 49.92% | — | 30.54% | [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36258369898) |
+| sherpa-onnx | 32.54% | 53.03% | 23.32% | [2026-12-05](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) (VoxConverse: [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36258371882), before the CAM++ asset was replaced) |
+| Heuristic | 49.92% | 65.53% | 30.54% | [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36258369898) (cpWER: [2026-12-05](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117)) |
 
 cpWER is the word error rate of the speaker-attributed transcript, the closest
 single number to what a reader sees.
