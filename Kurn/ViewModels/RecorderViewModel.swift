@@ -652,20 +652,26 @@ final class RecorderViewModel {
 
     @discardableResult
     private func discardShortRecording(_ recording: Recording, result: AudioRecordingResult?) -> Bool {
-        AudioFileStore.delete(fileName: recording.fileName)
-        for capturedPhoto in result?.photos ?? [] {
-            PhotoFileStore.delete(fileName: capturedPhoto.fileName)
+        // Move, then purge: the files leave only once the row's deletion is
+        // durable, and come back if that save fails.
+        let fileNames = [recording.fileName] + (result?.photos ?? []).map(\.fileName)
+        let failure = RecordingOperationJournal.performDelete(fileNames: fileNames) {
+            modelContext.delete(recording)
+            do {
+                try lifecycleSaver.save(modelContext)
+                return nil
+            } catch {
+                AppLog.persistence.atError.error("recording: short-recording discard save failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+                return .persistenceFailed(error.localizedDescription)
+            }
         }
-        modelContext.delete(recording)
-        do {
-            try lifecycleSaver.save(modelContext)
-            activeRecording = nil
-            didSaveRecording = true
-            return true
-        } catch {
-            self.error = .persistenceFailed(error.localizedDescription)
+        if let failure {
+            error = failure
             return false
         }
+        activeRecording = nil
+        didSaveRecording = true
+        return true
     }
 
     private func recoverFailedStart(_ recording: Recording) {
