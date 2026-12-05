@@ -112,6 +112,7 @@ private struct LockScreenRecordingView: View {
             }
 
             commandButtons(context, height: 44)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(.vertical, 14)
@@ -262,7 +263,7 @@ private func commandLink(
             Text(label)
                 .font(height < 40 ? .system(size: 12, weight: .semibold) : .system(.subheadline, weight: .semibold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.75)
                 .foregroundStyle(.white)
         }
         .frame(height: height)
