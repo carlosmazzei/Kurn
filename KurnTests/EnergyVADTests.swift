@@ -45,10 +45,13 @@ struct EnergyVADTests {
                 channels[1][index] = sample * tone.rightSign
             }
         }
-        let file = try AVAudioFile(
-            forWriting: url, settings: format.settings, commonFormat: .pcmFormatFloat32, interleaved: false
-        )
-        try file.write(from: buffer)
+        // The pool releases the writer, which is what finalizes the WAV header.
+        try autoreleasepool {
+            let file = try AVAudioFile(
+                forWriting: url, settings: format.settings, commonFormat: .pcmFormatFloat32, interleaved: false
+            )
+            try file.write(from: buffer)
+        }
         return url
     }
 
