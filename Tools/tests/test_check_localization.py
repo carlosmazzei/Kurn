@@ -1,5 +1,7 @@
 """Tests for Tools/check_localization.py."""
 
+import contextlib
+import io
 import os
 import plistlib
 import sys
@@ -268,11 +270,19 @@ class CheckLocalizationTests(unittest.TestCase):
                 ext_path.read_text(encoding="utf-8") + '"app.title" = "Title";\n',
                 encoding="utf-8",
             )
+        view = self.root / "Kurn/Views/AccessibilityOnly.swift"
+        view.parent.mkdir(parents=True, exist_ok=True)
+        view.write_text('Text("Hello").accessibilityIdentifier("app.unused")\n', encoding="utf-8")
 
         warnings = cl.check_unused_keys(self.root)
 
         self.assertTrue(any("app.unused" in message for _, message in warnings))
-        self.assertEqual(cl.main(["--root", str(self.root)]), 0)
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            exit_code = cl.main(["--root", str(self.root)])
+        self.assertEqual(exit_code, 0)
+        self.assertIn("::warning file=Kurn/Resources/en.lproj/Localizable.strings::", output.getvalue())
+        self.assertIn("'app.unused'", output.getvalue())
 
     def test_dynamic_prefix_and_plural_stem_keys_do_not_warn(self):
         for language in LANGUAGES:
