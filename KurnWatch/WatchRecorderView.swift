@@ -20,32 +20,36 @@ struct WatchRecorderView: View {
     private static let buttonGrey = Color(red: 0x2c / 255, green: 0x2c / 255, blue: 0x2e / 255)
 
     var body: some View {
-        VStack(spacing: 12) {
-            switch connectivity.state {
-            case .idle:
-                idleView
-            case .recording(let title, let referenceDate, let accumulatedElapsed, let highlightCount):
-                // Shift the reference date back by the already-accumulated time so the
-                // native ticking Text shows accumulatedElapsed + (now - referenceDate).
-                let timerOrigin = referenceDate.addingTimeInterval(-accumulatedElapsed)
-                activeView(
-                    title: title,
-                    isPaused: false,
-                    timerText: { Text(timerOrigin, style: .timer) },
-                    accumulatedElapsed: accumulatedElapsed,
-                    highlightCount: highlightCount
-                )
-            case .paused(let title, let accumulatedElapsed, let highlightCount):
-                activeView(
-                    title: title,
-                    isPaused: true,
-                    timerText: { Text(accumulatedElapsed.formattedTimer) },
-                    accumulatedElapsed: accumulatedElapsed,
-                    highlightCount: highlightCount
-                )
+        ScrollView {
+            VStack(spacing: 12) {
+                switch connectivity.state {
+                case .idle:
+                    idleView
+                case .recording(let title, let referenceDate, let accumulatedElapsed, let highlightCount):
+                    // Shift the reference date back by the already-accumulated time so the
+                    // native ticking Text shows accumulatedElapsed + (now - referenceDate).
+                    let timerOrigin = referenceDate.addingTimeInterval(-accumulatedElapsed)
+                    activeView(
+                        title: title,
+                        isPaused: false,
+                        timerText: { Text(timerOrigin, style: .timer) },
+                        accumulatedElapsed: accumulatedElapsed,
+                        highlightCount: highlightCount
+                    )
+                case .paused(let title, let accumulatedElapsed, let highlightCount):
+                    activeView(
+                        title: title,
+                        isPaused: true,
+                        timerText: { Text(accumulatedElapsed.formattedTimer) },
+                        accumulatedElapsed: accumulatedElapsed,
+                        highlightCount: highlightCount
+                    )
+                }
             }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 8)
         }
-        .padding()
     }
 
     private var idleView: some View {
@@ -127,19 +131,22 @@ struct WatchRecorderView: View {
             timerText()
                 .font(.title2)
                 .monospacedDigit()
+                .accessibilityAddTraits(isPaused ? [] : .updatesFrequently)
 
             if highlightCount > 0 {
                 Label("\(highlightCount)", systemImage: "bookmark.fill")
                     .font(.caption2)
                     .foregroundStyle(.orange)
+                    .accessibilityLabel(Self.highlightCountLabel(highlightCount))
             }
 
-            HStack(spacing: 16) {
+            HStack(spacing: 8) {
                 Button {
                     Task { await connectivity.send(isPaused ? .resume : .pause) }
                 } label: {
                     Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                        .frame(width: 52, height: 52)
+                        .frame(minWidth: 44, maxWidth: 52, minHeight: 44, maxHeight: 52)
+                        .aspectRatio(1, contentMode: .fit)
                         .background(Self.buttonGrey, in: Circle())
                 }
                 .buttonStyle(.plain)
@@ -150,7 +157,8 @@ struct WatchRecorderView: View {
                 } label: {
                     Image(systemName: "stop.fill")
                         .foregroundStyle(.white)
-                        .frame(width: 52, height: 52)
+                        .frame(minWidth: 44, maxWidth: 52, minHeight: 44, maxHeight: 52)
+                        .aspectRatio(1, contentMode: .fit)
                         .background(.red, in: Circle())
                 }
                 .buttonStyle(.plain)
@@ -160,8 +168,10 @@ struct WatchRecorderView: View {
                     Task { await connectivity.send(.highlight) }
                 } label: {
                     Image(systemName: "bookmark.fill")
-                        .frame(width: 52, height: 52)
+                        .frame(minWidth: 44, maxWidth: 52, minHeight: 44, maxHeight: 52)
+                        .aspectRatio(1, contentMode: .fit)
                         .background(Self.buttonGrey, in: Circle())
+                        .opacity(isPaused ? 0.35 : 1)
                 }
                 .buttonStyle(.plain)
                 .disabled(isPaused)
@@ -174,6 +184,13 @@ struct WatchRecorderView: View {
                     .foregroundStyle(.red)
             }
         }
+    }
+
+    private static func highlightCountLabel(_ count: Int) -> String {
+        let format = count == 1
+            ? NSLocalizedString("watch.highlights.one", comment: "One highlight")
+            : NSLocalizedString("watch.highlights.other", comment: "Multiple highlights")
+        return String(format: format, count)
     }
 }
 

@@ -54,7 +54,8 @@ struct ChatStepTimelineView: View {
                         .accessibilityHidden(true)
                 }
                 .foregroundStyle(Theme.textSecondary)
-                .frame(minHeight: 32, alignment: .leading)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(localize("chat.activity.summary.hint"))
@@ -138,7 +139,8 @@ private struct ChatThinkingRow: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .frame(minHeight: 32, alignment: .leading)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(text.isEmpty || isRunning)
@@ -228,12 +230,13 @@ struct ChatToolRow: View {
                             .accessibilityLabel(NSLocalizedString("chat.step.running", comment: "Running"))
                     }
                 }
-                .frame(minHeight: 32, alignment: .leading)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(NSLocalizedString("chat.activity.tool.hint", comment: "Shows the tool's arguments and result"))
             if step.status == .failed {
-                resultLine(NSLocalizedString("chat.step.failed", comment: "Tool failed"), color: Color(uiColor: .systemRed))
+                resultLine(NSLocalizedString("chat.step.failed", comment: "Tool failed"), color: Theme.destructive)
             } else if let result {
                 resultLine(result, color: Theme.textSecondary)
             }

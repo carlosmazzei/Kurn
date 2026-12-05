@@ -112,7 +112,8 @@ struct MeetingDetailHeader: View {
         .font(Theme.footnote)
         .foregroundStyle(Theme.textPrimary)
         .padding(.horizontal, 10)
-        .frame(height: 28)
+        .padding(.vertical, 5)
+        .frame(minHeight: 28)
         .overlay(Capsule().strokeBorder(Theme.separator, lineWidth: 1))
     }
 }
@@ -126,10 +127,13 @@ private struct SpeakerChip: View {
         let color = Color(hex: speaker.color)
         HStack(spacing: 6) {
             ZStack {
-                Circle().fill(color.opacity(0.18)).frame(width: 22, height: 22)
+                Circle()
+                    .fill(color.opacity(0.18))
+                    .overlay(Circle().strokeBorder(color, lineWidth: 1.5))
+                    .frame(width: 22, height: 22)
                 Text(String(speaker.displayName.prefix(1)).uppercased())
                     .font(.system(.caption2, weight: .semibold))
-                    .foregroundStyle(color)
+                    .foregroundStyle(Theme.textPrimary)
                     .accessibilityHidden(true)
             }
             Text(speaker.displayName)

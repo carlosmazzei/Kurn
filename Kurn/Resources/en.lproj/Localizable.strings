@@ -421,8 +421,8 @@
 "phase.knowledge.extracting" = "Extracting facts · recording %1$d of %2$d";
 "phase.knowledge.checking" = "Checking facts";
 "phase.knowledge.publishing" = "Publishing";
-"detail.knowledge.update" = "Update knowledge";
-"detail.knowledge.updating" = "Knowledge · updating…";
+"detail.knowledge.update" = "Update Wiki";
+"detail.knowledge.updating" = "Wiki · updating…";
 "knowledge.updated.fact.one" = "%d new fact";
 "knowledge.updated.fact.other" = "%d new facts";
 "knowledge.updated_empty" = "No new facts — the model found no statements";
@@ -671,7 +671,7 @@
 "settings.clear_cache.result" = "Removed %d file(s) (%@).";
 "settings.delete_all" = "Delete All Data";
 "settings.delete_all.confirm" = "Delete all meetings and recordings?";
-"settings.delete_all.message" = "This permanently removes every meeting, transcript, audio file, photo, chat, and generated document, including recovery copies. Tags and folders are kept. This cannot be undone.";
+"settings.delete_all.message" = "This permanently removes every meeting, transcript, audio file, photo, conversation, and generated document, including recovery copies. Tags and folders are kept. This cannot be undone.";
 "settings.delete_all.residual" = "%d audio file(s) could not be removed and remain on disk. Try again, or free up space and retry.";
 "settings.diarization_engine" = "Diarization Engine";
 "settings.diarization_engine_footer" = "Neural engines are more accurate but need a download; Heuristic works offline immediately.";
@@ -811,14 +811,14 @@
 "error.title_generation" = "Could not generate the meeting title: %@";
 "error.embedding_no_model" = "No on-device embedding model is available for this device.";
 "error.embedding_no_assets" = "The on-device language model could not be downloaded.";
-"tab.chat" = "Chat";
+"tab.chat" = "Ask";
 "chat.thinking" = "Thinking…";
 "chat.placeholder" = "Ask a question…";
 "chat.send" = "Send";
 "chat.model_chip" = "Model: %@";
 "chat.model.title" = "Model and reasoning";
 "chat.model.choose.hint" = "Chooses the model and how much it reasons";
-"chat.model.shared" = "The chat uses the same model as summaries.";
+"chat.model.shared" = "Ask uses the same model as summaries.";
 "chat.model.list_failed" = "Couldn't list the provider's models; showing the known ones.";
 "chat.reasoning.title" = "Reasoning";
 "chat.reasoning.automatic" = "Provider default";
@@ -830,24 +830,24 @@
 "chat.context.gauge.accessibility" = "Context in use: %d%% of %@ tokens";
 "chat.stop" = "Stop";
 "chat.disabled.title" = "Semantic search is off";
-"chat.disabled.subtitle" = "Turn on semantic search in Settings to chat about your meetings.";
+"chat.disabled.subtitle" = "Turn on semantic search in Settings to ask about your meetings.";
 "chat.ask.title" = "Ask";
 "chat.retry" = "Retry";
 "chat.usage.tokens" = "%d tokens";
 "chat.usage.cost" = "~$%.4f";
 "chat.usage.duration" = "%.1fs";
-"chat.history.title" = "Chat History";
-"chat.history.button" = "Chat history";
+"chat.history.title" = "Ask History";
+"chat.history.button" = "Ask history";
 "chat.history.empty.title" = "No saved conversations";
 "chat.history.empty.subtitle" = "Conversations are saved automatically once you send a message.";
 "chat.new.button" = "New conversation";
-"settings.semantic_search_title" = "Semantic Search & Chat";
+"settings.semantic_search_title" = "Semantic Search & Ask";
 "settings.semantic_search" = "Semantic search";
 "settings.semantic_indexed_passages" = "Indexed passages";
 "settings.semantic_rebuild" = "Rebuild index";
 "settings.semantic_rebuilding" = "Rebuilding…";
 "settings.semantic_clear" = "Clear index";
-"settings.semantic_search_footer" = "Finds meetings by meaning and powers chat, using an on-device model. Text and vectors stay encrypted on your device.";
+"settings.semantic_search_footer" = "Finds meetings by meaning and powers Ask, using an on-device model. Text and vectors stay encrypted on your device.";
 
 /* Settings hub groups */
 "settings.group.intelligence" = "Intelligence";
@@ -884,7 +884,7 @@
 
 /* Generated documents */
 "documents.title" = "Documents";
-"documents.new" = "Open chat";
+"documents.new" = "Open Ask";
 "documents.empty.title" = "No documents yet";
 "documents.empty.subtitle" = "Documents are created from Ask: request minutes, a report or a plan.";
 "documents.ask" = "Ask for a document";
@@ -1036,14 +1036,14 @@
 "chat.sources.mode.tags" = "Tags";
 "chat.sources.mode.folders" = "Folders";
 "chat.sources.mode.library" = "Whole library";
-"chat.sources.locked" = "This chat is locked to this meeting. You can change the source parts.";
+"chat.sources.locked" = "This conversation is locked to this meeting. You can change the source parts.";
 "chat.sources.parts" = "Global source parts";
 "chat.sources.overrides" = "Per-meeting overrides";
 "chat.sources.use_global" = "Use global parts";
 "chat.sources.custom" = "Custom parts";
 "chat.sources.search" = "Search meetings";
 "chat.sources.library.detail" = "All transcribed meetings";
-"chat.sources.wiki_disabled" = "Enable Wiki in Settings to include it in chat.";
+"chat.sources.wiki_disabled" = "Enable Wiki in Settings to include it in Ask.";
 "chat.sources.validation.meetings" = "Choose at least one transcribed meeting.";
 "chat.sources.validation.parts" = "Choose at least one enabled source part.";
 "chat.sources.part.transcript" = "Transcript";
@@ -1103,8 +1103,8 @@
 "chat.artifact.copy" = "Copy Markdown";
 "chat.artifact.version" = "v%d";
 "chat.artifact.version.current" = "v%d (current v%d)";
-"documents.chat.provenance" = "Created in chat · v%d";
-"chat.artifact.cloud_required" = "Chat and documents require a cloud AI provider configured and selected in Settings. Cloud requests send the selected sources to that provider.";
+"documents.chat.provenance" = "Created in Ask · v%d";
+"chat.artifact.cloud_required" = "Ask and documents require a cloud AI provider configured and selected in Settings. Cloud requests send the selected sources to that provider.";
 "chat.artifact.configure_provider" = "Configure provider in Settings";
 
 /* Harness context provenance and execution diagnostics */
@@ -1443,7 +1443,7 @@
 "knowledge.compare.from" = "From";
 "knowledge.compare.to" = "To";
 "knowledge.compare.as_known_then" = "As known on each date";
-"knowledge.compare.basis" = "Knowledge";
+"knowledge.compare.basis" = "Wiki";
 "knowledge.compare.basis.recordedNow" = "Everything recorded so far";
 "knowledge.compare.basis.recordedThen" = "As recorded on each date";
 "knowledge.compare.basis.saidThen" = "As said by each date";
@@ -1647,7 +1647,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Privacy & Cloud";
-"privacy.cloud.rule" = "Content leaves this device only for a provider you allowed. On request: only when you ask (summaries, chat, documents). Automatic: on every recording (automatic titles, wiki, correction, Wiki). Audio upload: cloud transcription, with its own permission.";
+"privacy.cloud.rule" = "Content leaves this device only for a provider you allowed. On request: only when you ask (summaries, Ask, documents). Automatic: on every recording (automatic titles, Wiki, correction). Audio upload: cloud transcription, with its own permission.";
 "privacy.cloud.none" = "No cloud provider is allowed. Everything stays on this device.";
 "privacy.cloud.other" = "Other sharing";
 "privacy.cloud.downloads" = "On-device model downloads only fetch model files; none of your content is sent. Manage them in Storage.";
@@ -1660,8 +1660,8 @@
 "privacy.cloud.revoke_title" = "Stop automatic sending?";
 "privacy.cloud.revoke_text_title" = "Stop automatic text sending?";
 "privacy.cloud.revoke_automatic" = "Stop automatic sending";
-"privacy.cloud.revoke_detail" = "Cloud transcription, automatic titles, wiki, correction and Wiki stop sending to this provider and are turned off for it. Asking for a summary or a chat answer still works.";
-"privacy.cloud.revoke_text_detail" = "Automatic titles, wiki and correction are turned off for this provider, and Wiki stops sending to it. Audio upload for cloud transcription is not changed; turn it off separately. Asking for a summary or a chat answer still works.";
+"privacy.cloud.revoke_detail" = "Cloud transcription, automatic titles, Wiki, and correction stop sending to this provider and are turned off for it. Asking for a summary or an Ask answer still works.";
+"privacy.cloud.revoke_text_detail" = "Automatic titles, Wiki, and correction are turned off for this provider. Audio upload for cloud transcription is not changed; turn it off separately. Asking for a summary or an Ask answer still works.";
 "privacy.cloud.feature.transcription" = "Cloud transcription";
 "privacy.cloud.feature.title" = "Automatic titles";
 "privacy.cloud.feature.wiki" = "Meeting wiki";
@@ -1807,7 +1807,7 @@
 "detail.knowledge.no_page" = "No wiki yet";
 "detail.knowledge.no_page_detail" = "Generate a wiki from this meeting’s transcript.";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
-"detail.knowledge.facts_title" = "Knowledge from this meeting";
+"detail.knowledge.facts_title" = "Wiki from this meeting";
 "detail.knowledge.page_written" = "Wiki · written %@";
 "detail.wiki.writing" = "Writing the meeting wiki · %@";
 "knowledge.entity_kind.topic" = "Topic";
@@ -1946,8 +1946,8 @@
 "recorder.discard.confirm.message" = "Its audio so far will be deleted from this device. Stopping instead keeps it.";
 "recorder.discard.confirm.keep" = "Keep recording";
 "recorder.mic.builtin_forced_hint" = "Always Use iPhone Microphone is on in Settings";
-"knowledge.update.title" = "Updating knowledge";
-"knowledge.update.failed_title" = "Knowledge update failed";
+"knowledge.update.title" = "Updating Wiki";
+"knowledge.update.failed_title" = "Wiki update failed";
 "detail.wiki.failed_title" = "Wiki generation failed";
 "knowledge.updated.discarded.one" = "%d discarded";
 "knowledge.updated.discarded.other" = "%d discarded";

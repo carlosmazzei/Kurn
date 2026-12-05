@@ -28,7 +28,8 @@ struct ChatVersionSwitcher: View {
         HStack(spacing: 4) {
             Button { showVersion(-1) } label: {
                 Image(systemName: "chevron.left")
-                    .frame(minWidth: 32, minHeight: 32)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .disabled(!isEnabled || versions.entryID(offset: -1) == nil)
             .accessibilityLabel(NSLocalizedString("chat.branch.previous", comment: "Previous version of a question"))
@@ -38,7 +39,8 @@ struct ChatVersionSwitcher: View {
                 .foregroundStyle(Theme.textSecondary)
             Button { showVersion(1) } label: {
                 Image(systemName: "chevron.right")
-                    .frame(minWidth: 32, minHeight: 32)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .disabled(!isEnabled || versions.entryID(offset: 1) == nil)
             .accessibilityLabel(NSLocalizedString("chat.branch.next", comment: "Next version of a question"))

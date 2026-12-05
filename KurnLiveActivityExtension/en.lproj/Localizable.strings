@@ -20,3 +20,5 @@
 /* Live Activity button intent (hidden from Shortcuts) */
 "intent.recordingControl.title" = "Control Recording";
 "intent.recordingControl.action" = "Action";
+"live_activity.highlights.one" = "%d highlight";
+"live_activity.highlights.other" = "%d highlights";

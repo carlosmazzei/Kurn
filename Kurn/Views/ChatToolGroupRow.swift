@@ -38,7 +38,8 @@ struct ChatToolGroupRow: View {
                             .accessibilityLabel(NSLocalizedString("chat.step.running", comment: "Running"))
                     }
                 }
-                .frame(minHeight: 32, alignment: .leading)
+                .frame(minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(NSLocalizedString("chat.activity.group.hint", comment: "Shows each call of the group"))
@@ -48,7 +49,7 @@ struct ChatToolGroupRow: View {
                         .foregroundStyle(Theme.textTertiary)
                         .accessibilityHidden(true)
                     Text(result)
-                        .foregroundStyle(status == .failed ? Color(uiColor: .systemRed) : Theme.textSecondary)
+                        .foregroundStyle(status == .failed ? Theme.destructive : Theme.textSecondary)
                         .lineLimit(1)
                 }
                 .font(Theme.caption)

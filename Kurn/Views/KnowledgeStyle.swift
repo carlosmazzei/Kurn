@@ -134,14 +134,14 @@ extension View {
         background(Theme.background.ignoresSafeArea())
     }
 
-    /// A card in the Knowledge screens: `kurnCard` with the meeting tabs' 16pt corners.
+    /// A card in the Knowledge screens: `kurnCard` using the shared card radius token.
     func knowledgeCard() -> some View {
-        kurnCard(padding: 16, cornerRadius: 16)
+        kurnCard(padding: 16, cornerRadius: Theme.Radius.card)
     }
 
     /// One grouped `Theme.surface` container: rows inside it carry their own
     /// padding and hairline separators between them.
     func knowledgeGroup() -> some View {
-        background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
     }
 }

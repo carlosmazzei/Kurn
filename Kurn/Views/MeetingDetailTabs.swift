@@ -177,10 +177,14 @@ private struct SpeakerRow: View {
         let color = Color(hex: speaker.color)
         HStack(spacing: 10) {
             ZStack {
-                Circle().fill(color.opacity(0.18)).frame(width: 22, height: 22)
+                Circle()
+                    .fill(color.opacity(0.18))
+                    .overlay(Circle().strokeBorder(color, lineWidth: 1.5))
+                    .frame(width: 22, height: 22)
+                // Fixed-size initial constrained by the 22x22 avatar circle.
                 Text(String(speaker.displayName.prefix(1)).uppercased())
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(color)
+                    .foregroundStyle(Theme.textPrimary)
             }
             .accessibilityHidden(true)
             TextField(speaker.label, text: $speaker.name).onSubmit(onCommit)

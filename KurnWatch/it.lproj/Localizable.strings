@@ -9,3 +9,5 @@
 "watch.start.queued" = "Apri Kurn sull’iPhone per iniziare";
 "watch.state.recording" = "Registrazione";
 "watch.state.paused" = "In pausa";
+"watch.highlights.one" = "%d momento saliente";
+"watch.highlights.other" = "%d momenti salienti";

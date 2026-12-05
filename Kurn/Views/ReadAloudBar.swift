@@ -130,7 +130,7 @@ struct ReadAloudBar: View {
             Image(systemName: icon)
                 .font(.system(.callout, weight: .semibold))
                 .foregroundStyle(Theme.ink)
-                .frame(minWidth: 36, minHeight: 36)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
