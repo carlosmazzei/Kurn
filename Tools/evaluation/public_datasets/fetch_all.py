@@ -94,7 +94,7 @@ def main() -> None:
     args = parser.parse_args()
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
-    token = os.environ.get("HF_TOKEN")
+    token = (os.environ.get("HF_TOKEN") or "").strip() or None
 
     print_summary(manifest, token, args.only)
 
