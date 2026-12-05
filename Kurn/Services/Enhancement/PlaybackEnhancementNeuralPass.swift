@@ -263,7 +263,14 @@ extension PlaybackEnhancementRenderer {
             AVLinearPCMIsBigEndianKey: false,
             AVLinearPCMIsNonInterleaved: false
         ]
-        return try AVAudioFile(forWriting: url, settings: settings)
+        let file = try AVAudioFile(forWriting: url, settings: settings)
+        do {
+            try RecordingProtection.applyAndVerify(to: url)
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            throw error
+        }
+        return file
     }
 
     private static func write(

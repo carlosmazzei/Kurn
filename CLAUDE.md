@@ -1938,6 +1938,10 @@ plus stale
 Whisper upload spool files) older than an hour that earlier interrupted runs left
 behind; the same cleaner backs the manual "Free up space" action in Settings.
 
+Pipeline audio copies (`kurn_vad_`, `kurn_clean_`, `kurn_diar_`, `kurn_enh_`)
+use `RecordingProtection.applyAndVerify` immediately after creation and fail closed
+if protection cannot be applied. `kurn_chunk_` retains its in-flight class for locked background uploads.
+
 Progress is reported via a `@Sendable` `PhaseHandler` (`TranscriptionPhase`); the
 receiver must hop to the main actor itself.
 

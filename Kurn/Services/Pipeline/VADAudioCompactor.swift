@@ -81,7 +81,8 @@ struct VADAudioCompactor: Sendable {
         regions: [SpeechRegion],
         pad: TimeInterval = 0.2,
         gap: TimeInterval = 0.1,
-        minSavings: TimeInterval = 1.0
+        minSavings: TimeInterval = 1.0,
+        applyProtection: @Sendable (URL) throws -> Void = RecordingProtection.applyAndVerify
     ) async throws -> CompactionResult? {
         try await ResourceGuard.requireTranscriptionHeadroom()
         let file = try AVAudioFile(forReading: url)
@@ -106,6 +107,12 @@ struct VADAudioCompactor: Sendable {
 
         let outURL = Self.tempURL()
         let outFile = try AVAudioFile(forWriting: outURL, settings: Self.aacSettings(sampleRate: sampleRate))
+        do {
+            try applyProtection(outURL)
+        } catch {
+            cleanup(outURL)
+            throw error
+        }
         let outFormat = outFile.processingFormat
 
         var map: [TimelineSegment] = []
@@ -160,7 +167,12 @@ struct VADAudioCompactor: Sendable {
     /// when the clip is already shorter (the caller uses the original). Lets
     /// language detection run a short ASR pass instead of transcribing the whole
     /// recording just to classify its language.
-    static func prefixClip(url: URL, seconds: TimeInterval, sampleRate: Double = 16_000) throws -> URL? {
+    static func prefixClip(
+        url: URL,
+        seconds: TimeInterval,
+        sampleRate: Double = 16_000,
+        applyProtection: @Sendable (URL) throws -> Void = RecordingProtection.applyAndVerify
+    ) throws -> URL? {
         try ResourceGuard.requireFreeStorage(atLeast: ResourceGuard.minimumFreeStorageForTranscription)
         let file = try AVAudioFile(forReading: url)
         let inFormat = file.processingFormat
@@ -170,6 +182,12 @@ struct VADAudioCompactor: Sendable {
 
         let outURL = tempURL()
         let outFile = try AVAudioFile(forWriting: outURL, settings: aacSettings(sampleRate: sampleRate))
+        do {
+            try applyProtection(outURL)
+        } catch {
+            try? FileManager.default.removeItem(at: outURL)
+            throw error
+        }
         do {
             let written = try streamRegion(file: file, startSec: 0, endSec: seconds, to: outFile)
             guard written > 0 else {
