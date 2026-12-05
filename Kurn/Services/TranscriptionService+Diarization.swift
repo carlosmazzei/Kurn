@@ -120,12 +120,10 @@ extension TranscriptionService {
         var outcome: DiarizationOutcome
         repeat {
             attempts += 1
-            if cleanupURL != nil {
-                try await engines.awaitProtectedData()
-            }
             let lossCheck: (@Sendable () -> Bool)?
             if cleanupURL != nil {
                 lossCheck = engines.observeProtectedDataLoss()
+                try await engines.awaitProtectedData()
             } else {
                 lossCheck = nil
             }

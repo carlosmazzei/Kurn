@@ -32,6 +32,10 @@ struct TranscriptionServiceProtectedDataTests {
         engines.awaitProtectedData = {
             eventLog.write { $0.append("protected data") }
         }
+        engines.observeProtectedDataLoss = {
+            eventLog.write { $0.append("observe") }
+            return { false }
+        }
         var config = Self.config()
         config.diarizationPreprocessingEnabled = true
 
@@ -42,7 +46,7 @@ struct TranscriptionServiceProtectedDataTests {
             config: config
         )
 
-        #expect(eventLog.read { $0 } == ["protected data", "diarizer"])
+        #expect(eventLog.read { $0 } == ["observe", "protected data", "diarizer"])
     }
 
     @Test func protectedDataWaitIsSkippedWhenDiarizationPreprocessingIsDisabled() async throws {
