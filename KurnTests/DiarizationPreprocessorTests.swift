@@ -30,6 +30,10 @@ struct DiarizationPreprocessorTests {
             #expect(outFile.fileFormat.channelCount == 1)
             #expect(outFile.fileFormat.commonFormat == .pcmFormatFloat32)
             #expect(outFile.length > 0)
+            #if !targetEnvironment(simulator)
+            let attributes = try FileManager.default.attributesOfItem(atPath: outURL.path)
+            #expect(attributes[.protectionKey] as? FileProtectionType == .completeUnlessOpen)
+            #endif
         }
     }
 

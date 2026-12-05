@@ -141,6 +141,7 @@ actor AudioPreprocessor: AudioPreprocessing {
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
         ]
         let outFile = try AVAudioFile(forWriting: outURL, settings: outSettings)
+        try RecordingProtection.applyAndVerify(to: outURL)
 
         // Effects are held here so `afterStart` can reach their audio units:
         // `engine.start()` is what initializes them, so parameters can only be

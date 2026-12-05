@@ -283,6 +283,12 @@ actor DiarizationPreprocessor {
             AVLinearPCMIsNonInterleaved: false
         ]
         let outFile = try AVAudioFile(forWriting: outURL, settings: settings)
+        do {
+            try RecordingProtection.applyAndVerify(to: outURL)
+        } catch {
+            try? FileManager.default.removeItem(at: outURL)
+            throw error
+        }
         guard let format = AVAudioFormat(
             commonFormat: .pcmFormatFloat32,
             sampleRate: Self.targetSampleRate,

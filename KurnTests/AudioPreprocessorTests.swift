@@ -24,6 +24,10 @@ struct AudioPreprocessorTests {
             #expect(outFile.fileFormat.sampleRate == 16_000)
             #expect(outFile.fileFormat.channelCount == 1)
             #expect(outFile.length > 0)
+            #if !targetEnvironment(simulator)
+            let attributes = try FileManager.default.attributesOfItem(atPath: outURL.path)
+            #expect(attributes[.protectionKey] as? FileProtectionType == .completeUnlessOpen)
+            #endif
         }
     }
 

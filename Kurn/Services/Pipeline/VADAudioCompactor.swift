@@ -106,6 +106,12 @@ struct VADAudioCompactor: Sendable {
 
         let outURL = Self.tempURL()
         let outFile = try AVAudioFile(forWriting: outURL, settings: Self.aacSettings(sampleRate: sampleRate))
+        do {
+            try RecordingProtection.applyAndVerify(to: outURL)
+        } catch {
+            cleanup(outURL)
+            throw error
+        }
         let outFormat = outFile.processingFormat
 
         var map: [TimelineSegment] = []
@@ -170,6 +176,12 @@ struct VADAudioCompactor: Sendable {
 
         let outURL = tempURL()
         let outFile = try AVAudioFile(forWriting: outURL, settings: aacSettings(sampleRate: sampleRate))
+        do {
+            try RecordingProtection.applyAndVerify(to: outURL)
+        } catch {
+            try? FileManager.default.removeItem(at: outURL)
+            throw error
+        }
         do {
             let written = try streamRegion(file: file, startSec: 0, endSec: seconds, to: outFile)
             guard written > 0 else {

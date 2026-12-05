@@ -164,6 +164,7 @@ struct PlaybackEnhancementRenderer: Sendable {
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
         ]
         let outFile = try AVAudioFile(forWriting: outURL, settings: settings)
+        try RecordingProtection.applyAndVerify(to: outURL)
 
         // Held outside the chain builder so `afterStart` can reach their audio
         // units: `engine.start()` is what initializes them, so parameters can only
