@@ -96,9 +96,13 @@ actor EnergyVAD: VoiceActivityDetecting {
         var result: [Float] = []
         var carry: [Float] = []
 
-        while true {
+        // Ask only for the frames that remain: `AVAudioFile.read` past the end
+        // throws instead of returning zero frames, which would discard every
+        // frame measured so far.
+        while file.framePosition < file.length {
+            let wanted = AVAudioFrameCount(min(Int64(chunkCapacity), file.length - file.framePosition))
             buffer.frameLength = 0
-            try file.read(into: buffer)
+            try file.read(into: buffer, frameCount: wanted)
             let read = Int(buffer.frameLength)
             if read == 0 { break }
             guard let channelData = buffer.floatChannelData else { break }
