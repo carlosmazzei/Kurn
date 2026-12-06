@@ -4097,6 +4097,17 @@ On a day (evolution), Compare and Contexts (lanes).
   Each lane is named at its top left, and every relationship row and node label names its context in
   words, so lanes are never told apart by position or colour alone. Nothing is filtered: Contexts shows
   what All shows.
+- **Zoom, pan and scope.** `KnowledgeGraphViewport` (Application, tested) zooms 1–4× about a pinch's anchor and
+  pans once zoomed, in fractions of the canvas, clamped so the drawing always covers it; positions spread apart while
+  marks and names keep their size. A double tap zooms in on a place or back to the whole graph, and buttons (zoom in and
+  out, centre on the selected node, show everything) do the same without a pinch. At the fitted size a drag is left to
+  the page's scroll. A header above the drawing (`KnowledgeGraphPresentation.scope`) names the centre and which of the
+  reader's selected meetings the shown relationships come from ("From 2 of 3 meetings: …"), with "Choose meetings"
+  where the reader has a picker: the graph never reads beyond the selection.
+- **Expanding in place.** A node with more relationships than are shown offers "Show its relationships" (also a
+  VoiceOver action on its node): `KnowledgeGraph.Query.expanding` adds that node's direct neighbours one step deeper
+  (up to 6 expanded nodes, 20 nodes and 40 edges each on top of the walk's bounds, a cut reported as truncation), and
+  the nodes already shown keep their places. Recentring starts over.
 - Not yet: graph performance targets measured on a physical device.
 
 ### Knowledge tools for Ask (K5.1)

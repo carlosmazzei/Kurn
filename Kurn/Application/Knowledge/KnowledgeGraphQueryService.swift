@@ -103,7 +103,9 @@ final class KnowledgeGraphQueryService {
     /// entity it was opened from when that centre is no longer in the read.
     func laidOut(_ exploration: KnowledgeGraphPresentation.Exploration, from entityID: UUID,
                  in read: KnowledgeBrowserRead) -> (graph: KnowledgeGraph, layout: KnowledgeGraphLayout)? {
-        if let shown = laidOut(exploration.options.query(root: exploration.root), in: read) { return shown }
+        if let shown = laidOut(exploration.options.query(root: exploration.root, expanding: exploration.expanded), in: read) {
+            return shown
+        }
         guard exploration.root != entityID else { return nil }
         return laidOut(exploration.options.query(root: entityID), in: read)
     }

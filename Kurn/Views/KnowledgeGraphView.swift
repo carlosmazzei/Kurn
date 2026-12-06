@@ -10,15 +10,18 @@ struct KnowledgeGraphView: View {
     let read: KnowledgeBrowserRead
     let service: KnowledgeGraphQueryService
     let entityID: UUID
+    /// Opens the reader's meeting picker; nil where the selection is fixed (a meeting's own Wiki).
+    var onChooseSources: (() -> Void)?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     /// Root, selection, filters and view; the service keeps it while the
     /// reader reloads, so a page opened from here comes back to the same graph.
     @State private var exploration: KnowledgeGraphPresentation.Exploration
 
-    init(read: KnowledgeBrowserRead, entityID: UUID, service: KnowledgeGraphQueryService) {
+    init(read: KnowledgeBrowserRead, entityID: UUID, service: KnowledgeGraphQueryService, onChooseSources: (() -> Void)? = nil) {
         self.read = read
         self.service = service
         self.entityID = entityID
+        self.onChooseSources = onChooseSources
         _exploration = State(initialValue: service.exploration(from: entityID))
     }
 
@@ -52,6 +55,7 @@ struct KnowledgeGraphView: View {
                          days: KnowledgeGraphPresentation.Days) -> some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
+                scopeCard(KnowledgeGraphPresentation.scope(scene, pages: read.pages, meetingTitles: read.meetingTitles))
                 modeCard(days: days)
                 if let legend = KnowledgeGraphPresentation.legend(exploration.mode) { footnote(legend) }
                 Picker(KnowledgeGraphPresentation.copy("view"), selection: Binding(get: { isList }, set: { exploration.showsList = $0 })) {
@@ -62,12 +66,16 @@ struct KnowledgeGraphView: View {
                 .padding(.top, 4)
                 .accessibilityIdentifier("knowledge.graph.view")
                 if !isList {
-                    KnowledgeGraphCanvas(scene: scene, selected: selected) { exploration.selected = $0 }
+                    KnowledgeGraphCanvas(scene: scene, selected: selected,
+                                         expandable: Set(scene.nodes.filter(exploration.canExpand).map(\.id)),
+                                         expanded: exploration.expanded,
+                                         onSelect: { exploration.selected = $0 }, onExpand: { exploration.expand($0) })
                         .aspectRatio(1, contentMode: .fit)
                         .frame(maxWidth: 520)
                         .padding(8)
                         .frame(maxWidth: .infinity)
                         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    footnote(KnowledgeGraphPresentation.copy("zoom_hint"))
                 }
                 summary(scene)
                 suggestionsCard(suggestions)
@@ -82,6 +90,25 @@ struct KnowledgeGraphView: View {
             .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
         }
         .knowledgeReadingSurface()
+    }
+
+    /// Which entity the graph is centred on and which selected meetings its relationships come from, with the
+    /// way to change that selection: the graph never reads beyond it.
+    private func scopeCard(_ header: KnowledgeGraphPresentation.ScopeHeader) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: header.title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("knowledge.graph.scope")
+            footnote(header.detail)
+            if let onChooseSources {
+                KnowledgeChipButton(title: KnowledgeBrowserCopy.text("choose_sources"), systemImage: "list.bullet",
+                                    action: onChooseSources)
+                    .padding(.top, 4)
+                    .accessibilityIdentifier("knowledge.graph.chooseSources")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .knowledgeCard()
     }
 
     /// The mode, and the days the evolution and compare modes read.
@@ -148,18 +175,9 @@ struct KnowledgeGraphView: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("knowledge.graph.selected")
             }
-            HStack(spacing: 8) {
-                NavigationLink(value: KnowledgeBrowserRoute.entity(node.id)) {
-                    KnowledgeChipLabel(title: KnowledgeGraphPresentation.copy("open_page"), systemImage: "doc.text")
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("knowledge.graph.openPage")
-                if !node.isRoot {
-                    KnowledgeChipButton(title: KnowledgeGraphPresentation.copy("recentre"), systemImage: "scope") {
-                        exploration.recentre(on: node.id)
-                    }
-                    .accessibilityIdentifier("knowledge.graph.recentre")
-                }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { nodeActions(node) }
+                VStack(alignment: .leading, spacing: 8) { nodeActions(node) }
             }
             ForEach(edges) { edge in
                 Divider().overlay(Theme.separator).accessibilityHidden(true)
@@ -174,6 +192,33 @@ struct KnowledgeGraphView: View {
             }
         }
         .knowledgeCard()
+    }
+
+    /// Open the page, centre the graph here, and show or hide the node's own relationships in place.
+    @ViewBuilder
+    private func nodeActions(_ node: KnowledgeGraphPresentation.Node) -> some View {
+        NavigationLink(value: KnowledgeBrowserRoute.entity(node.id)) {
+            KnowledgeChipLabel(title: KnowledgeGraphPresentation.copy("open_page"), systemImage: "doc.text")
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("knowledge.graph.openPage")
+        if !node.isRoot {
+            KnowledgeChipButton(title: KnowledgeGraphPresentation.copy("recentre"), systemImage: "scope") {
+                exploration.recentre(on: node.id)
+            }
+            .accessibilityIdentifier("knowledge.graph.recentre")
+        }
+        if exploration.canExpand(node) {
+            KnowledgeChipButton(title: KnowledgeGraphPresentation.copy("expand"), systemImage: "plus.circle") {
+                exploration.expand(node.id)
+            }
+            .accessibilityIdentifier("knowledge.graph.expand")
+        } else if exploration.expanded.contains(node.id) {
+            KnowledgeChipButton(title: KnowledgeGraphPresentation.copy("collapse"), systemImage: "minus.circle") {
+                exploration.collapse(node.id)
+            }
+            .accessibilityIdentifier("knowledge.graph.collapse")
+        }
     }
 
     /// What the stated claims suggest, only while inferred relationships are asked for.
@@ -278,193 +323,5 @@ struct KnowledgeGraphView: View {
             Label(KnowledgeGraphPresentation.copy("filter"), systemImage: "line.3.horizontal.decrease.circle")
         }
         .accessibilityIdentifier("knowledge.graph.filter")
-    }
-}
-
-/// The drawing itself and its hit-testing overlay. The canvas is decorative
-/// for assistive technologies; each node's button carries its name and state.
-private struct KnowledgeGraphCanvas: View {
-    let scene: KnowledgeGraphPresentation.Scene
-    let selected: UUID
-    let onSelect: (UUID) -> Void
-    private let radius: CGFloat = 9
-
-    /// One arrowhead to draw once the nodes are down: the line's end, its control point when it bows, the node it
-    /// points at and its colour.
-    private struct ArrowHead {
-        let from: CGPoint
-        let to: CGPoint
-        var control: CGPoint?
-        let target: UUID
-        let shading: GraphicsContext.Shading
-    }
-
-    var body: some View {
-        GeometryReader { geometry in
-            let size = geometry.size
-            ZStack(alignment: .topLeading) {
-                Canvas { context, size in draw(in: &context, size: size) }
-                    .accessibilityHidden(true)
-                ForEach(scene.nodes) { node in
-                    let point = KnowledgeGraphPresentation.point(node.point, in: size)
-                    Button { onSelect(node.id) } label: {
-                        Color.clear.frame(width: 44, height: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .position(point)
-                    .accessibilityLabel(KnowledgeGraphPresentation.label(node, scene: scene))
-                    .accessibilityAddTraits(node.id == selected ? .isSelected : [])
-                    .accessibilityIdentifier("knowledge.graph.node")
-                }
-            }
-        }
-    }
-
-    private func draw(in context: inout GraphicsContext, size: CGSize) {
-        drawLanes(in: &context, size: size)
-        let touching = Set(scene.edges(touching: selected).map(\.factID))
-        // The centre's label is measured first: its rectangle is what an arrowhead must clear.
-        var rootLabels: [UUID: GraphicsContext.ResolvedText] = [:]
-        var rootFrames: [UUID: CGRect] = [:]
-        for node in scene.nodes where node.isRoot {
-            let centre = KnowledgeGraphPresentation.point(node.point, in: size)
-            let resolved = context.resolve(Text(verbatim: node.name).font(Theme.captionEmphasized).foregroundStyle(Theme.onInk))
-            let width = max(resolved.measure(in: size).width + 18, radius * 2 + 10)
-            rootLabels[node.id] = resolved
-            rootFrames[node.id] = CGRect(x: centre.x - width / 2, y: centre.y - radius - 4, width: width, height: (radius + 4) * 2)
-        }
-        // Arrowheads are drawn after the nodes, so a node never covers one.
-        var heads: [ArrowHead] = []
-        for edge in scene.edges {
-            guard let source = scene.node(edge.sourceID), let target = scene.node(edge.targetID) else { continue }
-            let from = KnowledgeGraphPresentation.point(source.point, in: size)
-            let to = KnowledgeGraphPresentation.point(target.point, in: size)
-            var line = Path()
-            line.move(to: from)
-            line.addLine(to: to)
-            // Tentative claims are dashed, inferred ones dotted and negated ones crossed out: a
-            // shape, not only a colour, carries each state.
-            let style = StrokeStyle(lineWidth: touching.contains(edge.factID) ? 2.5 : 1.2, dash: edge.isTentative ? [6, 4] : edge.isInferred ? [1, 4] : [])
-            let shading: GraphicsContext.Shading = .color(touching.contains(edge.factID) ? Theme.ink : Theme.decorationTertiary)
-            context.stroke(line, with: shading, style: style)
-            heads.append(ArrowHead(from: from, to: to, target: target.id, shading: shading))
-            if edge.isNegated { context.stroke(cross(at: midpoint(from, to)), with: shading, lineWidth: 2) }
-            if let mark = stateMark(edge.state, at: along(from, to, 0.35)) { context.stroke(mark, with: shading, lineWidth: 2) }
-        }
-        // Derived relations are dotted and thin, drawn under the nodes: a shape, never only a colour. One that runs
-        // between a pair a stated claim already joins bows to a side, so the two stay two lines.
-        for relation in scene.derived {
-            guard let source = scene.node(relation.sourceID), let target = scene.node(relation.targetID) else { continue }
-            let from = KnowledgeGraphPresentation.point(source.point, in: size)
-            let to = KnowledgeGraphPresentation.point(target.point, in: size)
-            let control = scene.bows(relation) ? KnowledgeGraphGeometry.bowedControl(from: from, to: to) : nil
-            var line = Path()
-            line.move(to: from)
-            if let control { line.addQuadCurve(to: to, control: control) } else { line.addLine(to: to) }
-            let shading: GraphicsContext.Shading = .color(Theme.textSecondary)
-            context.stroke(line, with: shading, style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [0.5, 5]))
-            // The head sits on the path and follows it, curved or not.
-            heads.append(ArrowHead(from: from, to: to, control: control, target: target.id, shading: shading))
-        }
-        for node in scene.nodes {
-            let centre = KnowledgeGraphPresentation.point(node.point, in: size)
-            // The centre is an ink-filled rounded rect carrying its name; every
-            // other node is a paper circle with an ink stroke and the name below.
-            if node.isRoot, let resolved = rootLabels[node.id], let frame = rootFrames[node.id] {
-                context.fill(Path(roundedRect: frame, cornerRadius: 8), with: .color(Theme.ink))
-                context.draw(resolved, at: centre, anchor: .center)
-            } else {
-                let frame = CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)
-                let circle = Path(ellipseIn: frame)
-                context.fill(circle, with: .color(Theme.surface))
-                context.stroke(circle, with: .color(Theme.ink), lineWidth: 1.5)
-            }
-            if node.hasMore {
-                let outer = Path(ellipseIn: CGRect(x: centre.x - radius - 5, y: centre.y - radius - 5,
-                                                   width: (radius + 5) * 2, height: (radius + 5) * 2))
-                context.stroke(outer, with: .color(Theme.decorationTertiary), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
-            }
-            if node.id == selected {
-                let ring = Path(ellipseIn: CGRect(x: centre.x - radius - 9, y: centre.y - radius - 9,
-                                                  width: (radius + 9) * 2, height: (radius + 9) * 2))
-                context.stroke(ring, with: .color(Theme.textPrimary), lineWidth: 2.5)
-            }
-            if !node.isRoot {
-                context.draw(Text(verbatim: node.name).font(Theme.captionEmphasized).foregroundStyle(Theme.textPrimary),
-                             at: CGPoint(x: centre.x, y: centre.y + radius + 14), anchor: .center)
-            }
-        }
-        for head in heads {
-            context.fill(arrowhead(head, clearing: rootFrames[head.target]), with: head.shading)
-        }
-    }
-
-    /// Lines between the context lanes, and each lane's name at its top left.
-    private func drawLanes(in context: inout GraphicsContext, size: CGSize) {
-        let count = CGFloat(scene.lanes.count)
-        for (index, lane) in scene.lanes.enumerated() {
-            let top = CGFloat(index) / count * size.height
-            if index > 0 {
-                var line = Path()
-                line.move(to: CGPoint(x: 0, y: top))
-                line.addLine(to: CGPoint(x: size.width, y: top))
-                context.stroke(line, with: .color(Theme.separator), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
-            }
-            context.draw(Text(verbatim: lane.title.uppercased()).font(Theme.caption2Emphasized).foregroundStyle(Theme.textTertiary),
-                         at: CGPoint(x: 6, y: top + 6), anchor: .topLeading)
-        }
-    }
-
-    private func midpoint(_ from: CGPoint, _ to: CGPoint) -> CGPoint { along(from, to, 0.5) }
-
-    private func along(_ from: CGPoint, _ to: CGPoint, _ fraction: CGFloat) -> CGPoint {
-        CGPoint(x: from.x + (to.x - from.x) * fraction, y: from.y + (to.y - from.y) * fraction)
-    }
-
-    /// The shape that marks an edge's state in the evolution and compare modes:
-    /// a plus for a relationship that started, a square for one that ended,
-    /// and a ring around either, or alone, for one that may not have held on a
-    /// day it is shown for (the footer and the rows say so in words).
-    private func stateMark(_ state: KnowledgeGraphPresentation.EdgeState?, at point: CGPoint) -> Path? {
-        guard let state else { return nil }
-        var path = Path()
-        switch state {
-        case .started:
-            path.move(to: CGPoint(x: point.x - 5, y: point.y))
-            path.addLine(to: CGPoint(x: point.x + 5, y: point.y))
-            path.move(to: CGPoint(x: point.x, y: point.y - 5))
-            path.addLine(to: CGPoint(x: point.x, y: point.y + 5))
-        case .ended:
-            path.addRect(CGRect(x: point.x - 4, y: point.y - 4, width: 8, height: 8))
-        case .holds, .kept:
-            break
-        }
-        if state.isUncertain { path.addEllipse(in: CGRect(x: point.x - 8, y: point.y - 8, width: 16, height: 16)) }
-        return path.isEmpty ? nil : path
-    }
-
-    private func cross(at point: CGPoint) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: point.x - 5, y: point.y - 5))
-        path.addLine(to: CGPoint(x: point.x + 5, y: point.y + 5))
-        path.move(to: CGPoint(x: point.x + 5, y: point.y - 5))
-        path.addLine(to: CGPoint(x: point.x - 5, y: point.y + 5))
-        return path
-    }
-
-    /// A small arrowhead on the target's rim, pointing in the claim's direction. When the target is the centre,
-    /// `frame` is its rectangle and the head stops at its edge instead of under it.
-    private func arrowhead(_ head: ArrowHead, clearing frame: CGRect? = nil) -> Path {
-        // No head where the line has no part outside the node (a relation that starts and ends on one point).
-        guard let placed = KnowledgeGraphGeometry.arrowPlacement(from: head.from, to: head.to, control: head.control,
-                                                                 radius: radius, clearing: frame) else { return Path() }
-        let tip = placed.tip, ux = placed.direction.dx, uy = placed.direction.dy
-        let base = CGPoint(x: tip.x - ux * 8, y: tip.y - uy * 8)
-        var path = Path()
-        path.move(to: tip)
-        path.addLine(to: CGPoint(x: base.x - uy * 4, y: base.y + ux * 4))
-        path.addLine(to: CGPoint(x: base.x + uy * 4, y: base.y - ux * 4))
-        path.closeSubpath()
-        return path
     }
 }

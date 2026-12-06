@@ -231,7 +231,7 @@ struct KnowledgeBrowserView: View {
             } else { KnowledgeBrowserUnavailable(scopeText: scopeChipText, onChooseSources: onChooseSources) }
         case let .graph(id):
             if read.pages.contains(where: { $0.entity.id == id }) {
-                KnowledgeGraphView(read: read, entityID: id, service: graphService)
+                KnowledgeGraphView(read: read, entityID: id, service: graphService, onChooseSources: onChooseSources)
             } else { KnowledgeBrowserUnavailable(scopeText: scopeChipText, onChooseSources: onChooseSources) }
         case .evidence:
             if let source = read.selectedEvidence {

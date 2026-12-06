@@ -77,6 +77,43 @@ struct KnowledgeGraphTests {
         #expect(zero.nodes.map(\.id) == [root] && zero.edges.isEmpty && zero.frontier == [root])
     }
 
+    @Test func expandingAShownNodeAddsItsNeighboursInPlace() throws {
+        var graph = Builder()
+        let root = graph.entity("Root"), near = graph.entity("Near"), far = graph.entity("Far"), farther = graph.entity("Farther")
+        graph.fact(root, .dependsOn, near)
+        graph.fact(near, .dependsOn, far)
+        graph.fact(far, .dependsOn, farther)
+        let index = try graph.index()
+        let expanded = try #require(index.query(Query(rootID: root, expanding: [near])))
+        #expect(expanded.nodes.map(\.id) == [root, near, far] && expanded.nodes.map(\.depth) == [0, 1, 2])
+        #expect(expanded.edges.count == 2 && expanded.frontier == [far] && !expanded.isTruncated)
+        // Far is shown once Near is expanded, so expanding both reaches Farther in one answer.
+        let chained = try #require(index.query(Query(rootID: root, expanding: [near, far])))
+        #expect(chained.nodes.map(\.id) == [root, near, far, farther] && chained.frontier.isEmpty)
+        // A node that is not shown, or the root, expands nothing; the root is dropped from the list.
+        let unshown = try #require(index.query(Query(rootID: root, expanding: [far, root])))
+        #expect(unshown.query.expanding == [far])
+        #expect(unshown.nodes.map(\.id) == [root, near] && unshown.frontier == [near])
+    }
+
+    @Test func expansionsAreBoundedAndSayWhenTheyCut() throws {
+        var graph = Builder()
+        let root = graph.entity("Root"), hub = graph.entity("Hub")
+        graph.fact(root, .dependsOn, hub)
+        for number in 0..<(Query.nodesPerExpansion + 3) {
+            let leaf = graph.entity("Leaf \(number)")
+            graph.fact(hub, .dependsOn, leaf)
+        }
+        let index = try graph.index()
+        let expanded = try #require(index.query(Query(rootID: root, expanding: [hub])))
+        #expect(expanded.nodes.count == 2 + Query.nodesPerExpansion)
+        #expect(expanded.isTruncated && expanded.frontier == [hub])
+        let many = Set((0..<10).map { _ in UUID() })
+        let bounded = Query(rootID: root, expanding: many).expanding
+        #expect(bounded.count == Query.maximumExpansions)
+        #expect(bounded == bounded.sorted { $0.uuidString < $1.uuidString })
+    }
+
     @Test func nodeAndEdgeBoundsTruncateAndKeepTheNearestFirst() throws {
         var graph = Builder()
         let root = graph.entity("Root")

@@ -16,9 +16,9 @@ enum KnowledgeGraphPresentation {
         /// Claims a model inferred are off until the reader asks for them.
         var includesInferred = false
 
-        func query(root: UUID) -> KnowledgeGraph.Query {
+        func query(root: UUID, expanding: Set<UUID> = []) -> KnowledgeGraph.Query {
             KnowledgeGraph.Query(rootID: root, depth: depth, includesTentative: includesTentative, includesNegated: includesNegated,
-                                 includesInferred: includesInferred)
+                                 includesInferred: includesInferred, expanding: expanding)
         }
     }
 
@@ -39,6 +39,8 @@ enum KnowledgeGraphPresentation {
         var to: Date?
         /// Read each day with only what had been recorded by its end.
         var asKnownThen = false
+        /// Shown nodes whose own relationships were added in place; cleared on recentring.
+        var expanded: Set<UUID> = []
 
         init(root: UUID) {
             self.root = root
@@ -48,6 +50,23 @@ enum KnowledgeGraphPresentation {
         mutating func recentre(on id: UUID) {
             root = id
             selected = id
+            expanded = []
+        }
+
+        /// Whether `node` can show its own relationships in place: it has more than are shown, is not the centre,
+        /// is not expanded yet and the query's expansion bound is not reached.
+        func canExpand(_ node: Node) -> Bool {
+            node.hasMore && !node.isRoot && !expanded.contains(node.id) && expanded.count < KnowledgeGraph.Query.maximumExpansions
+        }
+
+        mutating func expand(_ id: UUID) {
+            guard id != root, expanded.count < KnowledgeGraph.Query.maximumExpansions else { return }
+            expanded.insert(id)
+            selected = id
+        }
+
+        mutating func collapse(_ id: UUID) {
+            expanded.remove(id)
         }
     }
 
@@ -177,10 +196,11 @@ enum KnowledgeGraphPresentation {
     }
 
     /// The accessibility label of a node's hit target.
-    static func label(_ node: Node, scene: Scene) -> String {
+    static func label(_ node: Node, scene: Scene, expanded: Bool = false) -> String {
         var parts = [node.name, String(format: copy("connections"), scene.edges(touching: node.id).count)]
         if let lane = node.lane { parts.append(String(format: copy("in_context"), lane)) }
         if node.isRoot { parts.append(copy("centre")) }
+        if expanded { parts.append(copy("expanded")) }
         if node.hasMore { parts.append(copy("has_more")) }
         return parts.joined(separator: ", ")
     }
