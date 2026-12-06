@@ -55,7 +55,7 @@
           "speaker": "Speaker 1",
           "startMs": 13000,
           "endMs": 18000,
-          "text": "Sam Ortega will draft the data retention policy."
+          "text": "From today Sam Ortega will draft the data retention policy."
         },
         {
           "id": "s4",
@@ -187,7 +187,7 @@
             "segmentIDs": [
               "s3"
             ],
-            "quote": "Sam Ortega will draft the data retention policy."
+            "quote": "From today Sam Ortega will draft the data retention policy."
           }
         ]
       },

@@ -14,6 +14,12 @@ public enum KnowledgeReviewProjection {
     public static let limit = 1_024
 
     public static func hints(pages: [KnowledgeWikiPage]) throws -> [KnowledgeReviewHint] {
+        try review(pages: pages).hints
+    }
+
+    /// The hints, and whether `replacementLimit` left replacement hints out. Conflict and date hints are never cut:
+    /// past `limit` the whole review is refused, as before.
+    public static func review(pages: [KnowledgeWikiPage]) throws -> (hints: [KnowledgeReviewHint], replacementsTruncated: Bool) {
         guard pages.count <= KnowledgeWikiProjector.entityLimit else { throw KnowledgeMaintenanceError.limitExceeded }
         var entries: [UUID: KnowledgeWikiPage.Entry] = [:]
         for entry in pages.flatMap({ $0.sections.flatMap(\.entries) }) {
@@ -41,9 +47,9 @@ public enum KnowledgeReviewProjection {
         for group in groups.values where Set(group.map { $0.qualifiers.polarity }).count > 1 {
             result.append(.init(kind: .conflict, assertionIDs: group.map(\.id).sorted { $0.uuidString < $1.uuidString }))
         }
-        result += replacementHints(Array(entries.values))
         guard result.count <= limit else { throw KnowledgeMaintenanceError.limitExceeded }
-        return result.sorted { $0.id < $1.id }
+        let replacements = replacementHints(Array(entries.values))
+        return ((result + replacements.hints).sorted { $0.id < $1.id }, replacements.truncated)
     }
 
     private struct ClaimKey: Hashable {

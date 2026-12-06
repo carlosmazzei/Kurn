@@ -67,7 +67,7 @@ enum KnowledgeReviewRows {
         let canMutate = (try? auth.authorize(classifications: sources.map(\.contextClassification), operation: .extraction)) != nil
         return KnowledgeReviewRead(snapshot: snapshot, candidates: candidates + dismissed, merges: merges,
             warnings: warnings.items, evidenceUnavailable: warnings.unavailable,
-            isTruncated: truncated, allowsMutation: canMutate)
+            isTruncated: truncated || warnings.truncated, allowsMutation: canMutate)
     }
 
     private static func value(_ id: UUID, pool: KnowledgeEntityResolutionRows.Pool) throws -> KnowledgeEntityResolutionValue? {
@@ -78,7 +78,7 @@ enum KnowledgeReviewRows {
             aliases: try KnowledgeEntityResolutionRows.decode([String].self, row.aliasesData))
     }
 
-    private static func warnings(sources: [KnowledgeStoreSnapshot], in context: ModelContext) throws -> (items: [KnowledgeReviewRead.Warning], unavailable: Bool) {
+    private static func warnings(sources: [KnowledgeStoreSnapshot], in context: ModelContext) throws -> (items: [KnowledgeReviewRead.Warning], unavailable: Bool, truncated: Bool) {
         do {
             var maintenance = KnowledgeMaintenanceInput(revision: try KnowledgeStoreRows.latestRevision(in: context))
             for source in sources { _ = try KnowledgeMaintenanceRows.compilation(source: source, input: &maintenance, in: context) }
@@ -87,14 +87,15 @@ enum KnowledgeReviewRows {
             let pages = try KnowledgeWikiProjector.project(wiki)
             let entries = pages.flatMap { $0.sections.flatMap(\.entries) }
             let byID = Dictionary(entries.map { ($0.fact.id, $0) }, uniquingKeysWith: { first, _ in first })
-            return (try KnowledgeReviewProjection.hints(pages: pages).map { hint in
+            let review = try KnowledgeReviewProjection.review(pages: pages)
+            return (review.hints.map { hint in
                 KnowledgeReviewRead.Warning(id: hint.id, kind: hint.kind, entries: hint.assertionIDs.compactMap { byID[$0] })
-            }, needsInspection)
+            }, needsInspection, review.replacementsTruncated)
         } catch is CancellationError { throw CancellationError() }
         catch {
             if KnowledgeMaintenanceRows.isFuture(error) || (error as? KnowledgeMaintenanceError) == .limitExceeded { throw error }
             // Never present a broken citation's raw payload as evidence.
-            return ([], true)
+            return ([], true, false)
         }
     }
 }

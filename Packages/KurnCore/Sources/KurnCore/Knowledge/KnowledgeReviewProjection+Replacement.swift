@@ -33,15 +33,23 @@ extension KnowledgeReviewProjection {
         let lower: Date
         let upper: Date
         let detail: Detail
-        let statesEnd: Bool
+        /// The upper bound of the stated end's period, when one is stated.
+        let end: Date?
     }
 
-    /// For each subject and predicate, every pair of consecutive dated statements (in stated order) whose
-    /// later one names something else and starts wholly after the earlier one's stated start: for a
-    /// `replaceable` predicate always, for a single-valued one only when the later statement states its own
-    /// end. Only established, positive, stated (not inferred) claims count, so work done on an action, a
-    /// proposal, a denial or a restatement of the same value never raises one.
-    static func replacementHints(_ entries: [KnowledgeWikiPage.Entry]) -> [KnowledgeReviewHint] {
+    /// The most replacement hints kept, best first: each later statement names at most one, so a selection's
+    /// handovers stay readable and never crowd out the inbox's other hints or its identity decisions.
+    public static let replacementLimit = 256
+
+    /// For each subject and predicate, each dated statement that names something else than every statement of
+    /// the latest earlier start wholly before it, paired with the first of those (by ID): for a `replaceable`
+    /// predicate always, for a single-valued one only when the later statement states its own end and the earlier
+    /// one had not stated an end before the later one began. Statements with the same start are not ordered, so a
+    /// same-day restatement never hides a handover beside it. Only established, positive, stated (not inferred)
+    /// claims count, so work done on an action, a proposal, a denial or a restatement of the same value never
+    /// raises one. Returns at most `replacementLimit` hints, earliest later statement first, and whether any
+    /// were left out.
+    static func replacementHints(_ entries: [KnowledgeWikiPage.Entry]) -> (hints: [KnowledgeReviewHint], truncated: Bool) {
         var slots: [Slot: [Statement]] = [:]
         for entry in entries {
             let fact = entry.fact, qualifiers = fact.qualifiers
@@ -51,21 +59,26 @@ extension KnowledgeReviewProjection {
                   !KnowledgeTemporalReducer.tentative.contains(qualifiers.modality),
                   let start = qualifiers.validFrom?.bounds else { continue }
             let detail: Detail = entry.object.map { .entity($0.id) } ?? .value(fact.value)
+            // A stated end too imprecise to place still counts as stated, never as already over.
+            let end = qualifiers.validTo.map { $0.bounds?.upper ?? .distantFuture }
             slots[Slot(subject: entry.subject.id, predicate: fact.predicate), default: []].append(
-                Statement(id: fact.id, lower: start.lower, upper: start.upper, detail: detail,
-                          statesEnd: qualifiers.validTo != nil))
+                Statement(id: fact.id, lower: start.lower, upper: start.upper, detail: detail, end: end))
         }
-        var hints: [KnowledgeReviewHint] = []
+        var found: [(later: Statement, hint: KnowledgeReviewHint)] = []
         for (slot, statements) in slots {
-            let ordered = statements.sorted {
-                ($0.lower, $0.upper, $0.id.uuidString) < ($1.lower, $1.upper, $1.id.uuidString)
-            }
-            for (earlier, later) in zip(ordered, ordered.dropFirst())
-            where later.detail != earlier.detail && later.lower >= earlier.upper
-                && (replaceable.contains(slot.predicate) || later.statesEnd) {
-                hints.append(.init(kind: .possibleReplacement, assertionIDs: [earlier.id, later.id]))
+            for later in statements {
+                if !replaceable.contains(slot.predicate), later.end == nil { continue }
+                let before = statements.filter { $0.upper <= later.lower }
+                guard let latest = before.map(\.lower).max() else { continue }
+                let previous = before.filter { $0.lower == latest }.sorted { $0.id.uuidString < $1.id.uuidString }
+                guard !previous.contains(where: { $0.detail == later.detail }),
+                      let earlier = previous.first(where: { earlier in
+                          replaceable.contains(slot.predicate) || (earlier.end.map { $0 > later.lower } ?? true)
+                      }) else { continue }
+                found.append((later, .init(kind: .possibleReplacement, assertionIDs: [earlier.id, later.id])))
             }
         }
-        return hints
+        let ordered = found.sorted { ($0.later.lower, $0.later.id.uuidString) < ($1.later.lower, $1.later.id.uuidString) }
+        return (ordered.prefix(replacementLimit).map(\.hint), ordered.count > replacementLimit)
     }
 }
