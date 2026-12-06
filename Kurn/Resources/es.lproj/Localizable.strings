@@ -1565,6 +1565,8 @@
 "knowledge.review.open_evidence" = "Abrir pasaje de origen";
 "knowledge.review.conflict" = "Posible conflicto";
 "knowledge.review.date" = "Revisar precisión de fecha";
+"knowledge.review.replacement" = "Posible sustitución";
+"knowledge.review.replacement_detail" = "Un pasaje posterior indica otra persona u otro elemento para el mismo papel. No se cambió nada: comprueba si sustituyó al anterior o si ambos siguen vigentes.";
 "knowledge.review.history" = "Historial";
 "knowledge.review.undone" = "Fusión deshecha";
 "knowledge.review.undo" = "Deshacer fusión";

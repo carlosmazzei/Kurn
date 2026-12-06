@@ -1565,6 +1565,8 @@
 "knowledge.review.open_evidence" = "Quellpassage öffnen";
 "knowledge.review.conflict" = "Möglicher Konflikt";
 "knowledge.review.date" = "Datumsgenauigkeit prüfen";
+"knowledge.review.replacement" = "Mögliche Ablösung";
+"knowledge.review.replacement_detail" = "Eine spätere Passage nennt eine andere Person oder Sache für dieselbe Rolle. Es wurde nichts geändert: Prüfe, ob sie die frühere abgelöst hat oder ob beide weiter gelten.";
 "knowledge.review.history" = "Verlauf";
 "knowledge.review.undone" = "Zusammenführung rückgängig gemacht";
 "knowledge.review.undo" = "Zusammenführung rückgängig machen";

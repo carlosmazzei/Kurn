@@ -1565,6 +1565,8 @@
 "knowledge.review.open_evidence" = "Abrir passagem de origem";
 "knowledge.review.conflict" = "Possível conflito";
 "knowledge.review.date" = "Precisão da data para revisar";
+"knowledge.review.replacement" = "Possível substituição";
+"knowledge.review.replacement_detail" = "Uma passagem posterior indica outra pessoa ou outro item para o mesmo papel. Nada foi alterado: verifique se substituiu o anterior ou se ambos continuam valendo.";
 "knowledge.review.history" = "Histórico";
 "knowledge.review.undone" = "Merge desfeito";
 "knowledge.review.undo" = "Desfazer merge";

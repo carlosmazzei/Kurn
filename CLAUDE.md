@@ -3113,7 +3113,8 @@ empty state. See "Visual system" for the rule.
   set claims (negation, irony, homonyms, wrong speaker, provisional decisions,
   relative dates, late arrival, reopening, supersession, units, corrected
   transcripts, prompt injection, external contexts, forecasts that are not
-  decisions) is structurally present: every case names the segments that
+  decisions; G4's work that is not ownership, a later assignment, statuses on
+  different days, a later restatement) is structurally present: every case names the segments that
   exhibit it (`caseSegments`), each of those is cited as evidence or named by a
   refusal (a refusal must name it for irony, injection, wrong speaker,
   provisional decisions and forecasts), every refusal quotes its tempting span
@@ -3451,7 +3452,12 @@ presented as calibrated confidence.
 
 `KnowledgeReviewProjection` generates deterministic inspection hints for exact
 opposing polarities with matching entity/predicate/value/modality/claim kind and
-compatible stated intervals, and for dates stated at month precision. It does
+compatible stated intervals, and for dates stated at month precision. A
+"possible replacement" hint (G4, `KnowledgeReviewProjection+Replacement`) lists, earlier claim first, two
+consecutive dated statements of one subject and predicate that name something else on a later day: always for
+`assignedTo` (the reducer keeps both assignees), and for a single-valued predicate only when the later one states
+its own end (whether the earlier status resumes). Only established, positive, stated claims count, so work on a
+project, a proposal, a denial or a restatement raises none. It does
 not select a current truth, infer a day, or rewrite assertions. Dates absent from
 the source remain absent. Temporal/event reasoning and resolution follow K3.
 Source warning passages open an ID-only evidence route through the fresh reader.

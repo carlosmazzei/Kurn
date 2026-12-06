@@ -1565,6 +1565,8 @@
 "knowledge.review.open_evidence" = "Ouvrir le passage source";
 "knowledge.review.conflict" = "Conflit possible";
 "knowledge.review.date" = "Précision de date à vérifier";
+"knowledge.review.replacement" = "Remplacement possible";
+"knowledge.review.replacement_detail" = "Un passage ultérieur désigne une autre personne ou un autre élément pour le même rôle. Rien n’a été modifié : vérifiez s’il a remplacé le précédent ou si les deux restent valables.";
 "knowledge.review.history" = "Historique";
 "knowledge.review.undone" = "Fusion annulée";
 "knowledge.review.undo" = "Annuler la fusion";

@@ -3,7 +3,8 @@ import Foundation
 /// Review hints, never a temporal state or an assertion of which source is true.
 /// Input pages have already passed the canonical evidence reader.
 public struct KnowledgeReviewHint: Equatable, Sendable, Identifiable {
-    public enum Kind: String, Sendable { case conflict, uncertainDate }
+    /// `possibleReplacement` lists the earlier claim first, then the later one that may replace it.
+    public enum Kind: String, Sendable { case conflict, uncertainDate, possibleReplacement }
     public let kind: Kind
     public let assertionIDs: [UUID]
     public var id: String { kind.rawValue + ":" + assertionIDs.map(\.uuidString).joined(separator: ":") }
@@ -40,6 +41,7 @@ public enum KnowledgeReviewProjection {
         for group in groups.values where Set(group.map { $0.qualifiers.polarity }).count > 1 {
             result.append(.init(kind: .conflict, assertionIDs: group.map(\.id).sorted { $0.uuidString < $1.uuidString }))
         }
+        result += replacementHints(Array(entries.values))
         guard result.count <= limit else { throw KnowledgeMaintenanceError.limitExceeded }
         return result.sorted { $0.id < $1.id }
     }

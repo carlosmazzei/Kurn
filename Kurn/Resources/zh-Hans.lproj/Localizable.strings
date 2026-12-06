@@ -1565,6 +1565,8 @@
 "knowledge.review.open_evidence" = "打开来源段落";
 "knowledge.review.conflict" = "可能存在冲突";
 "knowledge.review.date" = "需要审核日期精度";
+"knowledge.review.replacement" = "可能已被替换";
+"knowledge.review.replacement_detail" = "后来的段落为同一角色指定了另一个人或事物。未做任何更改：请检查它是否替换了之前的内容，或两者是否仍然有效。";
 "knowledge.review.history" = "历史记录";
 "knowledge.review.undone" = "已撤销合并";
 "knowledge.review.undo" = "撤销合并";

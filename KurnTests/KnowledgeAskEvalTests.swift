@@ -15,7 +15,7 @@ struct KnowledgeAskEvalTests {
     nonisolated static let environment = ProcessInfo.processInfo.environment
     nonisolated static let isEnabled = environment["KURN_ASK_EVAL"] == "1"
 
-    private static let fixtureNames = ["en-moved-deadline", "en-platform-review", "en-three-contexts",
+    private static let fixtureNames = ["en-moved-deadline", "en-ownership-handover", "en-platform-review", "en-three-contexts",
                                        "pt-corrected-transcript", "pt-provisioning-timeline"]
 
     // MARK: Offline

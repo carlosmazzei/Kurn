@@ -1565,6 +1565,8 @@
 "knowledge.review.open_evidence" = "Open source passage";
 "knowledge.review.conflict" = "Possible conflict";
 "knowledge.review.date" = "Date precision needs review";
+"knowledge.review.replacement" = "Possible replacement";
+"knowledge.review.replacement_detail" = "A later passage names someone or something else for the same role. Nothing was changed: check whether it replaced the earlier one or both still hold.";
 "knowledge.review.history" = "History";
 "knowledge.review.undone" = "Merge undone";
 "knowledge.review.undo" = "Undo merge";

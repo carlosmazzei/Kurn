@@ -1565,6 +1565,8 @@
 "knowledge.review.open_evidence" = "Apri passaggio originale";
 "knowledge.review.conflict" = "Possibile conflitto";
 "knowledge.review.date" = "Precisione della data da verificare";
+"knowledge.review.replacement" = "Possibile sostituzione";
+"knowledge.review.replacement_detail" = "Un passaggio successivo indica un’altra persona o un altro elemento per lo stesso ruolo. Non è stato modificato nulla: verifica se ha sostituito il precedente o se valgono entrambi.";
 "knowledge.review.history" = "Cronologia";
 "knowledge.review.undone" = "Unione annullata";
 "knowledge.review.undo" = "Annulla unione";
