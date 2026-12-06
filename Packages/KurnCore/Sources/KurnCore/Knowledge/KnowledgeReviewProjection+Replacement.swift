@@ -66,13 +66,24 @@ extension KnowledgeReviewProjection {
         }
         var found: [(later: Statement, hint: KnowledgeReviewHint)] = []
         for (slot, statements) in slots {
-            for later in statements {
+            // One sweep: later statements in start order, earlier ones joining once their whole start is past.
+            let byStart = statements.sorted { ($0.lower, $0.id.uuidString) < ($1.lower, $1.id.uuidString) }
+            let byStartEnd = statements.sorted { ($0.upper, $0.id.uuidString) < ($1.upper, $1.id.uuidString) }
+            var next = 0, latest: Date?, previous: [Statement] = []
+            for later in byStart {
+                while next < byStartEnd.count, byStartEnd[next].upper <= later.lower {
+                    let joining = byStartEnd[next]
+                    if latest.map({ joining.lower > $0 }) ?? true {
+                        latest = joining.lower
+                        previous = [joining]
+                    } else if joining.lower == latest {
+                        previous.append(joining)
+                    }
+                    next += 1
+                }
                 if !replaceable.contains(slot.predicate), later.end == nil { continue }
-                let before = statements.filter { $0.upper <= later.lower }
-                guard let latest = before.map(\.lower).max() else { continue }
-                let previous = before.filter { $0.lower == latest }.sorted { $0.id.uuidString < $1.id.uuidString }
                 guard !previous.contains(where: { $0.detail == later.detail }),
-                      let earlier = previous.first(where: { earlier in
+                      let earlier = previous.sorted(by: { $0.id.uuidString < $1.id.uuidString }).first(where: { earlier in
                           replaceable.contains(slot.predicate) || (earlier.end.map { $0 > later.lower } ?? true)
                       }) else { continue }
                 found.append((later, .init(kind: .possibleReplacement, assertionIDs: [earlier.id, later.id])))
