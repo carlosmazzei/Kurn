@@ -58,3 +58,56 @@ struct KnowledgeCorroborationTests {
         #expect(forward.first?.edge == edges.first && backward.first?.edge == edges.last)
     }
 }
+
+/// G5 in search: the same statement's assertion documents fold into one hit; pages and aliases never fold.
+struct KnowledgeSearchCorroborationTests {
+    private static func fact(_ subject: UUID, _ predicate: KnowledgePredicate, object: UUID? = nil, value: KnowledgeTypedValue? = nil,
+                             meeting: UUID, polarity: KnowledgePolarity = .positive) -> KnowledgeWikiSnapshot.Fact {
+        .init(id: UUID(), subjectID: subject, predicate: predicate, objectID: object, value: value,
+              qualifiers: .init(modality: .reported, polarity: polarity, claimKind: .internalStatusReport, authority: .attributed,
+                                confidence: .medium, review: .machineExtracted),
+              source: .init(meetingID: meeting, recordedAt: KnowledgeFixtureTimeline.date("2026-03-01"), evidence: [
+                  .init(id: UUID(), recordingID: UUID(), segmentIDs: ["s1"], quote: "The portal is blocked by the team.",
+                        startMs: 0, endMs: 500, attributedSpeaker: "Speaker 1"),
+              ]))
+    }
+
+    @Test func aStatementFromTwoMeetingsIsOneHitAndADifferentOneIsNot() throws {
+        let first = UUID(), second = UUID(), team = UUID(), portal = UUID()
+        let facts = [
+            Self.fact(team, .blocks, object: portal, meeting: first), Self.fact(team, .blocks, object: portal, meeting: second),
+            Self.fact(team, .blocks, object: portal, meeting: second, polarity: .negative),
+            Self.fact(portal, .hasStatus, value: .enumeration("blocked"), meeting: first),
+            Self.fact(portal, .hasStatus, value: .enumeration("blocked"), meeting: second),
+            Self.fact(portal, .hasStatus, value: .enumeration("open"), meeting: second),
+        ]
+        let snapshot = KnowledgeWikiSnapshot(revision: 1, entities: [.init(id: team, kind: .team, name: "Platform team"),
+                                                                     .init(id: portal, kind: .project, name: "Portal")],
+                                             facts: facts)
+        let index = try KnowledgeSearchIndex(pages: try KnowledgeWikiProjector.project(snapshot), meetingIDs: [first, second])
+        let results = try index.search(query: "portal", limit: 100)
+        let hits = KnowledgeSearchIndex.folding(results)
+        let assertions = hits.filter { $0.document.kind == .assertion }
+        // blocks ×2, NOT blocks, blocked ×2, open: four statements.
+        #expect(results.filter { $0.kind == .assertion }.count == 6 && assertions.count == 4)
+        #expect(assertions.filter(\.isCorroborated).count == 2)
+        #expect(assertions.filter(\.isCorroborated).allSatisfy { $0.meetingIDs == [first, second] && $0.assertionIDs.count == 2 })
+        #expect(Set(assertions.flatMap(\.assertionIDs)) == Set(facts.map(\.id)))
+        #expect(hits.filter { $0.document.kind != .assertion }.allSatisfy { $0.also.isEmpty })
+        #expect(results.filter { $0.kind != .assertion }.allSatisfy { $0.statement == nil })
+        #expect(KnowledgeSearchIndex.folding([]).isEmpty)
+    }
+
+    @Test func valueStatementsAreKeyedByTypeAndValue() {
+        let subject = UUID()
+        func key(_ value: KnowledgeTypedValue?) -> String {
+            KnowledgeCorroboration.statement(subjectID: subject, predicate: .hasStatus, objectID: nil, value: value,
+                                             polarity: .positive, modality: .reported)
+        }
+        let values: [KnowledgeTypedValue?] = [.string("open"), .enumeration("open"), .number(2, unit: "weeks"), .number(2, unit: nil),
+                                              .boolean(true), KnowledgeTemporalValue(text: "2026-11-12", precision: .day).map { .date($0) },
+                                              nil]
+        #expect(Set(values.map(key)).count == values.count)
+        #expect(key(.enumeration("open")) == key(.enumeration("open")))
+    }
+}

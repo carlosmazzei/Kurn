@@ -47,10 +47,29 @@ public enum KnowledgeCorroboration {
 
     /// What an edge states, independent of which meeting stated it.
     static func statement(_ edge: KnowledgeGraph.Edge) -> String {
-        var ends = [edge.sourceID.uuidString, edge.targetID.uuidString]
-        if edge.predicate.rule.isSymmetric { ends.sort() }
-        return [ends[0], edge.predicate.rawValue, ends[1], edge.polarity.rawValue,
-                edge.isTentative ? "tentative" : "established", edge.modality == .inferred ? "inferred" : "stated"]
+        statement(subjectID: edge.sourceID, predicate: edge.predicate, objectID: edge.targetID, value: nil,
+                  polarity: edge.polarity, modality: edge.modality)
+    }
+
+    /// What a claim states, independent of which meeting stated it: its ends (either order for a symmetric
+    /// predicate) or value, predicate and polarity, with tentative and inferred claims kept apart.
+    public static func statement(subjectID: UUID, predicate: KnowledgePredicate, objectID: UUID?, value: KnowledgeTypedValue?,
+                                 polarity: KnowledgePolarity, modality: KnowledgeModality) -> String {
+        var ends = [subjectID.uuidString, objectID?.uuidString ?? valueKey(value)]
+        if objectID != nil, predicate.rule.isSymmetric { ends.sort() }
+        let tentative = KnowledgeTemporalReducer.tentative.contains(modality) ? "tentative" : "established"
+        return [ends[0], predicate.rawValue, ends[1], polarity.rawValue, tentative, modality == .inferred ? "inferred" : "stated"]
             .joined(separator: "|")
+    }
+
+    private static func valueKey(_ value: KnowledgeTypedValue?) -> String {
+        switch value {
+        case let .string(text): "string:" + text
+        case let .enumeration(text): "enum:" + text
+        case let .number(number, unit): "number:" + String(number) + ":" + (unit ?? "")
+        case let .boolean(flag): "boolean:" + String(flag)
+        case let .date(date): "date:" + date.text
+        case nil: "none"
+        }
     }
 }

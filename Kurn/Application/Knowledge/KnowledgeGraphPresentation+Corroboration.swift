@@ -33,8 +33,17 @@ extension KnowledgeGraphPresentation {
 
     /// "Stated in 3 meetings", or "Stated 2 times" when one meeting said it more than once.
     static func corroborationNotes(_ edge: Edge) -> [String] {
-        guard edge.factIDs.count > 1 else { return [] }
-        return edge.meetingCount > 1 ? [String(format: copy("corroborated"), edge.meetingCount)]
-            : [String(format: copy("restated"), edge.factIDs.count)]
+        corroborationNote(claims: edge.factIDs.count, meetings: edge.meetingCount).map { [$0] } ?? []
+    }
+
+    /// The same words for any folded statement, a search result included; nil for a single claim.
+    static func corroborationNote(claims: Int, meetings: Int) -> String? {
+        guard claims > 1 else { return nil }
+        return meetings > 1 ? String(format: copy("corroborated"), meetings) : String(format: copy("restated"), claims)
+    }
+
+    /// A folded search result's note: how many meetings, or times, its statement was made.
+    static func corroborationNote(_ hit: KnowledgeSearchHit) -> String? {
+        corroborationNote(claims: hit.assertionIDs.count, meetings: hit.meetingIDs.count)
     }
 }

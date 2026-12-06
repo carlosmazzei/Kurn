@@ -4113,7 +4113,12 @@ On a day (evolution), Compare and Contexts (lanes).
   tentative and inferred claims kept apart from established and stated ones, so a fold's claims are the temporal
   reducer's folded claim IDs. The edge lists every claim (`Edge.factIDs`), its row says "Stated in N meetings" (or "Stated
   N times") and lists each meeting with its own passage, oldest first. On a day, Compare and Contexts read per claim and
-  never fold. Search results and Ask's `get_graph` still list each claim.
+  never fold. Search folds too: each assertion search document carries its statement
+  (`KnowledgeSearchDocument.statement`) and `KnowledgeSearchIndex.folding` keeps the best-ranked one per statement with
+  the rest in `also` (pages and aliases never fold); the results list notes "Stated in N meetings" and the entity page
+  lists every claim. Ask's `get_graph` prints one edge line per statement (`edges: n (claims: m)` in the header, `stated
+  in N meetings, also <assertion> evidence <id>; …`) and `search_knowledge` one hit line per statement the same way, so
+  every folded claim and passage stays citable.
 - Not yet: graph performance targets measured on a physical device.
 
 ### Knowledge tools for Ask (K5.1)

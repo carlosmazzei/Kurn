@@ -145,7 +145,7 @@ enum ChatKnowledgeTools {
                 .search(query: query, limit: searchWindow)
             let window = hits.count >= searchWindow ? "top \(searchWindow) shown; refine the query for more" : "all matches"
             let output = ChatKnowledgeToolText.output(header: "knowledge search results (best first; \(window)):" + (scoped?.note ?? ""),
-                                                      lines: hits.map { ChatKnowledgeToolText.hit($0, query: query) },
+                                                      lines: KnowledgeSearchIndex.folding(hits).map { ChatKnowledgeToolText.hit($0, query: query) },
                                                       offset: params.offset, limit: params.limit, read: read)
             let metrics = output.metrics.merging([.searchResultLimit: searchWindow,
                                                   .searchWindowFull: hits.count >= searchWindow ? 1 : 0]) { _, new in new }

@@ -125,6 +125,27 @@ struct ChatKnowledgeStructureToolsTests {
         #expect(!plain.content.contains("- derived ") && !plain.content.contains("possible same_as"))
     }
 
+    @Test func theSameStatementFromTwoMeetingsIsOneGraphLineNamingBothClaims() async throws {
+        let first = Self.fact(Self.team, .blocks, object: Self.project)
+        let second = Self.fact(Self.team, .blocks, object: Self.project, meeting: Self.planning)
+        let source = Self.source(read: {
+            try KnowledgeBrowserRead(meetingIDs: [Self.review, Self.planning],
+                                     wiki: .init(revision: 6, entities: [.init(id: Self.project, kind: .project, name: "Example portal"),
+                                                                         .init(id: Self.team, kind: .team, name: "Platform team")],
+                                                 facts: [first, second]),
+                                     meetingTitles: [Self.review: "Weekly review", Self.planning: "Planning"])
+        })
+        let graph = try await run("get_graph", ["entityID": .string(Self.team.uuidString)], source: source)
+        #expect(graph.content.contains("| nodes: 2 | edges: 1 (claims: 2)"))
+        let lines = graph.content.split(separator: "\n").filter { $0.hasPrefix("- edge ") }
+        let line = try #require(lines.first.map(String.init))
+        #expect(lines.count == 1 && line.contains("| stated in 2 meetings, also "))
+        // Both claims and both passages stay reachable from the one line.
+        for fact in [first, second] {
+            #expect(line.contains(fact.id.uuidString) && line.contains(try #require(fact.source.evidence.first).id.uuidString))
+        }
+    }
+
     @Test func resolveEntityRanksExactNamesThenAliasesPrefixesAndWords() async throws {
         let exact = try await run("resolve_entity", ["name": .string("example PORTAL")])
         #expect(exact.content.contains("- entity \(Self.project.uuidString) | Example portal | kind: project | match: exactName"))

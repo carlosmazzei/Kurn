@@ -65,4 +65,17 @@ struct KnowledgeGraphCorroborationPresentationTests {
         single.factIDs = [edge.factID]
         #expect(KnowledgeGraphPresentation.corroborationNotes(single).isEmpty)
     }
+
+    @Test func aFoldedSearchResultSaysHowOftenItsStatementWasMade() throws {
+        let read = try Self.read(twice: true)
+        let index = try KnowledgeSearchIndex(pages: read.pages, meetingIDs: read.meetingIDs)
+        let hits = KnowledgeSearchIndex.folding(try index.search(query: "Portal", limit: 100))
+        let assertion = try #require(hits.first { $0.document.kind == .assertion })
+        #expect(assertion.assertionIDs.count == 3)
+        #expect(KnowledgeGraphPresentation.corroborationNote(assertion) == String(format: KnowledgeGraphPresentation.copy("corroborated"), 2))
+        #expect(KnowledgeGraphPresentation.corroborationNote(claims: 2, meetings: 1)
+            == String(format: KnowledgeGraphPresentation.copy("restated"), 2))
+        #expect(KnowledgeGraphPresentation.corroborationNote(claims: 1, meetings: 1) == nil)
+        #expect(hits.filter { $0.document.kind != .assertion }.allSatisfy { KnowledgeGraphPresentation.corroborationNote($0) == nil })
+    }
 }
