@@ -146,6 +146,15 @@ struct ChatKnowledgeStructureToolsTests {
         }
     }
 
+    @Test func searchTakesAFocusEntityAndRefusesAnUnknownOne() async throws {
+        let focused = try await run("search_knowledge", ["query": .string("portal"), "focusEntityID": .string(Self.team.uuidString)])
+        #expect(!focused.isError && focused.content.contains("entity \(Self.project.uuidString)"))
+        // The team is the focus: its claim about the portal comes before the portal's own status claims.
+        let lines = focused.content.split(separator: "\n").filter { $0.hasPrefix("- assertion") }
+        #expect(lines.first?.contains("entity \(Self.team.uuidString)") == true)
+        #expect(try await run("search_knowledge", ["query": .string("portal"), "focusEntityID": .string(UUID().uuidString)]).isError)
+    }
+
     @Test func resolveEntityRanksExactNamesThenAliasesPrefixesAndWords() async throws {
         let exact = try await run("resolve_entity", ["name": .string("example PORTAL")])
         #expect(exact.content.contains("- entity \(Self.project.uuidString) | Example portal | kind: project | match: exactName"))

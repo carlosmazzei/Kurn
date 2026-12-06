@@ -3776,6 +3776,13 @@ with nothing said by then still answers (an empty page), never "unknown", and co
 claims, not the names used to find them. It is source time only: it does not read
 the stated validity or what the store had compiled by then (`compare_state`'s `asKnownThen` does). The comparison screen reads it as "as said by each day" and a menu sets a day
 to a meeting's day (K3.4); the graph explorer's day modes read only the reducer's two clocks and show no such cut.
+`search_knowledge` also takes an optional `focusEntityID` (G3): KurnCore's `KnowledgeSearchReranking.rerank` reorders the
+hits offline, with no model, over the same scoped pages. Each keeps its search rank's reciprocal-rank score, gains a bonus
+for being within two hops of the focus in the graph (largest at the focus, halved at one hop), and a smaller one by how many
+meetings mention its entity; then a greedy maximal marginal relevance halves an entity's next claim for each claim of it
+already taken, so one entity's claims do not fill the page (pages and aliases are never lowered). Ties go by document ID, so
+the order is the same for any page order. An unknown focus is an argument error; `knowledge_policy` tells the model to pass
+the entity it is working on. Whether it saves tool calls on the K7.0 set needs a paid run.
 The chat's `as_of` ends the day at the UTC midnight (a stated day, like every date there), while the comparison screen
 ends the day the person picked at the end of that day in their own calendar: an evening meeting in Los Angeles is
 inside that day's comparison and outside the same date's `as_of`.
