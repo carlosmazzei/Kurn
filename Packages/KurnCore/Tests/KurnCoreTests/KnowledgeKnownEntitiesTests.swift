@@ -85,7 +85,7 @@ struct KnowledgeKnownEntitiesTests {
         #expect(String(decoding: try JSONEncoder().encode(plain), as: UTF8.self).contains("knownEntity") == false)
     }
 
-    @Test func anUnofferedOrMalformedKnownEntityRejectsThePass() {
+    @Test func anUnofferedOrMalformedKnownEntityRejectsThePass() throws {
         #expect(throws: KnowledgeExtractionError.unknownReference) {
             try KnowledgeExtraction.decode(try wire(known: id(8).uuidString), segments: sources, knownEntities: [id(7): .project])
         }
