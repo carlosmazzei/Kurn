@@ -69,6 +69,9 @@ public struct KnowledgeEntityResolutionMatch: Codable, Equatable, Sendable {
     public let exactName: Bool
     public let aliasMatch: Bool
     public let tokenSimilarity: Double
+    /// Letter-by-letter similarity of the two names (`spellingSimilarity`), or nil when the names were not
+    /// compared that way. Optional so review payloads saved before it existed still decode.
+    public let characterSimilarity: Double?
     /// All candidates, including people, require an explicit host/user decision.
     public var requiresHumanReview: Bool { true }
 }
@@ -110,12 +113,16 @@ public enum KnowledgeEntityResolver {
             let shared = queryTokens.intersection(otherTokens).count
             let union = queryTokens.union(otherTokens).count
             let similarity = union == 0 ? 0 : Double(shared) / Double(union)
-            // A generic shared word alone is not a candidate signal.
-            guard exact || alias || (shared >= 2 && similarity >= 0.5) else { return nil }
-            let score = (exact ? profile.exactNameWeight : 0) + (alias ? profile.aliasWeight : 0) + similarity * profile.tokenWeight
+            let spelling = exact ? nil : spellingSimilarity(name, candidateName)
+            let misspelled = (spelling ?? 0) >= spellingCandidateThreshold
+            // A generic shared word alone is not a candidate signal; a near-identical spelling is.
+            guard exact || alias || (shared >= 2 && similarity >= 0.5) || misspelled else { return nil }
+            // The name-similarity share takes the stronger of the word and spelling signals.
+            let nameSimilarity = max(similarity, spelling ?? 0)
+            let score = (exact ? profile.exactNameWeight : 0) + (alias ? profile.aliasWeight : 0) + nameSimilarity * profile.tokenWeight
             guard score >= profile.minimumScore else { return nil }
             return KnowledgeEntityResolutionMatch(entityID: candidate.id, score: score, exactName: exact,
-                aliasMatch: alias, tokenSimilarity: similarity)
+                aliasMatch: alias, tokenSimilarity: similarity, characterSimilarity: spelling)
         }
         return matches
     }

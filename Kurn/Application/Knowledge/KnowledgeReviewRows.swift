@@ -39,6 +39,7 @@ enum KnowledgeReviewRows {
                     try candidate.profile.validate()
                     guard candidate.match.score.isFinite, (0...1).contains(candidate.match.score),
                           candidate.match.tokenSimilarity.isFinite, (0...1).contains(candidate.match.tokenSimilarity),
+                          candidate.match.characterSimilarity.map({ $0.isFinite && (0...1).contains($0) }) ?? true,
                           let source = try value(candidate.sourceID, pool: pool), let target = try value(candidate.match.entityID, pool: pool),
                           source.kind == target.kind else { throw KnowledgeEntityStoreError.invalidReview }
                     guard pool.rows[source.id]?.mergedIntoID == nil, pool.rows[target.id]?.mergedIntoID == nil else { continue }

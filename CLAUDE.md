@@ -3056,8 +3056,16 @@ empty state. See "Visual system" for the rule.
 - **Review-only entity resolution and reversible redirects (K1.7).**
   KurnCore's `KnowledgeEntityResolver` normalizes case/diacritics and whitespace,
   preserves punctuation for exact matching, and records exact-name, alias and
-  token-Jaccard features. Different kinds and generic shared words alone are
-  excluded. Ties sort by UUID. The external specification's numeric weights
+  token-Jaccard features, plus a spelling feature (G1,
+  `KnowledgeEntityResolution+Spelling`): one minus the edit distance between the
+  names' letters and digits over the longer one's length, measured only for names
+  of 6–64 letters and digits with at least 2 bits of character entropy and lengths
+  that could reach 0.8, so an ASR misspelling ("Kubernets", "cuber netes",
+  "Moreyra") is a candidate while "Alex"/"Alix" is not. A spelling of at least 0.8
+  makes a candidate on its own, and the name share of the score takes the stronger
+  of the word and spelling similarities; `characterSimilarity` is optional on the
+  match so earlier review payloads decode. Different kinds and generic shared words
+  alone are excluded. Ties sort by UUID. The external specification's numeric weights
   were unavailable; `experimental-v1` is an explicit, configurable STARTING
   profile, not a reproduction of those numbers or a calibrated probability:
   0.60 exact name + 0.15 alias + 0.25 token similarity, minimum 0.15, top five.
@@ -3792,7 +3800,7 @@ checksummed projection like the wiki pages and shows it dotted and off by defaul
 - **`same_as` candidates** (`deriveSameAsCandidates(from:profile:)`, over the page entities): identities of one
   kind whose names or aliases look alike, scored by the K1.7 review-only resolver (so the score is the
   experimental one, not a calibrated probability). A candidate is an undirected pair (lower ID first),
-  `.inferred`, listing its features (exact name, alias, token similarity; words alone need a similarity of at least 0.6 under the experimental profile) and always `requiresHumanReview`,
+  `.inferred`, listing its features (exact name, alias, token similarity, spelling similarity; words alone need a similarity of at least 0.6 under the experimental profile) and always `requiresHumanReview`,
   people included; nothing is merged or stored. Merged identities (redirects) and duplicate IDs are skipped,
   different kinds never match, at most 2,048 identities are compared and the list is capped at 400 pairs, best
   score first, with `isTruncated` set. The scan takes every eligible pair (`eligibleMatches`), not each identity's
