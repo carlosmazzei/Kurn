@@ -3056,8 +3056,17 @@ empty state. See "Visual system" for the rule.
 - **Review-only entity resolution and reversible redirects (K1.7).**
   KurnCore's `KnowledgeEntityResolver` normalizes case/diacritics and whitespace,
   preserves punctuation for exact matching, and records exact-name, alias and
-  token-Jaccard features. Different kinds and generic shared words alone are
-  excluded. Ties sort by UUID. The external specification's numeric weights
+  token-Jaccard features, plus a spelling feature (G1,
+  `KnowledgeEntityResolution+Spelling`): one minus the edit distance between the
+  names' letters and digits over the longer one's length, measured only for names
+  of 6–64 letters and digits with at least 2 bits of character entropy and lengths
+  that could reach 0.8, so an ASR misspelling ("Kubernets", "cuber netes",
+  "Moreyra") is a candidate while "Alex"/"Alix" is not. A spelling of at least 0.8
+  makes a candidate on its own, and the name share of the score takes the stronger
+  of the word and spelling similarities. A spelling under 0.8 is neither recorded nor
+  scored, and the distance is computed in a band that stops once 0.8 is out of reach.
+  `characterSimilarity` is optional on the match so earlier review payloads decode. Different kinds and generic shared words
+  alone are excluded. Ties sort by UUID. The external specification's numeric weights
   were unavailable; `experimental-v1` is an explicit, configurable STARTING
   profile, not a reproduction of those numbers or a calibrated probability:
   0.60 exact name + 0.15 alias + 0.25 token similarity, minimum 0.15, top five.
@@ -3104,7 +3113,8 @@ empty state. See "Visual system" for the rule.
   set claims (negation, irony, homonyms, wrong speaker, provisional decisions,
   relative dates, late arrival, reopening, supersession, units, corrected
   transcripts, prompt injection, external contexts, forecasts that are not
-  decisions) is structurally present: every case names the segments that
+  decisions; G4's work that is not ownership, a later assignment, statuses on
+  different days, a later restatement) is structurally present: every case names the segments that
   exhibit it (`caseSegments`), each of those is cited as evidence or named by a
   refusal (a refusal must name it for irony, injection, wrong speaker,
   provisional decisions and forecasts), every refusal quotes its tempting span
@@ -3131,6 +3141,33 @@ Where the checkout makes the specification bend:
 | Export bundle (JSONL, Markdown, GraphML) | Meeting export via share sheet (`MeetingExport`, `DocumentExport`) | Knowledge export (K6.2) is off by default (`AppSettings.knowledgeExportEnabled`, which sets the local policy's `exportAllowed` and `.export`); the browser saves a `kurn.knowledge-export` JSON bundle through `fileExporter`, with no generic share sheet |
 | Settings → Knowledge with provider, scope, backfill | Settings → Wiki (`WikiSettingsView`) with `wikiEnabled` and bulk missing/rebuild | Settings → Wiki becomes Settings → Knowledge: the meeting wiki keeps its own toggle and consent, Knowledge adds its own; neither implies the other |
 | `ProcessingPolicy`, `KnowledgeWorkspace`, `KnowledgeContext` (§20.1) | Provider consent is per feature (`wikiEnabled`, `correctionEnabled`, …); the provider circuit breaker gates automatic calls | One workspace in `mode=privateCorporate`; `KnowledgeProcessingPolicy` (KurnCore, pure) evaluates destination × operation × classification and is checked before retrieval, prompt assembly, egress and export. Folders are not ACLs |
+
+### Knowledge known entities (G2)
+
+Each meeting used to mint its own "Portal". An extraction pass now also sees a bounded list of entities other meetings
+already compiled (`context.knownEntities`, under per-pass IDs `k1`…`kN` mapped back like segment aliases), and an entity
+may answer `knownEntity` with one of them. Sending those names is egress of material derived from other meetings, so
+(user decision, 2026-12-06) it is allowed under the same consent as the extraction itself: a cloud provider only with its
+automatic grant (the Wiki/Knowledge permission in Privacy & Cloud), on-device always.
+
+- **Which meetings.** `KnowledgeStore.knownEntities` (`KnowledgeKnownEntityRows`) takes other meetings of the scope with a
+  succeeded extraction, newest first, at most `KnowledgeSourceSet.maximumMeetings`, each allowed by the Knowledge
+  controls and passing `KnowledgeStoreRows.authorize` for the destination with its own context classification and policy;
+  their classifications join the live authorization of every request that carries the list. Entities come from the
+  existing origin-bound pool (current policy, visible, merges folded). A failed read offers nothing and the extraction
+  runs as before.
+- **Which entities.** KurnCore's `KnowledgeKnownEntities.select` keeps only entities whose name, an alias or a
+  distinctive word of the name (5+ characters) occurs in the recording's transcript, best mention first, at most 64
+  (12 on-device), names over 80 characters never offered, 3 aliases each. An entity this meeting never mentions is
+  never sent.
+- **Contract.** `knownEntity` is an optional entity key. Decoding at extraction checks it against what was offered: an
+  ID not offered rejects the pass (unresolved reference, so one repair); one of another kind is dropped and the entity
+  kept. The commit re-decodes with no offer list and checks the target in the store instead.
+- **Never a merge.** At commit the allocator follows the target through merges; a visible identity of the same kind
+  becomes a `mergeCandidate` review (`KnowledgeEntityResolver.knownReference`: lexical features as usual, score at least
+  the exact-name weight, `knownReference: true`), a missing, hidden or other-kind one is counted in
+  `knownReferencesIgnored`. People included, every link stays a human decision, and the review inbox shows it only
+  when the selection proves both identities' origins.
 
 ### Global wiki projection (K2.1)
 
@@ -3442,7 +3479,15 @@ presented as calibrated confidence.
 
 `KnowledgeReviewProjection` generates deterministic inspection hints for exact
 opposing polarities with matching entity/predicate/value/modality/claim kind and
-compatible stated intervals, and for dates stated at month precision. It does
+compatible stated intervals, and for dates stated at month precision. A
+"possible replacement" hint (G4, `KnowledgeReviewProjection+Replacement`) lists, earlier claim first, two
+dated statements of one subject and predicate: a later one naming something else than every statement of the
+latest earlier start wholly before it (same-day statements are not ordered, so a restatement beside a handover
+never hides it). Always for `assignedTo` (the reducer keeps both assignees); for a single-valued predicate only
+when the later one states its own end and the earlier one had not ended before it began (whether the earlier status
+resumes). Only established, positive, stated claims count, so work on a project, a proposal, a denial or a
+restatement raises none. At most `replacementLimit` (256) are kept, earliest first, and the inbox says it is
+limited; they never count toward the 1,024 hints whose excess refuses the review. It does
 not select a current truth, infer a day, or rewrite assertions. Dates absent from
 the source remain absent. Temporal/event reasoning and resolution follow K3.
 Source warning passages open an ID-only evidence route through the fresh reader.
@@ -3758,6 +3803,13 @@ with nothing said by then still answers (an empty page), never "unknown", and co
 claims, not the names used to find them. It is source time only: it does not read
 the stated validity or what the store had compiled by then (`compare_state`'s `asKnownThen` does). The comparison screen reads it as "as said by each day" and a menu sets a day
 to a meeting's day (K3.4); the graph explorer's day modes read only the reducer's two clocks and show no such cut.
+`search_knowledge` also takes an optional `focusEntityID` (G3): KurnCore's `KnowledgeSearchReranking.rerank` reorders the
+hits offline, with no model, over the same scoped pages. Each keeps its search rank's reciprocal-rank score, gains a bonus
+for being within two hops of the focus in the graph (largest at the focus, halved at one hop), and a smaller one by how many
+meetings mention its entity; then a greedy maximal marginal relevance halves an entity's next claim for each claim of it
+already taken, so one entity's claims do not fill the page (pages and aliases are never lowered). Ties go by document ID, so
+the order is the same for any page order. An unknown focus is an argument error; `knowledge_policy` tells the model to pass
+the entity it is working on. Whether it saves tool calls on the K7.0 set needs a paid run.
 The chat's `as_of` ends the day at the UTC midnight (a stated day, like every date there), while the comparison screen
 ends the day the person picked at the end of that day in their own calendar: an evening meeting in Los Angeles is
 inside that day's comparison and outside the same date's `as_of`.
@@ -3792,7 +3844,7 @@ checksummed projection like the wiki pages and shows it dotted and off by defaul
 - **`same_as` candidates** (`deriveSameAsCandidates(from:profile:)`, over the page entities): identities of one
   kind whose names or aliases look alike, scored by the K1.7 review-only resolver (so the score is the
   experimental one, not a calibrated probability). A candidate is an undirected pair (lower ID first),
-  `.inferred`, listing its features (exact name, alias, token similarity; words alone need a similarity of at least 0.6 under the experimental profile) and always `requiresHumanReview`,
+  `.inferred`, listing its features (exact name, alias, token similarity, spelling similarity; words alone need a similarity of at least 0.6 under the experimental profile) and always `requiresHumanReview`,
   people included; nothing is merged or stored. Merged identities (redirects) and duplicate IDs are skipped,
   different kinds never match, at most 2,048 identities are compared and the list is capped at 400 pairs, best
   score first, with `isTruncated` set. The scan takes every eligible pair (`eligibleMatches`), not each identity's
@@ -4079,6 +4131,28 @@ On a day (evolution), Compare and Contexts (lanes).
   Each lane is named at its top left, and every relationship row and node label names its context in
   words, so lanes are never told apart by position or colour alone. Nothing is filtered: Contexts shows
   what All shows.
+- **Zoom, pan and scope.** `KnowledgeGraphViewport` (Application, tested) zooms 1–4× about a pinch's anchor and
+  pans once zoomed, in fractions of the canvas, clamped so the drawing always covers it; positions spread apart while
+  marks and names keep their size. A double tap zooms in on a place or back to the whole graph, and buttons (zoom in and
+  out, centre on the selected node, show everything) do the same without a pinch. At the fitted size a drag is left to
+  the page's scroll. A header above the drawing (`KnowledgeGraphPresentation.scope`) names the centre and which of the
+  reader's selected meetings the shown relationships come from ("From 2 of 3 meetings: …"), with "Choose meetings"
+  where the reader has a picker: the graph never reads beyond the selection.
+- **Expanding in place.** A node with more relationships than are shown offers "Show its relationships" (also a
+  VoiceOver action on its node): `KnowledgeGraph.Query.expanding` adds that node's direct neighbours one step deeper
+  (up to 6 expanded nodes, 20 nodes and 40 edges each on top of the walk's bounds, a cut reported as truncation), and
+  the nodes already shown keep their places. Recentring starts over.
+- **Corroboration (G5).** In All, KurnCore's `KnowledgeCorroboration.fold` draws the same statement said in several
+  meetings as one edge: same two identities, predicate and polarity (either direction for a symmetric predicate), with
+  tentative and inferred claims kept apart from established and stated ones, so a fold's claims are the temporal
+  reducer's folded claim IDs. The edge lists every claim (`Edge.factIDs`), its row says "Stated in N meetings" (or "Stated
+  N times") and lists each meeting with its own passage, oldest first. On a day, Compare and Contexts read per claim and
+  never fold. Search folds too: each assertion search document carries its statement
+  (`KnowledgeSearchDocument.statement`) and `KnowledgeSearchIndex.folding` keeps the best-ranked one per statement with
+  the rest in `also` (pages and aliases never fold); the results list notes "Stated in N meetings" and the entity page
+  lists every claim. Ask's `get_graph` prints one edge line per statement (`edges: n (claims: m)` in the header, `stated
+  in N meetings, also <assertion> evidence <id>; …`) and `search_knowledge` one hit line per statement the same way, so
+  every folded claim and passage stays citable.
 - Not yet: graph performance targets measured on a physical device.
 
 ### Knowledge tools for Ask (K5.1)

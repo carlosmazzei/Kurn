@@ -8,6 +8,9 @@ struct KnowledgeExtractionAuthorization: Sendable {
     var sourceClassifications: [KnowledgeClassification]
     var userConsentedToRemote: Bool = false
 
+    /// Allows nothing: what an authorization closure answers once its owner is gone or the host refuses.
+    static let denied = KnowledgeExtractionAuthorization(featureEnabled: false, policies: [], sourceClassifications: [])
+
     func decision(for provider: AIProvider) -> KnowledgePolicyDecision {
         let destination: KnowledgeDestination = provider.kind == .appleOnDevice ? .onDevice : .remote(providerID: provider.id)
         return KnowledgePolicyEvaluator.evaluate(KnowledgeProcessingRequest(
@@ -28,6 +31,10 @@ enum KnowledgeExtractionServiceError: String, Error {
 /// Value-in/value-out only. Not wired to Settings, scheduling or persistence.
 /// The host must recheck revision and policy at the K1.5 commit boundary.
 struct KnowledgeExtractionService: Sendable {
+    /// G2: entities already known from other authorized meetings, offered to every pass under short IDs (`k1`…).
+    /// The caller selects and authorizes them (`KnowledgeKnownEntities.select`); empty offers nothing.
+    var knownEntities: [KnowledgeEntityResolutionValue] = []
+
     enum Strategy: String, Sendable { case fullContext, blocks }
     struct Result: Sendable {
         let transcriptFingerprint: String
@@ -84,6 +91,10 @@ struct KnowledgeExtractionService: Sendable {
     ) async throws -> Result {
         try Task.checkCancellation()
         try await authorize(llm, authorization)
+        var context = context
+        context.knownEntities = knownEntities.isEmpty ? nil : knownEntities.enumerated().map { index, entity in
+            KnowledgeExtractionPrompt.Known(id: "k\(index + 1)", kind: entity.kind, name: entity.name, aliases: entity.aliases)
+        }
         let revision = try KnowledgeTranscriptRevision(segments: segments, language: language)
         guard !segments.isEmpty else { throw KnowledgeExtractionServiceError.emptyTranscript }
         let sources = zip(revision.snapshot.sourceSegments, segments).map { source, segment in
@@ -200,6 +211,8 @@ struct KnowledgeExtractionService: Sendable {
         // long meeting asked the model to copy hundreds of UUIDs back, and one
         // mistyped ID rejected the whole pass. Mapped back before validation.
         let aliases = Self.aliases(for: sources)
+        let known = Self.knownAliases(knownEntities)
+        let offered = Dictionary(knownEntities.map { ($0.id, $0.kind) }, uniquingKeysWith: { first, _ in first })
         let input = try KnowledgeExtractionPrompt.input(Self.aliased(sources, aliases), context: context)
         let system = KnowledgeExtractionPrompt.system + "\n" + KnowledgeExtractionPrompt.vocabulary
         // A repair is a fresh request with a fixed diagnostic and the original
@@ -233,10 +246,11 @@ struct KnowledgeExtractionService: Sendable {
                 throw error
             }
             try Task.checkCancellation()
-            let data = Self.dealiased(KnowledgeExtraction.normalizedReply(reply), aliases: aliases)
+            let data = Self.dealiased(KnowledgeExtraction.normalizedReply(reply), aliases: aliases, known: known)
             let elapsed = Int(Date().timeIntervalSince(startedAt))
             do {
-                let report = try KnowledgeExtraction.decodeReport(data, segments: revision.snapshot.sourceSegments)
+                let report = try KnowledgeExtraction.decodeReport(data, segments: revision.snapshot.sourceSegments,
+                                                                  knownEntities: offered)
                 let document = report.extraction
                 Tally.current?.discard(report.discardedAssertions)
                 if report.discardedAssertions + report.discardedEvents > 0 {
@@ -277,11 +291,24 @@ struct KnowledgeExtractionService: Sendable {
         return sources.map { .init(id: byID[$0.id] ?? $0.id, speaker: $0.speaker, startMs: $0.startMs, endMs: $0.endMs, text: $0.text) }
     }
 
+    /// `k1`…`kN` for the offered known entities, in their order, to their IDs.
+    static func knownAliases(_ entities: [KnowledgeEntityResolutionValue]) -> [String: String] {
+        Dictionary(entities.enumerated().map { ("k\($0.offset + 1)", $0.element.id.uuidString) }, uniquingKeysWith: { first, _ in first })
+    }
+
     /// Replaces aliases with the real segment IDs in exactly the three
-    /// segment-reference fields; anything else (and any unknown alias) is left
+    /// segment-reference fields, and known-entity aliases with their IDs in
+    /// `entities[].knownEntity`; anything else (and any unknown alias) is left
     /// untouched for the strict validator to judge. Non-JSON passes through.
-    static func dealiased(_ data: Data, aliases: [String: String]) -> Data {
+    static func dealiased(_ data: Data, aliases: [String: String], known: [String: String] = [:]) -> Data {
         guard var root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return data }
+        if let entities = root["entities"] as? [[String: Any]], entities.contains(where: { $0["knownEntity"] is String }) {
+            root["entities"] = entities.map { item -> [String: Any] in
+                var item = item
+                if let reference = item["knownEntity"] as? String { item["knownEntity"] = known[reference] ?? reference }
+                return item
+            }
+        }
         func map(_ value: Any?) -> Any? {
             if let id = value as? String { return aliases[id] ?? id }
             if let ids = value as? [Any] { return ids.map { ($0 as? String).map { aliases[$0] ?? $0 } ?? $0 } }

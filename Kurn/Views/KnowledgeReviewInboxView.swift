@@ -152,7 +152,7 @@ struct KnowledgeReviewInboxView: View {
     private func warningCard(_ warning: KnowledgeReviewRead.Warning) -> some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: 10) {
-                notice(KnowledgeReviewCopy.text(warning.kind == .conflict ? "conflict_detail" : "date_detail"))
+                notice(KnowledgeReviewCopy.text(warning.kind.copyKey + "_detail"))
                 ForEach(Array(warning.entries.prefix(16)), id: \.fact.id) { entry in
                     Divider().overlay(Theme.separator).accessibilityHidden(true)
                     Text(verbatim: entry.subject.name).font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
@@ -171,8 +171,8 @@ struct KnowledgeReviewInboxView: View {
             .padding(.top, 10)
         } label: {
             HStack(spacing: 12) {
-                KnowledgeIconWell(systemImage: warning.kind == .conflict ? "exclamationmark.triangle" : "calendar", tint: Theme.warning)
-                Text(KnowledgeReviewCopy.text(warning.kind == .conflict ? "conflict" : "date"))
+                KnowledgeIconWell(systemImage: warning.kind.systemImage, tint: Theme.warning)
+                Text(KnowledgeReviewCopy.text(warning.kind.copyKey))
                     .font(Theme.headline).foregroundStyle(Theme.textPrimary)
             }
         }

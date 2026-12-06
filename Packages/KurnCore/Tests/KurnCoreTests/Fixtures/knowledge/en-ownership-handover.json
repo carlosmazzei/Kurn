@@ -1,0 +1,295 @@
+{
+  "format": "kurn.knowledge-fixture",
+  "version": 1,
+  "id": "en-ownership-handover",
+  "language": "en",
+  "summary": "Synthetic. A portal keeps its owner while someone else works on it, a retention draft changes hands, and a pilot is blocked one week and ready the next.",
+  "covers": [
+    "activityNotOwnership",
+    "laterAssignment",
+    "differentDaysNoConflict",
+    "recencyNotContradiction"
+  ],
+  "caseSegments": {
+    "activityNotOwnership": [
+      "s2"
+    ],
+    "laterAssignment": [
+      "s3",
+      "s6"
+    ],
+    "differentDaysNoConflict": [
+      "s4",
+      "s7"
+    ],
+    "recencyNotContradiction": [
+      "s1",
+      "s5"
+    ]
+  },
+  "sources": [
+    {
+      "id": "m1",
+      "context": "internalMeeting",
+      "organization": null,
+      "recordedAt": "2026-10-05T14:00:00Z",
+      "ingestedAt": "2026-10-05T15:00:00Z",
+      "timezone": "America/New_York",
+      "segments": [
+        {
+          "id": "s1",
+          "speaker": "Speaker 1",
+          "startMs": 0,
+          "endMs": 6000,
+          "text": "Dana Okafor owns the Example Billing Portal from today."
+        },
+        {
+          "id": "s2",
+          "speaker": "Speaker 2",
+          "startMs": 6000,
+          "endMs": 13000,
+          "text": "Rafa Lindqvist spent the whole week fixing export bugs in the billing portal."
+        },
+        {
+          "id": "s3",
+          "speaker": "Speaker 1",
+          "startMs": 13000,
+          "endMs": 18000,
+          "text": "From today Sam Ortega will draft the data retention policy."
+        },
+        {
+          "id": "s4",
+          "speaker": "Speaker 2",
+          "startMs": 18000,
+          "endMs": 25000,
+          "text": "The portal pilot is blocked today by the missing vendor certificate."
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "context": "internalMeeting",
+      "organization": null,
+      "recordedAt": "2026-10-19T14:00:00Z",
+      "ingestedAt": "2026-10-19T15:00:00Z",
+      "timezone": "America/New_York",
+      "segments": [
+        {
+          "id": "s5",
+          "speaker": "Speaker 1",
+          "startMs": 0,
+          "endMs": 6000,
+          "text": "Dana Okafor still owns the billing portal, nothing changed there."
+        },
+        {
+          "id": "s6",
+          "speaker": "Speaker 2",
+          "startMs": 6000,
+          "endMs": 12000,
+          "text": "From today Priya Nair takes over the retention policy draft from Sam."
+        },
+        {
+          "id": "s7",
+          "speaker": "Speaker 1",
+          "startMs": 12000,
+          "endMs": 18000,
+          "text": "The portal pilot is ready now that the certificate arrived."
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "entities": [
+      {
+        "ref": "e1",
+        "kind": "person",
+        "name": "Dana Okafor",
+        "aliases": [
+          "Dana"
+        ]
+      },
+      {
+        "ref": "e2",
+        "kind": "project",
+        "name": "Example Billing Portal",
+        "aliases": [
+          "billing portal",
+          "portal"
+        ]
+      },
+      {
+        "ref": "e3",
+        "kind": "person",
+        "name": "Rafa Lindqvist",
+        "aliases": [
+          "Rafa"
+        ]
+      },
+      {
+        "ref": "e4",
+        "kind": "person",
+        "name": "Sam Ortega",
+        "aliases": [
+          "Sam"
+        ]
+      },
+      {
+        "ref": "e5",
+        "kind": "actionItem",
+        "name": "Data retention policy draft",
+        "aliases": [
+          "retention policy draft"
+        ]
+      },
+      {
+        "ref": "e6",
+        "kind": "person",
+        "name": "Priya Nair",
+        "aliases": [
+          "Priya"
+        ]
+      }
+    ],
+    "assertions": [
+      {
+        "ref": "a1",
+        "subject": "e1",
+        "predicate": "owns",
+        "object": "e2",
+        "modality": "agreed",
+        "polarity": "positive",
+        "claimKind": "internalDecision",
+        "validFrom": "2026-10-05",
+        "precision": "day",
+        "evidence": [
+          {
+            "source": "m1",
+            "segmentIDs": [
+              "s1"
+            ],
+            "quote": "Dana Okafor owns the Example Billing Portal from today."
+          }
+        ]
+      },
+      {
+        "ref": "a2",
+        "subject": "e5",
+        "predicate": "assignedTo",
+        "object": "e4",
+        "modality": "agreed",
+        "polarity": "positive",
+        "claimKind": "commitment",
+        "validFrom": "2026-10-05",
+        "precision": "day",
+        "evidence": [
+          {
+            "source": "m1",
+            "segmentIDs": [
+              "s3"
+            ],
+            "quote": "From today Sam Ortega will draft the data retention policy."
+          }
+        ]
+      },
+      {
+        "ref": "a3",
+        "subject": "e2",
+        "predicate": "hasStatus",
+        "value": {
+          "type": "enum",
+          "value": "blocked"
+        },
+        "modality": "reported",
+        "polarity": "positive",
+        "claimKind": "internalStatusReport",
+        "validFrom": "2026-10-05",
+        "precision": "day",
+        "evidence": [
+          {
+            "source": "m1",
+            "segmentIDs": [
+              "s4"
+            ],
+            "quote": "The portal pilot is blocked today"
+          }
+        ]
+      },
+      {
+        "ref": "a4",
+        "subject": "e1",
+        "predicate": "owns",
+        "object": "e2",
+        "modality": "reported",
+        "polarity": "positive",
+        "claimKind": "internalStatusReport",
+        "validFrom": "2026-10-19",
+        "precision": "day",
+        "evidence": [
+          {
+            "source": "m2",
+            "segmentIDs": [
+              "s5"
+            ],
+            "quote": "Dana Okafor still owns the billing portal"
+          }
+        ]
+      },
+      {
+        "ref": "a5",
+        "subject": "e5",
+        "predicate": "assignedTo",
+        "object": "e6",
+        "modality": "agreed",
+        "polarity": "positive",
+        "claimKind": "commitment",
+        "validFrom": "2026-10-19",
+        "precision": "day",
+        "evidence": [
+          {
+            "source": "m2",
+            "segmentIDs": [
+              "s6"
+            ],
+            "quote": "From today Priya Nair takes over the retention policy draft from Sam."
+          }
+        ]
+      },
+      {
+        "ref": "a6",
+        "subject": "e2",
+        "predicate": "hasStatus",
+        "value": {
+          "type": "enum",
+          "value": "ready"
+        },
+        "modality": "reported",
+        "polarity": "positive",
+        "claimKind": "internalStatusReport",
+        "validFrom": "2026-10-19",
+        "precision": "day",
+        "evidence": [
+          {
+            "source": "m2",
+            "segmentIDs": [
+              "s7"
+            ],
+            "quote": "The portal pilot is ready now that the certificate arrived."
+          }
+        ]
+      }
+    ],
+    "mustNotAssert": [
+      {
+        "segmentIDs": [
+          "s2"
+        ],
+        "quote": "Rafa Lindqvist spent the whole week fixing export bugs in the billing portal.",
+        "subject": "e3",
+        "predicate": "owns",
+        "object": "e2",
+        "reason": "Working on a project does not make someone its owner."
+      }
+    ],
+    "mustNotMerge": []
+  }
+}

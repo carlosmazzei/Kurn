@@ -125,6 +125,43 @@ struct ChatKnowledgeStructureToolsTests {
         #expect(!plain.content.contains("- derived ") && !plain.content.contains("possible same_as"))
     }
 
+    @Test func theSameStatementFromTwoMeetingsIsOneGraphLineNamingBothClaims() async throws {
+        let first = Self.fact(Self.team, .blocks, object: Self.project)
+        let second = Self.fact(Self.team, .blocks, object: Self.project, meeting: Self.planning)
+        let source = Self.source(read: {
+            try KnowledgeBrowserRead(meetingIDs: [Self.review, Self.planning],
+                                     wiki: .init(revision: 6, entities: [.init(id: Self.project, kind: .project, name: "Example portal"),
+                                                                         .init(id: Self.team, kind: .team, name: "Platform team")],
+                                                 facts: [first, second]),
+                                     meetingTitles: [Self.review: "Weekly review", Self.planning: "Planning"])
+        })
+        let graph = try await run("get_graph", ["entityID": .string(Self.team.uuidString)], source: source)
+        #expect(graph.content.contains("| nodes: 2 | edges: 1 (claims: 2)"))
+        let lines = graph.content.split(separator: "\n").filter { $0.hasPrefix("- edge ") }
+        let line = try #require(lines.first.map(String.init))
+        #expect(lines.count == 1 && line.contains("| stated in 2 meetings, also "))
+        // Both claims and both passages stay reachable from the one line.
+        for fact in [first, second] {
+            let evidence = try #require(fact.source.evidence.first)
+            #expect(line.contains(fact.id.uuidString) && line.contains(evidence.id.uuidString))
+        }
+        // Search folds the statement the same way: one claim line naming the other claim.
+        let search = try await run("search_knowledge", ["query": .string("platform")], source: source)
+        let claims = search.content.split(separator: "\n").filter { $0.hasPrefix("- assertion") }.map(String.init)
+        let folded = try #require(claims.first { $0.contains("| stated in 2 meetings, also assertion ") })
+        #expect([first, second].allSatisfy { folded.contains($0.id.uuidString) })
+        #expect(claims.count == 1)
+    }
+
+    @Test func searchTakesAFocusEntityAndRefusesAnUnknownOne() async throws {
+        let focused = try await run("search_knowledge", ["query": .string("portal"), "focusEntityID": .string(Self.team.uuidString)])
+        #expect(!focused.isError && focused.content.contains("entity \(Self.project.uuidString)"))
+        // The team is the focus: its claim about the portal comes before the portal's own status claims.
+        let lines = focused.content.split(separator: "\n").filter { $0.hasPrefix("- assertion") }
+        #expect(lines.first?.contains("entity \(Self.team.uuidString)") == true)
+        #expect(try await run("search_knowledge", ["query": .string("portal"), "focusEntityID": .string(UUID().uuidString)]).isError)
+    }
+
     @Test func resolveEntityRanksExactNamesThenAliasesPrefixesAndWords() async throws {
         let exact = try await run("resolve_entity", ["name": .string("example PORTAL")])
         #expect(exact.content.contains("- entity \(Self.project.uuidString) | Example portal | kind: project | match: exactName"))

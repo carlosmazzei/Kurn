@@ -49,6 +49,19 @@ enum ChatKnowledgeToolText {
         return Rendered(text: line, omittedScalars: title.omittedScalars + snippet.omittedScalars)
     }
 
+    /// A result whose statement other meetings also made (G5) names each other claim and passage, so they stay citable.
+    static func hit(_ hit: KnowledgeSearchHit, query: String) -> Rendered {
+        let line = self.hit(hit.document, query: query)
+        guard !hit.also.isEmpty else { return line }
+        let meetings = hit.meetingIDs.count
+        let also = hit.also.map { document in
+            (document.assertionID.map { "assertion \($0.uuidString)" } ?? "")
+                + (document.evidenceID.map { " evidence \($0.uuidString)" } ?? "")
+        }
+        return Rendered(text: line.text + " | stated in \(meetings) meeting\(meetings == 1 ? "" : "s"), also " + also.joined(separator: "; "),
+                        omittedScalars: line.omittedScalars)
+    }
+
     static func entityHeader(_ page: KnowledgeWikiPage) -> String {
         var line = "entity \(page.entity.id.uuidString) | \(ChatSourceToolText.field(page.entity.name, limit: 200))"
             + " | kind: \(page.entity.kind.rawValue)"

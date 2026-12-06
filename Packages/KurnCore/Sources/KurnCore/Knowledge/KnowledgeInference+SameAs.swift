@@ -21,6 +21,8 @@ extension KnowledgeInference {
         public let exactName: Bool
         public let aliasMatch: Bool
         public let tokenSimilarity: Double
+        /// Letter-by-letter similarity of the two names when it reaches the resolver's threshold, otherwise nil.
+        public let characterSimilarity: Double?
         /// Always `.inferred`.
         public var modality: KnowledgeModality { .inferred }
         /// Every candidate, people included, needs an explicit human decision.
@@ -69,7 +71,8 @@ extension KnowledgeInference {
                 if pairs[key] == nil {
                     pairs[key] = SameAsCandidate(
                         firstID: ordered[0], secondID: ordered[1], score: match.score, exactName: match.exactName,
-                        aliasMatch: match.aliasMatch, tokenSimilarity: match.tokenSimilarity)
+                        aliasMatch: match.aliasMatch, tokenSimilarity: match.tokenSimilarity,
+                        characterSimilarity: match.characterSimilarity)
                 }
             }
         }

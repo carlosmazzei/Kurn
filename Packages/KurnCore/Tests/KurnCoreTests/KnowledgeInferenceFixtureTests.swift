@@ -6,7 +6,8 @@ import Testing
 /// The numbers are recorded, not tuned: a change that moves them is a change to read, like the pipeline evaluation.
 struct KnowledgeInferenceFixtureTests {
     private static let names = [
-        "en-moved-deadline", "en-platform-review", "en-three-contexts", "pt-corrected-transcript", "pt-provisioning-timeline"
+        "en-moved-deadline", "en-ownership-handover", "en-platform-review", "en-three-contexts", "pt-corrected-transcript",
+        "pt-provisioning-timeline"
     ]
 
     private static func edges(of snapshot: KnowledgeWikiSnapshot) -> [KnowledgeGraph.Edge] {

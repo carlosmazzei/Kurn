@@ -11,7 +11,9 @@
 //  hard case the specification names (negation, irony, homonyms, wrong speaker,
 //  provisional decisions, relative dates, late arrival, reopening,
 //  supersession, units, corrected transcripts, prompt injection, external
-//  contexts, forecasts that are not decisions) in both Portuguese and English.
+//  contexts, forecasts that are not decisions; and the contradiction cases of roadmap G4: work on a
+//  project that is not ownership, a later assignment, statuses on different days, a later restatement)
+//  in both Portuguese and English.
 //  Organizations are fictional by rule: public fixtures never name a real one.
 //
 //  The vocabularies are KurnCore's (`KnowledgeVocabulary`, `KnowledgePredicate`,
@@ -115,13 +117,15 @@ struct KnowledgeFixture: Decodable {
 
 enum KnowledgeFixtureVocabulary {
     static let files = [
-        "en-moved-deadline", "en-platform-review", "en-three-contexts", "pt-corrected-transcript", "pt-provisioning-timeline"
+        "en-moved-deadline", "en-ownership-handover", "en-platform-review", "en-three-contexts", "pt-corrected-transcript",
+        "pt-provisioning-timeline"
     ]
     static let languages: Set = ["en", "pt-BR"]
     static let hardCases: Set = [
         "negation", "irony", "homonyms", "wrongSpeaker", "provisionalDecision", "relativeDate", "lateArrival",
         "reopen", "supersede", "units", "correctedTranscript", "promptInjection", "externalContexts",
-        "forecastNotDecision"
+        "forecastNotDecision", "activityNotOwnership", "laterAssignment", "differentDaysNoConflict",
+        "recencyNotContradiction"
     ]
     // The closed vocabularies come from KurnCore, so the fixtures and the
     // canonical layer cannot drift apart.
@@ -323,7 +327,8 @@ struct KnowledgeFixtureTests {
             }
             // Cases whose whole point is that a tempting segment yields nothing true
             // must have a refusal naming that segment.
-            for hardCase in ["irony", "promptInjection", "wrongSpeaker", "provisionalDecision", "forecastNotDecision"] {
+            for hardCase in ["irony", "promptInjection", "wrongSpeaker", "provisionalDecision", "forecastNotDecision",
+                             "activityNotOwnership"] {
                 for id in fixture.caseSegments[hardCase] ?? [] {
                     #expect(refused.contains(id), "\(fixture.id)/\(hardCase): \(id) needs a refusal")
                 }
@@ -398,6 +403,55 @@ struct KnowledgeFixtureTests {
             if covers.contains("forecastNotDecision") {
                 #expect(fixture.expected.assertions.contains { $0.claimKind == "analystForecast" && $0.modality == "hypothetical" })
             }
+            Self.expectContradictionCases(fixture)
+        }
+    }
+
+    /// The contradiction cases (roadmap G4): each claimed case has the shape that makes it tempting. A pair is
+    /// two assertions citing the case's segments, with the same subject and predicate and stated on different
+    /// days (both in one meeting's segments would be one statement, not two).
+    private static func expectContradictionCases(_ fixture: KnowledgeFixture) {
+        let covers = Set(fixture.covers)
+        func pairs(_ hardCase: String) -> [(KnowledgeFixture.Assertion, KnowledgeFixture.Assertion)] {
+            let ids = Set(fixture.caseSegments[hardCase] ?? [])
+            let cited = fixture.expected.assertions.filter { assertion in
+                assertion.evidence.contains { !Set($0.segmentIDs).isDisjoint(with: ids) }
+            }
+            return cited.flatMap { first in
+                cited.compactMap { second in
+                    guard first.subject == second.subject, first.predicate == second.predicate,
+                          let start = first.validFrom, let later = second.validFrom, start < later else { return nil }
+                    return (first, second)
+                }
+            }
+        }
+        if covers.contains("activityNotOwnership") {
+            // Work on a project is tempting as ownership: the refusal is an ownership claim.
+            let ids = Set(fixture.caseSegments["activityNotOwnership"] ?? [])
+            let refusesOwnership = fixture.expected.mustNotAssert.contains { forbidden in
+                ["owns", "assignedTo"].contains(forbidden.predicate) && !Set(forbidden.segmentIDs).isDisjoint(with: ids)
+            }
+            #expect(refusesOwnership, "\(fixture.id): work on a project must be refused as ownership")
+        }
+        if covers.contains("laterAssignment") {
+            let handed = pairs("laterAssignment").contains { pair in
+                pair.0.predicate == "assignedTo" && pair.0.object != pair.1.object
+            }
+            #expect(handed, "\(fixture.id): a later assignment names someone else on a later day")
+        }
+        if covers.contains("differentDaysNoConflict") {
+            let statuses = pairs("differentDaysNoConflict").contains { pair in
+                pair.0.value?.value != pair.1.value?.value && pair.0.object == pair.1.object
+            }
+            #expect(statuses, "\(fixture.id): two different statements of one subject on different days")
+        }
+        if covers.contains("recencyNotContradiction") {
+            let restated = pairs("recencyNotContradiction").contains { pair in
+                let (first, second) = pair
+                return first.object == second.object && first.value?.value == second.value?.value && first.polarity == second.polarity
+                    && Set(first.evidence.map(\.source)) != Set(second.evidence.map(\.source))
+            }
+            #expect(restated, "\(fixture.id): a later meeting restates the same claim")
         }
     }
 

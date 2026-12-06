@@ -292,7 +292,8 @@ struct HarnessChatService {
         The knowledge_brief section, when present, maps what the compiled knowledge holds (its busiest entities, open
         actions and latest changes): use it to choose what to query, never as evidence or as a fact to state.
         Route by the kind of question:
-        - Local (one person, project or decision): resolve_entity, then get_context_pack, then get_entity for the full page.
+        - Local (one person, project or decision): resolve_entity, then get_context_pack, then get_entity for the full page; \
+        further search_knowledge calls about it pass its ID as focusEntityID.
         - Temporal (what held on a day, what changed, who owns it now): get_context_pack with `at`, compare_state between two \
         days, get_timeline, trace_influence.
         - Said by a point in time: `as_of` on search_knowledge or get_entity keeps what was said before the end of a UTC day. \

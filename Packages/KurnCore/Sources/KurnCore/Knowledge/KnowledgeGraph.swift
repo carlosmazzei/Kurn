@@ -43,6 +43,11 @@ public struct KnowledgeGraph: Equatable, Sendable {
         public static let maximumDepth = 2
         public static let maximumNodes = 40
         public static let maximumEdges = 80
+        /// The most shown nodes a query may expand in place, and what each
+        /// expansion may add on top of the walk's own bounds.
+        public static let maximumExpansions = 6
+        public static let nodesPerExpansion = 20
+        public static let edgesPerExpansion = 40
 
         public let rootID: UUID
         public let depth: Int
@@ -54,12 +59,15 @@ public struct KnowledgeGraph: Equatable, Sendable {
         public let includesNegated: Bool
         /// Claims a model inferred rather than heard stated (K4.3 hides them by default).
         public let includesInferred: Bool
+        /// Shown nodes whose own direct relationships are added in place (K4.3),
+        /// sorted by ID; at most `maximumExpansions`, the root never among them.
+        public let expanding: [UUID]
 
         /// Bounds outside their range are clamped to it: depth 0…2, 1…40
-        /// nodes, 0…80 edges.
+        /// nodes, 0…80 edges, at most 6 expansions (the first by ID).
         public init(rootID: UUID, depth: Int = 1, maxNodes: Int = maximumNodes, maxEdges: Int = maximumEdges,
                     predicates: Set<KnowledgePredicate> = [], includesTentative: Bool = true, includesNegated: Bool = true,
-                    includesInferred: Bool = true) {
+                    includesInferred: Bool = true, expanding: Set<UUID> = []) {
             self.rootID = rootID
             self.depth = min(max(depth, 0), Self.maximumDepth)
             self.maxNodes = min(max(maxNodes, 1), Self.maximumNodes)
@@ -68,6 +76,8 @@ public struct KnowledgeGraph: Equatable, Sendable {
             self.includesTentative = includesTentative
             self.includesNegated = includesNegated
             self.includesInferred = includesInferred
+            self.expanding = Array(expanding.subtracting([rootID]).sorted { $0.uuidString < $1.uuidString }
+                .prefix(Self.maximumExpansions))
         }
 
         func follows(_ edge: Edge) -> Bool {
@@ -151,6 +161,7 @@ public struct KnowledgeGraphIndex: Sendable {
                 queue.append(other)
             }
         }
+        expand(query, depths: &depths, order: &order, truncated: &truncated)
         var candidates: [KnowledgeGraph.Edge] = []
         var seen = Set<UUID>()
         for id in order {
@@ -159,8 +170,9 @@ public struct KnowledgeGraphIndex: Sendable {
             }
         }
         candidates.sort { Self.shownKey($0, depths).lexicographicallyPrecedes(Self.shownKey($1, depths)) }
-        if candidates.count > query.maxEdges { truncated = true }
-        let shown = Array(candidates.prefix(query.maxEdges))
+        let maxEdges = query.maxEdges + query.expanding.count * KnowledgeGraph.Query.edgesPerExpansion
+        if candidates.count > maxEdges { truncated = true }
+        let shown = Array(candidates.prefix(maxEdges))
         let shownIDs = Set(shown.map(\.factID))
         let nodes = order.compactMap { id in entities[id].map { KnowledgeGraph.Node(entity: $0, depth: depths[id] ?? 0) } }
             .sorted { Self.nodeKey($0).lexicographicallyPrecedes(Self.nodeKey($1)) }
@@ -170,6 +182,34 @@ public struct KnowledgeGraphIndex: Sendable {
         let touched = Set(order)
         return KnowledgeGraph(query: query, nodes: nodes, edges: shown, isTruncated: truncated, frontier: frontier,
                               supersessionCycles: cycles.filter { cycle in cycle.contains { touched.contains($0) } })
+    }
+
+    /// Adds each expanded node's direct neighbours, one step deeper than it,
+    /// up to `nodesPerExpansion` each. A node becomes expandable once an
+    /// earlier expansion shows it; one never shown is ignored.
+    private func expand(_ query: KnowledgeGraph.Query, depths: inout [UUID: Int], order: inout [UUID], truncated: inout Bool) {
+        var pending = query.expanding
+        var progressed = true
+        while progressed, !pending.isEmpty {
+            progressed = false
+            for id in pending {
+                guard let depth = depths[id] else { continue }
+                pending.removeAll { $0 == id }
+                progressed = true
+                var added = 0
+                for edge in adjacency[id] ?? [] where query.follows(edge) {
+                    let other = edge.sourceID == id ? edge.targetID : edge.sourceID
+                    guard depths[other] == nil else { continue }
+                    guard added < KnowledgeGraph.Query.nodesPerExpansion else {
+                        truncated = true
+                        break
+                    }
+                    depths[other] = depth + 1
+                    order.append(other)
+                    added += 1
+                }
+            }
+        }
     }
 
     // MARK: - Ordering
