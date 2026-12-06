@@ -264,7 +264,7 @@ final class KnowledgeCompilationCoordinator {
         return llm
     }
 
-    private func hostAuthorization(provider: AIProvider, model: String) throws -> KnowledgeExtractionAuthorization {
+    func hostAuthorization(provider: AIProvider, model: String) throws -> KnowledgeExtractionAuthorization {
         guard settings.knowledgeEnabled else { throw KnowledgeJobDeferred(reason: .featureDisabled) }
         guard let controls = settings.knowledgeControls else { throw KnowledgeJobDeferred(reason: .policyDenied) }
         guard !controls.isPaused else { throw KnowledgeJobDeferred(reason: .paused) }
@@ -374,9 +374,17 @@ final class KnowledgeCompilationCoordinator {
                 let context = KnowledgeExtractionContext(recordedAt: source.recordedAt.ISO8601Format(),
                     timeZone: handle.work.compilation?.timeZone ?? "UTC", kind: snapshot.contextKind)
                 AppLog.knowledge.atInfo.info("knowledge extraction recording=\(source.id, privacy: .private) segments=\(source.segments.count, privacy: .public) provider=\(handle.work.provider.id, privacy: .public) model=\(handle.work.model, privacy: .public)")
-                let result = try await KnowledgeExtractionService().extract(segments: source.segments, language: source.language,
+                let known = await knownEntities(for: source, snapshot: snapshot, store: store, handle: handle)
+                let knownClassifications = known.classifications
+                let authorizeWithKnown: @Sendable () async -> KnowledgeExtractionAuthorization = {
+                    var auth = await authorize()
+                    auth.sourceClassifications += knownClassifications
+                    return auth
+                }
+                let result = try await KnowledgeExtractionService(knownEntities: known.entities).extract(
+                    segments: source.segments, language: source.language,
                     context: context, llm: llm, budget: handle.work.provider.kind == .appleOnDevice ? .onDevice : .conservative,
-                    authorization: authorize,
+                    authorization: authorizeWithKnown,
                     model: handle.work.model,
                     onPass: { [weak self] done, total in
                         await self?.setPassProgress(meetingID, recording: index + 1, of: pendingSources.count, done: done, total: total)

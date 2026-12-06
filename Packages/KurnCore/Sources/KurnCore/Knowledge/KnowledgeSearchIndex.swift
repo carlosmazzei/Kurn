@@ -34,6 +34,9 @@ public struct KnowledgeSearchDocument: Codable, Equatable, Sendable, Identifiabl
     public let title: String
     public let text: String
     public let displayText: String
+    /// What an assertion document states (`KnowledgeCorroboration.statement`), so the same statement said in
+    /// several meetings can be shown as one result (G5); nil for pages and aliases.
+    public var statement: String?
 
     public func snippet(query: String) -> String {
         let normalized = KnowledgeEntityResolver.normalizedName(query)
@@ -72,7 +75,12 @@ public struct KnowledgeSearchIndex: Sendable {
             result.append(KnowledgeSearchDocument(id: kind.rawValue + ":" + id.uuidString.lowercased()
                     + (evidence.map { ":" + $0.id.uuidString.lowercased() } ?? ""), kind: kind,
                 entityID: entity.id, assertionID: assertion?.fact.id, evidenceID: evidence?.id,
-                revision: page.revision, meetingIDs: sources, title: entity.name, text: text, displayText: display))
+                revision: page.revision, meetingIDs: sources, title: entity.name, text: text, displayText: display,
+                statement: assertion.map { entry in
+                    KnowledgeCorroboration.statement(subjectID: entry.subject.id, predicate: entry.fact.predicate,
+                                                     objectID: entry.object?.id, value: entry.object == nil ? entry.fact.value : nil,
+                                                     polarity: entry.fact.qualifiers.polarity, modality: entry.fact.qualifiers.modality)
+                }))
         }
         for page in pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString }) {
             try Task.checkCancellation()
@@ -136,5 +144,39 @@ public struct KnowledgeSearchIndex: Sendable {
             fact.qualifiers.polarity.rawValue, fact.qualifiers.modality.rawValue, fact.qualifiers.claimKind.rawValue,
             fact.qualifiers.validFrom?.text ?? "", fact.qualifiers.validTo?.text ?? "",
             (evidence ?? fact.source.evidence).map(\.quote).joined(separator: "\n")].joined(separator: "\n")
+    }
+}
+
+/// One search result after the same statement's other claims and passages were folded into it (G5): the best
+/// ranked document, then every other assertion document stating the same thing, in rank order.
+public struct KnowledgeSearchHit: Equatable, Sendable {
+    public let document: KnowledgeSearchDocument
+    public let also: [KnowledgeSearchDocument]
+
+    /// The meetings that said it.
+    public var meetingIDs: Set<UUID> { ([document] + also).reduce(into: Set<UUID>()) { $0.formUnion($1.meetingIDs) } }
+    /// The distinct claims folded into it.
+    public var assertionIDs: [UUID] {
+        var seen = Set<UUID>()
+        return ([document] + also).compactMap(\.assertionID).filter { seen.insert($0).inserted }
+    }
+    public var isCorroborated: Bool { assertionIDs.count > 1 }
+}
+
+extension KnowledgeSearchIndex {
+    /// Ranked results with each statement's later assertion documents folded into its first; pages and aliases
+    /// are never folded. Nothing is dropped: every folded document stays in its hit's `also`.
+    public static func folding(_ results: [KnowledgeSearchDocument]) -> [KnowledgeSearchHit] {
+        var order: [String] = []
+        var groups: [String: [KnowledgeSearchDocument]] = [:]
+        for document in results {
+            let key = document.statement.map { "statement:" + $0 } ?? "document:" + document.id
+            if groups[key] == nil { order.append(key) }
+            groups[key, default: []].append(document)
+        }
+        return order.compactMap { key in
+            guard let members = groups[key], let first = members.first else { return nil }
+            return KnowledgeSearchHit(document: first, also: Array(members.dropFirst()))
+        }
     }
 }

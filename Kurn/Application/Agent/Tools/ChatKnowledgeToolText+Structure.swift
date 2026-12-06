@@ -14,10 +14,13 @@ extension ChatKnowledgeToolText {
         return Rendered(text: line, omittedScalars: name.omittedScalars)
     }
 
-    static func graphHeader(_ graph: KnowledgeGraph, names: [UUID: String]) -> String {
+    /// `edges` is how many edge lines follow: the same statement said in several meetings is one line (G5).
+    static func graphHeader(_ graph: KnowledgeGraph, names: [UUID: String], edges: Int? = nil) -> String {
         let root = graph.query.rootID
+        let lines = edges ?? graph.edges.count
         var header = "graph around entity \(root.uuidString) | \(ChatSourceToolText.field(names[root] ?? "", limit: 200))"
-            + " | depth: \(graph.query.depth) | nodes: \(graph.nodes.count) | edges: \(graph.edges.count)"
+            + " | depth: \(graph.query.depth) | nodes: \(graph.nodes.count) | edges: \(lines)"
+        if lines != graph.edges.count { header += " (claims: \(graph.edges.count))" }
         if graph.isTruncated { header += " | truncated: a node or edge bound was reached" }
         if !graph.frontier.isEmpty {
             header += "\nmore to explore from: " + graph.frontier.prefix(20).map(\.uuidString).joined(separator: ", ")
@@ -26,7 +29,8 @@ extension ChatKnowledgeToolText {
             header += "\nsupersedes cycles (not ordered): "
                 + graph.supersessionCycles.map { "[" + $0.map(\.uuidString).joined(separator: ", ") + "]" }.joined(separator: "; ")
         }
-        return header + "\nnodes (node | name | kind | depth), then edges (edge assertion | claim | modality | from node to node | evidence):"
+        return header + "\nnodes (node | name | kind | depth), then edges (edge assertion | claim | modality | from node to node | evidence"
+            + " | the same statement from other meetings: also assertion evidence):"
     }
 
     static func node(_ node: KnowledgeGraph.Node) -> Rendered {
@@ -35,13 +39,21 @@ extension ChatKnowledgeToolText {
                         omittedScalars: name.omittedScalars)
     }
 
-    static func edge(_ edge: KnowledgeGraph.Edge, names: [UUID: String]) -> Rendered {
+    /// `also` are the other claims stating the same thing (G5), each with its first evidence, and `meetings` how
+    /// many meetings said it.
+    static func edge(_ edge: KnowledgeGraph.Edge, names: [UUID: String], also: [(factID: UUID, evidenceID: UUID?)] = [],
+                     meetings: Int = 1) -> Rendered {
         let claim = [names[edge.sourceID] ?? "", edge.predicate.rawValue, names[edge.targetID] ?? ""].joined(separator: " ")
         let text = ChatSourceToolText.renderedField(edge.polarity == .negative ? "NOT " + claim : claim, limit: 400)
         var line = "- edge \(edge.factID.uuidString) | \(text.text) | modality: \(edge.modality.rawValue)"
         if edge.isTentative { line += " | tentative" }
         line += " | from \(edge.sourceID.uuidString) to \(edge.targetID.uuidString)"
         if let evidence = edge.evidenceID { line += " | evidence \(evidence.uuidString)" }
+        if !also.isEmpty {
+            line += " | stated in \(meetings) meeting\(meetings == 1 ? "" : "s"), also "
+                + also.map { "\($0.factID.uuidString)" + ($0.evidenceID.map { " evidence \($0.uuidString)" } ?? "") }
+                    .joined(separator: "; ")
+        }
         return Rendered(text: line, omittedScalars: text.omittedScalars)
     }
 
@@ -73,6 +85,9 @@ extension ChatKnowledgeToolText {
         if candidate.exactName { signals.append("same name") }
         if candidate.aliasMatch { signals.append("alias match") }
         if candidate.tokenSimilarity > 0 { signals.append("shared words \(String(format: "%.2f", candidate.tokenSimilarity))") }
+        if let spelling = candidate.characterSimilarity {
+            signals.append("similar spelling \(String(format: "%.2f", spelling))")
+        }
         return Rendered(text: "- possible same_as | \(first.text) / \(second.text) | modality: inferred | needs human review"
                         + " | because: \(signals.joined(separator: ", ")) | score: \(score) (experimental, not a probability) | \(candidate.firstID.uuidString)"
                         + " and \(candidate.secondID.uuidString)",

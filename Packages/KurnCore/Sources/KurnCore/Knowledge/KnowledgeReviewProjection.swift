@@ -3,7 +3,8 @@ import Foundation
 /// Review hints, never a temporal state or an assertion of which source is true.
 /// Input pages have already passed the canonical evidence reader.
 public struct KnowledgeReviewHint: Equatable, Sendable, Identifiable {
-    public enum Kind: String, Sendable { case conflict, uncertainDate }
+    /// `possibleReplacement` lists the earlier claim first, then the later one that may replace it.
+    public enum Kind: String, Sendable { case conflict, uncertainDate, possibleReplacement }
     public let kind: Kind
     public let assertionIDs: [UUID]
     public var id: String { kind.rawValue + ":" + assertionIDs.map(\.uuidString).joined(separator: ":") }
@@ -13,6 +14,12 @@ public enum KnowledgeReviewProjection {
     public static let limit = 1_024
 
     public static func hints(pages: [KnowledgeWikiPage]) throws -> [KnowledgeReviewHint] {
+        try review(pages: pages).hints
+    }
+
+    /// The hints, and whether `replacementLimit` left replacement hints out. Conflict and date hints are never cut:
+    /// past `limit` the whole review is refused, as before.
+    public static func review(pages: [KnowledgeWikiPage]) throws -> (hints: [KnowledgeReviewHint], replacementsTruncated: Bool) {
         guard pages.count <= KnowledgeWikiProjector.entityLimit else { throw KnowledgeMaintenanceError.limitExceeded }
         var entries: [UUID: KnowledgeWikiPage.Entry] = [:]
         for entry in pages.flatMap({ $0.sections.flatMap(\.entries) }) {
@@ -41,7 +48,8 @@ public enum KnowledgeReviewProjection {
             result.append(.init(kind: .conflict, assertionIDs: group.map(\.id).sorted { $0.uuidString < $1.uuidString }))
         }
         guard result.count <= limit else { throw KnowledgeMaintenanceError.limitExceeded }
-        return result.sorted { $0.id < $1.id }
+        let replacements = replacementHints(Array(entries.values))
+        return ((result + replacements.hints).sorted { $0.id < $1.id }, replacements.truncated)
     }
 
     private struct ClaimKey: Hashable {

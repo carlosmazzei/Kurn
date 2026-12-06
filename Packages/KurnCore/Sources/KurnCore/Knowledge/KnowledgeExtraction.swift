@@ -15,6 +15,9 @@ public struct KnowledgeExtraction: Codable, Sendable {
         public let kind: KnowledgeEntityKind
         public let name: String
         public let aliases: [String]
+        /// G2: the ID of a known entity the host offered this pass, when the transcript refers to that same entity.
+        /// A review suggestion at commit, never a merge. Absent when nothing was offered or nothing matched.
+        public let knownEntity: String?
     }
 
     public struct Assertion: Codable, Sendable {
@@ -84,17 +87,24 @@ extension KnowledgeExtraction {
     /// an explicit statement is required, an unsupported authority status, an
     /// invalid date, and events that are inconsistent or point at a discarded
     /// assertion. Use `decodeReport` to learn how many were dropped.
-    public static func decode(_ data: Data, segments: [KnowledgeSourceSegment]) throws -> Self {
-        try decodeReport(data, segments: segments).extraction
+    ///
+    /// `knownEntities` (G2) is the set of known entities offered to the pass, by ID with its kind: a `knownEntity`
+    /// outside it is an unresolved reference and rejects the pass, while one of another kind is only dropped (the
+    /// entity stays). Nil checks only that the value is an ID, as the commit does: the host checks the target in the
+    /// store there.
+    public static func decode(_ data: Data, segments: [KnowledgeSourceSegment],
+                              knownEntities: [UUID: KnowledgeEntityKind]? = nil) throws -> Self {
+        try decodeReport(data, segments: segments, knownEntities: knownEntities).extraction
     }
 
-    public static func decodeReport(_ data: Data, segments: [KnowledgeSourceSegment]) throws
+    public static func decodeReport(_ data: Data, segments: [KnowledgeSourceSegment],
+                                    knownEntities: [UUID: KnowledgeEntityKind]? = nil) throws
         -> (extraction: Self, discardedAssertions: Int, discardedEvents: Int) {
         guard data.count <= 2_000_000 else { throw KnowledgeExtractionError.responseTooLarge }
         do {
             try KnowledgeExtractionShape.check(data)
             let result = try JSONDecoder().decode(Self.self, from: data)
-            return try result.validated(segments: segments)
+            return try result.resolvingKnownEntities(knownEntities).validated(segments: segments)
         } catch let error as KnowledgeExtractionError {
             throw error
         } catch {
@@ -154,6 +164,23 @@ extension KnowledgeExtraction {
         let extraction = KnowledgeExtraction(version: version, entities: entities, assertions: kept,
                                              events: keptEvents, examinedSegmentIDs: examinedSegmentIDs)
         return (extraction, assertions.count - kept.count, events.count - keptEvents.count)
+    }
+
+    /// Checks every `knownEntity` against what was offered and drops a hint whose kind differs.
+    private func resolvingKnownEntities(_ offered: [UUID: KnowledgeEntityKind]?) throws -> Self {
+        guard entities.contains(where: { $0.knownEntity != nil }) else { return self }
+        let checked = try entities.map { entity -> Entity in
+            guard let reference = entity.knownEntity else { return entity }
+            guard let id = UUID(uuidString: reference) else { throw KnowledgeExtractionError.unknownReference }
+            guard let offered else { return entity }
+            guard let kind = offered[id] else { throw KnowledgeExtractionError.unknownReference }
+            guard kind == entity.kind else {
+                return Entity(ref: entity.ref, kind: entity.kind, name: entity.name, aliases: entity.aliases, knownEntity: nil)
+            }
+            return entity
+        }
+        return KnowledgeExtraction(version: version, entities: checked, assertions: assertions, events: events,
+                                   examinedSegmentIDs: examinedSegmentIDs)
     }
 
     private static func eventMatches(_ kind: KnowledgeEventKind, _ assertion: Assertion) -> Bool {
