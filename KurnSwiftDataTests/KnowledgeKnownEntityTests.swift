@@ -124,7 +124,8 @@ struct KnowledgeKnownEntityTests {
 
         let meetingID = f.meetings[1].id
         let job = try #require(read.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.meetingID == meetingID })).first)
-        let provenance = try #require(JSONStorage.decodeAuthoritative(KnowledgeCommitProvenance.self, from: try #require(job.checkpointData)).decodedValue)
+        let checkpoint = try #require(job.checkpointData)
+        let provenance = try #require(JSONStorage.decodeAuthoritative(KnowledgeCommitProvenance.self, from: checkpoint).decodedValue)
         #expect(provenance.resolutionSummary?.knownReferenceCount == 1)
         #expect(provenance.resolutionSummary?.knownReferencesIgnored == nil)
     }
@@ -136,7 +137,8 @@ struct KnowledgeKnownEntityTests {
         let read = ModelContext(f.container)
         #expect(try read.fetchCount(FetchDescriptor<KnowledgeReview>()) == 0)
         let job = try #require(read.fetch(FetchDescriptor<KnowledgeJob>()).first)
-        let provenance = try #require(JSONStorage.decodeAuthoritative(KnowledgeCommitProvenance.self, from: try #require(job.checkpointData)).decodedValue)
+        let checkpoint = try #require(job.checkpointData)
+        let provenance = try #require(JSONStorage.decodeAuthoritative(KnowledgeCommitProvenance.self, from: checkpoint).decodedValue)
         #expect(provenance.resolutionSummary?.knownReferencesIgnored == 1)
         #expect(provenance.resolutionSummary?.knownReferenceCount == nil)
     }
