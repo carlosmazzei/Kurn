@@ -1514,6 +1514,8 @@
 "knowledge.graph.state.uncertain" = "May not have held on one of the days";
 "knowledge.graph.filter" = "Filter";
 "knowledge.graph.unnamed" = "Unnamed";
+"knowledge.graph.corroborated" = "Stated in %d meetings";
+"knowledge.graph.restated" = "Stated %d times";
 "knowledge.graph.scope.centre" = "Around %@";
 "knowledge.graph.scope.meetings" = "From %1$d of %2$@: %3$@";
 "knowledge.graph.scope.none" = "No relationship shown here comes from the %@ selected.";

@@ -1514,6 +1514,8 @@
 "knowledge.graph.state.uncertain" = "可能在其中一天不成立";
 "knowledge.graph.filter" = "筛选";
 "knowledge.graph.unnamed" = "未命名";
+"knowledge.graph.corroborated" = "在 %d 场会议中提到";
+"knowledge.graph.restated" = "提到 %d 次";
 "knowledge.graph.scope.centre" = "围绕%@";
 "knowledge.graph.scope.meetings" = "来自%2$@中的 %1$d 个：%3$@";
 "knowledge.graph.scope.none" = "此处显示的关系都不来自所选的%@。";

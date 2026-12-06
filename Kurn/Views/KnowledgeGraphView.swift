@@ -34,7 +34,9 @@ struct KnowledgeGraphView: View {
             if let laidOut {
                 let days = KnowledgeGraphPresentation.days(exploration, pages: read.pages, entityID: entityID, now: Date())
                 let states = KnowledgeGraphPresentation.states(exploration, graph: laidOut.graph, pages: read.pages, days: days)
-                let scene = KnowledgeGraphPresentation.scene(laidOut.graph, layout: laidOut.layout, pages: read.pages, states: states)
+                let scene = KnowledgeGraphPresentation.scene(laidOut.graph, layout: laidOut.layout, pages: read.pages, states: states,
+                                                             folding: exploration.mode == .relationships,
+                                                             meetingTitles: read.meetingTitles)
                 let laned = exploration.mode == .lanes
                     ? KnowledgeGraphPresentation.laned(scene, pages: read.pages, contexts: read.meetingContexts) : scene
                 let suggestions = KnowledgeGraphPresentation.offersSuggestions(exploration)
@@ -295,7 +297,28 @@ struct KnowledgeGraphView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        if let route = edge.evidence {
+        if !edge.corroboration.isEmpty {
+            // A folded relationship: one passage per meeting that said it, so every claim stays reachable.
+            VStack(alignment: .leading, spacing: 8) {
+                content.accessibilityIdentifier("knowledge.graph.claim")
+                ForEach(edge.corroboration) { source in
+                    if let route = source.evidence {
+                        NavigationLink(value: route) {
+                            HStack(spacing: 8) {
+                                Text(verbatim: source.meeting).font(Theme.caption).foregroundStyle(Theme.textSecondary)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                KnowledgeChevron()
+                            }
+                            .padding(.leading, 12)
+                            .frame(minHeight: 32)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("knowledge.graph.corroboration")
+                    }
+                }
+            }
+        } else if let route = edge.evidence {
             NavigationLink(value: route) {
                 HStack(spacing: 12) {
                     content

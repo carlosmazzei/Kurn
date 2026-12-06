@@ -21,7 +21,8 @@ extension KnowledgeGraphPresentation {
         let centre = scene.node(scene.rootID)?.name ?? copy("unnamed")
         let meetingOfFact = Dictionary(pages.flatMap { $0.sections.flatMap(\.entries) }.map { ($0.fact.id, $0.fact.source.meetingID) },
                                        uniquingKeysWith: { first, _ in first })
-        let shownMeetings = Set(scene.edges.compactMap { meetingOfFact[$0.factID] }).filter { meetingTitles[$0] != nil }
+        let shownFacts = scene.edges.flatMap { $0.factIDs.isEmpty ? [$0.factID] : $0.factIDs }
+        let shownMeetings = Set(shownFacts.compactMap { meetingOfFact[$0] }).filter { meetingTitles[$0] != nil }
         let titles = shownMeetings.compactMap { meetingTitles[$0] }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         let selected = count("knowledge.count.meeting", meetingTitles.count)
         let detail: String

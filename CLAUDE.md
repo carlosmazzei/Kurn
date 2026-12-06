@@ -4108,6 +4108,12 @@ On a day (evolution), Compare and Contexts (lanes).
   VoiceOver action on its node): `KnowledgeGraph.Query.expanding` adds that node's direct neighbours one step deeper
   (up to 6 expanded nodes, 20 nodes and 40 edges each on top of the walk's bounds, a cut reported as truncation), and
   the nodes already shown keep their places. Recentring starts over.
+- **Corroboration (G5).** In All, KurnCore's `KnowledgeCorroboration.fold` draws the same statement said in several
+  meetings as one edge: same two identities, predicate and polarity (either direction for a symmetric predicate), with
+  tentative and inferred claims kept apart from established and stated ones, so a fold's claims are the temporal
+  reducer's folded claim IDs. The edge lists every claim (`Edge.factIDs`), its row says "Stated in N meetings" (or "Stated
+  N times") and lists each meeting with its own passage, oldest first. On a day, Compare and Contexts read per claim and
+  never fold. Search results and Ask's `get_graph` still list each claim.
 - Not yet: graph performance targets measured on a physical device.
 
 ### Knowledge tools for Ask (K5.1)

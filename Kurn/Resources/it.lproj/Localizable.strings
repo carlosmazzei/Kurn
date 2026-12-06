@@ -1514,6 +1514,8 @@
 "knowledge.graph.state.uncertain" = "Forse non valida in uno dei giorni";
 "knowledge.graph.filter" = "Filtra";
 "knowledge.graph.unnamed" = "Senza nome";
+"knowledge.graph.corroborated" = "Detto in %d riunioni";
+"knowledge.graph.restated" = "Detto %d volte";
 "knowledge.graph.scope.centre" = "Intorno a %@";
 "knowledge.graph.scope.meetings" = "Da %1$d di %2$@: %3$@";
 "knowledge.graph.scope.none" = "Nessuna relazione mostrata qui proviene dalle %@ selezionate.";

@@ -98,6 +98,13 @@ enum KnowledgeGraphPresentation {
         var state: EdgeState?
         /// The title of the context it was said in; lanes mode only.
         var lane: String?
+        /// Every claim the relationship stands for, its own first (G5); more than one when the same statement was
+        /// said again and the scene was folded.
+        var factIDs: [UUID] = []
+        /// Where each of those claims was said, oldest meeting first, when there is more than one.
+        var corroboration: [Corroboration] = []
+        /// How many different meetings said it.
+        var meetingCount = 1
     }
 
     /// A relation derived from stated claims (K7.4), drawn dotted between two shown nodes. It is not a claim:
@@ -146,8 +153,9 @@ enum KnowledgeGraphPresentation {
     /// The scene for `graph`. `pages` name what the drawing does not show: a
     /// supersession loop is reported whole, including members beyond the bounds.
     /// With `states` (evolution or compare), only the edges it names are shown.
+    /// With `folding` and no states, the same statement said in several meetings is one edge (G5).
     static func scene(_ graph: KnowledgeGraph, layout: KnowledgeGraphLayout, pages: [KnowledgeWikiPage] = [],
-                      states: [UUID: EdgeState]? = nil) -> Scene {
+                      states: [UUID: EdgeState]? = nil, folding: Bool = false, meetingTitles: [UUID: String] = [:]) -> Scene {
         let names = Dictionary(graph.nodes.map { ($0.id, $0.entity.name) } + pages.map { ($0.entity.id, $0.entity.name) },
                                uniquingKeysWith: { first, _ in first })
         let more = Set(graph.frontier)
@@ -156,13 +164,20 @@ enum KnowledgeGraphPresentation {
             return Node(id: node.id, name: node.entity.name, depth: node.depth, isRoot: node.id == graph.query.rootID,
                         hasMore: more.contains(node.id), point: point)
         }
-        let edges = graph.edges.compactMap { edge -> Edge? in
+        let groups: [KnowledgeCorroboration.Group] = folding && states == nil
+            ? KnowledgeCorroboration.fold(graph.edges) : graph.edges.map { KnowledgeCorroboration.Group(edge: $0, factIDs: [$0.factID]) }
+        let facts = groups.contains(where: \.isCorroborated) ? factIndex(pages) : [:]
+        let edges = groups.compactMap { group -> Edge? in
+            let edge = group.edge, ids = group.factIDs
             if let states, states[edge.factID] == nil { return nil }
-            return Edge(factID: edge.factID, sourceID: edge.sourceID, targetID: edge.targetID,
-                        text: text(edge, names: names), isTentative: edge.isTentative, isNegated: edge.polarity == .negative,
-                        isInferred: edge.modality == .inferred,
-                        evidence: edge.evidenceID.map { .evidence(assertionID: edge.factID, evidenceID: $0) },
-                        state: states?[edge.factID])
+            var shown = Edge(factID: edge.factID, sourceID: edge.sourceID, targetID: edge.targetID,
+                             text: text(edge, names: names), isTentative: edge.isTentative, isNegated: edge.polarity == .negative,
+                             isInferred: edge.modality == .inferred,
+                             evidence: edge.evidenceID.map { .evidence(assertionID: edge.factID, evidenceID: $0) },
+                             state: states?[edge.factID])
+            shown.factIDs = [edge.factID] + ids.filter { $0 != edge.factID }
+            if ids.count > 1 { corroborate(&shown, facts: facts, meetingTitles: meetingTitles) }
+            return shown
         }
         let cycles = graph.supersessionCycles.map { cycle in cycle.map { names[$0] ?? copy("unnamed") } }
         return Scene(rootID: graph.query.rootID, nodes: nodes, edges: edges, isTruncated: graph.isTruncated, cycles: cycles)
@@ -181,7 +196,7 @@ enum KnowledgeGraphPresentation {
     /// crosses out negated ones; in words, a negated claim's sentence already
     /// says so and a tentative one is noted here (never colour alone).
     static func notes(_ edge: Edge) -> [String] {
-        notes(for: edge.state) + (edge.isTentative ? [KnowledgeTimelinePresentation.text("tentative")] : [])
+        notes(for: edge.state) + corroborationNotes(edge) + (edge.isTentative ? [KnowledgeTimelinePresentation.text("tentative")] : [])
             + (edge.isInferred ? [copy("inferred")] : []) + (edge.lane.map { [String(format: copy("in_context"), $0)] } ?? [])
     }
 

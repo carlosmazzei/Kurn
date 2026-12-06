@@ -1514,6 +1514,8 @@
 "knowledge.graph.state.uncertain" = "Galt an einem der Tage womöglich nicht";
 "knowledge.graph.filter" = "Filtern";
 "knowledge.graph.unnamed" = "Ohne Namen";
+"knowledge.graph.corroborated" = "In %d Besprechungen gesagt";
+"knowledge.graph.restated" = "%d-mal gesagt";
 "knowledge.graph.scope.centre" = "Rund um %@";
 "knowledge.graph.scope.meetings" = "Aus %1$d von %2$@: %3$@";
 "knowledge.graph.scope.none" = "Keine hier gezeigte Beziehung stammt aus den ausgewählten %@.";
