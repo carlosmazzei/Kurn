@@ -3142,6 +3142,33 @@ Where the checkout makes the specification bend:
 | Settings → Knowledge with provider, scope, backfill | Settings → Wiki (`WikiSettingsView`) with `wikiEnabled` and bulk missing/rebuild | Settings → Wiki becomes Settings → Knowledge: the meeting wiki keeps its own toggle and consent, Knowledge adds its own; neither implies the other |
 | `ProcessingPolicy`, `KnowledgeWorkspace`, `KnowledgeContext` (§20.1) | Provider consent is per feature (`wikiEnabled`, `correctionEnabled`, …); the provider circuit breaker gates automatic calls | One workspace in `mode=privateCorporate`; `KnowledgeProcessingPolicy` (KurnCore, pure) evaluates destination × operation × classification and is checked before retrieval, prompt assembly, egress and export. Folders are not ACLs |
 
+### Knowledge known entities (G2)
+
+Each meeting used to mint its own "Portal". An extraction pass now also sees a bounded list of entities other meetings
+already compiled (`context.knownEntities`, under per-pass IDs `k1`…`kN` mapped back like segment aliases), and an entity
+may answer `knownEntity` with one of them. Sending those names is egress of material derived from other meetings, so
+(user decision, 2026-12-06) it is allowed under the same consent as the extraction itself: a cloud provider only with its
+automatic grant (the Wiki/Knowledge permission in Privacy & Cloud), on-device always.
+
+- **Which meetings.** `KnowledgeStore.knownEntities` (`KnowledgeKnownEntityRows`) takes other meetings of the scope with a
+  succeeded extraction, newest first, at most `KnowledgeSourceSet.maximumMeetings`, each allowed by the Knowledge
+  controls and passing `KnowledgeStoreRows.authorize` for the destination with its own context classification and policy;
+  their classifications join the live authorization of every request that carries the list. Entities come from the
+  existing origin-bound pool (current policy, visible, merges folded). A failed read offers nothing and the extraction
+  runs as before.
+- **Which entities.** KurnCore's `KnowledgeKnownEntities.select` keeps only entities whose name, an alias or a
+  distinctive word of the name (5+ characters) occurs in the recording's transcript, best mention first, at most 64
+  (12 on-device), names over 80 characters never offered, 3 aliases each. An entity this meeting never mentions is
+  never sent.
+- **Contract.** `knownEntity` is an optional entity key. Decoding at extraction checks it against what was offered: an
+  ID not offered rejects the pass (unresolved reference, so one repair); one of another kind is dropped and the entity
+  kept. The commit re-decodes with no offer list and checks the target in the store instead.
+- **Never a merge.** At commit the allocator follows the target through merges; a visible identity of the same kind
+  becomes a `mergeCandidate` review (`KnowledgeEntityResolver.knownReference`: lexical features as usual, score at least
+  the exact-name weight, `knownReference: true`), a missing, hidden or other-kind one is counted in
+  `knownReferencesIgnored`. People included, every link stays a human decision, and the review inbox shows it only
+  when the selection proves both identities' origins.
+
 ### Global wiki projection (K2.1)
 
 `KnowledgeWikiProjector` in KurnCore builds deterministic structured entity

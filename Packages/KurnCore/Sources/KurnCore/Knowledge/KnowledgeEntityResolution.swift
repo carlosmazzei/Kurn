@@ -72,6 +72,9 @@ public struct KnowledgeEntityResolutionMatch: Codable, Equatable, Sendable {
     /// Letter-by-letter similarity of the two names (`spellingSimilarity`) when it reaches
     /// `spellingCandidateThreshold`, otherwise nil. Optional so review payloads saved before it existed still decode.
     public let characterSimilarity: Double?
+    /// G2: true when the extraction model named this entity as the one the transcript refers to (`knownEntity`).
+    /// Optional so earlier review payloads decode; it orders the review, it never links anything.
+    public let knownReference: Bool?
     /// All candidates, including people, require an explicit host/user decision.
     public var requiresHumanReview: Bool { true }
 }
@@ -122,9 +125,31 @@ public enum KnowledgeEntityResolver {
             let score = (exact ? profile.exactNameWeight : 0) + (alias ? profile.aliasWeight : 0) + nameSimilarity * profile.tokenWeight
             guard score >= profile.minimumScore else { return nil }
             return KnowledgeEntityResolutionMatch(entityID: candidate.id, score: score, exactName: exact,
-                aliasMatch: alias, tokenSimilarity: similarity, characterSimilarity: spelling)
+                aliasMatch: alias, tokenSimilarity: similarity, characterSimilarity: spelling, knownReference: nil)
         }
         return matches
+    }
+
+    /// G2: the review candidate for an entity the extraction model said is `target`. It always becomes a candidate
+    /// (kinds and identities permitting), with the lexical features measured as usual and a score of at least the
+    /// profile's exact-name weight, so it is listed with the strongest lexical matches. Still review-only.
+    public static func knownReference(_ query: KnowledgeEntityResolutionValue, target: KnowledgeEntityResolutionValue,
+                                      profile: KnowledgeEntityResolutionProfile) throws -> KnowledgeEntityResolutionMatch? {
+        try profile.validate()
+        guard query.id != target.id, query.kind == target.kind else { return nil }
+        let name = normalizedName(query.name), targetName = normalizedName(target.name)
+        let queryAliases = Set(query.aliases.map(normalizedName).filter { !$0.isEmpty })
+        let targetAliases = Set(target.aliases.map(normalizedName).filter { !$0.isEmpty })
+        let exact = !name.isEmpty && name == targetName
+        let alias = !queryAliases.intersection(targetAliases.union([targetName])).isEmpty || targetAliases.contains(name)
+        let queryTokens = tokens(name), targetTokens = tokens(targetName)
+        let union = queryTokens.union(targetTokens).count
+        let similarity = union == 0 ? 0 : Double(queryTokens.intersection(targetTokens).count) / Double(union)
+        let spelling = exact ? nil : spellingSimilarity(name, targetName)
+        let lexical = (exact ? profile.exactNameWeight : 0) + (alias ? profile.aliasWeight : 0)
+            + max(similarity, spelling ?? 0) * profile.tokenWeight
+        return KnowledgeEntityResolutionMatch(entityID: target.id, score: min(1, max(lexical, profile.exactNameWeight)),
+            exactName: exact, aliasMatch: alias, tokenSimilarity: similarity, characterSimilarity: spelling, knownReference: true)
     }
 
     private static func tokens(_ name: String) -> Set<String> {

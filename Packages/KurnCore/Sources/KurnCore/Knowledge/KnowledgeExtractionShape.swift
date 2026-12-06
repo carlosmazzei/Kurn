@@ -16,7 +16,7 @@ public enum KnowledgeExtractionShape {
     public static func diagnose(_ data: Data) -> String? {
         guard let raw = try? JSONSerialization.jsonObject(with: data) else { return "not_json" }
         let schema: [ShapeRule] = [
-            ShapeRule(name: "entities", required: ["ref", "kind", "name", "aliases"], optional: []),
+            ShapeRule(name: "entities", required: ["ref", "kind", "name", "aliases"], optional: ["knownEntity"]),
             ShapeRule(name: "assertions", required: ["ref", "subject", "predicate", "modality", "polarity", "claimKind",
                 "authorityStatus", "confidence", "attributedToSegmentID", "evidence"],
                 optional: ["object", "value", "validFrom", "validTo"]),
@@ -50,7 +50,8 @@ public enum KnowledgeExtractionShape {
         do { raw = try JSONSerialization.jsonObject(with: data) } catch { throw KnowledgeExtractionError.invalidJSON }
         let root = try object(raw, required: ["version", "entities", "assertions", "events", "examinedSegmentIDs"])
         for entity in try array(root["entities"]) {
-            _ = try object(entity, required: ["ref", "kind", "name", "aliases"])
+            let item = try object(entity, required: ["ref", "kind", "name", "aliases"], optional: ["knownEntity"])
+            if let known = item["knownEntity"], !(known is NSNull), !(known is String) { throw KnowledgeExtractionError.invalidSchema }
         }
         for item in try array(root["assertions"]) {
             let assertion = try object(item, required: ["ref", "subject", "predicate", "modality", "polarity", "claimKind",
