@@ -15,6 +15,7 @@ ALLOWED = {
     ("dueOn", "actionItem", "date"),
     ("assignedTo", "actionItem", "person"),
     ("blocks", "team", "project"),
+    ("partOf", "decisionThread", "project"),
 }
 MODALITIES = {"proposed", "agreed", "reported"}
 MAX_SPEAKERS = 10

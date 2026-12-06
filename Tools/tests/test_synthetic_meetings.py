@@ -204,8 +204,8 @@ class CommandLineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             code, out, _ = self.run_cli("--out", folder, "--seed", "5", "--meetings", "4", "--max-minutes", "40")
             self.assertEqual(code, 0)
-            self.assertIn("synthetic-v3-s5-m4", out)
-            fixture = json.loads((Path(folder) / "knowledge/synthetic-v3-s5-m4.json").read_text())
+            self.assertIn(f"synthetic-{generate.GENERATOR_VERSION}-s5-m4", out)
+            fixture = json.loads((Path(folder) / f"knowledge/synthetic-{generate.GENERATOR_VERSION}-s5-m4.json").read_text())
             questions = json.loads((Path(folder) / "knowledge-questions/questions.json").read_text())
             self.assertEqual(fixture["format"], "kurn.knowledge-fixture")
             self.assertEqual(questions["format"], "kurn.knowledge-questions")
@@ -234,6 +234,30 @@ class CommandLineTests(unittest.TestCase):
                 generate.generate(seed=1, **kwargs)
             self.assertIn(f"at most {limit} storylines", str(raised.exception))
             self.assertIn(f"({2 * limit + 1} meetings", str(raised.exception))
+
+    def test_every_question_is_answerable_from_one_connected_neighbourhood(self):
+        # The classifier calls a question an island when its expected claims' entities share no path; a planted
+        # storyline must not be one before any model runs (v3 left each budget thread apart from its project).
+        for seed in (3, 7, 11):
+            fixture, questions = corpus(seed=seed, meetings=12)
+            entities = {e["ref"] for e in fixture["expected"]["entities"]}
+            parent = {}
+
+            def find(node):
+                while parent.get(node, node) != node:
+                    node = parent[node]
+                return node
+
+            for item in fixture["expected"]["assertions"]:
+                parent.setdefault(item["subject"], item["subject"])
+                target = item.get("object")
+                if target in entities:
+                    parent.setdefault(target, target)
+                    parent[find(item["subject"])] = find(target)
+            by_ref = {a["ref"]: a for a in fixture["expected"]["assertions"]}
+            for question in questions["questions"]:
+                roots = {find(by_ref[ref]["subject"]) for ref in question["expected"]}
+                self.assertLessEqual(len(roots), 1, question["id"])
 
     def test_the_generator_version_is_in_the_corpus_and_every_question_id(self):
         fixture, questions = corpus(seed=3, meetings=4)
