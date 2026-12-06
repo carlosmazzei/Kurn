@@ -66,41 +66,41 @@ struct KnowledgeKnownEntitiesTests {
 
     private let sources = [KnowledgeSourceSegment(id: "s1", startMs: 0, endMs: 1_000, text: "Example project is open.")]
 
-    private func wire(known: Any?) -> Data {
+    private func wire(known: Any?) throws -> Data {
         var entity: [String: Any] = ["ref": "e1", "kind": "project", "name": "Example project", "aliases": []]
         if let known { entity["knownEntity"] = known }
         let root: [String: Any] = ["version": 1, "entities": [entity], "assertions": [], "events": [], "examinedSegmentIDs": ["s1"]]
-        return try! JSONSerialization.data(withJSONObject: root)
+        return try JSONSerialization.data(withJSONObject: root)
     }
 
     @Test func anOfferedKnownEntityIsKeptAndRoundTrips() throws {
         let target = id(7)
-        let document = try KnowledgeExtraction.decode(wire(known: target.uuidString), segments: sources,
+        let document = try KnowledgeExtraction.decode(try wire(known: target.uuidString), segments: sources,
                                                       knownEntities: [target: .project])
         #expect(document.entities[0].knownEntity == target.uuidString)
         let again = try KnowledgeExtraction.decode(JSONEncoder().encode(document), segments: sources)
         #expect(again.entities[0].knownEntity == target.uuidString)
-        let plain = try KnowledgeExtraction.decode(wire(known: nil), segments: sources)
+        let plain = try KnowledgeExtraction.decode(try wire(known: nil), segments: sources)
         #expect(plain.entities[0].knownEntity == nil)
         #expect(String(decoding: try JSONEncoder().encode(plain), as: UTF8.self).contains("knownEntity") == false)
     }
 
     @Test func anUnofferedOrMalformedKnownEntityRejectsThePass() {
         #expect(throws: KnowledgeExtractionError.unknownReference) {
-            try KnowledgeExtraction.decode(wire(known: id(8).uuidString), segments: sources, knownEntities: [id(7): .project])
+            try KnowledgeExtraction.decode(try wire(known: id(8).uuidString), segments: sources, knownEntities: [id(7): .project])
         }
         #expect(throws: KnowledgeExtractionError.unknownReference) {
-            try KnowledgeExtraction.decode(wire(known: "k1"), segments: sources)
+            try KnowledgeExtraction.decode(try wire(known: "k1"), segments: sources)
         }
         #expect(throws: KnowledgeExtractionError.invalidSchema) {
-            try KnowledgeExtraction.decode(wire(known: 3), segments: sources)
+            try KnowledgeExtraction.decode(try wire(known: 3), segments: sources)
         }
-        #expect(KnowledgeExtractionShape.diagnose(wire(known: id(7).uuidString)) == nil)
+        #expect(KnowledgeExtractionShape.diagnose(try wire(known: id(7).uuidString)) == nil)
     }
 
     @Test func aKnownEntityOfAnotherKindIsDroppedNotTheEntity() throws {
         let target = id(7)
-        let document = try KnowledgeExtraction.decode(wire(known: target.uuidString), segments: sources,
+        let document = try KnowledgeExtraction.decode(try wire(known: target.uuidString), segments: sources,
                                                       knownEntities: [target: .person])
         #expect(document.entities.count == 1)
         #expect(document.entities[0].knownEntity == nil)
