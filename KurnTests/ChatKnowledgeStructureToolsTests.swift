@@ -142,7 +142,8 @@ struct ChatKnowledgeStructureToolsTests {
         #expect(lines.count == 1 && line.contains("| stated in 2 meetings, also "))
         // Both claims and both passages stay reachable from the one line.
         for fact in [first, second] {
-            #expect(line.contains(fact.id.uuidString) && line.contains(try #require(fact.source.evidence.first).id.uuidString))
+            let evidence = try #require(fact.source.evidence.first)
+            #expect(line.contains(fact.id.uuidString) && line.contains(evidence.id.uuidString))
         }
     }
 
