@@ -67,7 +67,8 @@ struct TranscriptionServicePipelineTests {
         #expect(output.report.stages.first { $0.stage == .diarization }?.outcome == .succeeded)
 
         let recorded = phases.values
-        #expect(Array(recorded.prefix(3)) == [.preprocessing, .detectingSpeech, .transcribing(progress: nil)])
+        #expect(Array(recorded.prefix(2)) == [.preprocessing, .transcribing(progress: nil)])
+        #expect(!recorded.contains(.detectingSpeech))
         #expect(recorded.last == .finalizing)
         #expect(recorded.contains(.transcribing(progress: 0.5, chunks: ChunkProgress(completed: 1, total: 2))))
         let firstDiarizing = recorded.firstIndex { if case .diarizing = $0 { return true } else { return false } }
