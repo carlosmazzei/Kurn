@@ -59,6 +59,22 @@ struct KnowledgeReviewReplacementTests {
         }
     }
 
+    @Test func aLaterStatementMatchingAnyEarlierSameDayStatementIsARestatement() throws {
+        // Sam and Priya were both named on the 5th; naming Priya again on the 19th hands nothing over.
+        let sam5 = fact(.assignedTo, object: sam, from: "2026-10-05"), priya5 = fact(.assignedTo, object: priya, from: "2026-10-05")
+        #expect(try hints([sam5, priya5, fact(.assignedTo, object: priya, from: "2026-10-19")]).isEmpty)
+        // A third person on the 19th is listed once, against the first of the earlier day's statements by ID.
+        let third = UUID()
+        let later = fact(.assignedTo, object: third, from: "2026-10-19")
+        let entities: [KnowledgeWikiSnapshot.Entity] = [
+            .init(id: action, kind: .actionItem, name: "Example retention draft"), .init(id: sam, kind: .person, name: "Sam Example"),
+            .init(id: priya, kind: .person, name: "Priya Example"), .init(id: third, kind: .person, name: "Lee Example")
+        ]
+        let pages = try KnowledgeWikiProjector.project(.init(revision: 1, entities: entities, facts: [sam5, priya5, later]))
+        let first = [sam5.id, priya5.id].min { $0.uuidString < $1.uuidString }!
+        #expect(try KnowledgeReviewProjection.hints(pages: pages).map(\.assertionIDs) == [[first, later.id]])
+    }
+
     @Test func workOnAProjectIsNeverAReplacement() throws {
         // Discussing or relating to a project is activity, not a slot someone can hand over.
         let facts = [fact(.discusses, subject: sam, object: project, from: "2026-10-05"),
