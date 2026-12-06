@@ -145,6 +145,12 @@ struct ChatKnowledgeStructureToolsTests {
             let evidence = try #require(fact.source.evidence.first)
             #expect(line.contains(fact.id.uuidString) && line.contains(evidence.id.uuidString))
         }
+        // Search folds the statement the same way: one claim line naming the other claim.
+        let search = try await run("search_knowledge", ["query": .string("platform")], source: source)
+        let claims = search.content.split(separator: "\n").filter { $0.hasPrefix("- assertion") }.map(String.init)
+        let folded = try #require(claims.first { $0.contains("| stated in 2 meetings, also assertion ") })
+        #expect([first, second].allSatisfy { folded.contains($0.id.uuidString) })
+        #expect(claims.count == 1)
     }
 
     @Test func searchTakesAFocusEntityAndRefusesAnUnknownOne() async throws {
