@@ -4850,6 +4850,15 @@ enforced by lint and by a CI audit test, not just convention:
   that the ruleset asks for code-owner review and that provider keys have spend
   limits are repository and provider settings it cannot see. A new secret is
   classified in that script in the same change that uses it.
+- **Branch names say what the work is:** `<type>/<topic>`, where `<type>` is one of the
+  Conventional Commit types above and `<topic>` is 2–5 lowercase words in kebab case
+  naming the subject, not the day or the author — `feat/knowledge-known-entities`,
+  `fix/chat-keyboard-dismiss`, `docs/roadmap-ask-eval-results`, `ci/split-ui-shards`.
+  One branch carries one line of work; a PR that merged is not reused, so the next piece
+  of work gets a new name. A name a tool or session assigns (`claude/<adjective>-<surname>-<id>`
+  says nothing about the change) is used only where the environment forbids pushing elsewhere;
+  otherwise rename before the first push of a new line of work, and never push a different
+  name to a remote without the owner's approval.
 - **Do not commit directly to `main`:** create a feature branch for every change,
   push it, and open a pull request. Only merge through the GitHub PR workflow so
   CI runs before the change lands on `main`. The only exceptions are fastlane
