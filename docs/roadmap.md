@@ -232,6 +232,29 @@ accuracy claim. Inferred edges read as fact unless the UI and the agent keep sta
 difference. Unstable communities turn the wiki into noise, so stability is measured
 rather than assumed.
 
+### K7 follow-ups from the Graphiti review (2026-12-05)
+
+Graphiti (getzep/graphiti, Apache-2.0, read at `736cc2a`) was reviewed as a reference for the knowledge layer.
+Its core already exists here, often stricter: bitemporal edges (Kurn adds source time and stated precision),
+episodic provenance (Kurn anchors verified evidence), BM25 + cosine + BFS with RRF (`HybridSearchRanking`,
+`get_context_pack`) and label-propagation communities (`KnowledgeCommunities`, rebuilt in full instead of
+Graphiti's incremental assignment, which drifts until a rebuild). Ideas only, no code copied. Each item is
+measured on the K7.0 set before it is kept, most of them by the `island` class of `KnowledgeAskFailureClassifier`.
+
+| Item | Work | Acceptance |
+| --- | --- | --- |
+| **G1 · Character trigrams in the resolver** | `KnowledgeEntityResolver` matches names by whole tokens only, so ASR misspellings ("Kubernets" / "Kubernetes", "Moreyra" / "Moreira") are never candidates. Add a character-trigram Jaccard feature (no LSH needed at this size), applied only to names with enough length and character entropy, so short or repetitive names ("Alex", "API") fall back to exact matching. Pure KurnCore, tested on Linux; still review-only | Misspelling pairs become candidates on new synthetic fixtures; no new candidate in any `mustNotMerge` pair; the Alex / Alex Moreno false positive does not get a higher score |
+| **G2 · Known entities in the extraction input** | The extraction prompt gets only the segments and `{recordedAt, timeZone, kind}`, so each meeting creates its own "Portal". Add a bounded list of authorized known entities (`id`, `kind`, `name`, `aliases`) and let the model answer `knownEntity: <id>`, which becomes a strong resolver feature or a pre-marked review candidate, never a merge. Needs a policy decision first: sending other meetings' names to a cloud provider is egress of material derived from those meetings, so extraction must be authorized over the intersection of their policies and classifications | Fewer `island` failures on the K7.0 set; no name from an unauthorized or excluded meeting in any prompt (egress sweep extended); auto-merge stays gated on K0.4 |
+| **G3 · Deterministic rerankers for `search_knowledge`** | Distance to a focal entity (the page open or the `get_context_pack` entity), the number of meetings mentioning an entity as a prior and tie-break, and maximal marginal relevance so one entity's claims do not fill the page. Offline, no model, in `HybridSearchRanking` | Equal or better recall on the K7.0 set with fewer tool calls; identical output for any input order |
+| **G4 · Contradiction hard cases** | Add to the golden set the cases Graphiti's dedupe prompt guards: work done on a project does not change who owns it, events on different days do not contradict, a changed title replaces the earlier one, recency alone is never a contradiction. Then, review-only, a "possible replacement" hint for predicates that are not single-valued (`assignedTo`), which also covers the K3.1 gap where an explicit `validTo` on a later status does not end an earlier one | Fixture tests fail if a case loses its tempting span; the hint never rewrites a claim and never fires on the activity-vs-ownership cases |
+| **G5 · Corroboration** | The same fact stated in several meetings is one edge in Graphiti (`episodes: […]`); here each claim is an edge. Fold equal statements (the reducer's holding identity) into one edge in the Graph Explorer and one search result, labelled "stated in N meetings", every claim and its evidence still reachable | Fewer duplicate edges on the fixtures with no claim lost from the list view; counts equal the reducer's folded claim IDs |
+| **G6 · Later** | Incremental entity summaries (previous narrative plus new claims) for K8.3, only if every paragraph still cites; meeting series as Graphiti "sagas" (a recurring meeting with a watermarked incremental summary), with F4 | Decided after K8.3 and F4 |
+
+Not adopted: invalidation decided by an LLM that writes `invalid_at` on the older fact (last statement wins, which
+the reducer rejects: conflicts are surfaced), English-only regular expressions for future tense (the closed
+predicates already separate a due date from validity), incremental community assignment, a cross-encoder reranker
+(needs a model or the network), an external graph database, free-form entity types and LLM-decided node merges.
+
 ### Open questions (none blocks K0)
 
 Retention of corrected transcript revisions and its storage cost; the
@@ -1358,8 +1381,10 @@ stay on device and leave only through an explicit share.
 
 1. **K0–K6 · Knowledge Engine, then K7.** The wiki refactor above is built
    through K6; what remains is device validation and the K5.4 benchmark. K7
-   starts with K7.0, which decides the order of the rest. F2 can run in
-   parallel — they share no code.
+   starts with K7.0, which decides the order of the rest. Of the Graphiti
+   follow-ups, G1 (trigrams) and G4 (contradiction fixtures) are pure and can
+   land now; G2 (known entities in extraction) waits for its policy decision.
+   F2 can run in parallel — they share no code.
 2. **F2 · Meeting glossary.** Its WER effect is measurable, and the pure half
    is verifiable on Linux.
 3. **F4 · Calendar context.** Feeds F2 real names and supplies the candidate
