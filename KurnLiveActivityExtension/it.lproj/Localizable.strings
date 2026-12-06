@@ -20,3 +20,5 @@
 /* Live Activity button intent (hidden from Shortcuts) */
 "intent.recordingControl.title" = "Controlla Registrazione";
 "intent.recordingControl.action" = "Azione";
+"live_activity.highlights.one" = "%d momento saliente";
+"live_activity.highlights.other" = "%d momenti salienti";

@@ -51,6 +51,11 @@ _SWIFTUI_KEY_PATTERNS = (
     re.compile(rf'\bLocalizedStringKey\s*\(\s*(?P<literal>{_QUOTED_STRING})'),
 )
 _SWIFTUI_LOCALIZATION_KEY = re.compile(r"^[a-z0-9_]+(?:\.[A-Za-z0-9_]+)+$")
+_ACCESSIBILITY_ID_CALL = re.compile(rf'\.accessibilityIdentifier\s*\(\s*{_QUOTED_STRING}\s*\)')
+_KEY_LITERAL_ANYWHERE = re.compile(r'"([a-z0-9_]+(?:\.[A-Za-z0-9_]+)+)"')
+_CONCAT_PREFIX = re.compile(r'"([a-z0-9_]+(?:\.[A-Za-z0-9_]+)*\.)"\s*\+')
+_INTERP_PREFIX = re.compile(r'"([a-z0-9_]+(?:\.[A-Za-z0-9_]+)*\.)\\\(')
+_PLURAL_HELPER = re.compile(r'\\\([^)]+\)\.(?:(?:one|other)"|\\\([^)]*"one"[^)]*"other")')
 _PHRASES_ARRAY = re.compile(r'phrases\s*:\s*\[(.*?)\]', re.DOTALL)
 _APPLICATION_NAME = r"\(.applicationName)"
 _APPLICATION_NAME_MARKER = "${applicationName}"
@@ -230,9 +235,7 @@ def _swift_literal_value(token):
     return _decode_string(token)
 
 
-def check_code_keys(root):
-    root = _root_path(root)
-    problems = []
+def _target_source_files(root, problems=None):
     target_sources = {}
     for target, source_roots in CODE_SOURCE_ROOTS.items():
         target_sources[target] = sorted(
@@ -245,9 +248,17 @@ def check_code_keys(root):
         for shared_path in shared_paths:
             full_path = root / shared_path
             if not full_path.is_file():
-                problems.append((_relative_path(full_path, root), "listed shared source file does not exist"))
+                if problems is not None:
+                    problems.append((_relative_path(full_path, root), "listed shared source file does not exist"))
             elif full_path not in target_sources[target]:
                 target_sources[target].append(full_path)
+    return target_sources
+
+
+def check_code_keys(root):
+    root = _root_path(root)
+    problems = []
+    target_sources = _target_source_files(root, problems)
 
     for target, source_files in target_sources.items():
         resource_root = CODE_RESOURCE_ROOTS[target]
@@ -277,6 +288,56 @@ def check_code_keys(root):
                                 f"{resource_root}/en.lproj/Localizable.strings",
                             ))
     return problems
+
+
+def check_unused_keys(root):
+    """Return warning tuples for Localizable.strings keys not referenced in Swift sources."""
+    root = _root_path(root)
+    warnings = []
+    target_sources = _target_source_files(root)
+
+    for target, source_files in target_sources.items():
+        resource_root = CODE_RESOURCE_ROOTS[target]
+        english_path = root / resource_root / "en.lproj" / "Localizable.strings"
+        if not english_path.is_file():
+            continue
+        parsed, _ = parse_strings(english_path.read_text(encoding="utf-8"))
+        if not parsed:
+            continue
+
+        literals = set()
+        dynamic_prefixes = set()
+        has_plural_helper = False
+        for source in source_files:
+            try:
+                contents = source.read_text(encoding="utf-8")
+            except OSError:
+                continue
+            searchable = _ACCESSIBILITY_ID_CALL.sub("", contents)
+            for match in _KEY_LITERAL_ANYWHERE.finditer(searchable):
+                literals.add(match.group(1))
+            for match in _CONCAT_PREFIX.finditer(searchable):
+                dynamic_prefixes.add(match.group(1))
+            for match in _INTERP_PREFIX.finditer(searchable):
+                dynamic_prefixes.add(match.group(1))
+            if _PLURAL_HELPER.search(searchable):
+                has_plural_helper = True
+
+        relative_english = _relative_path(english_path, root)
+        for key in sorted(parsed):
+            if key in literals:
+                continue
+            if any(key.startswith(prefix) for prefix in dynamic_prefixes):
+                continue
+            if has_plural_helper and (key.endswith(".one") or key.endswith(".other")):
+                stem = key.rsplit(".", 1)[0]
+                if stem in literals:
+                    continue
+            warnings.append((
+                relative_english,
+                f"unused localization key {key!r} is not referenced in {target} Swift sources",
+            ))
+    return warnings
 
 
 def check_info_plist(root):
@@ -382,11 +443,20 @@ def main(argv=None):
     problems.extend(check_code_keys(root))
     problems.extend(check_info_plist(root))
     problems.extend(check_app_shortcuts(root))
+    warnings = check_unused_keys(root)
+    for path, message in warnings:
+        print(f"::warning file={path}::{message}")
     if problems:
         for path, message in problems:
             print(f"::error file={path}::{message}")
         return 1
-    print("Localization checks passed: tables, code keys, Info.plist, and App Shortcuts.")
+    if warnings:
+        print(
+            f"Localization checks passed: tables, code keys, Info.plist, and App Shortcuts "
+            f"({len(warnings)} unused key warning(s))."
+        )
+    else:
+        print("Localization checks passed: tables, code keys, Info.plist, and App Shortcuts.")
     return 0
 
 

@@ -34,6 +34,7 @@ struct MeetingDetailSummaryBar: View {
     let listenItem: ReadAloudItem?
 
     @Environment(AppSettings.self) private var settings
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var selected: Summary? {
         summaries.first { $0.id == selectedID } ?? summaries.first
@@ -43,7 +44,10 @@ struct MeetingDetailSummaryBar: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 if isSummarizing {
-                    pillLabel(title: "\(generatingTitle) · \(NSLocalizedString("detail.summary.writing", comment: "writing…"))")
+                    pillLabel(
+                        title: "\(generatingTitle) · \(NSLocalizedString("detail.summary.writing", comment: "writing…"))",
+                        interactive: false
+                    )
                     Spacer(minLength: 0)
                     cancelGhost
                 } else if let selected {
@@ -62,21 +66,27 @@ struct MeetingDetailSummaryBar: View {
         }
     }
 
-    private func pillLabel(title: String) -> some View {
+    private func pillLabel(title: String, interactive: Bool = true) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "sparkles")
                 .accessibilityHidden(true)
             Text(title)
-                .lineLimit(1)
-            Image(systemName: "chevron.down")
-                .font(.system(.caption2, weight: .semibold))
-                .accessibilityHidden(true)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .multilineTextAlignment(.leading)
+            if interactive {
+                Image(systemName: "chevron.down")
+                    .font(.system(.caption2, weight: .semibold))
+                    .accessibilityHidden(true)
+            }
         }
         .font(Theme.footnoteEmphasized)
         .foregroundStyle(Theme.textPrimary)
         .padding(.horizontal, 14)
+        .padding(.vertical, 6)
         .frame(minHeight: 32)
         .background(Theme.fill, in: Capsule())
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
         .accessibilityIdentifier("detail.summary.pill")
     }
 
@@ -143,18 +153,20 @@ struct MeetingDetailSummaryBar: View {
     /// drag gesture on the summary body competed with the ScrollView and
     /// stopped vertical scrolling; the dots and the pill menu switch instead.
     private func pageDots(selected: Summary) -> some View {
-        HStack(spacing: 0) {
-            ForEach(summaries) { summary in
-                Button { onSelectSummary(summary) } label: {
-                    Circle()
-                        .fill(summary.id == selected.id ? Theme.ink : Theme.decorationTertiary)
-                        .frame(width: 8, height: 8)
-                        .frame(minWidth: 24, minHeight: 44)
-                        .contentShape(Rectangle())
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 0) {
+                ForEach(summaries) { summary in
+                    Button { onSelectSummary(summary) } label: {
+                        Circle()
+                            .fill(summary.id == selected.id ? Theme.ink : Theme.textTertiary)
+                            .frame(width: 8, height: 8)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(summaryTitle(for: summary))
+                    .accessibilityAddTraits(summary.id == selected.id ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(summaryTitle(for: summary))
-                .accessibilityAddTraits(summary.id == selected.id ? .isSelected : [])
             }
         }
     }

@@ -1,5 +1,7 @@
 """Tests for Tools/check_localization.py."""
 
+import contextlib
+import io
 import os
 import plistlib
 import sys
@@ -255,6 +257,58 @@ class CheckLocalizationTests(unittest.TestCase):
         problems = cl.check_app_shortcuts(self.root)
 
         self.assertTrue(any("phrase value" in message for _, message in problems))
+
+    def test_unused_key_warns_without_failing_main(self):
+        for language in LANGUAGES:
+            path = self.root / "Kurn/Resources" / f"{language}.lproj/Localizable.strings"
+            path.write_text(
+                path.read_text(encoding="utf-8") + '"app.unused" = "Unused";\n',
+                encoding="utf-8",
+            )
+            ext_path = self.root / "KurnLiveActivityExtension" / f"{language}.lproj/Localizable.strings"
+            ext_path.write_text(
+                ext_path.read_text(encoding="utf-8") + '"app.title" = "Title";\n',
+                encoding="utf-8",
+            )
+        view = self.root / "Kurn/Views/AccessibilityOnly.swift"
+        view.parent.mkdir(parents=True, exist_ok=True)
+        view.write_text('Text("Hello").accessibilityIdentifier("app.unused")\n', encoding="utf-8")
+
+        warnings = cl.check_unused_keys(self.root)
+
+        self.assertTrue(any("app.unused" in message for _, message in warnings))
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            exit_code = cl.main(["--root", str(self.root)])
+        self.assertEqual(exit_code, 0)
+        self.assertIn("::warning file=Kurn/Resources/en.lproj/Localizable.strings::", output.getvalue())
+        self.assertIn("'app.unused'", output.getvalue())
+
+    def test_dynamic_prefix_and_plural_stem_keys_do_not_warn(self):
+        for language in LANGUAGES:
+            path = self.root / "Kurn/Resources" / f"{language}.lproj/Localizable.strings"
+            path.write_text(
+                path.read_text(encoding="utf-8")
+                + '"prefix.item" = "Item";\n'
+                + '"interp.item" = "Interp";\n'
+                + '"count.thing.one" = "%d thing";\n'
+                + '"count.thing.other" = "%d things";\n',
+                encoding="utf-8",
+            )
+        source = self.root / "Kurn/Services/Dynamic.swift"
+        source.parent.mkdir(parents=True, exist_ok=True)
+        source.write_text(
+            'let a = NSLocalizedString("prefix." + key, comment: "")\n'
+            'let b = NSLocalizedString("interp.\\(key)", comment: "")\n'
+            'let c = "\\(stem).\\(count == 1 ? "one" : "other")"\n'
+            'let d = helper("count.thing")\n',
+            encoding="utf-8",
+        )
+
+        warnings = cl.check_unused_keys(self.root)
+        messages = [message for _, message in warnings]
+        for key in ("prefix.item", "interp.item", "count.thing.one", "count.thing.other"):
+            self.assertFalse(any(key in message for message in messages))
 
     def test_real_repository_passes_main(self):
         repository_root = Path(__file__).resolve().parents[2]

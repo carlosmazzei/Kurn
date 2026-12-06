@@ -56,16 +56,33 @@ struct SegmentPlaybackScrubber: View {
             .accessibilityLabel(NSLocalizedString("detail.playback_position", comment: "Playback position"))
             .accessibilityValue("\(boundedCurrentTime.clockDisplay) / \(playableDuration.clockDisplay)")
 
-            HStack(spacing: 12) {
-                rateChip
-                skipButton(interval: -AudioPlayerService.skipInterval,
-                           icon: "gobackward.15",
-                           label: NSLocalizedString("detail.skip_backward", comment: "Skip back 15 seconds"))
-                togglePlayButton
-                skipButton(interval: AudioPlayerService.skipInterval,
-                           icon: "goforward.15",
-                           label: NSLocalizedString("detail.skip_forward", comment: "Skip forward 15 seconds"))
-                voiceChip
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    rateChip
+                    skipButton(interval: -AudioPlayerService.skipInterval,
+                               icon: "gobackward.15",
+                               label: NSLocalizedString("detail.skip_backward", comment: "Skip back 15 seconds"))
+                    togglePlayButton
+                    skipButton(interval: AudioPlayerService.skipInterval,
+                               icon: "goforward.15",
+                               label: NSLocalizedString("detail.skip_forward", comment: "Skip forward 15 seconds"))
+                    voiceChip
+                }
+                VStack(spacing: 8) {
+                    HStack(spacing: 12) {
+                        skipButton(interval: -AudioPlayerService.skipInterval,
+                                   icon: "gobackward.15",
+                                   label: NSLocalizedString("detail.skip_backward", comment: "Skip back 15 seconds"))
+                        togglePlayButton
+                        skipButton(interval: AudioPlayerService.skipInterval,
+                                   icon: "goforward.15",
+                                   label: NSLocalizedString("detail.skip_forward", comment: "Skip forward 15 seconds"))
+                    }
+                    HStack(spacing: 12) {
+                        rateChip
+                        voiceChip
+                    }
+                }
             }
             .frame(maxWidth: .infinity)
 
@@ -75,10 +92,8 @@ struct SegmentPlaybackScrubber: View {
         }
         // `.contain` rather than `.combine`: combining flattens the children into
         // one element, which makes the speed and enhancement buttons unreachable
-        // to VoiceOver.
+        // to VoiceOver. The slider carries the position label and value.
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(NSLocalizedString("detail.playback_position", comment: "Playback position"))
-        .accessibilityValue("\(boundedCurrentTime.clockDisplay) / \(playableDuration.clockDisplay)")
     }
 
     private var rateChip: some View {
@@ -137,7 +152,7 @@ struct SegmentPlaybackScrubber: View {
                         .progressViewStyle(.circular)
                         .controlSize(.mini)
                 } else {
-                    Image(systemName: "sparkles")
+                    Image(systemName: "person.wave.2")
                         .font(.system(.caption, weight: .semibold))
                         .accessibilityHidden(true)
                 }
@@ -154,6 +169,10 @@ struct SegmentPlaybackScrubber: View {
         .buttonStyle(.plain)
         .disabled(isEnhancing)
         .accessibilityLabel(NSLocalizedString("detail.playback_enhancement", comment: "Enhanced audio"))
+        .accessibilityInputLabels([
+            NSLocalizedString("detail.voice", comment: "Voice"),
+            NSLocalizedString("detail.playback_enhancement", comment: "Enhanced audio")
+        ])
         .accessibilityValue(
             isEnhancing
                 ? NSLocalizedString("detail.enhancing_audio", comment: "Enhancing audio")

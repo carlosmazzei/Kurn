@@ -100,7 +100,10 @@ struct StatusBadge: View {
                         .font(.caption2.weight(.semibold))
                         .accessibilityHidden(true)
                 } else {
-                    Circle().fill(color).frame(width: 5, height: 5)
+                    Circle()
+                        .fill(color)
+                        .frame(width: 5, height: 5)
+                        .accessibilityHidden(true)
                 }
                 Text(label)
                     .font(.caption2.weight(.semibold))
@@ -171,7 +174,10 @@ struct FilterChip: View {
                     in: Capsule()
                 )
                 .overlay {
-                    if showButtonShapes || contrast == .increased {
+                    if isSelected, tint != Theme.ink {
+                        Capsule()
+                            .strokeBorder(tint, lineWidth: 1.5)
+                    } else if showButtonShapes || contrast == .increased {
                         Capsule()
                             .strokeBorder(isSelected ? selectedForeground.opacity(0.4) : Theme.separator, lineWidth: 1)
                     }
@@ -188,7 +194,7 @@ struct FilterChip: View {
     }
 
     private var selectedForeground: Color {
-        tint == Theme.ink ? Theme.onInk : tint
+        tint == Theme.ink ? Theme.onInk : Theme.textPrimary
     }
 }
 
@@ -251,12 +257,15 @@ struct KurnDialogModifier: ViewModifier {
                     ZStack {
                         Color.black.opacity(0.42)
                             .ignoresSafeArea()
+                            .accessibilityHidden(true)
 
                         dialog
                             .padding(.horizontal, 24)
                     }
                     .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     .zIndex(100)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityAddTraits(.isModal)
                 }
             }
             .kurnAnimation(.easeInOut(duration: 0.18), value: isPresented)
@@ -272,6 +281,7 @@ struct KurnDialogModifier: ViewModifier {
                     Image(systemName: iconSystemName)
                         .font(Theme.calloutEmphasized)
                         .foregroundStyle(iconTint)
+                        .accessibilityHidden(true)
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
@@ -312,6 +322,7 @@ struct KurnDialogModifier: ViewModifier {
         )
         .shadow(color: .black.opacity(0.24), radius: 22, x: 0, y: 12)
         .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
     }
 
     private func primaryButton(singleLine: Bool) -> some View {

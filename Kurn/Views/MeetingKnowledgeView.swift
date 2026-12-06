@@ -49,7 +49,10 @@ struct MeetingKnowledgeView: View {
                     if case let .loaded(read) = shownState {
                         if read.contributions.isEmpty, meeting.wikiArticle != nil {
                             pageLinkRow
-                        } else if read.contributions.isEmpty {
+                        } else if read.contributions.isEmpty, !isUpdateRunning {
+                            // While facts are being extracted the progress state above is the
+                            // whole screen: "No wiki yet" and Generate beneath it contradict it
+                            // and push the button under the Ask bar.
                             emptyState
                         }
                     } else {
@@ -68,6 +71,11 @@ struct MeetingKnowledgeView: View {
         .sheet(isPresented: Binding(get: { selectedEntityID != nil }, set: { if !$0 { selectedEntityID = nil } })) {
             if let selectedEntityID { KnowledgeBrowserView(meetingIDs: [meeting.id], initialEntityID: selectedEntityID) }
         }
+    }
+
+    /// An extraction is running (its progress state is on screen).
+    private var isUpdateRunning: Bool {
+        coordinator.progress(for: meeting.id) != nil || updateInFlight
     }
 
     /// `state`, except that a re-read in progress keeps showing the last read.

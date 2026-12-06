@@ -421,8 +421,8 @@
 "phase.knowledge.extracting" = "正在提取事实 · 录音 %1$d/%2$d";
 "phase.knowledge.checking" = "正在检查事实";
 "phase.knowledge.publishing" = "正在发布";
-"detail.knowledge.update" = "更新知识";
-"detail.knowledge.updating" = "知识 · 正在更新…";
+"detail.knowledge.update" = "更新 Wiki";
+"detail.knowledge.updating" = "Wiki · 正在更新…";
 "knowledge.updated.fact.one" = "%d 条新事实";
 "knowledge.updated.fact.other" = "%d 条新事实";
 "knowledge.updated_empty" = "没有新事实——模型未找到任何陈述";
@@ -671,7 +671,7 @@
 "settings.clear_cache.result" = "已移除 %d 个文件（%@）。";
 "settings.delete_all" = "删除所有数据";
 "settings.delete_all.confirm" = "删除所有会议和录音？";
-"settings.delete_all.message" = "这将永久删除所有会议、转录内容、音频文件、照片、聊天和生成的文档，包括恢复副本。标签和文件夹将保留。此操作无法撤销。";
+"settings.delete_all.message" = "这将永久删除所有会议、转录内容、音频文件、照片、对话和生成的文档，包括恢复副本。标签和文件夹将保留。此操作无法撤销。";
 "settings.delete_all.residual" = "%d 个音频文件无法删除，仍保留在设备上。请重试或释放空间后再试。";
 "settings.diarization_engine" = "说话人分离引擎";
 "settings.diarization_engine_footer" = "神经网络引擎更准确但需要下载；启发式引擎可立即离线使用。";
@@ -811,14 +811,14 @@
 "error.title_generation" = "无法生成会议标题：%@";
 "error.embedding_no_model" = "此设备没有可用的设备端嵌入模型。";
 "error.embedding_no_assets" = "无法下载设备端语言模型。";
-"tab.chat" = "聊天";
+"tab.chat" = "提问";
 "chat.thinking" = "思考中…";
 "chat.placeholder" = "输入问题…";
 "chat.send" = "发送";
 "chat.model_chip" = "模型：%@";
 "chat.model.title" = "模型与推理";
 "chat.model.choose.hint" = "选择模型及其推理程度";
-"chat.model.shared" = "聊天与摘要使用同一模型。";
+"chat.model.shared" = "提问与摘要使用同一模型。";
 "chat.model.list_failed" = "无法列出提供商的模型；显示已知模型。";
 "chat.reasoning.title" = "推理";
 "chat.reasoning.automatic" = "提供商默认";
@@ -830,24 +830,24 @@
 "chat.context.gauge.accessibility" = "已用上下文：%2$@ 个令牌中的 %1$d%%";
 "chat.stop" = "停止";
 "chat.disabled.title" = "语义搜索已关闭";
-"chat.disabled.subtitle" = "在设置中开启语义搜索，即可就会议内容进行聊天。";
+"chat.disabled.subtitle" = "在设置中开启语义搜索，即可就会议内容提问。";
 "chat.ask.title" = "提问";
 "chat.retry" = "重试";
 "chat.usage.tokens" = "%d 个词元";
 "chat.usage.cost" = "~$%.4f";
 "chat.usage.duration" = "%.1f 秒";
-"chat.history.title" = "聊天记录";
-"chat.history.button" = "聊天记录";
+"chat.history.title" = "提问记录";
+"chat.history.button" = "提问记录";
 "chat.history.empty.title" = "暂无已保存的对话";
 "chat.history.empty.subtitle" = "发送消息后会自动保存对话。";
 "chat.new.button" = "新建对话";
-"settings.semantic_search_title" = "语义搜索与聊天";
+"settings.semantic_search_title" = "语义搜索与提问";
 "settings.semantic_search" = "语义搜索";
 "settings.semantic_indexed_passages" = "已索引的片段";
 "settings.semantic_rebuild" = "重建索引";
 "settings.semantic_rebuilding" = "正在重建…";
 "settings.semantic_clear" = "清除索引";
-"settings.semantic_search_footer" = "使用设备端模型按含义查找会议并支持聊天。文本和向量在你的设备上保持加密。";
+"settings.semantic_search_footer" = "使用设备端模型按含义查找会议并支持提问。文本和向量在你的设备上保持加密。";
 
 /* Settings hub groups */
 "settings.group.intelligence" = "智能";
@@ -884,7 +884,7 @@
 
 /* 生成的文档 */
 "documents.title" = "文档";
-"documents.new" = "打开聊天";
+"documents.new" = "打开提问";
 "documents.empty.title" = "还没有文档";
 "documents.empty.subtitle" = "文档通过“询问”创建：可以请求会议纪要、报告或计划。";
 "documents.ask" = "在“询问”中请求文档";
@@ -1043,7 +1043,7 @@
 "chat.sources.custom" = "自定义内容";
 "chat.sources.search" = "搜索会议";
 "chat.sources.library.detail" = "所有已转录的会议";
-"chat.sources.wiki_disabled" = "在设置中启用 Wiki，才能将其用于对话。";
+"chat.sources.wiki_disabled" = "在设置中启用 Wiki，才能将其用于提问。";
 "chat.sources.validation.meetings" = "请至少选择一场已转录的会议。";
 "chat.sources.validation.parts" = "请至少选择一个已启用的来源内容部分。";
 "chat.sources.part.transcript" = "转录";
@@ -1103,8 +1103,8 @@
 "chat.artifact.copy" = "复制 Markdown";
 "chat.artifact.version" = "v%d";
 "chat.artifact.version.current" = "v%d（当前 v%d）";
-"documents.chat.provenance" = "在聊天中生成 · v%d";
-"chat.artifact.cloud_required" = "聊天和创建文档需要在设置中配置并选择云端 AI 提供商。云端请求会将所选来源发送给该提供商。";
+"documents.chat.provenance" = "在提问中生成 · v%d";
+"chat.artifact.cloud_required" = "提问和创建文档需要在设置中配置并选择云端 AI 提供商。云端请求会将所选来源发送给该提供商。";
 "chat.artifact.configure_provider" = "在设置中配置提供商";
 
 /* Harness context provenance and execution diagnostics */
@@ -1443,7 +1443,7 @@
 "knowledge.compare.from" = "从";
 "knowledge.compare.to" = "到";
 "knowledge.compare.as_known_then" = "按每个日期当时所知";
-"knowledge.compare.basis" = "知识范围";
+"knowledge.compare.basis" = "Wiki";
 "knowledge.compare.basis.recordedNow" = "截至目前记录的全部内容";
 "knowledge.compare.basis.recordedThen" = "按各日期当时的记录";
 "knowledge.compare.basis.saidThen" = "按各日期之前所说的内容";
@@ -1631,7 +1631,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "隐私与云端";
-"privacy.cloud.rule" = "内容只会发送到你允许的提供商。按需：仅在你请求时（摘要、聊天、文档）。自动：每次录音时（自动标题、Wiki、校正、维基）。音频上传：云端转写，需单独授权。";
+"privacy.cloud.rule" = "内容只会发送到你允许的提供商。按需：仅在你请求时（摘要、提问、文档）。自动：每次录音时（自动标题、Wiki、校正）。音频上传：云端转写，需单独授权。";
 "privacy.cloud.none" = "未允许任何云端提供商。所有内容都保留在此设备上。";
 "privacy.cloud.other" = "其他共享";
 "privacy.cloud.downloads" = "设备端模型下载只获取模型文件，不会发送你的任何内容。可在“存储”中管理。";
@@ -1644,8 +1644,8 @@
 "privacy.cloud.revoke_title" = "停止自动发送？";
 "privacy.cloud.revoke_text_title" = "停止自动发送文本？";
 "privacy.cloud.revoke_automatic" = "停止自动发送";
-"privacy.cloud.revoke_detail" = "云端转写、自动标题、Wiki、校正和 维基 将停止向此提供商发送并对其关闭。按需请求摘要或聊天回答仍可使用。";
-"privacy.cloud.revoke_text_detail" = "自动标题、Wiki 和校正将对此提供商关闭，维基 也将停止向其发送内容。云端转写的音频上传不受影响，请单独关闭。按需请求摘要或聊天回答仍可使用。";
+"privacy.cloud.revoke_detail" = "云端转写、自动标题、Wiki 和校正将停止向此提供商发送并对其关闭。按需请求摘要或提问回答仍可使用。";
+"privacy.cloud.revoke_text_detail" = "自动标题、Wiki 和校正将对此提供商关闭。云端转写的音频上传不受影响，请单独关闭。按需请求摘要或提问回答仍可使用。";
 "privacy.cloud.feature.transcription" = "云端转写";
 "privacy.cloud.feature.title" = "自动标题";
 "privacy.cloud.feature.wiki" = "会议 Wiki";
@@ -1791,7 +1791,7 @@
 "detail.knowledge.no_page" = "暂无 Wiki";
 "detail.knowledge.no_page_detail" = "根据本次会议的转录生成 Wiki。";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
-"detail.knowledge.facts_title" = "本次会议提取的知识";
+"detail.knowledge.facts_title" = "本次会议的 Wiki";
 "detail.knowledge.page_written" = "Wiki · 写于 %@";
 "detail.wiki.writing" = "正在撰写会议 Wiki · %@";
 "knowledge.entity_kind.topic" = "主题";
@@ -1930,8 +1930,8 @@
 "recorder.discard.confirm.message" = "到目前为止的音频将从此设备删除。改为停止则会保留它。";
 "recorder.discard.confirm.keep" = "继续录音";
 "recorder.mic.builtin_forced_hint" = "设置中已开启“始终使用 iPhone 麦克风”";
-"knowledge.update.title" = "正在更新知识";
-"knowledge.update.failed_title" = "知识更新失败";
+"knowledge.update.title" = "正在更新 Wiki";
+"knowledge.update.failed_title" = "Wiki 更新失败";
 "detail.wiki.failed_title" = "Wiki 生成失败";
 "knowledge.updated.discarded.one" = "已丢弃 %d 条";
 "knowledge.updated.discarded.other" = "已丢弃 %d 条";

@@ -29,7 +29,7 @@ enum Theme {
     /// App background (behind scroll content). Pure black in dark mode.
     static let background = adaptive(dark: 0x000000, light: nil, lightSystem: .systemGroupedBackground)
     /// "Paper" surface for long reading text (summary, transcript, wiki,
-    /// documents). Not applied anywhere yet.
+    /// documents).
     static let readingBackground = Color(uiColor: .systemBackground)
     /// Elevated surface for cards / grouped rows (#1C1C1E in dark).
     static let surface = adaptive(dark: 0x1C1C1E, light: nil, lightSystem: .secondarySystemGroupedBackground)

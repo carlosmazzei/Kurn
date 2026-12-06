@@ -92,18 +92,18 @@ private struct LockScreenRecordingView: View {
                     // reads it as is.
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Kurn")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.55))
+                            .font(.system(.footnote, design: .default, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.65))
                         Text(statusText(context))
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
-                            .foregroundStyle(.white.opacity(0.8))
+                            .font(.system(.caption, design: .rounded, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.85))
                             .lineLimit(1)
                     }
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
                     elapsedText(context)
-                        .font(.system(size: 22, weight: .light, design: .rounded).monospacedDigit())
+                        .font(.system(.title2, design: .rounded, weight: .light).monospacedDigit())
                         .foregroundStyle(.white)
                     if context.state.highlightCount > 0 {
                         highlightCountBadge(context)
@@ -112,7 +112,9 @@ private struct LockScreenRecordingView: View {
             }
 
             commandButtons(context, height: 44)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(.vertical, 14)
         .padding(.horizontal, 16)
         .overlay(alignment: .top) {
@@ -133,9 +135,10 @@ private struct RecordingStatusBadge: View {
             Circle()
                 .fill(context.state.isPaused ? Color.kurnPaused : Color.kurnAccent)
                 .frame(width: 6, height: 6)
+                .accessibilityHidden(true)
             Text(statusText(context))
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white.opacity(0.7))
+                .font(.system(.caption, design: .rounded, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.75))
                 .lineLimit(1)
         }
     }
@@ -209,13 +212,24 @@ private func commandButtons(
 
 @ViewBuilder
 private func highlightCountBadge(_ context: ActivityViewContext<RecordingActivityAttributes>) -> some View {
+    let count = context.state.highlightCount
     HStack(spacing: 3) {
         Image(systemName: "bookmark.fill")
-            .font(.system(size: 10, weight: .bold))
-        Text("\(context.state.highlightCount)")
-            .font(.system(size: 12, weight: .semibold, design: .rounded))
+            .font(.system(.caption2, weight: .bold))
+            .accessibilityHidden(true)
+        Text("\(count)")
+            .font(.system(.caption, design: .rounded, weight: .semibold))
     }
     .foregroundStyle(Color.kurnHighlight)
+    .accessibilityElement(children: .combine)
+    .accessibilityLabel(highlightCountLabel(count))
+}
+
+private func highlightCountLabel(_ count: Int) -> String {
+    let format = count == 1
+        ? NSLocalizedString("live_activity.highlights.one", comment: "One highlight")
+        : NSLocalizedString("live_activity.highlights.other", comment: "Multiple highlights")
+    return String(format: format, count)
 }
 
 @ViewBuilder
@@ -243,12 +257,13 @@ private func commandLink(
     Button(intent: intent) {
         HStack(spacing: 7) {
             Image(systemName: systemImage)
-                .font(.system(size: height < 40 ? 11 : 13, weight: .bold))
+                .font(height < 40 ? .system(size: 11, weight: .bold) : .system(.footnote, weight: .bold))
                 .foregroundStyle(.white)
+                .accessibilityHidden(true)
             Text(label)
-                .font(.system(size: height < 40 ? 12 : 14, weight: .semibold))
+                .font(height < 40 ? .system(size: 12, weight: .semibold) : .system(.subheadline, weight: .semibold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.75)
                 .foregroundStyle(.white)
         }
         .frame(height: height)

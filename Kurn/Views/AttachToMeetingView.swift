@@ -19,6 +19,7 @@ struct AttachToMeetingView: View {
     let onFinished: () -> Void
 
     @Query(sort: \Meeting.createdAt, order: .reverse) private var meetings: [Meeting]
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @State private var viewModel: AttachToMeetingViewModel
     @State private var selectedMeeting: Meeting?
 
@@ -62,7 +63,11 @@ struct AttachToMeetingView: View {
                 if viewModel.isImporting {
                     ProgressView(NSLocalizedString("detail.attachments.adding", comment: "Adding PDF"))
                         .padding(20)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(
+                            reduceTransparency ? AnyShapeStyle(Theme.surface) : AnyShapeStyle(.regularMaterial),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        )
+                        .accessibilityAddTraits(.isModal)
                 }
             }
         }
