@@ -196,7 +196,7 @@
         "subject": "e2",
         "predicate": "hasStatus",
         "value": {
-          "type": "enumeration",
+          "type": "enum",
           "value": "blocked"
         },
         "modality": "reported",
@@ -259,7 +259,7 @@
         "subject": "e2",
         "predicate": "hasStatus",
         "value": {
-          "type": "enumeration",
+          "type": "enum",
           "value": "ready"
         },
         "modality": "reported",
