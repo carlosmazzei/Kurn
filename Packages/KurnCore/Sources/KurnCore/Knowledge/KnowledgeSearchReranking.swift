@@ -34,11 +34,11 @@ public enum KnowledgeSearchReranking {
     public static func rerank(_ results: [KnowledgeSearchDocument], pages: [KnowledgeWikiPage],
                               focus: UUID? = nil) -> [KnowledgeSearchDocument] {
         guard results.count > 1 else { return results }
-        let distances = focus.map { distances(from: $0, pages: pages) } ?? [:]
+        let hops = focus.map { Self.distances(from: $0, pages: pages) } ?? [:]
         let meetings = meetingCounts(pages)
         let score = results.enumerated().map { rank, document in
             var value = rankWeight / (k + Double(rank) + 1)
-            if let distance = distances[document.entityID] { value += focusWeight / (k + 1) / Double(distance + 1) }
+            if let distance = hops[document.entityID] { value += focusWeight / (k + 1) / Double(distance + 1) }
             let count = Double(meetings[document.entityID] ?? 0)
             return value + priorWeight / (k + 1) * count / (count + 1)
         }
