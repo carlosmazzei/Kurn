@@ -3,7 +3,7 @@ import KurnCore
 import Testing
 @testable import Kurn
 
-/// G1: a `same_as` suggestion found by spelling says so, so the model can tell a misspelling from a shared word.
+/// A `same_as` suggestion found by spelling says so, so the model can tell a misspelling from a shared word.
 struct ChatKnowledgeSameAsTextTests {
     private static func entity(_ name: String) -> KnowledgeWikiSnapshot.Entity {
         KnowledgeWikiSnapshot.Entity(id: UUID(), kind: .technology, name: name, aliases: [], targetID: nil)

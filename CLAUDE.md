@@ -3063,8 +3063,9 @@ empty state. See "Visual system" for the rule.
   that could reach 0.8, so an ASR misspelling ("Kubernets", "cuber netes",
   "Moreyra") is a candidate while "Alex"/"Alix" is not. A spelling of at least 0.8
   makes a candidate on its own, and the name share of the score takes the stronger
-  of the word and spelling similarities; `characterSimilarity` is optional on the
-  match so earlier review payloads decode. Different kinds and generic shared words
+  of the word and spelling similarities. A spelling under 0.8 is neither recorded nor
+  scored, and the distance is computed in a band that stops once 0.8 is out of reach.
+  `characterSimilarity` is optional on the match so earlier review payloads decode. Different kinds and generic shared words
   alone are excluded. Ties sort by UUID. The external specification's numeric weights
   were unavailable; `experimental-v1` is an explicit, configurable STARTING
   profile, not a reproduction of those numbers or a calibrated probability:

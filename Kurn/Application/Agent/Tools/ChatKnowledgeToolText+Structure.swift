@@ -73,7 +73,7 @@ extension ChatKnowledgeToolText {
         if candidate.exactName { signals.append("same name") }
         if candidate.aliasMatch { signals.append("alias match") }
         if candidate.tokenSimilarity > 0 { signals.append("shared words \(String(format: "%.2f", candidate.tokenSimilarity))") }
-        if let spelling = candidate.characterSimilarity, spelling >= KnowledgeEntityResolver.spellingCandidateThreshold {
+        if let spelling = candidate.characterSimilarity {
             signals.append("similar spelling \(String(format: "%.2f", spelling))")
         }
         return Rendered(text: "- possible same_as | \(first.text) / \(second.text) | modality: inferred | needs human review"

@@ -21,7 +21,7 @@ extension KnowledgeInference {
         public let exactName: Bool
         public let aliasMatch: Bool
         public let tokenSimilarity: Double
-        /// Letter-by-letter similarity of the two names, or nil when they were not compared that way.
+        /// Letter-by-letter similarity of the two names when it reaches the resolver's threshold, otherwise nil.
         public let characterSimilarity: Double?
         /// Always `.inferred`.
         public var modality: KnowledgeModality { .inferred }
