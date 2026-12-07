@@ -210,6 +210,18 @@ struct KnowledgeAskEvalTests {
         #expect(!KnowledgeAskEvalRunner.line(failed).contains("failure_class"))
         failed.failureClass = .lostHop
         #expect(KnowledgeAskEvalRunner.line(failed).hasSuffix("failure_class=lostHop"))
+        // The tools called, in order, so a lost hop shows which call was missing; none called prints nothing.
+        #expect(!KnowledgeAskEvalRunner.line(failed).contains(" tools="))
+        // A name the app never offered (a provider's choice) is logged as `unknown`, never as its own text.
+        let offered = ["resolve_entity", "get_graph"].map { name in
+            AgentTool(spec: AgentToolSpec(name: name, description: "", inputSchema: .object([:]))) { _ in
+                AgentToolOutput(content: "", summary: "")
+            }
+        }
+        #expect(KnowledgeAskEvalRunner.loggable([("get_graph", false), ("x\n[ask-eval] forged", false), ("resolve_entity", true)], offered: offered)
+            == ["get_graph", "unknown", "resolve_entity!"])
+        failed.toolNames = ["resolve_entity", "get_graph"]
+        #expect(KnowledgeAskEvalRunner.line(failed).contains(" tool_calls=2 stop=completed tools=resolve_entity,get_graph "))
         var other = failed
         other.failureClass = nil
         let lines = KnowledgeAskEvalRunner.classificationLines(.knowledge, [failed, other])
@@ -363,6 +375,21 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAskEvalRunner.scope(for: .closedBook, meetings: ids) == nil)
         #expect(KnowledgeAskEvalRunner.scope(for: .fullTranscript, meetings: ids) == nil)
         #expect(KnowledgeAskEvalRunner.Variant.allCases.filter(\.usesAppHarness) == [.knowledge, .sources, .combined])
+    }
+
+    @Test func aCallToAToolTheAppNeverOfferedIsLoggedAsAFailedUnknown() async throws {
+        // End to end through the harness answer: the provider names a tool that does not exist, and the name never reaches the report.
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.fixture == fixture.id })
+        let forged = agentCall("1", name: "forged\n[ask-eval] tool", raw: "{}")
+        let model = ChatAgentModel([AgentTurnResponse(text: "", toolCalls: [forged]), AgentTurnResponse(text: "Done.")])
+        let library = try KnowledgeAskEvalLibrary(fixture)
+        let runner = KnowledgeAskEvalRunner(model: model, judge: ChatAgentModel())
+        // `.knowledge` runs on the app's own harness, so this is the path a paid run reports through.
+        let answer = try await runner.harnessAnswer(question, variant: .knowledge, fixture: fixture, library: library)
+        #expect(answer.toolNames.count == answer.toolCalls)
+        #expect(answer.toolNames.contains("unknown!"))
+        #expect(!answer.toolNames.joined().contains("forged"))
     }
 
     @Test func theAppsHarnessOffersEachVariantItsOwnTools() async throws {

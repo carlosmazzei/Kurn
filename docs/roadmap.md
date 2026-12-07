@@ -1141,6 +1141,19 @@ whole.
   directional only. Next: repeat with more seeds and `gpt-6.1-terra`, investigate the temporal and absence failures
   and the citations, and find out why input tokens do not fall (two `sources` runs also hit network failures).
   A corpus past 16 meetings waits for K8.2.
+  Measured again on 2026-12-06/07 (12 meetings, seed 7, 16 questions, default OpenAI model, one run per generator
+  version). Generator v3 planted each budget thread apart from its project, so the four budget questions were
+  `island` failures whatever the extraction; v4 links them (`partOf`) and a test keeps every question in one
+  component. `knowledge`, v3 → v4: correct 6 → 5, recall 0.87 → 0.93, precision 0.68 → 0.71, tool calls 4.6 → 4.6,
+  cost $0.25 → $0.25; `knowledge_plus_sources` correct 6 → 6, recall 0.93 → 0.89; `sources` correct 0 → 1 with 4.9 →
+  6.8 tool calls. Failures of `knowledge`: 4 `island` + 4 `temporal` → 5 `temporal` + 3 `lostHop`, none `island`. Three of the
+  four budget questions still fail, now as `lostHop` (the graph joins the facts, the run did not read them all; the
+  log records the number of calls but not which tools, so the missed hop is not visible). Counts of 16 on one
+  model and one run are noise-sized: only the disappearance of `island` is a measured effect. `temporal` is the label
+  with most failures (owner and due date now, absence), but the eval has no clock signal, so it is also the default for any
+  failed answer that surfaced every expected fact: it counts a failure, not a confirmed date error, and K7.1/K7.2 are not
+  shown to be its cause. Next: repeat with more seeds. The `[ask-eval]` line now
+  ends its tool section with `tools=<names in the order the calls finished>` (offered tools' names only, anything else `unknown`; a call that failed or that the harness finished without running, because a limit was reached or the run ended, carries a `!`; no arguments or results), so a `lostHop` can be traced to the call that was missing.
 - **K8.1 · A library source set instead of an ID list** (type done, #514: KurnCore `KnowledgeSourceSet` with the shared
   16-meeting cap and a root digest; reads still take explicit ID sets until K8.2). Authorization takes a `KnowledgeSourceSet`: the explicit
   IDs of today (1–16) or a library rule derived from `KnowledgeControls` (all or selected, exclusions win) plus
