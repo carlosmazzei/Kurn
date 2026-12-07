@@ -1141,6 +1141,17 @@ whole.
   directional only. Next: repeat with more seeds and `gpt-6.1-terra`, investigate the temporal and absence failures
   and the citations, and find out why input tokens do not fall (two `sources` runs also hit network failures).
   A corpus past 16 meetings waits for K8.2.
+  Measured again on 2026-12-06/07 (12 meetings, seed 7, 16 questions, default OpenAI model, one run per generator
+  version). Generator v3 planted each budget thread apart from its project, so the four budget questions were
+  `island` failures whatever the extraction; v4 links them (`partOf`) and a test keeps every question in one
+  component. `knowledge`, v3 → v4: correct 6 → 5, recall 0.87 → 0.93, precision 0.68 → 0.71, tool calls 4.6 → 4.6,
+  cost $0.25 → $0.25; `knowledge_plus_sources` correct 6 → 6, recall 0.93 → 0.89; `sources` correct 0 → 1 with 4.9 →
+  6.8 tool calls. Failures of `knowledge`: 4 `island` + 4 `temporal` → 5 `temporal` + 3 `lostHop`, none `island`. Three of the
+  four budget questions still fail, now as `lostHop` (the graph joins the facts, the run did not read them all; the
+  log records the number of calls but not which tools, so the missed hop is not visible). Counts of 16 on one
+  model and one run are noise-sized: only the disappearance of `island` is a measured effect. `temporal` is now the
+  dominant class (owner and due date now, absence), pointing at K7.1/K7.2. Next: log the tool names of each run
+  (fixed vocabulary, no content) so a `lostHop` can be traced, and repeat with more seeds.
 - **K8.1 · A library source set instead of an ID list** (type done, #514: KurnCore `KnowledgeSourceSet` with the shared
   16-meeting cap and a root digest; reads still take explicit ID sets until K8.2). Authorization takes a `KnowledgeSourceSet`: the explicit
   IDs of today (1–16) or a library rule derived from `KnowledgeControls` (all or selected, exclusions win) plus
