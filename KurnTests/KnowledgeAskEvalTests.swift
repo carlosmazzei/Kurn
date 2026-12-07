@@ -210,6 +210,10 @@ struct KnowledgeAskEvalTests {
         #expect(!KnowledgeAskEvalRunner.line(failed).contains("failure_class"))
         failed.failureClass = .lostHop
         #expect(KnowledgeAskEvalRunner.line(failed).hasSuffix("failure_class=lostHop"))
+        // The tools called, in order, so a lost hop shows which call was missing; none called prints nothing.
+        #expect(!KnowledgeAskEvalRunner.line(failed).contains(" tools="))
+        failed.toolNames = ["resolve_entity", "get_graph"]
+        #expect(KnowledgeAskEvalRunner.line(failed).contains(" tool_calls=2 stop=completed tools=resolve_entity,get_graph "))
         var other = failed
         other.failureClass = nil
         let lines = KnowledgeAskEvalRunner.classificationLines(.knowledge, [failed, other])

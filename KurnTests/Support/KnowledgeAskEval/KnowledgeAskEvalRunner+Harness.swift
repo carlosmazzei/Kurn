@@ -43,10 +43,11 @@ extension KnowledgeAskEvalRunner {
         let tools = run.tools.map { Self.recording($0, into: recorder) }
         var outcome: AgentRunOutcome?
         var toolCalls = 0
+        var toolNames: [String] = []
         for try await event in run.harness.run(systemPrompt: run.systemPrompt, history: run.history, prompt: run.question,
                                                tools: tools, contextResolution: run.resolution, context: run.context) {
             switch event {
-            case .toolFinished: toolCalls += 1
+            case .toolFinished(_, let name, _, _): toolCalls += 1; toolNames.append(name)
             case .runFinished(let finished): outcome = finished
             default: break
             }
@@ -54,7 +55,7 @@ extension KnowledgeAskEvalRunner {
         guard let finished = outcome else { throw EvalError.noOutcome }
         return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls,
                       stop: finished.stopReason.rawValue, usage: finished.totalUsage,
-                      estimatedCostUSD: finished.estimatedCostUSD)
+                      estimatedCostUSD: finished.estimatedCostUSD, toolNames: toolNames)
     }
 
     /// The app's client for `target` as a text provider, for the summaries the `sources` variants read.

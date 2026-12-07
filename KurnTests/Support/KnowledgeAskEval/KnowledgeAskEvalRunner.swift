@@ -47,6 +47,8 @@ struct KnowledgeAskEvalRunner {
         var failureClass: KnowledgeAskFailureClass?
         /// The run's estimated cost from the app's price table; nil when the variant has no estimator or a usage was unpriced.
         var estimatedCostUSD: Double?
+        /// The tools the answer called, in order (`tools=` in the line), so a lost hop shows which call was missing.
+        var toolNames: [String] = []
     }
 
     struct Verdict: Decodable, Equatable {
@@ -168,6 +170,8 @@ struct KnowledgeAskEvalRunner {
         let stop: String
         let usage: AgentUsage
         var estimatedCostUSD: Double?
+        /// The tools the run called, in order: fixed names from the app's own tool set, never arguments or results.
+        var toolNames: [String] = []
     }
 
     func answer(_ question: KnowledgeAskEvalFiles.Question, variant: Variant, fixture: KnowledgeAskEvalFixture)
@@ -175,18 +179,20 @@ struct KnowledgeAskEvalRunner {
         let harness = NativeHarness(model: model, limits: AgentLimits(maxTurns: 14, maxToolCalls: 28))
         var outcome: AgentRunOutcome?
         var toolCalls = 0
+        var toolNames: [String] = []
         let recorder = ToolOutputRecorder()
         for try await event in harness.run(systemPrompt: Self.systemPrompt(for: variant, fixture: fixture), history: [],
                                            prompt: question.question, tools: Self.tools(for: variant, fixture: fixture, recorder: recorder),
                                            maxOutputTokens: 4_096) {
             switch event {
-            case .toolFinished: toolCalls += 1
+            case .toolFinished(_, let name, _, _): toolCalls += 1; toolNames.append(name)
             case .runFinished(let finished): outcome = finished
             default: break
             }
         }
         guard let finished = outcome else { throw EvalError.noOutcome }
-        return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls, stop: finished.stopReason.rawValue, usage: finished.totalUsage)
+        return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls, stop: finished.stopReason.rawValue,
+                      usage: finished.totalUsage, toolNames: toolNames)
     }
 
     /// Whether the whole transcript is a sensible prompt: about 100k tokens at the pessimistic three and a half characters
@@ -302,7 +308,7 @@ struct KnowledgeAskEvalRunner {
             : nil
         return Observation(variant: variant, questionID: question.id, kind: question.kind, score: score,
                            toolCalls: given.toolCalls, stop: given.stop, answerTokens: given.usage, judgeTokens: graded.usage,
-                           failureClass: failure, estimatedCostUSD: given.estimatedCostUSD)
+                           failureClass: failure, estimatedCostUSD: given.estimatedCostUSD, toolNames: given.toolNames)
     }
 
     // MARK: Report
@@ -324,6 +330,7 @@ struct KnowledgeAskEvalRunner {
             + " precision=\(number(score.precision)) recall=\(number(score.recall)) forbidden=\(score.forbiddenStated)"
             + " refusal_ok=\(score.refusalHonoured) cites_resolvable=\(score.citationsResolvable) cites_grounded=\(score.citationsGrounded)"
             + " tool_calls=\(observation.toolCalls) stop=\(observation.stop)"
+            + (observation.toolNames.isEmpty ? "" : " tools=\(observation.toolNames.joined(separator: ","))")
             + " input_tokens=\(observation.answerTokens.inputTokens) output_tokens=\(observation.answerTokens.outputTokens)"
             + " judge_input_tokens=\(observation.judgeTokens.inputTokens) judge_output_tokens=\(observation.judgeTokens.outputTokens)"
             + (observation.estimatedCostUSD.map { " cost_usd=\(String(format: "%.4f", $0))" } ?? "")
