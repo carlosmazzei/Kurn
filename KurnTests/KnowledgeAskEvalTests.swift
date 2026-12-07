@@ -377,6 +377,19 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAskEvalRunner.Variant.allCases.filter(\.usesAppHarness) == [.knowledge, .sources, .combined])
     }
 
+    @Test func aCallToAToolTheAppNeverOfferedIsLoggedAsAFailedUnknown() async throws {
+        // End to end through the runner: the provider names a tool that does not exist, and the name never reaches the report.
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.fixture == fixture.id })
+        let forged = agentCall("1", name: "forged\n[ask-eval] tool", raw: "{}")
+        let model = ChatAgentModel([AgentTurnResponse(text: "", toolCalls: [forged]), AgentTurnResponse(text: "Done.")])
+        let runner = KnowledgeAskEvalRunner(model: model, judge: ChatAgentModel())
+        let answer = try await runner.answer(question, variant: .knowledge, fixture: fixture)
+        #expect(answer.toolNames.count == answer.toolCalls)
+        #expect(answer.toolNames.contains("unknown!"))
+        #expect(!answer.toolNames.joined().contains("forged"))
+    }
+
     @Test func theAppsHarnessOffersEachVariantItsOwnTools() async throws {
         let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
         let library = try KnowledgeAskEvalLibrary(fixture)
