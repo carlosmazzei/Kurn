@@ -55,7 +55,7 @@ extension KnowledgeAskEvalRunner {
         guard let finished = outcome else { throw EvalError.noOutcome }
         return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls,
                       stop: finished.stopReason.rawValue, usage: finished.totalUsage,
-                      estimatedCostUSD: finished.estimatedCostUSD, toolNames: toolNames)
+                      estimatedCostUSD: finished.estimatedCostUSD, toolNames: Self.loggable(toolNames, offered: run.tools))
     }
 
     /// The app's client for `target` as a text provider, for the summaries the `sources` variants read.

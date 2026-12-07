@@ -1149,9 +1149,11 @@ whole.
   6.8 tool calls. Failures of `knowledge`: 4 `island` + 4 `temporal` → 5 `temporal` + 3 `lostHop`, none `island`. Three of the
   four budget questions still fail, now as `lostHop` (the graph joins the facts, the run did not read them all; the
   log records the number of calls but not which tools, so the missed hop is not visible). Counts of 16 on one
-  model and one run are noise-sized: only the disappearance of `island` is a measured effect. `temporal` is now the
-  dominant class (owner and due date now, absence), pointing at K7.1/K7.2. Next: repeat with more seeds. The `[ask-eval]` line now
-  ends its tool section with `tools=<names in call order>` (fixed names, no arguments or results), so a `lostHop` can be traced to the call that was missing.
+  model and one run are noise-sized: only the disappearance of `island` is a measured effect. `temporal` is the label
+  with most failures (owner and due date now, absence), but the eval has no clock signal, so it is also the default for any
+  failed answer that surfaced every expected fact: it counts a failure, not a confirmed date error, and K7.1/K7.2 are not
+  shown to be its cause. Next: repeat with more seeds. The `[ask-eval]` line now
+  ends its tool section with `tools=<names in the order the calls finished>` (offered tools' names only, anything else `unknown`; no arguments or results), so a `lostHop` can be traced to the call that was missing.
 - **K8.1 · A library source set instead of an ID list** (type done, #514: KurnCore `KnowledgeSourceSet` with the shared
   16-meeting cap and a root digest; reads still take explicit ID sets until K8.2). Authorization takes a `KnowledgeSourceSet`: the explicit
   IDs of today (1–16) or a library rule derived from `KnowledgeControls` (all or selected, exclusions win) plus

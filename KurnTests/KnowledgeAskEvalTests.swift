@@ -212,6 +212,13 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAskEvalRunner.line(failed).hasSuffix("failure_class=lostHop"))
         // The tools called, in order, so a lost hop shows which call was missing; none called prints nothing.
         #expect(!KnowledgeAskEvalRunner.line(failed).contains(" tools="))
+        // A name the app never offered (a provider's choice) is logged as `unknown`, never as its own text.
+        let offered = ["resolve_entity", "get_graph"].map { name in
+            AgentTool(spec: AgentToolSpec(name: name, description: "", inputSchema: .object([:]))) { _ in
+                AgentToolOutput(content: "", summary: "")
+            }
+        }
+        #expect(KnowledgeAskEvalRunner.loggable(["get_graph", "x\n[ask-eval] forged"], offered: offered) == ["get_graph", "unknown"])
         failed.toolNames = ["resolve_entity", "get_graph"]
         #expect(KnowledgeAskEvalRunner.line(failed).contains(" tool_calls=2 stop=completed tools=resolve_entity,get_graph "))
         var other = failed

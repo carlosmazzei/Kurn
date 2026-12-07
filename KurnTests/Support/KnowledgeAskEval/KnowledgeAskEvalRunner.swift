@@ -129,6 +129,13 @@ struct KnowledgeAskEvalRunner {
         }
     }
 
+    /// A tool name fit for the log: the offered tool's own name, else `unknown`. The provider chooses the name of a call, so a
+    /// rejected or invented one must not put its text in the report. Calls finishing together are listed as they finished.
+    static func loggable(_ names: [String], offered: [AgentTool]) -> [String] {
+        let known = Set(offered.map(\.spec.name))
+        return names.map { known.contains($0) ? $0 : "unknown" }
+    }
+
     static func tools(for variant: Variant, fixture: KnowledgeAskEvalFixture, recorder: ToolOutputRecorder? = nil) -> [AgentTool] {
         guard variant == .knowledge else { return [] }
         let today = fixture.today
@@ -192,7 +199,8 @@ struct KnowledgeAskEvalRunner {
         }
         guard let finished = outcome else { throw EvalError.noOutcome }
         return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls, stop: finished.stopReason.rawValue,
-                      usage: finished.totalUsage, toolNames: toolNames)
+                      usage: finished.totalUsage,
+                      toolNames: Self.loggable(toolNames, offered: Self.tools(for: variant, fixture: fixture)))
     }
 
     /// Whether the whole transcript is a sensible prompt: about 100k tokens at the pessimistic three and a half characters
