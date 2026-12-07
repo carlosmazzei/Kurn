@@ -218,7 +218,8 @@ struct KnowledgeAskEvalTests {
                 AgentToolOutput(content: "", summary: "")
             }
         }
-        #expect(KnowledgeAskEvalRunner.loggable(["get_graph", "x\n[ask-eval] forged"], offered: offered) == ["get_graph", "unknown"])
+        #expect(KnowledgeAskEvalRunner.loggable([("get_graph", false), ("x\n[ask-eval] forged", false), ("resolve_entity", true)], offered: offered)
+            == ["get_graph", "unknown", "resolve_entity!"])
         failed.toolNames = ["resolve_entity", "get_graph"]
         #expect(KnowledgeAskEvalRunner.line(failed).contains(" tool_calls=2 stop=completed tools=resolve_entity,get_graph "))
         var other = failed

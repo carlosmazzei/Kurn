@@ -43,11 +43,11 @@ extension KnowledgeAskEvalRunner {
         let tools = run.tools.map { Self.recording($0, into: recorder) }
         var outcome: AgentRunOutcome?
         var toolCalls = 0
-        var toolNames: [String] = []
+        var toolNames: [(name: String, failed: Bool)] = []
         for try await event in run.harness.run(systemPrompt: run.systemPrompt, history: run.history, prompt: run.question,
                                                tools: tools, contextResolution: run.resolution, context: run.context) {
             switch event {
-            case .toolFinished(_, let name, _, _): toolCalls += 1; toolNames.append(name)
+            case .toolFinished(_, let name, _, let failed): toolCalls += 1; toolNames.append((name, failed))
             case .runFinished(let finished): outcome = finished
             default: break
             }

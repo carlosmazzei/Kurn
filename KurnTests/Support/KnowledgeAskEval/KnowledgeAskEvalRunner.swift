@@ -131,9 +131,10 @@ struct KnowledgeAskEvalRunner {
 
     /// A tool name fit for the log: the offered tool's own name, else `unknown`. The provider chooses the name of a call, so a
     /// rejected or invented one must not put its text in the report. Calls finishing together are listed as they finished.
-    static func loggable(_ names: [String], offered: [AgentTool]) -> [String] {
+    /// A call the harness finished without running it (a limit reached, the run ended) or that failed carries a `!`.
+    static func loggable(_ calls: [(name: String, failed: Bool)], offered: [AgentTool]) -> [String] {
         let known = Set(offered.map(\.spec.name))
-        return names.map { known.contains($0) ? $0 : "unknown" }
+        return calls.map { (known.contains($0.name) ? $0.name : "unknown") + ($0.failed ? "!" : "") }
     }
 
     static func tools(for variant: Variant, fixture: KnowledgeAskEvalFixture, recorder: ToolOutputRecorder? = nil) -> [AgentTool] {
@@ -186,13 +187,13 @@ struct KnowledgeAskEvalRunner {
         let harness = NativeHarness(model: model, limits: AgentLimits(maxTurns: 14, maxToolCalls: 28))
         var outcome: AgentRunOutcome?
         var toolCalls = 0
-        var toolNames: [String] = []
+        var toolNames: [(name: String, failed: Bool)] = []
         let recorder = ToolOutputRecorder()
         for try await event in harness.run(systemPrompt: Self.systemPrompt(for: variant, fixture: fixture), history: [],
                                            prompt: question.question, tools: Self.tools(for: variant, fixture: fixture, recorder: recorder),
                                            maxOutputTokens: 4_096) {
             switch event {
-            case .toolFinished(_, let name, _, _): toolCalls += 1; toolNames.append(name)
+            case .toolFinished(_, let name, _, let failed): toolCalls += 1; toolNames.append((name, failed))
             case .runFinished(let finished): outcome = finished
             default: break
             }

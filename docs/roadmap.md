@@ -1153,7 +1153,7 @@ whole.
   with most failures (owner and due date now, absence), but the eval has no clock signal, so it is also the default for any
   failed answer that surfaced every expected fact: it counts a failure, not a confirmed date error, and K7.1/K7.2 are not
   shown to be its cause. Next: repeat with more seeds. The `[ask-eval]` line now
-  ends its tool section with `tools=<names in the order the calls finished>` (offered tools' names only, anything else `unknown`; no arguments or results), so a `lostHop` can be traced to the call that was missing.
+  ends its tool section with `tools=<names in the order the calls finished>` (offered tools' names only, anything else `unknown`; a call that failed or that the harness finished without running, because a limit was reached or the run ended, carries a `!`; no arguments or results), so a `lostHop` can be traced to the call that was missing.
 - **K8.1 · A library source set instead of an ID list** (type done, #514: KurnCore `KnowledgeSourceSet` with the shared
   16-meeting cap and a root digest; reads still take explicit ID sets until K8.2). Authorization takes a `KnowledgeSourceSet`: the explicit
   IDs of today (1–16) or a library rule derived from `KnowledgeControls` (all or selected, exclusions win) plus
