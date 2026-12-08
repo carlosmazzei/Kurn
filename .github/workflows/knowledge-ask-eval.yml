@@ -47,7 +47,7 @@ on:
         type: string
         default: "7"
       debug_answers:
-        description: "Print the answer, the claims and the judge's verdict in full for the first N questions of each variant (blank = none). Only synthetic text is ever asked, so nothing real can be in the log"
+        description: "Print the answer, the claims and the judge's verdict (answers cut at 6,000 characters) for the first N questions of each variant (blank = none). Only synthetic text is ever asked, so nothing real can be in the log"
         type: string
         default: ""
 
@@ -136,6 +136,6 @@ jobs:
           {
             echo "## Knowledge Ask evaluation"
             echo '```'
-            grep -hE '\[ask-eval\]' "$RUNNER_TEMP/ask-eval.log" 2>/dev/null | sed -E 's/^.*(\[ask-eval\])/\1/' || echo "no measurements"
+            grep -hv '\[ask-eval-debug\]' "$RUNNER_TEMP/ask-eval.log" 2>/dev/null | grep -hE '\[ask-eval\]' | sed -E 's/^.*(\[ask-eval\])/\1/' || echo "no measurements"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

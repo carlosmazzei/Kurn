@@ -151,6 +151,9 @@ struct KnowledgeAskEvalTests {
         for bad in ["0", "-2", "three", "2.5"] {
             #expect(throws: KnowledgeAskEvalRunner.EvalError.invalidInput("limit")) { try KnowledgeAskEvalRunner.limit(from: bad) }
         }
+        #expect(throws: KnowledgeAskEvalRunner.EvalError.invalidInput("debug_answers")) {
+            try KnowledgeAskEvalRunner.limit(from: "0", field: "debug_answers")
+        }
     }
 
     @Test func coverageIsAvailableAndEveryClaimNeedsOneOfItsOwnSegments() async throws {
@@ -507,7 +510,7 @@ struct KnowledgeAskEvalTests {
             return
         }
         // How many answers per variant to print in full (blank = none). Refused, like the limit, before any paid call.
-        let debugCount = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_DEBUG"] ?? "")
+        let debugCount = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_DEBUG"] ?? "", field: "debug_answers")
         let runner = KnowledgeAskEvalRunner(model: LiveProviderSmokeTests.client(target, key: answerKey, model: model),
                                             judge: LiveProviderSmokeTests.client(judgeTarget, key: judgeKey, model: judgeModel),
                                             target: .init(provider: target.provider, modelIdentifier: model),
@@ -539,7 +542,8 @@ struct KnowledgeAskEvalTests {
         var skipped: [KnowledgeAskEvalRunner.Variant: Int] = [:]
         for variant in variants {
             var observations: [KnowledgeAskEvalRunner.Observation] = []
-            for question in questions {
+            for (index, question) in questions.enumerated() {
+                let position = index + 1
                 let fixture = try #require(fixtures[question.fixture])
                 if variant == .fullTranscript, !KnowledgeAskEvalRunner.transcriptFits(fixture) {
                     // Nothing is sent: the transcript is no prompt, and that is itself the result for this variant.
@@ -562,11 +566,14 @@ struct KnowledgeAskEvalTests {
                     let observation = try await runner.run(question, variant: variant, fixture: fixture, library: library)
                     observations.append(observation)
                     print(KnowledgeAskEvalRunner.line(observation))
-                    if let debugCount, observations.count <= debugCount {
+                    if let debugCount, position <= debugCount {
                         KnowledgeAskEvalRunner.debugLines(observation).forEach { print($0) }
                     }
                 } catch KnowledgeAskEvalRunner.EvalError.unreadableVerdict(let answer, let judge) {
                     // The paid calls happened: keep their tokens in the line the cost estimate is read from.
+                    if let debugCount, position <= debugCount {
+                        print("[ask-eval-debug] variant=\(variant.rawValue) question=\(question.id) | no readable verdict, answer not kept")
+                    }
                     print("[ask-eval] variant=\(variant.rawValue) question=\(question.id) failed=judge_unreadable"
                           + " input_tokens=\(answer?.inputTokens ?? 0) output_tokens=\(answer?.outputTokens ?? 0)"
                           + " judge_input_tokens=\(judge.inputTokens) judge_output_tokens=\(judge.outputTokens)")

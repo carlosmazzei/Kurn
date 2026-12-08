@@ -423,10 +423,10 @@ struct KnowledgeAskEvalRunner {
     }
 
     /// The question limit in a workflow input; blank means all. Anything but a positive integer is refused.
-    static func limit(from input: String) throws -> Int? {
+    static func limit(from input: String, field: String = "limit") throws -> Int? {
         let text = input.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return nil }
-        guard let count = Int(text), count > 0 else { throw EvalError.invalidInput("limit") }
+        guard let count = Int(text), count > 0 else { throw EvalError.invalidInput(field) }
         return count
     }
 
