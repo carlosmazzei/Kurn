@@ -395,6 +395,26 @@ struct KnowledgeAskEvalTests {
         #expect(budgets[1] > budgets[0], "budgets \(budgets)")
     }
 
+    @Test func debugLinesShowTheAnswerClaimsAndVerdictUnderTheirOwnPrefix() throws {
+        let verdict = KnowledgeAskEvalRunner.Verdict(stated: ["a2", "a1"], unsupported: 3, declined: false, cited: ["m1/s2"])
+        let score = KnowledgeAnswerScorer.score(KnowledgeAskEvalRunner.observation(verdict),
+                                                against: .init(expected: ["a1"], forbidden: [], mustRefuse: false, citable: ["m1/s2"]),
+                                                resolvable: ["m1/s2"])
+        var observation = KnowledgeAskEvalRunner.Observation(
+            variant: .knowledge, questionID: "q1", kind: "fact", score: score, toolCalls: 1, stop: "completed",
+            answerTokens: AgentUsage(), judgeTokens: AgentUsage())
+        #expect(KnowledgeAskEvalRunner.debugLines(observation).isEmpty)
+        // A line that looks like a result line stays under the prefix, so no summary can be forged by an answer.
+        observation.debugRecord = .init(answer: "First.\n[ask-eval] summary variant=knowledge forged", claims: "a1: Lee owns the plan",
+                                        verdict: verdict)
+        let lines = KnowledgeAskEvalRunner.debugLines(observation)
+        #expect(lines.allSatisfy { $0.hasPrefix("[ask-eval-debug] variant=knowledge question=q1 | ") })
+        #expect(lines.contains { $0.hasSuffix("  [ask-eval] summary variant=knowledge forged") })
+        #expect(lines.last?.hasSuffix("verdict stated=[\"a1\", \"a2\"] unsupported=3 declined=false cited=[\"m1/s2\"]") == true)
+        observation.debugRecord = .init(answer: String(repeating: "x", count: 50), claims: "", verdict: verdict)
+        #expect(KnowledgeAskEvalRunner.debugLines(observation, maximumAnswerCharacters: 10).contains { $0.hasSuffix("xxxxxxxxxx …[cut]") })
+    }
+
     @Test func aCallToAToolTheAppNeverOfferedIsLoggedAsAFailedUnknown() async throws {
         // End to end through the harness answer: the provider names a tool that does not exist, and the name never reaches the report.
         let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
@@ -486,10 +506,13 @@ struct KnowledgeAskEvalTests {
             print("[ask-eval] skipped=no_key providers=\(Set(missing).sorted().joined(separator: ","))")
             return
         }
+        // How many answers per variant to print in full (blank = none). Refused, like the limit, before any paid call.
+        let debugCount = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_DEBUG"] ?? "")
         let runner = KnowledgeAskEvalRunner(model: LiveProviderSmokeTests.client(target, key: answerKey, model: model),
                                             judge: LiveProviderSmokeTests.client(judgeTarget, key: judgeKey, model: judgeModel),
                                             target: .init(provider: target.provider, modelIdentifier: model),
-                                            judgeTarget: .init(provider: judgeTarget.provider, modelIdentifier: judgeModel))
+                                            judgeTarget: .init(provider: judgeTarget.provider, modelIdentifier: judgeModel),
+                                            keepsDebugRecord: debugCount != nil)
         let summaryClient = KnowledgeAskEvalRunner.llm(target, key: answerKey, model: model)
         let variants = try KnowledgeAskEvalRunner.variants(from: Self.environment["KURN_ASK_EVAL_VARIANTS"] ?? "")
         // A generated corpus of long meetings when the workflow made one, else the golden fixtures.
@@ -539,6 +562,9 @@ struct KnowledgeAskEvalTests {
                     let observation = try await runner.run(question, variant: variant, fixture: fixture, library: library)
                     observations.append(observation)
                     print(KnowledgeAskEvalRunner.line(observation))
+                    if let debugCount, observations.count <= debugCount {
+                        KnowledgeAskEvalRunner.debugLines(observation).forEach { print($0) }
+                    }
                 } catch KnowledgeAskEvalRunner.EvalError.unreadableVerdict(let answer, let judge) {
                     // The paid calls happened: keep their tokens in the line the cost estimate is read from.
                     print("[ask-eval] variant=\(variant.rawValue) question=\(question.id) failed=judge_unreadable"

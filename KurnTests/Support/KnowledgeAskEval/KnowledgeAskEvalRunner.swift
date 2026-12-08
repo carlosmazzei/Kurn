@@ -49,6 +49,14 @@ struct KnowledgeAskEvalRunner {
         var estimatedCostUSD: Double?
         /// The tools the answer called, in order (`tools=` in the line), so a lost hop shows which call was missing.
         var toolNames: [String] = []
+        /// The answer, the claims it was graded against and the judge's verdict; nil unless `keepsDebugRecord`.
+        var debugRecord: DebugRecord?
+    }
+
+    struct DebugRecord: Equatable {
+        let answer: String
+        let claims: String
+        let verdict: Verdict
     }
 
     struct Verdict: Decodable, Equatable {
@@ -73,6 +81,9 @@ struct KnowledgeAskEvalRunner {
     /// The judge's own provider and model. With it the judge's output budget is the model's resolved capacity, like the
     /// app's own runs (`AgentOutputBudget`); without it the harness falls back to its unknown-capacity default.
     var judgeTarget: HarnessTarget?
+    /// Keep the answer and the judge's verdict on each observation (`KURN_ASK_EVAL_DEBUG`), to read why a score fell
+    /// short. Only the synthetic corpus and the golden fixtures are ever asked, so nothing real can be in them.
+    var keepsDebugRecord = false
 
     // MARK: Prompts
 
@@ -328,9 +339,14 @@ struct KnowledgeAskEvalRunner {
             ? KnowledgeAskFailureClassifier.classify(score, expectation: expectation, diagnosis: Self.diagnosis(
                 for: question, fixture: fixture, toolOutput: given.toolOutput))
             : nil
+        let record = keepsDebugRecord
+            ? DebugRecord(answer: given.text, claims: fixture.judgeTable(expected: question.expected, forbidden: question.forbidden),
+                          verdict: graded.verdict)
+            : nil
         return Observation(variant: variant, questionID: question.id, kind: question.kind, score: score,
                            toolCalls: given.toolCalls, stop: given.stop, answerTokens: given.usage, judgeTokens: graded.usage,
-                           failureClass: failure, estimatedCostUSD: given.estimatedCostUSD, toolNames: given.toolNames)
+                           failureClass: failure, estimatedCostUSD: given.estimatedCostUSD, toolNames: given.toolNames,
+                           debugRecord: record)
     }
 
     // MARK: Report
@@ -342,6 +358,22 @@ struct KnowledgeAskEvalRunner {
             "\(fixture.id)(meetings=\(fixture.sources.count),segments=\(fixture.sources.reduce(0) { $0 + $1.segments.count }))"
         }
         return "[ask-eval] corpus=\(parts.joined(separator: ";"))"
+    }
+
+    /// The answer, the claims it was graded against and the verdict, one line each under a prefix that is not
+    /// `[ask-eval]`, so no line of an answer can pass for a result line and the summaries read as before.
+    static func debugLines(_ observation: Observation, maximumAnswerCharacters: Int = 6_000) -> [String] {
+        guard let record = observation.debugRecord else { return [] }
+        let prefix = "[ask-eval-debug] variant=\(observation.variant.rawValue) question=\(observation.questionID) | "
+        func block(_ title: String, _ text: String) -> [String] {
+            ["\(prefix)\(title)"] + text.split(separator: "\n", omittingEmptySubsequences: false).map { "\(prefix)  \($0)" }
+        }
+        let verdict = record.verdict
+        let answer = String(record.answer.prefix(maximumAnswerCharacters))
+        return block("answer", answer + (record.answer.count > answer.count ? " …[cut]" : ""))
+            + block("claims", record.claims)
+            + ["\(prefix)verdict stated=\(verdict.stated.sorted()) unsupported=\(verdict.unsupported) declined=\(verdict.declined)"
+               + " cited=\(verdict.cited.sorted())"]
     }
 
     /// One content-free line: the question's ID and kind, the scores and the cost in tokens.
