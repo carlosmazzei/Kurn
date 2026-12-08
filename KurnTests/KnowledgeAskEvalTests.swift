@@ -377,6 +377,24 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAskEvalRunner.Variant.allCases.filter(\.usesAppHarness) == [.knowledge, .sources, .combined])
     }
 
+    @Test func theJudgeIsNotHeldToAFixedOutputCeiling() async throws {
+        // A judge that reasons first needs room for it: with a target the request carries the model's own output limit
+        // (gpt-5.4: 128,000), without one the harness's unknown-capacity default, and neither is the old 1,024.
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.fixture == "en-moved-deadline" })
+        let reply = #"{"stated":[],"unsupported":0,"declined":false,"cited":[]}"#
+        var budgets: [Int] = []
+        for target in [nil, KnowledgeAskEvalRunner.HarnessTarget(provider: .openAI, modelIdentifier: "gpt-5.4")] {
+            let judge = ChatAgentModel([AgentTurnResponse(text: reply)])
+            var runner = KnowledgeAskEvalRunner(model: ChatAgentModel(), judge: judge)
+            runner.judgeTarget = target
+            _ = try await runner.grade(question, answer: "Done.", fixture: fixture)
+            budgets.append(try #require(await judge.requests.first).maxOutputTokens)
+        }
+        #expect(budgets[0] > 1_024)
+        #expect(budgets[1] > budgets[0], "budgets \(budgets)")
+    }
+
     @Test func aCallToAToolTheAppNeverOfferedIsLoggedAsAFailedUnknown() async throws {
         // End to end through the harness answer: the provider names a tool that does not exist, and the name never reaches the report.
         let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
@@ -470,7 +488,8 @@ struct KnowledgeAskEvalTests {
         }
         let runner = KnowledgeAskEvalRunner(model: LiveProviderSmokeTests.client(target, key: answerKey, model: model),
                                             judge: LiveProviderSmokeTests.client(judgeTarget, key: judgeKey, model: judgeModel),
-                                            target: .init(provider: target.provider, modelIdentifier: model))
+                                            target: .init(provider: target.provider, modelIdentifier: model),
+                                            judgeTarget: .init(provider: judgeTarget.provider, modelIdentifier: judgeModel))
         let summaryClient = KnowledgeAskEvalRunner.llm(target, key: answerKey, model: model)
         let variants = try KnowledgeAskEvalRunner.variants(from: Self.environment["KURN_ASK_EVAL_VARIANTS"] ?? "")
         // A generated corpus of long meetings when the workflow made one, else the golden fixtures.
