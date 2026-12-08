@@ -70,6 +70,9 @@ struct KnowledgeAskEvalRunner {
     let model: any AgentModel
     let judge: any AgentModel
     var target = HarnessTarget(provider: .openAI, modelIdentifier: AIProvider.openAI.defaultModel)
+    /// The judge's own provider and model. With it the judge's output budget is the model's resolved capacity, like the
+    /// app's own runs (`AgentOutputBudget`); without it the harness falls back to its unknown-capacity default.
+    var judgeTarget: HarnessTarget?
 
     // MARK: Prompts
 
@@ -270,9 +273,14 @@ struct KnowledgeAskEvalRunner {
         async throws -> (verdict: Verdict, usage: AgentUsage) {
         let harness = NativeHarness(model: judge, limits: AgentLimits(maxTurns: 1, maxToolCalls: 1))
         var outcome: AgentRunOutcome?
+        // No caller ceiling: a judge that reasons spends tokens before its JSON, and a fixed 1,024 cut verdicts off.
+        let resolution = judgeTarget.map {
+            ModelContextWindowStore(defaults: UserDefaults(suiteName: "ask-eval-judge-\(UUID().uuidString)") ?? .standard)
+                .resolution(for: $0.provider, model: $0.modelIdentifier)
+        }
         for try await event in harness.run(systemPrompt: Self.judgeInstructions, history: [],
                                            prompt: Self.judgePrompt(question, answer: answer, fixture: fixture), tools: [],
-                                           maxOutputTokens: 1_024) {
+                                           contextResolution: resolution) {
             if case .runFinished(let finished) = event { outcome = finished }
         }
         guard let finished = outcome else { throw EvalError.noOutcome }
