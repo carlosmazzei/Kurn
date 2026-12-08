@@ -378,18 +378,21 @@ struct KnowledgeAskEvalTests {
     }
 
     @Test func theJudgeIsNotHeldToAFixedOutputCeiling() async throws {
-        // A judge that reasons first needs room for it: the request carries the model's budget, not the old 1,024.
+        // A judge that reasons first needs room for it: with a target the request carries the model's own output limit
+        // (gpt-5.4: 128,000), without one the harness's unknown-capacity default, and neither is the old 1,024.
         let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
         let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.fixture == "en-moved-deadline" })
         let reply = #"{"stated":[],"unsupported":0,"declined":false,"cited":[]}"#
-        for target in [nil, KnowledgeAskEvalRunner.HarnessTarget(provider: .openAI, modelIdentifier: "gpt-4o")] {
+        var budgets: [Int] = []
+        for target in [nil, KnowledgeAskEvalRunner.HarnessTarget(provider: .openAI, modelIdentifier: "gpt-5.4")] {
             let judge = ChatAgentModel([AgentTurnResponse(text: reply)])
             var runner = KnowledgeAskEvalRunner(model: ChatAgentModel(), judge: judge)
             runner.judgeTarget = target
             _ = try await runner.grade(question, answer: "Done.", fixture: fixture)
-            let budget = try #require(await judge.requests.first).maxOutputTokens
-            #expect(budget > 1_024, "judge budget \(budget)")
+            budgets.append(try #require(await judge.requests.first).maxOutputTokens)
         }
+        #expect(budgets[0] > 1_024)
+        #expect(budgets[1] > budgets[0], "budgets \(budgets)")
     }
 
     @Test func aCallToAToolTheAppNeverOfferedIsLoggedAsAFailedUnknown() async throws {

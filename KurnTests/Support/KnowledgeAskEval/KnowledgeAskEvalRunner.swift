@@ -271,13 +271,18 @@ struct KnowledgeAskEvalRunner {
 
     func grade(_ question: KnowledgeAskEvalFiles.Question, answer: String, fixture: KnowledgeAskEvalFixture)
         async throws -> (verdict: Verdict, usage: AgentUsage) {
-        let harness = NativeHarness(model: judge, limits: AgentLimits(maxTurns: 1, maxToolCalls: 1))
-        var outcome: AgentRunOutcome?
         // No caller ceiling: a judge that reasons spends tokens before its JSON, and a fixed 1,024 cut verdicts off.
+        // The budget comes from the policy's window and output limit, as in the app's chat; without a target the
+        // harness keeps its default policy.
         let resolution = judgeTarget.map {
             ModelContextWindowStore(defaults: UserDefaults(suiteName: "ask-eval-judge-\(UUID().uuidString)") ?? .standard)
                 .resolution(for: $0.provider, model: $0.modelIdentifier)
         }
+        let policy = resolution.map {
+            AgentContextPolicy(contextWindow: $0.contextWindowTokens, maxOutputTokens: $0.maxOutputTokens)
+        } ?? AgentContextPolicy(contextWindow: 128_000)
+        let harness = NativeHarness(model: judge, limits: AgentLimits(maxTurns: 1, maxToolCalls: 1), contextPolicy: policy)
+        var outcome: AgentRunOutcome?
         for try await event in harness.run(systemPrompt: Self.judgeInstructions, history: [],
                                            prompt: Self.judgePrompt(question, answer: answer, fixture: fixture), tools: [],
                                            contextResolution: resolution) {
