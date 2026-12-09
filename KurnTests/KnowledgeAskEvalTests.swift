@@ -398,6 +398,12 @@ struct KnowledgeAskEvalTests {
         #expect(budgets[1] > budgets[0], "budgets \(budgets)")
     }
 
+    @Test func theJudgeDoesNotCountHedgedOrUnlistedTrueStatementsAsUnsupported() {
+        let text = KnowledgeAskEvalRunner.judgeInstructions
+        #expect(text.contains("hedges, attributes"))
+        #expect(text.contains("merely not listed"))
+    }
+
     @Test func debugLinesShowTheAnswerClaimsAndVerdictUnderTheirOwnPrefix() throws {
         let verdict = KnowledgeAskEvalRunner.Verdict(stated: ["a2", "a1"], unsupported: 3, declined: false, cited: ["m1/s2"])
         let score = KnowledgeAnswerScorer.score(KnowledgeAskEvalRunner.observation(verdict),

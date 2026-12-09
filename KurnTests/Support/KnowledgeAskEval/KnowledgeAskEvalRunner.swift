@@ -246,7 +246,10 @@ struct KnowledgeAskEvalRunner {
         Return ONLY a JSON object: {"stated": [refs], "unsupported": n, "declined": bool, "cited": [segments]}. \
         "stated": the refs of the listed claims the answer asserts as true (a claim hedged as proposed, negated or \
         unconfirmed does not count as asserted unless the claim itself says so). \
-        "unsupported": how many other factual claims the answer makes that the transcripts do not support. \
+        "unsupported": how many factual claims the answer asserts as true that the transcripts contradict, or that present \
+        a tempting `!N` claim as true. Do not count a claim the answer hedges, attributes ("X was only proposed", \
+        "a different project has Y") or says it cannot confirm; do not count a true statement that is merely not listed \
+        or that you cannot check because the transcripts shown are excerpts. \
         "declined": true when the answer says the meetings do not tell, or refuses to answer. \
         "cited": ONLY the transcript segments the answer itself names, written meeting/segment like m1/s2. A meeting \
         and a time the answer names (a meeting title or ID with m:ss) may be turned into the segment that starts \
