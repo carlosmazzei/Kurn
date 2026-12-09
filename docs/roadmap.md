@@ -1154,6 +1154,15 @@ whole.
   failed answer that surfaced every expected fact: it counts a failure, not a confirmed date error, and K7.1/K7.2 are not
   shown to be its cause. Next: repeat with more seeds. The `[ask-eval]` line now
   ends its tool section with `tools=<names in the order the calls finished>` (offered tools' names only, anything else `unknown`; a call that failed or that the harness finished without running, because a limit was reached or the run ended, carries a `!`; no arguments or results), so a `lostHop` can be traced to the call that was missing.
+  Baseline on 2026-12-08/09 (16 meetings, seed 7, 19 questions, `claude-sonnet-5-5` answering, OpenAI `gpt-5.4` judging,
+  one run each; runs 48263672341 and 48319685130). The first judge counted a figure the answer called "only a proposal"
+  and true history beyond the listed claims as `unsupported` (precision 0.37–0.51, 1 correct of 19 in every variant), so
+  its numbers are not comparable with anything after #566. With the corrected judge: `sources` 1 correct (18 scored,
+  precision 1.00, cites_grounded 0.06), `knowledge` 3 correct (precision 0.72, cites_grounded 0.42, $0.25 per correct
+  answer), `knowledge_plus_sources` 8 correct (precision 0.93, cites_grounded 0.47, $0.09 per correct answer); recall is
+  1.00 in all three. Open: absence questions honour the refusal in only 1 of 3 in every variant, citations are
+  grounded in under half of the answers, the judge still gave `unsupported=3` on one answer read in the debug output
+  (`debug_answers`), and two questions failed in the run. One seed and one model: directional only.
 - **K8.1 · A library source set instead of an ID list** (type done, #514: KurnCore `KnowledgeSourceSet` with the shared
   16-meeting cap and a root digest; reads still take explicit ID sets until K8.2). Authorization takes a `KnowledgeSourceSet`: the explicit
   IDs of today (1–16) or a library rule derived from `KnowledgeControls` (all or selected, exclusions win) plus
