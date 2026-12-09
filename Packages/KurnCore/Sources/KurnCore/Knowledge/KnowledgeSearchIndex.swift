@@ -60,16 +60,23 @@ public struct KnowledgeSearchIndex: Sendable {
               pages.count <= KnowledgeWikiProjector.entityLimit,
               Set(pages.map(\.entity.id)).count == pages.count,
               Set(pages.map(\.revision)).count <= 1 else { throw KnowledgeSearchError.invalidScope }
+        var perPage: [[KnowledgeSearchDocument]] = []
+        for page in pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString }) {
+            try Task.checkCancellation()
+            perPage.append(try Self.documents(for: page, meetingIDs: meetingIDs))
+        }
+        documents = try Self.assemble(perPage)
+    }
+
+    init(documents: [KnowledgeSearchDocument]) { self.documents = documents }
+
+    /// Every document one page contributes. An assertion shown on two pages is built by both; `assemble` keeps one.
+    static func documents(for page: KnowledgeWikiPage, meetingIDs: Set<UUID>) throws -> [KnowledgeSearchDocument] {
         var result: [KnowledgeSearchDocument] = []
-        var assertions: [UUID: KnowledgeWikiPage.Entry] = [:]
-        var byteCount = 0
-        func append(kind: KnowledgeSearchDocument.Kind, id: UUID, page: KnowledgeWikiPage,
-                    entries: [KnowledgeWikiPage.Entry], text: String, display: String,
-                    evidence: KnowledgeWikiSnapshot.Evidence? = nil) throws {
+        func append(kind: KnowledgeSearchDocument.Kind, id: UUID, entries: [KnowledgeWikiPage.Entry],
+                    text: String, display: String, evidence: KnowledgeWikiSnapshot.Evidence? = nil) throws {
             let sources = Set(entries.map { $0.fact.source.meetingID })
             guard !sources.isEmpty, sources.isSubset(of: meetingIDs) else { throw KnowledgeSearchError.invalidScope }
-            byteCount += text.utf8.count + display.utf8.count + page.entity.name.utf8.count
-            guard result.count < Self.documentLimit, byteCount <= Self.byteLimit else { throw KnowledgeSearchError.indexLimit }
             let assertion = kind == .assertion ? entries.first : nil
             let entity = assertion?.subject ?? page.entity
             result.append(KnowledgeSearchDocument(id: kind.rawValue + ":" + id.uuidString.lowercased()
@@ -82,33 +89,47 @@ public struct KnowledgeSearchIndex: Sendable {
                                                      polarity: entry.fact.qualifiers.polarity, modality: entry.fact.qualifiers.modality)
                 }))
         }
-        for page in pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString }) {
-            try Task.checkCancellation()
-            let entries = page.sections.flatMap(\.entries)
-            guard !entries.isEmpty else { throw KnowledgeSearchError.invalidScope }
-            let body = entries.map { Self.text($0) }.joined(separator: "\n")
-            let quotes = entries.flatMap { $0.fact.source.evidence.map(\.quote) }.joined(separator: "\n")
-            try append(kind: .page, id: page.entity.id, page: page, entries: entries,
-                text: ([page.entity.name] + page.entity.aliases + [body]).joined(separator: "\n"), display: quotes)
-            if !page.entity.aliases.isEmpty {
-                let aliases = page.entity.aliases.joined(separator: "\n")
-                try append(kind: .alias, id: page.entity.id, page: page, entries: entries,
-                    text: page.entity.name + "\n" + aliases, display: aliases)
-            }
-            for entry in entries {
-                if let previous = assertions[entry.fact.id] {
-                    guard previous == entry else { throw KnowledgeSearchError.invalidScope }
-                    continue
-                }
-                guard assertions.count < KnowledgeWikiProjector.factLimit else { throw KnowledgeSearchError.indexLimit }
-                assertions[entry.fact.id] = entry
-                for evidence in entry.fact.source.evidence {
-                    try append(kind: .assertion, id: entry.fact.id, page: page, entries: [entry],
-                        text: Self.text(entry, evidence: [evidence]), display: evidence.quote, evidence: evidence)
-                }
+        let entries = page.sections.flatMap(\.entries)
+        guard !entries.isEmpty else { throw KnowledgeSearchError.invalidScope }
+        let body = entries.map { Self.text($0) }.joined(separator: "\n")
+        let quotes = entries.flatMap { $0.fact.source.evidence.map(\.quote) }.joined(separator: "\n")
+        try append(kind: .page, id: page.entity.id, entries: entries,
+            text: ([page.entity.name] + page.entity.aliases + [body]).joined(separator: "\n"), display: quotes)
+        if !page.entity.aliases.isEmpty {
+            let aliases = page.entity.aliases.joined(separator: "\n")
+            try append(kind: .alias, id: page.entity.id, entries: entries,
+                text: page.entity.name + "\n" + aliases, display: aliases)
+        }
+        for entry in entries {
+            for evidence in entry.fact.source.evidence {
+                try append(kind: .assertion, id: entry.fact.id, entries: [entry],
+                    text: Self.text(entry, evidence: [evidence]), display: evidence.quote, evidence: evidence)
             }
         }
-        documents = result.sorted { $0.id < $1.id }
+        return result
+    }
+
+    /// The pages' documents in ID order, an assertion document shown on several pages kept once, within the bounds.
+    static func assemble(_ perPage: [[KnowledgeSearchDocument]]) throws -> [KnowledgeSearchDocument] {
+        var result: [KnowledgeSearchDocument] = []
+        var seenAssertions: [String: KnowledgeSearchDocument] = [:]
+        var assertionIDs = Set<UUID>()
+        var byteCount = 0
+        for document in perPage.joined() {
+            if document.kind == .assertion {
+                if let previous = seenAssertions[document.id] {
+                    guard previous == document else { throw KnowledgeSearchError.invalidScope }
+                    continue
+                }
+                seenAssertions[document.id] = document
+                if let id = document.assertionID { assertionIDs.insert(id) }
+                guard assertionIDs.count <= KnowledgeWikiProjector.factLimit else { throw KnowledgeSearchError.indexLimit }
+            }
+            byteCount += document.text.utf8.count + document.displayText.utf8.count + document.title.utf8.count
+            guard result.count < Self.documentLimit, byteCount <= Self.byteLimit else { throw KnowledgeSearchError.indexLimit }
+            result.append(document)
+        }
+        return result.sorted { $0.id < $1.id }
     }
 
     public func search(query: String, denseOrder: [Int] = [], limit: Int = 40) throws -> [KnowledgeSearchDocument] {
