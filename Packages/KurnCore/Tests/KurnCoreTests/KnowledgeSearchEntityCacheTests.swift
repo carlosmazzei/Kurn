@@ -73,3 +73,15 @@ struct KnowledgeSearchEntityCacheTests {
         }
     }
 }
+
+extension KnowledgeSearchEntityCacheTests {
+    /// The byte budget counts the name of the page that built a document, as before the cache existed: a claim
+    /// reached from two pages is charged once, to the first page in ID order.
+    @Test func theCacheAndTheIndexChargeTheSameBytes() throws {
+        var cache = KnowledgeSearchEntityCache()
+        let pages = try helper.pages()
+        let cached = try cache.index(pages: pages, meetingIDs: [helper.meeting]).index
+        let direct = try KnowledgeSearchIndex(pages: pages, meetingIDs: [helper.meeting])
+        #expect(cached.documents == direct.documents)
+    }
+}

@@ -8,7 +8,7 @@ import Foundation
 public struct KnowledgeSearchEntityCache: Sendable {
     private struct Slot: Sendable {
         let digest: String
-        let documents: [KnowledgeSearchDocument]
+        let documents: [KnowledgeSearchIndex.Costed]
     }
 
     /// What one `index(pages:meetingIDs:)` call did, by entity.
@@ -31,15 +31,18 @@ public struct KnowledgeSearchEntityCache: Sendable {
               Set(pages.map(\.entity.id)).count == pages.count,
               Set(pages.map(\.revision)).count <= 1 else { throw KnowledgeSearchError.invalidScope }
         var next: [UUID: Slot] = [:]
-        var perPage: [[KnowledgeSearchDocument]] = []
+        var perPage: [[KnowledgeSearchIndex.Costed]] = []
         var rebuilt = Set<UUID>()
         var reused = Set<UUID>()
         for page in pages.sorted(by: { $0.entity.id.uuidString < $1.entity.id.uuidString }) {
             try Task.checkCancellation()
             let digest = try Self.digest(of: page)
             if let slot = slots[page.entity.id], slot.digest == digest,
-               slot.documents.allSatisfy({ $0.meetingIDs.isSubset(of: meetingIDs) }) {
-                let documents = slot.documents.map { $0.revision == page.revision ? $0 : $0.restamped(revision: page.revision) }
+               slot.documents.allSatisfy({ $0.document.meetingIDs.isSubset(of: meetingIDs) }) {
+                let documents = slot.documents.map { costed in
+                    (document: costed.document.revision == page.revision ? costed.document : costed.document.restamped(revision: page.revision),
+                     bytes: costed.bytes)
+                }
                 next[page.entity.id] = Slot(digest: digest, documents: documents)
                 perPage.append(documents)
                 reused.insert(page.entity.id)
