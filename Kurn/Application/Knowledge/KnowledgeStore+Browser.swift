@@ -5,7 +5,7 @@ import SwiftData
 extension KnowledgeStore {
     /// One fresh context, with no suspension between authorization, canonical
     /// evidence validation and reading source metadata/transcript bytes.
-    /// With `entityID`, reads only the claims of that entity and its merge group (K8.2) and keeps only its page.
+    /// With `entityID`, reads only the claims of that entity and its merge group (K8.2) and keeps only its page, without generated narratives.
     func browserRead(meetingIDs: Set<UUID>, selection: KnowledgeEvidenceSelection? = nil, entityID: UUID? = nil,
                      authorization: @Sendable () async -> KnowledgeSourceAuthorization) async throws -> KnowledgeBrowserRead {
         let auth = await authorization()
@@ -34,12 +34,19 @@ extension KnowledgeStore {
             contexts[source.meetingID] = KnowledgeBrowserContext(id: contextID, kind: source.contextKind, name: occasion.name,
                                                                   classification: source.contextClassification)
         }
-        let projection = try? KnowledgeWikiProjectionRows.read(meetingIDs: meetingIDs, scope: "workspace", auth: auth,
-                                                               container: modelContainer)
-        let narratives = projection?.pages.compactMap(\.narrative) ?? []
+        // Generated narratives come from the published projection, whose read revalidates every claim of the scope:
+        // an entity read skips them (its readers use claims only), so it never touches the other entities' claims.
+        var narratives: [KnowledgeWikiNarrative] = []
+        var communityNarratives: [KnowledgeCommunityNarrative.Narrative] = []
+        if entityID == nil {
+            let projection = try? KnowledgeWikiProjectionRows.read(meetingIDs: meetingIDs, scope: "workspace", auth: auth,
+                                                                   container: modelContainer)
+            narratives = projection?.pages.compactMap(\.narrative) ?? []
+            communityNarratives = (try? KnowledgeWikiProjectionRows.readableCommunityNarratives(
+                meetingIDs: meetingIDs, scope: "workspace", auth: auth, container: modelContainer)) ?? []
+        }
         return try KnowledgeBrowserRead(meetingIDs: meetingIDs, wiki: snapshot.wiki, meetingTitles: titles, narratives: narratives,
-                                        communityNarratives: (try? KnowledgeWikiProjectionRows.readableCommunityNarratives(
-                                            meetingIDs: meetingIDs, scope: "workspace", auth: auth, container: modelContainer)) ?? [],
+                                        communityNarratives: communityNarratives,
                                         selectedEvidence: evidence,
             policyRevisionKey: snapshot.policyRevisionKey, allowsEmbedding: allowsEmbedding, meetingContexts: contexts,
             onlyEntity: entityID)
