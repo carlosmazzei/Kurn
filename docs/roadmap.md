@@ -1182,12 +1182,57 @@ whole.
   search corpus is rebuilt by entity from a content digest of that entity's claim set, so a revision rebuilds only the
   entities whose digest moved. It stays in memory (disposable); a persisted index needs a schema change and waits
   for a measured cost.
-- **K8.3 · Dirty-set projection.** A compilation, merge, undo or deletion records the entities it touched (the
-  subjects and objects of the assertions it adds or retracts, plus merge groups) in the revision's outbox payload
-  (JSON in the existing row, no migration). Publication rebuilds and republishes only those pages, and a page's cache
-  is valid by its own claim digest rather than by the global canonical revision. Communities are re-detected on read
-  (cheap and pure); only changed member hashes regenerate narratives, and page narratives regenerate only for pages
-  whose digest moved.
+- **K8.3 · Dirty-set projection.** *Design, for review; nothing is built.* What a library hits today: a published
+  projection is one `KnowledgeJob` (`kind .projection`, key = scope + the exact meeting set) whose `checkpointData` holds
+  the whole snapshot, every page, the derived events and the community narratives, under `byteLimit` (8 MiB) and the
+  projector's bounds (2,048 entities, 4,096 facts, 16,384 evidence items). `read` and `publish` compare the entire
+  canonical snapshot with the stored one, so any compilation anywhere makes the cache miss. Rebuilding fewer pages inside
+  that blob would not help: a library past those bounds could not be published at all. So the unit of storage has to
+  change, not only the unit of work.
+  - **Storage: one row per entity page.** `KnowledgeJob` rows of a new kind are not enough (they carry no per-page key), so
+    the design adds a `KnowledgePageProjection` row (a SwiftData schema change: a new `KurnSchemaV8`, V7 frozen, a
+    lightweight stage, as K1.2 did): `scopeKey` (scope + policy revision key), `entityID` (the merge root), `claimDigest`
+    (FNV-1a over the page's claim set as KurnCore's `KnowledgeSearchEntityCache.digest` does: entity and sections, never
+    the global revision or the narrative), `schemaVersion`, the checksummed page bytes and `updatedAt`. A small
+    `KnowledgePageIndex` job per scope holds the entity IDs and digests (no pages), the source tokens it was built under and
+    the canonical revision it covers. Nothing becomes a second source of truth: every row is rebuildable from the canonical
+    store and is dropped when its digest no longer matches.
+  - **Dirty set.** A commit, merge, undo or deletion already saves a `KnowledgeRevision` in the same transaction. It also
+    writes the entities it touched into that row's outbox payload (JSON in the existing row, no migration): subjects and
+    objects of the assertions it adds or retracts, the merge group of each (both the redirect root and every identity
+    merged into it, `KnowledgeEntityOriginRows.mergeGroup`), and, for a deletion, every entity the tombstone removed or
+    unlinked. A revision with no recorded set (written before this change, or one that cannot name its entities) means
+    "everything": the full rebuild, as today. Unknown is never read as empty.
+  - **Publication.** For the pending revisions of a scope, read only the dirty entities through the K8.2 entity read
+    (`KnowledgeWikiSourceRows.entitySnapshot`), project those pages, and in one transaction upsert the pages whose digest
+    moved, delete the pages of entities that no longer have a visible claim, rewrite the index and acknowledge exactly the
+    revisions it covered. A stale worker still cannot acknowledge newer work: the transaction rechecks the live source
+    tokens, the policy revision and the canonical revision, as `publish` does now. Failure leaves the previous pages
+    and the outbox untouched.
+  - **Read.** A page is valid when its digest equals the digest of the claims the entity read returns now, not when the
+    global revision matches; a reader that asks for an entity pays one entity read plus one digest, and one that asks
+    for the scope reads the index and only the pages it shows. Without a stored page the read falls back to the entity
+    read and the projector, so a missing or corrupted row costs time, never an answer.
+  - **Narratives.** Page narratives stay attached to a page and regenerate only for pages whose digest moved (a lost
+    citation still discards one, `KnowledgeWikiProjector` validation as today). Communities are detected on read from the
+    pages the read holds (cheap and pure); only a changed member hash regenerates its overview
+    (`KnowledgeCommunityNarrative.plan`). Detection above 4,096 linked identities is refused today; a library past that
+    needs its own decision, and this design does not change it.
+  - **Bounds.** Per page: the existing per-page claim and evidence caps with an explicit "more" line when an entity
+    exceeds them (an open risk below). Per scope: the index lists entity IDs and digests only, so its size is
+    proportional to the number of entities, capped at a stated limit and refused beyond it, never truncated.
+  - **Migration and rollback.** The old per-scope blob stays readable; a read prefers pages, falls back to the blob,
+    then to a rebuild. Nothing deletes the blob until a release after the page rows have shipped, and
+    "Delete Knowledge" (K2.8) and `LibraryEraser` are extended to delete the new rows in the same change that adds them.
+  - **Tests it needs.** Fault-injection around the upsert transaction (the `beforeSave` seam) so a failed save keeps the
+    previous pages and the outbox; a merge and an undo whose group crosses the dirty set; a deletion purging the pages
+    of a removed entity; "incremental equals full rebuild" as a property over a generated corpus (the published pages
+    after any sequence of commits equal a fresh full projection); a stale worker rejected; and an index past its
+    limit refused.
+  - **Decisions for the owner.** (1) A `KurnSchemaV8` migration, or the page rows kept as `KnowledgeJob` rows keyed by
+    entity (no schema change, but no per-page queries and a larger job table). (2) The index limit (the proposal is the
+    projector's 2,048 entities, raised only with K8.4's measurements). (3) Whether the first release keeps the old blob
+    for scopes of at most 16 meetings and uses pages only above that, which limits the risk to the new path.
 - **K8.4 · Tools and brief for a library.** `knowledge_brief` reads the index (busiest entities, open actions,
   latest changes) instead of a snapshot; list tools page; every answer says how many meetings the scope covers and
   how many of them are compiled (`get_coverage`), so "absent" is never read as "never said" at library scale.
