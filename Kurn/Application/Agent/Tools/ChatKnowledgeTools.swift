@@ -68,6 +68,18 @@ enum ChatKnowledgeGate {
     }
 }
 
+/// The tools of one run run in parallel, so the per-entity cache sits behind a lock.
+final class SearchIndexCache: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cache = KnowledgeSearchEntityCache()
+
+    func index(pages: [KnowledgeWikiPage], meetingIDs: Set<UUID>) throws -> KnowledgeSearchIndex {
+        lock.lock()
+        defer { lock.unlock() }
+        return try cache.index(pages: pages, meetingIDs: meetingIDs).index
+    }
+}
+
 /// Read-only knowledge tools (K5.1): search, an entity's page, a timeline, one cited passage and
 /// the structure tools of `ChatKnowledgeTools+Structure`, plus `get_coverage`
 /// (`ChatKnowledgeTools+Coverage`).
@@ -84,7 +96,9 @@ enum ChatKnowledgeTools {
     /// `now` is the moment open actions are judged at.
     static func make(source: ChatKnowledgeSource, meetings: Set<UUID>, provider: AIProvider,
                      now: @escaping @Sendable () -> Date = { Date() }) -> [AgentTool] {
-        names.map { name in
+        // One run's searches share the documents of entities whose claims did not change between calls (K8.2).
+        let searchCache = SearchIndexCache()
+        return names.map { name in
             AgentTool(spec: spec(name), scheduling: .parallelRead) { arguments in
                 do {
                     let params = try Parameters(arguments, name: name)
@@ -93,7 +107,7 @@ enum ChatKnowledgeTools {
                     }
                     let read = try await authorizedRead(source: source, meetings: meetings, provider: provider,
                                                         selection: params.selection)
-                    return try execute(name, params: params, read: read, now: now())
+                    return try execute(name, params: params, read: read, now: now(), searchCache: searchCache)
                 } catch is CancellationError {
                     throw CancellationError()
                 } catch {
@@ -134,7 +148,8 @@ enum ChatKnowledgeTools {
         return (restriction, "\n" + ChatKnowledgeToolText.asOfNote(day: asOf.day, restriction))
     }
 
-    private static func execute(_ name: String, params: Parameters, read: KnowledgeBrowserRead, now: Date) throws -> AgentToolOutput {
+    private static func execute(_ name: String, params: Parameters, read: KnowledgeBrowserRead, now: Date,
+                                searchCache: SearchIndexCache) throws -> AgentToolOutput {
         switch name {
         case "search_knowledge":
             let query = try params.string("query", limit: KnowledgeSearchIndex.queryLimit)
@@ -147,7 +162,7 @@ enum ChatKnowledgeTools {
             // Offline reranking (G3): closeness to the focus, how many meetings mention an entity, and one entity's
             // claims spread out instead of filling the page.
             let hits = KnowledgeSearchReranking.rerank(
-                try KnowledgeSearchIndex(pages: pages, meetingIDs: read.meetingIDs).search(query: query, limit: searchWindow),
+                try searchCache.index(pages: pages, meetingIDs: read.meetingIDs).search(query: query, limit: searchWindow),
                 pages: pages, focus: focus)
             let window = hits.count >= searchWindow ? "top \(searchWindow) shown; refine the query for more" : "all matches"
             let output = ChatKnowledgeToolText.output(header: "knowledge search results (best first; \(window)):" + (scoped?.note ?? ""),

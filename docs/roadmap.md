@@ -1172,7 +1172,8 @@ whole.
 - **K8.2 · Entity-indexed reads.** Started: `KnowledgeWikiSourceRows.snapshot` memoizes job provenance and origin proofs
   per snapshot, and `prove` decodes each job's entities once (#518). Also done (CI pending): KurnCore
   `KnowledgeSearchEntityCache`, an in-memory search index rebuilt per entity from a digest of its page (a new revision
-  re-stamps unchanged entities and rebuilds only changed ones; not yet used by the app). Remaining: the rest of this step, and the
+  re-stamps unchanged entities and rebuilds only changed ones); Ask's `search_knowledge` shares one per run, so repeated
+  searches in a run reuse unchanged entities (the read itself still loads every page; the reader's own search still builds a fresh index). Remaining: the rest of this step, and the
   per-call job-list fetch in `prove`. Tools and the reader stop loading every page: `search_knowledge` and
   `resolve_entity` run over a per-entity index, and `get_entity`, the graph, timeline and compare read only the
   requested entity's claims (both directions, merged identities as one), paged, from authorized sources. The
