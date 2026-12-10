@@ -1170,7 +1170,9 @@ whole.
   (a fixed ceiling, refused explicitly above it), and the set carries a root digest over per-meeting source tokens so
   one changed meeting changes the root and still names which meeting changed. Scope strings stay non-ACLs.
 - **K8.2 · Entity-indexed reads.** Started: `KnowledgeWikiSourceRows.snapshot` memoizes job provenance and origin proofs
-  per snapshot, and `prove` decodes each job's entities once (#518). Remaining: the rest of this step, and the
+  per snapshot, and `prove` decodes each job's entities once (#518). Also done (CI pending): KurnCore
+  `KnowledgeSearchEntityCache`, an in-memory search index rebuilt per entity from a digest of its page (a new revision
+  re-stamps unchanged entities and rebuilds only changed ones; not yet used by the app). Remaining: the rest of this step, and the
   per-call job-list fetch in `prove`. Tools and the reader stop loading every page: `search_knowledge` and
   `resolve_entity` run over a per-entity index, and `get_entity`, the graph, timeline and compare read only the
   requested entity's claims (both directions, merged identities as one), paged, from authorized sources. The
