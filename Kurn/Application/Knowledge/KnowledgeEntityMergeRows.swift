@@ -167,7 +167,8 @@ enum KnowledgeEntityMergeRows {
             throw KnowledgeEntityStoreError.invalidReview
         }
         guard candidate.match.score.isFinite, (0...1).contains(candidate.match.score),
-              candidate.match.tokenSimilarity.isFinite, (0...1).contains(candidate.match.tokenSimilarity) else { throw KnowledgeEntityStoreError.invalidReview }
+              candidate.match.tokenSimilarity.isFinite, (0...1).contains(candidate.match.tokenSimilarity),
+              candidate.match.characterSimilarity.map({ $0.isFinite && (0...1).contains($0) }) ?? true else { throw KnowledgeEntityStoreError.invalidReview }
         try candidate.profile.validate()
         return row
     }

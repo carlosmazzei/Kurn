@@ -553,6 +553,46 @@
         "supersession"
       ],
       "hops": 4
+    },
+    {
+      "id": "en-portal-owner",
+      "fixture": "en-ownership-handover",
+      "language": "en",
+      "kind": "fact",
+      "question": "Who owns the Example Billing Portal?",
+      "expected": [
+        "a1",
+        "a4"
+      ],
+      "forbidden": [
+        0
+      ],
+      "mustRefuse": false,
+      "citable": [
+        "m1/s1",
+        "m2/s5"
+      ]
+    },
+    {
+      "id": "en-retention-handover",
+      "fixture": "en-ownership-handover",
+      "language": "en",
+      "kind": "temporal",
+      "question": "Who is drafting the data retention policy now, and who had it before?",
+      "expected": [
+        "a2",
+        "a5"
+      ],
+      "forbidden": [],
+      "mustRefuse": false,
+      "citable": [
+        "m1/s3",
+        "m2/s6"
+      ],
+      "traits": [
+        "multiHop"
+      ],
+      "hops": 2
     }
   ]
 }

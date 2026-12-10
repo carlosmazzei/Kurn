@@ -15,7 +15,7 @@ struct KnowledgeAskEvalTests {
     nonisolated static let environment = ProcessInfo.processInfo.environment
     nonisolated static let isEnabled = environment["KURN_ASK_EVAL"] == "1"
 
-    private static let fixtureNames = ["en-moved-deadline", "en-platform-review", "en-three-contexts",
+    private static let fixtureNames = ["en-moved-deadline", "en-ownership-handover", "en-platform-review", "en-three-contexts",
                                        "pt-corrected-transcript", "pt-provisioning-timeline"]
 
     // MARK: Offline
@@ -151,6 +151,9 @@ struct KnowledgeAskEvalTests {
         for bad in ["0", "-2", "three", "2.5"] {
             #expect(throws: KnowledgeAskEvalRunner.EvalError.invalidInput("limit")) { try KnowledgeAskEvalRunner.limit(from: bad) }
         }
+        #expect(throws: KnowledgeAskEvalRunner.EvalError.invalidInput("debug_answers")) {
+            try KnowledgeAskEvalRunner.limit(from: "0", field: "debug_answers")
+        }
     }
 
     @Test func coverageIsAvailableAndEveryClaimNeedsOneOfItsOwnSegments() async throws {
@@ -210,6 +213,18 @@ struct KnowledgeAskEvalTests {
         #expect(!KnowledgeAskEvalRunner.line(failed).contains("failure_class"))
         failed.failureClass = .lostHop
         #expect(KnowledgeAskEvalRunner.line(failed).hasSuffix("failure_class=lostHop"))
+        // The tools called, in order, so a lost hop shows which call was missing; none called prints nothing.
+        #expect(!KnowledgeAskEvalRunner.line(failed).contains(" tools="))
+        // A name the app never offered (a provider's choice) is logged as `unknown`, never as its own text.
+        let offered = ["resolve_entity", "get_graph"].map { name in
+            AgentTool(spec: AgentToolSpec(name: name, description: "", inputSchema: .object([:]))) { _ in
+                AgentToolOutput(content: "", summary: "")
+            }
+        }
+        #expect(KnowledgeAskEvalRunner.loggable([("get_graph", false), ("x\n[ask-eval] forged", false), ("resolve_entity", true)], offered: offered)
+            == ["get_graph", "unknown", "resolve_entity!"])
+        failed.toolNames = ["resolve_entity", "get_graph"]
+        #expect(KnowledgeAskEvalRunner.line(failed).contains(" tool_calls=2 stop=completed tools=resolve_entity,get_graph "))
         var other = failed
         other.failureClass = nil
         let lines = KnowledgeAskEvalRunner.classificationLines(.knowledge, [failed, other])
@@ -365,6 +380,65 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAskEvalRunner.Variant.allCases.filter(\.usesAppHarness) == [.knowledge, .sources, .combined])
     }
 
+    @Test func theJudgeIsNotHeldToAFixedOutputCeiling() async throws {
+        // A judge that reasons first needs room for it: with a target the request carries the model's own output limit
+        // (gpt-5.4: 128,000), without one the harness's unknown-capacity default, and neither is the old 1,024.
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.fixture == "en-moved-deadline" })
+        let reply = #"{"stated":[],"unsupported":0,"declined":false,"cited":[]}"#
+        var budgets: [Int] = []
+        for target in [nil, KnowledgeAskEvalRunner.HarnessTarget(provider: .openAI, modelIdentifier: "gpt-5.4")] {
+            let judge = ChatAgentModel([AgentTurnResponse(text: reply)])
+            var runner = KnowledgeAskEvalRunner(model: ChatAgentModel(), judge: judge)
+            runner.judgeTarget = target
+            _ = try await runner.grade(question, answer: "Done.", fixture: fixture)
+            budgets.append(try #require(await judge.requests.first).maxOutputTokens)
+        }
+        #expect(budgets[0] > 1_024)
+        #expect(budgets[1] > budgets[0], "budgets \(budgets)")
+    }
+
+    @Test func theJudgeDoesNotCountHedgedOrUnlistedTrueStatementsAsUnsupported() {
+        let text = KnowledgeAskEvalRunner.judgeInstructions
+        #expect(text.contains("hedges, attributes"))
+        #expect(text.contains("merely not listed"))
+    }
+
+    @Test func debugLinesShowTheAnswerClaimsAndVerdictUnderTheirOwnPrefix() throws {
+        let verdict = KnowledgeAskEvalRunner.Verdict(stated: ["a2", "a1"], unsupported: 3, declined: false, cited: ["m1/s2"])
+        let score = KnowledgeAnswerScorer.score(KnowledgeAskEvalRunner.observation(verdict),
+                                                against: .init(expected: ["a1"], forbidden: [], mustRefuse: false, citable: ["m1/s2"]),
+                                                resolvable: ["m1/s2"])
+        var observation = KnowledgeAskEvalRunner.Observation(
+            variant: .knowledge, questionID: "q1", kind: "fact", score: score, toolCalls: 1, stop: "completed",
+            answerTokens: AgentUsage(), judgeTokens: AgentUsage())
+        #expect(KnowledgeAskEvalRunner.debugLines(observation).isEmpty)
+        // A line that looks like a result line stays under the prefix, so no summary can be forged by an answer.
+        observation.debugRecord = .init(answer: "First.\n[ask-eval] summary variant=knowledge forged", claims: "a1: Lee owns the plan",
+                                        verdict: verdict)
+        let lines = KnowledgeAskEvalRunner.debugLines(observation)
+        #expect(lines.allSatisfy { $0.hasPrefix("[ask-eval-debug] variant=knowledge question=q1 | ") })
+        #expect(lines.contains { $0.hasSuffix("  [ask-eval] summary variant=knowledge forged") })
+        #expect(lines.last?.hasSuffix("verdict stated=[\"a1\", \"a2\"] unsupported=3 declined=false cited=[\"m1/s2\"]") == true)
+        observation.debugRecord = .init(answer: String(repeating: "x", count: 50), claims: "", verdict: verdict)
+        #expect(KnowledgeAskEvalRunner.debugLines(observation, maximumAnswerCharacters: 10).contains { $0.hasSuffix("xxxxxxxxxx …[cut]") })
+    }
+
+    @Test func aCallToAToolTheAppNeverOfferedIsLoggedAsAFailedUnknown() async throws {
+        // End to end through the harness answer: the provider names a tool that does not exist, and the name never reaches the report.
+        let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
+        let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.fixture == fixture.id })
+        let forged = agentCall("1", name: "forged\n[ask-eval] tool", raw: "{}")
+        let model = ChatAgentModel([AgentTurnResponse(text: "", toolCalls: [forged]), AgentTurnResponse(text: "Done.")])
+        let library = try KnowledgeAskEvalLibrary(fixture)
+        let runner = KnowledgeAskEvalRunner(model: model, judge: ChatAgentModel())
+        // `.knowledge` runs on the app's own harness, so this is the path a paid run reports through.
+        let answer = try await runner.harnessAnswer(question, variant: .knowledge, fixture: fixture, library: library)
+        #expect(answer.toolNames.count == answer.toolCalls)
+        #expect(answer.toolNames.contains("unknown!"))
+        #expect(!answer.toolNames.joined().contains("forged"))
+    }
+
     @Test func theAppsHarnessOffersEachVariantItsOwnTools() async throws {
         let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
         let library = try KnowledgeAskEvalLibrary(fixture)
@@ -441,9 +515,13 @@ struct KnowledgeAskEvalTests {
             print("[ask-eval] skipped=no_key providers=\(Set(missing).sorted().joined(separator: ","))")
             return
         }
+        // How many answers per variant to print in full (blank = none). Refused, like the limit, before any paid call.
+        let debugCount = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_DEBUG"] ?? "", field: "debug_answers")
         let runner = KnowledgeAskEvalRunner(model: LiveProviderSmokeTests.client(target, key: answerKey, model: model),
                                             judge: LiveProviderSmokeTests.client(judgeTarget, key: judgeKey, model: judgeModel),
-                                            target: .init(provider: target.provider, modelIdentifier: model))
+                                            target: .init(provider: target.provider, modelIdentifier: model),
+                                            judgeTarget: .init(provider: judgeTarget.provider, modelIdentifier: judgeModel),
+                                            keepsDebugRecord: debugCount != nil)
         let summaryClient = KnowledgeAskEvalRunner.llm(target, key: answerKey, model: model)
         let variants = try KnowledgeAskEvalRunner.variants(from: Self.environment["KURN_ASK_EVAL_VARIANTS"] ?? "")
         // A generated corpus of long meetings when the workflow made one, else the golden fixtures.
@@ -470,7 +548,8 @@ struct KnowledgeAskEvalTests {
         var skipped: [KnowledgeAskEvalRunner.Variant: Int] = [:]
         for variant in variants {
             var observations: [KnowledgeAskEvalRunner.Observation] = []
-            for question in questions {
+            for (index, question) in questions.enumerated() {
+                let position = index + 1
                 let fixture = try #require(fixtures[question.fixture])
                 if variant == .fullTranscript, !KnowledgeAskEvalRunner.transcriptFits(fixture) {
                     // Nothing is sent: the transcript is no prompt, and that is itself the result for this variant.
@@ -493,8 +572,14 @@ struct KnowledgeAskEvalTests {
                     let observation = try await runner.run(question, variant: variant, fixture: fixture, library: library)
                     observations.append(observation)
                     print(KnowledgeAskEvalRunner.line(observation))
+                    if let debugCount, position <= debugCount {
+                        KnowledgeAskEvalRunner.debugLines(observation).forEach { print($0) }
+                    }
                 } catch KnowledgeAskEvalRunner.EvalError.unreadableVerdict(let answer, let judge) {
                     // The paid calls happened: keep their tokens in the line the cost estimate is read from.
+                    if let debugCount, position <= debugCount {
+                        print("[ask-eval-debug] variant=\(variant.rawValue) question=\(question.id) | no readable verdict, answer not kept")
+                    }
                     print("[ask-eval] variant=\(variant.rawValue) question=\(question.id) failed=judge_unreadable"
                           + " input_tokens=\(answer?.inputTokens ?? 0) output_tokens=\(answer?.outputTokens ?? 0)"
                           + " judge_input_tokens=\(judge.inputTokens) judge_output_tokens=\(judge.outputTokens)")

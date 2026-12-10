@@ -91,8 +91,18 @@ extension ChatKnowledgeTools {
                                              includesInferred: params.bool("includeInferred", fallback: false))
         guard let graph = KnowledgeGraphIndex(pages: read.pages).query(query) else { throw Invalid("Unknown entityID.") }
         let names = Dictionary(graph.nodes.map { ($0.id, $0.entity.name) }, uniquingKeysWith: { first, _ in first })
-        var lines = graph.nodes.map(ChatKnowledgeToolText.node) + graph.edges.map { ChatKnowledgeToolText.edge($0, names: names) }
-        var header = ChatKnowledgeToolText.graphHeader(graph, names: names)
+        // The same statement said in several meetings is one line naming every claim (G5).
+        let groups = KnowledgeCorroboration.fold(graph.edges)
+        let facts = Dictionary(read.pages.flatMap { $0.sections.flatMap(\.entries) }.map { ($0.fact.id, $0.fact) },
+                               uniquingKeysWith: { first, _ in first })
+        let edgeLines = groups.map { group -> ChatKnowledgeToolText.Rendered in
+            let others = group.factIDs.filter { $0 != group.edge.factID }
+            let meetings = Set(group.factIDs.compactMap { facts[$0]?.source.meetingID }).count
+            return ChatKnowledgeToolText.edge(group.edge, names: names,
+                                              also: others.map { ($0, facts[$0]?.source.evidence.first?.id) }, meetings: max(meetings, 1))
+        }
+        var lines = graph.nodes.map(ChatKnowledgeToolText.node) + edgeLines
+        var header = ChatKnowledgeToolText.graphHeader(graph, names: names, edges: groups.count)
         if query.includesInferred {
             // Computed on this read, never stored; every line says it is inferred and names its premises.
             let suggestions = try KnowledgeInference.suggestions(from: read.pages, touching: Set(graph.nodes.map(\.id)), at: now)

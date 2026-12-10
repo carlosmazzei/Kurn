@@ -68,6 +68,10 @@ struct KnowledgeEntityResolutionSummary: Codable {
     var reviewCount = 0
     var poolTruncated = false
     var reviewLimitReached = false
+    /// G2: entities the model linked to a known entity, staged as review candidates. Optional for older provenance.
+    var knownReferenceCount: Int?
+    /// G2: links whose target no longer exists, is hidden or is of another kind.
+    var knownReferencesIgnored: Int?
 }
 
 struct KnowledgeEntityReviewPayload: Codable {

@@ -47,6 +47,16 @@ struct KnowledgeAskEvalRunner {
         var failureClass: KnowledgeAskFailureClass?
         /// The run's estimated cost from the app's price table; nil when the variant has no estimator or a usage was unpriced.
         var estimatedCostUSD: Double?
+        /// The tools the answer called, in order (`tools=` in the line), so a lost hop shows which call was missing.
+        var toolNames: [String] = []
+        /// The answer, the claims it was graded against and the judge's verdict; nil unless `keepsDebugRecord`.
+        var debugRecord: DebugRecord?
+    }
+
+    struct DebugRecord: Equatable {
+        let answer: String
+        let claims: String
+        let verdict: Verdict
     }
 
     struct Verdict: Decodable, Equatable {
@@ -68,6 +78,12 @@ struct KnowledgeAskEvalRunner {
     let model: any AgentModel
     let judge: any AgentModel
     var target = HarnessTarget(provider: .openAI, modelIdentifier: AIProvider.openAI.defaultModel)
+    /// The judge's own provider and model. With it the judge's output budget is the model's resolved capacity, like the
+    /// app's own runs (`AgentOutputBudget`); without it the harness falls back to its unknown-capacity default.
+    var judgeTarget: HarnessTarget?
+    /// Keep the answer and the judge's verdict on each observation (`KURN_ASK_EVAL_DEBUG`), to read why a score fell
+    /// short. Only the synthetic corpus and the golden fixtures are ever asked, so nothing real can be in them.
+    var keepsDebugRecord = false
 
     // MARK: Prompts
 
@@ -127,6 +143,14 @@ struct KnowledgeAskEvalRunner {
         }
     }
 
+    /// A tool name fit for the log: the offered tool's own name, else `unknown`. The provider chooses the name of a call, so a
+    /// rejected or invented one must not put its text in the report. Calls finishing together are listed as they finished.
+    /// A call the harness finished without running it (a limit reached, the run ended) or that failed carries a `!`.
+    static func loggable(_ calls: [(name: String, failed: Bool)], offered: [AgentTool]) -> [String] {
+        let known = Set(offered.map(\.spec.name))
+        return calls.map { (known.contains($0.name) ? $0.name : "unknown") + ($0.failed ? "!" : "") }
+    }
+
     static func tools(for variant: Variant, fixture: KnowledgeAskEvalFixture, recorder: ToolOutputRecorder? = nil) -> [AgentTool] {
         guard variant == .knowledge else { return [] }
         let today = fixture.today
@@ -168,6 +192,8 @@ struct KnowledgeAskEvalRunner {
         let stop: String
         let usage: AgentUsage
         var estimatedCostUSD: Double?
+        /// The tools the run called, in order: fixed names from the app's own tool set, never arguments or results.
+        var toolNames: [String] = []
     }
 
     func answer(_ question: KnowledgeAskEvalFiles.Question, variant: Variant, fixture: KnowledgeAskEvalFixture)
@@ -175,18 +201,21 @@ struct KnowledgeAskEvalRunner {
         let harness = NativeHarness(model: model, limits: AgentLimits(maxTurns: 14, maxToolCalls: 28))
         var outcome: AgentRunOutcome?
         var toolCalls = 0
+        var toolNames: [(name: String, failed: Bool)] = []
         let recorder = ToolOutputRecorder()
         for try await event in harness.run(systemPrompt: Self.systemPrompt(for: variant, fixture: fixture), history: [],
                                            prompt: question.question, tools: Self.tools(for: variant, fixture: fixture, recorder: recorder),
                                            maxOutputTokens: 4_096) {
             switch event {
-            case .toolFinished: toolCalls += 1
+            case .toolFinished(_, let name, _, let failed): toolCalls += 1; toolNames.append((name, failed))
             case .runFinished(let finished): outcome = finished
             default: break
             }
         }
         guard let finished = outcome else { throw EvalError.noOutcome }
-        return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls, stop: finished.stopReason.rawValue, usage: finished.totalUsage)
+        return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls, stop: finished.stopReason.rawValue,
+                      usage: finished.totalUsage,
+                      toolNames: Self.loggable(toolNames, offered: Self.tools(for: variant, fixture: fixture)))
     }
 
     /// Whether the whole transcript is a sensible prompt: about 100k tokens at the pessimistic three and a half characters
@@ -217,7 +246,10 @@ struct KnowledgeAskEvalRunner {
         Return ONLY a JSON object: {"stated": [refs], "unsupported": n, "declined": bool, "cited": [segments]}. \
         "stated": the refs of the listed claims the answer asserts as true (a claim hedged as proposed, negated or \
         unconfirmed does not count as asserted unless the claim itself says so). \
-        "unsupported": how many other factual claims the answer makes that the transcripts do not support. \
+        "unsupported": how many factual claims the answer asserts as true that the transcripts contradict, or that present \
+        a tempting `!N` claim as true. Do not count a claim the answer hedges, attributes ("X was only proposed", \
+        "a different project has Y") or says it cannot confirm; do not count a true statement that is merely not listed \
+        or that you cannot check because the transcripts shown are excerpts. \
         "declined": true when the answer says the meetings do not tell, or refuses to answer. \
         "cited": ONLY the transcript segments the answer itself names, written meeting/segment like m1/s2. A meeting \
         and a time the answer names (a meeting title or ID with m:ss) may be turned into the segment that starts \
@@ -253,11 +285,21 @@ struct KnowledgeAskEvalRunner {
 
     func grade(_ question: KnowledgeAskEvalFiles.Question, answer: String, fixture: KnowledgeAskEvalFixture)
         async throws -> (verdict: Verdict, usage: AgentUsage) {
-        let harness = NativeHarness(model: judge, limits: AgentLimits(maxTurns: 1, maxToolCalls: 1))
+        // No caller ceiling: a judge that reasons spends tokens before its JSON, and a fixed 1,024 cut verdicts off.
+        // The budget comes from the policy's window and output limit, as in the app's chat; without a target the
+        // harness keeps its default policy.
+        let resolution = judgeTarget.map {
+            ModelContextWindowStore(defaults: UserDefaults(suiteName: "ask-eval-judge-\(UUID().uuidString)") ?? .standard)
+                .resolution(for: $0.provider, model: $0.modelIdentifier)
+        }
+        let policy = resolution.map {
+            AgentContextPolicy(contextWindow: $0.contextWindowTokens, maxOutputTokens: $0.maxOutputTokens)
+        } ?? AgentContextPolicy(contextWindow: 128_000)
+        let harness = NativeHarness(model: judge, limits: AgentLimits(maxTurns: 1, maxToolCalls: 1), contextPolicy: policy)
         var outcome: AgentRunOutcome?
         for try await event in harness.run(systemPrompt: Self.judgeInstructions, history: [],
                                            prompt: Self.judgePrompt(question, answer: answer, fixture: fixture), tools: [],
-                                           maxOutputTokens: 1_024) {
+                                           contextResolution: resolution) {
             if case .runFinished(let finished) = event { outcome = finished }
         }
         guard let finished = outcome else { throw EvalError.noOutcome }
@@ -300,9 +342,14 @@ struct KnowledgeAskEvalRunner {
             ? KnowledgeAskFailureClassifier.classify(score, expectation: expectation, diagnosis: Self.diagnosis(
                 for: question, fixture: fixture, toolOutput: given.toolOutput))
             : nil
+        let record = keepsDebugRecord
+            ? DebugRecord(answer: given.text, claims: fixture.judgeTable(expected: question.expected, forbidden: question.forbidden),
+                          verdict: graded.verdict)
+            : nil
         return Observation(variant: variant, questionID: question.id, kind: question.kind, score: score,
                            toolCalls: given.toolCalls, stop: given.stop, answerTokens: given.usage, judgeTokens: graded.usage,
-                           failureClass: failure, estimatedCostUSD: given.estimatedCostUSD)
+                           failureClass: failure, estimatedCostUSD: given.estimatedCostUSD, toolNames: given.toolNames,
+                           debugRecord: record)
     }
 
     // MARK: Report
@@ -316,6 +363,22 @@ struct KnowledgeAskEvalRunner {
         return "[ask-eval] corpus=\(parts.joined(separator: ";"))"
     }
 
+    /// The answer, the claims it was graded against and the verdict, one line each under a prefix that is not
+    /// `[ask-eval]`, so no line of an answer can pass for a result line and the summaries read as before.
+    static func debugLines(_ observation: Observation, maximumAnswerCharacters: Int = 6_000) -> [String] {
+        guard let record = observation.debugRecord else { return [] }
+        let prefix = "[ask-eval-debug] variant=\(observation.variant.rawValue) question=\(observation.questionID) | "
+        func block(_ title: String, _ text: String) -> [String] {
+            ["\(prefix)\(title)"] + text.split(separator: "\n", omittingEmptySubsequences: false).map { "\(prefix)  \($0)" }
+        }
+        let verdict = record.verdict
+        let answer = String(record.answer.prefix(maximumAnswerCharacters))
+        return block("answer", answer + (record.answer.count > answer.count ? " …[cut]" : ""))
+            + block("claims", record.claims)
+            + ["\(prefix)verdict stated=\(verdict.stated.sorted()) unsupported=\(verdict.unsupported) declined=\(verdict.declined)"
+               + " cited=\(verdict.cited.sorted())"]
+    }
+
     /// One content-free line: the question's ID and kind, the scores and the cost in tokens.
     static func line(_ observation: Observation) -> String {
         let score = observation.score
@@ -324,6 +387,7 @@ struct KnowledgeAskEvalRunner {
             + " precision=\(number(score.precision)) recall=\(number(score.recall)) forbidden=\(score.forbiddenStated)"
             + " refusal_ok=\(score.refusalHonoured) cites_resolvable=\(score.citationsResolvable) cites_grounded=\(score.citationsGrounded)"
             + " tool_calls=\(observation.toolCalls) stop=\(observation.stop)"
+            + (observation.toolNames.isEmpty ? "" : " tools=\(observation.toolNames.joined(separator: ","))")
             + " input_tokens=\(observation.answerTokens.inputTokens) output_tokens=\(observation.answerTokens.outputTokens)"
             + " judge_input_tokens=\(observation.judgeTokens.inputTokens) judge_output_tokens=\(observation.judgeTokens.outputTokens)"
             + (observation.estimatedCostUSD.map { " cost_usd=\(String(format: "%.4f", $0))" } ?? "")
@@ -362,10 +426,10 @@ struct KnowledgeAskEvalRunner {
     }
 
     /// The question limit in a workflow input; blank means all. Anything but a positive integer is refused.
-    static func limit(from input: String) throws -> Int? {
+    static func limit(from input: String, field: String = "limit") throws -> Int? {
         let text = input.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return nil }
-        guard let count = Int(text), count > 0 else { throw EvalError.invalidInput("limit") }
+        guard let count = Int(text), count > 0 else { throw EvalError.invalidInput(field) }
         return count
     }
 

@@ -141,11 +141,17 @@ enum ChatKnowledgeTools {
             // Pages a ranked top-`searchWindow` window, like the transcript search; a full window
             // says so instead of passing its size off as the number of matches.
             let scoped = try asOfScope(params, pages: read.pages)
-            let hits = try KnowledgeSearchIndex(pages: scoped?.restriction.pages ?? read.pages, meetingIDs: read.meetingIDs)
-                .search(query: query, limit: searchWindow)
+            let focus = try params.optionalUUID("focusEntityID")
+            if let focus, !read.pages.contains(where: { $0.entity.id == focus }) { throw Invalid("Unknown focusEntityID.") }
+            let pages = scoped?.restriction.pages ?? read.pages
+            // Offline reranking (G3): closeness to the focus, how many meetings mention an entity, and one entity's
+            // claims spread out instead of filling the page.
+            let hits = KnowledgeSearchReranking.rerank(
+                try KnowledgeSearchIndex(pages: pages, meetingIDs: read.meetingIDs).search(query: query, limit: searchWindow),
+                pages: pages, focus: focus)
             let window = hits.count >= searchWindow ? "top \(searchWindow) shown; refine the query for more" : "all matches"
             let output = ChatKnowledgeToolText.output(header: "knowledge search results (best first; \(window)):" + (scoped?.note ?? ""),
-                                                      lines: hits.map { ChatKnowledgeToolText.hit($0, query: query) },
+                                                      lines: KnowledgeSearchIndex.folding(hits).map { ChatKnowledgeToolText.hit($0, query: query) },
                                                       offset: params.offset, limit: params.limit, read: read)
             let metrics = output.metrics.merging([.searchResultLimit: searchWindow,
                                                   .searchWindowFull: hits.count >= searchWindow ? 1 : 0]) { _, new in new }
@@ -205,8 +211,15 @@ enum ChatKnowledgeTools {
             properties["query"] = .object(["type": .string("string"), "minLength": .number(1),
                                            "maxLength": .number(Double(KnowledgeSearchIndex.queryLimit))])
             properties["as_of"] = asOfProperty
+            properties["focusEntityID"] = .object([
+                "type": .string("string"), "format": .string("uuid"),
+                "description": .string("Optional entity the question is about (the one a context pack or page was read for): "
+                    + "results near it in the graph come first."),
+            ])
             required = [.string("query")]
-            description = "Search the canonical knowledge (entities, aliases, evidence-backed claims) of the selected meetings."
+            description = "Search the canonical knowledge (entities, aliases, evidence-backed claims) of the selected meetings. "
+                + "Results are ranked offline: closeness to focusEntityID when given, entities mentioned in more meetings first "
+                + "among equals, and one entity's claims spread out so others are not crowded off the page."
         case "get_entity":
             properties["entityID"] = uuid
             properties["as_of"] = asOfProperty
@@ -267,7 +280,7 @@ enum ChatKnowledgeTools {
         init(_ arguments: JSONValue, name: String) throws {
             guard case .object(let values) = arguments else { throw Invalid("Expected an object.") }
             let permitted: Set<String> = switch name {
-            case "search_knowledge": ["query", "as_of", "offset", "limit"]
+            case "search_knowledge": ["query", "as_of", "focusEntityID", "offset", "limit"]
             case "get_entity": ["entityID", "as_of", "offset", "limit"]
             case "get_timeline", "get_wiki_page": ["entityID", "offset", "limit"]
             case "get_evidence": ["assertionID", "evidenceID"]

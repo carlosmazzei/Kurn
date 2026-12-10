@@ -5,7 +5,8 @@ name: Knowledge Ask evaluation
 # Portuguese) under each variant — closed book, full transcript, and the compiled-knowledge tools of K5.1
 # — through the app's own client and the agent harness, then has a second call judge the answer against
 # the assertions the question expects and the tempting ones it must not state. `KnowledgeAnswerScorer`
-# scores it. The job prints `[ask-eval]` lines (scores, tool calls, tokens) and no prompt, answer or key.
+# scores it. The job prints `[ask-eval]` lines (scores, tool calls, tokens) and no prompt, answer or key — unless `debug_answers`
+# asks for the first N answers in full, as `[ask-eval-debug]` lines (the corpus is synthetic).
 # There is no pass/fail threshold: the runs are compared with each other, like the pipeline evaluation.
 # Start with a small `limit` to see what a full run costs. The judge follows the answering provider unless
 # `judge_provider` names another, which keeps a model from grading its own answers when the two are compared.
@@ -45,6 +46,10 @@ on:
         description: "Seed of the generated corpus: the same seed and size give the same meetings and questions"
         type: string
         default: "7"
+      debug_answers:
+        description: "Print the answer, the claims and the judge's verdict (answers cut at 6,000 characters) for the first N questions of each variant (blank = none). Only synthetic text is ever asked, so nothing real can be in the log"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -110,6 +115,7 @@ jobs:
           TEST_RUNNER_KURN_ASK_EVAL_PROVIDER: ${{ inputs.provider }}
           TEST_RUNNER_KURN_ASK_EVAL_JUDGE_PROVIDER: ${{ inputs.judge_provider }}
           TEST_RUNNER_KURN_ASK_EVAL_LIMIT: ${{ inputs.limit }}
+          TEST_RUNNER_KURN_ASK_EVAL_DEBUG: ${{ inputs.debug_answers }}
           TEST_RUNNER_KURN_ASK_EVAL_VARIANTS: ${{ inputs.variants }}
           TEST_RUNNER_KURN_ASK_EVAL_MODEL: ${{ inputs.model }}
           TEST_RUNNER_KURN_ASK_EVAL_JUDGE_MODEL: ${{ inputs.judge_model }}
@@ -130,6 +136,6 @@ jobs:
           {
             echo "## Knowledge Ask evaluation"
             echo '```'
-            grep -hE '\[ask-eval\]' "$RUNNER_TEMP/ask-eval.log" 2>/dev/null | sed -E 's/^.*(\[ask-eval\])/\1/' || echo "no measurements"
+            grep -hv '\[ask-eval-debug\]' "$RUNNER_TEMP/ask-eval.log" 2>/dev/null | grep -hE '\[ask-eval\]' | sed -E 's/^.*(\[ask-eval\])/\1/' || echo "no measurements"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

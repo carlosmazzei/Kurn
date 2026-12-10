@@ -534,7 +534,7 @@ struct ModelDownloadControllerDeleteModelTests {
         }
     }
 
-    @Test func deletingVADModelsResetsToEnergyThreshold() async throws {
+    @Test func deletingVADModelsResetsToNone() async throws {
         try await withScopedDefaults { h in
             h.settings.fluidAudioVADModelsConsented = true
             h.settings.vadEngine = .fluidAudio

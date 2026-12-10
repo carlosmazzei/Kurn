@@ -37,7 +37,7 @@ import sys
 
 # Part of the corpus ID, so a question ID names the generator that wrote it: the same seed and size give other facts
 # and questions once the generator changes, and results from two versions must never be compared by accident.
-GENERATOR_VERSION = "v3"
+GENERATOR_VERSION = "v4"
 FORMAT_FIXTURE = "kurn.knowledge-fixture"
 FORMAT_QUESTIONS = "kurn.knowledge-questions"
 WORDS_PER_MINUTE = 135  # conversational pace, used to size a meeting from its length
@@ -297,6 +297,10 @@ class Corpus:
         amount_ref = self.assertion(a, "reportsMetric", amount, modality="reported", claim="internalStatusReport",
                                     value={"type": "number", "value": str(approved * 1000), "unit": "USD"},
                                     valid_from=self.day(second))
+        # The thread is the project's budget decision: without this edge the two are separate components and a
+        # question about both is an island whatever the extraction (found by the v3 seed-7 run).
+        self.assertion(thread, "partOf", decision, obj=a, modality="agreed", claim="internalDecision",
+                       valid_from=self.day(second))
         wrong = self.tempt(proposal, a, "reportsMetric", "That amount was only proposed; the approved one is different.",
                            value=f"{proposed * 1000} USD")
         near = self.tempt(distractor, a, "reportsMetric", f"That amount is the budget of {other}, a different project.",
