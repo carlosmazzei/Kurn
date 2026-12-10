@@ -385,6 +385,53 @@ struct KnowledgeWikiProjectionTests {
         #expect(try await f.store.pendingProjection() == nil)
     }
 
+    @Test func anEntityReadHoldsOnlyItsOwnClaimsAndFollowsMerges() async throws {
+        let f = try fixture()
+        try await compile(f, withAction: true, withBlock: true)
+        let full = try await snapshot(f)
+        let relation = try #require(full.wiki.facts.first { $0.objectID != nil })
+        let action = try #require(full.wiki.facts.first { $0.objectID == nil })
+        let auth = f.auth
+        let read = { (id: UUID) in
+            try await f.store.wikiEntitySnapshot(meetingIDs: f.ids, scope: "workspace", entityID: id, authorization: { auth })
+        }
+        // The action item's page: its own two claims, none of the relations between the two projects.
+        let actionRead = try await read(action.subjectID)
+        #expect(Set(actionRead.wiki.facts.map(\.subjectID)) == [action.subjectID])
+        #expect(actionRead.wiki.facts.count == full.wiki.facts.filter { $0.subjectID == action.subjectID }.count)
+        // A project's page: both relations (as subject), nothing about the action item.
+        let projectRead = try await read(relation.subjectID)
+        #expect(projectRead.wiki.facts.allSatisfy { $0.subjectID == relation.subjectID || $0.objectID == relation.subjectID })
+        #expect(projectRead.wiki.facts.count == full.wiki.facts.filter { $0.subjectID == relation.subjectID || $0.objectID == relation.subjectID }.count)
+        // The object's page shows the same relations in the other direction.
+        let target = try #require(relation.objectID)
+        #expect(try await read(target).wiki.facts.contains { $0.id == relation.id })
+        // After a merge the target's read holds the merged identity's claims too, whichever id is asked for.
+        let merge = KnowledgeEntityResolutionAuthorization(extraction: f.auth.extraction, meetingIDs: f.ids)
+        let token = try await f.store.entityMutationSnapshot(meetingIDs: f.ids, scope: "workspace", authorization: { merge })
+        _ = try await f.store.mergeEntities(.init(operationID: UUID(), sourceID: relation.subjectID, targetID: target, snapshot: token),
+                                            authorization: { merge })
+        let viaTarget = try await read(target)
+        let viaSource = try await read(relation.subjectID)
+        #expect(Set(viaTarget.wiki.facts.map(\.id)) == Set(viaSource.wiki.facts.map(\.id)))
+        #expect(viaTarget.wiki.facts.contains { $0.id == relation.id })
+    }
+
+    @Test func anEntityReadIsRefusedForUnauthorizedSourcesAndUnknownEntities() async throws {
+        let f = try fixture()
+        try await compile(f)
+        let denied = KnowledgeWikiAuthorization(featureEnabled: false, meetingIDs: f.ids, policies: [KnowledgeProcessingPolicy()],
+                                                sourceClassifications: [.internal])
+        let some = try #require(try await snapshot(f).wiki.facts.first)
+        await #expect(throws: (any Error).self) {
+            try await f.store.wikiEntitySnapshot(meetingIDs: f.ids, scope: "workspace", entityID: some.subjectID, authorization: { denied })
+        }
+        let auth = f.auth
+        await #expect(throws: (any Error).self) {
+            try await f.store.wikiEntitySnapshot(meetingIDs: f.ids, scope: "workspace", entityID: UUID(), authorization: { auth })
+        }
+    }
+
     @Test func restrictedRedirectTargetsDoNotLeakNamesIDsOrAliases() async throws {
         let f = try fixture(count: 2)
         // A second fact over the same entities in the selected meeting reuses the cached refusal.
