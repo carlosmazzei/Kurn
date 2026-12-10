@@ -5,14 +5,16 @@ import SwiftData
 extension KnowledgeStore {
     /// One fresh context, with no suspension between authorization, canonical
     /// evidence validation and reading source metadata/transcript bytes.
-    func browserRead(meetingIDs: Set<UUID>, selection: KnowledgeEvidenceSelection? = nil,
+    /// With `entityID`, reads only the claims of that entity and its merge group (K8.2) and keeps only its page.
+    func browserRead(meetingIDs: Set<UUID>, selection: KnowledgeEvidenceSelection? = nil, entityID: UUID? = nil,
                      authorization: @Sendable () async -> KnowledgeSourceAuthorization) async throws -> KnowledgeBrowserRead {
         let auth = await authorization()
         try Task.checkCancellation()
         let context = ModelContext(modelContainer)
         context.autosaveEnabled = false
         let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: "workspace", auth: auth, in: context)
-        let snapshot = try KnowledgeWikiSourceRows.snapshot(sources: sources, in: context)
+        let snapshot = try entityID.map { try KnowledgeWikiSourceRows.entitySnapshot(entityID: $0, sources: sources, in: context) }
+            ?? KnowledgeWikiSourceRows.snapshot(sources: sources, in: context)
         var titles: [UUID: String] = [:]
         for id in meetingIDs {
             guard let meeting = try context.fetch(FetchDescriptor<Meeting>(predicate: #Predicate { $0.id == id })).first else {
@@ -39,7 +41,8 @@ extension KnowledgeStore {
                                         communityNarratives: (try? KnowledgeWikiProjectionRows.readableCommunityNarratives(
                                             meetingIDs: meetingIDs, scope: "workspace", auth: auth, container: modelContainer)) ?? [],
                                         selectedEvidence: evidence,
-            policyRevisionKey: snapshot.policyRevisionKey, allowsEmbedding: allowsEmbedding, meetingContexts: contexts)
+            policyRevisionKey: snapshot.policyRevisionKey, allowsEmbedding: allowsEmbedding, meetingContexts: contexts,
+            onlyEntity: entityID)
     }
 }
 

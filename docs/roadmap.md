@@ -1174,8 +1174,9 @@ whole.
   `KnowledgeSearchEntityCache`, an in-memory search index rebuilt per entity from a digest of its page (a new revision
   re-stamps unchanged entities and rebuilds only changed ones); Ask's `search_knowledge` shares one per run, so repeated
   searches in a run reuse unchanged entities (the read itself still loads every page; the reader's own search still builds a fresh index). `KnowledgeStore.wikiEntitySnapshot` reads only the claims of one entity and its merge group
-  under the full read's authorization and per-claim proofs (CI pending; nothing uses it yet). Remaining: the page projection
-  for one entity, switching `get_entity`, graph, timeline and compare to it, and the per-call job-list fetch in `prove`. Tools and the reader stop loading every page: `search_knowledge` and
+  under the full read's authorization and per-claim proofs (CI pending; nothing uses it yet). Ask's `get_entity` now reads only the asked entity
+  (`KnowledgeBrowserRead.onlyEntity`, `ChatKnowledgeSource.readEntity`; a failing narrowed read falls back to the full read).
+  Remaining: graph, timeline, compare and the reader screens, and the per-call job-list fetch in `prove`. Tools and the reader stop loading every page: `search_knowledge` and
   `resolve_entity` run over a per-entity index, and `get_entity`, the graph, timeline and compare read only the
   requested entity's claims (both directions, merged identities as one), paged, from authorized sources. The
   search corpus is rebuilt by entity from a content digest of that entity's claim set, so a revision rebuilds only the
