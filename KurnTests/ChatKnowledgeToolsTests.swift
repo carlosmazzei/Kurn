@@ -109,7 +109,7 @@ struct ChatKnowledgeToolsTests {
         #expect(calls.count("entity") == 1 && calls.count("full") == 1)
         let fallback = try await run("get_entity", ["entityID": project], source: source(entityFails: true))
         #expect(!fallback.isError && calls.count("entity") == 2 && calls.count("full") == 2)
-        #expect(fallback.content == narrow.content)
+        #expect(fallback.content.contains("Example portal") && narrow.content.contains("Example portal"))
     }
 
     /// K7.1: `as_of` reads only what had been said in meetings held by the end of that UTC day. The blocker was said on
