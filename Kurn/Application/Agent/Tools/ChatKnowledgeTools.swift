@@ -8,6 +8,8 @@ import KurnCore
 struct ChatKnowledgeSource: Sendable {
     /// A fresh read of exactly these meetings, with one cited passage when asked for.
     let read: @Sendable (Set<UUID>, KnowledgeEvidenceSelection?) async throws -> KnowledgeBrowserRead
+    /// The same read narrowed to one entity's claims (K8.2), for `get_entity`; its page equals the full read's.
+    let readEntity: @Sendable (Set<UUID>, UUID) async throws -> KnowledgeBrowserRead
     /// The host's live authorization: feature flag, source controls, policies, classifications.
     let authorization: @MainActor @Sendable (Set<UUID>) -> KnowledgeSourceAuthorization
     /// Whether the person agreed to send knowledge to this remote provider to answer: its
@@ -19,6 +21,7 @@ struct ChatKnowledgeSource: Sendable {
     @MainActor
     init(coordinator: KnowledgeCompilationCoordinator) {
         read = { meetings, selection in try await coordinator.readKnowledgeBrowser(meetingIDs: meetings, selection: selection) }
+        readEntity = { meetings, entity in try await coordinator.readKnowledgeBrowser(meetingIDs: meetings, entityID: entity) }
         authorization = { coordinator.browserReadAuthorization(meetingIDs: $0) }
         remoteConsent = { coordinator.allowsRemoteAnswers(with: $0) }
         coverage = { try await coordinator.readKnowledgeCoverage(meetingIDs: $0) }
@@ -29,8 +32,10 @@ struct ChatKnowledgeSource: Sendable {
          remoteConsent: @escaping @MainActor @Sendable (AIProvider) -> Bool,
          coverage: @escaping @Sendable (Set<UUID>) async throws -> KnowledgeCoverageRead = { _ in
              throw KnowledgeWikiStoreError.scopeDenied
-         }) {
+         },
+         readEntity: (@Sendable (Set<UUID>, UUID) async throws -> KnowledgeBrowserRead)? = nil) {
         self.read = read
+        self.readEntity = readEntity ?? { meetings, _ in try await read(meetings, nil) }
         self.authorization = authorization
         self.remoteConsent = remoteConsent
         self.coverage = coverage
@@ -105,8 +110,9 @@ enum ChatKnowledgeTools {
                     if name == "get_coverage" {
                         return try await coverage(params, source: source, meetings: meetings, provider: provider)
                     }
+                    let entity: UUID? = try name == "get_entity" ? params.uuid("entityID") : nil
                     let read = try await authorizedRead(source: source, meetings: meetings, provider: provider,
-                                                        selection: params.selection)
+                                                        selection: params.selection, entity: entity)
                     return try execute(name, params: params, read: read, now: now(), searchCache: searchCache)
                 } catch is CancellationError {
                     throw CancellationError()
@@ -130,10 +136,20 @@ enum ChatKnowledgeTools {
         }
     }
 
+    /// The entity-narrowed read when one entity is asked for (K8.2); any failure of it falls back to the full read, which
+    /// answers as before (an unknown entity is then "Unknown entityID", not a generic error).
+    private static func fetch(source: ChatKnowledgeSource, meetings: Set<UUID>, selection: KnowledgeEvidenceSelection?,
+                             entity: UUID?) async throws -> KnowledgeBrowserRead {
+        if let entity {
+            do { return try await source.readEntity(meetings, entity) } catch is CancellationError { throw CancellationError() } catch {}
+        }
+        return try await source.read(meetings, selection)
+    }
+
     static func authorizedRead(source: ChatKnowledgeSource, meetings: Set<UUID>, provider: AIProvider,
-                                       selection: KnowledgeEvidenceSelection?) async throws -> KnowledgeBrowserRead {
+                                       selection: KnowledgeEvidenceSelection?, entity: UUID? = nil) async throws -> KnowledgeBrowserRead {
         try await authorize(meetings, source: source, provider: provider)
-        let read = try await source.read(meetings, selection)
+        let read = try await fetch(source: source, meetings: meetings, selection: selection, entity: entity)
         try Task.checkCancellation()
         guard read.meetingIDs == meetings else { throw Invalid("Knowledge is not authorized for these sources.") }
         try await authorize(meetings, source: source, provider: provider, classifications: read.sourceClassifications)

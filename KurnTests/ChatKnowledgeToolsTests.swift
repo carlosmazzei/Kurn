@@ -80,6 +80,38 @@ struct ChatKnowledgeToolsTests {
         return try await #require(tools.first { $0.spec.name == name }).execute(.object(arguments))
     }
 
+    private final class Calls: @unchecked Sendable {
+        private let lock = NSLock()
+        private var counts: [String: Int] = [:]
+        func record(_ key: String) { lock.lock(); counts[key, default: 0] += 1; lock.unlock() }
+        func count(_ key: String) -> Int { lock.lock(); defer { lock.unlock() }; return counts[key, default: 0] }
+    }
+
+    /// K8.2: `get_entity` asks for the entity-narrowed read, every other tool for the full one, and a failing
+    /// narrowed read falls back to the full read so the answer is the one it always was.
+    @Test func getEntityReadsOneEntityAndFallsBackToTheFullReadWhenThatFails() async throws {
+        let calls = Calls()
+        let base = Self.source()
+        func source(entityFails: Bool) -> ChatKnowledgeSource {
+            ChatKnowledgeSource(
+                read: { _, selection in calls.record("full"); return try Self.read(selection, classification: .internal) },
+                authorization: base.authorization, remoteConsent: { _ in true },
+                readEntity: { _, _ in
+                    calls.record("entity")
+                    if entityFails { throw KnowledgeWikiStoreError.scopeDenied }
+                    return try Self.read(nil, classification: .internal)
+                })
+        }
+        let project = JSONValue.string(Self.project.uuidString)
+        let narrow = try await run("get_entity", ["entityID": project], source: source(entityFails: false))
+        #expect(!narrow.isError && calls.count("entity") == 1 && calls.count("full") == 0)
+        _ = try await run("search_knowledge", ["query": .string("Example")], source: source(entityFails: false))
+        #expect(calls.count("entity") == 1 && calls.count("full") == 1)
+        let fallback = try await run("get_entity", ["entityID": project], source: source(entityFails: true))
+        #expect(!fallback.isError && calls.count("entity") == 2 && calls.count("full") == 2)
+        #expect(fallback.content.contains("Example portal") && narrow.content.contains("Example portal"))
+    }
+
     /// K7.1: `as_of` reads only what had been said in meetings held by the end of that UTC day. The blocker was said on
     /// 2026-08-17; the other claim has no known meeting date.
     @Test func asOfReadsOnlyWhatHadBeenSaidByThatDayAndCountsWhatItLeavesOut() async throws {

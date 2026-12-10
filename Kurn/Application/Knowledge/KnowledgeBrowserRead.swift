@@ -78,7 +78,7 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
     init(meetingIDs: Set<UUID>, wiki: KnowledgeWikiSnapshot, meetingTitles: [UUID: String],
          narratives: [KnowledgeWikiNarrative] = [], communityNarratives: [KnowledgeCommunityNarrative.Narrative] = [],
          selectedEvidence: KnowledgeEvidenceRead? = nil, policyRevisionKey: String = "", allowsEmbedding: Bool = false,
-         meetingContexts: [UUID: KnowledgeBrowserContext] = [:]) throws {
+         meetingContexts: [UUID: KnowledgeBrowserContext] = [:], onlyEntity: UUID? = nil) throws {
         guard !meetingIDs.isEmpty, meetingIDs.count <= KnowledgeSourceSet.maximumMeetings, Set(meetingTitles.keys) == meetingIDs,
               Set(meetingContexts.keys).isSubset(of: meetingIDs),
               wiki.facts.allSatisfy({ meetingIDs.contains($0.source.meetingID) }) else { throw KnowledgeWikiStoreError.scopeDenied }
@@ -91,7 +91,8 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
             }
         }
         self.meetingIDs = meetingIDs
-        self.pages = pages.sorted {
+        // An entity read holds the claims of one entity and its neighbours' names, so only its own page is complete.
+        self.pages = pages.filter { onlyEntity == nil || $0.entity.id == onlyEntity }.sorted {
             let left = KnowledgeEntityResolver.normalizedName($0.entity.name)
             let right = KnowledgeEntityResolver.normalizedName($1.entity.name)
             return left == right ? $0.entity.id.uuidString < $1.entity.id.uuidString : left < right

@@ -124,6 +124,24 @@ struct KnowledgeWikiProjectionTests {
         #expect(try await f.store.pendingProjection()?.number == pending)
     }
 
+    @Test func anEntityBrowserReadHoldsTheSamePageAsTheFullReadAndNothingElse() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true, withBlock: true)
+        try await compile(f, meetingID: f.meetings[1].id, withAction: true)
+        let auth = f.auth
+        let full = try await f.store.browserRead(meetingIDs: f.ids, authorization: { auth })
+        #expect(full.pages.count >= 3)
+        for page in full.pages {
+            let narrow = try await f.store.browserRead(meetingIDs: f.ids, entityID: page.entity.id, authorization: { auth })
+            #expect(narrow.pages == [page])
+            #expect(narrow.revision == full.revision && narrow.meetingIDs == full.meetingIDs)
+            #expect(narrow.meetingTitles == full.meetingTitles)
+        }
+        await #expect(throws: (any Error).self) {
+            try await f.store.browserRead(meetingIDs: f.ids, entityID: UUID(), authorization: { auth })
+        }
+    }
+
     @Test func searchReadsEmbeddingPermissionSeparatelyAndDropsInvalidatedDocuments() async throws {
         var f = try fixture()
         f.auth.policies[0].allowedOperations.remove(.embedding)
