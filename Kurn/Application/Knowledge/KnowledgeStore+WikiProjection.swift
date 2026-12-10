@@ -10,6 +10,16 @@ extension KnowledgeStore {
         return try KnowledgeWikiProjectionReader.snapshot(meetingIDs: meetingIDs, scope: scope, auth: auth, container: modelContainer)
     }
 
+    /// The claims one entity's page shows (K8.2), read under the same authorization as `wikiProjectionSnapshot` but
+    /// without loading the other entities' claims. A read, never published: nothing is acknowledged or cached.
+    func wikiEntitySnapshot(meetingIDs: Set<UUID>, scope: String, entityID: UUID,
+                            authorization: @Sendable () async -> KnowledgeWikiAuthorization) async throws -> KnowledgeWikiProjectionSnapshot {
+        let auth = await authorization()
+        try Task.checkCancellation()
+        return try KnowledgeWikiProjectionReader.entitySnapshot(meetingIDs: meetingIDs, scope: scope, entityID: entityID,
+                                                                auth: auth, container: modelContainer)
+    }
+
     /// What the last publication stored for this scope's communities, for `KnowledgeCommunityNarrative.plan`; empty when
     /// the scope is unauthorized, unpublished or unreadable.
     func storedCommunityNarratives(meetingIDs: Set<UUID>, scope: String,
@@ -65,5 +75,13 @@ private enum KnowledgeWikiProjectionReader {
         context.autosaveEnabled = false
         let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, in: context)
         return try KnowledgeWikiSourceRows.snapshot(sources: sources, in: context)
+    }
+
+    static func entitySnapshot(meetingIDs: Set<UUID>, scope: String, entityID: UUID, auth: KnowledgeWikiAuthorization,
+                               container: ModelContainer) throws -> KnowledgeWikiProjectionSnapshot {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, in: context)
+        return try KnowledgeWikiSourceRows.entitySnapshot(entityID: entityID, sources: sources, in: context)
     }
 }

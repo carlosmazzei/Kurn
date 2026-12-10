@@ -92,6 +92,21 @@ enum KnowledgeEntityOriginRows {
         return row
     }
 
+    /// The identity `id` resolves to and every identity merged into it, directly or through others (K8.2): the set of
+    /// subjects and objects whose claims one entity's page shows. Bounded; a larger group is refused, not truncated.
+    static func mergeGroup(of id: UUID, in context: ModelContext) throws -> Set<UUID> {
+        let path = try targetPath(id, in: context)
+        guard let root = path.values.first(where: { $0.mergedIntoID == nil }) else { throw KnowledgeEntityResolutionError.redirectLimit }
+        var group: Set<UUID> = [root.id]
+        var frontier = [root.id]
+        while let current = frontier.popLast() {
+            let children = try context.fetch(FetchDescriptor<KnowledgeEntity>(predicate: #Predicate { $0.mergedIntoID == current }))
+            for child in children where group.insert(child.id).inserted { frontier.append(child.id) }
+            guard group.count <= 1_024 else { throw KnowledgeEntityResolutionError.redirectLimit }
+        }
+        return group
+    }
+
     static func targetPath(_ start: UUID, in context: ModelContext) throws -> [UUID: KnowledgeEntity] {
         var rows: [UUID: KnowledgeEntity] = [:]
         var next: UUID? = start

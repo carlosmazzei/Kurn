@@ -49,17 +49,46 @@ enum KnowledgeWikiSourceRows {
         let proofs = KnowledgeEntityOriginRows.ProofCache()
     }
 
-    static func snapshot(sources: [KnowledgeStoreSnapshot], in context: ModelContext) throws -> KnowledgeWikiProjectionSnapshot {
+    /// The assertions of one meeting, or with `touching` only those whose subject or object is one of those identities.
+    private static func assertions(meetingID: UUID, touching group: Set<UUID>?, in context: ModelContext) throws -> [KnowledgeAssertion] {
+        let limit = KnowledgeWikiProjector.factLimit
+        guard let group else {
+            var descriptor = FetchDescriptor<KnowledgeAssertion>(predicate: #Predicate { $0.sourceMeetingID == meetingID && $0.retractedAt == nil })
+            descriptor.fetchLimit = limit + 1
+            let rows = try context.fetch(descriptor)
+            guard rows.count <= limit else { throw KnowledgeWikiProjectionError.projectionLimit }
+            return rows
+        }
+        var rows: [UUID: KnowledgeAssertion] = [:]
+        for id in group.sorted(by: { $0.uuidString < $1.uuidString }) {
+            var asSubject = FetchDescriptor<KnowledgeAssertion>(
+                predicate: #Predicate { $0.sourceMeetingID == meetingID && $0.retractedAt == nil && $0.subjectEntityID == id })
+            asSubject.fetchLimit = limit + 1
+            var asObject = FetchDescriptor<KnowledgeAssertion>(
+                predicate: #Predicate { $0.sourceMeetingID == meetingID && $0.retractedAt == nil && $0.objectEntityID == id })
+            asObject.fetchLimit = limit + 1
+            for row in try context.fetch(asSubject) + context.fetch(asObject) { rows[row.id] = row }
+            guard rows.count <= limit else { throw KnowledgeWikiProjectionError.projectionLimit }
+        }
+        return Array(rows.values)
+    }
+
+    /// Everything one entity's page shows, from the same authorized sources (K8.2): the claims naming the identity or
+    /// any identity merged into it, each proved like the full read's, and nothing of the other entities' claims.
+    static func entitySnapshot(entityID: UUID, sources: [KnowledgeStoreSnapshot],
+                               in context: ModelContext) throws -> KnowledgeWikiProjectionSnapshot {
+        try snapshot(sources: sources, touching: try KnowledgeEntityOriginRows.mergeGroup(of: entityID, in: context), in: context)
+    }
+
+    static func snapshot(sources: [KnowledgeStoreSnapshot], touching group: Set<UUID>? = nil,
+                         in context: ModelContext) throws -> KnowledgeWikiProjectionSnapshot {
         guard let first = sources.first else { throw KnowledgeWikiStoreError.scopeDenied }
         let memo = ReadMemo()
         var facts: [KnowledgeWikiSnapshot.Fact] = []
         var entities: [UUID: KnowledgeWikiSnapshot.Entity] = [:]
         for source in sources {
             let meetingID = source.meetingID
-            var descriptor = FetchDescriptor<KnowledgeAssertion>(predicate: #Predicate { $0.sourceMeetingID == meetingID && $0.retractedAt == nil })
-            descriptor.fetchLimit = KnowledgeWikiProjector.factLimit + 1
-            let rows = try context.fetch(descriptor)
-            guard rows.count <= KnowledgeWikiProjector.factLimit else { throw KnowledgeWikiProjectionError.projectionLimit }
+            let rows = try assertions(meetingID: meetingID, touching: group, in: context)
             for row in rows {
                 try Task.checkCancellation()
                 guard let origin = try origin(row, source: source, memo: memo, in: context) else { continue }
