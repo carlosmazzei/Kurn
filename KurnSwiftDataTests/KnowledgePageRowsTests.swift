@@ -1,0 +1,134 @@
+import Foundation
+import KurnCore
+import SwiftData
+import Testing
+@testable import Kurn
+
+extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
+    private struct Boom: Error {}
+
+    private func scopeKey(_ f: Fixture, _ token: KnowledgeWikiProjectionSnapshot) throws -> String {
+        try KnowledgePageRows.scopeKey(scope: token.scope, meetingIDs: f.ids, policyRevisionKey: token.policyRevisionKey)
+    }
+
+    private func publishPages(_ f: Fixture, _ token: KnowledgeWikiProjectionSnapshot, dirty: KnowledgeDirtySet = .everything,
+                              beforeSave: @escaping @Sendable () throws -> Void = {}) async throws -> KnowledgePageRows.Receipt {
+        let auth = f.auth
+        return try await f.store.publishWikiPages(token, dirty: dirty, authorization: { auth }, beforeSave: beforeSave)
+    }
+
+    private func rows(_ f: Fixture, _ key: String) throws -> [KnowledgePageProjection] {
+        try ModelContext(f.container).fetch(FetchDescriptor<KnowledgePageProjection>(predicate: #Predicate { $0.scopeKey == key }))
+    }
+
+    @Test func publishingEverythingStoresOnePageForEachEntityAndReadsItBack() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true, withBlock: true)
+        try await compile(f, meetingID: f.meetings[1].id, withAction: true)
+        let token = try await snapshot(f)
+        let expected = try KnowledgeWikiProjector.project(token.wiki)
+        let receipt = try await publishPages(f, token)
+        #expect(receipt == KnowledgePageRows.Receipt(upserted: expected.count, deleted: 0, unchanged: 0))
+        let key = try scopeKey(f, token)
+        #expect(try rows(f, key).count == expected.count)
+        let index = try KnowledgePageRows.index(scopeKey: key, in: ModelContext(f.container))
+        #expect(index.digests.count == expected.count)
+        let auth = f.auth
+        for page in expected {
+            let stored = try #require(await f.store.storedWikiPage(entityID: page.entity.id, meetingIDs: f.ids, scope: token.scope,
+                                                                    authorization: { auth }))
+            #expect(stored == page)
+            #expect(index.digests[page.entity.id] == (try KnowledgePageDigest.of(page)))
+        }
+        #expect(try await publishPages(f, token) == KnowledgePageRows.Receipt(upserted: 0, deleted: 0, unchanged: expected.count))
+    }
+
+    @Test func aDirtySetRewritesOnlyItsEntitiesAndMatchesAFullRebuild() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        _ = try await publishPages(f, try await snapshot(f))
+        try await compile(f, meetingID: f.meetings[1].id, withAction: true, withBlock: true)
+        let token = try await snapshot(f)
+        let full = try KnowledgeWikiProjector.project(token.wiki)
+        let key = try scopeKey(f, token)
+        let before = try Dictionary(uniqueKeysWithValues: rows(f, key).map { ($0.entityID, $0.claimDigest) })
+        let moved = try #require(full.first { before[$0.entity.id] != (try? KnowledgePageDigest.of($0)) })
+        let receipt = try await publishPages(f, token, dirty: KnowledgeDirtySet(entities: [moved.entity.id]))
+        #expect(receipt.upserted == 1 && receipt.deleted == 0)
+        let untouched = try rows(f, key).filter { $0.entityID != moved.entity.id }
+        #expect(untouched.allSatisfy { before[$0.entityID] == $0.claimDigest })
+        // Naming every entity brings the rest to the full projection, page for page.
+        _ = try await publishPages(f, token, dirty: KnowledgeDirtySet(entities: Set(full.map(\.entity.id))))
+        let auth = f.auth
+        for page in full {
+            let stored = try #require(await f.store.storedWikiPage(entityID: page.entity.id, meetingIDs: f.ids, scope: token.scope,
+                                                                    authorization: { auth }))
+            #expect(stored == page)
+        }
+        #expect(try rows(f, key).count == full.count)
+    }
+
+    @Test func aFailedSaveKeepsThePreviousPages() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        let first = try await snapshot(f)
+        _ = try await publishPages(f, first)
+        let key = try scopeKey(f, first)
+        let before = try rows(f, key).map { "\($0.key) \($0.claimDigest) \($0.pageData.count)" }.sorted()
+        try await compile(f, meetingID: f.meetings[1].id, withAction: true, withBlock: true)
+        let second = try await snapshot(f)
+        await #expect(throws: Boom.self) { try await publishPages(f, second) { throw Boom() } }
+        #expect(try rows(f, key).map { "\($0.key) \($0.claimDigest) \($0.pageData.count)" }.sorted() == before)
+        #expect(try await publishPages(f, second).upserted > 0)
+    }
+
+    @Test func aChangedSourceIsRefusedAndNothingChanges() async throws {
+        let f = try fixture()
+        try await compile(f)
+        let token = try await snapshot(f)
+        let transcript = try #require(f.meetings[0].recordings[0].transcript)
+        var segments = transcript.segments
+        segments[0].text = "A different synthetic passage."
+        transcript.segments = segments
+        try f.context.save()
+        await #expect(throws: KnowledgeWikiStoreError.staleSnapshot) { try await publishPages(f, token) }
+        #expect(try ModelContext(f.container).fetchCount(FetchDescriptor<KnowledgePageProjection>()) == 0)
+    }
+
+    @Test func anEntityWithNoVisibleClaimLosesItsRowAndAnOlderPolicyIsDropped() async throws {
+        let f = try fixture()
+        try await compile(f)
+        let token = try await snapshot(f)
+        let key = try scopeKey(f, token)
+        let ghost = UUID()
+        let other = UUID()
+        let oldPolicy = String(key.dropLast(token.policyRevisionKey.count)) + "older-policy"
+        f.context.insert(KnowledgePageProjection(scopeKey: key, entityID: ghost, claimDigest: "0123456789abcdef", pageData: Data([1])))
+        f.context.insert(KnowledgePageProjection(scopeKey: oldPolicy, entityID: other, claimDigest: "0123456789abcdef", pageData: Data([1])))
+        try f.context.save()
+        let receipt = try await publishPages(f, token, dirty: KnowledgeDirtySet(entities: [ghost]))
+        #expect(receipt == KnowledgePageRows.Receipt(upserted: 0, deleted: 1, unchanged: 0))
+        let remaining = try ModelContext(f.container).fetch(FetchDescriptor<KnowledgePageProjection>())
+        #expect(remaining.isEmpty)
+    }
+
+    @Test func aFuturePageVersionIsRefusedAndATamperedPageReadsAsMissing() async throws {
+        let f = try fixture()
+        try await compile(f)
+        let token = try await snapshot(f)
+        _ = try await publishPages(f, token)
+        let key = try scopeKey(f, token)
+        let row = try #require(f.context.fetch(FetchDescriptor<KnowledgePageProjection>(predicate: #Predicate { $0.scopeKey == key })).first)
+        let id = row.entityID
+        let auth = f.auth
+        row.pageData = Data([0, 1, 2])
+        try f.context.save()
+        #expect(try await f.store.storedWikiPage(entityID: id, meetingIDs: f.ids, scope: token.scope, authorization: { auth }) == nil)
+        row.schemaVersion = KnowledgePageRows.schemaVersion + 1
+        try f.context.save()
+        await #expect(throws: KnowledgeWikiStoreError.unsupportedProjection) {
+            try await f.store.storedWikiPage(entityID: id, meetingIDs: f.ids, scope: token.scope, authorization: { auth })
+        }
+        await #expect(throws: KnowledgeWikiStoreError.unsupportedProjection) { try await publishPages(f, token) }
+    }
+}
