@@ -144,11 +144,19 @@ enum KnowledgeDeletionRows {
             try entities(exclusive)
             try reviews(entities: exclusive, meetingID: meetingID)
             try projections(meetingID: meetingID)
+            try pageRows()
             if unlinkContext {
                 let links = try context.fetch(FetchDescriptor<SourceContextLink>(predicate: #Predicate { $0.meetingID == meetingID }))
                 for row in links { context.delete(row) }
             }
             try settleRevisions()
+        }
+
+        /// Page rows are a rebuildable cache of entity pages. A row names no
+        /// source set, so it cannot prove it excludes a deleted meeting: every
+        /// one goes, and the next publication writes them again.
+        private func pageRows() throws {
+            for row in try context.fetch(FetchDescriptor<KnowledgePageProjection>()) { context.delete(row) }
         }
 
         mutating func corpus() throws {
@@ -158,6 +166,7 @@ enum KnowledgeDeletionRows {
             for row in try context.fetch(FetchDescriptor<KnowledgeEvent>()) { context.delete(row) }
             for row in try context.fetch(FetchDescriptor<KnowledgeRelation>()) { context.delete(row) }
             for row in try context.fetch(FetchDescriptor<KnowledgeReview>()) { context.delete(row) }
+            try pageRows()
             // The episodic article queue and the context configuration are not
             // canonical knowledge; every other job is. Other tombstones stay:
             // a deleted meeting's context link is removed only by its own purge.

@@ -2708,8 +2708,13 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   harness session storage and V7 (1.6.0) the Knowledge Engine's canonical layer, with V6
   frozen in `KurnSchemaV6Models.swift`, `KurnSchemaV6LibraryModels.swift` and
   `KurnSchemaV6HarnessModels.swift`; `SchemaV6MigrationTests` writes every V6 entity to
-  disk and opens it through the plan. The next model change means: edit the live class,
-  add a new schema listing live classes, freeze V7, add the stage, and bump
+  disk and opens it through the plan. V8 (1.7.0) adds `KnowledgePageProjection` (K8.3's rebuildable
+  per-entity page rows, a cache never read as truth), with V7 frozen in `KurnSchemaV7Models.swift`,
+  `KurnSchemaV7LibraryModels.swift`, `KurnSchemaV7HarnessModels.swift` and
+  `KurnSchemaV7KnowledgeModels.swift`; `SchemaV7MigrationTests` writes a V7 store and opens it through
+  the plan. Every purge ("Delete Knowledge", a deleted meeting or source) and "Delete all data" removes
+  the page rows. The next model change means: edit the live class,
+  add a new schema listing live classes, freeze V8, add the stage, and bump
   `KurnModelGraph.currentSchemaVersion` (which backup metadata records). When
   `wikiEnabled` is on, the agent can also read the condensed per-meeting articles
   (`read_wiki`) — see "Derived artifacts" below.

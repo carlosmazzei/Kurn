@@ -102,6 +102,7 @@ enum LibraryEraser {
         try deleteAll(KnowledgeJob.self, in: context)
         try deleteAll(KnowledgeRevision.self, in: context)
         try deleteAll(KnowledgeReview.self, in: context)
+        try deleteAll(KnowledgePageProjection.self, in: context)
         try deleteAll(KnowledgeContext.self, in: context)
         try deleteAll(SourceContextLink.self, in: context)
         try context.save()
