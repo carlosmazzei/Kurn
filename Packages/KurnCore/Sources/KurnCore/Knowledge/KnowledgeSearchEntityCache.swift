@@ -65,3 +65,10 @@ public struct KnowledgeSearchEntityCache: Sendable {
         try KnowledgePageDigest.of(page)
     }
 }
+
+extension KnowledgeSearchDocument {
+    func restamped(revision: Int) -> KnowledgeSearchDocument {
+        KnowledgeSearchDocument(id: id, kind: kind, entityID: entityID, assertionID: assertionID, evidenceID: evidenceID,
+            revision: revision, meetingIDs: meetingIDs, title: title, text: text, displayText: displayText, statement: statement)
+    }
+}
