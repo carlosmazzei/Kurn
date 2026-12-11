@@ -1229,10 +1229,12 @@ whole.
     of a removed entity; "incremental equals full rebuild" as a property over a generated corpus (the published pages
     after any sequence of commits equal a fresh full projection); a stale worker rejected; and an index past its
     limit refused.
-  - **Decisions for the owner.** (1) A `KurnSchemaV8` migration, or the page rows kept as `KnowledgeJob` rows keyed by
-    entity (no schema change, but no per-page queries and a larger job table). (2) The index limit (the proposal is the
-    projector's 2,048 entities, raised only with K8.4's measurements). (3) Whether the first release keeps the old blob
-    for scopes of at most 16 meetings and uses pages only above that, which limits the risk to the new path.
+  - **Decided (owner, 2026-12-11).** (1) A new `KurnSchemaV8` with the page rows as their own entity (V7, shipped as
+    1.6.0, is frozen first). (2) The index is capped at the projector's 2,048 entities and refuses more, never
+    truncates; K8.4's measurements decide any raise. (3) The first release keeps the per-scope blob for scopes of at
+    most 16 meetings and uses page rows only above that, so the new path cannot affect today's libraries. Order of
+    work: V8 schema and the frozen V7 with its migration test; the pure KurnCore digest and dirty-set types; the
+    store's page upsert and index; the dirty set in the outbox; the read path and fallback; deletion and erase.
 - **K8.4 · Tools and brief for a library.** `knowledge_brief` reads the index (busiest entities, open actions,
   latest changes) instead of a snapshot; list tools page; every answer says how many meetings the scope covers and
   how many of them are compiled (`get_coverage`), so "absent" is never read as "never said" at library scale.
