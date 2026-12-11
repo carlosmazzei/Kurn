@@ -1235,6 +1235,12 @@ whole.
     most 16 meetings and uses page rows only above that, so the new path cannot affect today's libraries. Order of
     work: V8 schema and the frozen V7 with its migration test; the pure KurnCore digest and dirty-set types; the
     store's page upsert and index; the dirty set in the outbox; the read path and fallback; deletion and erase.
+  - **Built so far.** `KurnSchemaV8` with the `KnowledgePageProjection` row (nothing reads or writes it yet; every purge
+    and "Delete all data" remove it) and, in KurnCore, `KnowledgePageDigest` (the page digest the search cache already
+    used, now one public definition), `KnowledgeDirtySet` (named entities or everything; unknown, unreadable and
+    over-limit read as everything, never empty; closing over merge groups) and `KnowledgePageIndex` (per-scope digests
+    only, refused past 2,048 entities, and the plan that upserts, deletes or keeps pages). Not built: the store's upsert,
+    the dirty set in the outbox, the read path and fallback.
 - **K8.4 · Tools and brief for a library.** `knowledge_brief` reads the index (busiest entities, open actions,
   latest changes) instead of a snapshot; list tools page; every answer says how many meetings the scope covers and
   how many of them are compiled (`get_coverage`), so "absent" is never read as "never said" at library scale.
