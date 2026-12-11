@@ -94,7 +94,7 @@ struct SchemaV6MigrationTests {
     }
 
     @Test func frozenV6KeepsHarnessStorageAndOnlyV7HasKnowledge() throws {
-        #expect(KurnModelGraph.currentSchemaVersion == Schema.Version(1, 6, 0))
+        #expect(KurnModelGraph.currentSchemaVersion == Schema.Version(1, 7, 0))
         let v6 = Schema(versionedSchema: KurnSchemaV6.self)
         let v6Names = Set(v6.entities.map(\.name))
         #expect(v6Names.contains("HarnessSessionEntry") && v6Names.contains("ChatSession"))
@@ -105,7 +105,8 @@ struct SchemaV6MigrationTests {
         let added = Set(KurnModelGraph.schema.entities.map(\.name)).subtracting(v6Names)
         #expect(added == [
             "KnowledgeEntity", "KnowledgeAssertion", "KnowledgeEvidence", "KnowledgeEvent", "KnowledgeRelation",
-            "KnowledgeJob", "KnowledgeRevision", "KnowledgeReview", "KnowledgeContext", "SourceContextLink"
+            "KnowledgeJob", "KnowledgeRevision", "KnowledgeReview", "KnowledgeContext", "SourceContextLink",
+            "KnowledgePageProjection"
         ])
         // No existing entity gains a relationship into the knowledge layer.
         for entity in KurnModelGraph.schema.entities where v6Names.contains(entity.name) {
