@@ -125,7 +125,8 @@ struct KurnModelGraphTests {
             ObjectIdentifier(KnowledgeRevision.self),
             ObjectIdentifier(KnowledgeReview.self),
             ObjectIdentifier(KnowledgeContext.self),
-            ObjectIdentifier(SourceContextLink.self)
+            ObjectIdentifier(SourceContextLink.self),
+            ObjectIdentifier(KnowledgePageProjection.self)
         ]))
     }
 
