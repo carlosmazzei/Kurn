@@ -59,29 +59,9 @@ public struct KnowledgeSearchEntityCache: Sendable {
         return (KnowledgeSearchIndex(documents: assembled), Update(rebuilt: rebuilt, reused: reused, removed: removed))
     }
 
-    /// FNV-1a over the page's entity and sections, sorted-key JSON. The revision and the generated narrative are
-    /// left out: neither changes a document's text, and the revision is stamped on reuse.
+    /// The page's digest (see `KnowledgePageDigest`): the revision and the generated narrative are left out, since
+    /// neither changes a document's text and the revision is stamped on reuse.
     static func digest(of page: KnowledgeWikiPage) throws -> String {
-        struct Content: Encodable {
-            let entity: KnowledgeWikiSnapshot.Entity
-            let sections: [KnowledgeWikiPage.Section]
-        }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        let bytes = try encoder.encode(Content(entity: page.entity, sections: page.sections))
-        var hash: UInt64 = 0xCBF2_9CE4_8422_2325
-        for byte in bytes {
-            hash ^= UInt64(byte)
-            hash = hash &* 0x0000_0100_0000_01B3
-        }
-        let hex = String(hash, radix: 16)
-        return String(repeating: "0", count: 16 - hex.count) + hex
-    }
-}
-
-extension KnowledgeSearchDocument {
-    func restamped(revision: Int) -> KnowledgeSearchDocument {
-        KnowledgeSearchDocument(id: id, kind: kind, entityID: entityID, assertionID: assertionID, evidenceID: evidenceID,
-            revision: revision, meetingIDs: meetingIDs, title: title, text: text, displayText: displayText, statement: statement)
+        try KnowledgePageDigest.of(page)
     }
 }
