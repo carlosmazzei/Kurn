@@ -2238,7 +2238,10 @@ picks which one to use, independently of the summary provider, surfaced as a
 "Transcription provider" picker in Settings shown only when the Whisper engine
 is selected. `ProviderFactory.whisperProvider(for:model:)` resolves the chosen
 provider + model (Groq defaults to `whisper-large-v3`, ElevenLabs to
-`scribe_v1`, everything else to `whisper-1`).
+`scribe_v1`, everything else to `whisper-1`). ElevenLabs exposes no listing of its speech-to-text
+models, so `fallbackModels` is the whole picker for it: `scribe_v1`, `scribe_v2` and `scribe_v3` (the
+batch models; the realtime and medical variants are left out on purpose). `scribe_v3` is selectable but
+unmeasured: the default and the "Best quality" preset stay on the models the matrix has numbers for.
 
 **Native diarization is a provider capability, not an ElevenLabs special
 case.** `AIProvider.supportsNativeDiarization` (true only for `.elevenLabs`

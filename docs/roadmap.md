@@ -1287,6 +1287,13 @@ projection cost of entities with thousands of claims (needs a per-page bound wit
 authorization cost of proving origins per fact at library size (`KnowledgeEntityOriginRows.prove` is per
 fact today and needs a per-meeting memo before K8.2).
 
+### Cloud transcription models
+
+- **ElevenLabs `scribe_v3`** is in the picker (2026-12-12) but has no row in `docs/pipeline-evaluation.md`:
+  dispatch the matrix with `whisperAPI:elevenLabs@scribe_v3` (both diarization choices, AMI + the Portuguese
+  corpora) and, if it beats `scribe_v2` as the vendor claims (27% fewer errors), move the "Best quality" preset
+  and `defaultTranscriptionModel` to it. Until then nothing defaults to it (I3).
+
 ### Topic-aware correction
 
 - Measured on 2026-11-05 (`docs/pipeline-evaluation.md`), on Nemotron Unified:
