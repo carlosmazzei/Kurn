@@ -7,7 +7,7 @@ import Testing
 extension SwiftDataConcurrencySensitiveTests {
 @MainActor
 struct KnowledgeWikiProjectionTests {
-    private struct Fixture {
+    struct Fixture {
         let container: ModelContainer
         let context: ModelContext
         let meetings: [Meeting]
@@ -16,7 +16,7 @@ struct KnowledgeWikiProjectionTests {
         var ids: Set<UUID> { Set(meetings.map(\.id)) }
     }
 
-    private func fixture(count: Int = 1) throws -> Fixture {
+    func fixture(count: Int = 1) throws -> Fixture {
         let schema = KurnModelGraph.schema
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
         let context = ModelContext(container)
@@ -38,7 +38,7 @@ struct KnowledgeWikiProjectionTests {
                 policies: [KnowledgeProcessingPolicy()], sourceClassifications: [.internal]))
     }
 
-    private func compile(_ f: Fixture, meetingID: UUID? = nil, scope: String = "workspace", version: String = "synthetic-v1",
+    func compile(_ f: Fixture, meetingID: UUID? = nil, scope: String = "workspace", version: String = "synthetic-v1",
                          withAction: Bool = false, withBlock: Bool = false) async throws {
         let auth = f.auth.extraction
         let token = try await f.store.snapshot(meetingID: meetingID ?? f.meetings[0].id, scope: scope,
@@ -78,7 +78,7 @@ struct KnowledgeWikiProjectionTests {
             compilations: [try KnowledgeRecordingCompilation(recordingID: source.id, result: result)]), authorization: { auth })
     }
 
-    private func snapshot(_ f: Fixture, ids: Set<UUID>? = nil, scope: String = "workspace") async throws -> KnowledgeWikiProjectionSnapshot {
+    func snapshot(_ f: Fixture, ids: Set<UUID>? = nil, scope: String = "workspace") async throws -> KnowledgeWikiProjectionSnapshot {
         let auth = f.auth
         return try await f.store.wikiProjectionSnapshot(meetingIDs: ids ?? f.ids, scope: scope, authorization: { auth })
     }

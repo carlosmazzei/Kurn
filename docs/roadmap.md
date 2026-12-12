@@ -1239,8 +1239,13 @@ whole.
     and "Delete all data" remove it) and, in KurnCore, `KnowledgePageDigest` (the page digest the search cache already
     used, now one public definition), `KnowledgeDirtySet` (named entities or everything; unknown, unreadable and
     over-limit read as everything, never empty; closing over merge groups) and `KnowledgePageIndex` (per-scope digests
-    only, refused past 2,048 entities, and the plan that upserts, deletes or keeps pages). Not built: the store's upsert,
-    the dirty set in the outbox, the read path and fallback.
+    only, refused past 2,048 entities, and the plan that upserts, deletes or keeps pages). The store's page upsert
+    (`KnowledgePageRows`, `KnowledgeStore.publishWikiPages`/`storedWikiPage`) writes the pages of a dirty set in one
+    transaction, after rechecking the expected sources and policy, and a failed save keeps the previous pages. There is no
+    separate index job: the index is derived from the scope's page rows (their `claimDigest`), so nothing that enumerates
+    `.projection` jobs sees a second kind. The scope key joins the scope, the meeting set and the policy revision, and a
+    publication drops rows of the same sources under an older policy. It reads only the meetings `sources` accepts
+    (16 today), so nothing calls it yet. Not built: the dirty set in the outbox, the read path and fallback.
 - **K8.4 · Tools and brief for a library.** `knowledge_brief` reads the index (busiest entities, open actions,
   latest changes) instead of a snapshot; list tools page; every answer says how many meetings the scope covers and
   how many of them are compiled (`get_coverage`), so "absent" is never read as "never said" at library scale.
