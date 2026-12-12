@@ -25,6 +25,10 @@ public struct KnowledgeSourceSet: Sendable, Equatable {
 
     /// The fixed ceiling on one scoped read. Above it a set is refused, never truncated.
     public static let maximumMeetings = 16
+    /// The ceiling for a library-scale read (K8.5), which only the stored entity pages serve: a read there loads one
+    /// entity at a time, never every claim, so the 16-meeting bound of the whole-snapshot readers does not apply. Above
+    /// it a set is refused, never truncated. Prompts, search and the blob projection keep `maximumMeetings`.
+    public static let libraryMaximumMeetings = 256
 
     public let rule: Rule
     /// The bound in force: never above `maximumMeetings`, since every reader refuses more.

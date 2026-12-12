@@ -11,15 +11,17 @@ enum ChatKnowledgeToolText {
 
     static func output(header: String, lines: [Rendered], offset: Int, limit: Int,
                        read: KnowledgeBrowserRead) -> AgentToolOutput {
-        output(header: header, lines: lines, offset: offset, limit: limit, scope: (read.revision, read.meetingIDs.count))
+        output(header: header, lines: lines, offset: offset, limit: limit, scope: (read.revision, read.meetingIDs.count),
+               meetingsWithKnowledge: read.meetingsWithKnowledge)
     }
 
     /// `scope` is the revision the read was taken at and how many meetings it covered.
     static func output(header: String, lines: [Rendered], offset: Int, limit: Int,
-                       scope: (revision: Int, meetings: Int)) -> AgentToolOutput {
+                       scope: (revision: Int, meetings: Int), meetingsWithKnowledge: Int? = nil) -> AgentToolOutput {
         let page = Array(lines.dropFirst(offset).prefix(limit))
         var count = page.count
-        let footer = "revision: \(scope.revision); meetings: \(scope.meetings)"
+        var footer = "revision: \(scope.revision); meetings: \(scope.meetings)"
+        if let compiled = meetingsWithKnowledge { footer += "; with knowledge: \(compiled)" }
         func content() -> String {
             let pageLine = ChatSourceToolText.pageLine(offset: offset, count: count, total: lines.count)
             return ([header] + page.prefix(count).map(\.text) + [pageLine, footer]).joined(separator: "\n")

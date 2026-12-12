@@ -1552,6 +1552,24 @@
 
 // Knowledge source selection
 "knowledge.browser.choose_sources" = "Elegir reuniones";
+"knowledge.library.title" = "Toda la biblioteca";
+"knowledge.settings.library.update" = "Actualizar páginas de la biblioteca";
+"knowledge.settings.library.detail" = "Actualiza las páginas guardadas de tus reuniones más recientes, hasta %d. No se envía nada fuera y no se usa ningún modelo.";
+"knowledge.settings.library.loading" = "Leyendo…";
+"knowledge.settings.library.updating" = "Actualizando páginas…";
+"knowledge.settings.library.failed" = "El estado de la biblioteca no está disponible.";
+"knowledge.settings.library.current" = "al día";
+"knowledge.settings.library.all" = "se reconstruirán todas las páginas";
+"knowledge.settings.library.waiting.one" = "%d actualización en espera";
+"knowledge.settings.library.waiting.other" = "%d actualizaciones en espera";
+"knowledge.library.open" = "Leer toda la biblioteca";
+"knowledge.library.open_detail" = "Lista todas las entidades de tus reuniones más recientes, hasta %d, y abre cada página por separado. La cronología, el grafo, la comparación y las fuentes necesitan un conjunto elegido de hasta %d reuniones.";
+"knowledge.library.empty" = "Aún no hay páginas";
+"knowledge.library.empty_detail" = "Las páginas aparecen cuando tus reuniones se han compilado en la wiki. También puedes reconstruirlas en Ajustes.";
+"knowledge.library.shown" = "%d de %d páginas";
+"knowledge.library.capped" = "solo las %d más recientes";
+"knowledge.library.more" = "Mostrar más";
+"knowledge.library.page_unavailable" = "Esta página ya no está disponible.";
 "knowledge.browser.choose_sources_detail" = "Hasta 16 reuniones a la vez.";
 "knowledge.browser.disabled_title" = "Una wiki de tus reuniones";
 "knowledge.browser.disabled_detail" = "La IA lee las transcripciones y mantiene páginas sobre personas, proyectos y decisiones, cada hecho con la línea de la que procede. Funciona en este dispositivo.";

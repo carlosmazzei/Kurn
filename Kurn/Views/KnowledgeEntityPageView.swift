@@ -10,6 +10,9 @@ struct KnowledgeEntityPageView: View {
     var onAsk: ((ChatSourceScope) -> Void)?
     /// Pushing from inside a Menu needs the browser's path, not a NavigationLink.
     var navigate: ((KnowledgeBrowserRoute) -> Void)?
+    /// False for a page of the whole-library reader (K8.5): its timeline, graph, comparison and evidence routes read a
+    /// chosen set of up to 16 meetings, which a library page does not carry, so they are not offered.
+    var opensRelatedViews = true
 
     private var entries: [KnowledgeWikiPage.Entry] { page.sections.flatMap(\.entries) }
 
@@ -30,6 +33,7 @@ struct KnowledgeEntityPageView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        if opensRelatedViews {
         ToolbarItem(placement: .topBarTrailing) {
             NavigationLink(value: KnowledgeBrowserRoute.timeline) {
                 Label(KnowledgeBrowserCopy.text("timeline"), systemImage: "clock")
@@ -42,12 +46,15 @@ struct KnowledgeEntityPageView: View {
             }
             .accessibilityIdentifier("knowledge.browser.graph")
         }
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                Button { navigate?(.compare(page.entity.id)) } label: {
-                    Label(KnowledgeComparePresentation.copy("title"), systemImage: "calendar.badge.clock")
+                if opensRelatedViews {
+                    Button { navigate?(.compare(page.entity.id)) } label: {
+                        Label(KnowledgeComparePresentation.copy("title"), systemImage: "calendar.badge.clock")
+                    }
+                    .accessibilityIdentifier("knowledge.browser.compare")
                 }
-                .accessibilityIdentifier("knowledge.browser.compare")
                 Button { showsSources.toggle() } label: {
                     Label(KnowledgeBrowserCopy.text("sources"), systemImage: "list.bullet")
                 }
@@ -137,7 +144,7 @@ struct KnowledgeEntityPageView: View {
         }
         factsSection
         KnowledgeMentionedInView(entries: entries, meetingTitles: meetingTitles)
-        KnowledgeLateArrivalsView(page: page)
+        if opensRelatedViews { KnowledgeLateArrivalsView(page: page) }
     }
 
     /// Kind, source count and freshness as small grey capsules.
@@ -195,7 +202,7 @@ struct KnowledgeEntityPageView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14).padding(.vertical, 12)
 
-        if let evidence = entry.fact.source.evidence.first {
+        if opensRelatedViews, let evidence = entry.fact.source.evidence.first {
             NavigationLink(value: KnowledgeBrowserRoute.evidence(assertionID: entry.fact.id, evidenceID: evidence.id)) {
                 HStack(spacing: 12) {
                     content
@@ -229,6 +236,20 @@ struct KnowledgeEntityPageView: View {
         return title
     }
 
+    private func evidenceCard(_ evidence: KnowledgeWikiSnapshot.Evidence, showsChevron: Bool) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                KnowledgeQuote(text: evidence.quote)
+                Text(verbatim: evidence.attributedSpeaker)
+                    .font(Theme.caption).foregroundStyle(Theme.textSecondary).padding(.leading, 15)
+            }
+            if showsChevron { KnowledgeChevron() }
+        }
+        .padding(12)
+        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
     private var sources: some View {
         ForEach(page.sections.flatMap(\.entries), id: \.fact.id) { entry in
             VStack(alignment: .leading, spacing: 12) {
@@ -240,21 +261,15 @@ struct KnowledgeEntityPageView: View {
                 }
                 KnowledgeClaimReadView(entry: entry)
                 ForEach(entry.fact.source.evidence, id: \.id) { evidence in
-                    NavigationLink(value: KnowledgeBrowserRoute.evidence(assertionID: entry.fact.id, evidenceID: evidence.id)) {
-                        HStack(spacing: 12) {
-                            VStack(alignment: .leading, spacing: 6) {
-                                KnowledgeQuote(text: evidence.quote)
-                                Text(verbatim: evidence.attributedSpeaker)
-                                    .font(Theme.caption).foregroundStyle(Theme.textSecondary).padding(.leading, 15)
-                            }
-                            KnowledgeChevron()
+                    if opensRelatedViews {
+                        NavigationLink(value: KnowledgeBrowserRoute.evidence(assertionID: entry.fact.id, evidenceID: evidence.id)) {
+                            evidenceCard(evidence, showsChevron: true)
                         }
-                        .padding(12)
-                        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("knowledge.browser.evidence")
+                    } else {
+                        evidenceCard(evidence, showsChevron: false)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("knowledge.browser.evidence")
                 }
             }
             .knowledgeCard()

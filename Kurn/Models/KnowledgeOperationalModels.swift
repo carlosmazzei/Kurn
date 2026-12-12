@@ -72,6 +72,10 @@ final class KnowledgeRevision {
     var policyRevisionKey: String
     var assertionCount: Int
     var projectionPending: Bool
+    /// `KnowledgeDirtySet` JSON (K8.3): the entities this revision touched, so publication rebuilds only their pages.
+    /// nil means "everything" (a revision written before this field, or one that could not name its entities):
+    /// unknown is never read as empty.
+    var dirtyEntitiesData: Data?
     var createdAt: Date
 
     init(

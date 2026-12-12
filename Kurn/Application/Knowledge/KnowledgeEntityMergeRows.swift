@@ -179,6 +179,8 @@ enum KnowledgeEntityMergeRows {
         let number = try KnowledgeStoreRows.latestRevision(in: context) + 1
         let revision = KnowledgeRevision(number: number, policyRevisionKey: snapshot.policyRevisionKey, assertionCount: 0)
         context.insert(revision)
+        // Either state of a merge: the two groups together are the pages whose claims moved.
+        KnowledgeWikiOutboxRows.record(touching: [sourceID, targetID], on: revision, in: context)
         return KnowledgeEntityMergeReceipt(operationID: operationID, sourceID: sourceID, targetID: targetID,
             revisionID: revision.id, revision: number, isUndo: isUndo)
     }

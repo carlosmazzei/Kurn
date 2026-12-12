@@ -18,9 +18,16 @@ struct KnowledgeLibraryDestination: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
     @State private var activeSheet: ActiveSheet?
+    /// K8.5: read every entity of the newest meetings, a page at a time, instead of a chosen set of up to 16.
+    @State private var readsWholeLibrary = false
 
     private var allowedMeetings: [Meeting] {
         meetings.filter { settings.knowledgeControls?.allows($0.id) == true }
+    }
+
+    /// The newest allowed meetings up to the library bound.
+    private var libraryMeetings: [Meeting] {
+        Array(allowedMeetings.prefix(KnowledgeSourceSet.libraryMaximumMeetings))
     }
 
     /// What the scope chip names: "Today" / "This week" when the selection is
@@ -43,6 +50,13 @@ struct KnowledgeLibraryDestination: View {
         ZStack {
             if !settings.knowledgeEnabled {
                 disabledState
+            } else if readsWholeLibrary {
+                KnowledgeWholeLibraryView(
+                    meetingIDs: Set(libraryMeetings.map(\.id)),
+                    meetingTitles: Dictionary(libraryMeetings.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first }),
+                    omittedMeetings: allowedMeetings.count - libraryMeetings.count,
+                    onChooseSources: { readsWholeLibrary = false },
+                    onDone: { dismiss() })
             } else if meetingIDs.isEmpty {
                 NavigationStack {
                     ContentUnavailableView {
@@ -77,7 +91,12 @@ struct KnowledgeLibraryDestination: View {
             switch sheet {
             case .sources:
                 KnowledgeMeetingSelectionView(selectedIDs: meetingIDs, allowedIDs: allowedMeetings.map(\.id),
-                                              meetings: allowedMeetings) { meetingIDs = $0; activeSheet = nil }
+                                              meetings: allowedMeetings,
+                                              onWholeLibrary: {
+                                                  readsWholeLibrary = true
+                                                  activeSheet = nil
+                                              },
+                                              onDone: { meetingIDs = $0; activeSheet = nil })
             case .settings:
                 NavigationStack {
                     KnowledgeSettingsView()
@@ -137,14 +156,18 @@ struct KnowledgeMeetingSelectionView: View {
     let allowedIDs: [UUID]
     let meetings: [Meeting]
     let onDone: (Set<UUID>) -> Void
+    /// Offered when the library has more meetings than one scoped read can hold.
+    var onWholeLibrary: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
     @State private var selectedIDs: Set<UUID>
     @State private var mode: ScopeMode = .choose
 
-    init(selectedIDs: Set<UUID>, allowedIDs: [UUID], meetings: [Meeting], onDone: @escaping (Set<UUID>) -> Void) {
+    init(selectedIDs: Set<UUID>, allowedIDs: [UUID], meetings: [Meeting], onWholeLibrary: (() -> Void)? = nil,
+         onDone: @escaping (Set<UUID>) -> Void) {
         self.allowedIDs = allowedIDs
         self.meetings = meetings
+        self.onWholeLibrary = onWholeLibrary
         self.onDone = onDone
         _selectedIDs = State(initialValue: selectedIDs)
     }
@@ -160,6 +183,24 @@ struct KnowledgeMeetingSelectionView: View {
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("knowledge.sources.scope")
+                }
+                if let onWholeLibrary {
+                    Section {
+                        Button(action: onWholeLibrary) {
+                            HStack(spacing: 12) {
+                                KnowledgeIconWell(systemImage: "books.vertical")
+                                Text(NSLocalizedString("knowledge.library.open", comment: "Read the whole library"))
+                                    .font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
+                                Spacer()
+                                KnowledgeChevron()
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .accessibilityIdentifier("knowledge.library.open")
+                    } footer: {
+                        Text(String(format: NSLocalizedString("knowledge.library.open_detail", comment: "What the whole library offers"),
+                                    KnowledgeSourceSet.libraryMaximumMeetings, KnowledgeSourceSet.maximumMeetings))
+                    }
                 }
                 Section {
                     ForEach(meetings) { meeting in

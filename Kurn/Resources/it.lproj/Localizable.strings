@@ -1552,6 +1552,24 @@
 
 // Knowledge source selection
 "knowledge.browser.choose_sources" = "Scegli riunioni";
+"knowledge.library.title" = "Intera libreria";
+"knowledge.settings.library.update" = "Aggiorna le pagine della libreria";
+"knowledge.settings.library.detail" = "Aggiorna le pagine salvate delle tue riunioni più recenti, fino a %d. Non viene inviato nulla all’esterno e non si usa alcun modello.";
+"knowledge.settings.library.loading" = "Lettura…";
+"knowledge.settings.library.updating" = "Aggiornamento delle pagine…";
+"knowledge.settings.library.failed" = "Lo stato della libreria non è disponibile.";
+"knowledge.settings.library.current" = "aggiornate";
+"knowledge.settings.library.all" = "tutte le pagine verranno ricostruite";
+"knowledge.settings.library.waiting.one" = "%d aggiornamento in attesa";
+"knowledge.settings.library.waiting.other" = "%d aggiornamenti in attesa";
+"knowledge.library.open" = "Leggi l’intera libreria";
+"knowledge.library.open_detail" = "Elenca tutte le entità delle tue riunioni più recenti, fino a %d, e apre ogni pagina separatamente. Cronologia, grafo, confronto e fonti richiedono un insieme scelto di al massimo %d riunioni.";
+"knowledge.library.empty" = "Ancora nessuna pagina";
+"knowledge.library.empty_detail" = "Le pagine compaiono quando le tue riunioni sono state compilate nel wiki. Puoi anche ricostruirle in Impostazioni.";
+"knowledge.library.shown" = "%d di %d pagine";
+"knowledge.library.capped" = "solo le %d più recenti";
+"knowledge.library.more" = "Mostra altro";
+"knowledge.library.page_unavailable" = "Questa pagina non è più disponibile.";
 "knowledge.browser.choose_sources_detail" = "Fino a 16 riunioni alla volta.";
 "knowledge.browser.disabled_title" = "Un wiki delle tue riunioni";
 "knowledge.browser.disabled_detail" = "L’IA legge le trascrizioni e mantiene pagine su persone, progetti e decisioni, ogni fatto con la riga da cui proviene. Funziona su questo dispositivo.";

@@ -101,9 +101,12 @@ enum KnowledgeStoreRows {
     }
 
     // swiftlint:disable:next function_parameter_count
+    /// Retracts what the new compilation replaces and returns the entities those claims named (K8.3 dirty set).
+    @discardableResult
     static func retirePrevious(
         identity: KnowledgeCompilationIdentity, current: KnowledgeStoreSnapshot, at now: Date, in context: ModelContext
-    ) throws {
+    ) throws -> Set<UUID> {
+        var touched = Set<UUID>()
         let meetingID = identity.meetingID
         let jobs = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.meetingID == meetingID }))
         let oldJobIDs = Set(jobs.filter { KnowledgeCompilationIdentity(idempotencyKey: $0.idempotencyKey)?.scope == identity.scope }.map(\.id))
@@ -122,7 +125,10 @@ enum KnowledgeStoreRows {
             if replaced || !supported.contains(assertion.id) {
                 assertion.retractedAt = now
                 assertion.reviewStateRaw = KnowledgeReviewState.invalidated.rawValue
+                touched.insert(assertion.subjectEntityID)
+                if let object = assertion.objectEntityID { touched.insert(object) }
             }
         }
+        return touched
     }
 }

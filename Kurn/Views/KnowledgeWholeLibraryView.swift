@@ -1,0 +1,183 @@
+import KurnCore
+import SwiftUI
+
+/// The wiki of the whole library (K8.5): every entity from the newest meetings, listed a page at a time from the stored
+/// pages, each opened on its own. Reads only; it needs no provider and works offline.
+struct KnowledgeWholeLibraryView: View {
+    let meetingIDs: Set<UUID>
+    let meetingTitles: [UUID: String]
+    /// How many of the allowed meetings were left out by the library bound; 0 when none.
+    let omittedMeetings: Int
+    var onChooseSources: (() -> Void)?
+    var onDone: (() -> Void)?
+
+    @Environment(KnowledgeCompilationCoordinator.self) private var coordinator
+    @Environment(AppSettings.self) private var settings
+    @State private var model = KnowledgeLibraryViewModel()
+
+    private var library: KnowledgeLibraryCoordinator { KnowledgeLibraryCoordinator(compilation: coordinator) }
+    private var loadKey: String { "\(settings.knowledgeEnabled):\(meetingIDs.count):\(meetingIDs.hashValue)" }
+
+    var body: some View {
+        NavigationStack {
+            content
+                .knowledgeReadingSurface()
+                .navigationTitle(NSLocalizedString("knowledge.library.title", comment: "Whole library"))
+                .navigationBarTitleDisplayMode(.inline)
+                .navigationDestination(for: UUID.self) { id in
+                    KnowledgeLibraryEntityView(entityID: id, meetingIDs: meetingIDs, meetingTitles: meetingTitles)
+                }
+                .toolbar {
+                    if let onChooseSources {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button(KnowledgeBrowserCopy.text("choose_sources"), action: onChooseSources)
+                                .accessibilityIdentifier("knowledge.library.choose")
+                        }
+                    }
+                    if let onDone {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(NSLocalizedString("common.done", comment: "Done"), action: onDone)
+                        }
+                    }
+                }
+        }
+        .task(id: loadKey) { await reload() }
+        .onDisappear { model.invalidate() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch model.state {
+        case .idle, .loading:
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityIdentifier("knowledge.library.loading")
+        case .unavailable:
+            KnowledgeBrowserUnavailable(scopeText: "", onChooseSources: onChooseSources)
+        case .loaded:
+            if model.entities.isEmpty {
+                ContentUnavailableView {
+                    Label(NSLocalizedString("knowledge.library.empty", comment: "No pages"), systemImage: "books.vertical")
+                } description: {
+                    Text(NSLocalizedString("knowledge.library.empty_detail", comment: "How pages appear"))
+                }
+                .accessibilityIdentifier("knowledge.library.empty")
+            } else {
+                list
+            }
+        }
+    }
+
+    private var list: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(verbatim: summaryLine)
+                    .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
+                    .accessibilityIdentifier("knowledge.library.summary")
+                VStack(spacing: 0) {
+                    ForEach(Array(model.entities.enumerated()), id: \.element.id) { index, entity in
+                        if index > 0 {
+                            Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true)
+                        }
+                        KnowledgeLinkCard(route: entity.id) {
+                            HStack(spacing: 12) {
+                                KnowledgeIconWell(systemImage: "book")
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(verbatim: entity.name).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
+                                    Text(verbatim: subtitle(entity)).font(Theme.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("knowledge.library.entity")
+                    }
+                }
+                .knowledgeGroup()
+                if model.hasMore {
+                    Button {
+                        Task { await loadMore() }
+                    } label: {
+                        Text(NSLocalizedString("knowledge.library.more", comment: "Show more pages"))
+                            .font(Theme.footnoteEmphasized).foregroundStyle(Theme.ink)
+                            .padding(.horizontal, 14).padding(.vertical, 7)
+                            .background(Theme.fill, in: Capsule())
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(model.isLoadingMore)
+                    .accessibilityIdentifier("knowledge.library.more")
+                }
+            }
+            .padding(.horizontal, 20).padding(.vertical, 12)
+        }
+    }
+
+    private var summaryLine: String {
+        let shown = String(format: NSLocalizedString("knowledge.library.shown", comment: "Pages shown of total"),
+                           model.entities.count, model.total)
+        let scope = knowledgeCountText("knowledge.count.meeting", meetingIDs.count)
+        guard omittedMeetings > 0 else { return shown + " · " + scope }
+        return shown + " · " + scope + " · "
+            + String(format: NSLocalizedString("knowledge.library.capped", comment: "Newest meetings only"), meetingIDs.count)
+    }
+
+    private func subtitle(_ entity: KnowledgePageRows.LibraryEntity) -> String {
+        let kind = NSLocalizedString("knowledge.entity_kind." + entity.kind.rawValue, comment: "Entity kind")
+        return kind + " · " + knowledgeCountText("knowledge.count.fact", entity.claimCount)
+    }
+
+    private func reload() async {
+        let ids = meetingIDs
+        await model.load(isEnabled: { settings.knowledgeEnabled },
+                         publish: { try await library.publishPending(meetingIDs: ids) },
+                         list: { try await library.entities(meetingIDs: ids, offset: $0) })
+    }
+
+    private func loadMore() async {
+        let ids = meetingIDs
+        await model.loadMore(isEnabled: { settings.knowledgeEnabled }, list: { try await library.entities(meetingIDs: ids, offset: $0) })
+    }
+}
+
+/// One entity's page, read from its stored row (or rebuilt from its claims when the row is stale) when it is opened.
+struct KnowledgeLibraryEntityView: View {
+    let entityID: UUID
+    let meetingIDs: Set<UUID>
+    let meetingTitles: [UUID: String]
+
+    private enum Phase { case loading, page(KnowledgeWikiPage), unavailable }
+
+    @Environment(KnowledgeCompilationCoordinator.self) private var coordinator
+    @Environment(AppSettings.self) private var settings
+    @State private var phase: Phase = .loading
+
+    var body: some View {
+        Group {
+            switch phase {
+            case .loading:
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            case let .page(page):
+                KnowledgeEntityPageView(page: page, meetingTitles: meetingTitles, opensRelatedViews: false)
+                    .navigationTitle(page.entity.name)
+                    .navigationBarTitleDisplayMode(.inline)
+            case .unavailable:
+                ContentUnavailableView {
+                    Label(NSLocalizedString("detail.knowledge.unavailable", comment: "Unavailable"), systemImage: "lock.doc")
+                } description: {
+                    Text(NSLocalizedString("knowledge.library.page_unavailable", comment: "Page gone"))
+                }
+            }
+        }
+        .knowledgeReadingSurface()
+        .task(id: entityID) {
+            guard settings.knowledgeEnabled else { phase = .unavailable; return }
+            do {
+                let page = try await KnowledgeLibraryCoordinator(compilation: coordinator).page(entityID: entityID, meetingIDs: meetingIDs)
+                guard !Task.isCancelled else { return }
+                phase = settings.knowledgeEnabled ? page.map(Phase.page) ?? .unavailable : .unavailable
+            } catch is CancellationError {
+                return
+            } catch {
+                phase = .unavailable
+            }
+        }
+    }
+}

@@ -41,6 +41,25 @@ final class KnowledgeSettingsUITests: XCTestCase {
         capture(app, named: "knowledge-settings-backfill-preview")
     }
 
+    func testKnowledgeSettingsShowsTheWholeLibraryStatusAndUpdatesItsPages() throws {
+        continueAfterFailure = false
+        let app = launch()
+        let settings = app.buttons["nav.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10)); settings.tap()
+        let knowledge = app.buttons["settings.link.knowledge"]
+        XCTAssertTrue(knowledge.waitForExistence(timeout: 10)); knowledge.tap()
+        let status = app.staticTexts["knowledge.settings.library.status"]
+        for _ in 0..<8 where !status.exists { app.swipeUp() }
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        let update = app.buttons["knowledge.settings.library.update"]
+        for _ in 0..<4 where !update.isHittable { app.swipeUp() }
+        update.tap()
+        // After an update nothing waits and the pages of the seeded knowledge are stored.
+        let current = NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "up to date", "page")
+        let done = expectation(for: current, evaluatedWith: status)
+        wait(for: [done], timeout: 15)
+    }
+
     func testKnowledgeSettingsExclusionsRemoveSourcesFromTheKnowledgePicker() throws {
         continueAfterFailure = false
         let app = launch()

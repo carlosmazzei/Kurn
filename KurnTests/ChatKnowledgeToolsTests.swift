@@ -225,13 +225,25 @@ struct ChatKnowledgeToolsTests {
         #expect(ChatKnowledgeGate.meetings(many, source: Self.source(), provider: .openAI) == nil)
     }
 
+    @Test func aReadCountsTheMeetingsThatHoldKnowledgeAndAnEntityReadCannotSay() throws {
+        let empty = UUID()
+        let wide = try KnowledgeBrowserRead(
+            meetingIDs: [Self.meeting, empty], wiki: Self.wiki(),
+            meetingTitles: [Self.meeting: "Weekly review", empty: "Empty"])
+        // A selected meeting nothing was compiled from is not counted: absent is not "never said".
+        #expect(wide.meetingIDs.count == 2 && wide.meetingsWithKnowledge == 1)
+        let narrow = try KnowledgeBrowserRead(
+            meetingIDs: [Self.meeting], wiki: Self.wiki(), meetingTitles: [Self.meeting: "Weekly review"], onlyEntity: Self.project)
+        #expect(narrow.meetingsWithKnowledge == nil)
+    }
+
     @Test func searchFindsClaimsAndAliasesWithTheirIDs() async throws {
         let output = try await run("search_knowledge", ["query": .string("portal")])
         #expect(!output.isError)
         #expect(output.content.hasPrefix("knowledge search results (best first; all matches):"))
         #expect(output.content.contains("entity \(Self.project.uuidString)"))
         #expect(output.content.contains("assertion \(Self.blocker.uuidString)"))
-        #expect(output.content.hasSuffix("revision: 7; meetings: 1"))
+        #expect(output.content.hasSuffix("revision: 7; meetings: 1; with knowledge: 1"))
         #expect(try await run("search_knowledge", ["query": .string("   ")]).isError)
         #expect(try await run("search_knowledge", ["query": .string("portal"), "extra": .bool(true)]).isError)
     }

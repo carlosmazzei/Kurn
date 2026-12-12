@@ -77,6 +77,11 @@ struct KnowledgeEntityResolutionTests {
         return try await f.store.entityResolutionSnapshot(meetingIDs: auth.meetingIDs, scope: scope, authorization: { auth })
     }
 
+    private func dirtySet(of revisionID: UUID, in f: Fixture) throws -> KnowledgeDirtySet {
+        let row = try #require(ModelContext(f.container).fetch(FetchDescriptor<KnowledgeRevision>(predicate: #Predicate { $0.id == revisionID })).first)
+        return KnowledgeDirtySet.decoding(row.dirtyEntitiesData)
+    }
+
     private func entityIDs(_ f: Fixture) throws -> [UUID] {
         let read = ModelContext(f.container)
         return try f.meetings.map { meeting in
@@ -120,11 +125,15 @@ struct KnowledgeEntityResolutionTests {
         let request = KnowledgeEntityMergeRequest(operationID: UUID(), sourceID: ids[0], targetID: ids[1], snapshot: before)
         let applied = try await f.store.mergeEntities(request, authorization: { access })
         #expect(try await f.store.mergeEntities(request, authorization: { access }) == applied)
+        // The merge revision names both identities, so both pages are rebuilt (K8.3).
+        let mergeDirty = try dirtySet(of: applied.revisionID, in: f)
+        #expect(mergeDirty.entityIDs == Set(ids[0...1]))
         let merged = try await snapshot(f)
         #expect(try KnowledgeEntityRedirectGraph.resolve(ids[0], nodes: merged.redirects) == ids[1])
         #expect(merged.entities.first?.aliases.contains("Example Portal") == true)
         let undone = try await f.store.undoEntityMerge(operationID: request.operationID, snapshot: merged, authorization: { access })
         #expect(undone.isUndo)
+        #expect(try dirtySet(of: undone.revisionID, in: f).entityIDs == Set(ids[0...1]))
         #expect(try await f.store.undoEntityMerge(operationID: request.operationID, snapshot: merged, authorization: { access }) == undone)
         let after = try await snapshot(f)
         #expect(after.redirects[ids[0]]?.targetID == nil)

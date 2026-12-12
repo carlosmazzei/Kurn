@@ -10,6 +10,8 @@ import SwiftData
 enum KnowledgePageRows {
     static let schemaVersion = 1
     static let pageByteLimit = 8 * 1_024 * 1_024
+    /// Page rows serve library-scale scopes (K8.5): one entity is read at a time, so the whole-snapshot bound is lifted.
+    static let libraryLimit = KnowledgeSourceSet.libraryMaximumMeetings
 
     struct Receipt: Equatable, Sendable {
         let upserted: Int
@@ -62,18 +64,89 @@ enum KnowledgePageRows {
                      container: ModelContainer) throws -> KnowledgeWikiPage? {
         let context = ModelContext(container)
         context.autosaveEnabled = false
-        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, in: context)
+        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, limit: libraryLimit, in: context)
         guard let policy = sources.first?.policyRevisionKey else { throw KnowledgeWikiStoreError.scopeDenied }
         return try page(entityID: entityID, scopeKey: try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: policy),
                         in: context)
+    }
+
+    /// What a publication must still find true: the scope's sources and policy, read without any claim. The snapshot's
+    /// wiki is empty because the page-row path projects the dirty entities itself.
+    static func expectation(meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization,
+                            container: ModelContainer) throws -> KnowledgeWikiProjectionSnapshot {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, limit: libraryLimit, in: context)
+        guard let policy = sources.first?.policyRevisionKey else { throw KnowledgeWikiStoreError.scopeDenied }
+        return KnowledgeWikiProjectionSnapshot(scope: scope, policyRevisionKey: policy, sources: KnowledgeEntityResolutionRows.tokens(sources),
+                                               wiki: KnowledgeWikiSnapshot(revision: try KnowledgeStoreRows.latestRevision(in: context),
+                                                                           entities: [], facts: []))
+    }
+
+    /// One line of the library's entity list, read from the stored pages without loading any claim.
+    struct LibraryEntity: Equatable, Sendable {
+        let id: UUID
+        let name: String
+        let kind: KnowledgeEntityKind
+        let claimCount: Int
+    }
+
+    /// The scope's stored entities, by normalized name then ID, `limit` from `offset`, and how many are stored in all.
+    /// Only the entity header and its claim count of each page are used, so listing never touches the canonical claims;
+    /// a row that is damaged or from another version is left out of the list (it is rebuilt by the page read).
+    static func entities(meetingIDs: Set<UUID>, scope: String, offset: Int, limit: Int, auth: KnowledgeWikiAuthorization,
+                         container: ModelContainer) throws -> (entities: [LibraryEntity], total: Int) {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, limit: libraryLimit, in: context)
+        guard let policy = sources.first?.policyRevisionKey else { throw KnowledgeWikiStoreError.scopeDenied }
+        let key = try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: policy)
+        let rows = try context.fetch(FetchDescriptor<KnowledgePageProjection>(predicate: #Predicate { $0.scopeKey == key }))
+        var all: [LibraryEntity] = []
+        for row in rows {
+            guard row.schemaVersion == schemaVersion, row.pageData.count <= pageByteLimit,
+                  let page = JSONStorage.decodeAuthoritative(KnowledgeWikiPage.self, from: row.pageData).decodedValue,
+                  page.entity.id == row.entityID else { continue }
+            all.append(LibraryEntity(id: page.entity.id, name: page.entity.name, kind: page.entity.kind,
+                                     claimCount: page.sections.reduce(0) { $0 + $1.entries.count }))
+        }
+        all.sort {
+            let left = KnowledgeEntityResolver.normalizedName($0.name)
+            let right = KnowledgeEntityResolver.normalizedName($1.name)
+            return left == right ? $0.id.uuidString < $1.id.uuidString : left < right
+        }
+        return (Array(all.dropFirst(max(0, offset)).prefix(max(0, limit))), all.count)
+    }
+
+    /// How many pages are stored for the scope and how many outbox revisions still wait for projection (K8.5 Settings).
+    /// `pendingIsEverything` says a waiting revision names no entity set, so the next publication rebuilds every page.
+    struct Status: Equatable, Sendable {
+        let storedPages: Int
+        let pendingRevisions: Int
+        let pendingIsEverything: Bool
+    }
+
+    static func status(meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization, container: ModelContainer) throws -> Status {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, limit: libraryLimit, in: context)
+        guard let policy = sources.first?.policyRevisionKey else { throw KnowledgeWikiStoreError.scopeDenied }
+        let key = try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: policy)
+        let stored = try context.fetchCount(FetchDescriptor<KnowledgePageProjection>(predicate: #Predicate { $0.scopeKey == key }))
+        let pending = try context.fetchCount(FetchDescriptor<KnowledgeRevision>(predicate: #Predicate { $0.projectionPending }))
+        let dirty = pending == 0 ? KnowledgeDirtySet.none : try KnowledgeWikiOutboxRows.pendingDirtySet(in: context)
+        return Status(storedPages: stored, pendingRevisions: pending, pendingIsEverything: dirty == .everything)
     }
 
     /// Brings the stored pages of `dirty` entities to the claims the sources hold now, in one transaction: pages whose
     /// digest moved are rewritten, those of an entity with no visible claim (or merged into another) are removed, the
     /// rest are left as they are. The expected sources and policy must still be the live ones, else `staleSnapshot`
     /// and nothing changes; a failed save rolls everything back, keeping the previous pages.
+    /// With `dirty` nil the set is the union of the pending revisions' sets, read in this same transaction, and the
+    /// revisions the sources cover are acknowledged with the pages (so a stale worker cannot acknowledge newer work:
+    /// anything committed after the transaction opened is not pending in it).
     static func publish(expectedSources: [KnowledgeEntityResolutionSnapshot.Source], expectedPolicyRevisionKey: String,
-                        scope: String, dirty: KnowledgeDirtySet, auth: KnowledgeWikiAuthorization,
+                        scope: String, dirty explicitDirty: KnowledgeDirtySet?, auth: KnowledgeWikiAuthorization,
                         container: ModelContainer, beforeSave: () throws -> Void) throws -> Receipt {
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -81,10 +154,11 @@ enum KnowledgePageRows {
             var receipt = Receipt(upserted: 0, deleted: 0, unchanged: 0)
             try context.transaction {
                 let meetingIDs = Set(expectedSources.map(\.meetingID))
-                let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, in: context)
+                let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, limit: libraryLimit, in: context)
                 guard KnowledgeEntityResolutionRows.tokens(sources) == expectedSources,
                       sources.first?.policyRevisionKey == expectedPolicyRevisionKey else { throw KnowledgeWikiStoreError.staleSnapshot }
                 let key = try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: expectedPolicyRevisionKey)
+                let dirty = try explicitDirty ?? KnowledgeWikiOutboxRows.pendingDirtySet(in: context)
                 let projected = try project(dirty: dirty, sources: sources, in: context)
                 let stored = try index(scopeKey: key, in: context)
                 let digests = try projected.mapValues { try KnowledgePageDigest.of($0) }
@@ -113,6 +187,7 @@ enum KnowledgePageRows {
                         context.delete(row)
                     }
                 }
+                if explicitDirty == nil { try KnowledgeWikiOutboxRows.acknowledgeCovered(sources: sources, in: context) }
                 try Task.checkCancellation()
                 try beforeSave()
                 try context.save()
@@ -123,6 +198,24 @@ enum KnowledgePageRows {
             context.rollback()
             throw error
         }
+    }
+
+    /// The page of one entity as the claims hold it now (K8.3 read path). The stored page is returned only when its
+    /// digest equals the digest of the page the entity read projects to; otherwise (none stored, stale, tampered) the
+    /// freshly projected page is returned, so a missing or damaged row costs time, never an answer. Nil when the
+    /// entity has no visible claim.
+    static func current(entityID: UUID, meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization,
+                        container: ModelContainer) throws -> (page: KnowledgeWikiPage, wasStored: Bool)? {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, limit: libraryLimit, in: context)
+        guard let policy = sources.first?.policyRevisionKey else { throw KnowledgeWikiStoreError.scopeDenied }
+        let snapshot = try KnowledgeWikiSourceRows.entitySnapshot(entityID: entityID, sources: sources, in: context)
+        guard let fresh = try KnowledgeWikiProjector.project(snapshot.wiki).first(where: { $0.entity.id == entityID }) else { return nil }
+        let key = try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: policy)
+        if let stored = try? page(entityID: entityID, scopeKey: key, in: context),
+           (try? KnowledgePageDigest.of(stored)) == (try? KnowledgePageDigest.of(fresh)) { return (stored, true) }
+        return (fresh, false)
     }
 
     /// The pages `dirty` entities project to now. For named entities each one is read through its own merge group, and

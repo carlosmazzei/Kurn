@@ -1552,6 +1552,24 @@
 
 // Knowledge source selection
 "knowledge.browser.choose_sources" = "Choose meetings";
+"knowledge.library.title" = "Whole library";
+"knowledge.settings.library.update" = "Update library pages";
+"knowledge.settings.library.detail" = "Brings the stored pages of your newest meetings, up to %d, up to date. Nothing is sent anywhere and no model is used.";
+"knowledge.settings.library.loading" = "Reading…";
+"knowledge.settings.library.updating" = "Updating pages…";
+"knowledge.settings.library.failed" = "The library status is unavailable.";
+"knowledge.settings.library.current" = "up to date";
+"knowledge.settings.library.all" = "every page will be rebuilt";
+"knowledge.settings.library.waiting.one" = "%d update waiting";
+"knowledge.settings.library.waiting.other" = "%d updates waiting";
+"knowledge.library.open" = "Read the whole library";
+"knowledge.library.open_detail" = "Lists every entity from your newest meetings, up to %d, and opens each page on its own. Timeline, graph, comparison and sources need a chosen set of up to %d meetings.";
+"knowledge.library.empty" = "No pages yet";
+"knowledge.library.empty_detail" = "Pages appear once your meetings have been compiled into the wiki. You can also rebuild them in Settings.";
+"knowledge.library.shown" = "%d of %d pages";
+"knowledge.library.capped" = "newest %d only";
+"knowledge.library.more" = "Show more";
+"knowledge.library.page_unavailable" = "This page is no longer available.";
 "knowledge.browser.choose_sources_detail" = "Up to 16 meetings at a time.";
 "knowledge.browser.disabled_title" = "A wiki of your meetings";
 "knowledge.browser.disabled_detail" = "The AI reads the transcripts and keeps pages about people, projects and decisions, each fact with the line it came from. It works on this device.";

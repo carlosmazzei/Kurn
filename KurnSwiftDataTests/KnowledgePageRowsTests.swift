@@ -132,4 +132,134 @@ extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
         }
         await #expect(throws: KnowledgeWikiStoreError.unsupportedProjection) { try await publishPages(f, token) }
     }
+
+    @Test func eachCommitRecordsTheEntitiesItTouchedAndLegacyRevisionsReadAsEverything() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        try await compile(f, meetingID: f.meetings[1].id, withAction: true, withBlock: true)
+        let read = ModelContext(f.container)
+        let revisions = try read.fetch(FetchDescriptor<KnowledgeRevision>(sortBy: [SortDescriptor(\KnowledgeRevision.number)]))
+        #expect(revisions.count == 2)
+        let assertions = try read.fetch(FetchDescriptor<KnowledgeAssertion>())
+        for revision in revisions {
+            let named = try #require(KnowledgeDirtySet.decoding(revision.dirtyEntitiesData).entityIDs)
+            let touched = Set(assertions.filter { $0.revisionID == revision.id }.flatMap { [$0.subjectEntityID, $0.objectEntityID].compactMap { $0 } })
+            #expect(!named.isEmpty && named == touched)
+        }
+        // Another meeting's entities are not touched, so their pages are left alone.
+        let first = try #require(KnowledgeDirtySet.decoding(revisions[0].dirtyEntitiesData).entityIDs)
+        let second = try #require(KnowledgeDirtySet.decoding(revisions[1].dirtyEntitiesData).entityIDs)
+        #expect(first.isDisjoint(with: second))
+        let pending = try KnowledgeWikiOutboxRows.pendingDirtySet(in: read)
+        #expect(pending.entityIDs == first.union(second))
+        // A revision written before the field existed (or one that cannot name its entities) means everything.
+        let legacy = try #require(try f.context.fetch(FetchDescriptor<KnowledgeRevision>()).first)
+        legacy.dirtyEntitiesData = nil
+        try f.context.save()
+        #expect(try KnowledgeWikiOutboxRows.pendingDirtySet(in: ModelContext(f.container)).isEverything)
+    }
+
+    @Test func publishingThePendingSetRebuildsOnlyWhatChangedAndAcknowledgesExactlyThoseRevisions() async throws {
+        let f = try fixture(count: 2)
+        let auth = f.auth
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        let first = try await snapshot(f)
+        let firstReceipt = try await f.store.publishPendingWikiPages(first, authorization: { auth })
+        #expect(firstReceipt.upserted == (try KnowledgeWikiProjector.project(first.wiki)).count)
+        #expect(try await f.store.pendingProjection() == nil)
+        try await compile(f, meetingID: f.meetings[1].id, withAction: true, withBlock: true)
+        let second = try await snapshot(f)
+        let full = try KnowledgeWikiProjector.project(second.wiki)
+        let receipt = try await f.store.publishPendingWikiPages(second, authorization: { auth })
+        // Only the second meeting's entities were rebuilt; the first meeting's pages were left as they were.
+        #expect(receipt.upserted > 0 && receipt.upserted < full.count && receipt.deleted == 0)
+        #expect(try await f.store.pendingProjection() == nil)
+        for page in full {
+            let stored = try #require(await f.store.storedWikiPage(entityID: page.entity.id, meetingIDs: f.ids, scope: second.scope,
+                                                                    authorization: { auth }))
+            #expect(stored.entity == page.entity && stored.sections == page.sections)
+        }
+        #expect(try await f.store.publishPendingWikiPages(second, authorization: { auth }).upserted == 0)
+    }
+
+    @Test func aFailedPendingPublicationKeepsTheRevisionsPending() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        let token = try await snapshot(f)
+        await #expect(throws: Boom.self) { try await publishPendingPages(f, token) { throw Boom() } }
+        #expect(try await f.store.pendingProjection() != nil)
+        #expect(try rows(f, try scopeKey(f, token)).isEmpty)
+    }
+
+    @Test func theCurrentPageFallsBackToTheClaimsWhenTheStoredRowIsMissingOrDamaged() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        let token = try await snapshot(f)
+        let auth = f.auth
+        let expected = try #require(try KnowledgeWikiProjector.project(token.wiki).first)
+        let id = expected.entity.id
+        // Nothing stored yet: rebuilt.
+        let rebuilt = try #require(await f.store.currentWikiPage(entityID: id, meetingIDs: f.ids, scope: token.scope, authorization: { auth }))
+        #expect(rebuilt.entity == expected.entity && rebuilt.sections == expected.sections)
+        _ = try await f.store.publishPendingWikiPages(token, authorization: { auth })
+        let key = try scopeKey(f, token)
+        let row = try #require(f.context.fetch(FetchDescriptor<KnowledgePageProjection>(predicate: #Predicate { $0.scopeKey == key && $0.entityID == id })).first)
+        row.pageData = Data([9, 9])
+        try f.context.save()
+        let healed = try #require(await f.store.currentWikiPage(entityID: id, meetingIDs: f.ids, scope: token.scope, authorization: { auth }))
+        #expect(healed.sections == expected.sections)
+        // An entity the sources do not show is refused, never reported as empty.
+        await #expect(throws: KnowledgeEntityStoreError.scopeDenied) {
+            try await f.store.currentWikiPage(entityID: UUID(), meetingIDs: f.ids, scope: token.scope, authorization: { auth })
+        }
+    }
+
+    private func publishPendingPages(_ f: Fixture, _ token: KnowledgeWikiProjectionSnapshot,
+                                     beforeSave: @escaping @Sendable () throws -> Void) async throws -> KnowledgePageRows.Receipt {
+        let auth = f.auth
+        return try await f.store.publishPendingWikiPages(token, authorization: { auth }, beforeSave: beforeSave)
+    }
+
+    @Test func aLibraryPastSixteenMeetingsPublishesListsAndReadsPagesOneEntityAtATime() async throws {
+        let count = KnowledgeSourceSet.maximumMeetings + 4
+        let f = try fixture(count: count)
+        let auth = f.auth
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        try await compile(f, meetingID: f.meetings[count - 1].id, withAction: true, withBlock: true)
+        // The whole-snapshot readers still refuse more than 16 meetings.
+        await #expect(throws: KnowledgeWikiStoreError.scopeDenied) {
+            try await f.store.wikiProjectionSnapshot(meetingIDs: f.ids, scope: "workspace", authorization: { auth })
+        }
+        // Page rows serve the library: named entities only, never the full snapshot.
+        let waiting = try await f.store.libraryStatus(meetingIDs: f.ids, scope: "workspace", authorization: { auth })
+        #expect(waiting.storedPages == 0 && waiting.pendingRevisions > 0)
+        let token = try await librarySnapshot(f)
+        let receipt = try await f.store.publishPendingWikiPages(token, authorization: { auth })
+        #expect(receipt.upserted > 0)
+        #expect(try await f.store.pendingProjection() == nil)
+        let listed = try await f.store.libraryEntities(meetingIDs: f.ids, scope: "workspace", offset: 0, limit: 100, authorization: { auth })
+        #expect(listed.total == receipt.upserted && listed.entities.count == listed.total)
+        #expect(listed.entities.allSatisfy { $0.claimCount > 0 })
+        let names = listed.entities.map { KnowledgeEntityResolver.normalizedName($0.name) }
+        #expect(names == names.sorted())
+        let paged = try await f.store.libraryEntities(meetingIDs: f.ids, scope: "workspace", offset: 1, limit: 2, authorization: { auth })
+        #expect(paged.entities == Array(listed.entities.dropFirst().prefix(2)) && paged.total == listed.total)
+        let target = try #require(listed.entities.first)
+        let page = try #require(await f.store.currentWikiPage(entityID: target.id, meetingIDs: f.ids, scope: "workspace", authorization: { auth }))
+        #expect(page.entity.id == target.id)
+        // Settings reads the same counts without a claim: all pages stored, nothing waiting after publication.
+        let settled = try await f.store.libraryStatus(meetingIDs: f.ids, scope: "workspace", authorization: { auth })
+        #expect(settled == .init(storedPages: listed.total, pendingRevisions: 0, pendingIsEverything: false))
+        // Past the library ceiling a set is refused, never truncated.
+        let tooMany = Set((0...KnowledgeSourceSet.libraryMaximumMeetings).map { _ in UUID() })
+        await #expect(throws: KnowledgeWikiStoreError.scopeDenied) {
+            try await f.store.libraryEntities(meetingIDs: tooMany, scope: "workspace", authorization: { auth })
+        }
+    }
+
+    /// The expected sources and policy of a library scope, without reading a claim (the page-row path needs no snapshot).
+    private func librarySnapshot(_ f: Fixture) async throws -> KnowledgeWikiProjectionSnapshot {
+        let auth = f.auth
+        return try await f.store.libraryProjectionToken(meetingIDs: f.ids, scope: "workspace", authorization: { auth })
+    }
 }
