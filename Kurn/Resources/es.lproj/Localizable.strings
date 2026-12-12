@@ -54,7 +54,8 @@
 "error.resource_unavailable" = "No se puede continuar: %@";
 "error.resource_low_storage" = "libera al menos %@ de almacenamiento antes de continuar. Disponible ahora: %@.";
 "error.resource_disk_full" = "el dispositivo se quedó sin almacenamiento disponible.";
-"error.resource_memory_pressure" = "el dispositivo indicó poca memoria disponible. Cierra otras apps o libera espacio e inténtalo de nuevo.";
+"error.resource_memory_pressure" = "el dispositivo indicó poca memoria disponible. Cierra otras apps (como mapas o navegación) e inténtalo de nuevo en un minuto.";
+"error.resource_thermal" = "el dispositivo está demasiado caliente para transcribir ahora. Déjalo enfriar unos minutos (desconecta el cargador y evita el sol) e inténtalo de nuevo.";
 "error.authentication_required" = "Se requiere autenticación para acceder a tus grabaciones.";
 "error.authentication_failed" = "Error de autenticación: %@";
 "error.keychain_access_failed" = "No se pudo acceder a tu credencial guardada en este momento (%@). Inténtalo de nuevo.";

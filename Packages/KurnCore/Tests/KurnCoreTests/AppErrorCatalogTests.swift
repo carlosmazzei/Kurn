@@ -40,6 +40,7 @@ struct AppErrorCatalogTests {
         .modelDownloadRequired(detail),
         .modelDownloadFailed(detail),
         .resourceUnavailable(detail),
+        .resourcePressure(detail),
         .authenticationRequired,
         .authenticationFailed(detail),
         .authenticationNotAvailable,
@@ -90,6 +91,7 @@ struct AppErrorCatalogTests {
             #expect(action == .retry || action == .freeSpace, "\(error.logCode) can be retried from the UI")
         }
         #expect(AppError.resourceUnavailable(Self.detail).recoveryAction == .freeSpace)
+        #expect(AppError.resourcePressure(Self.detail).recoveryAction == .retry)
     }
 
     @Test func nonRetryableErrorsNeverOfferARetry() {

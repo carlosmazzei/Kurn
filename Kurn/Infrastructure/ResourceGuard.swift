@@ -52,9 +52,13 @@ enum ResourceGuard {
             thermalState: ProcessInfo.processInfo.thermalState
         )
         guard state.isHealthy(now: clock.now) else {
-            throw AppError.resourceUnavailable(
-                NSLocalizedString("error.resource_memory_pressure", comment: "Low memory")
-            )
+            // Heat and memory both clear by waiting, never by freeing storage,
+            // so they are worded apart from `resourceUnavailable` (low disk).
+            let key = state.isThermallyBlockedNow
+                ? "error.resource_thermal"
+                : "error.resource_memory_pressure"
+            AppLog.transcription.atError.error("resource: admission refused cause=\(state.isThermallyBlockedNow ? "thermal" : "memory_warning", privacy: .public)")
+            throw AppError.resourcePressure(NSLocalizedString(key, comment: "Device too hot or low on memory"))
         }
         #endif
     }
@@ -281,6 +285,8 @@ struct MemoryPressureState: Equatable, Sendable {
     /// not blocking — it is iOS's normal "working hard" state during any
     /// real transcription, and treating it as pressure would fire on
     /// nearly every long recording.
+    var isThermallyBlockedNow: Bool { isThermallyBlocked }
+
     private var isThermallyBlocked: Bool {
         switch thermalState {
         case .serious, .critical: return true

@@ -54,7 +54,8 @@
 "error.resource_unavailable" = "Impossibile continuare: %@";
 "error.resource_low_storage" = "libera almeno %@ di spazio prima di continuare. Disponibile ora: %@.";
 "error.resource_disk_full" = "il dispositivo ha esaurito lo spazio disponibile.";
-"error.resource_memory_pressure" = "il dispositivo segnala poca memoria disponibile. Chiudi altre app o libera spazio, poi riprova.";
+"error.resource_memory_pressure" = "il dispositivo segnala poca memoria disponibile. Chiudi altre app (come mappe o navigazione) e riprova tra un minuto.";
+"error.resource_thermal" = "il dispositivo è troppo caldo per trascrivere ora. Lascialo raffreddare per qualche minuto (scollega il caricabatterie ed evita il sole), poi riprova.";
 "error.authentication_required" = "È richiesta l'autenticazione per accedere alle tue registrazioni.";
 "error.authentication_failed" = "Autenticazione non riuscita: %@";
 "error.keychain_access_failed" = "Impossibile accedere alla credenziale salvata in questo momento (%@). Riprova.";
