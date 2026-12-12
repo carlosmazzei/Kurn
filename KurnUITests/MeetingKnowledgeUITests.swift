@@ -309,6 +309,27 @@ final class MeetingKnowledgeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["knowledge.browser.claim"].firstMatch.waitForExistence(timeout: 10))
     }
 
+    /// K7.5/K4: the graph fixture links the portal and its platform team, so
+    /// the home offers one community, and the community page is a door into
+    /// the graph centred on its leading entity.
+    func testCommunitiesOpenFromHomeAndLeadToTheGraph() throws {
+        continueAfterFailure = false
+        let app = launch(prototype: true, graph: true)
+        let open = app.buttons["knowledge.browser.communities"]
+        XCTAssertTrue(open.waitForExistence(timeout: 15))
+        open.tap()
+        let row = app.buttons["knowledge.browser.community"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+        capture(app, named: "knowledge-communities")
+        row.tap()
+        XCTAssertTrue(app.buttons["knowledge.browser.community.member"].firstMatch.waitForExistence(timeout: 10))
+        capture(app, named: "knowledge-community-page")
+        app.buttons["knowledge.browser.community.graph"].tap()
+        XCTAssertTrue(app.buttons["knowledge.graph.node"].firstMatch.waitForExistence(timeout: 10))
+        capture(app, named: "knowledge-community-graph")
+    }
+
     func testEntityComparesTwoDates() throws {
         continueAfterFailure = false
         let app = launch(prototype: true)

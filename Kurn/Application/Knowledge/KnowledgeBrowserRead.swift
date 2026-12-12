@@ -11,12 +11,16 @@ enum KnowledgeBrowserRoute: Hashable, Sendable {
     case compare(UUID)
     /// The relationships around an entity (K4.3), from the same pages.
     case graph(UUID)
+    /// The communities of the same pages (K7.5), computed on read.
+    case communities
+    /// One community, addressed by its member hash.
+    case community(String)
     case evidence(assertionID: UUID, evidenceID: UUID)
     case transcript(assertionID: UUID, evidenceID: UUID)
 
     var evidenceSelection: KnowledgeEvidenceSelection? {
         switch self {
-        case .entity, .timeline, .compare, .graph: nil
+        case .entity, .timeline, .compare, .graph, .communities, .community: nil
         case let .evidence(assertionID, evidenceID), let .transcript(assertionID, evidenceID):
             KnowledgeEvidenceSelection(assertionID: assertionID, evidenceID: evidenceID)
         }

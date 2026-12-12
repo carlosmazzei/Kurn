@@ -217,7 +217,7 @@ struct KnowledgeBrowserView: View {
         case nil:
             Group {
                 if searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    KnowledgeHomeView(read: read, scopeLabel: scopeLabel,
+                    KnowledgeHomeView(read: read, scopeLabel: scopeLabel, showsCommunities: hasCommunities(read),
                                       onChooseSources: onChooseSources, onOpenReview: { showingReview = true })
                 } else {
                     KnowledgeSearchResultsView(query: searchQuery,
@@ -241,19 +241,55 @@ struct KnowledgeBrowserView: View {
             if read.pages.contains(where: { $0.entity.id == id }) {
                 KnowledgeGraphView(read: read, entityID: id, service: graphService, onChooseSources: onChooseSources)
             } else { KnowledgeBrowserUnavailable(scopeText: scopeChipText, onChooseSources: onChooseSources) }
-        case .evidence:
-            if let source = read.selectedEvidence {
+        case .communities, .community:
+            communityDestination(route!, read: read)
+        case .evidence, .transcript:
+            evidenceDestination(route!, read: read)
+        }
+    }
+
+    /// The selected evidence as a detail card or inside its source transcript;
+    /// a scope with no selected evidence is unavailable.
+    @ViewBuilder
+    private func evidenceDestination(_ route: KnowledgeBrowserRoute, read: KnowledgeBrowserRead) -> some View {
+        if let source = read.selectedEvidence {
+            switch route {
+            case .evidence:
                 KnowledgeEvidenceDetailView(source: source, isPlaying: model.isPlaying, isLoadingAudio: model.isLoadingAudio) {
                     if model.isPlaying { model.stopAudio() } else { playRequest += 1 }
                 }
-            } else { KnowledgeBrowserUnavailable(scopeText: scopeChipText, onChooseSources: onChooseSources) }
-        case .transcript:
-            if let source = read.selectedEvidence {
+            default:
                 KnowledgeSourceTranscriptView(source: source, isPlaying: model.isPlaying, isLoadingAudio: model.isLoadingAudio) {
                     if model.isPlaying { model.stopAudio() } else { playRequest += 1 }
                 }
+            }
+        } else { KnowledgeBrowserUnavailable(scopeText: scopeChipText, onChooseSources: onChooseSources) }
+    }
+
+    /// The communities list and one community's page; an unknown member hash
+    /// resolves to the same unavailable state as every gone route target.
+    @ViewBuilder
+    private func communityDestination(_ route: KnowledgeBrowserRoute, read: KnowledgeBrowserRead) -> some View {
+        switch route {
+        case .communities:
+            if let partition = graphService.partition(in: read),
+               let overview = KnowledgeCommunityPresentation.overview(read: read, partition: partition) {
+                KnowledgeCommunitiesView(overview: overview)
             } else { KnowledgeBrowserUnavailable(scopeText: scopeChipText, onChooseSources: onChooseSources) }
+        case let .community(memberHash):
+            if let partition = graphService.partition(in: read),
+               let detail = KnowledgeCommunityPresentation.detail(read: read, memberHash: memberHash, partition: partition) {
+                KnowledgeCommunityPageView(detail: detail, meetingTitles: read.meetingTitles)
+            } else { KnowledgeBrowserUnavailable(scopeText: scopeChipText, onChooseSources: onChooseSources) }
+        default:
+            KnowledgeBrowserUnavailable(scopeText: scopeChipText, onChooseSources: onChooseSources)
         }
+    }
+
+    /// Whether this read has any community to list: the service detects the
+    /// partition once per scope, so asking here is cheap.
+    private func hasCommunities(_ read: KnowledgeBrowserRead) -> Bool {
+        graphService.partition(in: read).map { !$0.isEmpty } ?? false
     }
 
     /// The entity page reads like a wiki page with its large title.
@@ -270,6 +306,13 @@ struct KnowledgeBrowserView: View {
         case .timeline: return KnowledgeBrowserCopy.text("timeline")
         case .compare: return KnowledgeComparePresentation.copy("title")
         case .graph: return KnowledgeGraphPresentation.copy("title")
+        case .communities: return KnowledgeBrowserCopy.text("communities")
+        case let .community(memberHash):
+            if case let .loaded(read) = state, let partition = graphService.partition(in: read),
+               let row = KnowledgeCommunityPresentation.overview(read: read, partition: partition)?
+                   .rows.first(where: { $0.memberHash == memberHash }),
+               !row.title.isEmpty { return row.title }
+            return KnowledgeBrowserCopy.text("community")
         case .evidence: return KnowledgeBrowserCopy.text("evidence")
         case .transcript: return KnowledgeBrowserCopy.text("transcript")
         case nil: return KnowledgeBrowserCopy.text("title")
@@ -325,6 +368,9 @@ struct KnowledgeBrowserUnavailable: View {
 struct KnowledgeHomeView: View {
     let read: KnowledgeBrowserRead
     var scopeLabel: String = ""
+    /// Whether the scope's pages form at least one community (K7.5); the
+    /// browser computes it once per read through the graph query service.
+    var showsCommunities = false
     var onChooseSources: (() -> Void)?
     var onOpenReview: (() -> Void)?
 
@@ -433,6 +479,17 @@ struct KnowledgeHomeView: View {
                 }
             }
             .accessibilityIdentifier("knowledge.browser.timeline")
+            if showsCommunities {
+                Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true)
+                KnowledgeLinkCard(route: KnowledgeBrowserRoute.communities) {
+                    HStack(spacing: 12) {
+                        KnowledgeIconWell(systemImage: "circle.hexagongrid")
+                        Text(KnowledgeBrowserCopy.text("communities"))
+                            .font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
+                    }
+                }
+                .accessibilityIdentifier("knowledge.browser.communities")
+            }
             if let root = mostMentionedPage {
                 Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true)
                 KnowledgeLinkCard(route: KnowledgeBrowserRoute.graph(root.entity.id)) {

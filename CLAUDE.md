@@ -3958,7 +3958,19 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   detect, on publication and on every read). The reader's copy (`readableCommunityNarratives`) needs the sources and the
   policy revision to match but not the global canonical revision, so compiling an unrelated meeting does not hide it. `KnowledgeBrowserRead.communityNarratives` carries them and `get_community`
   prints one first (`- overview n | text | cited assertions`, neutralized, labelled not evidence) only while
-  `isCurrent` holds for the community it detects now. Not yet: a page for them in the reader, and the measured churn bound.
+  `isCurrent` holds for the community it detects now.
+- **Reader page (K7.5, K4 entry point).** Knowledge Home's Explore group offers "Communities" when the scope's pages
+  form at least one: `KnowledgeBrowserRoute.communities` lists them largest first (`KnowledgeCommunitiesView`, title =
+  up to three leader names, "N members · M claims", a header with the linked and isolated counts and an unsettled note,
+  a footnote saying they are orientation, never evidence) and `.community(memberHash)` opens one
+  (`KnowledgeCommunityPageView`): the still-current generated overview in the entity page's narrative pattern, the
+  members (leaders first, with a Leader chip and "claims inside"), the claims between them (first 50, then a count) and a
+  toolbar link into the Graph Explorer centred on the first leader. `KnowledgeCommunityPresentation` (pure) derives
+  rows and detail from a partition; `KnowledgeGraphQueryService.partition(in:)` detects it once per scope beside the
+  graph index (a refused partition is cached too) and resets it with the scope, so neither home nor title re-run
+  label propagation per render. An unknown hash resolves to the reader's unavailable state. Churn is measured
+  (`KnowledgeCommunityChurnTests`): 2.4% of placed identities moved per added meeting on average, at most 3
+  communities regenerated, with a worst single step of 0.58, so there is no tight per-meeting bound.
 
 ### Knowledge source set (K8.1)
 
