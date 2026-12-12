@@ -1259,7 +1259,14 @@ whole.
   how many of them are compiled (`get_coverage`), so "absent" is never read as "never said" at library scale.
   Started: every knowledge tool's footer reads `revision: R; meetings: N; with knowledge: M` (`KnowledgeBrowserRead.meetingsWithKnowledge`,
   the selected meetings holding a visible claim; omitted for an entity read, which cannot say). The index-backed brief and list paging remain.
-- **K8.5 · Reader and Settings.** Knowledge Home gains a "Whole library" scope next to the explicit picker, loading
+- **K8.5 · Reader and Settings.** *Store layer done:* `KnowledgeSourceSet.libraryMaximumMeetings` (256) lifts the cap
+  for the page-row path only (publish, read, listing); `KnowledgeStore.libraryEntities` pages the stored entities
+  (name, kind, claim count, read from the page rows without touching a claim), `libraryProjectionToken` reads the sources
+  and policy a publication rechecks, and the whole-snapshot readers, search, prompts and tools keep 16. A full
+  rebuild of a library past the projector's bounds is still refused, so pages are published from named dirty sets.
+  *Not built:* the reader screen, the "Whole library" scope control, the Settings coverage and queue rows, and calling the
+  publication from the app (the library scope must be authorized from `KnowledgeControls`).
+  Original scope: Knowledge Home gains a "Whole library" scope next to the explicit picker, loading
   entity pages lazily; Settings shows library coverage and queued work. No new default: whole-library reading stays
   an explicit choice, and an unreadable or oversized scope fails closed.
 

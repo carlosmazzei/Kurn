@@ -21,6 +21,25 @@ extension KnowledgeStore {
         try await publishWikiPages(snapshot, dirty: nil, authorization: authorization, beforeSave: beforeSave)
     }
 
+    /// The sources and policy a library publication will recheck, without reading a claim.
+    func libraryProjectionToken(meetingIDs: Set<UUID>, scope: String,
+                                authorization: @Sendable () async -> KnowledgeWikiAuthorization) async throws -> KnowledgeWikiProjectionSnapshot {
+        let auth = await authorization()
+        try Task.checkCancellation()
+        return try KnowledgePageRows.expectation(meetingIDs: meetingIDs, scope: scope, auth: auth, container: modelContainer)
+    }
+
+    /// A page of the library's stored entity list (K8.5): names, kinds and claim counts only, up to
+    /// `KnowledgeSourceSet.libraryMaximumMeetings` meetings. Empty until pages are published for the scope.
+    func libraryEntities(meetingIDs: Set<UUID>, scope: String, offset: Int = 0, limit: Int = 50,
+                         authorization: @Sendable () async -> KnowledgeWikiAuthorization) async throws
+        -> (entities: [KnowledgePageRows.LibraryEntity], total: Int) {
+        let auth = await authorization()
+        try Task.checkCancellation()
+        return try KnowledgePageRows.entities(meetingIDs: meetingIDs, scope: scope, offset: offset, limit: limit, auth: auth,
+                                              container: modelContainer)
+    }
+
     /// One entity's page, stored when still valid and rebuilt from its claims otherwise (K8.3).
     func currentWikiPage(entityID: UUID, meetingIDs: Set<UUID>, scope: String,
                          authorization: @Sendable () async -> KnowledgeWikiAuthorization) async throws -> KnowledgeWikiPage? {
