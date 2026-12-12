@@ -63,7 +63,8 @@ extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
         for page in full {
             let stored = try #require(await f.store.storedWikiPage(entityID: page.entity.id, meetingIDs: f.ids, scope: token.scope,
                                                                     authorization: { auth }))
-            #expect(stored == page)
+            // An unchanged page keeps the revision it was written at: it is not part of the digest.
+            #expect(stored.entity == page.entity && stored.sections == page.sections)
         }
         #expect(try rows(f, key).count == full.count)
     }
