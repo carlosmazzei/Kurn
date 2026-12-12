@@ -1245,7 +1245,12 @@ whole.
     separate index job: the index is derived from the scope's page rows (their `claimDigest`), so nothing that enumerates
     `.projection` jobs sees a second kind. The scope key joins the scope, the meeting set and the policy revision, and a
     publication drops rows of the same sources under an older policy. It reads only the meetings `sources` accepts
-    (16 today), so nothing calls it yet. Not built: the dirty set in the outbox, the read path and fallback.
+    (16 today), so nothing calls it yet. The dirty set is recorded in the outbox: `KnowledgeRevision.dirtyEntitiesData` (an optional
+    `KnowledgeDirtySet` JSON, added inside the unreleased V8 so no new stage) is written in the same transaction as a
+    compilation commit (subjects and objects of the assertions it adds or retracts) and as a merge or its undo (both
+    identities), each closed over merge groups; a missing, unreadable or unbounded set reads as everything, and a deletion
+    bump stays unset (it is not pending). `KnowledgeWikiOutboxRows.pendingDirtySet` unions the pending revisions. Not built:
+    publication driven by that set, the read path and fallback.
 - **K8.4 · Tools and brief for a library.** `knowledge_brief` reads the index (busiest entities, open actions,
   latest changes) instead of a snapshot; list tools page; every answer says how many meetings the scope covers and
   how many of them are compiled (`get_coverage`), so "absent" is never read as "never said" at library scale.

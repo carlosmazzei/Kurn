@@ -55,7 +55,7 @@ extension KnowledgeStoreRows {
                         count + item.documents.reduce(0) { $0 + $1.assertions.count }
                     }, createdAt: now)
                 context.insert(revision)
-                try KnowledgeStoreRows.retirePrevious(identity: identity, current: current, at: now, in: context)
+                let retracted = try KnowledgeStoreRows.retirePrevious(identity: identity, current: current, at: now, in: context)
                 let provenance = try KnowledgeStoreRows.insert(validated, snapshot: current, revisionID: revision.id,
                     extractorVersion: request.extractorVersion, at: now, in: context)
                 let provenanceData = try authoritativeData(provenance)
@@ -63,6 +63,7 @@ extension KnowledgeStoreRows {
                     KnowledgeCommitProvenance.Coverage(recordingID: item.source.id,
                         examinedSegmentIDs: item.source.segments.map { $0.id.uuidString.lowercased() })
                 })
+                try recordDirtyEntities(of: revision, retracted: retracted, in: context)
                 job.checkpointData = provenanceData
                 job.coverageData = coverageData
                 job.strategyRaw = validated.contains { $0.compilation.strategy == "blocks" } ? "blocks" : "fullContext"
@@ -81,6 +82,20 @@ extension KnowledgeStoreRows {
             context.rollback()
             throw error
         }
+    }
+
+    /// The entities this commit added or retracted a claim about. Saved with the revision in the same transaction:
+    /// nothing is saved here, so a failed save still rolls the whole commit back.
+    private static func recordDirtyEntities(of revision: KnowledgeRevision, retracted: Set<UUID>,
+                                            in context: ModelContext) throws {
+        let revisionID = revision.id
+        let added = try context.fetch(FetchDescriptor<KnowledgeAssertion>(predicate: #Predicate { $0.revisionID == revisionID }))
+        var ids = retracted
+        for assertion in added {
+            ids.insert(assertion.subjectEntityID)
+            if let object = assertion.objectEntityID { ids.insert(object) }
+        }
+        KnowledgeWikiOutboxRows.record(touching: ids, on: revision, in: context)
     }
 
     static func completedReceipt(_ job: KnowledgeJob, identity: KnowledgeCompilationIdentity,

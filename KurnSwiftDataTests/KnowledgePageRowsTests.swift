@@ -132,4 +132,30 @@ extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
         }
         await #expect(throws: KnowledgeWikiStoreError.unsupportedProjection) { try await publishPages(f, token) }
     }
+
+    @Test func eachCommitRecordsTheEntitiesItTouchedAndLegacyRevisionsReadAsEverything() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        try await compile(f, meetingID: f.meetings[1].id, withAction: true, withBlock: true)
+        let read = ModelContext(f.container)
+        let revisions = try read.fetch(FetchDescriptor<KnowledgeRevision>(sortBy: [SortDescriptor(\KnowledgeRevision.number)]))
+        #expect(revisions.count == 2)
+        let assertions = try read.fetch(FetchDescriptor<KnowledgeAssertion>())
+        for revision in revisions {
+            let named = try #require(KnowledgeDirtySet.decoding(revision.dirtyEntitiesData).entityIDs)
+            let touched = Set(assertions.filter { $0.revisionID == revision.id }.flatMap { [$0.subjectEntityID, $0.objectEntityID].compactMap { $0 } })
+            #expect(!named.isEmpty && named == touched)
+        }
+        // Another meeting's entities are not touched, so their pages are left alone.
+        let first = try #require(KnowledgeDirtySet.decoding(revisions[0].dirtyEntitiesData).entityIDs)
+        let second = try #require(KnowledgeDirtySet.decoding(revisions[1].dirtyEntitiesData).entityIDs)
+        #expect(first.isDisjoint(with: second))
+        let pending = try KnowledgeWikiOutboxRows.pendingDirtySet(in: read)
+        #expect(pending.entityIDs == first.union(second))
+        // A revision written before the field existed (or one that cannot name its entities) means everything.
+        let legacy = try #require(try f.context.fetch(FetchDescriptor<KnowledgeRevision>()).first)
+        legacy.dirtyEntitiesData = nil
+        try f.context.save()
+        #expect(try KnowledgeWikiOutboxRows.pendingDirtySet(in: ModelContext(f.container)).isEverything)
+    }
 }
