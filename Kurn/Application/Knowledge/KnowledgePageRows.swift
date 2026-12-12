@@ -72,8 +72,11 @@ enum KnowledgePageRows {
     /// digest moved are rewritten, those of an entity with no visible claim (or merged into another) are removed, the
     /// rest are left as they are. The expected sources and policy must still be the live ones, else `staleSnapshot`
     /// and nothing changes; a failed save rolls everything back, keeping the previous pages.
+    /// With `dirty` nil the set is the union of the pending revisions' sets, read in this same transaction, and the
+    /// revisions the sources cover are acknowledged with the pages (so a stale worker cannot acknowledge newer work:
+    /// anything committed after the transaction opened is not pending in it).
     static func publish(expectedSources: [KnowledgeEntityResolutionSnapshot.Source], expectedPolicyRevisionKey: String,
-                        scope: String, dirty: KnowledgeDirtySet, auth: KnowledgeWikiAuthorization,
+                        scope: String, dirty explicitDirty: KnowledgeDirtySet?, auth: KnowledgeWikiAuthorization,
                         container: ModelContainer, beforeSave: () throws -> Void) throws -> Receipt {
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -85,6 +88,7 @@ enum KnowledgePageRows {
                 guard KnowledgeEntityResolutionRows.tokens(sources) == expectedSources,
                       sources.first?.policyRevisionKey == expectedPolicyRevisionKey else { throw KnowledgeWikiStoreError.staleSnapshot }
                 let key = try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: expectedPolicyRevisionKey)
+                let dirty = try explicitDirty ?? KnowledgeWikiOutboxRows.pendingDirtySet(in: context)
                 let projected = try project(dirty: dirty, sources: sources, in: context)
                 let stored = try index(scopeKey: key, in: context)
                 let digests = try projected.mapValues { try KnowledgePageDigest.of($0) }
@@ -113,6 +117,7 @@ enum KnowledgePageRows {
                         context.delete(row)
                     }
                 }
+                if explicitDirty == nil { try KnowledgeWikiOutboxRows.acknowledgeCovered(sources: sources, in: context) }
                 try Task.checkCancellation()
                 try beforeSave()
                 try context.save()
@@ -123,6 +128,24 @@ enum KnowledgePageRows {
             context.rollback()
             throw error
         }
+    }
+
+    /// The page of one entity as the claims hold it now (K8.3 read path). The stored page is returned only when its
+    /// digest equals the digest of the page the entity read projects to; otherwise (none stored, stale, tampered) the
+    /// freshly projected page is returned, so a missing or damaged row costs time, never an answer. Nil when the
+    /// entity has no visible claim.
+    static func current(entityID: UUID, meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization,
+                        container: ModelContainer) throws -> (page: KnowledgeWikiPage, wasStored: Bool)? {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, in: context)
+        guard let policy = sources.first?.policyRevisionKey else { throw KnowledgeWikiStoreError.scopeDenied }
+        let snapshot = try KnowledgeWikiSourceRows.entitySnapshot(entityID: entityID, sources: sources, in: context)
+        guard let fresh = try KnowledgeWikiProjector.project(snapshot.wiki).first(where: { $0.entity.id == entityID }) else { return nil }
+        let key = try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: policy)
+        if let stored = try? page(entityID: entityID, scopeKey: key, in: context),
+           (try? KnowledgePageDigest.of(stored)) == (try? KnowledgePageDigest.of(fresh)) { return (stored, true) }
+        return (fresh, false)
     }
 
     /// The pages `dirty` entities project to now. For named entities each one is read through its own merge group, and

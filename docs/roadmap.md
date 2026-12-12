@@ -1249,8 +1249,11 @@ whole.
     `KnowledgeDirtySet` JSON, added inside the unreleased V8 so no new stage) is written in the same transaction as a
     compilation commit (subjects and objects of the assertions it adds or retracts) and as a merge or its undo (both
     identities), each closed over merge groups; a missing, unreadable or unbounded set reads as everything, and a deletion
-    bump stays unset (it is not pending). `KnowledgeWikiOutboxRows.pendingDirtySet` unions the pending revisions. Not built:
-    publication driven by that set, the read path and fallback.
+    bump stays unset (it is not pending). `KnowledgeWikiOutboxRows.pendingDirtySet` unions the pending revisions. `KnowledgeStore.publishPendingWikiPages` publishes exactly the pages
+    those revisions dirtied and acknowledges the revisions the sources cover in the same transaction (a failed save keeps them pending);
+    `currentWikiPage` returns the stored page only when its digest equals the freshly projected one, else the projected page
+    (an unknown entity is refused as `scopeDenied`). Not built: calling them from the app (nothing reads above 16 meetings
+    until K8.5) and deleting the per-scope blob.
 - **K8.4 · Tools and brief for a library.** `knowledge_brief` reads the index (busiest entities, open actions,
   latest changes) instead of a snapshot; list tools page; every answer says how many meetings the scope covers and
   how many of them are compiled (`get_coverage`), so "absent" is never read as "never said" at library scale.

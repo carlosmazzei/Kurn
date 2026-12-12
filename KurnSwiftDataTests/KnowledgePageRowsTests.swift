@@ -158,4 +158,65 @@ extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
         try f.context.save()
         #expect(try KnowledgeWikiOutboxRows.pendingDirtySet(in: ModelContext(f.container)).isEverything)
     }
+
+    @Test func publishingThePendingSetRebuildsOnlyWhatChangedAndAcknowledgesExactlyThoseRevisions() async throws {
+        let f = try fixture(count: 2)
+        let auth = f.auth
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        let first = try await snapshot(f)
+        let firstReceipt = try await f.store.publishPendingWikiPages(first, authorization: { auth })
+        #expect(firstReceipt.upserted == (try KnowledgeWikiProjector.project(first.wiki)).count)
+        #expect(try await f.store.pendingProjection() == nil)
+        try await compile(f, meetingID: f.meetings[1].id, withAction: true, withBlock: true)
+        let second = try await snapshot(f)
+        let full = try KnowledgeWikiProjector.project(second.wiki)
+        let receipt = try await f.store.publishPendingWikiPages(second, authorization: { auth })
+        // Only the second meeting's entities were rebuilt; the first meeting's pages were left as they were.
+        #expect(receipt.upserted > 0 && receipt.upserted < full.count && receipt.deleted == 0)
+        #expect(try await f.store.pendingProjection() == nil)
+        for page in full {
+            let stored = try #require(await f.store.storedWikiPage(entityID: page.entity.id, meetingIDs: f.ids, scope: second.scope,
+                                                                    authorization: { auth }))
+            #expect(stored.entity == page.entity && stored.sections == page.sections)
+        }
+        #expect(try await f.store.publishPendingWikiPages(second, authorization: { auth }).upserted == 0)
+    }
+
+    @Test func aFailedPendingPublicationKeepsTheRevisionsPending() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        let token = try await snapshot(f)
+        await #expect(throws: Boom.self) { try await publishPendingPages(f, token) { throw Boom() } }
+        #expect(try await f.store.pendingProjection() != nil)
+        #expect(try rows(f, try scopeKey(f, token)).isEmpty)
+    }
+
+    @Test func theCurrentPageFallsBackToTheClaimsWhenTheStoredRowIsMissingOrDamaged() async throws {
+        let f = try fixture(count: 2)
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true)
+        let token = try await snapshot(f)
+        let auth = f.auth
+        let expected = try #require(try KnowledgeWikiProjector.project(token.wiki).first)
+        let id = expected.entity.id
+        // Nothing stored yet: rebuilt.
+        let rebuilt = try #require(await f.store.currentWikiPage(entityID: id, meetingIDs: f.ids, scope: token.scope, authorization: { auth }))
+        #expect(rebuilt.entity == expected.entity && rebuilt.sections == expected.sections)
+        _ = try await f.store.publishPendingWikiPages(token, authorization: { auth })
+        let key = try scopeKey(f, token)
+        let row = try #require(f.context.fetch(FetchDescriptor<KnowledgePageProjection>(predicate: #Predicate { $0.scopeKey == key && $0.entityID == id })).first)
+        row.pageData = Data([9, 9])
+        try f.context.save()
+        let healed = try #require(await f.store.currentWikiPage(entityID: id, meetingIDs: f.ids, scope: token.scope, authorization: { auth }))
+        #expect(healed.sections == expected.sections)
+        // An entity the sources do not show is refused, never reported as empty.
+        await #expect(throws: KnowledgeEntityStoreError.scopeDenied) {
+            try await f.store.currentWikiPage(entityID: UUID(), meetingIDs: f.ids, scope: token.scope, authorization: { auth })
+        }
+    }
+
+    private func publishPendingPages(_ f: Fixture, _ token: KnowledgeWikiProjectionSnapshot,
+                                     beforeSave: @escaping @Sendable () throws -> Void) async throws -> KnowledgePageRows.Receipt {
+        let auth = f.auth
+        return try await f.store.publishPendingWikiPages(token, authorization: { auth }, beforeSave: beforeSave)
+    }
 }
