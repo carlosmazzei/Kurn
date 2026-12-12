@@ -153,20 +153,31 @@ struct MeetingDetailSummaryBar: View {
     /// drag gesture on the summary body competed with the ScrollView and
     /// stopped vertical scrolling; the dots and the pill menu switch instead.
     private func pageDots(selected: Summary) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 0) {
-                ForEach(summaries) { summary in
-                    Button { onSelectSummary(summary) } label: {
-                        Circle()
-                            .fill(summary.id == selected.id ? Theme.ink : Theme.textTertiary)
-                            .frame(width: 8, height: 8)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .contentShape(Rectangle())
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 0) {
+                    ForEach(summaries) { summary in
+                        Button { onSelectSummary(summary) } label: {
+                            Circle()
+                                .fill(summary.id == selected.id ? Theme.ink : Theme.textTertiary)
+                                .frame(width: 8, height: 8)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .id(summary.id)
+                        .accessibilityLabel(summaryTitle(for: summary))
+                        .accessibilityAddTraits(summary.id == selected.id ? .isSelected : [])
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(summaryTitle(for: summary))
-                    .accessibilityAddTraits(summary.id == selected.id ? .isSelected : [])
                 }
+            }
+            // Few dots sit centred; many scroll sideways and keep the selected one in view.
+            .defaultScrollAnchor(.center)
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .frame(maxWidth: .infinity)
+            .onAppear { proxy.scrollTo(selected.id, anchor: .center) }
+            .onChange(of: selected.id) { _, id in
+                withAnimation { proxy.scrollTo(id, anchor: .center) }
             }
         }
     }
