@@ -231,6 +231,8 @@ extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
             try await f.store.wikiProjectionSnapshot(meetingIDs: f.ids, scope: "workspace", authorization: { auth })
         }
         // Page rows serve the library: named entities only, never the full snapshot.
+        let waiting = try await f.store.libraryStatus(meetingIDs: f.ids, scope: "workspace", authorization: { auth })
+        #expect(waiting.storedPages == 0 && waiting.pendingRevisions > 0)
         let token = try await librarySnapshot(f)
         let receipt = try await f.store.publishPendingWikiPages(token, authorization: { auth })
         #expect(receipt.upserted > 0)
@@ -245,6 +247,9 @@ extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
         let target = try #require(listed.entities.first)
         let page = try #require(await f.store.currentWikiPage(entityID: target.id, meetingIDs: f.ids, scope: "workspace", authorization: { auth }))
         #expect(page.entity.id == target.id)
+        // Settings reads the same counts without a claim: all pages stored, nothing waiting after publication.
+        let settled = try await f.store.libraryStatus(meetingIDs: f.ids, scope: "workspace", authorization: { auth })
+        #expect(settled == .init(storedPages: listed.total, pendingRevisions: 0, pendingIsEverything: false))
         // Past the library ceiling a set is refused, never truncated.
         let tooMany = Set((0...KnowledgeSourceSet.libraryMaximumMeetings).map { _ in UUID() })
         await #expect(throws: KnowledgeWikiStoreError.scopeDenied) {

@@ -38,4 +38,9 @@ struct KnowledgeLibraryCoordinator {
         return try await store.currentWikiPage(entityID: entityID, meetingIDs: meetingIDs, scope: Self.scope,
                                                authorization: authorization(meetingIDs))
     }
+
+    func status(meetingIDs: Set<UUID>) async throws -> KnowledgePageRows.Status {
+        let store = await compilation.jobQueue.writer()
+        return try await store.libraryStatus(meetingIDs: meetingIDs, scope: Self.scope, authorization: authorization(meetingIDs))
+    }
 }

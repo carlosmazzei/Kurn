@@ -1269,7 +1269,9 @@ whole.
   lists the stored entities 50 at a time and opens one page on its own (`currentWikiPage`, rebuilt from its claims when the row
   is stale). A library page shows its claims, notes and sources as text and offers no timeline, graph, comparison or evidence
   link, because those routes read a chosen set of up to 16 meetings. A feature turned off, a scope change or a late read drops
-  the result. *Not built:* the Settings coverage and queue rows, evidence and graph from a library page, and search across the library.
+  the result. Settings → Wiki has a "Whole library" section (`KnowledgeLibraryStatusSection`, `KnowledgePageRows.status`): pages stored for the
+  newest meetings, updates waiting in the outbox (and whether the next one rebuilds every page) and an "Update library pages" button that
+  publishes them, counts only, no model. *Not built:* the queue's job rows, evidence and graph from a library page, and search across the library.
   Original scope: Knowledge Home gains a "Whole library" scope next to the explicit picker, loading
   entity pages lazily; Settings shows library coverage and queued work. No new default: whole-library reading stays
   an explicit choice, and an unreadable or oversized scope fails closed.

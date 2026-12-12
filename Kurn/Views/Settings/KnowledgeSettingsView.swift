@@ -224,6 +224,7 @@ struct KnowledgeSettingsView: View {
             } header: {
                 Text(KnowledgeSettingsCopy.text("section_older"))
             } footer: { Text(KnowledgeSettingsCopy.text("selection_detail")) }
+            KnowledgeLibraryStatusSection()
             if let plan = model.plan {
                 Section(KnowledgeSettingsCopy.text("preview")) {
                     ForEach(plan.read.sources) { source in

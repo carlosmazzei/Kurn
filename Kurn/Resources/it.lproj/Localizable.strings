@@ -1553,6 +1553,15 @@
 // Knowledge source selection
 "knowledge.browser.choose_sources" = "Scegli riunioni";
 "knowledge.library.title" = "Intera libreria";
+"knowledge.settings.library.update" = "Aggiorna le pagine della libreria";
+"knowledge.settings.library.detail" = "Aggiorna le pagine salvate delle tue riunioni più recenti, fino a %d. Non viene inviato nulla all’esterno e non si usa alcun modello.";
+"knowledge.settings.library.loading" = "Lettura…";
+"knowledge.settings.library.updating" = "Aggiornamento delle pagine…";
+"knowledge.settings.library.failed" = "Lo stato della libreria non è disponibile.";
+"knowledge.settings.library.current" = "aggiornate";
+"knowledge.settings.library.all" = "tutte le pagine verranno ricostruite";
+"knowledge.settings.library.waiting.one" = "%d aggiornamento in attesa";
+"knowledge.settings.library.waiting.other" = "%d aggiornamenti in attesa";
 "knowledge.library.open" = "Leggi l’intera libreria";
 "knowledge.library.open_detail" = "Elenca tutte le entità delle tue riunioni più recenti, fino a %d, e apre ogni pagina separatamente. Cronologia, grafo, confronto e fonti richiedono un insieme scelto di al massimo %d riunioni.";
 "knowledge.library.empty" = "Ancora nessuna pagina";

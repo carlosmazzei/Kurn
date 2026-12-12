@@ -1553,6 +1553,15 @@
 // Knowledge source selection
 "knowledge.browser.choose_sources" = "选择会议";
 "knowledge.library.title" = "整个资料库";
+"knowledge.settings.library.update" = "更新资料库页面";
+"knowledge.settings.library.detail" = "更新最近会议（最多 %d 场）已保存的页面。不会向外发送任何内容，也不使用任何模型。";
+"knowledge.settings.library.loading" = "正在读取…";
+"knowledge.settings.library.updating" = "正在更新页面…";
+"knowledge.settings.library.failed" = "无法获取资料库状态。";
+"knowledge.settings.library.current" = "已是最新";
+"knowledge.settings.library.all" = "将重建所有页面";
+"knowledge.settings.library.waiting.one" = "%d 项更新等待中";
+"knowledge.settings.library.waiting.other" = "%d 项更新等待中";
 "knowledge.library.open" = "阅读整个资料库";
 "knowledge.library.open_detail" = "列出最近会议（最多 %d 场）中的所有实体，并分别打开每个页面。时间线、关系图、对比和来源需要选定最多 %d 场会议。";
 "knowledge.library.empty" = "还没有页面";

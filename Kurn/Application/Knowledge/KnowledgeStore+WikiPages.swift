@@ -40,6 +40,13 @@ extension KnowledgeStore {
                                               container: modelContainer)
     }
 
+    func libraryStatus(meetingIDs: Set<UUID>, scope: String,
+                       authorization: @Sendable () async -> KnowledgeWikiAuthorization) async throws -> KnowledgePageRows.Status {
+        let auth = await authorization()
+        try Task.checkCancellation()
+        return try KnowledgePageRows.status(meetingIDs: meetingIDs, scope: scope, auth: auth, container: modelContainer)
+    }
+
     /// One entity's page, stored when still valid and rebuilt from its claims otherwise (K8.3).
     func currentWikiPage(entityID: UUID, meetingIDs: Set<UUID>, scope: String,
                          authorization: @Sendable () async -> KnowledgeWikiAuthorization) async throws -> KnowledgeWikiPage? {

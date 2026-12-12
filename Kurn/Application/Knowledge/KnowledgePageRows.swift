@@ -118,6 +118,26 @@ enum KnowledgePageRows {
         return (Array(all.dropFirst(max(0, offset)).prefix(max(0, limit))), all.count)
     }
 
+    /// How many pages are stored for the scope and how many outbox revisions still wait for projection (K8.5 Settings).
+    /// `pendingIsEverything` says a waiting revision names no entity set, so the next publication rebuilds every page.
+    struct Status: Equatable, Sendable {
+        let storedPages: Int
+        let pendingRevisions: Int
+        let pendingIsEverything: Bool
+    }
+
+    static func status(meetingIDs: Set<UUID>, scope: String, auth: KnowledgeWikiAuthorization, container: ModelContainer) throws -> Status {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let sources = try KnowledgeWikiSourceRows.sources(meetingIDs: meetingIDs, scope: scope, auth: auth, limit: libraryLimit, in: context)
+        guard let policy = sources.first?.policyRevisionKey else { throw KnowledgeWikiStoreError.scopeDenied }
+        let key = try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: policy)
+        let stored = try context.fetchCount(FetchDescriptor<KnowledgePageProjection>(predicate: #Predicate { $0.scopeKey == key }))
+        let pending = try context.fetchCount(FetchDescriptor<KnowledgeRevision>(predicate: #Predicate { $0.projectionPending }))
+        let dirty = pending == 0 ? KnowledgeDirtySet.none : try KnowledgeWikiOutboxRows.pendingDirtySet(in: context)
+        return Status(storedPages: stored, pendingRevisions: pending, pendingIsEverything: dirty == .everything)
+    }
+
     /// Brings the stored pages of `dirty` entities to the claims the sources hold now, in one transaction: pages whose
     /// digest moved are rewritten, those of an entity with no visible claim (or merged into another) are removed, the
     /// rest are left as they are. The expected sources and policy must still be the live ones, else `staleSnapshot`
