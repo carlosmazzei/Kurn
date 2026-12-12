@@ -1264,8 +1264,12 @@ whole.
   (name, kind, claim count, read from the page rows without touching a claim), `libraryProjectionToken` reads the sources
   and policy a publication rechecks, and the whole-snapshot readers, search, prompts and tools keep 16. A full
   rebuild of a library past the projector's bounds is still refused, so pages are published from named dirty sets.
-  *Not built:* the reader screen, the "Whole library" scope control, the Settings coverage and queue rows, and calling the
-  publication from the app (the library scope must be authorized from `KnowledgeControls`).
+  *Reader done:* the source picker offers "Read the whole library" (`KnowledgeWholeLibraryView`, `KnowledgeLibraryViewModel`,
+  `KnowledgeLibraryCoordinator`). It takes the newest allowed meetings up to 256, publishes the pending pages on open,
+  lists the stored entities 50 at a time and opens one page on its own (`currentWikiPage`, rebuilt from its claims when the row
+  is stale). A library page shows its claims, notes and sources as text and offers no timeline, graph, comparison or evidence
+  link, because those routes read a chosen set of up to 16 meetings. A feature turned off, a scope change or a late read drops
+  the result. *Not built:* the Settings coverage and queue rows, evidence and graph from a library page, and search across the library.
   Original scope: Knowledge Home gains a "Whole library" scope next to the explicit picker, loading
   entity pages lazily; Settings shows library coverage and queued work. No new default: whole-library reading stays
   an explicit choice, and an unreadable or oversized scope fails closed.

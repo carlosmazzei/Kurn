@@ -1552,6 +1552,15 @@
 
 // Knowledge source selection
 "knowledge.browser.choose_sources" = "Besprechungen auswählen";
+"knowledge.library.title" = "Gesamte Bibliothek";
+"knowledge.library.open" = "Gesamte Bibliothek lesen";
+"knowledge.library.open_detail" = "Listet alle Entitäten Ihrer neuesten Besprechungen auf, bis zu %d, und öffnet jede Seite einzeln. Zeitleiste, Graph, Vergleich und Quellen benötigen eine gewählte Auswahl von höchstens %d Besprechungen.";
+"knowledge.library.empty" = "Noch keine Seiten";
+"knowledge.library.empty_detail" = "Seiten erscheinen, sobald Ihre Besprechungen im Wiki kompiliert wurden. Sie können sie auch in den Einstellungen neu aufbauen.";
+"knowledge.library.shown" = "%d von %d Seiten";
+"knowledge.library.capped" = "nur die neuesten %d";
+"knowledge.library.more" = "Mehr anzeigen";
+"knowledge.library.page_unavailable" = "Diese Seite ist nicht mehr verfügbar.";
 "knowledge.browser.choose_sources_detail" = "Bis zu 16 Besprechungen gleichzeitig.";
 "knowledge.browser.disabled_title" = "Ein Wiki deiner Besprechungen";
 "knowledge.browser.disabled_detail" = "Die KI liest die Transkripte und führt Seiten über Personen, Projekte und Entscheidungen, jede Tatsache mit der Zeile, aus der sie stammt. Sie läuft auf diesem Gerät.";

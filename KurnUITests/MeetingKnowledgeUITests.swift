@@ -272,6 +272,29 @@ final class MeetingKnowledgeUITests: XCTestCase {
         XCTAssertTrue(entity.waitForExistence(timeout: 10))
     }
 
+    func testWholeLibraryListsEntitiesAndOpensAPageFromTheSourcePicker() throws {
+        continueAfterFailure = false
+        let app = launch()
+        let knowledge = app.buttons["root.destination.knowledge"]
+        XCTAssertTrue(knowledge.waitForExistence(timeout: 10))
+        knowledge.tap()
+        let choose = app.buttons["knowledge.chooseSources"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 10))
+        choose.tap()
+        let whole = app.buttons["knowledge.library.open"]
+        XCTAssertTrue(whole.waitForExistence(timeout: 10))
+        whole.tap()
+        let entity = app.buttons["knowledge.library.entity"].firstMatch
+        XCTAssertTrue(entity.waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["knowledge.library.summary"].exists)
+        capture(app, named: "knowledge-whole-library")
+        entity.tap()
+        XCTAssertTrue(app.staticTexts["knowledge.browser.claim"].firstMatch.waitForExistence(timeout: 10))
+        // A library page offers no route that needs a chosen set of meetings.
+        XCTAssertFalse(app.buttons["knowledge.browser.timeline"].exists)
+        XCTAssertFalse(app.buttons["knowledge.browser.graph"].exists)
+    }
+
     func testTimelineOpensFromHomeAndLeadsToEvidence() throws {
         continueAfterFailure = false
         let app = launch(prototype: true)

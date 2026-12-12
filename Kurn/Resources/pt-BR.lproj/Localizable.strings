@@ -1552,6 +1552,15 @@
 
 // Knowledge source selection
 "knowledge.browser.choose_sources" = "Escolher reuniões";
+"knowledge.library.title" = "Biblioteca inteira";
+"knowledge.library.open" = "Ler a biblioteca inteira";
+"knowledge.library.open_detail" = "Lista todas as entidades das suas reuniões mais recentes, até %d, e abre cada página separadamente. Linha do tempo, grafo, comparação e fontes precisam de um conjunto escolhido de até %d reuniões.";
+"knowledge.library.empty" = "Ainda não há páginas";
+"knowledge.library.empty_detail" = "As páginas aparecem depois que suas reuniões forem compiladas na wiki. Você também pode reconstruí-las em Ajustes.";
+"knowledge.library.shown" = "%d de %d páginas";
+"knowledge.library.capped" = "só as %d mais recentes";
+"knowledge.library.more" = "Mostrar mais";
+"knowledge.library.page_unavailable" = "Esta página não está mais disponível.";
 "knowledge.browser.choose_sources_detail" = "Até 16 reuniões por vez.";
 "knowledge.browser.disabled_title" = "Uma wiki das suas reuniões";
 "knowledge.browser.disabled_detail" = "A IA lê as transcrições e mantém páginas sobre pessoas, projetos e decisões, cada fato com a linha de onde veio. Funciona neste aparelho.";

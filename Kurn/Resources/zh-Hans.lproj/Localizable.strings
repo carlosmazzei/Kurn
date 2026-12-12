@@ -1552,6 +1552,15 @@
 
 // Knowledge source selection
 "knowledge.browser.choose_sources" = "选择会议";
+"knowledge.library.title" = "整个资料库";
+"knowledge.library.open" = "阅读整个资料库";
+"knowledge.library.open_detail" = "列出最近会议（最多 %d 场）中的所有实体，并分别打开每个页面。时间线、关系图、对比和来源需要选定最多 %d 场会议。";
+"knowledge.library.empty" = "还没有页面";
+"knowledge.library.empty_detail" = "会议编入 Wiki 后，页面就会出现。您也可以在设置中重建它们。";
+"knowledge.library.shown" = "%d / %d 个页面";
+"knowledge.library.capped" = "仅最近 %d 场";
+"knowledge.library.more" = "显示更多";
+"knowledge.library.page_unavailable" = "此页面已不可用。";
 "knowledge.browser.choose_sources_detail" = "每次最多 16 场会议。";
 "knowledge.browser.disabled_title" = "你的会议维基";
 "knowledge.browser.disabled_detail" = "AI 会阅读转录并维护关于人物、项目和决策的页面，每个事实都注明来源行。所有处理均在本机完成。";
