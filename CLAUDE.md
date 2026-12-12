@@ -3982,6 +3982,22 @@ meetings in UUID order, their tokens and a root digest (FNV-1a over length-prefi
 security hash); `changedMeetings(from:)` names which meeting moved the root. Pure and not yet wired to the store:
 the cap stays 16 until K8.2's entity-indexed reads make a larger scope cheap. A scope string is still no ACL.
 
+### Knowledge entity-indexed reads (K8.2)
+
+`KnowledgeStore.browserRead(entityID:)` reads only the claims of one entity and its merge group, in both
+directions (`KnowledgeWikiSourceRows.entitySnapshot`), under the full read's authorization and per-claim proofs, and
+`KnowledgeBrowserRead(onlyEntity:)` keeps that one page, without narratives and with `meetingsWithKnowledge` nil
+(its footer cannot say). Ask takes it (`ChatKnowledgeTools.narrowedEntity`, falling back to the full read on any
+failure) for the tools that answer wholly from one page: `get_entity`, `compare_state` and `trace_influence`;
+`ChatKnowledgeEntityReadTests` proves their output equal to the full read's for every entity of the golden fixtures.
+`get_timeline`, `list_open_actions` and `get_context_pack` keep the full read even with an `entityID`, each for a
+measured reason: the timeline's lifecycle anomalies are judged against the other entities' claims, the action list
+scans other entities' pages, and the pack shows the claims between neighbours. `search_knowledge` shares one
+`KnowledgeSearchEntityCache` per run. `KnowledgeEntityOriginRows.ProofCache` lives for one read: it memoizes each
+job's entity set and, once a meeting's extraction jobs were paged to the end, their IDs (`jobIDsByMeeting`), so a
+second `prove` in the same read fetches nothing; a meeting left early because nothing was missing is not recorded.
+The reader's own screens still take the full scoped read (home, timeline and graph need every page).
+
 ### Knowledge late arrivals (K3.5)
 
 An entity page's overview ends with "Revised later" when knowledge recorded after

@@ -1174,7 +1174,12 @@ whole.
   searches in a run reuse unchanged entities (the read itself still loads every page; the reader's own search still builds a fresh index). `KnowledgeStore.wikiEntitySnapshot` reads only the claims of one entity and its merge group
   under the full read's authorization and per-claim proofs (CI pending; nothing uses it yet). Ask's `get_entity` now reads only the asked entity
   (`KnowledgeBrowserRead.onlyEntity`, `ChatKnowledgeSource.readEntity`; a failing narrowed read falls back to the full read).
-  Remaining: graph, timeline, compare and the reader screens, and the per-call job-list fetch in `prove`. Tools and the reader stop loading every page: `search_knowledge` and
+  `compare_state` and `trace_influence` take the entity read too, proven equal to the full read on the golden fixtures
+  (`ChatKnowledgeEntityReadTests`); `get_timeline`, `list_open_actions` and `get_context_pack` cannot (anomalies, other
+  entities' action pages and neighbour-to-neighbour claims need the other pages) and `get_graph` needs depth-2 claims.
+  `prove` memoizes a meeting's fully paged job IDs per read (`ProofCache.jobIDsByMeeting`).
+  Remaining: the reader screens (home, timeline, graph need every page of a scope, so only a library-scale reader past
+  K8.5 gains from it) and a paged per-entity `resolve_entity`. Original scope: tools and the reader stop loading every page: `search_knowledge` and
   `resolve_entity` run over a per-entity index, and `get_entity`, the graph, timeline and compare read only the
   requested entity's claims (both directions, merged identities as one), paged, from authorized sources. The
   search corpus is rebuilt by entity from a content digest of that entity's claim set, so a revision rebuilds only the

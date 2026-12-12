@@ -9,6 +9,10 @@ enum KnowledgeEntityOriginRows {
     /// offer these sources (another scope or policy) is held as an empty set, which proves nothing.
     final class ProofCache {
         var jobEntities: [UUID: Set<UUID>] = [:]
+        /// The extraction jobs a meeting was paged through, in fetch order, once the paging reached
+        /// its end. A meeting paged only until `missing` emptied is not here, so the jobs past the
+        /// first satisfied page are never skipped for a larger required set.
+        var jobIDsByMeeting: [UUID: [UUID]] = [:]
     }
 
     static func entityIDs(_ job: KnowledgeJob, source: KnowledgeStoreSnapshot, historicalPolicies: Bool,
@@ -32,42 +36,83 @@ enum KnowledgeEntityOriginRows {
     static func prove(_ required: Set<UUID>, sources: [KnowledgeStoreSnapshot], historicalPolicies: Bool = false,
                       cache: ProofCache? = nil, in context: ModelContext) throws -> [KnowledgeEntityOrigin] {
         guard !required.isEmpty else { return [] }
-        var missing = required
-        var origins: [KnowledgeEntityOrigin] = []
+        var pending = Pending(missing: required)
         for source in sources {
-            let meetingID = source.meetingID
-            let kind = KnowledgeJobKind.extraction.rawValue
-            let succeeded = KnowledgeJobState.succeeded.rawValue
-            var offset = 0
-            while !missing.isEmpty {
-                try Task.checkCancellation()
-                var descriptor = FetchDescriptor<KnowledgeJob>(predicate: #Predicate {
-                    $0.meetingID == meetingID && $0.kindRaw == kind && $0.stateRaw == succeeded
-                }, sortBy: [SortDescriptor(\KnowledgeJob.createdAt, order: .reverse), SortDescriptor(\KnowledgeJob.idempotencyKey)])
-                descriptor.fetchLimit = 128
-                descriptor.fetchOffset = offset
-                let jobs = try context.fetch(descriptor)
-                for job in jobs {
-                    let ids: Set<UUID>
-                    if let known = cache?.jobEntities[job.id] {
-                        ids = known
-                    } else {
-                        ids = try entityIDs(job, source: source, historicalPolicies: historicalPolicies, in: context) ?? []
-                        cache?.jobEntities[job.id] = ids
-                    }
-                    for id in missing.intersection(ids) {
-                        origins.append(KnowledgeEntityOrigin(entityID: id, meetingID: meetingID, jobID: job.id))
-                        missing.remove(id)
-                    }
-                    if missing.isEmpty { break }
-                }
-                if jobs.count < 128 { break }
-                offset += jobs.count
-            }
-            if missing.isEmpty { break }
+            let request = ProofRequest(source: source, historicalPolicies: historicalPolicies, cache: cache, context: context)
+            try prove(&pending, request: request)
+            if pending.missing.isEmpty { break }
         }
-        guard missing.isEmpty else { throw KnowledgeEntityStoreError.scopeDenied }
-        return origins.sorted { $0.entityID.uuidString < $1.entityID.uuidString }
+        guard pending.missing.isEmpty else { throw KnowledgeEntityStoreError.scopeDenied }
+        return pending.origins.sorted { $0.entityID.uuidString < $1.entityID.uuidString }
+    }
+
+    /// The entities left to prove and the origins settled so far.
+    private struct Pending {
+        var missing: Set<UUID>
+        var origins: [KnowledgeEntityOrigin] = []
+    }
+
+    /// One meeting's read: its snapshot, whether old policies count, the per-read cache and the context.
+    private struct ProofRequest {
+        let source: KnowledgeStoreSnapshot
+        let historicalPolicies: Bool
+        let cache: ProofCache?
+        let context: ModelContext
+    }
+
+    /// What `job` introduced to the source, from the per-read cache or by decoding it, and the part of
+    /// `missing` that settles. A nil job (one a cached ID no longer resolves to) proves nothing.
+    private static func include(_ jobID: UUID, job: KnowledgeJob?, _ pending: inout Pending,
+                                request: ProofRequest) throws {
+        var ids = request.cache?.jobEntities[jobID]
+        if ids == nil {
+            ids = try job.flatMap {
+                try entityIDs($0, source: request.source, historicalPolicies: request.historicalPolicies, in: request.context)
+            } ?? []
+            request.cache?.jobEntities[jobID] = ids ?? []
+        }
+        for id in pending.missing.intersection(ids ?? []) {
+            pending.origins.append(KnowledgeEntityOrigin(entityID: id, meetingID: request.source.meetingID, jobID: jobID))
+            pending.missing.remove(id)
+        }
+    }
+
+    /// The entities one meeting proves: its cached job list when the paging reached the end before,
+    /// else a fresh paging, recorded in the cache only when it reaches the end.
+    private static func prove(_ pending: inout Pending, request: ProofRequest) throws {
+        let meetingID = request.source.meetingID
+        if let known = request.cache?.jobIDsByMeeting[meetingID] {
+            for jobID in known where !pending.missing.isEmpty {
+                // A cached entity set needs no row; one without it is fetched by ID (which a fully
+                // paged meeting never reaches, kept for a cache that was filled another way).
+                let job = request.cache?.jobEntities[jobID] == nil
+                    ? try request.context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.id == jobID })).first : nil
+                try include(jobID, job: job, &pending, request: request)
+            }
+            return
+        }
+        let kind = KnowledgeJobKind.extraction.rawValue
+        let succeeded = KnowledgeJobState.succeeded.rawValue
+        var offset = 0
+        var paged: [UUID] = []
+        var complete = false
+        while !pending.missing.isEmpty {
+            try Task.checkCancellation()
+            var descriptor = FetchDescriptor<KnowledgeJob>(predicate: #Predicate {
+                $0.meetingID == meetingID && $0.kindRaw == kind && $0.stateRaw == succeeded
+            }, sortBy: [SortDescriptor(\KnowledgeJob.createdAt, order: .reverse), SortDescriptor(\KnowledgeJob.idempotencyKey)])
+            descriptor.fetchLimit = 128
+            descriptor.fetchOffset = offset
+            let jobs = try request.context.fetch(descriptor)
+            paged += jobs.map(\.id)
+            for job in jobs {
+                try include(job.id, job: job, &pending, request: request)
+                if pending.missing.isEmpty { break }
+            }
+            if jobs.count < 128 { complete = true; break }
+            offset += jobs.count
+        }
+        if complete { request.cache?.jobIDsByMeeting[meetingID] = paged }
     }
 
     static func verify(_ origins: [KnowledgeEntityOrigin], sources: [KnowledgeStoreSnapshot], in context: ModelContext) throws {
