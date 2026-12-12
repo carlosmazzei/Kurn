@@ -1257,6 +1257,8 @@ whole.
 - **K8.4 · Tools and brief for a library.** `knowledge_brief` reads the index (busiest entities, open actions,
   latest changes) instead of a snapshot; list tools page; every answer says how many meetings the scope covers and
   how many of them are compiled (`get_coverage`), so "absent" is never read as "never said" at library scale.
+  Started: every knowledge tool's footer reads `revision: R; meetings: N; with knowledge: M` (`KnowledgeBrowserRead.meetingsWithKnowledge`,
+  the selected meetings holding a visible claim; omitted for an entity read, which cannot say). The index-backed brief and list paging remain.
 - **K8.5 · Reader and Settings.** Knowledge Home gains a "Whole library" scope next to the explicit picker, loading
   entity pages lazily; Settings shows library coverage and queued work. No new default: whole-library reading stays
   an explicit choice, and an unreadable or oversized scope fails closed.

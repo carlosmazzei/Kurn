@@ -64,6 +64,10 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
 
     /// The canonical revision the read was taken at, kept even when it holds no visible claim.
     let revision: Int
+    /// How many of the selected meetings hold at least one visible claim (K8.4), so "absent" is never read as
+    /// "never said" for a meeting nothing was compiled from. Nil for an entity read, which holds one entity's claims
+    /// only and cannot say.
+    let meetingsWithKnowledge: Int?
     let selectedEvidence: KnowledgeEvidenceRead?
     let policyRevisionKey: String
     let allowsEmbedding: Bool
@@ -100,6 +104,7 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
         self.meetingTitles = meetingTitles
         self.meetingContexts = meetingContexts
         revision = wiki.revision
+        meetingsWithKnowledge = onlyEntity == nil ? Set(wiki.facts.map(\.source.meetingID)).count : nil
         self.selectedEvidence = selectedEvidence
         self.policyRevisionKey = policyRevisionKey
         self.allowsEmbedding = allowsEmbedding
