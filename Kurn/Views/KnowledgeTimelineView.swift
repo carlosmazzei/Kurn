@@ -7,8 +7,18 @@ import SwiftUI
 struct KnowledgeTimelineView: View {
     let read: KnowledgeBrowserRead
     @State private var filter = KnowledgeTimeline.Filter()
+    @State private var asOfMeeting: UUID?
 
-    private var timeline: KnowledgeTimeline { KnowledgeTimeline.build(pages: read.pages, filter: filter) }
+    private var meetings: [KnowledgeComparePresentation.MeetingChoice] {
+        KnowledgeComparePresentation.meetingChoices(pages: read.pages, titles: read.meetingTitles)
+    }
+
+    private var restricted: (pages: [KnowledgeWikiPage], note: String?) {
+        let asOf = meetings.first { $0.id == asOfMeeting }.flatMap { KnowledgeTimelinePresentation.asOf(meeting: $0) }
+        return KnowledgeTimelinePresentation.restrict(pages: read.pages, asOf: asOf)
+    }
+
+    private var timeline: KnowledgeTimeline { KnowledgeTimeline.build(pages: restricted.pages, filter: filter) }
 
     var body: some View {
         let timeline = timeline
@@ -17,7 +27,9 @@ struct KnowledgeTimelineView: View {
                 ContentUnavailableView {
                     Label(KnowledgeTimelinePresentation.text("empty"), systemImage: "calendar")
                 } description: {
-                    if !filter.isDefault { Text(KnowledgeTimelinePresentation.text("empty_filtered")) }
+                    if !filter.isDefault { Text(KnowledgeTimelinePresentation.text("empty_filtered")) } else if asOfMeeting != nil {
+                        Text(KnowledgeTimelinePresentation.text("empty_as_of"))
+                    }
                 } actions: {
                     if !filter.isDefault {
                         KnowledgeChipButton(title: KnowledgeTimelinePresentation.text("reset"), systemImage: "arrow.uturn.backward") {
@@ -29,6 +41,12 @@ struct KnowledgeTimelineView: View {
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 12) {
+                        if let note = restricted.note {
+                            Text(note)
+                                .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("knowledge.timeline.asOf.note")
+                        }
                         Text(KnowledgeTimelinePresentation.text("footer"))
                             .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -52,8 +70,42 @@ struct KnowledgeTimelineView: View {
         }
         .knowledgeReadingSurface()
         .toolbar {
+            if !meetings.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) { asOfMenu }
+            }
             ToolbarItem(placement: .topBarTrailing) { filterMenu }
         }
+    }
+
+    /// The "as said by" menu: one meeting's day ends the window; what a later meeting said is hidden,
+    /// and a claim with no known meeting date is left out too.
+    private var asOfMenu: some View {
+        Menu {
+            Button {
+                asOfMeeting = nil
+            } label: {
+                if asOfMeeting == nil {
+                    Label(KnowledgeTimelinePresentation.text("as_of.all"), systemImage: "checkmark")
+                } else {
+                    Text(KnowledgeTimelinePresentation.text("as_of.all"))
+                }
+            }
+            ForEach(meetings) { meeting in
+                Button {
+                    asOfMeeting = meeting.id
+                } label: {
+                    if asOfMeeting == meeting.id {
+                        Label(KnowledgeComparePresentation.menuTitle(meeting), systemImage: "checkmark")
+                    } else {
+                        Text(KnowledgeComparePresentation.menuTitle(meeting))
+                    }
+                }
+                .accessibilityIdentifier("knowledge.timeline.asOf.meeting")
+            }
+        } label: {
+            Label(KnowledgeTimelinePresentation.text("as_of"), systemImage: "calendar.badge.clock")
+        }
+        .accessibilityIdentifier("knowledge.timeline.asOf")
     }
 
     private var filterMenu: some View {

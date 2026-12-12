@@ -1439,6 +1439,11 @@
 "knowledge.timeline.include_negated" = "Negated claims";
 "knowledge.timeline.empty" = "Nothing on the timeline yet";
 "knowledge.timeline.empty_filtered" = "No claims match these filters.";
+"knowledge.timeline.as_of" = "As said by a meeting";
+"knowledge.timeline.as_of.all" = "Everything said";
+"knowledge.timeline.as_of.note" = "As said by %1$@ · %2$@ hidden";
+"knowledge.timeline.as_of.unplaced" = " (%1$@ without a meeting day)";
+"knowledge.timeline.empty_as_of" = "Nothing was said by then.";
 "knowledge.timeline.reset" = "Show everything";
 "knowledge.compare.title" = "Compare dates";
 "knowledge.compare.from" = "From";

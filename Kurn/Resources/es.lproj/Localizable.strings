@@ -1439,6 +1439,11 @@
 "knowledge.timeline.include_negated" = "Afirmaciones negadas";
 "knowledge.timeline.empty" = "Aún no hay nada en la cronología";
 "knowledge.timeline.empty_filtered" = "Ninguna afirmación coincide con estos filtros.";
+"knowledge.timeline.as_of" = "Como dicho hasta una reunión";
+"knowledge.timeline.as_of.all" = "Todo lo dicho";
+"knowledge.timeline.as_of.note" = "Como dicho hasta %1$@ · %2$@ ocultas";
+"knowledge.timeline.as_of.unplaced" = " (%1$@ sin día de reunión)";
+"knowledge.timeline.empty_as_of" = "Nada se había dicho hasta entonces.";
 "knowledge.timeline.reset" = "Mostrar todo";
 "knowledge.compare.title" = "Comparar fechas";
 "knowledge.compare.from" = "Desde";

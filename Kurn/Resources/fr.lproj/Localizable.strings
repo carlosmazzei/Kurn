@@ -1439,6 +1439,11 @@
 "knowledge.timeline.include_negated" = "Affirmations niées";
 "knowledge.timeline.empty" = "Rien dans la chronologie pour l’instant";
 "knowledge.timeline.empty_filtered" = "Aucune affirmation ne correspond à ces filtres.";
+"knowledge.timeline.as_of" = "Tel que dit jusqu'à une réunion";
+"knowledge.timeline.as_of.all" = "Tout ce qui a été dit";
+"knowledge.timeline.as_of.note" = "Tel que dit jusqu'à %1$@ · %2$@ masquées";
+"knowledge.timeline.as_of.unplaced" = " (%1$@ sans jour de réunion)";
+"knowledge.timeline.empty_as_of" = "Rien n'avait été dit jusque-là.";
 "knowledge.timeline.reset" = "Tout afficher";
 "knowledge.compare.title" = "Comparer des dates";
 "knowledge.compare.from" = "Du";

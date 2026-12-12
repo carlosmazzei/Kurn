@@ -1439,6 +1439,11 @@
 "knowledge.timeline.include_negated" = "Afirmações negadas";
 "knowledge.timeline.empty" = "Nada na linha do tempo ainda";
 "knowledge.timeline.empty_filtered" = "Nenhuma afirmação corresponde a estes filtros.";
+"knowledge.timeline.as_of" = "Como dito até uma reunião";
+"knowledge.timeline.as_of.all" = "Tudo o que foi dito";
+"knowledge.timeline.as_of.note" = "Como dito até %1$@ · %2$@ ocultas";
+"knowledge.timeline.as_of.unplaced" = " (%1$@ sem dia de reunião)";
+"knowledge.timeline.empty_as_of" = "Nada havia sido dito até então.";
 "knowledge.timeline.reset" = "Mostrar tudo";
 "knowledge.compare.title" = "Comparar datas";
 "knowledge.compare.from" = "De";

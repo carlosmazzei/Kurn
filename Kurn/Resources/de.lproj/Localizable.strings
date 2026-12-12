@@ -1439,6 +1439,11 @@
 "knowledge.timeline.include_negated" = "Verneinte Aussagen";
 "knowledge.timeline.empty" = "Noch nichts auf der Zeitleiste";
 "knowledge.timeline.empty_filtered" = "Keine Aussage passt zu diesen Filtern.";
+"knowledge.timeline.as_of" = "Wie bis zu einem Meeting gesagt";
+"knowledge.timeline.as_of.all" = "Alles Gesagte";
+"knowledge.timeline.as_of.note" = "Wie bis %1$@ gesagt · %2$@ ausgeblendet";
+"knowledge.timeline.as_of.unplaced" = " (%1$@ ohne Meeting-Tag)";
+"knowledge.timeline.empty_as_of" = "Bis dahin war nichts gesagt worden.";
 "knowledge.timeline.reset" = "Alles anzeigen";
 "knowledge.compare.title" = "Daten vergleichen";
 "knowledge.compare.from" = "Von";

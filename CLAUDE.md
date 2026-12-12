@@ -3740,8 +3740,13 @@ with no provider.
   `isLate` and a "Learned later" badge (K3.5's rule, so the period's start decides: a claim stated
   only for "2026-10" and recorded on October 20 is late; a date stated for the recording day, a
   planned-ahead date and an undated claim are not).
-- Not yet: context lanes on iPad (the read carries no context per claim yet),
-  canonical `KnowledgeEvent` rows and known-at ("as of") navigation.
+- **As said by a meeting.** A second toolbar menu (`knowledge.timeline.asOf`) lists the scope's dated meetings
+  (`KnowledgeComparePresentation.meetingChoices`); picking one restricts the pages to what had been said by the end
+  of that meeting's day — the source-time clock of K7.1 (`KnowledgeTimelinePresentation.asOf`/`restrict` over
+  `KnowledgeObservedTime.restricting`), never transaction time — and a note above the list names the meeting and
+  counts the claims hidden, saying how many of them have no meeting day. The choice is per view, never persisted.
+- Not yet: context lanes on iPad (the read carries no context per claim yet) and canonical `KnowledgeEvent` rows
+  (the written events live in the projection payload, K7.2).
 
 ### Knowledge comparison (K3.4)
 

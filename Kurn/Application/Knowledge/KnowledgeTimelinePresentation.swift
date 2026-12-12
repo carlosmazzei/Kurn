@@ -66,6 +66,37 @@ enum KnowledgeTimelinePresentation {
 
     static func kindName(_ kind: KnowledgeTimeline.EntryKind) -> String { text("kind." + kind.rawValue) }
 
+    /// A "said by" bound (K3 as-of): the claims said in meetings held by the end of the picked
+    /// meeting's day — the source-time clock of K7.1, not what the store had recorded.
+    struct AsOf: Equatable {
+        let meetingID: UUID
+        /// The meeting menu's wording, so the note names what was picked.
+        let title: String
+        let upper: Date
+    }
+
+    /// The bound for `meeting`'s day in `calendar`'s zone.
+    static func asOf(meeting: KnowledgeComparePresentation.MeetingChoice, calendar: Calendar = .current) -> AsOf? {
+        guard let day = KnowledgeComparePresentation.day(meeting.date, calendar: calendar),
+              let upper = KnowledgeObservedTime.dayEnd(day) else { return nil }
+        return AsOf(meetingID: meeting.id, title: KnowledgeComparePresentation.menuTitle(meeting), upper: upper)
+    }
+
+    /// `pages` as said by `asOf`, and the line saying what was left out; everything and no note
+    /// without one.
+    static func restrict(pages: [KnowledgeWikiPage], asOf: AsOf?) -> (pages: [KnowledgeWikiPage], note: String?) {
+        guard let asOf else { return (pages, nil) }
+        let restriction = KnowledgeObservedTime.restricting(pages, saidBefore: asOf.upper)
+        var note = String(format: text("as_of.note"), asOf.title,
+                          KnowledgeGraphPresentation.count("knowledge.count.claim",
+                                                         restriction.hiddenLater + restriction.hiddenUnplaced))
+        if restriction.hiddenUnplaced > 0 {
+            note += String(format: text("as_of.unplaced"),
+                           KnowledgeGraphPresentation.count("knowledge.count.claim", restriction.hiddenUnplaced))
+        }
+        return (restriction.pages, note)
+    }
+
     static func text(_ key: String) -> String {
         NSLocalizedString("knowledge.timeline." + key, comment: "Knowledge timeline")
     }

@@ -1439,6 +1439,11 @@
 "knowledge.timeline.include_negated" = "否定陈述";
 "knowledge.timeline.empty" = "时间线上还没有内容";
 "knowledge.timeline.empty_filtered" = "没有符合这些筛选条件的陈述。";
+"knowledge.timeline.as_of" = "按会议日期回顾";
+"knowledge.timeline.as_of.all" = "全部已说内容";
+"knowledge.timeline.as_of.note" = "截至 %1$@ 时已说的内容 · 已隐藏 %2$@";
+"knowledge.timeline.as_of.unplaced" = "（%1$@ 无会议日期）";
+"knowledge.timeline.empty_as_of" = "截至该时点还没有任何已说内容。";
 "knowledge.timeline.reset" = "全部显示";
 "knowledge.compare.title" = "比较日期";
 "knowledge.compare.from" = "从";
