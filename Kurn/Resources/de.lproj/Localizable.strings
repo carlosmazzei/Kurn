@@ -54,7 +54,8 @@
 "error.resource_unavailable" = "Fortsetzen nicht möglich: %@";
 "error.resource_low_storage" = "geben Sie mindestens %@ Speicherplatz frei, bevor Sie fortfahren. Aktuell verfügbar: %@.";
 "error.resource_disk_full" = "auf dem Gerät ist kein Speicherplatz mehr verfügbar.";
-"error.resource_memory_pressure" = "das Gerät meldet wenig Arbeitsspeicher. Schließen Sie andere Apps oder geben Sie Speicherplatz frei und versuchen Sie es erneut.";
+"error.resource_memory_pressure" = "das Gerät meldet wenig Arbeitsspeicher. Schließen Sie andere Apps (etwa Karten oder Navigation) und versuchen Sie es in einer Minute erneut.";
+"error.resource_thermal" = "das Gerät ist zum Transkribieren gerade zu heiß. Lassen Sie es einige Minuten abkühlen (Ladegerät trennen, nicht in der Sonne lassen) und versuchen Sie es dann erneut.";
 "error.authentication_required" = "Für den Zugriff auf Ihre Aufnahmen ist eine Authentifizierung erforderlich.";
 "error.authentication_failed" = "Authentifizierung fehlgeschlagen: %@";
 "error.keychain_access_failed" = "Ihre gespeicherten Zugangsdaten konnten gerade nicht abgerufen werden (%@). Versuchen Sie es erneut.";

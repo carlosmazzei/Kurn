@@ -40,6 +40,7 @@ struct AppErrorCatalogTests {
         .modelDownloadRequired(detail),
         .modelDownloadFailed(detail),
         .resourceUnavailable(detail),
+        .resourcePressure(detail),
         .authenticationRequired,
         .authenticationFailed(detail),
         .authenticationNotAvailable,
@@ -64,7 +65,7 @@ struct AppErrorCatalogTests {
     @Test func catalogCoversEveryLogCode() {
         let codes = Self.allCases.map(\.logCode)
         #expect(Set(codes).count == codes.count, "every case has its own log code")
-        #expect(codes.count == 37)
+        #expect(codes.count == 38)
     }
 
     @Test func logCodesAreClosedVocabularyAndNeverCarryDetail() {
@@ -90,6 +91,7 @@ struct AppErrorCatalogTests {
             #expect(action == .retry || action == .freeSpace, "\(error.logCode) can be retried from the UI")
         }
         #expect(AppError.resourceUnavailable(Self.detail).recoveryAction == .freeSpace)
+        #expect(AppError.resourcePressure(Self.detail).recoveryAction == .retry)
     }
 
     @Test func nonRetryableErrorsNeverOfferARetry() {

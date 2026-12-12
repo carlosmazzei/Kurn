@@ -68,7 +68,7 @@ extension AppError {
             return .permission
         case .authenticationRequired, .authenticationFailed, .authenticationNotAvailable, .keychainAccessFailed:
             return .authentication
-        case .resourceUnavailable:
+        case .resourceUnavailable, .resourcePressure:
             return .resource
         case .modelDownloadRequired, .modelDownloadFailed, .embeddingUnavailable, .onDeviceModelUnavailable:
             return .model
@@ -85,7 +85,7 @@ extension AppError {
     /// interrupting) or only be retained as a non-blocking warning.
     public var severity: AppErrorSeverity {
         switch self {
-        case .decodingError, .resourceUnavailable, .autoTaggingFailed, .summaryTruncated,
+        case .decodingError, .resourceUnavailable, .resourcePressure, .autoTaggingFailed, .summaryTruncated,
              .generationTruncated, .logExportFailed, .embeddingUnavailable, .semanticIndexFailed,
              .wikiGenerationFailed, .wikiGenerationDeferred, .wikiUnavailable, .titleGenerationFailed:
             return .warning
@@ -103,7 +103,7 @@ extension AppError {
     public var isRetryable: Bool {
         switch self {
         case .networkError, .apiError, .ambiguousProviderResult, .transcriptionFailed,
-             .persistenceFailed, .modelDownloadFailed, .resourceUnavailable, .authenticationFailed,
+             .persistenceFailed, .modelDownloadFailed, .resourceUnavailable, .resourcePressure, .authenticationFailed,
              .autoTaggingFailed, .logExportFailed, .semanticIndexFailed, .wikiGenerationFailed,
              .titleGenerationFailed, .transcriptIntegrityFailed,
              .keychainAccessFailed, .speechSynthesisFailed:
@@ -119,7 +119,7 @@ extension AppError {
     public var recoveryAction: AppErrorRecoveryAction? {
         switch self {
         case .networkError, .apiError, .ambiguousProviderResult, .transcriptionFailed,
-             .persistenceFailed, .modelDownloadFailed, .authenticationFailed, .autoTaggingFailed,
+             .persistenceFailed, .modelDownloadFailed, .resourcePressure, .authenticationFailed, .autoTaggingFailed,
              .logExportFailed, .semanticIndexFailed, .wikiGenerationFailed, .titleGenerationFailed,
              .transcriptIntegrityFailed, .keychainAccessFailed,
              .speechSynthesisFailed:
@@ -166,6 +166,7 @@ extension AppError {
              .modelDownloadRequired(let detail),
              .modelDownloadFailed(let detail),
              .resourceUnavailable(let detail),
+             .resourcePressure(let detail),
              .authenticationFailed(let detail),
              .autoTaggingFailed(let detail),
              .logExportFailed(let detail),

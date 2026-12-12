@@ -30,6 +30,8 @@ public enum AppError: LocalizedError, Identifiable {
     case modelDownloadRequired(String)
     case modelDownloadFailed(String)
     case resourceUnavailable(String)
+    /// The device is too hot or short on memory right now; waiting helps, freeing storage does not.
+    case resourcePressure(String)
     case authenticationRequired
     case authenticationFailed(String)
     case authenticationNotAvailable
@@ -100,6 +102,7 @@ public enum AppError: LocalizedError, Identifiable {
         case .modelDownloadRequired: return "model_download_required"
         case .modelDownloadFailed: return "model_download"
         case .resourceUnavailable: return "resource"
+        case .resourcePressure: return "resource_pressure"
         case .authenticationRequired: return "authentication_required"
         case .authenticationFailed: return "authentication"
         case .authenticationNotAvailable: return "authentication_unavailable"
@@ -211,7 +214,7 @@ public enum AppError: LocalizedError, Identifiable {
                 format: NSLocalizedString("error.model_download_failed", comment: "Model download failed"),
                 detail
             )
-        case .resourceUnavailable(let detail):
+        case .resourceUnavailable(let detail), .resourcePressure(let detail):
             return String(
                 format: NSLocalizedString("error.resource_unavailable", comment: "Resource unavailable"),
                 detail

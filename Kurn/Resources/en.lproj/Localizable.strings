@@ -54,7 +54,8 @@
 "error.resource_unavailable" = "Cannot continue: %@";
 "error.resource_low_storage" = "free at least %@ of storage before continuing. Available now: %@.";
 "error.resource_disk_full" = "the device is out of available storage.";
-"error.resource_memory_pressure" = "the device reported low memory. Close other apps or free storage, then try again.";
+"error.resource_memory_pressure" = "the device reported low memory. Close other apps (such as maps or navigation) and try again in a minute.";
+"error.resource_thermal" = "the device is too hot to transcribe right now. Let it cool down for a few minutes (unplug the charger and keep it out of the sun), then try again.";
 "error.authentication_required" = "Authentication is required to access your recordings.";
 "error.authentication_failed" = "Authentication failed: %@";
 "error.keychain_access_failed" = "Could not access your saved credential right now (%@). Try again.";
