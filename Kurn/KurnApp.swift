@@ -116,7 +116,7 @@ struct KurnApp: App {
             // only, on a connected Mac) — this is the durable, bounded,
             // protected local buffer the export/health screens read from.
             ReliabilityEventStore.record(event)
-            // F1: the same event in the per-launch operation log, which, unlike
+            // OF1: the same event in the per-launch operation log, which, unlike
             // the unified log, survives the process and reaches the export.
             OperationLogStore.record(OperationLogRecord(event: event))
         }

@@ -1087,7 +1087,7 @@ U0b walkthrough, not with the accessibility fixes; U2.1 changes 71 call sites,
 so migrate by screen with the screenshot matrix; the simulator cannot run
 VoiceOver, so no U-phase is "done" on audits alone.
 
-## Operation feedback and diagnostics (F-track)
+## Operation feedback and diagnostics (OF-track)
 
 Opened 2026-12-13 from an audit of every operation that runs longer than a
 second. The question each one must answer for the person: *is it running, how far
@@ -1139,7 +1139,7 @@ Related gaps:
   `WikiCoordinator.generate`), with no `publicLogCode` on the same line for the
   non-`AppError` path.
 
-### F0 · One outcome contract (1 sprint)
+### OF0 · One outcome contract (1 sprint)
 
 1. **`OperationOutcome` (KurnCore, pure, Linux-tested).** `state`
    (`running(step, fraction?, completed/total?)`, `succeeded(summary)`,
@@ -1161,7 +1161,7 @@ Related gaps:
    an `OperationOutcome` and records its reliability event; a new operation
    without both fails CI, like the localization check.
 
-### F1 · Logs that can debug a report (1 sprint, ships before F2 so F2 is observable)
+### OF1 · Logs that can debug a report (1 sprint, ships before OF2 so OF2 is observable)
 
 *Status (2026-12-13): items 1, 2 (pilot), 3 (events only) and 4 are in; not built or run on a device yet.
 Done: durable per-launch file log, salted references, reliability events mirrored into it, export with the
@@ -1201,7 +1201,7 @@ for a full disk.*
    must never fail the operation), rotation, redaction (a fixture with a title,
    transcript and URL must not appear), and a golden export.
 
-### F2 · Fix operation by operation (2–3 sprints, in this order)
+### OF2 · Fix operation by operation (2–3 sprints, in this order)
 
 1. **Meeting page (wiki)**: step text from the job checkpoint ("Reading
    transcript", "Condensing part 2 of 4", "Writing page"), completion capsule
@@ -1232,7 +1232,7 @@ for a full disk.*
 7. **Accessibility pass**: every outcome announced once, status rows labelled
    with step and fraction, capsule reachable and not time-limited for VoiceOver.
 
-### F3 · Verification
+### OF3 · Verification
 
 - Unit tests per outcome mapping (KurnCore, Linux): every coordinator result maps
   to exactly one `OperationOutcome`; no `skipped` without a reason.
@@ -1247,7 +1247,7 @@ for a full disk.*
 
 ### Order and risks
 
-F1 → F0 → F2 (1, 2, 3 first: they are what people hit most) → F3 alongside.
+OF1 → OF0 → OF2 (1, 2, 3 first: they are what people hit most) → OF3 alongside.
 Risks: the file log is itself a privacy surface, so it ships only with the
 redaction tests and the same protection class as the store, and "Delete all
 data" erases it (`LibraryEraser`); too many capsules become noise, so success

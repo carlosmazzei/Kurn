@@ -4922,7 +4922,7 @@ enforced by lint and by a CI audit test, not just convention:
   rather than a catch-all sentence: `KnowledgeFailureReason` (KurnCore) maps every
   Wiki/Knowledge stop code to a localized explanation and keeps the code itself
   when it does not know it, so no stop reads as a bare "deferred" or "failed".
-- **Operation log (F1):** `OperationLogStore` (`Infrastructure/`) writes one protected JSON Lines file per
+- **Operation log (OF1):** `OperationLogStore` (`Infrastructure/`) writes one protected JSON Lines file per
   launch under Application Support (`OperationLog/`), the last 7 launches within 2 MiB
   (`OperationLogRetention`, KurnCore), so a report carries earlier launches and background runs, which
   `OSLogStore(scope: .currentProcessIdentifier)` cannot. Every `ReliabilityEvent` is mirrored into it
@@ -4932,7 +4932,7 @@ enforced by lint and by a CI audit test, not just convention:
   them). Log a meeting as `OperationLogStore.reference(for:)` at `.public` instead of its ID at
   `.private`, which an export shows as `<private>`; the salt lives in the log directory and "Delete all
   data" removes both. `LogExport` writes the operation log, the reliability events and the harness trace.
-  `WikiCoordinator.generate` is converted; the other `.private` call sites follow the F-track in the roadmap.
+  `WikiCoordinator.generate` is converted; the other `.private` call sites follow the OF-track in the roadmap.
   The export opens with an environment header (`LogExport.environmentHeader`: build, system, log level, low
   power mode, free disk, never a provider, title or path). Settings → Diagnostics offers "Log everything for 1
   hour" (`AppSettings.startVerboseLogging`): it raises the level to debug and stores the level to return to in
