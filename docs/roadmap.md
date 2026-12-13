@@ -1171,7 +1171,7 @@ whole.
   classed `temporal` (4 and 2; no `island`, no `lostHop`), and the source variants cite grounded passages in under a fifth of
   answers. Not comparable with the 2026-12-08/09 counts, which another model answered. Six questions across runs A and B ended as
   `failed=network` (all Portuguese golden questions in A, two `sources` questions in B) and are excluded from the averages; the
-  runner should retry a transport failure once before counting it, so a run's denominators stay whole.
+  runner now retries a transport failure once before counting it (`KnowledgeAskEvalRunner.retryingTransport`), so a run's denominators stay whole.
 - **K8.1 · A library source set instead of an ID list** (type done, #514: KurnCore `KnowledgeSourceSet` with the shared
   16-meeting cap and a root digest; reads still take explicit ID sets until K8.2). Authorization takes a `KnowledgeSourceSet`: the explicit
   IDs of today (1–16) or a library rule derived from `KnowledgeControls` (all or selected, exclusions win) plus
