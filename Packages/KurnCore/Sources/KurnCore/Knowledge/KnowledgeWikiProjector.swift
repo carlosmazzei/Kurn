@@ -5,6 +5,9 @@ public struct KnowledgeWikiPage: Codable, Equatable, Sendable {
     public let revision: Int
     public let sections: [Section]
     public let narrative: KnowledgeWikiNarrative?
+    /// How many claims a bounded copy of the page leaves out (`bounded(entries:)`, K8.3); nil on a page that holds all
+    /// of them. An absent key decodes as nil, so pages stored before it existed read as complete.
+    public var omittedClaims: Int?
 
     public struct Section: Codable, Equatable, Sendable {
         public let kind: Kind

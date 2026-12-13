@@ -4042,7 +4042,7 @@ count; the query is passed per call (never stored in the model or a route) and a
 (`reload(query:)`, 250 ms debounce in the view, late results fenced by the request ID). A library page shows claims,
 notes and sources as text and no inline timeline, graph, comparison or evidence link, because those routes read a
 chosen set of up to 16 meetings; its "Explore relations" button opens the scoped `KnowledgeBrowserView` on the
-page's own meetings instead (`KnowledgeLibraryExplore.scope`: the newest 16 by each meeting's latest claim time, the
+A stored page is bounded (`KnowledgeWikiPage.bounded`, `KnowledgePageRows.storedForm`): it keeps its first 400 claims (fewer only while its bytes pass the 8 MiB row limit), says how many it left out (`omittedClaims`, shown by the page view, `get_library_entity` and the Markdown) and the library list still counts every claim; one huge entity never blocks the other pages. page's own meetings instead (`KnowledgeLibraryExplore.scope`: the newest 16 by each meeting's latest claim time, the
 omitted count named in the scope chip), straight on the entity page, so every scoped route works from there under
 the reader's own authorization; the sheet closes when the feature is turned off or the page becomes unavailable. Settings → Wiki's "Whole library" section (`KnowledgeLibraryStatusSection`,
 `KnowledgePageRows.status`) shows pages stored, revisions waiting (and whether the next publication rebuilds every

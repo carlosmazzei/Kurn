@@ -1583,6 +1583,7 @@
 "knowledge.library.empty_detail" = "Pages appear once your meetings have been compiled into the wiki. You can also rebuild them in Settings.";
 "knowledge.library.search_empty" = "No page matches the search.";
 "knowledge.library.explore" = "Explore relations";
+"knowledge.library.omitted" = "%d more claims are not stored on this page. Use Explore relations to read the rest from the meetings.";
 "knowledge.library.shown" = "%d of %d pages";
 "knowledge.library.capped" = "newest %d only";
 "knowledge.library.more" = "Show more";

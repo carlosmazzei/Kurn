@@ -4,16 +4,18 @@ import Foundation
 /// it is reused only while this digest equals the digest of the page the same claims project to now. The global canonical
 /// revision and the generated narrative are left out, since neither changes what the page states.
 public enum KnowledgePageDigest {
-    /// FNV-1a over the page's entity and sections as sorted-key JSON, 16 lowercase hex digits. It is a change detector,
+    /// FNV-1a over the page's entity, sections and (for a bounded copy) how many claims it leaves out, as sorted-key JSON, 16 lowercase hex digits. It is a change detector,
     /// not a security hash.
     public static func of(_ page: KnowledgeWikiPage) throws -> String {
         struct Content: Encodable {
             let entity: KnowledgeWikiSnapshot.Entity
             let sections: [KnowledgeWikiPage.Section]
+            /// Only a bounded copy has it (K8.3), so every complete page keeps the digest it always had.
+            let omittedClaims: Int?
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        let bytes = try encoder.encode(Content(entity: page.entity, sections: page.sections))
+        let bytes = try encoder.encode(Content(entity: page.entity, sections: page.sections, omittedClaims: page.omittedClaims))
         var hash: UInt64 = 0xCBF2_9CE4_8422_2325
         for byte in bytes {
             hash ^= UInt64(byte)

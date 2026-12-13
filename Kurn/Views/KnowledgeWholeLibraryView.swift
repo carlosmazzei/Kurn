@@ -187,6 +187,17 @@ struct KnowledgeLibraryEntityView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             case let .page(page):
                 KnowledgeEntityPageView(page: page, meetingTitles: meetingTitles, opensRelatedViews: false)
+                    .safeAreaInset(edge: .bottom) {
+                        if let omitted = page.omittedClaims, omitted > 0 {
+                            Text(String(format: NSLocalizedString("knowledge.library.omitted", comment: "Claims a stored page leaves out"),
+                                        omitted))
+                                .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
+                                .padding(.horizontal, 20).padding(.vertical, 8)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(.bar)
+                                .accessibilityIdentifier("knowledge.library.omitted")
+                        }
+                    }
                     .navigationTitle(page.entity.name)
                     .navigationBarTitleDisplayMode(.inline)
             case .unavailable:

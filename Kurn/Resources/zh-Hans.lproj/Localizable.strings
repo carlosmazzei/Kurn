@@ -1583,6 +1583,7 @@
 "knowledge.library.empty_detail" = "会议编入 Wiki 后，页面就会出现。您也可以在设置中重建它们。";
 "knowledge.library.search_empty" = "没有与搜索匹配的页面。";
 "knowledge.library.explore" = "探索关系";
+"knowledge.library.omitted" = "此页面未保存另外 %d 条陈述。使用“探索关系”可在会议中阅读其余内容。";
 "knowledge.library.shown" = "%d / %d 个页面";
 "knowledge.library.capped" = "仅最近 %d 场";
 "knowledge.library.more" = "显示更多";

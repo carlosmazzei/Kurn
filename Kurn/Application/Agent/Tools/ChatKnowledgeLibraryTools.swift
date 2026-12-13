@@ -111,8 +111,15 @@ enum ChatKnowledgeLibraryTools {
         try Task.checkCancellation()
         _ = try await authorize(meetings, source: source, provider: provider)
         return ChatKnowledgeToolText.output(
-            header: ChatKnowledgeToolText.entityHeader(page), lines: page.sections.flatMap(\.entries).map { ChatKnowledgeToolText.claim($0) },
+            header: ChatKnowledgeToolText.entityHeader(page) + omittedNote(page), lines: page.sections.flatMap(\.entries).map { ChatKnowledgeToolText.claim($0) },
             offset: offset, limit: limit, scope: (revision: 0, meetings: meetings.count), footer: footer(meetings.count))
+    }
+
+    /// A stored page keeps its first claims only (K8.3); the model is told how many it does not see.
+    private static func omittedNote(_ page: KnowledgeWikiPage) -> String {
+        guard let omitted = page.omittedClaims, omitted > 0 else { return "" }
+        return "\nnot shown: \(omitted) more claims are not stored on this page; narrow the sources to at most "
+            + "\(ChatKnowledgeGate.meetingLimit) meetings to read all of them"
     }
 
     private static func footer(_ meetings: Int) -> String { "library: \(meetings) meetings, from stored entity pages" }

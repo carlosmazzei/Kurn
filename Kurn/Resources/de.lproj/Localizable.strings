@@ -1583,6 +1583,7 @@
 "knowledge.library.empty_detail" = "Seiten erscheinen, sobald Ihre Besprechungen im Wiki kompiliert wurden. Sie können sie auch in den Einstellungen neu aufbauen.";
 "knowledge.library.search_empty" = "Keine Seite passt zur Suche.";
 "knowledge.library.explore" = "Beziehungen erkunden";
+"knowledge.library.omitted" = "%d weitere Aussagen sind auf dieser Seite nicht gespeichert. Mit „Beziehungen erkunden“ lesen Sie den Rest in den Meetings.";
 "knowledge.library.shown" = "%d von %d Seiten";
 "knowledge.library.capped" = "nur die neuesten %d";
 "knowledge.library.more" = "Mehr anzeigen";
