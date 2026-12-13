@@ -310,19 +310,26 @@ struct KnowledgeSettingsView: View {
                     Text(KnowledgeSettingsCopy.text("deleted")).accessibilityIdentifier("knowledge.settings.deleted")
                 }
             } footer: { Text(KnowledgeSettingsCopy.text("delete_footer")) }
-            if let progress = management.progress, management.progressControls == controls, management.progressMeetingIDs == sourceIDs {
-                Section(KnowledgeSettingsCopy.text("progress")) {
-                    Text(String(format: KnowledgeSettingsCopy.text("progress_counts"), progress.completed, progress.deferred, progress.failed))
-                    if progress.isRunning { ProgressView() }
-                    if management.failed { Text(KnowledgeSettingsCopy.text("failed")) }
-                    if !progress.isRunning, let report = management.report {
-                        KnowledgeBackfillResultRows(outcome: management.outcome, presentation: OperationBatchPresentation(
-                            report: report, titles: management.reportTitles, operation: KnowledgeSettingsCoordinator.operationName))
-                    }
+            backfillProgressSection
+        }
+    }
+
+    /// The batch's counts while it runs and, once it ends, how it ended (OF2): what stopped it and the first meetings
+    /// it could not update, with why.
+    @ViewBuilder
+    private var backfillProgressSection: some View {
+        if let progress = management.progress, management.progressControls == controls, management.progressMeetingIDs == sourceIDs {
+            Section(KnowledgeSettingsCopy.text("progress")) {
+                Text(String(format: KnowledgeSettingsCopy.text("progress_counts"), progress.completed, progress.deferred, progress.failed))
+                if progress.isRunning { ProgressView() }
+                if management.failed { Text(KnowledgeSettingsCopy.text("failed")) }
+                if !progress.isRunning, let report = management.report {
+                    KnowledgeBackfillResultRows(outcome: management.outcome, presentation: OperationBatchPresentation(
+                        report: report, titles: management.reportTitles, operation: KnowledgeSettingsCoordinator.operationName))
                 }
-            } else if management.progress?.isRunning == true {
-                Section(KnowledgeSettingsCopy.text("progress")) { ProgressView() }
             }
+        } else if management.progress?.isRunning == true {
+            Section(KnowledgeSettingsCopy.text("progress")) { ProgressView() }
         }
     }
 
