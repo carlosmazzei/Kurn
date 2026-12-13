@@ -263,9 +263,14 @@ struct KnowledgeIdentityEvalRunner {
             let cited = pass.assertions
                 .filter { $0.subject == entity.ref || $0.object == entity.ref }
                 .flatMap { $0.evidence.flatMap(\.segmentIDs) }
-            let knownID = entity.knownEntity
-                .flatMap { $0.hasPrefix("k") ? Int($0.dropFirst()) : nil }
-                .flatMap { (1...known.count).contains($0) ? known[$0 - 1].id : nil }
+            // The service has already replaced the pass's `kN` reference with the offered entity's UUID
+            // (`KnowledgeExtractionService.dealiased`); a bare `kN` is accepted too for a scripted reply.
+            let knownID = entity.knownEntity.flatMap { reference -> UUID? in
+                if let id = UUID(uuidString: reference) { return known.contains { $0.id == id } ? id : nil }
+                guard reference.hasPrefix("k"), let index = Int(reference.dropFirst()),
+                      (1...max(known.count, 1)).contains(index), index <= known.count else { return nil }
+                return known[index - 1].id
+            }
             return KnowledgeIdentityHoldout.Observed(
                 id: UUID(), meeting: meeting, kind: entity.kind, name: entity.name, aliases: entity.aliases,
                 citedSegmentIDs: Set(cited.compactMap { mapping[$0] }), knownEntity: knownID)
