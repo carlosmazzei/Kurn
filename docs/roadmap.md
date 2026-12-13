@@ -1291,6 +1291,11 @@ not. Items 3–7 are open.*
 
 ### OF3 · Verification
 
+*Status:* the KurnCore mapping test exists (`OperationOutcomeContractTests`: compaction, attachment
+import and the post-transcription report each map to one outcome, no `skipped`/`failed` without a
+code, nothing that stays on screen without a haptic). Still open: the seeded-launch UI tests
+(`operation.outcome.*`), the physical checklist, and the OF2.7 VoiceOver pass on a device.
+
 - Unit tests per outcome mapping (KurnCore, Linux): every coordinator result maps
   to exactly one `OperationOutcome`; no `skipped` without a reason.
 - UI tests on the seeded launch with a scripted provider: wiki success, up to
