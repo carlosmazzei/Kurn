@@ -13,6 +13,8 @@ struct KnowledgeReviewRead: Equatable, Sendable {
         let sourceName: String
         let targetName: String
         let isUndone: Bool
+        /// Who ordered the merge; audits written before the field existed read `.review`.
+        let origin: KnowledgeEntityMergeOrigin
         var id: UUID { receipt.operationID }
     }
     struct Warning: Equatable, Sendable, Identifiable {

@@ -3117,8 +3117,13 @@ empty state. See "Visual system" for the rule.
   were unavailable; `experimental-v1` is an explicit, configurable STARTING
   profile, not a reproduction of those numbers or a calibrated probability:
   0.60 exact name + 0.15 alias + 0.25 token similarity, minimum 0.15, top five.
-  Every match requires human review, including every person/homonym. No threshold
-  or flag enables automatic linking before the K0.4 holdout gate is met.
+  Every match requires human review, including every person/homonym. The only
+  automatic path is K7.6's `knowledgeAutomaticExactLinks` setting (off by
+  default, held for the K0.4 holdout gate): after a commit it links a newly
+  introduced entity to exactly one same-named existing entity of the same kind
+  (`KnowledgeAutomaticLinking.exactNameLinks`), never a person, through the same
+  audited/undoable merge rows a review decision uses (`origin: .automaticExactName`);
+  ambiguity stays in review. No other threshold or flag enables automatic linking.
   Canonical commit retains separate UUIDs and stages `mergeCandidate` reviews in
   the same graph/provenance transaction. Candidate origins are restricted to the
   already-authorized meeting, compilation scope and current policy revision.
@@ -3521,8 +3526,8 @@ preserve the canonical revision, published pages and projection outbox. The
 command checks the current review state as well as source/policy/canonical proof;
 merges and undo still advance the canonical revision through their audited path.
 The view never changes SwiftData directly. No model/provider or automatic identity
-linking path is added, including for people; experimental match weights are not
-presented as calibrated confidence.
+linking path is added beyond the K7.6 exact-name rule above, including for
+people; experimental match weights are not presented as calibrated confidence.
 
 `KnowledgeReviewProjection` generates deterministic inspection hints for exact
 opposing polarities with matching entity/predicate/value/modality/claim kind and

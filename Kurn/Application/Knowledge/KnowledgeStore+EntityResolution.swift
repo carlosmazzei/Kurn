@@ -17,8 +17,10 @@ extension KnowledgeStore {
         return try KnowledgeEntityResolutionRows.readMutation(meetingIDs: meetingIDs, scope: scope, auth: auth, container: modelContainer)
     }
 
-    /// Host-only mutation seam for an explicit human decision. Never registered
-    /// as a model tool, and never invoked by the extraction model's JSON.
+    /// Host-only mutation seam for a host decision — a human's in Review, or
+    /// the automatic exact-name rule when the person turned it on; never the
+    /// model's. Never registered as a model tool, and never invoked by the
+    /// extraction model's JSON.
     func mergeEntities(_ request: KnowledgeEntityMergeRequest,
                        authorization: @Sendable () async -> KnowledgeEntityResolutionAuthorization,
                        beforeSave: @Sendable () throws -> Void = {}) async throws -> KnowledgeEntityMergeReceipt {

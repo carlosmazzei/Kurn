@@ -1618,6 +1618,7 @@
 "knowledge.review.replacement" = "Mögliche Ablösung";
 "knowledge.review.replacement_detail" = "Eine spätere Passage nennt eine andere Person oder Sache für dieselbe Rolle. Es wurde nichts geändert: Prüfe, ob sie die frühere abgelöst hat oder ob beide weiter gelten.";
 "knowledge.review.history" = "Verlauf";
+"knowledge.review.automatic" = "Automatisch verknüpft";
 "knowledge.review.undone" = "Zusammenführung rückgängig gemacht";
 "knowledge.review.undo" = "Zusammenführung rückgängig machen";
 "knowledge.review.kept_separate" = "Getrennt beibehalten";
@@ -1644,6 +1645,8 @@
 "knowledge.settings.automatic" = "Künftige Transkripte automatisch kompilieren";
 "knowledge.settings.pause" = "Wiki-Kompilierung pausieren";
 "knowledge.settings.export" = "Export von Wiki als JSON erlauben";
+"knowledge.settings.auto_links" = "Gleichnamige Einträge automatisch verknüpfen";
+"knowledge.settings.auto_links_footer" = "Einträge mit exakt gleichem Namen und gleicher Art werden ohne Überprüfung über deine Meetings hinweg verknüpft; Personen werden nie automatisch verknüpft. Jede automatische Verknüpfung erscheint unter „Überprüfen“ und lässt sich rückgängig machen.";
 "knowledge.settings.provider" = "Verarbeitungsanbieter";
 "knowledge.settings.unavailable" = "Die lokale Verarbeitung ist nicht verfügbar";
 "knowledge.settings.use_local" = "Lokale Verarbeitung verwenden";

@@ -1618,6 +1618,7 @@
 "knowledge.review.replacement" = "可能已被替换";
 "knowledge.review.replacement_detail" = "后来的段落为同一角色指定了另一个人或事物。未做任何更改：请检查它是否替换了之前的内容，或两者是否仍然有效。";
 "knowledge.review.history" = "历史记录";
+"knowledge.review.automatic" = "已自动关联";
 "knowledge.review.undone" = "已撤销合并";
 "knowledge.review.undo" = "撤销合并";
 "knowledge.review.kept_separate" = "保持独立";
@@ -1644,6 +1645,8 @@
 "knowledge.settings.automatic" = "自动编译未来的转录";
 "knowledge.settings.pause" = "暂停 维基 编译";
 "knowledge.settings.export" = "允许将 维基 导出为 JSON";
+"knowledge.settings.auto_links" = "自动关联同名条目";
+"knowledge.settings.auto_links_footer" = "在你的会议中，名称和类型完全相同的条目将不经审核直接关联；人物永远不会被自动关联。每个自动关联都会列在“审核”中，并且可以撤销。";
 "knowledge.settings.provider" = "处理提供商";
 "knowledge.settings.unavailable" = "设备端处理不可用";
 "knowledge.settings.use_local" = "使用设备端处理";

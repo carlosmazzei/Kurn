@@ -34,23 +34,36 @@ struct KnowledgeEntityMutationSnapshot: Equatable, Sendable {
     let sources: [KnowledgeEntityResolutionSnapshot.Source]
 }
 
+/// Who ordered a merge: a human in Review, or the host's automatic
+/// exact-name rule when the person turned it on (K7.6). Never the model.
+/// Stored audits written before the field existed decode as `.review`.
+enum KnowledgeEntityMergeOrigin: String, Codable, Sendable {
+    case review
+    case automaticExactName
+}
+
 struct KnowledgeEntityMergeRequest: Sendable {
     let operationID: UUID
     let sourceID: UUID
     let targetID: UUID
     let snapshot: KnowledgeEntityMutationSnapshot
     var candidateReviewID: UUID?
+    var origin: KnowledgeEntityMergeOrigin = .review
 
-    init(operationID: UUID, sourceID: UUID, targetID: UUID, snapshot: KnowledgeEntityMutationSnapshot, candidateReviewID: UUID? = nil) {
+    init(operationID: UUID, sourceID: UUID, targetID: UUID, snapshot: KnowledgeEntityMutationSnapshot, candidateReviewID: UUID? = nil,
+         origin: KnowledgeEntityMergeOrigin = .review) {
         self.operationID = operationID
         self.sourceID = sourceID
         self.targetID = targetID
         self.snapshot = snapshot
         self.candidateReviewID = candidateReviewID
+        self.origin = origin
     }
 
-    init(operationID: UUID, sourceID: UUID, targetID: UUID, snapshot: KnowledgeEntityResolutionSnapshot, candidateReviewID: UUID? = nil) {
-        self.init(operationID: operationID, sourceID: sourceID, targetID: targetID, snapshot: snapshot.mutation, candidateReviewID: candidateReviewID)
+    init(operationID: UUID, sourceID: UUID, targetID: UUID, snapshot: KnowledgeEntityResolutionSnapshot, candidateReviewID: UUID? = nil,
+         origin: KnowledgeEntityMergeOrigin = .review) {
+        self.init(operationID: operationID, sourceID: sourceID, targetID: targetID, snapshot: snapshot.mutation,
+                  candidateReviewID: candidateReviewID, origin: origin)
     }
 }
 
@@ -96,8 +109,37 @@ struct KnowledgeEntityReviewPayload: Codable {
         let candidateReviewID: UUID?
         let origins: [KnowledgeEntityOrigin]
         let applied: KnowledgeEntityMergeReceipt
+        /// Who ordered it. Absent or unrecognised in stored audits is `.review`.
+        var origin: KnowledgeEntityMergeOrigin = .review
         var undone: KnowledgeEntityMergeReceipt?
         var undoPolicyRevisionKey: String?
+
+        init(scope: String, sources: [KnowledgeEntityResolutionSnapshot.Source], policyRevisionKey: String,
+             requestedTargetID: UUID, candidateReviewID: UUID?, origins: [KnowledgeEntityOrigin],
+             applied: KnowledgeEntityMergeReceipt, origin: KnowledgeEntityMergeOrigin = .review) {
+            self.scope = scope
+            self.sources = sources
+            self.policyRevisionKey = policyRevisionKey
+            self.requestedTargetID = requestedTargetID
+            self.candidateReviewID = candidateReviewID
+            self.origins = origins
+            self.applied = applied
+            self.origin = origin
+        }
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            scope = try container.decode(String.self, forKey: .scope)
+            sources = try container.decode([KnowledgeEntityResolutionSnapshot.Source].self, forKey: .sources)
+            policyRevisionKey = try container.decode(String.self, forKey: .policyRevisionKey)
+            requestedTargetID = try container.decode(UUID.self, forKey: .requestedTargetID)
+            candidateReviewID = try container.decodeIfPresent(UUID.self, forKey: .candidateReviewID)
+            origins = try container.decode([KnowledgeEntityOrigin].self, forKey: .origins)
+            applied = try container.decode(KnowledgeEntityMergeReceipt.self, forKey: .applied)
+            origin = (try? container.decode(KnowledgeEntityMergeOrigin.self, forKey: .origin)) ?? .review
+            undone = try container.decodeIfPresent(KnowledgeEntityMergeReceipt.self, forKey: .undone)
+            undoPolicyRevisionKey = try container.decodeIfPresent(String.self, forKey: .undoPolicyRevisionKey)
+        }
     }
 }
 

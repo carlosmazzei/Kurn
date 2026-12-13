@@ -37,6 +37,23 @@ extension AppSettings {
         }
     }
 
+    /// K7.6: whether entities a commit introduces are linked automatically to
+    /// an exactly same-named existing entity of the same kind (people never).
+    /// Off by default and held for the identity holdout gate; flipping it never
+    /// rewrites links already made, and every automatic link is listed in
+    /// Review and undoable there.
+    var knowledgeAutomaticExactLinks: Bool {
+        get {
+            access(keyPath: \.knowledgeAutomaticExactLinks)
+            return defaults.bool(forKey: Keys.knowledgeAutomaticExactLinks)
+        }
+        set {
+            withMutation(keyPath: \.knowledgeAutomaticExactLinks) {
+                defaults.set(newValue, forKey: Keys.knowledgeAutomaticExactLinks)
+            }
+        }
+    }
+
     /// Missing preferences use safe defaults. Corrupt/future preferences stay
     /// unreadable so an upgrade never silently widens the selected source ACL.
     var knowledgeControls: KnowledgeControls? {
@@ -58,6 +75,7 @@ extension AppSettings {
     func resetKnowledgeControls() throws {
         knowledgeEnabled = false
         knowledgeExportEnabled = false
+        knowledgeAutomaticExactLinks = false
         var controls = KnowledgeControls()
         controls.generation = UUID().uuidString
         let data = try controls.encoded()

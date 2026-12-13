@@ -57,7 +57,7 @@ enum KnowledgeEntityMergeRows {
                 source.updatedAt = now
                 let audit = KnowledgeEntityReviewPayload.Merge(scope: request.snapshot.scope, sources: request.snapshot.sources,
                     policyRevisionKey: request.snapshot.policyRevisionKey, requestedTargetID: request.targetID,
-                    candidateReviewID: request.candidateReviewID, origins: origins, applied: receipt)
+                    candidateReviewID: request.candidateReviewID, origins: origins, applied: receipt, origin: request.origin)
                 let row = KnowledgeReview(id: operationID, kind: .mergeCandidate,
                     subjectIDsData: try KnowledgeStoreRows.authoritativeData([source.id, targetID]),
                     payloadData: try KnowledgeStoreRows.authoritativeData(KnowledgeEntityReviewPayload(merge: audit)), createdAt: now)

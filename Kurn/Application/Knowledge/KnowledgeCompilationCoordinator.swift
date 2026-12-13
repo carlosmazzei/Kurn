@@ -415,6 +415,10 @@ final class KnowledgeCompilationCoordinator {
                 provider: handle.work.provider, compilations: progress.recordings, generation: handle.work.generation, lease: handle)
             let receipt = try await store.commit(request, authorization: authorize)
             AppLog.knowledge.atInfo.info("knowledge compilation published meeting=\(handle.work.meetingID, privacy: .private) facts=\(receipt.assertionCount, privacy: .public)")
+            // K7.6: with the setting on (default off), same-named entities this
+            // commit introduced are linked after the commit's outbox/save —
+            // audited and undoable like a review merge, never fatal to the job.
+            await applyAutomaticExactLinks(meetingID: meetingID, scope: current.scope)
             // The tab's transient result note; it self-clears after a few
             // seconds unless a newer compile replaced it first.
             let totalUsage = usage.total

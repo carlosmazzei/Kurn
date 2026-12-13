@@ -298,6 +298,7 @@ struct KnowledgeSettingsView: View {
                 .disabled(wiki.bulkOperation != nil || wikiArticleCount == 0)
                 .accessibilityIdentifier("settings.wiki.clear")
             }
+            automaticLinksSection
             Section {
                 Button(KnowledgeSettingsCopy.text("delete"), role: .destructive) { deleting = true }
                     .disabled(deletion == nil || model.isDeletingCorpus || deletion?.isDeletingCorpus == true
@@ -351,6 +352,20 @@ struct KnowledgeSettingsView: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The off-by-default automatic exact-name linking toggle (K7.6).
+    private var automaticLinksSection: some View {
+        Section {
+            Toggle(KnowledgeSettingsCopy.text("auto_links"), isOn: Binding(
+                get: { settings.knowledgeAutomaticExactLinks },
+                set: { settings.knowledgeAutomaticExactLinks = $0 }))
+                .disabled(!settings.knowledgeEnabled)
+                .accessibilityIdentifier("knowledge.settings.auto_links")
+                .tint(Theme.link)
+        } footer: {
+            Text(KnowledgeSettingsCopy.text("auto_links_footer"))
+        }
     }
 
     private func binding(_ controls: KnowledgeControls, _ key: WritableKeyPath<KnowledgeControls, Bool>) -> Binding<Bool> {

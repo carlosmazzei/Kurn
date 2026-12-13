@@ -41,6 +41,26 @@ final class KnowledgeSettingsUITests: XCTestCase {
         capture(app, named: "knowledge-settings-backfill-preview")
     }
 
+    func testKnowledgeSettingsShowsTheAutomaticLinksToggleAndItsFooter() throws {
+        continueAfterFailure = false
+        let app = launch()
+        let settings = app.buttons["nav.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10)); settings.tap()
+        let knowledge = app.buttons["settings.link.knowledge"]
+        XCTAssertTrue(knowledge.waitForExistence(timeout: 10)); knowledge.tap()
+        let toggle = app.switches["knowledge.settings.auto_links"]
+        for _ in 0..<10 where !toggle.exists { app.swipeUp() }
+        XCTAssertTrue(toggle.waitForExistence(timeout: 10))
+        for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
+        XCTAssertTrue(flip(toggle, to: "1"))
+        XCTAssertTrue(flip(toggle, to: "0"))
+        let footer = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@",
+            "Every automatic link is listed in Review")).firstMatch
+        for _ in 0..<6 where !footer.exists { app.swipeUp() }
+        XCTAssertTrue(footer.exists)
+        capture(app, named: "knowledge-settings-automatic-links")
+    }
+
     func testKnowledgeSettingsShowsTheWholeLibraryStatusAndUpdatesItsPages() throws {
         continueAfterFailure = false
         let app = launch()
