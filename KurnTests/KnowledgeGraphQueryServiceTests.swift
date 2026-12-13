@@ -43,6 +43,22 @@ struct KnowledgeGraphQueryServiceTests {
         #expect(service.cachedAnswerCount == 2 && service.indexBuilds == 1)
     }
 
+    /// K7.5: the partition shares the scope's lifecycle — one detection per scope, dropped when it changes.
+    @Test func thePartitionIsDetectedOncePerScope() throws {
+        let service = KnowledgeGraphQueryService()
+        let read = try Self.read()
+        let first = try #require(service.partition(in: read))
+        #expect(first.communities.count == 1 && service.partitionBuilds == 1)
+        #expect(service.partition(in: read) == first)
+        #expect(service.partitionBuilds == 1)
+        let changed = try #require(service.partition(in: try Self.read(revision: 2, withOwner: true)))
+        #expect(changed.communities.count == 1 && changed.communities[0].members.count == 3)
+        #expect(service.partitionBuilds == 2)
+        service.clear()
+        _ = service.partition(in: try Self.read())
+        #expect(service.partitionBuilds == 3)
+    }
+
     @Test func aNewerRevisionPolicyOrScopeIsNeverAnsweredFromTheOldOne() throws {
         let service = KnowledgeGraphQueryService()
         let query = KnowledgeGraph.Query(rootID: Self.project)

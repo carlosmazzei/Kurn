@@ -110,7 +110,7 @@ struct EnumsTests {
     }
 
     @Test func elevenLabsFallbackModelsAreTheScribeBatchModels() {
-        #expect(AIProvider.elevenLabs.fallbackModels == ["scribe_v1", "scribe_v2"])
+        #expect(AIProvider.elevenLabs.fallbackModels == ["scribe_v1", "scribe_v2", "scribe_v3"])
         #expect(AIProvider.elevenLabs.fallbackModels.contains(AIProvider.elevenLabs.defaultTranscriptionModel))
     }
 

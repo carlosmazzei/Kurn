@@ -110,7 +110,7 @@ enum ChatKnowledgeTools {
                     if name == "get_coverage" {
                         return try await coverage(params, source: source, meetings: meetings, provider: provider)
                     }
-                    let entity: UUID? = try name == "get_entity" ? params.uuid("entityID") : nil
+                    let entity: UUID? = try narrowedEntity(name, params: params)
                     let read = try await authorizedRead(source: source, meetings: meetings, provider: provider,
                                                         selection: params.selection, entity: entity)
                     return try execute(name, params: params, read: read, now: now(), searchCache: searchCache)
@@ -133,6 +133,21 @@ enum ChatKnowledgeTools {
         guard await ChatKnowledgeGate.meetings(meetings, source: source, provider: provider,
                                                classifications: classifications) == meetings else {
             throw Invalid("Knowledge is not authorized for these sources.")
+        }
+    }
+
+    /// The tools that answer wholly from one entity's page take the entity-narrowed read (K8.2): `get_entity`,
+    /// `compare_state` and `trace_influence` (whose argument is required). `get_timeline`, `list_open_actions`
+    /// and `get_context_pack` keep the full read even when `entityID` is given: the timeline's lifecycle
+    /// anomalies are judged against the other entities' claims, the action list scans other entities'
+    /// pages for the ones linked to the entity, and the pack shows the claims between its neighbours,
+    /// which its own page does not carry.
+    private static func narrowedEntity(_ name: String, params: Parameters) throws -> UUID? {
+        switch name {
+        case "get_entity", "compare_state", "trace_influence":
+            return try params.uuid("entityID")
+        default:
+            return nil
         }
     }
 

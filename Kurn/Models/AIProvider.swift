@@ -131,9 +131,11 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         if kind == .elevenLabs {
             // ElevenLabs' `/v1/models` lists text-to-speech models only, so
             // the Scribe batch models are kept here by hand.
-            // `scribe_v2_realtime` is deliberately absent: it is served over
-            // a WebSocket, not the `/speech-to-text` upload this app uses.
-            return ["scribe_v1", "scribe_v2"]
+            // The realtime models (`scribe_v3_live`, `scribe_v2_realtime*`) are
+            // deliberately absent: they are served over a WebSocket, not the
+            // `/speech-to-text` upload this app uses; `scribe_v2_medical` is
+            // clinical dictation, not meetings.
+            return ["scribe_v1", "scribe_v2", "scribe_v3"]
         }
         if id == AIProvider.groq.id {
             return [

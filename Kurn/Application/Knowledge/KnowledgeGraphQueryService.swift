@@ -28,6 +28,9 @@ final class KnowledgeGraphQueryService {
     let capacity: Int
     private(set) var scope: GraphScope?
     private var index: KnowledgeGraphIndex?
+    /// The communities of the scope's pages (K7.5), kept as a result so a
+    /// refused partition is not detected again on every read of it.
+    private var detectedPartition: Result<KnowledgeCommunities.Partition, Error>?
     private var answers: [KnowledgeGraph.Query: KnowledgeGraph?] = [:]
     private var recency: [KnowledgeGraph.Query] = []
     private var layouts: [KnowledgeGraph.Query: KnowledgeGraphLayout] = [:]
@@ -41,6 +44,8 @@ final class KnowledgeGraphQueryService {
     private var explorations: [UUID: KnowledgeGraphPresentation.Exploration] = [:]
     /// How many times an index was built, for tests.
     private(set) var indexBuilds = 0
+    /// How many times a partition was detected, for tests.
+    private(set) var partitionBuilds = 0
 
     init(capacity: Int = 32) {
         self.capacity = max(capacity, 1)
@@ -49,15 +54,10 @@ final class KnowledgeGraphQueryService {
     /// The neighbourhood `query` asks for in `read`, or nil when its root is
     /// not an identity the read shows.
     func graph(_ query: KnowledgeGraph.Query, in read: KnowledgeBrowserRead) -> KnowledgeGraph? {
-        let current = GraphScope(read)
-        if current != scope || index == nil {
-            scope = current
+        sync(read)
+        if index == nil {
             index = KnowledgeGraphIndex(pages: read.pages)
             indexBuilds += 1
-            answers = [:]
-            recency = []
-            layouts = [:]
-            shownPositions = [:]
         }
         if let cached = answers[query] {
             touch(query)
@@ -94,6 +94,17 @@ final class KnowledgeGraphQueryService {
         return (graph, layout)
     }
 
+    /// The communities of the read's pages (K7.5), detected once per scope beside the index and reset with it;
+    /// nil when the read is too large to partition. Communities are orientation, never evidence.
+    func partition(in read: KnowledgeBrowserRead) -> KnowledgeCommunities.Partition? {
+        sync(read)
+        if detectedPartition == nil {
+            detectedPartition = Result { try KnowledgeCommunities.detect(pages: read.pages) }
+            partitionBuilds += 1
+        }
+        return try? detectedPartition?.get()
+    }
+
     /// Where the graph opened from `entityID` was left, or a fresh one centred on it.
     func exploration(from entityID: UUID) -> KnowledgeGraphPresentation.Exploration {
         explorations[entityID] ?? KnowledgeGraphPresentation.Exploration(root: entityID)
@@ -119,6 +130,7 @@ final class KnowledgeGraphQueryService {
         explorations = [:]
         scope = nil
         index = nil
+        detectedPartition = nil
         answers = [:]
         recency = []
         layouts = [:]
@@ -126,6 +138,20 @@ final class KnowledgeGraphQueryService {
     }
 
     var cachedAnswerCount: Int { answers.count }
+
+    /// Anything scoped to a read the service no longer answers from: index,
+    /// partition, answers, layouts and shown positions.
+    private func sync(_ read: KnowledgeBrowserRead) {
+        let current = GraphScope(read)
+        guard current != scope else { return }
+        scope = current
+        index = nil
+        detectedPartition = nil
+        answers = [:]
+        recency = []
+        layouts = [:]
+        shownPositions = [:]
+    }
 
     private func touch(_ query: KnowledgeGraph.Query) {
         recency.removeAll { $0 == query }

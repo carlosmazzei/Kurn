@@ -2238,7 +2238,10 @@ picks which one to use, independently of the summary provider, surfaced as a
 "Transcription provider" picker in Settings shown only when the Whisper engine
 is selected. `ProviderFactory.whisperProvider(for:model:)` resolves the chosen
 provider + model (Groq defaults to `whisper-large-v3`, ElevenLabs to
-`scribe_v1`, everything else to `whisper-1`).
+`scribe_v1`, everything else to `whisper-1`). ElevenLabs exposes no listing of its speech-to-text
+models, so `fallbackModels` is the whole picker for it: `scribe_v1`, `scribe_v2` and `scribe_v3` (the
+batch models; the realtime and medical variants are left out on purpose). `scribe_v3` is selectable but
+unmeasured: the default and the "Best quality" preset stay on the models the matrix has numbers for.
 
 **Native diarization is a provider capability, not an ElevenLabs special
 case.** `AIProvider.supportsNativeDiarization` (true only for `.elevenLabs`
@@ -3740,8 +3743,13 @@ with no provider.
   `isLate` and a "Learned later" badge (K3.5's rule, so the period's start decides: a claim stated
   only for "2026-10" and recorded on October 20 is late; a date stated for the recording day, a
   planned-ahead date and an undated claim are not).
-- Not yet: context lanes on iPad (the read carries no context per claim yet),
-  canonical `KnowledgeEvent` rows and known-at ("as of") navigation.
+- **As said by a meeting.** A second toolbar menu (`knowledge.timeline.asOf`) lists the scope's dated meetings
+  (`KnowledgeComparePresentation.meetingChoices`); picking one restricts the pages to what had been said by the end
+  of that meeting's day — the source-time clock of K7.1 (`KnowledgeTimelinePresentation.asOf`/`restrict` over
+  `KnowledgeObservedTime.restricting`), never transaction time — and a note above the list names the meeting and
+  counts the claims hidden, saying how many of them have no meeting day. The choice is per view, never persisted.
+- Not yet: context lanes on iPad (the read carries no context per claim yet) and canonical `KnowledgeEvent` rows
+  (the written events live in the projection payload, K7.2).
 
 ### Knowledge comparison (K3.4)
 
@@ -3958,7 +3966,19 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   detect, on publication and on every read). The reader's copy (`readableCommunityNarratives`) needs the sources and the
   policy revision to match but not the global canonical revision, so compiling an unrelated meeting does not hide it. `KnowledgeBrowserRead.communityNarratives` carries them and `get_community`
   prints one first (`- overview n | text | cited assertions`, neutralized, labelled not evidence) only while
-  `isCurrent` holds for the community it detects now. Not yet: a page for them in the reader, and the measured churn bound.
+  `isCurrent` holds for the community it detects now.
+- **Reader page (K7.5, K4 entry point).** Knowledge Home's Explore group offers "Communities" when the scope's pages
+  form at least one: `KnowledgeBrowserRoute.communities` lists them largest first (`KnowledgeCommunitiesView`, title =
+  up to three leader names, "N members · M claims", a header with the linked and isolated counts and an unsettled note,
+  a footnote saying they are orientation, never evidence) and `.community(memberHash)` opens one
+  (`KnowledgeCommunityPageView`): the still-current generated overview in the entity page's narrative pattern, the
+  members (leaders first, with a Leader chip and "claims inside"), the claims between them (first 50, then a count) and a
+  toolbar link into the Graph Explorer centred on the first leader. `KnowledgeCommunityPresentation` (pure) derives
+  rows and detail from a partition; `KnowledgeGraphQueryService.partition(in:)` detects it once per scope beside the
+  graph index (a refused partition is cached too) and resets it with the scope, so neither home nor title re-run
+  label propagation per render. An unknown hash resolves to the reader's unavailable state. Churn is measured
+  (`KnowledgeCommunityChurnTests`): 2.4% of placed identities moved per added meeting on average, at most 3
+  communities regenerated, with a worst single step of 0.58, so there is no tight per-meeting bound.
 
 ### Knowledge source set (K8.1)
 
@@ -3969,6 +3989,22 @@ reader, search index, projection, review and Ask gate now share), never truncati
 meetings in UUID order, their tokens and a root digest (FNV-1a over length-prefixed lines, a change detector, not a
 security hash); `changedMeetings(from:)` names which meeting moved the root. Pure and not yet wired to the store:
 the cap stays 16 until K8.2's entity-indexed reads make a larger scope cheap. A scope string is still no ACL.
+
+### Knowledge entity-indexed reads (K8.2)
+
+`KnowledgeStore.browserRead(entityID:)` reads only the claims of one entity and its merge group, in both
+directions (`KnowledgeWikiSourceRows.entitySnapshot`), under the full read's authorization and per-claim proofs, and
+`KnowledgeBrowserRead(onlyEntity:)` keeps that one page, without narratives and with `meetingsWithKnowledge` nil
+(its footer cannot say). Ask takes it (`ChatKnowledgeTools.narrowedEntity`, falling back to the full read on any
+failure) for the tools that answer wholly from one page: `get_entity`, `compare_state` and `trace_influence`;
+`ChatKnowledgeEntityReadTests` proves their output equal to the full read's for every entity of the golden fixtures.
+`get_timeline`, `list_open_actions` and `get_context_pack` keep the full read even with an `entityID`, each for a
+measured reason: the timeline's lifecycle anomalies are judged against the other entities' claims, the action list
+scans other entities' pages, and the pack shows the claims between neighbours. `search_knowledge` shares one
+`KnowledgeSearchEntityCache` per run. `KnowledgeEntityOriginRows.ProofCache` lives for one read: it memoizes each
+job's entity set and, once a meeting's extraction jobs were paged to the end, their IDs (`jobIDsByMeeting`), so a
+second `prove` in the same read fetches nothing; a meeting left early because nothing was missing is not recorded.
+The reader's own screens still take the full scoped read (home, timeline and graph need every page).
 
 ### Knowledge late arrivals (K3.5)
 
