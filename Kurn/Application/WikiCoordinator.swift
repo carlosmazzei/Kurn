@@ -220,13 +220,12 @@ final class WikiCoordinator {
         let meetingID = meeting.id
         generatingMeetingIDs.insert(meetingID)
         defer { generatingMeetingIDs.remove(meetingID) }
-        let runID = OperationID()
-        let startedAt = Date()
+        let scope = OperationScope.begin("wiki_generation", subject: OperationLogStore.reference(for: meetingID))
         do {
             let markdown = try await wikiService.generate(transcriptText: text, meetingTitle: meeting.aiTitle ?? meeting.title,
                 provider: work.provider, model: work.model, resume: checkpoint, onMapStageCompleted: { [weak self] checkpoint in
                     guard let self else { throw CancellationError() }
-                    AppLog.wiki.atInfo.info("wiki map stage completed meeting=\(work.meetingID, privacy: .private)")
+                    scope.step("map_stage_completed")
                     let bytes = try KnowledgeStoreRows.authoritativeData(checkpoint)
                     try await self.jobQueue.checkpoint(bytes, for: handle)
                 })
@@ -244,18 +243,21 @@ final class WikiCoordinator {
             try replaceArticle(of: currentMeeting, markdown: markdown, hash: work.sourceFingerprint, generator: work.pipelineVersion,
                 title: currentMeeting.aiTitle ?? currentMeeting.title, date: currentMeeting.createdAt)
             await providerCircuitBreaker.recordSuccess(providerID: work.provider.id)
-            ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "wiki_generation", outcome: .succeeded,
-                elapsedSeconds: Date().timeIntervalSince(startedAt)))
+            scope.succeed()
         } catch is CancellationError {
+            scope.cancel()
             // A stop or the app leaving the foreground is local: it says nothing about the provider, so
             // the circuit stays closed. The job itself still requires an explicit retry (queue rule).
             throw CancellationError()
         } catch KnowledgeQueueError.staleLease {
+            scope.skip(code: KnowledgeWorkObsolete.sourceDeleted.rawValue)
             throw KnowledgeWorkObsolete.sourceDeleted
         } catch let obsolete as KnowledgeWorkObsolete {
+            scope.skip(code: obsolete.rawValue)
             AppLog.wiki.atNotice.notice("wiki generation obsolete reason=\(obsolete.rawValue, privacy: .public)")
             throw obsolete
         } catch let deferred as KnowledgeJobDeferred {
+            scope.skip(code: deferred.reason.rawValue)
             AppLog.wiki.atNotice.notice("wiki generation deferred reason=\(deferred.reason.rawValue, privacy: .public)")
             throw deferred
         } catch {
@@ -264,8 +266,7 @@ final class WikiCoordinator {
             }
             let code = (error as? AppError)?.logCode ?? "unexpected"
             AppLog.wiki.atError.error("wiki generation failed code=\(code, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
-            ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "wiki_generation", outcome: .failed,
-                elapsedSeconds: Date().timeIntervalSince(startedAt), code: code))
+            scope.fail(code: code)
             if handle.isExplicit {
                 recordExplicitError((error as? AppError) ?? .wikiGenerationFailed(error.localizedDescription), meetingID: work.meetingID)
             }

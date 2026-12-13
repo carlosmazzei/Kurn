@@ -74,7 +74,7 @@ final class KnowledgeCompilationCoordinator {
     func stopUpdate(meetingID: UUID) {
         guard jobQueue.cancelRunning(kind: .extraction, meetingID: meetingID) else { return }
         compilationProgress[meetingID] = nil
-        AppLog.knowledge.atNotice.notice("knowledge compile stop requested meeting=\(meetingID, privacy: .private)")
+        AppLog.knowledge.atNotice.notice("knowledge compile stop requested meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public)")
     }
 
     private func noteExtractedFacts(_ meetingID: UUID, count: Int) {
@@ -146,7 +146,7 @@ final class KnowledgeCompilationCoordinator {
         lastFailureCode = nil
         if trigger == .explicit { lastExplicitFailure = nil }
         if force, !forcedCompilesInFlight.insert(meetingID).inserted {
-            AppLog.knowledge.atInfo.info("knowledge compile coalesced meeting=\(meetingID, privacy: .private) reason=already_updating")
+            AppLog.knowledge.atInfo.info("knowledge compile coalesced meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) reason=already_updating")
             return .deferred
         }
         defer { if force { forcedCompilesInFlight.remove(meetingID) } }
@@ -166,7 +166,7 @@ final class KnowledgeCompilationCoordinator {
             }
             guard snapshot.recordings.contains(where: { !$0.segments.isEmpty }) else {
                 markFailure("no_transcript", meetingID: meetingID, trigger: trigger)
-                AppLog.knowledge.atNotice.notice("knowledge compile deferred meeting=\(meetingID, privacy: .private) reason=no_transcript")
+                AppLog.knowledge.atNotice.notice("knowledge compile deferred meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) reason=no_transcript")
                 return .deferred
             }
             // A forced explicit update mints a fresh generation so the queue
@@ -177,39 +177,39 @@ final class KnowledgeCompilationCoordinator {
             // Validate completed provenance/current support before the queue's
             // terminal shortcut. A -> B -> A requires an explicit new generation.
             if !force, try await store.compilationReplay(work, authorization: authorize) != nil {
-                AppLog.knowledge.atInfo.info("knowledge compile skipped meeting=\(meetingID, privacy: .private) reason=already_current")
+                AppLog.knowledge.atInfo.info("knowledge compile skipped meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) reason=already_current")
                 return .completed
             }
-            AppLog.knowledge.atNotice.notice("knowledge compile submitted meeting=\(meetingID, privacy: .private) provider=\(provider.id, privacy: .public) model=\(model, privacy: .public) explicit=\(trigger == .explicit, privacy: .public)")
+            AppLog.knowledge.atNotice.notice("knowledge compile submitted meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) provider=\(provider.id, privacy: .public) model=\(model, privacy: .public) explicit=\(trigger == .explicit, privacy: .public)")
             let submitted = try await jobQueue.submit(work, explicit: trigger == .explicit)
             if submitted.code == "user_cancelled" {
-                AppLog.knowledge.atNotice.notice("knowledge compile stopped by the user meeting=\(meetingID, privacy: .private)")
+                AppLog.knowledge.atNotice.notice("knowledge compile stopped by the user meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public)")
                 return .deferred
             }
             if submitted.outcome != .completed {
                 markFailure(submitted.code ?? "last_attempt_failed", meetingID: meetingID, trigger: trigger)
-                AppLog.knowledge.atNotice.notice("knowledge compile \(submitted.outcome == .failed ? "failed" : "deferred", privacy: .public) meeting=\(meetingID, privacy: .private) code=\(submitted.code ?? "none", privacy: .public)")
+                AppLog.knowledge.atNotice.notice("knowledge compile \(submitted.outcome == .failed ? "failed" : "deferred", privacy: .public) meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) code=\(submitted.code ?? "none", privacy: .public)")
             }
             return submitted.outcome
         } catch is CancellationError {
             return .deferred
         } catch let deferred as KnowledgeJobDeferred {
             markFailure(deferred.reason.rawValue, meetingID: meetingID, trigger: trigger)
-            AppLog.knowledge.atNotice.notice("knowledge compile deferred meeting=\(meetingID, privacy: .private) reason=\(deferred.reason.rawValue, privacy: .public)")
+            AppLog.knowledge.atNotice.notice("knowledge compile deferred meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) reason=\(deferred.reason.rawValue, privacy: .public)")
             return .deferred
         } catch KnowledgeStoreError.policyDenied {
             markFailure("policy_denied", meetingID: meetingID, trigger: trigger)
-            AppLog.knowledge.atNotice.notice("knowledge compile deferred meeting=\(meetingID, privacy: .private) reason=policy_denied")
+            AppLog.knowledge.atNotice.notice("knowledge compile deferred meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) reason=policy_denied")
             return .deferred
         } catch KnowledgeStoreError.sourceNotReady {
             markFailure("source_not_ready", meetingID: meetingID, trigger: trigger)
-            AppLog.knowledge.atNotice.notice("knowledge compile deferred meeting=\(meetingID, privacy: .private) reason=source_not_ready")
+            AppLog.knowledge.atNotice.notice("knowledge compile deferred meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) reason=source_not_ready")
             return .deferred
         } catch {
             // `submit` rethrows the worker's failure; keep its precise code
             // (e.g. the integrity gate's `invalid_schema`) for the inline row.
             markFailure(Self.failureCode(error), meetingID: meetingID, trigger: trigger)
-            AppLog.knowledge.atError.error("knowledge compile failed meeting=\(meetingID, privacy: .private) code=\(self.lastFailureCode ?? "compilation_failed", privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+            AppLog.knowledge.atError.error("knowledge compile failed meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) code=\(self.lastFailureCode ?? "compilation_failed", privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
             return .failed
         }
     }
@@ -373,7 +373,7 @@ final class KnowledgeCompilationCoordinator {
                 _ = try await currentSource(handle)
                 let context = KnowledgeExtractionContext(recordedAt: source.recordedAt.ISO8601Format(),
                     timeZone: handle.work.compilation?.timeZone ?? "UTC", kind: snapshot.contextKind)
-                AppLog.knowledge.atInfo.info("knowledge extraction recording=\(source.id, privacy: .private) segments=\(source.segments.count, privacy: .public) provider=\(handle.work.provider.id, privacy: .public) model=\(handle.work.model, privacy: .public)")
+                AppLog.knowledge.atInfo.info("knowledge extraction recording=\(OperationLogStore.reference(for: source.id), privacy: .public) segments=\(source.segments.count, privacy: .public) provider=\(handle.work.provider.id, privacy: .public) model=\(handle.work.model, privacy: .public)")
                 let known = await knownEntities(for: source, snapshot: snapshot, store: store, handle: handle)
                 let knownClassifications = known.classifications
                 let authorizeWithKnown: @Sendable () async -> KnowledgeExtractionAuthorization = {
@@ -394,9 +394,9 @@ final class KnowledgeCompilationCoordinator {
                 // zero here means the model itself asserted nothing.
                 let assertionCount = result.passes.reduce(0) { $0 + $1.assertions.count }
                 if assertionCount == 0 {
-                    AppLog.knowledge.atNotice.notice("knowledge extraction returned zero facts recording=\(source.id, privacy: .private) reason=model_empty")
+                    AppLog.knowledge.atNotice.notice("knowledge extraction returned zero facts recording=\(OperationLogStore.reference(for: source.id), privacy: .public) reason=model_empty")
                 } else {
-                    AppLog.knowledge.atInfo.info("knowledge extraction facts recording=\(source.id, privacy: .private) count=\(assertionCount, privacy: .public)")
+                    AppLog.knowledge.atInfo.info("knowledge extraction facts recording=\(OperationLogStore.reference(for: source.id), privacy: .public) count=\(assertionCount, privacy: .public)")
                 }
                 extractedFacts += assertionCount
                 discardedFacts += result.discardedFacts
@@ -414,7 +414,7 @@ final class KnowledgeCompilationCoordinator {
             let request = KnowledgeCommitRequest(snapshot: current, extractorVersion: handle.work.pipelineVersion, schemaVersion: 1,
                 provider: handle.work.provider, compilations: progress.recordings, generation: handle.work.generation, lease: handle)
             let receipt = try await store.commit(request, authorization: authorize)
-            AppLog.knowledge.atInfo.info("knowledge compilation published meeting=\(handle.work.meetingID, privacy: .private) facts=\(receipt.assertionCount, privacy: .public)")
+            AppLog.knowledge.atInfo.info("knowledge compilation published meeting=\(OperationLogStore.reference(for: handle.work.meetingID), privacy: .public) facts=\(receipt.assertionCount, privacy: .public)")
             // K7.6: with the setting on (default off), same-named entities this
             // commit introduced are linked after the commit's outbox/save —
             // audited and undoable like a review merge, never fatal to the job.
