@@ -63,6 +63,8 @@ struct MeetingAttachmentImporter {
     struct Report {
         var importedCount = 0
         var firstFailure: AppError?
+        /// OF2.6: how the files that did attach fared, and what failed.
+        var summary = AttachmentImportSummary()
     }
 
     /// Imports every file in `sources` into `meeting`, carrying on past a
@@ -71,10 +73,17 @@ struct MeetingAttachmentImporter {
         var report = Report()
         for source in sources {
             do throws(AppError) {
-                try await importPDF(from: source, into: meeting)
+                let attachment = try await importPDF(from: source, into: meeting)
                 report.importedCount += 1
+                if !attachment.hasExtractedText {
+                    report.summary.withoutText += 1
+                } else {
+                    report.summary.clean += 1
+                }
             } catch {
                 if report.firstFailure == nil { report.firstFailure = error }
+                report.summary.failed += 1
+                if report.summary.firstFailureCode == nil { report.summary.firstFailureCode = error.logCode }
             }
             if Task.isCancelled { break }
         }

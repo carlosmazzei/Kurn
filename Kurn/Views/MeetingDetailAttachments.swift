@@ -35,6 +35,9 @@ extension MeetingDetailView {
         } header: {
             Text(NSLocalizedString("detail.attachments", comment: "Documents attached to the meeting"))
         } footer: {
+            if let outcome = attachments.importOutcome {
+                OperationFeedbackBanner(outcome: outcome, onDismiss: { attachments.dismissImportOutcome() })
+            }
             if attachments.isImporting {
                 HStack(spacing: 6) {
                     ProgressView()

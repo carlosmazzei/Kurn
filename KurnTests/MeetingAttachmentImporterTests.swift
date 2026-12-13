@@ -173,6 +173,9 @@ struct MeetingAttachmentImporterTests {
 
         #expect(report.importedCount == 2)
         #expect(report.firstFailure?.logCode == "attachment_import")
+        #expect(report.summary.clean == 2)
+        #expect(report.summary.failed == 1)
+        #expect(report.summary.firstFailureCode == "attachment_import")
         #expect(Set(meeting.attachments.map(\.displayName)) == ["One.pdf", "Two.pdf"])
         #expect(storedFiles(for: meeting).count == 2)
     }

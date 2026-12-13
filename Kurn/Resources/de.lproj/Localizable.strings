@@ -2074,3 +2074,5 @@
 "settings.compact.stopped_message" = "%d von %d Aufnahmen komprimiert, %@ freigegeben. Die übrigen blieben unverändert.";
 "settings.compact.none_title" = "Nichts wurde komprimiert";
 "settings.compact.none_message" = "Der Vorgang stoppte, bevor eine Aufnahme neu kodiert wurde. Deine Aufnahmen blieben unverändert.";
+"operation.reason.attachment.no_text" = "Angehängt, aber ohne lesbaren Text; Zusammenfassungen können es nicht nutzen.";
+"operation.reason.attachment.text_truncated" = "Angehängt, aber nur der Anfang des Textes wird verwendet.";

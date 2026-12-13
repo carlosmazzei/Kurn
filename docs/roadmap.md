@@ -1267,8 +1267,12 @@ not. Items 3–7 are open.*
    have none today). *Shipped (compaction):* KurnCore's `RecordingCompactionResult`
    (complete, stopped early, stopped with nothing done, nothing to do) drives the Storage
    dialog (`RecordingCompactionPresentation`), so a stop or failure part-way no longer reads
-   as "Recordings compacted", and the run is under `OperationScope`. *Open:* model
-   downloads, enhancement, attachment import/OCR, bulk export.
+   as "Recordings compacted", and the run is under `OperationScope`. *Shipped (attachments):*
+   KurnCore's `AttachmentImportSummary` turns an import batch into one outcome; a PDF kept with
+   no readable text or cut text is counted apart from a clean one, with its reason, in a banner
+   under the attachment list. *Open:* model downloads (`ModelDownloadController` has its own
+   consent/progress flow), enhancement (already has progress, an error and an `OperationScope`),
+   bulk export.
 7. **Accessibility pass**: every outcome announced once, status rows labelled
    with step and fraction, capsule reachable and not time-limited for VoiceOver.
 

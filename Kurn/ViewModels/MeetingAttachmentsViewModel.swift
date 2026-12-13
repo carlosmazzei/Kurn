@@ -31,6 +31,10 @@ final class MeetingAttachmentsViewModel {
     /// "Reading \"<name>\"…" line.
     private(set) var importingName: String?
     var error: AppError?
+    /// How the last import ended (OF2.6), shown under the list until dismissed.
+    private(set) var importOutcome: OperationOutcome?
+
+    func dismissImportOutcome() { importOutcome = nil }
 
     @ObservationIgnored private let makeImporter: MakeImporter
     @ObservationIgnored private let makeLibrary: MakeLibrary
@@ -61,11 +65,13 @@ final class MeetingAttachmentsViewModel {
         case .success(let urls):
             guard !urls.isEmpty, !isImporting else { return }
             isImporting = true
+            importOutcome = nil
             importingName = urls.first?.deletingPathExtension().lastPathComponent
             let report = await makeImporter(context).importPDFs(from: urls, into: meeting)
             isImporting = false
             importingName = nil
             if let failure = report.firstFailure { error = failure }
+            importOutcome = report.summary.outcome(finishedAt: Date())
         }
     }
 

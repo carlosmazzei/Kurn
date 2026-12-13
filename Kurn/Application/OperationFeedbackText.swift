@@ -51,6 +51,13 @@ enum OperationFeedbackText {
             let error = AppError.wikiGenerationDeferred(reason: code)
             return error.errorDescription ?? error.localizedDescription
         }
+        if operation == AttachmentImportSummary.operation {
+            switch code {
+            case "no_text": return NSLocalizedString("operation.reason.attachment.no_text", comment: "A PDF was attached but has no readable text")
+            case "text_truncated": return NSLocalizedString("operation.reason.attachment.text_truncated", comment: "Only the first part of a PDF's text is used")
+            default: break
+            }
+        }
         return KnowledgeFailureReason.message(forCode: code)
     }
 
