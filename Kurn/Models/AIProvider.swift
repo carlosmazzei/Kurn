@@ -7,6 +7,7 @@
 //  check in `Providers/FoundationModelsProvider.swift`.
 //
 
+import AgentHarness
 import Foundation
 import KurnCore
 
@@ -126,40 +127,22 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
     /// Known-good models to fall back to when this provider's `/models`
     /// endpoint is unreachable (e.g. Groq's occasionally rejects an
     /// otherwise-valid key with a 403) or returns an empty list. Empty when no
-    /// such fallback is known for this provider.
+    /// such fallback is known for this provider. The names live in the model
+    /// catalog (`providers`, see `catalog/README.md` for why each is there),
+    /// keyed by the built-in provider's id; ElevenLabs is keyed by kind so a
+    /// custom provider of that kind gets its Scribe models too.
     var fallbackModels: [String] {
-        if kind == .elevenLabs {
-            // ElevenLabs' `/v1/models` lists text-to-speech models only, so
-            // the Scribe batch models are kept here by hand.
-            // The realtime models (`scribe_v3_live`, `scribe_v2_realtime*`) are
-            // deliberately absent: they are served over a WebSocket, not the
-            // `/speech-to-text` upload this app uses; `scribe_v2_medical` is
-            // clinical dictation, not meetings.
-            return ["scribe_v1", "scribe_v2", "scribe_v3"]
+        let key = kind == .elevenLabs ? AIProvider.elevenLabs.id : id
+        return (ModelCatalog.provider(key)?.fallbackModels ?? []).sorted()
+    }
+
+    /// The model a built-in provider starts with, from the model catalog.
+    private static func catalogDefaultModel(_ providerID: String) -> String {
+        guard let model = ModelCatalog.provider(providerID)?.defaultModel else {
+            // static-policy:allow fatal-error - the bundled catalog is generated and tested to name every built-in default
+            preconditionFailure("The model catalog has no default model for \(providerID)")
         }
-        if id == AIProvider.groq.id {
-            // console.groq.com/docs/models (2026-12-13): the chat models still listed for the
-            // developer tier plus the two Whispers. llama-3.3-70b-versatile and
-            // llama-3.1-8b-instant are Enterprise-only ("Contact Sales") since their developer-tier
-            // shutdown of 2026-08-16; llama-3.3-70b-specdec, llama-4-scout, llama-4-maverick,
-            // gemma2-9b-it, deepseek-r1-distill-llama-70b and qwen/qwen3-32b were retired earlier.
-            return [
-                "openai/gpt-oss-120b",
-                "openai/gpt-oss-20b",
-                "qwen/qwen3.8-27b",
-                "whisper-large-v3",
-                "whisper-large-v3-turbo"
-            ].sorted()
-        }
-        if id == AIProvider.openAI.id {
-            // OpenAI's /models response is dominated by chat models, so the
-            // transcription picker's filter can be left with nothing to show
-            // if the live fetch succeeds but returns none of these names
-            // (or the endpoint is briefly unreachable) — keep the known-good
-            // transcription models available regardless.
-            return ["whisper-1", "gpt-4o-transcribe", "gpt-4o-mini-transcribe"].sorted()
-        }
-        return []
+        return model
     }
 
     static let openAI = AIProvider(
@@ -168,7 +151,7 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         kind: .openAICompatible,
         baseURLString: "https://api.openai.com/v1",
         brandHex: "#10A37F",
-        defaultModel: "gpt-6.1-terra",
+        defaultModel: catalogDefaultModel("openAI"),
         isBuiltIn: true,
         legacyKeychainAccount: KeychainKey.openAI.rawValue
     )
@@ -179,7 +162,7 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         kind: .anthropic,
         baseURLString: "https://api.anthropic.com/v1",
         brandHex: "#D97757",
-        defaultModel: "claude-sonnet-5-5",
+        defaultModel: catalogDefaultModel("anthropic"),
         isBuiltIn: true,
         legacyKeychainAccount: KeychainKey.anthropic.rawValue
     )
@@ -190,7 +173,7 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         kind: .googleGemini,
         baseURLString: "https://generativelanguage.googleapis.com/v1beta",
         brandHex: "#4285F4",
-        defaultModel: "gemini-4-hydrogen",
+        defaultModel: catalogDefaultModel("google"),
         isBuiltIn: true,
         legacyKeychainAccount: KeychainKey.google.rawValue
     )
@@ -201,7 +184,7 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         kind: .openAICompatible,
         baseURLString: "https://api.groq.com/openai/v1",
         brandHex: "#F55036",
-        defaultModel: "openai/gpt-oss-120b",
+        defaultModel: catalogDefaultModel("groq"),
         isBuiltIn: true,
         legacyKeychainAccount: KeychainKey.groq.rawValue
     )

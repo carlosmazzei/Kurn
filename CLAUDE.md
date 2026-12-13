@@ -133,8 +133,14 @@ list pagination is bounded and rejects missing/repeated cursors. The bundled
 `ModelContextCatalog` supplies exact, reviewed current model capacities, including
 GPT-6.1 Terra's 1,050,000 tokens and the four current Claude models' 1,000,000, ahead of
 conservative legacy-family defaults.
-The bundled catalogs, `ModelPricing` and the vendor defaults (`AIProvider.defaultModel`: `gpt-6.1-terra`,
-`claude-sonnet-5-5`, `gemini-4-hydrogen`, `openai/gpt-oss-120b`) were reviewed against the vendors' model and
+**One file states every model fact.** `catalog/model-catalog-v1.json` holds per-model capacity, capabilities and
+prices (`models`), the capabilities and prices a name prefix shares (`families`, longest prefix wins, never a window)
+and each built-in provider's default and picker fallback names (`providers`). `Tools/generate_model_catalog.py`
+embeds it as `BundledModelCatalog.swift` (a source literal, not a bundle resource, so AgentHarness stays
+Foundation-only and builds the same everywhere) and `ModelCatalogDocument.bundled` decodes it once.
+`ModelContextCatalog`, `ModelCapabilityCatalog`, the app's `ModelPricing` and `AIProvider.defaultModel`/`fallbackModels`
+are readers of that document, with no table of their own: a new model is a JSON edit plus rerunning the script
+(`Tools/tests/test_model_catalog.py` fails CI on a stale copy). The facts were reviewed against the vendors' model and
 pricing pages on 2026-12-13; a default is only the fallback for an empty selection, never a rewrite of a saved one.
 `AgentModelCapabilities` (AgentHarness, version 1) is the run's capability snapshot: tools,
 reasoning plus the effort the adapter sends, image input and the vendor's prompt caching, each
@@ -174,14 +180,15 @@ AgentHarness's `ModelCatalogDocument` reads it strictly — one format and schem
 models, IDs of lowercase letters, digits and `._:-`, windows of 1,024–20M tokens, an output limit within its
 window, known capability values, prices of 0–10,000 USD per million tokens and cache multipliers of 0–10 —
 and refuses the whole document on any break. `ModelCatalogOverlay` applies one over the bundled catalogs per
-fact it states (`ModelContextCatalog.entry`, `ModelCapabilityCatalog.facts`, the app's `ModelPricing` by exact
-ID before its prefix table), never one older than the bundled versions or than the one applied, nor dated more
+fact it states (`ModelContextCatalog.entry`, `ModelCapabilityCatalog.facts`, `ModelCatalog.pricing` by exact
+ID before the bundled exact entry and families; the overlay reads exact entries only), never one older than the bundled versions or than the one applied, nor dated more
 than two days ahead; a run that used its facts records `remote-<version>` as its `catalogVersion`. The app's
 `ModelCatalogUpdater` (built by `AppComposition`) applies the saved copy at launch and checks on activation,
 only while the selected summary/chat provider is a cloud vendor with a key, at most once a day (a failed or
 refused check waits too), with a header-less GET through `LLMHTTP.sendValidated` (15 s, response bounded by
 the document limit); it saves a document only once it has been applied. `ModelCatalogDocumentTests` checks
-that the published file agrees with the bundled facts it repeats. It changes estimates only, never an endpoint
+that the compiled-in document equals the published file and is coherent (every provider default has a window,
+capabilities and a price). It changes estimates only, never an endpoint
 or what is sent.
 
 `ProviderModelMetadataService` refreshes the selected model in the settings picker
