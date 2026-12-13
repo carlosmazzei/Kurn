@@ -84,6 +84,29 @@ struct KnowledgeComparePresentationTests {
         #expect(blocker.before == nil && blocker.notes.isEmpty)
     }
 
+    @Test func twoRecordingTimesCompareWhatWasKnownAboutOneDay() throws {
+        let fixture = try Self.fixture()
+        // About May 15: by April 15 only the approval and the block had been recorded; the revision came on May 1.
+        let comparison = try #require(KnowledgeComparePresentation.compareRecordings(
+            entityID: fixture.decision, on: try Self.date("2026-05-15"), knownBy: try Self.date("2026-04-15"),
+            and: try Self.date("2026-05-20"), pages: fixture.pages, calendar: Self.utc))
+        #expect(comparison.earlier.validAt == comparison.later.validAt)
+        #expect(comparison.earlier.knownAt < comparison.later.knownAt)
+        let changed = try #require(comparison.changes.first { $0.kind == .changed })
+        #expect(changed.before?.claimIDs == [fixture.approved.id] && changed.after?.claimIDs == [fixture.revised.id])
+        #expect(comparison.changes.contains { $0.kind == .unchanged && $0.after?.claimIDs == [fixture.blocks.id] })
+        // The two times may come in either order, and a later day knows no less about the same day.
+        let reversed = try #require(KnowledgeComparePresentation.compareRecordings(
+            entityID: fixture.decision, on: try Self.date("2026-05-15"), knownBy: try Self.date("2026-05-20"),
+            and: try Self.date("2026-04-15"), pages: fixture.pages, calendar: Self.utc))
+        #expect(reversed == comparison)
+        // Before anything about that day was recorded, nothing is known yet.
+        let early = try #require(KnowledgeComparePresentation.compareRecordings(
+            entityID: fixture.decision, on: try Self.date("2026-05-15"), knownBy: try Self.date("2026-01-01"),
+            and: try Self.date("2026-02-01"), pages: fixture.pages, calendar: Self.utc))
+        #expect(early.changes.isEmpty)
+    }
+
     @Test func aNegationReadsAsOneAndTheDaysMayComeInEitherOrder() throws {
         let fixture = try Self.fixture()
         let comparison = try #require(KnowledgeComparePresentation.compare(

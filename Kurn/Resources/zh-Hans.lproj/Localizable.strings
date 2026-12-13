@@ -1458,6 +1458,14 @@
 "knowledge.compare.basis.saidThen.footer" = "每一天只显示截至当天结束时会议上说过的内容，即使该会议是之后才添加的。";
 "knowledge.compare.use_meeting" = "使用某次会议的日期";
 "knowledge.compare.empty" = "这两天都没有任何成立的内容。";
+"knowledge.compare.empty_recordings" = "在这两个日期，当天都没有任何成立的内容。";
+"knowledge.compare.mode" = "比较";
+"knowledge.compare.mode.days" = "两天";
+"knowledge.compare.mode.recordings" = "两次记录";
+"knowledge.compare.mode.recordings.footer" = "针对某一天，显示 Wiki 在下面两个日期各自已知的内容：期间记录的会议带来了哪些变化。";
+"knowledge.compare.stated_day" = "查询的日期";
+"knowledge.compare.recorded_from" = "截至";
+"knowledge.compare.recorded_to" = "截至（较晚）";
 "knowledge.compare.kind.changed" = "已变化";
 "knowledge.compare.kind.started" = "开始";
 "knowledge.compare.kind.ended" = "结束";

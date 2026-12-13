@@ -1458,6 +1458,14 @@
 "knowledge.compare.basis.saidThen.footer" = "Chaque jour n'affiche que ce qui avait été dit en réunion jusqu'à sa fin, même si la réunion a été ajoutée plus tard.";
 "knowledge.compare.use_meeting" = "Utiliser la date d'une réunion";
 "knowledge.compare.empty" = "Rien ne valait à aucun des deux jours.";
+"knowledge.compare.empty_recordings" = "Rien ne valait ce jour-là à aucune des deux dates.";
+"knowledge.compare.mode" = "Comparer";
+"knowledge.compare.mode.days" = "Deux jours";
+"knowledge.compare.mode.recordings" = "Deux enregistrements";
+"knowledge.compare.mode.recordings.footer" = "Interroge un jour et montre ce que le wiki en savait à chacune des deux dates ci-dessous : ce que les réunions enregistrées entre-temps ont changé.";
+"knowledge.compare.stated_day" = "Jour consulté";
+"knowledge.compare.recorded_from" = "Connu au";
+"knowledge.compare.recorded_to" = "Connu au (plus tard)";
 "knowledge.compare.kind.changed" = "Modifié";
 "knowledge.compare.kind.started" = "Commencé";
 "knowledge.compare.kind.ended" = "Terminé";

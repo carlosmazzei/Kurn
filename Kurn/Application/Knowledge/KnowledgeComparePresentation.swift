@@ -69,6 +69,34 @@ enum KnowledgeComparePresentation {
                                                 claims: KnowledgeStateComparison.claims(from: pages))
     }
 
+    /// What the comparison varies: the day asked about (two days, one store) or what the store had recorded by two
+    /// days (one day asked about, two recording times).
+    enum Axis: String, CaseIterable, Sendable {
+        case days, recordings
+    }
+
+    /// The comparison of `entityID` on one stated day as the store knew it at the ends of two days (transaction time):
+    /// what a meeting imported in between changed about that day. The stated day is read in UTC like every stated date;
+    /// each recording day ends where it does in `calendar`.
+    static func compareRecordings(entityID: UUID, on day: Date, knownBy earlier: Date, and later: Date,
+                                  pages: [KnowledgeWikiPage], calendar: Calendar = .current) -> KnowledgeStateComparison? {
+        let first = min(earlier, later), second = max(earlier, later)
+        guard let stated = Self.day(day, calendar: calendar),
+              let base = KnowledgeStateComparison.Point.endOfDay(stated, knownAt: .distantFuture),
+              let from = endOfRecordingDay(first, calendar: calendar), let to = endOfRecordingDay(second, calendar: calendar)
+        else { return nil }
+        return KnowledgeStateComparison.compare(
+            entityID: entityID,
+            earlier: KnowledgeStateComparison.Point(validAt: base.validAt, knownAt: from),
+            later: KnowledgeStateComparison.Point(validAt: base.validAt, knownAt: to),
+            claims: KnowledgeStateComparison.claims(from: pages))
+    }
+
+    /// The last second of the day `date` falls on in `calendar`.
+    private static func endOfRecordingDay(_ date: Date, calendar: Calendar) -> Date? {
+        calendar.dateInterval(of: .day, for: date)?.end.addingTimeInterval(-1)
+    }
+
     /// The point at the end of `day`. Stated dates are UTC days, but "said by" follows the day the person picked in
     /// their own calendar: a meeting held at 18:00 in Los Angeles is on the 10th there although it is the 11th in UTC,
     /// so the source-time bound is the start of the next day in `calendar`, not the UTC midnight.

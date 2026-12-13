@@ -1458,6 +1458,14 @@
 "knowledge.compare.basis.saidThen.footer" = "Jeder Tag zeigt nur, was in Besprechungen bis zu seinem Ende gesagt wurde, auch wenn die Besprechung später hinzukam.";
 "knowledge.compare.use_meeting" = "Datum einer Besprechung verwenden";
 "knowledge.compare.empty" = "An keinem der beiden Tage galt etwas.";
+"knowledge.compare.empty_recordings" = "An diesem Tag galt zu keinem der beiden Daten etwas.";
+"knowledge.compare.mode" = "Vergleichen";
+"knowledge.compare.mode.days" = "Zwei Tage";
+"knowledge.compare.mode.recordings" = "Zwei Stände";
+"knowledge.compare.mode.recordings.footer" = "Fragt nach einem Tag und zeigt, was das Wiki an den beiden Daten unten darüber wusste: was dazwischen erfasste Meetings geändert haben.";
+"knowledge.compare.stated_day" = "Abgefragter Tag";
+"knowledge.compare.recorded_from" = "Bekannt bis";
+"knowledge.compare.recorded_to" = "Bekannt bis (später)";
 "knowledge.compare.kind.changed" = "Geändert";
 "knowledge.compare.kind.started" = "Begonnen";
 "knowledge.compare.kind.ended" = "Beendet";

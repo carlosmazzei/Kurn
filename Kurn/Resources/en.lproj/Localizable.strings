@@ -1458,6 +1458,14 @@
 "knowledge.compare.basis.saidThen.footer" = "Each day shows only what had been said in meetings held by its end, even if a meeting was added later.";
 "knowledge.compare.use_meeting" = "Use a meeting's date";
 "knowledge.compare.empty" = "Nothing held on either day.";
+"knowledge.compare.empty_recordings" = "Nothing held on that day by either date.";
+"knowledge.compare.mode" = "Compare";
+"knowledge.compare.mode.days" = "Two days";
+"knowledge.compare.mode.recordings" = "Two recordings";
+"knowledge.compare.mode.recordings.footer" = "Asks about one day and shows what the wiki knew about it by each of the two dates below: what meetings recorded in between changed.";
+"knowledge.compare.stated_day" = "Day asked about";
+"knowledge.compare.recorded_from" = "Known by";
+"knowledge.compare.recorded_to" = "Known by (later)";
 "knowledge.compare.kind.changed" = "Changed";
 "knowledge.compare.kind.started" = "Started";
 "knowledge.compare.kind.ended" = "Ended";

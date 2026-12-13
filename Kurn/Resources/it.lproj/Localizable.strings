@@ -1458,6 +1458,14 @@
 "knowledge.compare.basis.saidThen.footer" = "Ogni giorno mostra solo ciò che era stato detto in riunioni tenute entro la sua fine, anche se la riunione è stata aggiunta dopo.";
 "knowledge.compare.use_meeting" = "Usa la data di una riunione";
 "knowledge.compare.empty" = "Nulla valeva in nessuno dei due giorni.";
+"knowledge.compare.empty_recordings" = "Nulla valeva quel giorno a nessuna delle due date.";
+"knowledge.compare.mode" = "Confronta";
+"knowledge.compare.mode.days" = "Due giorni";
+"knowledge.compare.mode.recordings" = "Due registrazioni";
+"knowledge.compare.mode.recordings.footer" = "Chiede di un giorno e mostra cosa la wiki ne sapeva a ciascuna delle due date qui sotto: cosa hanno cambiato le riunioni registrate nel frattempo.";
+"knowledge.compare.stated_day" = "Giorno consultato";
+"knowledge.compare.recorded_from" = "Noto fino al";
+"knowledge.compare.recorded_to" = "Noto fino al (dopo)";
 "knowledge.compare.kind.changed" = "Cambiato";
 "knowledge.compare.kind.started" = "Iniziato";
 "knowledge.compare.kind.ended" = "Terminato";
