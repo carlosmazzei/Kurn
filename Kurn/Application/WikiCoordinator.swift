@@ -19,11 +19,38 @@ import SwiftData
 @MainActor
 @Observable
 final class WikiCoordinator {
+    /// How one `generate` call ended (OF0). `skipped` used to cover four different
+    /// things; the closed cases say whether nothing was needed, nothing was
+    /// eligible, the queue held the work, or it failed.
     enum GenerationOutcome: Equatable {
         case generated
-        case skipped
-        case failed
+        /// The article already matches its transcript and generator.
+        case upToDate
+        case notEligible(OperationSkipReason)
+        /// The queue holds the work for a closed reason (`KnowledgeJobDeferred.Reason`).
+        case deferred(code: String)
+        case failed(code: String)
+
+        var isFailure: Bool {
+            if case .failed = self { return true }
+            return false
+        }
+
+        /// The person-facing result, for the presentation layer.
+        func operationOutcome(operation: String, operationID: OperationID? = nil, at date: Date = Date()) -> OperationOutcome {
+            switch self {
+            case .generated: OperationOutcome(operation: operation, state: .succeeded, operationID: operationID, finishedAt: date)
+            case .upToDate: OperationOutcome(operation: operation, state: .upToDate, operationID: operationID, finishedAt: date)
+            case .notEligible(let reason):
+                OperationOutcome.skipped(operation, reason: reason, operationID: operationID, finishedAt: date)
+            case .deferred(let code): OperationOutcome(operation: operation, state: .skipped(code: code), operationID: operationID, finishedAt: date)
+            case .failed(let code): OperationOutcome(operation: operation, state: .failed(code: code), operationID: operationID, finishedAt: date)
+            }
+        }
     }
+
+    /// Operation name shared by the log scope and the outcome shown for it.
+    static let operationName = "wiki_generation"
 
     /// Which bulk operation `bulkOperation` is currently tracking, so the
     /// Settings screen can label its progress correctly — the two differ only
@@ -63,6 +90,31 @@ final class WikiCoordinator {
         lastError = error
         lastErrorMeetingID = meetingID
     }
+    /// The latest outcome per meeting: running (with its step) while the article
+    /// is written, then how it ended. Only an explicit run, or an automatic one
+    /// that wrote a page or failed, publishes one; a silent skip never does.
+    private(set) var outcomes: [UUID: OperationOutcome] = [:]
+
+    /// Forgets a finished outcome once the person has seen it.
+    func dismissOutcome(for meetingID: UUID) {
+        guard let outcome = outcomes[meetingID], !outcome.isRunning else { return }
+        outcomes[meetingID] = nil
+    }
+
+    private func publishRunning(_ meetingID: UUID, step: String, completed: Int? = nil, total: Int? = nil) {
+        outcomes[meetingID] = OperationOutcome(operation: Self.operationName,
+            state: .running(step: step, completed: completed, total: total))
+    }
+
+    private func publish(_ outcome: GenerationOutcome, meetingID: UUID, trigger: ProviderAutomationTrigger) {
+        if case .notEligible(.alreadyRunning) = outcome { return }
+        switch outcome {
+        case .generated, .failed: break
+        default: guard trigger == .explicit else { return }
+        }
+        outcomes[meetingID] = outcome.operationOutcome(operation: Self.operationName)
+    }
+
     /// True while a backfill sweep is running, so it never overlaps itself.
     private(set) var isBackfilling = false
 
@@ -120,15 +172,23 @@ final class WikiCoordinator {
         force: Bool = false,
         localOnly: Bool = false
     ) async -> GenerationOutcome {
+        let outcome = await performGenerate(meeting, trigger: trigger, force: force, localOnly: localOnly)
+        publish(outcome, meetingID: meeting.id, trigger: trigger)
+        return outcome
+    }
+
+    private func performGenerate(
+        _ meeting: Meeting, trigger: ProviderAutomationTrigger, force: Bool, localOnly: Bool
+    ) async -> GenerationOutcome {
         let meetingID = meeting.id
         if trigger == .explicit { lastError = nil; lastErrorMeetingID = nil }
-        guard !generatingMeetingIDs.contains(meetingID), let settings = appSettings,
-              settings.wikiEnabled || trigger == .explicit else { return .skipped }
+        guard !generatingMeetingIDs.contains(meetingID) else { return .notEligible(.alreadyRunning) }
+        guard let settings = appSettings, settings.wikiEnabled || trigger == .explicit else { return .notEligible(.featureOff) }
         let provider = settings.wikiGenerationProvider
-        guard !localOnly || provider.kind == .appleOnDevice else { return .skipped }
+        guard !localOnly || provider.kind == .appleOnDevice else { return .notEligible(.localOnlyMismatch) }
         guard settings.allowsCloudSend(to: provider, trigger: trigger) else {
             if trigger == .explicit { recordExplicitError(.wikiGenerationDeferred(reason: "cloud_review_required"), meetingID: meetingID) }
-            return .skipped
+            return .notEligible(.cloudReviewRequired)
         }
         let model = settings.wikiGenerationModel
         let generator = Self.generatorIdentifier(provider: provider, model: model)
@@ -137,11 +197,11 @@ final class WikiCoordinator {
             if trigger == .explicit {
                 recordExplicitError(.wikiGenerationDeferred(reason: "no_transcript"), meetingID: meetingID)
             }
-            return .skipped
+            return .notEligible(.noTranscript)
         }
         let hash = Self.contentHash(text)
         if !force, let article = meeting.wikiArticle,
-           article.sourceContentHash == hash, article.generatorModelIdentifier == generator { return .skipped }
+           article.sourceContentHash == hash, article.generatorModelIdentifier == generator { return .upToDate }
         generatingMeetingIDs.insert(meetingID)
         defer { generatingMeetingIDs.remove(meetingID) }
         let ref = OperationLogStore.reference(for: meetingID)
@@ -162,14 +222,14 @@ final class WikiCoordinator {
                 if trigger == .explicit {
                     recordExplicitError(.wikiGenerationDeferred(reason: result.code ?? "unknown"), meetingID: meetingID)
                 }
-                return .skipped
+                return .deferred(code: result.code ?? "unknown")
             case .failed:
                 OperationLogStore.note("Wiki", "generate failed meeting=\(ref) code=\(result.code ?? "unknown")", level: .error)
                 AppLog.wiki.atError.error("wiki generate failed meeting=\(ref, privacy: .public) code=\(result.code ?? "unknown", privacy: .public)")
                 if trigger == .explicit, lastError == nil {
                     recordExplicitError(.wikiGenerationDeferred(reason: "last_attempt_failed"), meetingID: meetingID)
                 }
-                return .failed
+                return .failed(code: result.code ?? "last_attempt_failed")
             }
         } catch {
             let code = (error as? AppError)?.logCode ?? "unexpected"
@@ -178,7 +238,7 @@ final class WikiCoordinator {
             if trigger == .explicit, lastError == nil {
                 recordExplicitError((error as? AppError) ?? .wikiGenerationFailed(error.localizedDescription), meetingID: meetingID)
             }
-            return .failed
+            return .failed(code: code)
         }
     }
 
@@ -219,13 +279,19 @@ final class WikiCoordinator {
         }
         let meetingID = meeting.id
         generatingMeetingIDs.insert(meetingID)
-        defer { generatingMeetingIDs.remove(meetingID) }
-        let scope = OperationScope.begin("wiki_generation", subject: OperationLogStore.reference(for: meetingID))
+        defer {
+            generatingMeetingIDs.remove(meetingID)
+            // A run that ends outside `generate` (recovery, the queue's own retry) must not leave "running" behind.
+            if outcomes[meetingID]?.isRunning == true { outcomes[meetingID] = nil }
+        }
+        publishRunning(meetingID, step: "reading_transcript")
+        let scope = OperationScope.begin(Self.operationName, subject: OperationLogStore.reference(for: meetingID))
         do {
             let markdown = try await wikiService.generate(transcriptText: text, meetingTitle: meeting.aiTitle ?? meeting.title,
                 provider: work.provider, model: work.model, resume: checkpoint, onMapStageCompleted: { [weak self] checkpoint in
                     guard let self else { throw CancellationError() }
                     scope.step("map_stage_completed")
+                    await self.publishRunning(meetingID, step: "condensing", completed: checkpoint.completedNotes.count, total: checkpoint.totalBlocks)
                     let bytes = try KnowledgeStoreRows.authoritativeData(checkpoint)
                     try await self.jobQueue.checkpoint(bytes, for: handle)
                 })
@@ -239,6 +305,7 @@ final class WikiCoordinator {
             guard let currentMeeting, Self.contentHash(currentMeeting.assembledContextText()) == work.sourceFingerprint else {
                 throw KnowledgeWorkObsolete.sourceChanged
             }
+            publishRunning(meetingID, step: "writing_page")
             guard !markdown.isEmpty else { throw AppError.wikiGenerationFailed(NSLocalizedString("error.provider_response_empty", comment: "Empty provider response")) }
             try replaceArticle(of: currentMeeting, markdown: markdown, hash: work.sourceFingerprint, generator: work.pipelineVersion,
                 title: currentMeeting.aiTitle ?? currentMeeting.title, date: currentMeeting.createdAt)
@@ -324,7 +391,7 @@ final class WikiCoordinator {
             if Task.isCancelled { return }
             switch await generate(meeting) {
             case .generated: generated += 1
-            case .skipped: skipped += 1
+            case .upToDate, .notEligible, .deferred: skipped += 1
             case .failed: return
             }
         }
@@ -387,7 +454,7 @@ final class WikiCoordinator {
         defer { bulkOperation = nil }
         for (index, meeting) in meetings.enumerated() {
             if Task.isCancelled { return }
-            if await generate(meeting, trigger: .explicit, force: force) == .failed { return }
+            if await generate(meeting, trigger: .explicit, force: force).isFailure { return }
             bulkOperation = (kind, index + 1, meetings.count)
         }
     }

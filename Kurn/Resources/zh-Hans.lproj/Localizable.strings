@@ -2025,3 +2025,18 @@
 "knowledge.failure.too_large" = "转写内容对此模型来说过大。请选择上下文窗口更大的模型。";
 "knowledge.failure.storage" = "无法将结果保存到存储中（%@）。请重试。";
 "knowledge.failure.other" = "更新未能完成（%@）。请重试；若持续失败，请在“设置”中导出诊断信息。";
+
+/* OF0: operation outcomes */
+"operation.running" = "处理中…";
+"operation.step.reading_transcript" = "正在读取转录";
+"operation.step.condensing" = "正在精简转录";
+"operation.step.writing_page" = "正在撰写页面";
+"operation.progress.count" = "第 %1$d 项，共 %2$d 项";
+"operation.outcome.succeeded" = "已完成";
+"operation.outcome.succeeded.wiki_generation" = "页面已就绪";
+"operation.outcome.up_to_date" = "已是最新";
+"operation.outcome.partial" = "部分完成（%@）";
+"operation.outcome.failed" = "未完成";
+"operation.outcome.not_run" = "未更新";
+"operation.outcome.cancelled" = "已停止";
+"operation.outcome.dismiss" = "关闭";

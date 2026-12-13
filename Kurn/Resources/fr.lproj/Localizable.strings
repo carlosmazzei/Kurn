@@ -2025,3 +2025,18 @@
 "knowledge.failure.too_large" = "La transcription est trop volumineuse pour ce modèle. Choisissez un modèle avec une fenêtre de contexte plus grande.";
 "knowledge.failure.storage" = "Le résultat n’a pas pu être enregistré (%@). Réessayez.";
 "knowledge.failure.other" = "La mise à jour n’a pas pu se terminer (%@). Réessayez ; si l’échec persiste, exportez le diagnostic depuis les Réglages.";
+
+/* OF0: operation outcomes */
+"operation.running" = "Traitement en cours…";
+"operation.step.reading_transcript" = "Lecture de la transcription";
+"operation.step.condensing" = "Condensation de la transcription";
+"operation.step.writing_page" = "Rédaction de la page";
+"operation.progress.count" = "%1$d sur %2$d";
+"operation.outcome.succeeded" = "Terminé";
+"operation.outcome.succeeded.wiki_generation" = "Page prête";
+"operation.outcome.up_to_date" = "Déjà à jour";
+"operation.outcome.partial" = "Partiellement terminé (%@)";
+"operation.outcome.failed" = "Non terminé";
+"operation.outcome.not_run" = "Non mis à jour";
+"operation.outcome.cancelled" = "Arrêté";
+"operation.outcome.dismiss" = "Fermer";

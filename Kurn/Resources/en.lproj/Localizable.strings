@@ -2025,3 +2025,18 @@
 "knowledge.failure.too_large" = "The transcript is too large for this model. Choose a model with a larger context window.";
 "knowledge.failure.storage" = "The result could not be saved to storage (%@). Try again.";
 "knowledge.failure.other" = "The update could not finish (%@). Try again; if it keeps failing, export the diagnostics from Settings.";
+
+/* OF0: operation outcomes */
+"operation.running" = "Working…";
+"operation.step.reading_transcript" = "Reading the transcript";
+"operation.step.condensing" = "Condensing the transcript";
+"operation.step.writing_page" = "Writing the page";
+"operation.progress.count" = "%1$d of %2$d";
+"operation.outcome.succeeded" = "Done";
+"operation.outcome.succeeded.wiki_generation" = "Page ready";
+"operation.outcome.up_to_date" = "Already up to date";
+"operation.outcome.partial" = "Partly done (%@)";
+"operation.outcome.failed" = "Didn't finish";
+"operation.outcome.not_run" = "Not updated";
+"operation.outcome.cancelled" = "Stopped";
+"operation.outcome.dismiss" = "Dismiss";

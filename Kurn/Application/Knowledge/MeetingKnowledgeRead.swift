@@ -64,7 +64,7 @@ extension KnowledgeCompilationCoordinator {
             try meetingReadAuthorization(meetingID: meeting.id).authorize(classifications: [])
             return await wiki.generate(meeting, trigger: .explicit, force: true, localOnly: true)
         } catch {
-            return .skipped
+            return .notEligible(.other(code: "knowledge_unauthorized"))
         }
     }
 

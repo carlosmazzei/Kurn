@@ -64,7 +64,7 @@ struct WikiCoordinatorGenerationTests {
         let harness = Harness()
         let meeting = MeetingFixtures.transcribed("Planning", in: harness.context)
         await harness.coordinator.generate(meeting)
-        #expect(await harness.coordinator.generate(meeting) == .skipped)
+        #expect(await harness.coordinator.generate(meeting) == .upToDate)
         #expect(harness.llm.summarizeCalls.count == 1)
     }
 
@@ -83,26 +83,77 @@ struct WikiCoordinatorGenerationTests {
         let harness = Harness()
         let empty = Meeting(title: "Empty")
         harness.context.insert(empty)
-        #expect(await harness.coordinator.generate(empty) == .skipped)
+        #expect(await harness.coordinator.generate(empty) == .notEligible(.noTranscript))
 
         let unconfigured = WikiCoordinator(modelContext: harness.context)
         let meeting = MeetingFixtures.transcribed("Planning", in: harness.context)
-        #expect(await unconfigured.generate(meeting) == .skipped)
+        #expect(await unconfigured.generate(meeting) == .notEligible(.featureOff))
         #expect(harness.llm.summarizeCalls.isEmpty)
     }
 
     @Test func anExplicitFailureSurfacesAndKeepsNoArticle() async {
         let harness = Harness(failing: true)
         let meeting = MeetingFixtures.transcribed("Planning", in: harness.context)
-        #expect(await harness.coordinator.generate(meeting, trigger: .explicit) == .failed)
+        #expect(await harness.coordinator.generate(meeting, trigger: .explicit).isFailure)
         #expect(meeting.wikiArticle == nil)
         #expect(harness.coordinator.lastError != nil)
+    }
+
+    @Test func theOutcomeSaysHowEachRunEnded() async {
+        let harness = Harness()
+        let meeting = MeetingFixtures.transcribed("Planning", in: harness.context)
+        #expect(harness.coordinator.outcomes[meeting.id] == nil)
+        await harness.coordinator.generate(meeting, trigger: .explicit)
+        #expect(harness.coordinator.outcomes[meeting.id]?.state == .succeeded)
+        #expect(harness.coordinator.outcomes[meeting.id]?.operation == WikiCoordinator.operationName)
+        // The same transcript again: an explicit run is told it is already current.
+        await harness.coordinator.generate(meeting, trigger: .explicit)
+        #expect(harness.coordinator.outcomes[meeting.id]?.state == .upToDate)
+        harness.coordinator.dismissOutcome(for: meeting.id)
+        #expect(harness.coordinator.outcomes[meeting.id] == nil)
+    }
+
+    @Test func aFailedRunPublishesItsCodeAndNeverStaysRunning() async {
+        let harness = Harness(failing: true)
+        let meeting = MeetingFixtures.transcribed("Planning", in: harness.context)
+        await harness.coordinator.generate(meeting, trigger: .explicit)
+        guard case .failed(let code)? = harness.coordinator.outcomes[meeting.id]?.state else {
+            Issue.record("expected a failed outcome")
+            return
+        }
+        #expect(!code.isEmpty)
+        #expect(harness.coordinator.outcomes[meeting.id]?.isRunning == false)
+        // A dismissal only removes a finished outcome.
+        harness.coordinator.dismissOutcome(for: UUID())
+        #expect(harness.coordinator.outcomes[meeting.id] != nil)
+    }
+
+    @Test func anAutomaticSuccessIsPublishedButAnAutomaticSkipIsNot() async {
+        let harness = Harness()
+        let meeting = MeetingFixtures.transcribed("Planning", in: harness.context)
+        await harness.coordinator.generate(meeting)
+        #expect(harness.coordinator.outcomes[meeting.id]?.state == .succeeded)
+        harness.coordinator.dismissOutcome(for: meeting.id)
+        await harness.coordinator.generate(meeting)
+        #expect(harness.coordinator.outcomes[meeting.id] == nil)
+    }
+
+    @Test func generationOutcomesMapToTheSharedVocabulary() {
+        typealias Outcome = WikiCoordinator.GenerationOutcome
+        #expect(Outcome.generated.operationOutcome(operation: "x").state == .succeeded)
+        #expect(Outcome.upToDate.operationOutcome(operation: "x").state == .upToDate)
+        #expect(Outcome.notEligible(.noTranscript).operationOutcome(operation: "x").state == .skipped(code: "no_transcript"))
+        #expect(Outcome.notEligible(.upToDate).operationOutcome(operation: "x").state == .upToDate)
+        #expect(Outcome.deferred(code: "recording").operationOutcome(operation: "x").state == .skipped(code: "recording"))
+        #expect(Outcome.failed(code: "offline").operationOutcome(operation: "x").state == .failed(code: "offline"))
+        #expect(Outcome.failed(code: "offline").isFailure)
+        #expect(!Outcome.upToDate.isFailure)
     }
 
     @Test func anAutomaticFailureStaysSilent() async {
         let harness = Harness(failing: true)
         let meeting = MeetingFixtures.transcribed("Planning", in: harness.context)
-        #expect(await harness.coordinator.generate(meeting) == .failed)
+        #expect(await harness.coordinator.generate(meeting).isFailure)
         #expect(harness.coordinator.lastError == nil)
     }
 
@@ -209,7 +260,8 @@ extension WikiCoordinatorGenerationTests {
         defer { harness.coordinator.jobQueue.setRecording(false) }
         let meeting = MeetingFixtures.transcribed("Deferred", in: harness.context)
         let outcome = await harness.coordinator.generate(meeting, trigger: .explicit, force: true)
-        #expect(outcome == .skipped)
+        #expect(outcome == .deferred(code: "recording"))
+        #expect(harness.coordinator.outcomes[meeting.id]?.state == .skipped(code: "recording"))
         guard case .wikiGenerationDeferred(let reason)? = harness.coordinator.lastError else {
             Issue.record("expected a wikiGenerationDeferred lastError")
             return
@@ -224,9 +276,10 @@ extension WikiCoordinatorGenerationTests {
         let harness = Harness()
         harness.settings.wikiProviderID = AIProvider.openAI.id
         let meeting = MeetingFixtures.transcribed("Ungranted", in: harness.context)
-        #expect(await harness.coordinator.generate(meeting) == .skipped)
+        #expect(await harness.coordinator.generate(meeting) == .notEligible(.cloudReviewRequired))
         #expect(harness.coordinator.lastError == nil)
-        #expect(await harness.coordinator.generate(meeting, trigger: .explicit, force: true) == .skipped)
+        #expect(harness.coordinator.outcomes[meeting.id] == nil)
+        #expect(await harness.coordinator.generate(meeting, trigger: .explicit, force: true) == .notEligible(.cloudReviewRequired))
         guard case .wikiGenerationDeferred(let reason)? = harness.coordinator.lastError else {
             Issue.record("expected a wikiGenerationDeferred lastError")
             return
@@ -241,7 +294,7 @@ extension WikiCoordinatorGenerationTests {
         harness.context.insert(meeting)
         try? harness.context.save()
         let outcome = await harness.coordinator.generate(meeting, trigger: .explicit, force: true)
-        #expect(outcome == .skipped)
+        #expect(outcome == .notEligible(.noTranscript))
         guard case .wikiGenerationDeferred(let reason)? = harness.coordinator.lastError else {
             Issue.record("expected a wikiGenerationDeferred lastError")
             return
@@ -256,9 +309,10 @@ extension WikiCoordinatorGenerationTests {
         defer { harness.coordinator.jobQueue.setRecording(false) }
         let meeting = MeetingFixtures.transcribed("Quiet", in: harness.context)
         let outcome = await harness.coordinator.generate(meeting)
-        #expect(outcome == .skipped)
+        #expect(outcome == .deferred(code: "recording"))
         #expect(harness.coordinator.lastError == nil)
         #expect(harness.coordinator.lastErrorMeetingID == nil)
+        #expect(harness.coordinator.outcomes[meeting.id] == nil)
     }
 
     @Test func aNewExplicitAttemptClearsThePreviousError() async {

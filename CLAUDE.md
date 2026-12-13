@@ -4944,6 +4944,18 @@ enforced by lint and by a CI audit test, not just convention:
   hour" (`AppSettings.startVerboseLogging`): it raises the level to debug and stores the level to return to in
   a `VerboseLogWindow`, which `endVerboseLoggingIfExpired` ends at launch and on activation, so a killed
   process never leaves debug logging on.
+- **Operation outcomes (OF0):** an operation a person waits for ends in an `OperationOutcome` (KurnCore: `running(step,
+  completed, total)`, `succeeded`, `upToDate`, `partial(Tally)`, `skipped(code)`, `failed(code)`, `cancelled`), never in a
+  bare "skipped" or an absent result. `OperationSkipReason` is the closed vocabulary for why nothing ran;
+  `OperationOutcomePresentation` decides tone, headline key, progress, haptic and whether the result stays on screen
+  (a `partial`, `failed` or a `skipped` that needs action stays with its reason and a retry; the rest leaves after about
+  4 s). `OperationFeedbackText` (Application) words it from the localization tables, trying
+  `<headline key>.<operation>` first; `OperationFeedbackBanner` (Views) is the one view, and it owns the haptic and the
+  VoiceOver announcement. `WikiCoordinator.GenerationOutcome` (`generated`, `upToDate`, `notEligible`, `deferred`,
+  `failed`) maps to it and `outcomes[meetingID]` is what the Wiki tab shows; a silent automatic skip publishes nothing.
+  A coordinator listed in `Tools/operation_registry.json` must publish an `OperationOutcome` and record its operation
+  through `OperationScope`; `Tools/check_operation_registry.py` (run by `check_static_policy.py`) fails otherwise. Add a
+  new waited-for operation to the registry in the same change.
 - **Reliability events:** a failure the user may need to recover from later —
   capture, store boot, journal replay, model install, provider circuit,
   transcription/document stages — is recorded as a `ReliabilityEvent`
