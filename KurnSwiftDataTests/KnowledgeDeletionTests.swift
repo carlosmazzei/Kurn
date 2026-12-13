@@ -220,6 +220,26 @@ struct KnowledgeDeletionTests {
         #expect(try count(KnowledgeJob.self, f.container, where: #Predicate { $0.kindRaw == "meetingArticle" }) == 1)
     }
 
+    /// K8.3: a stored page names no source set, so it cannot prove it excludes a deleted source; every one goes and the
+    /// next publication writes the pages again.
+    @Test func deletingASourceRemovesEveryStoredEntityPage() async throws {
+        let f = try fixture(meetings: 2)
+        try await compiled(f)
+        let context = f.container.mainContext
+        for index in 0..<3 {
+            context.insert(KnowledgePageProjection(scopeKey: "scope-\(index % 2)", entityID: UUID(), claimDigest: "d\(index)",
+                                                   schemaVersion: KnowledgePageRows.schemaVersion, pageData: Data("{}".utf8),
+                                                   updatedAt: Date()))
+        }
+        try context.save()
+        #expect(try count(KnowledgePageProjection.self, f.container) == 3)
+        try delete(f.meetings[0], in: f)
+        f.deletion.drain(); await f.deletion.waitUntilIdle()
+        #expect(try count(KnowledgePageProjection.self, f.container) == 0)
+        // The other meeting's knowledge stays, and the pages can be written again.
+        #expect(try count(KnowledgeAssertion.self, f.container) > 0)
+    }
+
     @Test func deletingTheCorpusKeepsMeetingsArticlesAndContextsAndCanCompileAgain() async throws {
         let f = try fixture(meetings: 2)
         try await compiled(f)

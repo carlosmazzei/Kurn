@@ -182,6 +182,32 @@ extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
         #expect(try await f.store.publishPendingWikiPages(second, authorization: { auth }).upserted == 0)
     }
 
+    /// K8.3 "incremental equals full rebuild": publishing the pending set after every commit leaves the pages a fresh full
+    /// projection would hold, however many compilations came in between.
+    @Test func publishingAfterEachOfSeveralCommitsEndsAtTheFullProjection() async throws {
+        let f = try fixture(count: 3)
+        let auth = f.auth
+        let steps: [(withAction: Bool, withBlock: Bool)] = [(true, false), (true, true), (false, true)]
+        var last = try await snapshot(f)
+        for (index, step) in steps.enumerated() {
+            try await compile(f, meetingID: f.meetings[index].id, withAction: step.withAction, withBlock: step.withBlock)
+            last = try await snapshot(f)
+            _ = try await f.store.publishPendingWikiPages(last, authorization: { auth })
+            #expect(try await f.store.pendingProjection() == nil)
+        }
+        let full = try KnowledgeWikiProjector.project(last.wiki)
+        let key = try scopeKey(f, last)
+        #expect(try rows(f, key).count == full.count)
+        for page in full {
+            let stored = try #require(await f.store.storedWikiPage(entityID: page.entity.id, meetingIDs: f.ids, scope: last.scope,
+                                                                    authorization: { auth }))
+            #expect(stored.entity == page.entity && stored.sections == page.sections)
+        }
+        // Nothing is left to do, and a full rewrite changes no page.
+        #expect(try await f.store.publishPendingWikiPages(last, authorization: { auth }).upserted == 0)
+        #expect(try await publishPages(f, last).upserted == 0)
+    }
+
     @Test func aFailedPendingPublicationKeepsTheRevisionsPending() async throws {
         let f = try fixture(count: 2)
         try await compile(f, meetingID: f.meetings[0].id, withAction: true)
