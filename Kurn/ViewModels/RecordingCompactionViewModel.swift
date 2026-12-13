@@ -62,6 +62,78 @@ final class RecordingCompactionViewModel {
 
         let compactor = RecordingCompactor(targetBitRate: targetBitRate)
         let candidates = compactor.candidates(from: recordings.compactMap(Self.candidate(for:)))
+        candidateCount = candidates.count
+        estimatedSavings = compactor.estimatedSavings(for: candidates)
+        largestMeetings = Self.largestMeetings(from: recordings, limit: Self.largestMeetingsLimit)
+    }
+
+    /// Only completed transcriptions are eligible: a pending, in-progress or
+    /// checkpointed recording is still going to be read by the pipeline, and
+    /// swapping the file underneath it would corrupt the resume.
+    private static func candidate(for recording: Recording) -> RecordingCompactor.Candidate? {
+        guard recording.isReadyForConsumption, recording.transcriptionStatus == .done else { return nil }
+        return RecordingCompactor.Candidate(
+            fileName: recording.fileName,
+            duration: recording.duration,
+            fileSize: recording.fileSize
+        )
+    }
+
+    /// Sum each meeting's recordings and take the biggest. Pure so the ranking is
+    /// testable without a running app.
+    static func largestMeetings(from recordings: [Recording], limit: Int) -> [MeetingUsage] {
+        var totals: [UUID: MeetingUsage] = [:]
+        for recording in recordings {
+            guard let meeting = recording.meeting, recording.fileSize > 0 else { continue }
+            let existing = totals[meeting.id]
+            totals[meeting.id] = MeetingUsage(
+                id: meeting.id,
+                title: meeting.title,
+                bytes: (existing?.bytes ?? 0) + recording.fileSize,
+                duration: (existing?.duration ?? 0) + recording.duration
+            )
+        }
+        return totals.values
+            .sorted { $0.bytes > $1.bytes }
+            .prefix(limit)
+            .map { $0 }
+    }
+
+    // MARK: - Running
+
+    /// Re-encode every candidate, updating progress as it goes. Safe to call
+    /// again after it finishes; a second call while running is ignored.
+    func start(targetBitRate: Int) {
+        guard runTask == nil else { return }
+        // Don't compete with a live recording for disk and CPU — and never touch
+        // files while the recorder owns one.
+        guard !RecordingCommandRouter.shared.hasActiveSession else { return }
+
+        progress = 0
+        result = nil
+        runTask = Task { [weak self] in
+            await self?.run(targetBitRate: targetBitRate)
+            self?.runTask = nil
+            self?.progress = nil
+        }
+    }
+
+    func cancel() {
+        runTask?.cancel()
+    }
+
+    private func run(targetBitRate: Int) async {
+        guard let recordings = try? modelContext.fetch(FetchDescriptor<Recording>()) else { return }
+        let compactor = RecordingCompactor(targetBitRate: targetBitRate)
+
+        // Index by file name so each result can be written back to its row
+        // without holding the model objects across a suspension.
+        var byFileName: [String: Recording] = [:]
+        for recording in recordings where recording.isReadyForConsumption
+            && recording.transcriptionStatus == .done {
+            byFileName[recording.fileName] = recording
+        }
+        let candidates = compactor.candidates(from: recordings.compactMap(Self.candidate(for:)))
         let scope = OperationScope.begin(RecordingCompactionResult.operation)
         guard !candidates.isEmpty else {
             result = RecordingCompactionResult(total: 0, compacted: 0, bytesFreed: 0, stop: .none)
