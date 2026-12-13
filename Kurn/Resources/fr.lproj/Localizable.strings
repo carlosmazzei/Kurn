@@ -2057,3 +2057,12 @@
 "post_result.failed" = "✗";
 "post_result.cancelled" = "arrêté";
 "post_result.hint" = "Indique pourquoi une étape n’a pas abouti";
+"meetings.status.queued_attempt" = "En attente de reprise — tentative %d sur %d";
+"meetings.status.failed_reason" = "Échec de la transcription : %@";
+"meetings.status.completed_with_warnings" = "Terminée avec des avertissements (%d)";
+"meetings.status.next.retry" = "Réessayez";
+"meetings.status.next.openSettings" = "Ouvrez les Réglages";
+"meetings.status.next.freeSpace" = "Libérez de l’espace";
+"meetings.status.next.changeProviderOrModel" = "Changez le modèle d’IA";
+"meetings.status.next.recoverQuarantinedAudio" = "Récupérez l’audio dans Santé et récupération";
+"meetings.status.next.exportDiagnostics" = "Exportez les diagnostics";

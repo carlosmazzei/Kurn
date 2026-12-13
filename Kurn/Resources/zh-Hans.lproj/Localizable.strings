@@ -2057,3 +2057,12 @@
 "post_result.failed" = "✗";
 "post_result.cancelled" = "已停止";
 "post_result.hint" = "显示某一步骤未完成的原因";
+"meetings.status.queued_attempt" = "等待恢复 — 第 %d 次尝试（共 %d 次）";
+"meetings.status.failed_reason" = "转录失败：%@";
+"meetings.status.completed_with_warnings" = "已完成，但有警告（%d）";
+"meetings.status.next.retry" = "请重试";
+"meetings.status.next.openSettings" = "请打开设置";
+"meetings.status.next.freeSpace" = "请释放空间";
+"meetings.status.next.changeProviderOrModel" = "请更换 AI 模型";
+"meetings.status.next.recoverQuarantinedAudio" = "请在“健康与恢复”中恢复音频";
+"meetings.status.next.exportDiagnostics" = "请导出诊断信息";

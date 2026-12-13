@@ -155,15 +155,56 @@ struct RecordingSegmentRow: View {
             }
         } else if !isLoaded, let enhancementProgress {
             EnhancementProgressView(progress: enhancementProgress)
-        } else if recording.transcriptionStatus == .pending {
-            Text(NSLocalizedString("meetings.status.queued", comment: "Queued to resume"))
+        } else {
+            transcriptionResultLine
+        }
+    }
+
+    /// OF2.4: the row's transcription result, decided by `RecordingStatusLine`
+    /// so a failure says why and what to do, a resume says which attempt, and a
+    /// finish with fallbacks says so here as well as in the transcript banner.
+    @ViewBuilder
+    private var transcriptionResultLine: some View {
+        switch RecordingStatusLine.decide(
+            status: recording.transcriptionStatus,
+            automaticResumeAttempts: recording.automaticResumeAttempts,
+            maximumAttempts: TranscriptionCoordinator.maxAutomaticResumeAttemptsWithoutProgress,
+            error: transcription?.transcriptionError(for: recording),
+            warningCount: recording.transcript?.pipelineReport?.warnings.count ?? 0
+        ) {
+        case .none:
+            if recording.transcriptionStatus == .pending {
+                Text(NSLocalizedString("meetings.status.queued", comment: "Queued to resume"))
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+            }
+        case .queued(let attempt, let total):
+            Text(String(format: NSLocalizedString("meetings.status.queued_attempt", comment: "Queued to resume, attempt n of m"), attempt, total))
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
-        } else if recording.transcriptionStatus == .failed {
-            Text(NSLocalizedString("meetings.status.transcription_failed", comment: "Transcription failed"))
+        case .failed(_, let action):
+            VStack(alignment: .leading, spacing: 2) {
+                Text(failureText)
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.destructive)
+                if let action {
+                    Text(NSLocalizedString("meetings.status.next.\(action.rawValue)", comment: "Suggested next step after a failed transcription"))
+                        .font(Theme.caption2)
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+        case .completedWithWarnings(let count):
+            Text(String(format: NSLocalizedString("meetings.status.completed_with_warnings", comment: "Finished with fallbacks"), count))
                 .font(Theme.footnote)
-                .foregroundStyle(Theme.destructive)
+                .foregroundStyle(Theme.warning)
         }
+    }
+
+    private var failureText: String {
+        guard let reason = transcription?.transcriptionError(for: recording)?.errorDescription else {
+            return NSLocalizedString("meetings.status.transcription_failed", comment: "Transcription failed")
+        }
+        return String(format: NSLocalizedString("meetings.status.failed_reason", comment: "Transcription failed: reason"), reason)
     }
 
     /// "<phase>… <overall %>": the phase's base name (which already carries
