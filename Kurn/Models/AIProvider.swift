@@ -138,15 +138,15 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
             return ["scribe_v1", "scribe_v2", "scribe_v3"]
         }
         if id == AIProvider.groq.id {
+            // console.groq.com/docs/models (2026-12-13): the chat models still listed for the
+            // developer tier plus the two Whispers. llama-3.3-70b-versatile and
+            // llama-3.1-8b-instant are Enterprise-only ("Contact Sales") since their developer-tier
+            // shutdown of 2026-08-16; llama-3.3-70b-specdec, llama-4-scout, llama-4-maverick,
+            // gemma2-9b-it, deepseek-r1-distill-llama-70b and qwen/qwen3-32b were retired earlier.
             return [
-                "llama-3.3-70b-versatile",
-                "llama-3.3-70b-specdec",
-                "llama-3.1-8b-instant",
-                "meta-llama/llama-4-scout-17b-16e-instruct",
-                "meta-llama/llama-4-maverick-17b-128e-instruct",
-                "gemma2-9b-it",
-                "deepseek-r1-distill-llama-70b",
-                "qwen/qwen3-32b",
+                "openai/gpt-oss-120b",
+                "openai/gpt-oss-20b",
+                "qwen/qwen3.8-27b",
                 "whisper-large-v3",
                 "whisper-large-v3-turbo"
             ].sorted()
@@ -168,7 +168,7 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         kind: .openAICompatible,
         baseURLString: "https://api.openai.com/v1",
         brandHex: "#10A37F",
-        defaultModel: "gpt-5.4",
+        defaultModel: "gpt-6.1-terra",
         isBuiltIn: true,
         legacyKeychainAccount: KeychainKey.openAI.rawValue
     )
@@ -179,7 +179,7 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         kind: .anthropic,
         baseURLString: "https://api.anthropic.com/v1",
         brandHex: "#D97757",
-        defaultModel: "claude-3-5-sonnet-latest",
+        defaultModel: "claude-sonnet-5-5",
         isBuiltIn: true,
         legacyKeychainAccount: KeychainKey.anthropic.rawValue
     )
@@ -190,7 +190,7 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         kind: .googleGemini,
         baseURLString: "https://generativelanguage.googleapis.com/v1beta",
         brandHex: "#4285F4",
-        defaultModel: "gemini-1.5-pro",
+        defaultModel: "gemini-4-hydrogen",
         isBuiltIn: true,
         legacyKeychainAccount: KeychainKey.google.rawValue
     )
@@ -201,7 +201,7 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         kind: .openAICompatible,
         baseURLString: "https://api.groq.com/openai/v1",
         brandHex: "#F55036",
-        defaultModel: "llama-3.3-70b-versatile",
+        defaultModel: "openai/gpt-oss-120b",
         isBuiltIn: true,
         legacyKeychainAccount: KeychainKey.groq.rawValue
     )
