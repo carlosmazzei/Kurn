@@ -47,6 +47,10 @@ struct StorageSettingsView: View {
     @State var quarantineShareItem: ShareItem?
     @State var quarantineError: AppError?
 
+    private var compactionResultPresentation: RecordingCompactionPresentation {
+        RecordingCompactionPresentation(compaction?.result, formatBytes: AudioFileStore.formattedSize)
+    }
+
     var body: some View {
         Form {
             Section(NSLocalizedString("settings.storage", comment: "Storage")) {
@@ -201,16 +205,13 @@ struct StorageSettingsView: View {
         )
         .kurnDialog(
             isPresented: Binding(
-                get: { compaction?.completedSavings != nil },
-                set: { if !$0 { compaction?.completedSavings = nil } }
+                get: { compaction?.result != nil },
+                set: { if !$0 { compaction?.result = nil } }
             ),
-            iconSystemName: "checkmark.circle.fill",
-            iconTint: Theme.ink,
-            title: NSLocalizedString("settings.compact.done", comment: "Recordings compacted"),
-            message: String(
-                format: NSLocalizedString("settings.compact.result", comment: "Compaction result"),
-                AudioFileStore.formattedSize(compaction?.completedSavings ?? 0)
-            ),
+            iconSystemName: compactionResultPresentation.icon,
+            iconTint: compactionResultPresentation.isWarning ? Theme.warning : Theme.ink,
+            title: compactionResultPresentation.title,
+            message: compactionResultPresentation.message,
             primaryTitle: NSLocalizedString("common.ok", comment: "OK"),
             primaryAction: { refreshStorage() }
         )

@@ -2068,3 +2068,9 @@
 "meetings.status.next.exportDiagnostics" = "Export diagnostics";
 "detail.summary.stage" = "Condensing part %d of %d…";
 "detail.summary.fallback_staged" = "The transcript was too long for one request, so it is being summarized in parts.";
+"settings.compact.nothing_title" = "Nothing to Compact";
+"settings.compact.nothing_message" = "Every recording is already at or below the current quality.";
+"settings.compact.stopped_title" = "Compaction Stopped Early";
+"settings.compact.stopped_message" = "Compacted %d of %d recordings, freeing %@. The rest are untouched.";
+"settings.compact.none_title" = "Nothing Was Compacted";
+"settings.compact.none_message" = "It stopped before any recording was re-encoded. Your recordings are untouched.";

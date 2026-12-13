@@ -2068,3 +2068,9 @@
 "meetings.status.next.exportDiagnostics" = "Diagnose exportieren";
 "detail.summary.stage" = "Teil %d von %d wird verdichtet…";
 "detail.summary.fallback_staged" = "Das Transkript war für eine einzelne Anfrage zu lang und wird daher in Teilen zusammengefasst.";
+"settings.compact.nothing_title" = "Nichts zu komprimieren";
+"settings.compact.nothing_message" = "Alle Aufnahmen haben bereits die aktuelle Qualität oder weniger.";
+"settings.compact.stopped_title" = "Komprimierung vorzeitig beendet";
+"settings.compact.stopped_message" = "%d von %d Aufnahmen komprimiert, %@ freigegeben. Die übrigen blieben unverändert.";
+"settings.compact.none_title" = "Nichts wurde komprimiert";
+"settings.compact.none_message" = "Der Vorgang stoppte, bevor eine Aufnahme neu kodiert wurde. Deine Aufnahmen blieben unverändert.";

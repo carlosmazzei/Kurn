@@ -2068,3 +2068,9 @@
 "meetings.status.next.exportDiagnostics" = "Exporte os diagnósticos";
 "detail.summary.stage" = "Condensando parte %d de %d…";
 "detail.summary.fallback_staged" = "A transcrição era longa demais para uma só requisição, então está sendo resumida em partes.";
+"settings.compact.nothing_title" = "Nada para compactar";
+"settings.compact.nothing_message" = "Todas as gravações já estão na qualidade atual ou abaixo.";
+"settings.compact.stopped_title" = "Compactação interrompida";
+"settings.compact.stopped_message" = "%d de %d gravações compactadas, liberando %@. As demais não foram alteradas.";
+"settings.compact.none_title" = "Nada foi compactado";
+"settings.compact.none_message" = "Parou antes de reencodar qualquer gravação. Suas gravações não foram alteradas.";
