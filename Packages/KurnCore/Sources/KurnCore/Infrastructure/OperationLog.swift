@@ -2,7 +2,7 @@
 //  OperationLog.swift
 //  KurnCore
 //
-//  The pure half of the durable operation log (F1): the record one log line
+//  The pure half of the durable operation log (OF1): the record one log line
 //  is, the salted reference that stands in for a meeting ID, which launch
 //  files to keep, whether a launch ended unexpectedly and how the files read
 //  back as one export. Like `ReliabilityEvent`, nothing here can carry content:

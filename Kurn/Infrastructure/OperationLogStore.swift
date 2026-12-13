@@ -2,7 +2,7 @@
 //  OperationLogStore.swift
 //  Kurn
 //
-//  F1: a durable, content-free log that outlives the process. `os.Logger`
+//  OF1: a durable, content-free log that outlives the process. `os.Logger`
 //  entries can be read back only by the process that wrote them, so a crash,
 //  a background run or yesterday's failed operation was gone from every
 //  exported report. Each launch writes one protected JSON Lines file under

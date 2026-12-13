@@ -83,7 +83,7 @@ struct DiagnosticsSettingsView: View {
         }
     }
 
-    /// "Log everything for an hour" (F1): one row that starts the window or,
+    /// "Log everything for an hour" (OF1): one row that starts the window or,
     /// while it runs, says how long is left and offers to stop it.
     @ViewBuilder private var verboseLoggingRow: some View {
         if let window = settings.verboseLogWindow {
