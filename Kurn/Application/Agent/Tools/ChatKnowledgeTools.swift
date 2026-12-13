@@ -17,9 +17,13 @@ struct ChatKnowledgeSource: Sendable {
     let remoteConsent: @MainActor @Sendable (AIProvider) -> Bool
     /// A fresh, content-free coverage read of exactly these meetings (`get_coverage`).
     let coverage: @Sendable (Set<UUID>) async throws -> KnowledgeCoverageRead
+    /// The stored-page reads a library past `ChatKnowledgeGate.meetingLimit` meetings answers from (K8.4); nil when the
+    /// source offers none.
+    let library: ChatKnowledgeLibrary?
 
     @MainActor
     init(coordinator: KnowledgeCompilationCoordinator) {
+        library = ChatKnowledgeLibrary(coordinator: KnowledgeLibraryCoordinator(compilation: coordinator))
         read = { meetings, selection in try await coordinator.readKnowledgeBrowser(meetingIDs: meetings, selection: selection) }
         readEntity = { meetings, entity in try await coordinator.readKnowledgeBrowser(meetingIDs: meetings, entityID: entity) }
         authorization = { coordinator.browserReadAuthorization(meetingIDs: $0) }
@@ -33,7 +37,9 @@ struct ChatKnowledgeSource: Sendable {
          coverage: @escaping @Sendable (Set<UUID>) async throws -> KnowledgeCoverageRead = { _ in
              throw KnowledgeWikiStoreError.scopeDenied
          },
-         readEntity: (@Sendable (Set<UUID>, UUID) async throws -> KnowledgeBrowserRead)? = nil) {
+         readEntity: (@Sendable (Set<UUID>, UUID) async throws -> KnowledgeBrowserRead)? = nil,
+         library: ChatKnowledgeLibrary? = nil) {
+        self.library = library
         self.read = read
         self.readEntity = readEntity ?? { meetings, _ in try await read(meetings, nil) }
         self.authorization = authorization
@@ -54,10 +60,10 @@ enum ChatKnowledgeGate {
     /// policy and the person's consent do not authorize answering with this provider.
     @MainActor
     static func meetings(_ ids: Set<UUID>, source: ChatKnowledgeSource, provider: AIProvider,
-                         classifications: [KnowledgeClassification] = []) -> Set<UUID>? {
+                         classifications: [KnowledgeClassification] = [], limit: Int = meetingLimit) -> Set<UUID>? {
         let auth = source.authorization(ids)
         let allowed = auth.meetingIDs.intersection(ids)
-        guard auth.featureEnabled, !allowed.isEmpty, allowed.count <= meetingLimit,
+        guard auth.featureEnabled, !allowed.isEmpty, allowed.count <= limit,
               decision(auth, provider: provider, consent: source.remoteConsent(provider), classifications: classifications).isAllowed else {
             return nil
         }

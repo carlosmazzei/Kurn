@@ -26,6 +26,7 @@ enum KnowledgeWikiMarkdown {
             blocks.append("## " + section.kind.rawValue.capitalized)
             blocks += section.entries.map(render)
         }
+        if let omitted = page.omittedClaims, omitted > 0 { blocks.append("\(omitted) more claims are not shown on this page.") }
         return blocks.joined(separator: "\n\n") + "\n"
     }
 

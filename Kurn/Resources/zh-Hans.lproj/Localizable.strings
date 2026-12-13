@@ -1437,6 +1437,7 @@
 "knowledge.timeline.filter" = "筛选";
 "knowledge.timeline.include_tentative" = "暂定陈述";
 "knowledge.timeline.include_negated" = "否定陈述";
+"knowledge.timeline.group_by_context" = "按情境分组";
 "knowledge.timeline.empty" = "时间线上还没有内容";
 "knowledge.timeline.empty_filtered" = "没有符合这些筛选条件的陈述。";
 "knowledge.timeline.as_of" = "按会议日期回顾";
@@ -1458,6 +1459,14 @@
 "knowledge.compare.basis.saidThen.footer" = "每一天只显示截至当天结束时会议上说过的内容，即使该会议是之后才添加的。";
 "knowledge.compare.use_meeting" = "使用某次会议的日期";
 "knowledge.compare.empty" = "这两天都没有任何成立的内容。";
+"knowledge.compare.empty_recordings" = "在这两个日期，当天都没有任何成立的内容。";
+"knowledge.compare.mode" = "比较";
+"knowledge.compare.mode.days" = "两天";
+"knowledge.compare.mode.recordings" = "两次记录";
+"knowledge.compare.mode.recordings.footer" = "针对某一天，显示 Wiki 在下面两个日期各自已知的内容：期间记录的会议带来了哪些变化。";
+"knowledge.compare.stated_day" = "查询的日期";
+"knowledge.compare.recorded_from" = "截至";
+"knowledge.compare.recorded_to" = "截至（较晚）";
 "knowledge.compare.kind.changed" = "已变化";
 "knowledge.compare.kind.started" = "开始";
 "knowledge.compare.kind.ended" = "结束";
@@ -1574,6 +1583,7 @@
 "knowledge.library.empty_detail" = "会议编入 Wiki 后，页面就会出现。您也可以在设置中重建它们。";
 "knowledge.library.search_empty" = "没有与搜索匹配的页面。";
 "knowledge.library.explore" = "探索关系";
+"knowledge.library.omitted" = "此页面未保存另外 %d 条陈述。使用“探索关系”可在会议中阅读其余内容。";
 "knowledge.library.shown" = "%d / %d 个页面";
 "knowledge.library.capped" = "仅最近 %d 场";
 "knowledge.library.more" = "显示更多";

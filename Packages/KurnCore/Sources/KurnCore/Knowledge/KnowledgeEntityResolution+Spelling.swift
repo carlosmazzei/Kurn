@@ -34,8 +34,19 @@ extension KnowledgeEntityResolver {
     /// still reach the threshold and stops as soon as it is exceeded, so a pair of unlike names costs a few
     /// rows, not a full table.
     static func spellingSimilarity(_ first: String, _ second: String) -> Double? {
-        let lhs = spellingKey(first), rhs = spellingKey(second)
-        guard comparable(lhs), comparable(rhs) else { return nil }
+        guard let lhs = comparableSpellingKey(first), let rhs = comparableSpellingKey(second) else { return nil }
+        return spellingSimilarity(keys: lhs, rhs)
+    }
+
+    /// The letters and digits of a normalized name when its spelling may be compared at all (length and entropy
+    /// gates), nil otherwise. A scan computes it once per name and compares keys with `spellingSimilarity(keys:_:)`.
+    static func comparableSpellingKey(_ name: String) -> [Character]? {
+        let key = spellingKey(name)
+        return comparable(key) ? key : nil
+    }
+
+    /// `spellingSimilarity` over two keys `comparableSpellingKey` returned.
+    static func spellingSimilarity(keys lhs: [Character], _ rhs: [Character]) -> Double? {
         let longer = max(lhs.count, rhs.count)
         // The largest distance that still reaches the threshold; the tolerance keeps 3 of 15 from rounding to 2.
         let allowed = Int((Double(longer) * (1 - spellingCandidateThreshold) + 1e-9).rounded(.down))

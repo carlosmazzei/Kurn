@@ -5,6 +5,9 @@ public struct KnowledgeWikiPage: Codable, Equatable, Sendable {
     public let revision: Int
     public let sections: [Section]
     public let narrative: KnowledgeWikiNarrative?
+    /// How many claims a bounded copy of the page leaves out (`bounded(entries:)`, K8.3); nil on a page that holds all
+    /// of them. An absent key decodes as nil, so pages stored before it existed read as complete.
+    public var omittedClaims: Int?
 
     public struct Section: Codable, Equatable, Sendable {
         public let kind: Kind
@@ -63,9 +66,12 @@ public enum KnowledgeWikiProjector {
         }
         let byEntity = Dictionary(uniqueKeysWithValues: narratives.map { ($0.entityID, $0) })
         guard Set(byEntity.keys).isSubset(of: Set(entries.keys)) else { throw KnowledgeWikiProjectionError.invalidNarrative }
+        // Each root's merged members, grouped once: filtering every entity per page made this quadratic in the library.
+        var membersByRoot: [UUID: [KnowledgeWikiSnapshot.Entity]] = [:]
+        for entity in snapshot.entities { if let root = roots[entity.id] { membersByRoot[root, default: []].append(entity) } }
         return try entries.keys.sorted { $0.uuidString < $1.uuidString }.map { id in
             guard let root = entities[id] else { throw KnowledgeWikiProjectionError.invalidSnapshot }
-            let aliases = Set(snapshot.entities.filter { roots[$0.id] == id }.flatMap { $0.aliases + [$0.name] }).subtracting([root.name])
+            let aliases = Set((membersByRoot[id] ?? []).flatMap { $0.aliases + [$0.name] }).subtracting([root.name])
             let entity = KnowledgeWikiSnapshot.Entity(id: id, kind: root.kind, name: root.name, aliases: aliases.sorted())
             let ordered = (entries[id] ?? []).sorted {
                 if $0.fact.source.recordedAt != $1.fact.source.recordedAt { return $0.fact.source.recordedAt < $1.fact.source.recordedAt }

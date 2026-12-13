@@ -11,6 +11,9 @@ struct KnowledgeCompareView: View {
     @State private var earlier: Date
     @State private var later = Date()
     @State private var basis = KnowledgeComparePresentation.Basis.recordedNow
+    @State private var mode = KnowledgeComparePresentation.Axis.days
+    /// The stated day asked about in `recordings` mode, which compares what was recorded by `earlier` and by `later`.
+    @State private var statedDay: Date
 
     init(page: KnowledgeWikiPage, pages: [KnowledgeWikiPage], meetingTitles: [UUID: String] = [:], now: Date = Date()) {
         self.page = page
@@ -18,35 +21,53 @@ struct KnowledgeCompareView: View {
         meetings = KnowledgeComparePresentation.meetingChoices(pages: pages, titles: meetingTitles)
         _earlier = State(initialValue: KnowledgeComparePresentation.defaultEarlierDate(page: page, now: now))
         _later = State(initialValue: now)
+        _statedDay = State(initialValue: now)
     }
 
     var body: some View {
-        let comparison = KnowledgeComparePresentation.compare(entityID: page.entity.id, from: earlier, to: later,
-                                                              basis: basis, pages: pages)
+        let comparison = mode == .days
+            ? KnowledgeComparePresentation.compare(entityID: page.entity.id, from: earlier, to: later,
+                                                   basis: basis, pages: pages)
+            : KnowledgeComparePresentation.compareRecordings(entityID: page.entity.id, on: statedDay, knownBy: earlier,
+                                                             and: later, pages: pages)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 10) {
-                    dayRow("from", selection: $earlier)
-                    Divider().overlay(Theme.separator).accessibilityHidden(true)
-                    dayRow("to", selection: $later)
-                    Divider().overlay(Theme.separator).accessibilityHidden(true)
-                    Picker(KnowledgeComparePresentation.copy("basis"), selection: $basis) {
-                        ForEach(KnowledgeComparePresentation.Basis.allCases, id: \.self) { basis in
-                            Text(KnowledgeComparePresentation.copy("basis." + basis.rawValue)).tag(basis)
-                        }
+                Picker(KnowledgeComparePresentation.copy("mode"), selection: $mode) {
+                    ForEach(KnowledgeComparePresentation.Axis.allCases, id: \.self) { mode in
+                        Text(KnowledgeComparePresentation.copy("mode." + mode.rawValue)).tag(mode)
                     }
-                    .accessibilityIdentifier("knowledge.compare.basis")
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("knowledge.compare.mode")
+                VStack(alignment: .leading, spacing: 10) {
+                    if mode == .recordings {
+                        DatePicker(KnowledgeComparePresentation.copy("stated_day"), selection: $statedDay, displayedComponents: .date)
+                            .accessibilityIdentifier("knowledge.compare.stated_day")
+                        Divider().overlay(Theme.separator).accessibilityHidden(true)
+                    }
+                    dayRow(mode == .days ? "from" : "recorded_from", selection: $earlier)
+                    Divider().overlay(Theme.separator).accessibilityHidden(true)
+                    dayRow(mode == .days ? "to" : "recorded_to", selection: $later)
+                    if mode == .days {
+                        Divider().overlay(Theme.separator).accessibilityHidden(true)
+                        Picker(KnowledgeComparePresentation.copy("basis"), selection: $basis) {
+                            ForEach(KnowledgeComparePresentation.Basis.allCases, id: \.self) { basis in
+                                Text(KnowledgeComparePresentation.copy("basis." + basis.rawValue)).tag(basis)
+                            }
+                        }
+                        .accessibilityIdentifier("knowledge.compare.basis")
+                    }
                 }
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .font(Theme.subheadline)
                 .knowledgeGroup()
-                Text(KnowledgeComparePresentation.copy("basis." + basis.rawValue + ".footer"))
+                Text(KnowledgeComparePresentation.copy(mode == .days ? "basis." + basis.rawValue + ".footer" : "mode.recordings.footer"))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let comparison {
                     let sections = KnowledgeComparePresentation.sections(comparison, pages: pages)
                     if sections.isEmpty {
-                        Text(KnowledgeComparePresentation.copy("empty"))
+                        Text(KnowledgeComparePresentation.copy(mode == .days ? "empty" : "empty_recordings"))
                             .font(Theme.subheadline).foregroundStyle(Theme.textSecondary)
                             .frame(maxWidth: .infinity).padding(.top, 16)
                             .accessibilityIdentifier("knowledge.compare.empty")

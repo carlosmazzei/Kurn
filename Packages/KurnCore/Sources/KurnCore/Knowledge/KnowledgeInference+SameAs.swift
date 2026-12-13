@@ -62,9 +62,10 @@ extension KnowledgeInference {
         let values = compared.map {
             KnowledgeEntityResolutionValue(id: $0.id, kind: $0.kind, name: $0.name, aliases: $0.aliases)
         }
+        let prepared = try KnowledgeEntityResolver.prepare(values)
         var pairs: [String: SameAsCandidate] = [:]
         scan: for query in values {
-            for match in try KnowledgeEntityResolver.eligibleMatches(query, candidates: values, profile: profile) {
+            for match in try KnowledgeEntityResolver.eligibleMatches(query, prepared: prepared, profile: profile) {
                 if pairs.count >= maximumPairsConsidered { truncated = true; break scan }
                 let ordered = [query.id, match.entityID].sorted { $0.uuidString < $1.uuidString }
                 let key = ordered[0].uuidString + ordered[1].uuidString

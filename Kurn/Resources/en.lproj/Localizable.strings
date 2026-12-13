@@ -1437,6 +1437,7 @@
 "knowledge.timeline.filter" = "Filter";
 "knowledge.timeline.include_tentative" = "Tentative claims";
 "knowledge.timeline.include_negated" = "Negated claims";
+"knowledge.timeline.group_by_context" = "Group by context";
 "knowledge.timeline.empty" = "Nothing on the timeline yet";
 "knowledge.timeline.empty_filtered" = "No claims match these filters.";
 "knowledge.timeline.as_of" = "As said by a meeting";
@@ -1458,6 +1459,14 @@
 "knowledge.compare.basis.saidThen.footer" = "Each day shows only what had been said in meetings held by its end, even if a meeting was added later.";
 "knowledge.compare.use_meeting" = "Use a meeting's date";
 "knowledge.compare.empty" = "Nothing held on either day.";
+"knowledge.compare.empty_recordings" = "Nothing held on that day by either date.";
+"knowledge.compare.mode" = "Compare";
+"knowledge.compare.mode.days" = "Two days";
+"knowledge.compare.mode.recordings" = "Two recordings";
+"knowledge.compare.mode.recordings.footer" = "Asks about one day and shows what the wiki knew about it by each of the two dates below: what meetings recorded in between changed.";
+"knowledge.compare.stated_day" = "Day asked about";
+"knowledge.compare.recorded_from" = "Known by";
+"knowledge.compare.recorded_to" = "Known by (later)";
 "knowledge.compare.kind.changed" = "Changed";
 "knowledge.compare.kind.started" = "Started";
 "knowledge.compare.kind.ended" = "Ended";
@@ -1574,6 +1583,7 @@
 "knowledge.library.empty_detail" = "Pages appear once your meetings have been compiled into the wiki. You can also rebuild them in Settings.";
 "knowledge.library.search_empty" = "No page matches the search.";
 "knowledge.library.explore" = "Explore relations";
+"knowledge.library.omitted" = "%d more claims are not stored on this page. Use Explore relations to read the rest from the meetings.";
 "knowledge.library.shown" = "%d of %d pages";
 "knowledge.library.capped" = "newest %d only";
 "knowledge.library.more" = "Show more";

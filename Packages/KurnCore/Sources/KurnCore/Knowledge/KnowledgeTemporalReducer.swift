@@ -18,6 +18,10 @@
 //  When valid time cannot order two different values, both are returned and the
 //  disagreement is surfaced as a conflict instead of being resolved.
 //
+//  A later status that states its own end does not end an earlier one: a status
+//  stated for a period is a temporary holding (as in `KnowledgeLifecycle`), so
+//  the earlier status holds again once the later one is over. This is intended.
+//
 
 import Foundation
 

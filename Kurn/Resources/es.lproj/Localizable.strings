@@ -1437,6 +1437,7 @@
 "knowledge.timeline.filter" = "Filtrar";
 "knowledge.timeline.include_tentative" = "Afirmaciones provisionales";
 "knowledge.timeline.include_negated" = "Afirmaciones negadas";
+"knowledge.timeline.group_by_context" = "Agrupar por contexto";
 "knowledge.timeline.empty" = "Aún no hay nada en la cronología";
 "knowledge.timeline.empty_filtered" = "Ninguna afirmación coincide con estos filtros.";
 "knowledge.timeline.as_of" = "Como dicho hasta una reunión";
@@ -1458,6 +1459,14 @@
 "knowledge.compare.basis.saidThen.footer" = "Cada día muestra solo lo que se había dicho en reuniones celebradas hasta su final, aunque la reunión se añadiera después.";
 "knowledge.compare.use_meeting" = "Usar la fecha de una reunión";
 "knowledge.compare.empty" = "Nada se cumplía en ninguno de los dos días.";
+"knowledge.compare.empty_recordings" = "Nada se cumplía ese día en ninguna de las dos fechas.";
+"knowledge.compare.mode" = "Comparar";
+"knowledge.compare.mode.days" = "Dos días";
+"knowledge.compare.mode.recordings" = "Dos registros";
+"knowledge.compare.mode.recordings.footer" = "Consulta un día y muestra lo que la wiki sabía de él en cada una de las dos fechas de abajo: lo que cambiaron las reuniones registradas entre ambas.";
+"knowledge.compare.stated_day" = "Día consultado";
+"knowledge.compare.recorded_from" = "Conocido hasta";
+"knowledge.compare.recorded_to" = "Conocido hasta (después)";
 "knowledge.compare.kind.changed" = "Cambió";
 "knowledge.compare.kind.started" = "Empezó";
 "knowledge.compare.kind.ended" = "Terminó";
@@ -1574,6 +1583,7 @@
 "knowledge.library.empty_detail" = "Las páginas aparecen cuando tus reuniones se han compilado en la wiki. También puedes reconstruirlas en Ajustes.";
 "knowledge.library.search_empty" = "Ninguna página coincide con la búsqueda.";
 "knowledge.library.explore" = "Explorar relaciones";
+"knowledge.library.omitted" = "%d afirmaciones más no están guardadas en esta página. Usa Explorar relaciones para leer el resto en las reuniones.";
 "knowledge.library.shown" = "%d de %d páginas";
 "knowledge.library.capped" = "solo las %d más recientes";
 "knowledge.library.more" = "Mostrar más";

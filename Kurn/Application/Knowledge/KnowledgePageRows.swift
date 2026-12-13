@@ -83,6 +83,9 @@ enum KnowledgePageRows {
                                                                            entities: [], facts: []))
     }
 
+    /// How the library's entities are listed: by normalized name, or the busiest first (name breaks ties).
+    enum LibraryOrder: Sendable { case name, claims }
+
     /// One line of the library's entity list, read from the stored pages without loading any claim.
     struct LibraryEntity: Equatable, Sendable {
         let id: UUID
@@ -96,7 +99,7 @@ enum KnowledgePageRows {
     /// a row that is damaged or from another version is left out of the list (it is rebuilt by the page read).
     /// `query` keeps only the entities `KnowledgeLibraryNameMatch` selects; `total` is the matched count.
     static func entities(meetingIDs: Set<UUID>, scope: String, offset: Int, limit: Int, query: String? = nil,
-                         auth: KnowledgeWikiAuthorization,
+                         order: LibraryOrder = .name, auth: KnowledgeWikiAuthorization,
                          container: ModelContainer) throws -> (entities: [LibraryEntity], total: Int) {
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -112,9 +115,10 @@ enum KnowledgePageRows {
             if let query, !KnowledgeLibraryNameMatch.matches(query: query, name: page.entity.name,
                                                              aliases: page.entity.aliases) { continue }
             all.append(LibraryEntity(id: page.entity.id, name: page.entity.name, kind: page.entity.kind,
-                                     claimCount: page.sections.reduce(0) { $0 + $1.entries.count }))
+                                     claimCount: page.claimCount))
         }
         all.sort {
+            if order == .claims, $0.claimCount != $1.claimCount { return $0.claimCount > $1.claimCount }
             let left = KnowledgeEntityResolver.normalizedName($0.name)
             let right = KnowledgeEntityResolver.normalizedName($1.name)
             return left == right ? $0.id.uuidString < $1.id.uuidString : left < right
@@ -165,15 +169,15 @@ enum KnowledgePageRows {
                 let dirty = try explicitDirty ?? KnowledgeWikiOutboxRows.pendingDirtySet(in: context)
                 let projected = try project(dirty: dirty, sources: sources, in: context)
                 let stored = try index(scopeKey: key, in: context)
-                let digests = try projected.mapValues { try KnowledgePageDigest.of($0) }
+                let forms = try projected.mapValues { try storedForm($0) }
+                let digests = try forms.mapValues { try KnowledgePageDigest.of($0.page) }
                 let plan = stored.plan(dirty: dirty, projected: digests)
                 _ = try stored.applying(plan, projected: digests, canonicalRevision: 0) // refuses past the entity limit
                 try removeOlderPolicies(than: key, prefix: try prefix(scope: scope, meetingIDs: meetingIDs), in: context)
                 let now = Date()
                 for id in plan.upserts {
-                    guard let page = projected[id], let digest = digests[id] else { throw KnowledgeWikiStoreError.invalidCanonical }
-                    let bytes = try KnowledgeStoreRows.authoritativeData(page)
-                    guard bytes.count <= pageByteLimit else { throw KnowledgeWikiProjectionError.projectionLimit }
+                    guard let form = forms[id], let digest = digests[id] else { throw KnowledgeWikiStoreError.invalidCanonical }
+                    let bytes = form.data
                     let rowKey = KnowledgePageProjection.key(scopeKey: key, entityID: id)
                     if let row = try context.fetch(FetchDescriptor<KnowledgePageProjection>(predicate: #Predicate { $0.key == rowKey })).first {
                         row.claimDigest = digest
@@ -204,6 +208,27 @@ enum KnowledgePageRows {
         }
     }
 
+    /// A page as it is stored (K8.3): the page itself when it fits, else a bounded copy that keeps its first claims and
+    /// counts the rest (`KnowledgeWikiPage.bounded`), so one huge entity never stops the other pages from being published.
+    /// The row's digest is the stored form's own (it includes the omitted count), and the read path compares it with the
+    /// stored form of the freshly projected page, which is deterministic. Refused (`projectionLimit`) only when not even
+    /// one claim fits.
+    struct StoredForm {
+        let page: KnowledgeWikiPage
+        let data: Data
+    }
+
+    static func storedForm(_ page: KnowledgeWikiPage) throws -> StoredForm {
+        var limit = KnowledgeWikiPage.storedEntryLimit
+        while true {
+            let bounded = page.bounded(entries: limit)
+            let bytes = try KnowledgeStoreRows.authoritativeData(bounded)
+            if bytes.count <= pageByteLimit { return StoredForm(page: bounded, data: bytes) }
+            guard limit > 1 else { throw KnowledgeWikiProjectionError.projectionLimit }
+            limit /= 2
+        }
+    }
+
     /// The page of one entity as the claims hold it now (K8.3 read path). The stored page is returned only when its
     /// digest equals the digest of the page the entity read projects to; otherwise (none stored, stale, tampered) the
     /// freshly projected page is returned, so a missing or damaged row costs time, never an answer. Nil when the
@@ -218,7 +243,8 @@ enum KnowledgePageRows {
         guard let fresh = try KnowledgeWikiProjector.project(snapshot.wiki).first(where: { $0.entity.id == entityID }) else { return nil }
         let key = try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: policy)
         if let stored = try? page(entityID: entityID, scopeKey: key, in: context),
-           (try? KnowledgePageDigest.of(stored)) == (try? KnowledgePageDigest.of(fresh)) { return (stored, true) }
+           let expected = try? storedForm(fresh).page,
+           (try? KnowledgePageDigest.of(stored)) == (try? KnowledgePageDigest.of(expected)) { return (stored, true) }
         return (fresh, false)
     }
 
