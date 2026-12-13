@@ -2074,3 +2074,5 @@
 "settings.compact.stopped_message" = "已压缩 %d/%d 条录音，释放 %@。其余录音未改动。";
 "settings.compact.none_title" = "未压缩任何内容";
 "settings.compact.none_message" = "在重新编码任何录音之前就已停止。您的录音未改动。";
+"operation.reason.attachment.no_text" = "已附加，但没有可读文本，摘要无法使用。";
+"operation.reason.attachment.text_truncated" = "已附加，但只使用文本的前一部分。";

@@ -2074,3 +2074,5 @@
 "settings.compact.stopped_message" = "%d registrazioni su %d compattate, liberando %@. Le altre non sono state toccate.";
 "settings.compact.none_title" = "Nulla è stato compattato";
 "settings.compact.none_message" = "Si è fermata prima di ricodificare qualsiasi registrazione. Le tue registrazioni non sono state toccate.";
+"operation.reason.attachment.no_text" = "Allegato, ma senza testo leggibile; i riassunti non possono usarlo.";
+"operation.reason.attachment.text_truncated" = "Allegato, ma si usa solo la prima parte del testo.";

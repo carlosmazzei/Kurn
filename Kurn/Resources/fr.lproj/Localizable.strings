@@ -2074,3 +2074,5 @@
 "settings.compact.stopped_message" = "%d enregistrements sur %d compactés, %@ libérés. Les autres sont intacts.";
 "settings.compact.none_title" = "Rien n’a été compacté";
 "settings.compact.none_message" = "Le compactage s’est arrêté avant de réencoder un enregistrement. Vos enregistrements sont intacts.";
+"operation.reason.attachment.no_text" = "Joint, mais sans texte lisible ; les résumés ne peuvent pas l’utiliser.";
+"operation.reason.attachment.text_truncated" = "Joint, mais seul le début du texte est utilisé.";
