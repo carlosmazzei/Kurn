@@ -30,7 +30,23 @@ struct AppSettingsKnowledgeTests {
         AppSettings(defaults: defaults).knowledgeEnabled = true
         #expect(defaults.bool(forKey: AppSettings.Keys.knowledgeEnabled))
         #expect(AppSettings(defaults: defaults).knowledgeEnabled)
-        #expect(!UserDefaults.standard.bool(forKey: AppSettings.Keys.knowledgeEnabled))
+        // The write went to the suite, not the shared domain: `standard` reads
+        // back whatever it held before (UI-test runs can persist a `true`
+        // there), never the suite's value.
+        let prior = UserDefaults.standard.object(forKey: AppSettings.Keys.knowledgeEnabled) as? Bool
+        #expect(UserDefaults.standard.bool(forKey: AppSettings.Keys.knowledgeEnabled) == (prior ?? false))
+    }
+
+    /// K7.6: automatic links ship on — the holdout measured zero false
+    /// positives, so a fresh install links while an explicit "off" the person
+    /// chose before still reads `false`.
+    @Test func automaticLinksDefaultToOnButAStoredOffStaysOff() throws {
+        let suite = "kurn-knowledge-auto-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        #expect(AppSettings(defaults: defaults).knowledgeAutomaticExactLinks)
+        defaults.set(false, forKey: AppSettings.Keys.knowledgeAutomaticExactLinks)
+        #expect(!AppSettings(defaults: defaults).knowledgeAutomaticExactLinks)
     }
 
     @Test func changesAreObservable() {

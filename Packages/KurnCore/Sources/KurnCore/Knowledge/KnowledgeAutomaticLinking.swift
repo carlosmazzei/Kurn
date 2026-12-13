@@ -32,15 +32,35 @@ public enum KnowledgeAutomaticLinking {
         }
     }
 
+    /// The smallest normalized-name token count a rule will link. The holdout's
+    /// names are distinctive two-word names and a real library's generic
+    /// single-word names ("Budget", "Platform") were never measured, so a name
+    /// (or a matching alias) shorter than this stays in review — the guard
+    /// bounds the unmeasured risk at no measured cost. Tokens are the
+    /// resolver's own: runs of letters/digits of the normalized name.
+    public static let minimumNameTokens = 2
+
+    /// Whether `name` is too generic for an automatic link: fewer than
+    /// `minimumNameTokens` tokens after `normalizedName`.
+    public static func isGuarded(_ name: String) -> Bool {
+        let tokens = KnowledgeEntityResolver.normalizedName(name)
+            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+        return tokens.count < minimumNameTokens
+    }
+
     /// The alias relation `KnowledgeEntityResolver`'s `alias` match uses: the
     /// query's name lands in the candidate's aliases, or a query alias lands
     /// in the candidate's name-or-aliases. Mirrored here so the rule can score
-    /// a whole pool without the resolver's ranking; a test pins they agree.
+    /// a whole pool without the resolver's ranking; a test pins they agree. A
+    /// matching alias under `minimumNameTokens` tokens does not count: the
+    /// matched surfaces normalize equal, so guarding the query side guards
+    /// both.
     private static func aliasMatches(query: KnowledgeEntityResolutionValue,
                                      candidate: KnowledgeEntityResolutionValue) -> Bool {
         let name = KnowledgeEntityResolver.normalizedName(query.name)
         let candidateName = KnowledgeEntityResolver.normalizedName(candidate.name)
-        let queryAliases = Set(query.aliases.map(KnowledgeEntityResolver.normalizedName).filter { !$0.isEmpty })
+        let queryAliases = Set(query.aliases.map(KnowledgeEntityResolver.normalizedName)
+            .filter { !$0.isEmpty && !isGuarded($0) })
         let candidateAliases = Set(candidate.aliases.map(KnowledgeEntityResolver.normalizedName).filter { !$0.isEmpty })
         return !queryAliases.isDisjoint(with: candidateAliases.union([candidateName]))
             || candidateAliases.contains(name)
@@ -59,7 +79,7 @@ public enum KnowledgeAutomaticLinking {
         var links: [Link] = []
         for entity in new.sorted(by: { $0.id.uuidString < $1.id.uuidString }) where entity.kind != .person {
             let name = KnowledgeEntityResolver.normalizedName(entity.name)
-            guard !name.isEmpty else { continue }
+            guard !name.isEmpty, !isGuarded(entity.name) else { continue }
             let candidates = pool.filter { $0.kind == entity.kind && $0.id != entity.id }
             let named = candidates.filter { KnowledgeEntityResolver.normalizedName($0.name) == name }
             switch named.count {
