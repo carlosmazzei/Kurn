@@ -238,6 +238,66 @@ struct WikiCoordinatorGenerationTests {
         #expect(harness.coordinator.articleCount() == 2)
     }
 
+    @Test func aBulkRunKeepsAnItemByItemResultUntilDismissed() async {
+        let harness = Harness()
+        let done = MeetingFixtures.transcribed("Done", in: harness.context)
+        await harness.coordinator.generate(done)
+        let missing = MeetingFixtures.transcribed("Missing", in: harness.context)
+        await harness.coordinator.rebuildWiki()
+        guard let run = harness.coordinator.lastBulkRun else {
+            Issue.record("expected a bulk result")
+            return
+        }
+        #expect(run.kind == .rebuildAll)
+        #expect(run.report.doneCount == 2)
+        #expect(run.report.outcome().state == .succeeded)
+        #expect(run.titles[missing.id] == "Missing")
+        #expect(run.report.retryIDs.isEmpty)
+        harness.coordinator.dismissBulkRun()
+        #expect(harness.coordinator.lastBulkRun == nil)
+    }
+
+    @Test func aBulkRunWithNothingToDoPublishesNothing() async {
+        let harness = Harness()
+        let meeting = MeetingFixtures.transcribed("Done", in: harness.context)
+        await harness.coordinator.generate(meeting)
+        await harness.coordinator.rebuildWiki()
+        // Rebuild forces, so it regenerates; the missing-only path has nothing to do and publishes nothing.
+        harness.coordinator.dismissBulkRun()
+        await harness.coordinator.generateMissing()
+        #expect(harness.coordinator.lastBulkRun == nil)
+    }
+
+    @Test func aBulkFailureStopsTheRunSaysWhyAndOffersARetry() async {
+        let harness = Harness(failing: true)
+        let first = MeetingFixtures.transcribed("First", in: harness.context)
+        let second = MeetingFixtures.transcribed("Second", in: harness.context)
+        await harness.coordinator.generateMissing()
+        guard let run = harness.coordinator.lastBulkRun else {
+            Issue.record("expected a bulk result")
+            return
+        }
+        #expect(run.report.failures.count == 1)
+        #expect(run.report.stoppedAfter?.processed == 1 && run.report.stoppedAfter?.total == 2)
+        guard case .failed = run.report.outcome().state else {
+            Issue.record("expected the run to read as failed")
+            return
+        }
+        #expect(Set(run.report.retryIDs) == [first.id, second.id])
+        #expect(harness.coordinator.bulkOperation == nil)
+        // Retrying runs only what is left, in the same mode.
+        await harness.coordinator.retryLastBulkRun()
+        #expect(harness.coordinator.lastBulkRun?.kind == .missingOnly)
+        #expect(harness.coordinator.lastBulkRun?.report.failures.count == 1)
+    }
+
+    @Test func retryingWithNothingLeftClearsTheResult() async {
+        let harness = Harness()
+        harness.coordinator.dismissBulkRun()
+        await harness.coordinator.retryLastBulkRun()
+        #expect(harness.coordinator.lastBulkRun == nil)
+    }
+
     @Test func clearingRemovesEveryArticle() async {
         let harness = Harness()
         let meeting = MeetingFixtures.transcribed("Planning", in: harness.context)

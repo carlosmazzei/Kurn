@@ -6,6 +6,10 @@
     {
       "operation": "wiki_generation",
       "coordinator": "Kurn/Application/WikiCoordinator.swift"
+    },
+    {
+      "operation": "wiki_bulk",
+      "coordinator": "Kurn/Application/WikiCoordinator.swift"
     }
   ]
 }

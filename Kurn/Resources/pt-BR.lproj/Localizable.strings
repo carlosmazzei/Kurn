@@ -2040,3 +2040,12 @@
 "operation.outcome.not_run" = "Não atualizado";
 "operation.outcome.cancelled" = "Interrompido";
 "operation.outcome.dismiss" = "Dispensar";
+
+/* OF2: batch results */
+"operation.batch.done" = "%d concluído(s)";
+"operation.batch.up_to_date" = "%d já atualizado(s)";
+"operation.batch.not_done" = "%d não concluído(s)";
+"operation.batch.stopped" = "Interrompido após %1$d de %2$d";
+"operation.batch.untitled" = "Reunião sem título";
+"operation.batch.retry" = "Tentar de novo as não concluídas";
+"operation.batch.more" = "e mais %d";

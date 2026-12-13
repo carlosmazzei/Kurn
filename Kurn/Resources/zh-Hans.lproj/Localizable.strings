@@ -2040,3 +2040,12 @@
 "operation.outcome.not_run" = "未更新";
 "operation.outcome.cancelled" = "已停止";
 "operation.outcome.dismiss" = "关闭";
+
+/* OF2: batch results */
+"operation.batch.done" = "已完成 %d 项";
+"operation.batch.up_to_date" = "%d 项已是最新";
+"operation.batch.not_done" = "%d 项未完成";
+"operation.batch.stopped" = "在第 %1$d 项（共 %2$d 项）后停止";
+"operation.batch.untitled" = "未命名会议";
+"operation.batch.retry" = "重试未完成的项";
+"operation.batch.more" = "另有 %d 项";
