@@ -47,13 +47,19 @@ struct KnowledgeIdentityEvalTests {
         let content = try #require(call.messages.first?.content)
         let root = try #require(JSONSerialization.jsonObject(with: Data(content.utf8)) as? [String: Any])
         let segments = try #require(root["segments"] as? [[String: Any]])
+        // The known variant offers earlier meetings' entities as `kN`; the scripted model points the
+        // alias-written entity at the offered "Project Kestrel Lagoon", as a real pass would.
+        let offered = (root["context"] as? [String: Any])?["knownEntities"] as? [[String: Any]] ?? []
+        let knownLagoon = offered.first { $0["name"] as? String == "Project Kestrel Lagoon" }?["id"] as? String
         var entities: [[String: Any]] = []
         var assertions: [[String: Any]] = []
         for (index, segment) in segments.enumerated() {
             guard let id = segment["id"] as? String, let text = segment["text"] as? String,
                   let claim = script.first(where: { text.contains($0.match) }) else { continue }
             let ref = "e\(index + 1)"
-            entities.append(["ref": ref, "kind": "project", "name": claim.name, "aliases": claim.aliases])
+            var entity: [String: Any] = ["ref": ref, "kind": "project", "name": claim.name, "aliases": claim.aliases]
+            if claim.name == "Kestrel Lagoon", let knownLagoon { entity["knownEntity"] = knownLagoon }
+            entities.append(entity)
             assertions.append([
                 "ref": "a\(index + 1)", "subject": ref, "predicate": "reportsMetric",
                 "value": ["type": "number", "value": "1", "unit": "USD"],
@@ -97,6 +103,10 @@ struct KnowledgeIdentityEvalTests {
             #expect(exact.recall < 1)
             let alias = try #require(result.report.rows.first { $0.rule == "exactOrAlias" && $0.kind == nil })
             #expect(alias.recall == 1 && alias.precision == 1)
+            // The service rewrites the pass's `k1` into the offered entity's UUID before the runner sees it;
+            // the known rule must read that UUID back, so the known variant scores its one true pair.
+            let known = try #require(result.report.rows.first { $0.rule == "knownEntity" && $0.kind == nil })
+            #expect(known.truePositives == (variant == .known ? 1 : 0))
             let lines = result.lines()
             #expect(lines.first == "[identity-eval] fixture=en-identity-mentions variant=\(variant.rawValue) meetings=2")
             #expect(lines.contains { $0.contains("kind=project") })
