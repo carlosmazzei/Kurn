@@ -83,6 +83,9 @@ enum KnowledgePageRows {
                                                                            entities: [], facts: []))
     }
 
+    /// How the library's entities are listed: by normalized name, or the busiest first (name breaks ties).
+    enum LibraryOrder: Sendable { case name, claims }
+
     /// One line of the library's entity list, read from the stored pages without loading any claim.
     struct LibraryEntity: Equatable, Sendable {
         let id: UUID
@@ -96,7 +99,7 @@ enum KnowledgePageRows {
     /// a row that is damaged or from another version is left out of the list (it is rebuilt by the page read).
     /// `query` keeps only the entities `KnowledgeLibraryNameMatch` selects; `total` is the matched count.
     static func entities(meetingIDs: Set<UUID>, scope: String, offset: Int, limit: Int, query: String? = nil,
-                         auth: KnowledgeWikiAuthorization,
+                         order: LibraryOrder = .name, auth: KnowledgeWikiAuthorization,
                          container: ModelContainer) throws -> (entities: [LibraryEntity], total: Int) {
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -115,6 +118,7 @@ enum KnowledgePageRows {
                                      claimCount: page.sections.reduce(0) { $0 + $1.entries.count }))
         }
         all.sort {
+            if order == .claims, $0.claimCount != $1.claimCount { return $0.claimCount > $1.claimCount }
             let left = KnowledgeEntityResolver.normalizedName($0.name)
             let right = KnowledgeEntityResolver.normalizedName($1.name)
             return left == right ? $0.id.uuidString < $1.id.uuidString : left < right

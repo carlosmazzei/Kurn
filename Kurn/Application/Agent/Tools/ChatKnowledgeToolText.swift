@@ -17,11 +17,13 @@ enum ChatKnowledgeToolText {
 
     /// `scope` is the revision the read was taken at and how many meetings it covered.
     static func output(header: String, lines: [Rendered], offset: Int, limit: Int,
-                       scope: (revision: Int, meetings: Int), meetingsWithKnowledge: Int? = nil) -> AgentToolOutput {
+                       scope: (revision: Int, meetings: Int), meetingsWithKnowledge: Int? = nil,
+                       footer footerOverride: String? = nil) -> AgentToolOutput {
         let page = Array(lines.dropFirst(offset).prefix(limit))
         var count = page.count
         var footer = "revision: \(scope.revision); meetings: \(scope.meetings)"
         if let compiled = meetingsWithKnowledge { footer += "; with knowledge: \(compiled)" }
+        if let footerOverride { footer = footerOverride }
         func content() -> String {
             let pageLine = ChatSourceToolText.pageLine(offset: offset, count: count, total: lines.count)
             return ([header] + page.prefix(count).map(\.text) + [pageLine, footer]).joined(separator: "\n")

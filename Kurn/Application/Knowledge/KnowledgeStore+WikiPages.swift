@@ -32,12 +32,13 @@ extension KnowledgeStore {
     /// A page of the library's stored entity list (K8.5): names, kinds and claim counts only, up to
     /// `KnowledgeSourceSet.libraryMaximumMeetings` meetings. Empty until pages are published for the scope.
     func libraryEntities(meetingIDs: Set<UUID>, scope: String, offset: Int = 0, limit: Int = 50, query: String? = nil,
+                         order: KnowledgePageRows.LibraryOrder = .name,
                          authorization: @Sendable () async -> KnowledgeWikiAuthorization) async throws
         -> (entities: [KnowledgePageRows.LibraryEntity], total: Int) {
         let auth = await authorization()
         try Task.checkCancellation()
         return try KnowledgePageRows.entities(meetingIDs: meetingIDs, scope: scope, offset: offset, limit: limit,
-                                              query: query, auth: auth, container: modelContainer)
+                                              query: query, order: order, auth: auth, container: modelContainer)
     }
 
     func libraryStatus(meetingIDs: Set<UUID>, scope: String,

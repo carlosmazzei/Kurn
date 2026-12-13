@@ -22,7 +22,10 @@ enum ChatKnowledgeBrief {
     static func stillAuthorized(_ brief: String?, source: ChatKnowledgeSource?, meetings: Set<UUID>,
                                 provider: AIProvider) -> String? {
         guard let brief, let source, !meetings.isEmpty else { return nil }
-        return ChatKnowledgeGate.meetings(meetings, source: source, provider: provider) == meetings ? brief : nil
+        // A library run (K8.4) was authorized with the library's larger bound; the same bound applies on every refresh.
+        let limit = meetings.count > ChatKnowledgeGate.meetingLimit ? KnowledgeSourceSet.libraryMaximumMeetings
+            : ChatKnowledgeGate.meetingLimit
+        return ChatKnowledgeGate.meetings(meetings, source: source, provider: provider, limit: limit) == meetings ? brief : nil
     }
 
     static func text(_ brief: KnowledgeBrief) -> String? {
