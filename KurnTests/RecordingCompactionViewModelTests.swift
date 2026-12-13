@@ -102,7 +102,8 @@ struct RecordingCompactionViewModelTests {
         #expect(viewModel.isRunning)
         await Self.waitUntilIdle(viewModel)
 
-        #expect(viewModel.completedSavings == 0)
+        #expect(viewModel.result?.kind == .nothingToDo)
+        #expect(viewModel.result?.bytesFreed == 0)
         #expect(viewModel.error == nil)
     }
 
@@ -118,7 +119,8 @@ struct RecordingCompactionViewModelTests {
         viewModel.start(targetBitRate: Self.target)
         await Self.waitUntilIdle(viewModel)
 
-        #expect(viewModel.completedSavings == 0)
+        #expect(viewModel.result?.kind == .nothingToDo)
+        #expect(viewModel.result?.bytesFreed == 0)
         #expect(viewModel.error == nil)
         #expect(first.fileSize == 0)
         #expect(second.fileSize == 0)

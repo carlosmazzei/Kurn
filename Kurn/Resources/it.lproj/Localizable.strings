@@ -2068,3 +2068,9 @@
 "meetings.status.next.exportDiagnostics" = "Esporta la diagnostica";
 "detail.summary.stage" = "Sintesi della parte %d di %d…";
 "detail.summary.fallback_staged" = "La trascrizione era troppo lunga per una sola richiesta, quindi viene riassunta a parti.";
+"settings.compact.nothing_title" = "Niente da compattare";
+"settings.compact.nothing_message" = "Tutte le registrazioni sono già alla qualità attuale o inferiore.";
+"settings.compact.stopped_title" = "Compattazione interrotta";
+"settings.compact.stopped_message" = "%d registrazioni su %d compattate, liberando %@. Le altre non sono state toccate.";
+"settings.compact.none_title" = "Nulla è stato compattato";
+"settings.compact.none_message" = "Si è fermata prima di ricodificare qualsiasi registrazione. Le tue registrazioni non sono state toccate.";

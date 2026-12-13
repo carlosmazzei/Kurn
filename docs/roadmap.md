@@ -1277,7 +1277,11 @@ not. Items 3–7 are open.*
    semantic reindex, auto-tag, bulk export**: success confirmation with size/count,
    failure with reason and recovery action, and a log/reliability record for each
    (`ModelDownloadController`, `PlaybackEnhancementViewModel`, `AutoTaggingService`
-   have none today).
+   have none today). *Shipped (compaction):* KurnCore's `RecordingCompactionResult`
+   (complete, stopped early, stopped with nothing done, nothing to do) drives the Storage
+   dialog (`RecordingCompactionPresentation`), so a stop or failure part-way no longer reads
+   as "Recordings compacted", and the run is under `OperationScope`. *Open:* model
+   downloads, enhancement, attachment import/OCR, bulk export.
 7. **Accessibility pass**: every outcome announced once, status rows labelled
    with step and fraction, capsule reachable and not time-limited for VoiceOver.
 

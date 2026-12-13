@@ -2068,3 +2068,9 @@
 "meetings.status.next.exportDiagnostics" = "请导出诊断信息";
 "detail.summary.stage" = "正在浓缩第 %d 部分（共 %d 部分）…";
 "detail.summary.fallback_staged" = "转录内容过长，无法一次请求完成，正在分段摘要。";
+"settings.compact.nothing_title" = "无需压缩";
+"settings.compact.nothing_message" = "所有录音已处于当前质量或更低。";
+"settings.compact.stopped_title" = "压缩提前停止";
+"settings.compact.stopped_message" = "已压缩 %d/%d 条录音，释放 %@。其余录音未改动。";
+"settings.compact.none_title" = "未压缩任何内容";
+"settings.compact.none_message" = "在重新编码任何录音之前就已停止。您的录音未改动。";

@@ -2068,3 +2068,9 @@
 "meetings.status.next.exportDiagnostics" = "Exportez les diagnostics";
 "detail.summary.stage" = "Condensation de la partie %d sur %d…";
 "detail.summary.fallback_staged" = "La transcription était trop longue pour une seule requête ; elle est résumée par parties.";
+"settings.compact.nothing_title" = "Rien à compacter";
+"settings.compact.nothing_message" = "Tous les enregistrements sont déjà à la qualité actuelle ou en dessous.";
+"settings.compact.stopped_title" = "Compactage interrompu";
+"settings.compact.stopped_message" = "%d enregistrements sur %d compactés, %@ libérés. Les autres sont intacts.";
+"settings.compact.none_title" = "Rien n’a été compacté";
+"settings.compact.none_message" = "Le compactage s’est arrêté avant de réencoder un enregistrement. Vos enregistrements sont intacts.";
