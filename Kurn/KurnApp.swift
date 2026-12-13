@@ -116,7 +116,11 @@ struct KurnApp: App {
             // only, on a connected Mac) — this is the durable, bounded,
             // protected local buffer the export/health screens read from.
             ReliabilityEventStore.record(event)
+            // F1: the same event in the per-launch operation log, which, unlike
+            // the unified log, survives the process and reaches the export.
+            OperationLogStore.record(OperationLogRecord(event: event))
         }
+        OperationLogStore.begin()
         _ = NetworkPathObserver.shared
 
         // Built once, here, as a local value rather than read from `self`:
@@ -193,6 +197,7 @@ struct KurnApp: App {
             content
                 .onOpenURL { incomingFiles.receive($0) }
                 .onChange(of: scenePhase, initial: true) { _, phase in
+                    OperationLogStore.recordScenePhase(phase)
                     // A background-only launch while locked, or a launch that
                     // failed to open, gets one retry attempt per activation —
                     // this is what lets an app that started in

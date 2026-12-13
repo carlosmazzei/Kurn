@@ -141,6 +141,10 @@ enum LibraryEraser {
             )
         }
         if let appSupportDirectory {
+            // The operation log is content-free, but its salt links references
+            // to meetings, so it goes with them.
+            let logDirectory = appSupportDirectory.appendingPathComponent(OperationLogStore.directoryName, isDirectory: true)
+            residual += OperationLogStore.eraseAll(directory: logDirectory) ? 0 : 1
             residual += ModelStoreBackupManager(appSupportDirectory: appSupportDirectory, fileManager: fileManager)
                 .eraseAllRecoveryCopies()
         }

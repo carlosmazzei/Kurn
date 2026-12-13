@@ -144,23 +144,28 @@ final class WikiCoordinator {
            article.sourceContentHash == hash, article.generatorModelIdentifier == generator { return .skipped }
         generatingMeetingIDs.insert(meetingID)
         defer { generatingMeetingIDs.remove(meetingID) }
+        let ref = OperationLogStore.reference(for: meetingID)
         do {
             let work = try KnowledgeQueuedWork.article(meetingID: meetingID, generator: generator, provider: provider,
                 model: model, fingerprint: hash, force: force, explicit: trigger == .explicit, generation: clearedGeneration,
                 priorArticleVersion: meeting.wikiArticle.map(Self.articleVersion))
-            AppLog.wiki.atNotice.notice("wiki generate submitted meeting=\(meetingID, privacy: .private) provider=\(provider.id, privacy: .public) model=\(model, privacy: .public) explicit=\(trigger == .explicit, privacy: .public)")
+            AppLog.wiki.atNotice.notice("wiki generate submitted meeting=\(ref, privacy: .public) provider=\(provider.id, privacy: .public) model=\(model, privacy: .public) explicit=\(trigger == .explicit, privacy: .public)")
+            OperationLogStore.note("Wiki", "generate submitted meeting=\(ref) provider=\(provider.id) explicit=\(trigger == .explicit)")
             let result = try await jobQueue.submit(work, explicit: trigger == .explicit, restartCompleted: true)
             switch result.outcome {
             case .completed:
+                OperationLogStore.note("Wiki", "generate completed meeting=\(ref)")
                 return .generated
             case .deferred:
-                AppLog.wiki.atNotice.notice("wiki generate deferred meeting=\(meetingID, privacy: .private) reason=\(result.code ?? "unknown", privacy: .public)")
+                OperationLogStore.note("Wiki", "generate deferred meeting=\(ref) reason=\(result.code ?? "unknown")")
+                AppLog.wiki.atNotice.notice("wiki generate deferred meeting=\(ref, privacy: .public) reason=\(result.code ?? "unknown", privacy: .public)")
                 if trigger == .explicit {
                     recordExplicitError(.wikiGenerationDeferred(reason: result.code ?? "unknown"), meetingID: meetingID)
                 }
                 return .skipped
             case .failed:
-                AppLog.wiki.atError.error("wiki generate failed meeting=\(meetingID, privacy: .private) code=\(result.code ?? "unknown", privacy: .public)")
+                OperationLogStore.note("Wiki", "generate failed meeting=\(ref) code=\(result.code ?? "unknown")", level: .error)
+                AppLog.wiki.atError.error("wiki generate failed meeting=\(ref, privacy: .public) code=\(result.code ?? "unknown", privacy: .public)")
                 if trigger == .explicit, lastError == nil {
                     recordExplicitError(.wikiGenerationDeferred(reason: "last_attempt_failed"), meetingID: meetingID)
                 }
@@ -168,7 +173,8 @@ final class WikiCoordinator {
             }
         } catch {
             let code = (error as? AppError)?.logCode ?? "unexpected"
-            AppLog.wiki.atError.error("wiki generate failed meeting=\(meetingID, privacy: .private) code=\(code, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+            OperationLogStore.note("Wiki", "generate failed meeting=\(ref) code=\(code)", level: .error)
+            AppLog.wiki.atError.error("wiki generate failed meeting=\(ref, privacy: .public) code=\(code, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
             if trigger == .explicit, lastError == nil {
                 recordExplicitError((error as? AppError) ?? .wikiGenerationFailed(error.localizedDescription), meetingID: meetingID)
             }

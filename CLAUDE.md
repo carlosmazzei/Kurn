@@ -4922,6 +4922,17 @@ enforced by lint and by a CI audit test, not just convention:
   rather than a catch-all sentence: `KnowledgeFailureReason` (KurnCore) maps every
   Wiki/Knowledge stop code to a localized explanation and keeps the code itself
   when it does not know it, so no stop reads as a bare "deferred" or "failed".
+- **Operation log (F1):** `OperationLogStore` (`Infrastructure/`) writes one protected JSON Lines file per
+  launch under Application Support (`OperationLog/`), the last 7 launches within 2 MiB
+  (`OperationLogRetention`, KurnCore), so a report carries earlier launches and background runs, which
+  `OSLogStore(scope: .currentProcessIdentifier)` cannot. Every `ReliabilityEvent` is mirrored into it
+  (`KurnApp`), scene changes write `foreground`/`background` markers (a launch whose last marker is
+  neither is exported as "ended while in the foreground"), and call sites without an event use
+  `OperationLogStore.note`. Records are content-free (`OperationLogRecord.sanitize` collapses and clips
+  them). Log a meeting as `OperationLogStore.reference(for:)` at `.public` instead of its ID at
+  `.private`, which an export shows as `<private>`; the salt lives in the log directory and "Delete all
+  data" removes both. `LogExport` writes the operation log, the reliability events and the harness trace.
+  `WikiCoordinator.generate` is converted; the other `.private` call sites follow the F-track in the roadmap.
 - **Reliability events:** a failure the user may need to recover from later —
   capture, store boot, journal replay, model install, provider circuit,
   transcription/document stages — is recorded as a `ReliabilityEvent`
