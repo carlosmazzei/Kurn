@@ -82,4 +82,74 @@ struct OperationLogStoreTests {
         #expect(text.contains("op: succeeded run=r1"))
         #expect(LogExport.reliabilityText([]) == "No reliability events recorded.\n")
     }
+
+    // MARK: - Fault injection (OF1)
+
+    /// The log is best effort: a location that cannot be a directory must cost
+    /// the operation being logged nothing, and read back as empty.
+    @Test func anUnwritableLocationNeverFailsTheCaller() throws {
+        let blocker = FileManager.default.temporaryDirectory
+            .appendingPathComponent("OperationLogBlocker-\(UUID().uuidString)")
+        try Data("not a directory".utf8).write(to: blocker)
+        defer { try? FileManager.default.removeItem(at: blocker) }
+
+        OperationLogStore.begin(directory: blocker)
+        OperationLogStore.note("Wiki", "generate completed", directory: blocker)
+        OperationLogStore.recordScenePhase(.background, directory: blocker)
+        _ = OperationLogStore.reference(for: UUID(), directory: blocker)
+
+        #expect(OperationLogStore.launches(directory: blocker).isEmpty)
+        #expect(OperationLogStore.currentLaunchName(directory: blocker) == nil)
+    }
+
+    @Test func aLaunchFileThatDisappearsIsStartedAgainWithoutThrowing() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        OperationLogStore.begin(directory: directory)
+        let name = try #require(OperationLogStore.currentLaunchName(directory: directory))
+        try FileManager.default.removeItem(at: directory.appendingPathComponent(name))
+        OperationLogStore.note("Wiki", "after the file vanished", directory: directory)
+        let records = OperationLogStore.launches(directory: directory).flatMap(\.records)
+        #expect(records.contains { $0.message == "after the file vanished" })
+    }
+
+    @Test func rotationKeepsTheNewestLaunchesAndTheCurrentOne() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for index in 0..<(OperationLogRetention.maxFiles + 3) {
+            let name = String(format: "launch-2020010%dT000000Z-old%03d.jsonl", 1, index)
+            try Data("{}\n".utf8).write(to: directory.appendingPathComponent(name))
+        }
+        OperationLogStore.begin(directory: directory)
+        let names = OperationLogStore.launches(directory: directory).map(\.name)
+        #expect(names.count <= OperationLogRetention.maxFiles)
+        #expect(names.contains(OperationLogStore.currentLaunchName(directory: directory) ?? "?"))
+    }
+
+    /// Whatever a call site passes, a record is one short line on disk.
+    @Test func aRecordCarryingLineBreaksAndLongTextStaysOneShortLine() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let noisy = "first line\nsecond line\r\n" + String(repeating: "x", count: 5_000)
+        OperationLogStore.note("Wiki\nInjected", noisy, run: "r1\nr2", directory: directory)
+        let name = try #require(OperationLogStore.currentLaunchName(directory: directory))
+        let text = try String(contentsOf: directory.appendingPathComponent(name), encoding: .utf8)
+        let lines = text.split(separator: "\n")
+        #expect(lines.count == 2) // launch marker + the note
+        #expect(lines.allSatisfy { $0.count < 600 })
+        let note = try #require(OperationLogStore.launches(directory: directory).first?.records.last)
+        #expect(!note.message.contains("\n"))
+        #expect(note.message.count <= OperationLogRecord.maxMessageLength)
+    }
+
+    /// A scope's run, subject and code reach the durable log as one line.
+    @Test func aScopeEventKeepsItsRunSubjectAndCodeInTheLog() {
+        let event = ReliabilityEvent(
+            operationID: OperationID("abcd1234"), operation: "wiki_generation", outcome: .failed,
+            code: "provider_unavailable", subject: "ab12cd34"
+        )
+        let record = OperationLogRecord(event: event)
+        #expect(record.run == "abcd1234")
+        #expect(record.level == .error)
+        #expect(record.message.contains("subject=ab12cd34"))
+        #expect(record.message.contains("code=provider_unavailable"))
+    }
 }

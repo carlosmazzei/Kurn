@@ -160,6 +160,7 @@ final class SummaryViewModel {
         // (content/provider/model/block-count) before actually resuming.
         let resumeCheckpoint = meeting.summaryMapCheckpoint.flatMap { $0.isStructurallyValid ? $0 : nil }
 
+        let scope = OperationScope.begin("summary_generation", subject: OperationLogStore.reference(for: meetingID))
         AppLog.transcription.atNotice.notice("VM: summary start provider=\(provider.rawValue, privacy: .public) chars=\(transcriptText.count, privacy: .public)")
         do {
             let result = try await summaryService.generate(
@@ -199,20 +200,25 @@ final class SummaryViewModel {
             // describes work still owed (H4).
             meeting.summaryMapCheckpoint = nil
             persist()
+            scope.succeed()
             AppLog.transcription.atNotice.notice("VM: summary done")
             appSettings?.recordSummaryTemplateUsed(template.id)
             // A failed save is surfaced through `error`; a rating request on
             // top of that alert would ask at the worst possible moment.
             if error == nil { reviewPrompt?.noteSuccessfulMoment() }
         } catch is CancellationError {
+            scope.cancel()
             AppLog.transcription.atNotice.notice("VM: summary cancelled")
         } catch let AppError.networkError(urlError) where urlError.code == .cancelled || Task.isCancelled || isCancellingSummary {
+            scope.cancel()
             AppLog.transcription.atNotice.notice("VM: summary cancelled")
         } catch let appError as AppError {
             error = appError
+            scope.fail(code: appError.logCode)
             AppLog.transcription.atError.error("VM: summary failed code=\(appError.logCode, privacy: .public)")
         } catch {
             self.error = .apiError(statusCode: 0, message: error.localizedDescription)
+            scope.fail(code: "unexpected")
             AppLog.transcription.atError.error("VM: summary failed code=unexpected")
         }
     }

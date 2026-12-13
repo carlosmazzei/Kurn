@@ -105,6 +105,7 @@ final class PlaybackEnhancementViewModel {
 
     @discardableResult
     private func run(recordingID: UUID, fileName: String) async -> Bool {
+        let scope = OperationScope.begin("playback_enhancement", subject: OperationLogStore.reference(for: recordingID))
         do {
             let size = try await renderer.render(fileName: fileName) { [weak self] progress in
                 Task { @MainActor [weak self] in
@@ -117,18 +118,29 @@ final class PlaybackEnhancementViewModel {
                 }
             }
             // Re-fetch rather than holding the model across the suspension.
-            guard let recording = recording(id: recordingID) else { return false }
+            guard let recording = recording(id: recordingID) else {
+                scope.skip(code: "recording_removed")
+                return false
+            }
             recording.enhancedAudioVersion = PlaybackEnhancementRenderer.currentVersion
             recording.enhancedFileSize = size
-            if let failure = modelContext.saveOrError() { error = failure }
+            if let failure = modelContext.saveOrError() {
+                error = failure
+                scope.fail(code: failure.logCode, stage: "save")
+            } else {
+                scope.succeed()
+            }
             return true
         } catch is CancellationError {
             // The renderer removes its own temp file; nothing landed on disk.
+            scope.cancel()
             return false
         } catch let failure as AppError {
             error = failure
+            scope.fail(code: failure.logCode)
         } catch let failure {
             error = .audioError(failure.localizedDescription)
+            scope.fail(code: failure.publicLogCode)
         }
         return false
     }

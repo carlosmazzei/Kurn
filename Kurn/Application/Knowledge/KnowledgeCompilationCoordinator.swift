@@ -312,35 +312,33 @@ final class KnowledgeCompilationCoordinator {
     }
 
     private func perform(_ handle: KnowledgeJobHandle) async throws {
-        let runID = OperationID()
-        let started = Date()
         let meetingID = handle.work.meetingID
+        let scope = OperationScope.begin("knowledge_compilation", subject: OperationLogStore.reference(for: meetingID))
         setProgress(meetingID, phase: .readingTranscript, provider: handle.work.provider, model: handle.work.model)
         // Success or failure, the row leaves once the run ends.
         defer { compilationProgress[meetingID] = nil }
         do {
             try await performCompilation(handle)
             await providerCircuitBreaker.recordSuccess(providerID: handle.work.provider.id)
-            ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "knowledge_compilation", outcome: .succeeded,
-                elapsedSeconds: Date().timeIntervalSince(started)))
+            scope.succeed()
         } catch is CancellationError {
             // Local cancellation says nothing about the provider: the circuit stays closed, while the
             // job itself still requires an explicit retry (queue rule).
-            ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "knowledge_compilation", outcome: .cancelled,
-                elapsedSeconds: Date().timeIntervalSince(started), code: "interrupted"))
+            scope.cancel(code: "interrupted")
             throw CancellationError()
         } catch let deferred as KnowledgeJobDeferred {
+            scope.skip(code: deferred.reason.rawValue)
             AppLog.knowledge.atNotice.notice("knowledge compilation deferred reason=\(deferred.reason.rawValue, privacy: .public)")
             throw deferred
         } catch let obsolete as KnowledgeWorkObsolete {
+            scope.skip(code: obsolete.rawValue)
             AppLog.knowledge.atNotice.notice("knowledge compilation obsolete reason=\(obsolete.rawValue, privacy: .public)")
             throw obsolete
         } catch {
             await providerCircuitBreaker.recordFailure(providerID: handle.work.provider.id, failure: ProviderCircuitFailure(error: error))
             let code = Self.failureCode(error)
             AppLog.knowledge.atError.error("knowledge compilation failed code=\(code, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
-            ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "knowledge_compilation", outcome: .failed,
-                elapsedSeconds: Date().timeIntervalSince(started), code: code))
+            scope.fail(code: code)
             throw error
         }
     }

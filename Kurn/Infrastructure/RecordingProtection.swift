@@ -190,7 +190,7 @@ enum RecordingProtection {
                     try fm.moveItem(at: legacy, to: destination)
                     apply(to: destination)
                     AppLog.recorder.atNotice.notice(
-                        "protection: migrated \(legacy.lastPathComponent, privacy: .private)"
+                        "protection: migrated a legacy recording file"
                     )
                 } catch {
                     AppLog.recorder.atError.error(

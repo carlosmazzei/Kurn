@@ -4929,7 +4929,7 @@ enforced by lint and by a CI audit test, not just convention:
   (`KurnApp`), scene changes write `foreground`/`background` markers (a launch whose last marker is
   neither is exported as "ended while in the foreground"), and call sites without an event use
   `OperationLogStore.note`. Records are content-free (`OperationLogRecord.sanitize` collapses and clips
-  them). Log a meeting as `OperationLogStore.reference(for:)` at `.public` instead of its ID at
+  them). Operations run under KurnCore's `OperationScope` (`begin`, `step`, `succeed`/`fail`/`cancel`/`skip`), which gives every sink of `ReliabilityLog` the same `OperationID`, the elapsed time and an opaque `subject` reference. Log a meeting as `OperationLogStore.reference(for:)` at `.public` instead of its ID at
   `.private`, which an export shows as `<private>`; the salt lives in the log directory and "Delete all
   data" removes both. `LogExport` writes the operation log, the reliability events and the harness trace.
   `WikiCoordinator.generate` is converted; the other `.private` call sites follow the OF-track in the roadmap.

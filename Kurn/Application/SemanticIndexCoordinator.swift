@@ -55,8 +55,10 @@ final class SemanticIndexCoordinator {
 
         let inputs = Self.chunkInputs(for: meeting)
         let chunks = TranscriptChunker.chunk(inputs)
+        let scope = OperationScope.begin("semantic_index", subject: OperationLogStore.reference(for: meetingID))
         guard !chunks.isEmpty else {
             replaceChunks(of: meeting, with: [])
+            scope.skip(code: "no_transcript_text")
             return
         }
 
@@ -64,13 +66,19 @@ final class SemanticIndexCoordinator {
             let embedded = try await indexService.embed(chunks)
             // The meeting/context could have changed while embedding ran off-main;
             // re-check the object is still live before mutating it.
-            guard !embedded.isEmpty else { return }
+            guard !embedded.isEmpty else {
+                scope.skip(code: "nothing_embedded")
+                return
+            }
             replaceChunks(of: meeting, with: embedded)
-            AppLog.transcription.atNotice.notice("semanticIndex: indexed meeting \(meetingID, privacy: .public) chunks=\(embedded.count, privacy: .public)")
+            scope.succeed()
+            AppLog.transcription.atNotice.notice("semanticIndex: indexed meeting \(OperationLogStore.reference(for: meetingID), privacy: .public) chunks=\(embedded.count, privacy: .public)")
         } catch is CancellationError {
             // Leave existing chunks in place; a later pass retries.
+            scope.cancel()
         } catch {
-            AppLog.transcription.atError.error("semanticIndex: failed for meeting \(meetingID, privacy: .public) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+            scope.fail(code: error.publicLogCode)
+            AppLog.transcription.atError.error("semanticIndex: failed for meeting \(OperationLogStore.reference(for: meetingID), privacy: .public) code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
         }
     }
 
