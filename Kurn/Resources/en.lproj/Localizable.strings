@@ -625,6 +625,10 @@
 "settings.log_level_footer" = "Off disables logging entirely; Verbose adds detail useful for bug reports.";
 "settings.export_logs" = "Export Logs";
 "settings.export_logs_footer" = "Shares the last 24 hours of logs as a text file.";
+"settings.verbose_log.start" = "Log everything for 1 hour";
+"settings.verbose_log.footer" = "Raises the log level to Debug and returns it by itself. Use it to reproduce a problem before exporting the logs.";
+"settings.verbose_log.active" = "Verbose logging on · %d min left";
+"settings.verbose_log.stop" = "Stop now";
 "settings.view_logs" = "View Recent Logs";
 "settings.view_logs.empty" = "No log entries in the last 24 hours";
 "settings.diagnostic_reports" = "Diagnostic Reports";

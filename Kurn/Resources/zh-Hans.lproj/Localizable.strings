@@ -625,6 +625,10 @@
 "settings.log_level_footer" = "「关闭」将完全禁用日志；「详尽」会添加对报告问题有用的细节。";
 "settings.export_logs" = "导出日志";
 "settings.export_logs_footer" = "将最近 24 小时的日志以文本文件形式分享。";
+"settings.verbose_log.start" = "记录全部内容 1 小时";
+"settings.verbose_log.footer" = "将日志级别提高到“调试”，并在到期后自动恢复。可在导出日志前用来复现问题。";
+"settings.verbose_log.active" = "详细日志已开启 · 还剩 %d 分钟";
+"settings.verbose_log.stop" = "立即停止";
 "settings.view_logs" = "查看最近日志";
 "settings.view_logs.empty" = "过去24小时内没有日志条目";
 "settings.diagnostic_reports" = "诊断报告";

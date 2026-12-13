@@ -625,6 +625,10 @@
 "settings.log_level_footer" = "Désactivé coupe entièrement la journalisation ; Détaillé ajoute des informations utiles pour signaler un bug.";
 "settings.export_logs" = "Exporter les journaux";
 "settings.export_logs_footer" = "Partage les dernières 24 heures de journaux sous forme de fichier texte.";
+"settings.verbose_log.start" = "Tout journaliser pendant 1 heure";
+"settings.verbose_log.footer" = "Passe le niveau de journalisation sur Débogage et le rétablit automatiquement. À utiliser pour reproduire un problème avant d’exporter les journaux.";
+"settings.verbose_log.active" = "Journalisation détaillée active · %d min restantes";
+"settings.verbose_log.stop" = "Arrêter maintenant";
 "settings.view_logs" = "Afficher les journaux récents";
 "settings.view_logs.empty" = "Aucune entrée de journal au cours des 24 dernières heures";
 "settings.diagnostic_reports" = "Rapports de diagnostic";

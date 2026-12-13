@@ -83,12 +83,43 @@ enum LogExport {
             }
     }
 
+    /// What a reader needs to interpret the lines below: build, system, the
+    /// log level in force and free space. Content-free: no title, path, key,
+    /// provider name or URL.
+    static func environmentHeader(
+        bundle: Bundle = .main,
+        processInfo: ProcessInfo = .processInfo,
+        logLevel: LogLevel = AppLog.minimumLevel,
+        freeBytes: Int64? = LogExport.freeDiskBytes()
+    ) -> String {
+        let info = bundle.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "unknown"
+        let build = info?["CFBundleVersion"] as? String ?? "unknown"
+        let free = freeBytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "unknown"
+        return LogExportHeader.render([
+            ("App", "Kurn \(version) (\(build))"),
+            ("System", processInfo.operatingSystemVersionString),
+            ("Log level", logLevel.rawValue),
+            ("Low power mode", processInfo.isLowPowerModeEnabled ? "on" : "off"),
+            ("Free disk", free)
+        ])
+    }
+
+    /// Space available for important work on the data volume, or nil when the
+    /// system will not say.
+    static func freeDiskBytes() -> Int64? {
+        let values = try? URL(fileURLWithPath: NSHomeDirectory())
+            .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        return values?.volumeAvailableCapacityForImportantUsage
+    }
+
     /// Fetch, format, and write the result to a shareable temp file via the
     /// same pipeline `MeetingExport` uses (own UUID-named subdirectory,
     /// `RecordingProtection` applied, cleaned up by `ActivityView` once shared).
     static func temporaryFile(hoursBack: Int = 24) throws -> URL {
         let entries = try fetchRecentEntries(hoursBack: hoursBack)
         var text = formatText(entries: entries, generatedAt: Date())
+        text += "\n# Environment\n" + environmentHeader()
         text += "\n# Operation log (this and earlier launches)\n"
         text += OperationLogExport.render(
             launches: OperationLogStore.launches(), currentName: OperationLogStore.currentLaunchName()

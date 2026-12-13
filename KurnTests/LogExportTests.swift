@@ -56,4 +56,17 @@ struct LogExportTests {
         #expect(text.hasPrefix("# Kurn log export"))
         #expect(text.contains("Entries: "))
     }
+
+    @Test func environmentHeaderStatesBuildLevelAndDiskWithoutContent() {
+        let text = LogExport.environmentHeader(logLevel: .debug, freeBytes: 2_000_000_000)
+        #expect(text.contains("App: Kurn"))
+        #expect(text.contains("System: "))
+        #expect(text.contains("Log level: debug"))
+        #expect(text.contains("Free disk: "))
+        #expect(!text.contains("Free disk: unknown"))
+    }
+
+    @Test func environmentHeaderSaysWhenDiskIsUnknown() {
+        #expect(LogExport.environmentHeader(freeBytes: nil).contains("Free disk: unknown"))
+    }
 }
