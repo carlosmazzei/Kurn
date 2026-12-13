@@ -50,7 +50,7 @@ final class WikiCoordinator {
     }
 
     /// Operation name shared by the log scope and the outcome shown for it.
-    static let operationName = "wiki_generation"
+    nonisolated static let operationName = "wiki_generation"
 
     /// Which bulk operation `bulkOperation` is currently tracking, so the
     /// Settings screen can label its progress correctly — the two differ only
@@ -137,7 +137,7 @@ final class WikiCoordinator {
     }
 
     private(set) var lastBulkRun: BulkRun?
-    static let bulkOperationName = "wiki_bulk"
+    nonisolated static let bulkOperationName = "wiki_bulk"
 
     /// Meetings generated per foreground backfill, bounding the number of paid
     /// LLM calls per activation. The rest are picked up on later activations.
