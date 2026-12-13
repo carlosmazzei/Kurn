@@ -1100,6 +1100,164 @@ U0b walkthrough, not with the accessibility fixes; U2.1 changes 71 call sites,
 so migrate by screen with the screenshot matrix; the simulator cannot run
 VoiceOver, so no U-phase is "done" on audits alone.
 
+## Operation feedback and diagnostics (F-track)
+
+Opened 2026-12-13 from an audit of every operation that runs longer than a
+second. The question each one must answer for the person: *is it running, how far
+along, did it work, and if not, why and what do I do?* Nothing here changes what
+is sent or stored; it changes what is shown and what is kept for debugging.
+
+### Audit: what the code does today
+
+**Feedback.** There is no shared pattern for "finished". The app has no toast,
+no haptic (`sensoryFeedback`/`UINotificationFeedbackGenerator` appear nowhere) and
+only three VoiceOver announcements (`MeetingsListView`, `RecorderView`,
+`RecordingSessionPresenter`). Each screen invented its own state:
+
+| Operation | Progress shown | Outcome shown | Gap |
+| --- | --- | --- | --- |
+| Meeting page (wiki), one meeting (`MeetingKnowledgeView.statusRow`) | Indeterminate spinner "writing…" | Row vanishes on success; failure row only for explicit runs | Job checkpoint already holds staged notes but no step/count reaches the UI; no "done" and no "already up to date". `generate` returns `.skipped` for up to date, no transcript, cloud review required, deferred and not-enabled alike |
+| Wiki bulk (Settings → Wiki, `runBulkGeneration`) | Real "N of M" bar | None: `bulkOperation = nil` on exit | Stops at the first failure with no message; no count generated/skipped/failed; leaving the screen loses the run's result |
+| Knowledge backfill / rebuild pages (`KnowledgeSettingsView` progress section) | Indeterminate spinner + "completed/deferred/failed" counts | Generic "failed" text | No total, no current meeting, no per-meeting reason; deferred is never explained |
+| Post-transcription (title, indexing, wiki; `RecordingSegmentRow.statusLine`) | Mini spinner + phase name | Disappears | A failed enrichment is invisible unless Health is opened |
+| Transcription (`TranscriptionPhase`) | Best: bands, chunk X of Y | `Transcription failed` word only | Failure reason, "completed with warnings" and resume attempts are not on the row |
+| Summary / translation | Streaming draft, thinking row | Result replaces draft | Translation and staged (map/reduce) runs show no stage count; truncation/overflow fallback to staged path is silent |
+| Knowledge update (`knowledge.update.*`) | Phase bar (`KnowledgeCompilationPhase`) | Failure row | Good model; reuse it |
+| Model downloads (`ModelDownloadController`) | Byte progress in Settings | Alert on failure | No success confirmation, no log at all in the controller |
+| Storage compaction, enhancement (`EnhancementProgressView`) | Real bar | Silent end | Enhancement has no log and no failure reason |
+| Attachment import / OCR | Spinner | Row appears | OCR page progress and "no readable text" are not said |
+| Semantic index rebuild, auto-tag, bulk export, read aloud | Spinner | Silent / alert | Same: end state not announced |
+| Chat run | Rich timeline, status line, usage | Good | Reference implementation for wording |
+
+**Diagnostics.** `LogExport` reads `OSLogStore(scope: .currentProcessIdentifier)`:
+the file holds only the current launch, so a crash, a background run
+(`BGProcessingTask`) or yesterday's failed wiki is gone when someone reports it.
+Related gaps:
+
+- Default level is `.notice`; `.info`/`.debug` lines (e.g. "wiki map stage
+  completed") are dropped before the OS sees them unless the person raised the
+  level beforehand.
+- 84 call sites log with `privacy: .private`; in an exported file those render as
+  `<private>`, so meeting IDs and error detail are unreadable by the reader of the
+  export. Correlation between lines is lost.
+- `ReliabilityEvent`s are the only durable record (500 events, content-free) and
+  are not in the exported log. Only about ten operations record them
+  (`wiki_generation`, `knowledge_*`, `transcription`, `harness_store`, …).
+  None for summary, translation, auto-tagging, model download
+  (`ModelDownloadController` has no log line at all), enhancement, semantic
+  indexing, or the Knowledge backfill's per-meeting outcomes.
+- The wiki's `runID` appears in reliability events but not in its `AppLog`
+  lines, so the two cannot be joined.
+- Failure causes are often the `.localizedDescription` at `.private` only (see
+  `WikiCoordinator.generate`), with no `publicLogCode` on the same line for the
+  non-`AppError` path.
+
+### F0 · One outcome contract (1 sprint)
+
+1. **`OperationOutcome` (KurnCore, pure, Linux-tested).** `state`
+   (`running(step, fraction?, completed/total?)`, `succeeded(summary)`,
+   `partial(done, skipped, failed, reasons)`, `failed(code)`, `cancelled`,
+   `upToDate`), the `OperationID` of the run, and reasons as a closed code
+   vocabulary run through `KnowledgeFailureReason`-style tables so no stop is a
+   bare "failed". Split `WikiCoordinator.GenerationOutcome.skipped` into
+   `upToDate`, `notEligible(reason)` and `deferred(reason)`.
+2. **One presentation set (`Views/OperationFeedback*.swift`).** A status row
+   (spinner or bar, step name, "N of M", elapsed when > 10 s), a transient
+   completion capsule (glass, ~4 s, stays for `partial`/`failed` with a "Details"
+   action to the reason and to Health), a success haptic and a VoiceOver
+   announcement through one modifier so call sites cannot forget one. Reduce
+   Motion and AX5 handled once. Wording reuses the Ask run line ("Thought for
+   12 s · 6 actions") as the model: what ran, how long, what it produced.
+3. **Rule, enforced.** An operation that can take longer than one second ends in a
+   visible outcome. `Tools/check_static_policy.py` gains a check that a
+   coordinator listed in a registry (`Tools/operation_registry.json`) both publishes
+   an `OperationOutcome` and records its reliability event; a new operation
+   without both fails CI, like the localization check.
+
+### F1 · Logs that can debug a report (1 sprint, ships before F2 so F2 is observable)
+
+1. **Durable, rotating file log** (`Infrastructure/OperationLog`): one protected
+   (`.completeUnlessOpen`) JSONL file per launch under Application Support, the
+   last 7 launches or 2 MiB, written for `notice` and above plus a bounded ring of
+   `info` lines flushed only on a failure. Same content rules as
+   `ReliabilityEvent` (fixed codes, durations, counts, short IDs; no titles,
+   text, URLs, keys). Includes background-task launches and records an
+   "unclean previous exit" marker so a crash is visible.
+2. **Opaque IDs instead of `.private`.** A per-install, salted short reference
+   (`meetingRef`, 8 hex) logged at `.public` so a line can be followed across
+   entries and export without revealing the meeting. Migrate the 84 `.private`
+   sites by rule: IDs → refs, error detail → `publicLogCode` at `.public` plus
+   text at `.private` (existing convention).
+3. **One run ID everywhere.** `OperationLog.begin(kind)` returns the
+   `OperationID`; `step`, `end` write the os log line, the file-log line and the
+   `ReliabilityEvent` together, so the three never drift. Existing `runID`s in
+   `WikiCoordinator`, `TranscriptionCoordinator`, `KnowledgeCompilationCoordinator`
+   are replaced by it.
+4. **Export that is complete.** `LogExport.temporaryFile` concatenates the file
+   log, the reliability events, the harness trace, the pipeline report summary for
+   recent transcripts (already closed vocabulary) and a header (app/OS/device
+   class, log level, provider kinds configured, feature flags, free disk). Share
+   stays explicit.
+5. **Level.** Keep `.notice` as the default, but make "Verbose for 1 hour" a
+   one-tap toggle in Diagnostics that reverts itself, so a person can reproduce a
+   problem with full detail without leaving it on.
+6. Tests: fault-injection for a full disk and an unwritable directory (the log
+   must never fail the operation), rotation, redaction (a fixture with a title,
+   transcript and URL must not appear), and a golden export.
+
+### F2 · Fix operation by operation (2–3 sprints, in this order)
+
+1. **Meeting page (wiki)**: step text from the job checkpoint ("Reading
+   transcript", "Condensing part 2 of 4", "Writing page"), completion capsule
+   "Page ready · 3 min ago" or "Already up to date", reason row for every
+   non-success. Log `submitted`, `deferred`, `completed` with duration and stage
+   count at notice.
+2. **Wiki bulk and Knowledge backfill/rebuild pages**: a result sheet that outlives
+   the Settings screen (kept until dismissed): generated / up to date / deferred /
+   failed counts, the first failures with reasons, "Retry failed" and "Open
+   Health". Stop-on-first-failure says so ("Stopped after 4 of 12: provider
+   rejected the key") instead of ending silently. Backfill shows N of M and the
+   current meeting by title (title is shown on screen, never logged).
+3. **Post-transcription enrichment**: a per-recording result line (Title ✓ Indexed
+   ✓ Page ✗ tap for reason) that stays until seen, instead of a spinner that
+   disappears; failures also reach the capsule once.
+4. **Transcription**: failure row carries the reason code in words and the
+   suggested action (reuse `AppError.recoveryAction`); "completed with warnings"
+   surfaces on the row as well as the transcript banner; resume attempts
+   ("attempt 2 of 3") are shown while pending.
+5. **Summary and translation**: stage count for staged runs ("Condensing part 3
+   of 8"), a visible note when the single pass fell back to staged because of a
+   context overflow, translation progress, and reliability events for both.
+6. **Model downloads, storage compaction, enhancement, attachment import/OCR,
+   semantic reindex, auto-tag, bulk export**: success confirmation with size/count,
+   failure with reason and recovery action, and a log/reliability record for each
+   (`ModelDownloadController`, `PlaybackEnhancementViewModel`, `AutoTaggingService`
+   have none today).
+7. **Accessibility pass**: every outcome announced once, status rows labelled
+   with step and fraction, capsule reachable and not time-limited for VoiceOver.
+
+### F3 · Verification
+
+- Unit tests per outcome mapping (KurnCore, Linux): every coordinator result maps
+  to exactly one `OperationOutcome`; no `skipped` without a reason.
+- UI tests on the seeded launch with a scripted provider: wiki success, up to
+  date, failure with retry, bulk partial; the capsule's identifiers
+  (`operation.outcome.*`) are audited by the existing accessibility audit.
+- Seven-language strings for every step and reason; `Tools/check_localization.py`
+  already enforces them.
+- Coverage: new logic stays outside `Views/` so the patch gate measures it.
+- Physical checklist: kill during a wiki run, background-task run, full disk and
+  airplane mode; confirm the exported log explains each.
+
+### Order and risks
+
+F1 → F0 → F2 (1, 2, 3 first: they are what people hit most) → F3 alongside.
+Risks: the file log is itself a privacy surface, so it ships only with the
+redaction tests and the same protection class as the store, and "Delete all
+data" erases it (`LibraryEraser`); too many capsules become noise, so success
+capsules are shown only for operations the person started and for background
+results seen on next foreground, never per automatic step.
+
 ## Follow-ups on shipped work
 
 Gaps each shipped track recorded about itself. None blocks feature work; each
