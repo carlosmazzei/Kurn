@@ -316,19 +316,33 @@ struct KnowledgeAskEvalRunner {
               cited: Set(verdict.cited))
     }
 
+    /// Runs `operation`, and once more when the first attempt failed on transport (a dropped connection, a 5xx), so a
+    /// network blip does not leave a question out of a run's denominators. Policy, shape and cancellation errors
+    /// are rethrown at once.
+    static func retryingTransport<T>(_ operation: () async throws -> T) async throws -> T {
+        do {
+            return try await operation()
+        } catch {
+            guard !(error is CancellationError), KnowledgeIdentityEvalRunner.transport(error) else { throw error }
+            return try await operation()
+        }
+    }
+
     /// `library` is required for the variants that run the app's own harness (`Variant.usesAppHarness`).
     func run(_ question: KnowledgeAskEvalFiles.Question, variant: Variant, fixture: KnowledgeAskEvalFixture,
              library: KnowledgeAskEvalLibrary? = nil) async throws -> Observation {
         let given: Answer
         if variant.usesAppHarness {
             guard let library else { throw EvalError.invalidInput("library") }
-            given = try await harnessAnswer(question, variant: variant, fixture: fixture, library: library)
+            given = try await Self.retryingTransport {
+                try await harnessAnswer(question, variant: variant, fixture: fixture, library: library)
+            }
         } else {
-            given = try await answer(question, variant: variant, fixture: fixture)
+            given = try await Self.retryingTransport { try await answer(question, variant: variant, fixture: fixture) }
         }
         let graded: (verdict: Verdict, usage: AgentUsage)
         do {
-            graded = try await grade(question, answer: given.text, fixture: fixture)
+            graded = try await Self.retryingTransport { try await grade(question, answer: given.text, fixture: fixture) }
         } catch EvalError.unreadableVerdict(_, let judge) {
             throw EvalError.unreadableVerdict(answer: given.usage, judge: judge)
         }

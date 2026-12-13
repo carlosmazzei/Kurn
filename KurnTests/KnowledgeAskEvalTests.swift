@@ -365,6 +365,35 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAskEvalRunner.refusal(variants: [.knowledge, .combined], fixtures: [golden, edge]) == nil)
     }
 
+    @Test func aTransportFailureIsRetriedOnceAndNothingElseIs() async throws {
+        final class Counter: @unchecked Sendable { var calls = 0 }
+        let flaky = Counter()
+        let value = try await KnowledgeAskEvalRunner.retryingTransport { () async throws -> Int in
+            flaky.calls += 1
+            if flaky.calls == 1 { throw AppError.networkError(URLError(.networkConnectionLost)) }
+            return 7
+        }
+        #expect(value == 7 && flaky.calls == 2)
+
+        let down = Counter()
+        await #expect(throws: URLError.self) {
+            try await KnowledgeAskEvalRunner.retryingTransport { () async throws -> Int in
+                down.calls += 1
+                throw URLError(.notConnectedToInternet)
+            }
+        }
+        #expect(down.calls == 2)
+
+        let refused = Counter()
+        await #expect(throws: KnowledgeAskEvalRunner.EvalError.self) {
+            try await KnowledgeAskEvalRunner.retryingTransport { () async throws -> Int in
+                refused.calls += 1
+                throw KnowledgeAskEvalRunner.EvalError.noOutcome
+            }
+        }
+        #expect(refused.calls == 1)
+    }
+
     @Test func aGroupWithNothingScoredIsNotReportedAsZeroAverages() {
         let line = KnowledgeAskEvalRunner.summaryLine(.knowledge, label: "multiHop", attempted: 2, [])
         #expect(line == "[ask-eval] summary variant=knowledge group=multiHop questions=0 attempted=2 nothing_scored")
