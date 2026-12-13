@@ -97,4 +97,39 @@ struct OperationLogTests {
         #expect(text.contains("[Wiki] [error] run=r1 failed"))
         #expect(OperationLogExport.render(launches: [], currentName: nil) == "No operation log recorded.\n")
     }
+
+    /// The whole export, byte for byte: a report is read by people and tools, so
+    /// its layout is a contract. One crashed launch, one clean one, a scope's
+    /// run and subject, an error, and hostile text collapsed to one line.
+    @Test func goldenExportKeepsItsExactLayout() {
+        let at = Date(timeIntervalSince1970: 1_700_000_000)
+        let event = ReliabilityEvent(
+            operationID: OperationID("abcd1234"), operation: "wiki_generation", outcome: .failed,
+            code: "provider_unavailable", recordedAt: at, subject: "ab12cd34"
+        )
+        let crashed = OperationLogLaunch(name: "launch-1", records: [
+            .lifecycle("launch", at: at),
+            .lifecycle("foreground", at: at),
+            OperationLogRecord(event: event),
+            OperationLogRecord(at: at, category: "Wiki\nInjected", message: "line one\nline two   spaced")
+        ])
+        let clean = OperationLogLaunch(name: "launch-2", records: [
+            .lifecycle("launch", at: at),
+            .lifecycle("background", at: at)
+        ])
+        let expected = """
+        ## launch-1 (ended while in the foreground)
+        [2023-11-14T22:13:20Z] [Lifecycle] [notice] launch
+        [2023-11-14T22:13:20Z] [Lifecycle] [notice] foreground
+        [2023-11-14T22:13:20Z] [Reliability] [error] run=abcd1234 wiki_generation: failed run=abcd1234 subject=ab12cd34 code=provider_unavailable
+        [2023-11-14T22:13:20Z] [Wiki Injected] [notice] line one line two spaced
+
+        ## launch-2 (this launch)
+        [2023-11-14T22:13:20Z] [Lifecycle] [notice] launch
+        [2023-11-14T22:13:20Z] [Lifecycle] [notice] background
+
+
+        """
+        #expect(OperationLogExport.render(launches: [clean, crashed], currentName: "launch-2") == expected)
+    }
 }

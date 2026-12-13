@@ -4932,7 +4932,7 @@ enforced by lint and by a CI audit test, not just convention:
   them). Operations run under KurnCore's `OperationScope` (`begin`, `step`, `succeed`/`fail`/`cancel`/`skip`), which gives every sink of `ReliabilityLog` the same `OperationID`, the elapsed time and an opaque `subject` reference. Log a meeting as `OperationLogStore.reference(for:)` at `.public` instead of its ID at
   `.private`, which an export shows as `<private>`; the salt lives in the log directory and "Delete all
   data" removes both. `LogExport` writes the operation log, the reliability events and the harness trace.
-  `WikiCoordinator.generate` is converted; the other `.private` call sites follow the OF-track in the roadmap.
+  Wiki, Knowledge compilation and backfill, summary, translation, auto-tagging, the semantic index and playback enhancement run under that scope; no `.private` interpolation hides an ID any more (what stays `.private` is `detail=` error text). Model downloads and the transcription coordinator keep their own events and run IDs until OF0/OF2.
   The export opens with an environment header (`LogExport.environmentHeader`: build, system, log level, low
   power mode, free disk, never a provider, title or path). Settings → Diagnostics offers "Log everything for 1
   hour" (`AppSettings.startVerboseLogging`): it raises the level to debug and stores the level to return to in
