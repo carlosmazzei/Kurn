@@ -2049,3 +2049,11 @@
 "operation.batch.untitled" = "Untitled meeting";
 "operation.batch.retry" = "Retry the ones not done";
 "operation.batch.more" = "and %d more";
+"post_result.title" = "Title";
+"post_result.index" = "Indexing";
+"post_result.page" = "Wiki";
+"post_result.knowledge" = "Knowledge";
+"post_result.ok" = "✓";
+"post_result.failed" = "✗";
+"post_result.cancelled" = "stopped";
+"post_result.hint" = "Shows why a step did not finish";

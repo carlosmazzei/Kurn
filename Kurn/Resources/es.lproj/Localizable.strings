@@ -2049,3 +2049,11 @@
 "operation.batch.untitled" = "Reunión sin título";
 "operation.batch.retry" = "Reintentar las no completadas";
 "operation.batch.more" = "y %d más";
+"post_result.title" = "Título";
+"post_result.index" = "Índice";
+"post_result.page" = "Wiki";
+"post_result.knowledge" = "Conocimiento";
+"post_result.ok" = "✓";
+"post_result.failed" = "✗";
+"post_result.cancelled" = "detenido";
+"post_result.hint" = "Muestra por qué un paso no terminó";

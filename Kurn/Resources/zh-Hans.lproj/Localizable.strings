@@ -2049,3 +2049,11 @@
 "operation.batch.untitled" = "未命名会议";
 "operation.batch.retry" = "重试未完成的项";
 "operation.batch.more" = "另有 %d 项";
+"post_result.title" = "标题";
+"post_result.index" = "索引";
+"post_result.page" = "维基";
+"post_result.knowledge" = "知识";
+"post_result.ok" = "✓";
+"post_result.failed" = "✗";
+"post_result.cancelled" = "已停止";
+"post_result.hint" = "显示某一步骤未完成的原因";

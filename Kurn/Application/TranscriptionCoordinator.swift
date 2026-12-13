@@ -46,6 +46,9 @@ final class TranscriptionCoordinator {
     /// Kept separate from `phases` so the recording can honestly show `.done`
     /// instead of holding the transcription bar at "Finalizing".
     private(set) var postTranscriptionPhases: [UUID: PostTranscriptionPhase] = [:]
+    /// What each enrichment step did (OF2.3), kept after the work ends so a
+    /// failure stays readable until the person has seen it.
+    private(set) var postTranscriptionReports: [UUID: PostTranscriptionReport] = [:]
     /// Failures not tied to any one recording — a generic `persist()` save
     /// (which commits whatever is pending across the whole context, not one
     /// recording's own changes) or an explicit AI title regeneration.
@@ -198,6 +201,21 @@ final class TranscriptionCoordinator {
 
     func postTranscriptionPhase(for recording: Recording) -> PostTranscriptionPhase? {
         postTranscriptionPhases[recording.id]
+    }
+
+    /// The result line to show for `recording`, or nil when there is nothing to read.
+    func postTranscriptionReport(for recording: Recording) -> PostTranscriptionReport? {
+        guard let report = postTranscriptionReports[recording.id], report.isVisible else { return nil }
+        return report
+    }
+
+    /// The person has read the line: stop keeping it.
+    func markPostTranscriptionSeen(for recording: Recording) {
+        postTranscriptionReports[recording.id]?.markSeen()
+    }
+
+    private func record(_ result: PostTranscriptionResult, _ step: PostTranscriptionStep, for recordingID: UUID) {
+        postTranscriptionReports[recordingID, default: PostTranscriptionReport()].record(result, for: step)
     }
 
     // MARK: - Transcription
@@ -485,6 +503,7 @@ final class TranscriptionCoordinator {
         postTranscriptionTasks[recordingID]?.cancel()
         postTranscriptionMeetingIDs[recordingID] = meetingID
         postTranscriptionRunIDs[recordingID] = runID
+        postTranscriptionReports[recordingID] = PostTranscriptionReport()
         postTranscriptionTasks[recordingID] = Task { [weak self] in
             guard let self else { return }
             defer {
@@ -498,24 +517,40 @@ final class TranscriptionCoordinator {
 
             if self.shouldGenerateAITitle(for: meeting, settings: settings) {
                 self.postTranscriptionPhases[recordingID] = .generatingTitle
+                self.record(.running, .title, for: recordingID)
                 await self.generateAITitle(for: meeting, settings: settings)
+                self.record(
+                    Task.isCancelled ? .cancelled : (meeting.aiTitle == nil ? .failed(code: "title_not_generated") : .done),
+                    .title, for: recordingID
+                )
             }
             guard !Task.isCancelled else { return }
 
             if settings.semanticSearchEnabled, let semanticIndexCoordinator = self.semanticIndexCoordinator {
                 self.postTranscriptionPhases[recordingID] = .indexing
+                self.record(.running, .index, for: recordingID)
                 await semanticIndexCoordinator.index(meeting)
+                self.record(Task.isCancelled ? .cancelled : .done, .index, for: recordingID)
             }
             guard !Task.isCancelled else { return }
 
             if self.shouldGenerateWiki(settings: settings),
                let wikiCoordinator = self.wikiCoordinator {
                 self.postTranscriptionPhases[recordingID] = .generatingWiki
-                await wikiCoordinator.generate(meeting)
+                self.record(.running, .page, for: recordingID)
+                let outcome = await wikiCoordinator.generate(meeting)
+                self.record(Task.isCancelled ? .cancelled : outcome.postTranscriptionResult, .page, for: recordingID)
             }
             guard !Task.isCancelled else { return }
             if settings.knowledgeEnabled, let knowledgeCoordinator = self.knowledgeCoordinator {
-                await knowledgeCoordinator.compile(meetingID: meetingID)
+                self.record(.running, .knowledge, for: recordingID)
+                let outcome = await knowledgeCoordinator.compile(meetingID: meetingID)
+                let result: PostTranscriptionResult = switch outcome {
+                case .completed: .done
+                case .deferred: .skipped(code: "deferred")
+                case .failed: .failed(code: knowledgeCoordinator.lastFailureCode ?? "knowledge_failed")
+                }
+                self.record(Task.isCancelled ? .cancelled : result, .knowledge, for: recordingID)
             }
         }
     }
@@ -530,6 +565,7 @@ final class TranscriptionCoordinator {
         for recordingID in staleRecordingIDs {
             postTranscriptionTasks[recordingID]?.cancel()
             postTranscriptionPhases[recordingID] = nil
+            postTranscriptionReports[recordingID] = nil
         }
     }
 
