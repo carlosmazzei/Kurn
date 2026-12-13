@@ -106,4 +106,25 @@ struct PostTranscriptionReportTests {
         let claimed = report.claimAnnouncement()
         #expect(!claimed)
     }
+
+    @Test func cancelledStepCountsAsNotDoneButNotAFailure() {
+        var report = PostTranscriptionReport()
+        report.record(.done, for: .title)
+        report.record(.cancelled, for: .index)
+        #expect(!report.needsAttention)
+        guard case .partial(let tally)? = report.outcome()?.state else {
+            Issue.record("expected partial")
+            return
+        }
+        #expect(tally.done == 1)
+        #expect(tally.skipped == 1)
+        #expect(tally.failed == 0)
+    }
+
+    @Test func benignSkipAmongDoneStillReadsAsSucceeded() {
+        var report = PostTranscriptionReport()
+        report.record(.done, for: .title)
+        report.record(.skipped(code: "already_running"), for: .index)
+        #expect(report.outcome()?.state == .succeeded)
+    }
 }
