@@ -27,10 +27,11 @@ struct KnowledgeLibraryCoordinator {
         return try await store.publishPendingWikiPages(token, authorization: auth)
     }
 
-    func entities(meetingIDs: Set<UUID>, offset: Int) async throws -> (entities: [KnowledgePageRows.LibraryEntity], total: Int) {
+    func entities(meetingIDs: Set<UUID>, offset: Int, query: String? = nil) async throws
+        -> (entities: [KnowledgePageRows.LibraryEntity], total: Int) {
         let store = await compilation.jobQueue.writer()
         return try await store.libraryEntities(meetingIDs: meetingIDs, scope: Self.scope, offset: offset, limit: Self.pageSize,
-                                               authorization: authorization(meetingIDs))
+                                               query: query, authorization: authorization(meetingIDs))
     }
 
     func page(entityID: UUID, meetingIDs: Set<UUID>) async throws -> KnowledgeWikiPage? {

@@ -3960,6 +3960,32 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   prints one first (`- overview n | text | cited assertions`, neutralized, labelled not evidence) only while
   `isCurrent` holds for the community it detects now. Not yet: a page for them in the reader, and the measured churn bound.
 
+### Whole-library reader (K8.3–K8.5)
+
+Above 16 meetings the reader does not take a snapshot; it reads stored entity pages. `KurnSchemaV8`'s
+`KnowledgePageProjection` row holds one page per entity under a scope key (scope + meeting set + policy revision)
+with its `claimDigest` (KurnCore `KnowledgePageDigest`, over the page's claims, never the global revision), and
+`KnowledgePageRows.publish` upserts the pages of a `KnowledgeDirtySet` in one transaction after rechecking sources
+and policy (a failed save keeps the previous pages). The dirty set is recorded in the outbox
+(`KnowledgeRevision.dirtyEntitiesData`, written with every compilation commit, merge and undo, closed over merge
+groups; a missing or unbounded set reads as everything, never empty), and `publishPendingWikiPages` publishes exactly
+what the pending revisions dirtied and acknowledges them in the same transaction. `currentWikiPage` returns the stored
+page only when its digest equals the freshly projected one. Scopes of at most 16 meetings keep the per-scope blob;
+the page-row path serves only libraries past it, up to `KnowledgeSourceSet.libraryMaximumMeetings` (256).
+
+The source picker offers "Read the whole library" (`KnowledgeWholeLibraryView`, `KnowledgeLibraryViewModel`,
+`KnowledgeLibraryCoordinator`): the newest allowed meetings up to 256, pending pages published once on open, the
+stored entities listed 50 at a time from the page rows (`KnowledgePageRows.entities`: name, kind and claim count,
+no claim read), each page opened on its own. The list is searchable: `entities(query:)` keeps the pages KurnCore's
+`KnowledgeLibraryNameMatch` selects — every query token a prefix of some token of the name or an alias after
+`KnowledgeEntityResolver.normalizedName`, order-free, so "ori port" finds "Orion portal" — and `total` is the matched
+count; the query is passed per call (never stored in the model or a route) and a search reloads without republishing
+(`reload(query:)`, 250 ms debounce in the view, late results fenced by the request ID). A library page shows claims,
+notes and sources as text and no timeline, graph, comparison or evidence link, because those routes read a chosen set
+of up to 16 meetings. Settings → Wiki's "Whole library" section (`KnowledgeLibraryStatusSection`,
+`KnowledgePageRows.status`) shows pages stored, revisions waiting (and whether the next publication rebuilds every
+page) and an "Update library pages" button; counts only, no model.
+
 ### Knowledge source set (K8.1)
 
 KurnCore's `KnowledgeSourceSet` is the meetings one Knowledge read may draw from: an `explicit` ID set or a

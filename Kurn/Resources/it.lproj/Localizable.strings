@@ -1567,6 +1567,7 @@
 "knowledge.library.open_detail" = "Elenca tutte le entità delle tue riunioni più recenti, fino a %d, e apre ogni pagina separatamente. Cronologia, grafo, confronto e fonti richiedono un insieme scelto di al massimo %d riunioni.";
 "knowledge.library.empty" = "Ancora nessuna pagina";
 "knowledge.library.empty_detail" = "Le pagine compaiono quando le tue riunioni sono state compilate nel wiki. Puoi anche ricostruirle in Impostazioni.";
+"knowledge.library.search_empty" = "Nessuna pagina corrisponde alla ricerca.";
 "knowledge.library.shown" = "%d di %d pagine";
 "knowledge.library.capped" = "solo le %d più recenti";
 "knowledge.library.more" = "Mostra altro";
