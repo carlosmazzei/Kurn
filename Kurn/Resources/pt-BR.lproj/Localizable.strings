@@ -1572,6 +1572,7 @@
 "knowledge.library.open_detail" = "Lista todas as entidades das suas reuniões mais recentes, até %d, e abre cada página separadamente. Linha do tempo, grafo, comparação e fontes precisam de um conjunto escolhido de até %d reuniões.";
 "knowledge.library.empty" = "Ainda não há páginas";
 "knowledge.library.empty_detail" = "As páginas aparecem depois que suas reuniões forem compiladas na wiki. Você também pode reconstruí-las em Ajustes.";
+"knowledge.library.search_empty" = "Nenhuma página corresponde à busca.";
 "knowledge.library.shown" = "%d de %d páginas";
 "knowledge.library.capped" = "só as %d mais recentes";
 "knowledge.library.more" = "Mostrar mais";

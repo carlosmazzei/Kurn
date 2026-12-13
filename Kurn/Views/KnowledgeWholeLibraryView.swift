@@ -14,14 +14,20 @@ struct KnowledgeWholeLibraryView: View {
     @Environment(KnowledgeCompilationCoordinator.self) private var coordinator
     @Environment(AppSettings.self) private var settings
     @State private var model = KnowledgeLibraryViewModel()
+    @State private var searchQuery = ""
+    /// Whether a non-empty query already reloaded the list; clearing back to "" reloads too.
+    @State private var searched = false
 
     private var library: KnowledgeLibraryCoordinator { KnowledgeLibraryCoordinator(compilation: coordinator) }
     private var loadKey: String { "\(settings.knowledgeEnabled):\(meetingIDs.count):\(meetingIDs.hashValue)" }
+    private var searchKey: String { "\(loadKey):\(searchQuery)" }
 
     var body: some View {
         NavigationStack {
             content
                 .knowledgeReadingSurface()
+                .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
+                            prompt: KnowledgeBrowserCopy.text("search_prompt"))
                 .navigationTitle(NSLocalizedString("knowledge.library.title", comment: "Whole library"))
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationDestination(for: UUID.self) { id in
@@ -42,6 +48,14 @@ struct KnowledgeWholeLibraryView: View {
                 }
         }
         .task(id: loadKey) { await reload() }
+        .task(id: searchKey) {
+            guard !searchQuery.isEmpty || searched else { return }
+            do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+            let query = searchQuery
+            await model.reload(query: query, isEnabled: { settings.knowledgeEnabled },
+                               list: { try await library.entities(meetingIDs: meetingIDs, offset: $0, query: $1) })
+            if !query.isEmpty { searched = true }
+        }
         .onDisappear { model.invalidate() }
     }
 
@@ -54,7 +68,13 @@ struct KnowledgeWholeLibraryView: View {
         case .unavailable:
             KnowledgeBrowserUnavailable(scopeText: "", onChooseSources: onChooseSources)
         case .loaded:
-            if model.entities.isEmpty {
+            if model.entities.isEmpty, !searchQuery.isEmpty {
+                ContentUnavailableView {
+                    Label(NSLocalizedString("knowledge.library.search_empty", comment: "No match"),
+                          systemImage: "magnifyingglass")
+                }
+                .accessibilityIdentifier("knowledge.library.search_empty")
+            } else if model.entities.isEmpty {
                 ContentUnavailableView {
                     Label(NSLocalizedString("knowledge.library.empty", comment: "No pages"), systemImage: "books.vertical")
                 } description: {
@@ -128,12 +148,14 @@ struct KnowledgeWholeLibraryView: View {
         let ids = meetingIDs
         await model.load(isEnabled: { settings.knowledgeEnabled },
                          publish: { try await library.publishPending(meetingIDs: ids) },
-                         list: { try await library.entities(meetingIDs: ids, offset: $0) })
+                         list: { try await library.entities(meetingIDs: ids, offset: $0, query: $1) })
     }
 
     private func loadMore() async {
         let ids = meetingIDs
-        await model.loadMore(isEnabled: { settings.knowledgeEnabled }, list: { try await library.entities(meetingIDs: ids, offset: $0) })
+        let query = searchQuery
+        await model.loadMore(isEnabled: { settings.knowledgeEnabled }, query: query,
+                             list: { try await library.entities(meetingIDs: ids, offset: $0, query: $1) })
     }
 }
 

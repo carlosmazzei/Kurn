@@ -1572,6 +1572,7 @@
 "knowledge.library.open_detail" = "列出最近会议（最多 %d 场）中的所有实体，并分别打开每个页面。时间线、关系图、对比和来源需要选定最多 %d 场会议。";
 "knowledge.library.empty" = "还没有页面";
 "knowledge.library.empty_detail" = "会议编入 Wiki 后，页面就会出现。您也可以在设置中重建它们。";
+"knowledge.library.search_empty" = "没有与搜索匹配的页面。";
 "knowledge.library.shown" = "%d / %d 个页面";
 "knowledge.library.capped" = "仅最近 %d 场";
 "knowledge.library.more" = "显示更多";

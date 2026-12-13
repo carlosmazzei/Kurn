@@ -1572,6 +1572,7 @@
 "knowledge.library.open_detail" = "Listet alle Entitäten Ihrer neuesten Besprechungen auf, bis zu %d, und öffnet jede Seite einzeln. Zeitleiste, Graph, Vergleich und Quellen benötigen eine gewählte Auswahl von höchstens %d Besprechungen.";
 "knowledge.library.empty" = "Noch keine Seiten";
 "knowledge.library.empty_detail" = "Seiten erscheinen, sobald Ihre Besprechungen im Wiki kompiliert wurden. Sie können sie auch in den Einstellungen neu aufbauen.";
+"knowledge.library.search_empty" = "Keine Seite passt zur Suche.";
 "knowledge.library.shown" = "%d von %d Seiten";
 "knowledge.library.capped" = "nur die neuesten %d";
 "knowledge.library.more" = "Mehr anzeigen";

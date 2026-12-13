@@ -94,7 +94,9 @@ enum KnowledgePageRows {
     /// The scope's stored entities, by normalized name then ID, `limit` from `offset`, and how many are stored in all.
     /// Only the entity header and its claim count of each page are used, so listing never touches the canonical claims;
     /// a row that is damaged or from another version is left out of the list (it is rebuilt by the page read).
-    static func entities(meetingIDs: Set<UUID>, scope: String, offset: Int, limit: Int, auth: KnowledgeWikiAuthorization,
+    /// `query` keeps only the entities `KnowledgeLibraryNameMatch` selects; `total` is the matched count.
+    static func entities(meetingIDs: Set<UUID>, scope: String, offset: Int, limit: Int, query: String? = nil,
+                         auth: KnowledgeWikiAuthorization,
                          container: ModelContainer) throws -> (entities: [LibraryEntity], total: Int) {
         let context = ModelContext(container)
         context.autosaveEnabled = false
@@ -107,6 +109,8 @@ enum KnowledgePageRows {
             guard row.schemaVersion == schemaVersion, row.pageData.count <= pageByteLimit,
                   let page = JSONStorage.decodeAuthoritative(KnowledgeWikiPage.self, from: row.pageData).decodedValue,
                   page.entity.id == row.entityID else { continue }
+            if let query, !KnowledgeLibraryNameMatch.matches(query: query, name: page.entity.name,
+                                                             aliases: page.entity.aliases) { continue }
             all.append(LibraryEntity(id: page.entity.id, name: page.entity.name, kind: page.entity.kind,
                                      claimCount: page.sections.reduce(0) { $0 + $1.entries.count }))
         }

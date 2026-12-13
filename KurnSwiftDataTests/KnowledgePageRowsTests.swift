@@ -244,6 +244,23 @@ extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
         #expect(names == names.sorted())
         let paged = try await f.store.libraryEntities(meetingIDs: f.ids, scope: "workspace", offset: 1, limit: 2, authorization: { auth })
         #expect(paged.entities == Array(listed.entities.dropFirst().prefix(2)) && paged.total == listed.total)
+        // A query narrows the list to its matches and the total counts them, keeping the sort.
+        let portal = try await f.store.libraryEntities(meetingIDs: f.ids, scope: "workspace", offset: 0, limit: 100,
+                                                      query: "port", authorization: { auth })
+        #expect(portal.entities.allSatisfy { $0.name == "Example portal" } && !portal.entities.isEmpty)
+        #expect(portal.total == portal.entities.count)
+        let alias = try await f.store.libraryEntities(meetingIDs: f.ids, scope: "workspace", offset: 0, limit: 100,
+                                                      query: "portal", authorization: { auth })
+        #expect(alias == portal)
+        let task = try await f.store.libraryEntities(meetingIDs: f.ids, scope: "workspace", offset: 0, limit: 100,
+                                                     query: "task", authorization: { auth })
+        #expect(task.entities.allSatisfy { $0.name == "Example task" } && task.total == task.entities.count)
+        let none = try await f.store.libraryEntities(meetingIDs: f.ids, scope: "workspace", offset: 0, limit: 100,
+                                                     query: "zzzz", authorization: { auth })
+        #expect(none.entities.isEmpty && none.total == 0)
+        let everything = try await f.store.libraryEntities(meetingIDs: f.ids, scope: "workspace", offset: 0, limit: 100,
+                                                           query: "example", authorization: { auth })
+        #expect(everything == listed)
         let target = try #require(listed.entities.first)
         let page = try #require(await f.store.currentWikiPage(entityID: target.id, meetingIDs: f.ids, scope: "workspace", authorization: { auth }))
         #expect(page.entity.id == target.id)
