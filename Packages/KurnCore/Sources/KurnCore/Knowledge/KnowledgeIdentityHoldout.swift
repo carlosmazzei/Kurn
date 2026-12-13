@@ -286,7 +286,8 @@ public enum KnowledgeIdentityHoldout {
     }
 
     /// Runs the resolver over every pair and counts each merge rule's true and false positives: the exact
-    /// name, exact-or-alias and known-entity rules, plus a score threshold per level in `thresholds`.
+    /// name, exact-or-alias and known-entity rules, the union `exactOrAliasOrKnown` and the marginal
+    /// `knownOnly` (predicted by the hint and not by `exactOrAlias`), plus a score threshold per level.
     public static func score(pairs: [Pair], profile: KnowledgeEntityResolutionProfile) throws -> Report {
         struct Accumulator {
             var positives = 0, negatives = 0, truePositives = 0, falsePositives = 0
@@ -312,6 +313,8 @@ public enum KnowledgeIdentityHoldout {
                 "exactOrAlias": match.map { $0.exactName || $0.aliasMatch } ?? false,
                 "knownEntity": pair.a.knownEntity == pair.b.id || pair.b.knownEntity == pair.a.id
             ]
+            predicted["exactOrAliasOrKnown"] = (predicted["exactOrAlias"] ?? false) || (predicted["knownEntity"] ?? false)
+            predicted["knownOnly"] = (predicted["knownEntity"] ?? false) && !(predicted["exactOrAlias"] ?? false)
             for threshold in thresholds {
                 predicted[String(format: "score>=%.2f", threshold)] = match.map { $0.score >= threshold } ?? false
             }
