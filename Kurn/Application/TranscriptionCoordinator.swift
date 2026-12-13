@@ -209,6 +209,16 @@ final class TranscriptionCoordinator {
         return report
     }
 
+    /// Operation name of the enrichment run in the log and the outcome shown for it.
+    nonisolated static let postTranscriptionOperationName = "post_transcription"
+
+    /// The result to announce for `recording`, once: a failure reaches VoiceOver
+    /// and the haptic a single time, not on every redraw of the row.
+    func claimPostTranscriptionAnnouncement(for recording: Recording) -> OperationOutcome? {
+        guard postTranscriptionReports[recording.id]?.claimAnnouncement() == true else { return nil }
+        return postTranscriptionReports[recording.id]?.outcome(finishedAt: Date())
+    }
+
     /// The person has read the line: stop keeping it.
     func markPostTranscriptionSeen(for recording: Recording) {
         postTranscriptionReports[recording.id]?.markSeen()
@@ -506,7 +516,17 @@ final class TranscriptionCoordinator {
         postTranscriptionReports[recordingID] = PostTranscriptionReport()
         postTranscriptionTasks[recordingID] = Task { [weak self] in
             guard let self else { return }
+            let scope = OperationScope.begin(
+                Self.postTranscriptionOperationName, subject: OperationLogStore.reference(for: recordingID)
+            )
             defer {
+                if Task.isCancelled {
+                    scope.cancel()
+                } else if let failure = self.postTranscriptionReports[recordingID]?.failures.first {
+                    scope.fail(code: failure.code)
+                } else {
+                    scope.succeed()
+                }
                 if self.postTranscriptionRunIDs[recordingID] == runID {
                     self.postTranscriptionPhases[recordingID] = nil
                     self.postTranscriptionTasks[recordingID] = nil

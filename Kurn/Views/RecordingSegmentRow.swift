@@ -150,9 +150,11 @@ struct RecordingSegmentRow: View {
                     .foregroundStyle(Theme.textTertiary)
             }
         } else if let report = transcription?.postTranscriptionReport(for: recording) {
-            PostTranscriptionResultLine(report: report) {
+            PostTranscriptionResultLine(report: report, onSeen: {
                 transcription?.markPostTranscriptionSeen(for: recording)
-            }
+            }, claimAnnouncement: {
+                transcription?.claimPostTranscriptionAnnouncement(for: recording)
+            })
         } else if !isLoaded, let enhancementProgress {
             EnhancementProgressView(progress: enhancementProgress)
         } else {

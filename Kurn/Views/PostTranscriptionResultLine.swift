@@ -10,10 +10,13 @@
 
 import KurnCore
 import SwiftUI
+import UIKit
 
 struct PostTranscriptionResultLine: View {
     let report: PostTranscriptionReport
     let onSeen: () -> Void
+    /// Hands back the result to announce, once (`PostTranscriptionReport.claimAnnouncement`).
+    let claimAnnouncement: () -> OperationOutcome?
     @State private var showsReasons = false
 
     var body: some View {
@@ -35,6 +38,11 @@ struct PostTranscriptionResultLine: View {
             }
         }
         .buttonStyle(.plain)
+        .task(id: report) {
+            guard let outcome = claimAnnouncement() else { return }
+            UIAccessibility.post(notification: .announcement, argument: OperationFeedbackText.announcement(for: outcome))
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        }
         .accessibilityIdentifier("operation.outcome.post_transcription")
         .accessibilityHint(NSLocalizedString("post_result.hint", comment: "Shows why a step did not finish"))
     }
