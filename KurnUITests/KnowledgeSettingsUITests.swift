@@ -52,8 +52,9 @@ final class KnowledgeSettingsUITests: XCTestCase {
         for _ in 0..<10 where !toggle.exists { app.swipeUp() }
         XCTAssertTrue(toggle.waitForExistence(timeout: 10))
         for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
-        XCTAssertTrue(flip(toggle, to: "1"))
+        // Automatic links default on (K7.6 owner decision, 2026-12-13).
         XCTAssertTrue(flip(toggle, to: "0"))
+        XCTAssertTrue(flip(toggle, to: "1"))
         let footer = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@",
             "Every automatic link is listed in Review")).firstMatch
         for _ in 0..<6 where !footer.exists { app.swipeUp() }
@@ -104,9 +105,11 @@ final class KnowledgeSettingsUITests: XCTestCase {
     /// on the label, which does not flip it. Tap the switch's own control at the trailing
     /// edge and wait for the value to settle instead of reading it immediately.
     private func flip(_ toggle: XCUIElement, to value: String) -> Bool {
-        let control = toggle.switches.firstMatch
-        if control.exists { control.tap() } else {
-            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        if (toggle.value as? String) != value {
+            let control = toggle.switches.firstMatch
+            if control.exists { control.tap() } else {
+                toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            }
         }
         let settled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: toggle)
         return XCTWaiter().wait(for: [settled], timeout: 5) == .completed

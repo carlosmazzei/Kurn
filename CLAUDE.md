@@ -3133,12 +3133,16 @@ empty state. See "Visual system" for the rule.
   profile, not a reproduction of those numbers or a calibrated probability:
   0.60 exact name + 0.15 alias + 0.25 token similarity, minimum 0.15, top five.
   Every match requires human review, including every person/homonym. The only
-  automatic path is K7.6's `knowledgeAutomaticExactLinks` setting (off by
-  default, held for the K0.4 holdout gate): after a commit it links a newly
+  automatic path is K7.6's `knowledgeAutomaticExactLinks` setting (**on by default
+  since 2026-12-13**, owner decision: the holdout measured 0 false positives in
+  600 negative pairs across two vendors and two seeds; a stored `false` stays
+  off): after a commit it links a newly
   introduced entity to exactly one same-named existing entity of the same kind
   (`KnowledgeAutomaticLinking.links`, rule `exactName`) or, when no name matches, to
   exactly one whose aliases carry the new entity's name or vice versa (rule
-  `exactAlias`, the resolver's own alias relation), never a person, through the same
+  `exactAlias`, the resolver's own alias relation), never a person, and never a
+  name — or matching alias — of fewer than two tokens (`isGuarded`, bounding
+  single-word generic names the holdout did not measure), through the same
   audited/undoable merge rows a review decision uses (`origin: .automaticExactName`
   / `.automaticExactAlias`; the Review inbox's "Linked automatically" list says which);
   ambiguity under either rule stays in review. No other threshold or flag enables automatic linking.

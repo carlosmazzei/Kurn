@@ -74,10 +74,39 @@ struct KnowledgeAutomaticLinkingTests {
     }
 
     @Test func twoAliasesMatchingEachOtherLink() {
-        let existing = entity("Orion workspace", aliases: ["Orion"])
-        let new = entity("Orion programme", aliases: ["  orion "])
+        let existing = entity("Orion workspace", aliases: ["Red Orion"])
+        let new = entity("Orion programme", aliases: ["  red orion "])
         let links = KnowledgeAutomaticLinking.links(new: [new], existing: [existing])
         #expect(links == [.init(sourceID: new.id, targetID: existing.id, rule: .exactAlias)])
+    }
+
+    @Test func aSingleTokenNameIsNeverLinked() {
+        let existing = entity("Budget")
+        let new = entity("budget")
+        #expect(KnowledgeAutomaticLinking.links(new: [new], existing: [existing]).isEmpty)
+        // Two tokens still links.
+        let named = entity("Data Platform")
+        let fresh = entity("data platform")
+        #expect(KnowledgeAutomaticLinking.links(new: [fresh], existing: [named]).count == 1)
+    }
+
+    @Test func aSingleTokenAliasDoesNotLinkEither() {
+        let existing = entity("Internal tooling", aliases: ["Portal"])
+        let new = entity("Portal workspace", aliases: ["portal"])
+        #expect(KnowledgeAutomaticLinking.links(new: [new], existing: [existing]).isEmpty)
+        let billing = entity("Internal tooling", aliases: ["Billing Portal"])
+        let fresh = entity("Portal workspace", aliases: ["billing portal"])
+        #expect(KnowledgeAutomaticLinking.links(new: [fresh], existing: [billing]).count == 1)
+    }
+
+    @Test func isGuardedCountsNormalizedTokens() {
+        #expect(KnowledgeAutomaticLinking.isGuarded("Budget"))
+        #expect(KnowledgeAutomaticLinking.isGuarded("  platform "))
+        #expect(KnowledgeAutomaticLinking.isGuarded(""))
+        #expect(!KnowledgeAutomaticLinking.isGuarded("Data Platform"))
+        // Punctuation splits tokens; digits count.
+        #expect(!KnowledgeAutomaticLinking.isGuarded("Orion-2"))
+        #expect(KnowledgeAutomaticLinking.isGuarded("Orion-"))
     }
 
     @Test func anExactNameMatchWinsBeforeTheAliasRuleIsTried() {
@@ -113,7 +142,7 @@ struct KnowledgeAutomaticLinkingTests {
     @Test func theAliasRuleAgreesWithTheResolversAliasRelation() throws {
         let pairs: [(KnowledgeEntityResolutionValue, KnowledgeEntityResolutionValue)] = [
             (entity("Orion workspace", aliases: ["Project Orion"]), entity("Project Orion")),
-            (entity("Orion workspace", aliases: ["Orion"]), entity("Orion programme", aliases: ["orion"])),
+            (entity("Orion workspace", aliases: ["Red Orion"]), entity("Orion programme", aliases: ["red orion"])),
             (entity("Orion workspace"), entity("Orion programme", aliases: ["orion workspace"])),
             (entity("Orion workspace", aliases: ["Orion"]), entity("Orion programme")),
             (entity("Orion workspace", aliases: ["Orion"]), entity("Project Orion", .metric))

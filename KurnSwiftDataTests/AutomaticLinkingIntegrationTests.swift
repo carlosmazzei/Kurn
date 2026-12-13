@@ -127,11 +127,21 @@ struct AutomaticLinkingIntegrationTests {
 
     @Test func withTheSettingOffNothingLinks() async throws {
         let fx = try await fixture()
+        fx.settings.knowledgeAutomaticExactLinks = false
         _ = try await commit(fx, title: "Example kickoff", entities: [("Project Orion", .project)])
         let b = try await commit(fx, title: "Example follow-up", entities: [("project orion", .project)])
         await fx.coordinator.applyAutomaticExactLinks(meetingID: b.id, scope: "workspace")
         #expect(try automaticMerges(fx).isEmpty)
         #expect(try await kindCounts(fx, meetingIDs: [b.id], kind: .project) == 1)
+    }
+
+    @Test func aSingleTokenNameIsNeverLinkedAutomatically() async throws {
+        let fx = try await fixture()
+        let a = try await commit(fx, title: "Example kickoff", entities: [("Budget", .project)])
+        let b = try await commit(fx, title: "Example follow-up", entities: [("budget", .project)])
+        await fx.coordinator.applyAutomaticExactLinks(meetingID: b.id, scope: "workspace")
+        #expect(try automaticMerges(fx).isEmpty)
+        #expect(try await kindCounts(fx, meetingIDs: [a.id, b.id], kind: .project) == 2)
     }
 
     @Test func twoSameNamedExistingEntitiesLeaveTheNewOneForReview() async throws {

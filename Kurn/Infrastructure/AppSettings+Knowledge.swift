@@ -38,14 +38,18 @@ extension AppSettings {
     }
 
     /// K7.6: whether entities a commit introduces are linked automatically to
-    /// an exactly same-named existing entity of the same kind (people never).
-    /// Off by default and held for the identity holdout gate; flipping it never
+    /// an exactly same-named existing entity of the same kind (people never;
+    /// `KnowledgeAutomaticLinking` exact-name/exact-alias rules, names of at
+    /// least two tokens). **On by default since 2026-12-13** — the holdout
+    /// measured zero false positives over hundreds of negative pairs on two
+    /// vendors and two seeds; a stored `false` stays false, flipping it never
     /// rewrites links already made, and every automatic link is listed in
-    /// Review and undoable there.
+    /// Review and undoable there. `bool(forKey:default:)` because an absent
+    /// key must read `true` while an explicitly stored `false` must not.
     var knowledgeAutomaticExactLinks: Bool {
         get {
             access(keyPath: \.knowledgeAutomaticExactLinks)
-            return defaults.bool(forKey: Keys.knowledgeAutomaticExactLinks)
+            return defaults.bool(forKey: Keys.knowledgeAutomaticExactLinks, default: true)
         }
         set {
             withMutation(keyPath: \.knowledgeAutomaticExactLinks) {
