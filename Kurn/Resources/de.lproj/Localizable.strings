@@ -2025,3 +2025,18 @@
 "knowledge.failure.too_large" = "Das Transkript ist für dieses Modell zu groß. Wähle ein Modell mit größerem Kontextfenster.";
 "knowledge.failure.storage" = "Das Ergebnis konnte nicht gespeichert werden (%@). Versuche es erneut.";
 "knowledge.failure.other" = "Die Aktualisierung konnte nicht abgeschlossen werden (%@). Versuche es erneut; bei weiteren Fehlern exportiere die Diagnose in den Einstellungen.";
+
+/* OF0: operation outcomes */
+"operation.running" = "Wird bearbeitet …";
+"operation.step.reading_transcript" = "Transkript wird gelesen";
+"operation.step.condensing" = "Transkript wird verdichtet";
+"operation.step.writing_page" = "Seite wird geschrieben";
+"operation.progress.count" = "%1$d von %2$d";
+"operation.outcome.succeeded" = "Fertig";
+"operation.outcome.succeeded.wiki_generation" = "Seite bereit";
+"operation.outcome.up_to_date" = "Bereits aktuell";
+"operation.outcome.partial" = "Teilweise abgeschlossen (%@)";
+"operation.outcome.failed" = "Nicht abgeschlossen";
+"operation.outcome.not_run" = "Nicht aktualisiert";
+"operation.outcome.cancelled" = "Angehalten";
+"operation.outcome.dismiss" = "Schließen";

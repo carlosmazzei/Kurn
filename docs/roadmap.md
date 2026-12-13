@@ -1141,6 +1141,18 @@ Related gaps:
 
 ### OF0 · One outcome contract (1 sprint)
 
+*Status (2026-12-13): in, verified only by CI for the app target. `OperationOutcome` and the closed
+`OperationSkipReason` are in KurnCore (`running`, `succeeded`, `upToDate`, `partial(Tally)`, `skipped(code)`,
+`failed(code)`, `cancelled`) with `OperationOutcomePresentation` (tone, headline key, bar, haptic, whether the result
+stays) and tests on Linux. `WikiCoordinator.GenerationOutcome.skipped` is split into `upToDate`, `notEligible(reason)`,
+`deferred(code)` and `failed(code)`, and the coordinator publishes `outcomes[meetingID]` (step while running, then the
+result). The words are `OperationFeedbackText` (localized, per-operation headline with a generic fallback) and the one
+view is `OperationFeedbackBanner` (haptic, VoiceOver announcement, 4 s transient capsule, retry on a result that
+stays), used by the Wiki tab. `Tools/operation_registry.json` plus `check_operation_registry.py` (in `static-policy`)
+fail when a listed coordinator stops publishing an outcome or recording its `OperationScope`.
+Open: "elapsed when > 10 s" in the status row; the bulk/backfill result (OF2.2) and the other operations are not on the
+contract yet — add each to the registry as it moves.*
+
 1. **`OperationOutcome` (KurnCore, pure, Linux-tested).** `state`
    (`running(step, fraction?, completed/total?)`, `succeeded(summary)`,
    `partial(done, skipped, failed, reasons)`, `failed(code)`, `cancelled`,

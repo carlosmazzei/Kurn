@@ -195,23 +195,32 @@ struct MeetingKnowledgeView: View {
     /// leaves without moving the facts underneath.
     @ViewBuilder
     private var statusRow: some View {
-        if isGeneratingArticle {
+        let outcome = wiki.outcomes[meeting.id]
+        if isGeneratingArticle, outcome?.isRunning != true {
             HStack(spacing: 8) {
                 ProgressView().controlSize(.small)
                 Text(String(format: NSLocalizedString("detail.wiki.writing", comment: "Page being written"),
                             writerLabel))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
             }
-        } else if let errorText = lastCompileErrorText ?? lastAttemptErrorText {
-            // The Audio tab's failed-row shape: the reason on its own line in
-            // a grouped card and an icon-only retry. A knowledge failure
-            // retries only the knowledge update; a wiki failure retries the wiki.
-            let retriesKnowledge = lastCompileErrorText != nil
+        } else if outcome?.isRunning != true, let compileError = lastCompileErrorText {
             KnowledgeFailureRow(
-                title: NSLocalizedString(retriesKnowledge ? "knowledge.update.failed_title" : "detail.wiki.failed_title",
-                                         comment: "Failure title"),
+                title: NSLocalizedString("knowledge.update.failed_title", comment: "Failure title"),
+                reason: compileError, retry: updateKnowledge)
+        } else if outcome != nil {
+            // The shared outcome presentation: the step while it runs, then the result, which leaves by
+            // itself when all is well and stays, with its reason and a retry, when the person may need to act.
+            OperationFeedbackBanner(
+                outcome: outcome,
+                onDismiss: { wiki.dismissOutcome(for: meeting.id) },
+                onRetry: canGenerateArticle ? generate : nil
+            )
+        } else if let errorText = lastAttemptErrorText {
+            // The Audio tab's failed-row shape: the reason on its own line in a grouped card and an icon-only retry.
+            KnowledgeFailureRow(
+                title: NSLocalizedString("detail.wiki.failed_title", comment: "Failure title"),
                 reason: errorText,
-                retry: retriesKnowledge ? updateKnowledge : (canGenerateArticle ? generate : nil)
+                retry: canGenerateArticle ? generate : nil
             )
         }
     }

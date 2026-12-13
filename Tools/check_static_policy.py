@@ -360,6 +360,11 @@ def main() -> int:
                         name=match.group(1), declared_in=names[match.group(1)]
                     ))
 
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from check_operation_registry import check as check_operation_registry
+
+    violations.extend(check_operation_registry())
+
     stale: list[str] = []
     for rule_name, entries in baseline.items():
         for rel_path, content in sorted(entries):
