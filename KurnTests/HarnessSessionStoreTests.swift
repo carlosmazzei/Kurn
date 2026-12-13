@@ -162,7 +162,8 @@ struct HarnessSessionStoreTests {
         let markdown = HarnessStoreSalvage.markdown(sessions: [session], documents: [])
         #expect(markdown.contains("Question") && markdown.contains("Retained body") && markdown.contains("Unsent question"))
         session.harnessEntries.first?.payloadData = Data("corrupt".utf8)
-        #expect(HarnessStoreSalvage.markdown(sessions: [session], documents: []).contains("could not be decoded"))
+        #expect(HarnessStoreSalvage.markdown(sessions: [session], documents: [])
+            .contains(HarnessStoreSalvage.warning(.retainedEntry)))
         // Explicit orphan cleanup covers a previous interrupted cascade too.
         let record = try #require(session.harnessRecords.first)
         record.session = nil
