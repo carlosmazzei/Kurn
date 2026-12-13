@@ -2040,3 +2040,12 @@
 "operation.outcome.not_run" = "Non mis à jour";
 "operation.outcome.cancelled" = "Arrêté";
 "operation.outcome.dismiss" = "Fermer";
+
+/* OF2: batch results */
+"operation.batch.done" = "%d terminé(s)";
+"operation.batch.up_to_date" = "%d déjà à jour";
+"operation.batch.not_done" = "%d non terminé(s)";
+"operation.batch.stopped" = "Arrêté après %1$d sur %2$d";
+"operation.batch.untitled" = "Réunion sans titre";
+"operation.batch.retry" = "Réessayer celles non terminées";
+"operation.batch.more" = "et %d de plus";

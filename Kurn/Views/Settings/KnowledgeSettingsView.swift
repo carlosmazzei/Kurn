@@ -269,6 +269,7 @@ struct KnowledgeSettingsView: View {
                 if let progress = wiki.bulkOperation {
                     wikiBulkProgressRow(progress)
                 }
+                WikiBulkResultSection(onRetried: { wikiArticleCount = wiki.articleCount() })
                 Button {
                     Task {
                         await wiki.generateMissing()

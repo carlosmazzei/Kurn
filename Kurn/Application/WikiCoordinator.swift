@@ -125,6 +125,20 @@ final class WikiCoordinator {
     /// instead of a plain spinner.
     private(set) var bulkOperation: (kind: BulkOperationKind, completed: Int, total: Int)?
 
+    /// What the last bulk run did, item by item, kept until dismissed so it
+    /// outlives the Settings screen that started it. Titles are shown on screen
+    /// only; they never reach a log.
+    struct BulkRun: Equatable {
+        let kind: BulkOperationKind
+        let force: Bool
+        let report: OperationBatchReport
+        let titles: [UUID: String]
+        let finishedAt: Date
+    }
+
+    private(set) var lastBulkRun: BulkRun?
+    static let bulkOperationName = "wiki_bulk"
+
     /// Meetings generated per foreground backfill, bounding the number of paid
     /// LLM calls per activation. The rest are picked up on later activations.
     static let backfillBatchLimit = 5
@@ -450,12 +464,55 @@ final class WikiCoordinator {
     /// list against a provider that just started failing.
     private func runBulkGeneration(_ kind: BulkOperationKind, over meetings: [Meeting], force: Bool) async {
         guard bulkOperation == nil, !meetings.isEmpty else { return }
+        lastBulkRun = nil
+        let scope = OperationScope.begin(Self.bulkOperationName)
+        var report = OperationBatchReport(operation: Self.bulkOperationName, planned: meetings.map(\.id))
+        let titles = Dictionary(meetings.map { ($0.id, $0.aiTitle ?? $0.title) }, uniquingKeysWith: { first, _ in first })
         bulkOperation = (kind, 0, meetings.count)
         defer { bulkOperation = nil }
         for (index, meeting) in meetings.enumerated() {
-            if Task.isCancelled { return }
-            if await generate(meeting, trigger: .explicit, force: force).isFailure { return }
+            if Task.isCancelled { report.stop(.cancelled); break }
+            let outcome = await generate(meeting, trigger: .explicit, force: force)
+            report.record(Self.batchResult(outcome), for: meeting.id)
+            if case .failed(let code) = outcome { report.stop(.failure(code: code)); break }
             bulkOperation = (kind, index + 1, meetings.count)
+        }
+        if report.processed < meetings.count, report.stop == nil { report.stop(.cancelled) }
+        lastBulkRun = BulkRun(kind: kind, force: force, report: report, titles: titles, finishedAt: Date())
+        let tally = report.tally
+        OperationLogStore.note("Wiki", "bulk finished kind=\(kind == .missingOnly ? "missing" : "rebuild") planned=\(meetings.count) done=\(report.doneCount) up_to_date=\(report.upToDateCount) skipped=\(tally.skipped) failed=\(tally.failed)",
+            level: tally.failed > 0 ? .error : .notice, run: scope.id.value)
+        var stopCode = "items_not_done"
+        if case .failure(let code)? = report.stop { stopCode = code } else if report.stop != nil { stopCode = "stopped" }
+        switch report.outcome().state {
+        case .succeeded, .upToDate: scope.succeed(stage: "batch")
+        case .cancelled: scope.cancel(stage: "batch")
+        case .failed(let code): scope.fail(code: code, stage: "batch")
+        case .partial, .skipped: scope.fail(code: stopCode, stage: "batch")
+        case .running: break
+        }
+    }
+
+    /// Runs again over what the last bulk run failed, left for an actionable
+    /// reason or never reached, in the same mode.
+    func retryLastBulkRun() async {
+        guard let last = lastBulkRun, bulkOperation == nil else { return }
+        let wanted = Set(last.report.retryIDs)
+        let meetings = ((try? modelContext.fetch(FetchDescriptor<Meeting>())) ?? [])
+            .filter { wanted.contains($0.id) && $0.hasAnyTranscript }
+        guard !meetings.isEmpty else { lastBulkRun = nil; return }
+        await runBulkGeneration(last.kind, over: meetings, force: last.force)
+    }
+
+    func dismissBulkRun() { lastBulkRun = nil }
+
+    private static func batchResult(_ outcome: GenerationOutcome) -> OperationBatchReport.Result {
+        switch outcome {
+        case .generated: .done
+        case .upToDate: .upToDate
+        case .notEligible(let reason): .skipped(code: reason.code)
+        case .deferred(let code): .skipped(code: code)
+        case .failed(let code): .failed(code: code)
         }
     }
 
