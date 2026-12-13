@@ -14,6 +14,10 @@
     {
       "operation": "knowledge_backfill",
       "coordinator": "Kurn/Application/Knowledge/KnowledgeSettingsCoordinator.swift"
+    },
+    {
+      "operation": "post_transcription",
+      "coordinator": "Kurn/Application/TranscriptionCoordinator.swift"
     }
   ]
 }
