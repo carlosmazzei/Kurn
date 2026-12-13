@@ -88,6 +88,39 @@ struct KnowledgeIdentityHoldoutLabellingTests {
         #expect(Holdout.label([entity], mentions: mentions, entities: entities)[entity.id] == .unknown)
     }
 
+    @Test func framingWordsStripToTheSharedCore() {
+        #expect(Holdout.stripped("the kestrel lagoon project", kind: .project) == "kestrel lagoon")
+        #expect(Holdout.stripped("project kestrel lagoon", kind: .project) == "kestrel lagoon")
+        #expect(Holdout.stripped("data platform team", kind: .team) == "data platform")
+        #expect(Holdout.stripped("the mercury review", kind: .project) == "mercury review")
+        // Only the kind's own word strips: "team" survives on a project, "project" on a team.
+        #expect(Holdout.stripped("kestrel lagoon team", kind: .project) == "kestrel lagoon team")
+        #expect(Holdout.stripped("kestrel lagoon project", kind: .team) == "kestrel lagoon project")
+        // Other kinds strip only the leading "the".
+        #expect(Holdout.stripped("the audit trail system", kind: .system) == "audit trail system")
+    }
+
+    @Test func labelMatchesThroughTheStrippedFraming() {
+        // The model writes "the Kestrel Lagoon project" where the segment says "Project Kestrel
+        // Lagoon" — no exact equality anywhere; both sides strip to "kestrel lagoon".
+        let framed = observed("m1", .project, "the Kestrel Lagoon project", cites: ["s1"])
+        #expect(Holdout.label([framed], mentions: mentions, entities: entities)[framed.id] == .entity("e1"))
+        // The reverse framing — the model drops the word the segment carried — still strips equal
+        // (e2 lists no alias for this, so only the strip labels it).
+        let bare = observed("m2", .project, "Cedar Indigo", cites: ["s4"])
+        #expect(Holdout.label([bare], mentions: mentions, entities: entities)[bare.id] == .entity("e2"))
+    }
+
+    @Test func theStripDoesNotInventALabelAcrossEntities() {
+        // "Project Kestrel Meadow" strips to "kestrel meadow"; it must stay different from
+        // "kestrel lagoon" even when both are framed.
+        let meadow = mention("m1", ["s7"], "e9", "Project Kestrel Meadow", .canonical)
+        let entity = observed("m1", .project, "the Kestrel Lagoon project", cites: ["s7"])
+        #expect(Holdout.label([entity], mentions: [meadow],
+                              entities: ["e9": Holdout.Truth(name: "Project Kestrel Meadow")])[entity.id]
+                == .unknown)
+    }
+
     @Test func labelDecodesFromFixtureJSON() throws {
         let json = Data(#"""
         {"mentions": [{"source": "m1", "segmentIDs": ["s1"], "entity": "e1",

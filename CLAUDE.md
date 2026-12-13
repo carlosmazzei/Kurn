@@ -838,11 +838,17 @@ environment, the same provider keys) runs `KnowledgeIdentityEvalTests` with `KUR
 `identity` (`en-identity-mentions` in the golden set, or a generated corpus via `corpus_meetings`/`corpus_seed` through
 `KURN_ASK_EVAL_CORPUS`), `KnowledgeIdentityEvalRunner` runs the app's real `KnowledgeExtractionService` over each meeting in
 recording order — `plain` (nothing offered) and `known` (each pass offered the entities earlier meetings produced, selected by
-`KnowledgeKnownEntities.select` exactly as the coordinator does) — under the provider and model inputs, with one retry on a
-transport failure and a failed meeting excluded from the counts. Each extracted entity becomes a
+`KnowledgeKnownEntities.select` exactly as the coordinator does) — under the provider and model inputs. A 429 rides out a fixed
+backoff of 20/40/80/160/320 s (the transport's `Retry-After` handling already ran inside its own attempts and the status is all
+`AppError.apiError` surfaces), another transport failure gets one retry, anything else fails the meeting and excludes it from the
+counts; between variants of a fixture the runner pauses 60 s so a `plain` pass cannot leave `known` already rate-limited. Each
+extracted entity becomes a
 `KnowledgeIdentityHoldout.Observed` (the fixture segment IDs its assertions cite, its `kN` known-entity resolved) and is labelled
-against the ground truth by exact normalized equality only — labelling never uses the resolver's scoring, so a weak resolver
-cannot flatter its own measurement. `KnowledgeIdentityHoldout.report` then scores the resolver (`KnowledgeEntityResolver` under
+against the ground truth by exact normalized equality — plus a documented framing-word strip (`stripped(_:kind:)`: a leading
+"the", and the kind's own word at either end — "project" for projects, "team" for teams) as a second-chance equality, because
+models add and drop those words freely. Labelling never uses the resolver's scoring, so a weak resolver cannot flatter its own
+measurement. `KURN_IDENTITY_EVAL_DEBUG=1` (workflow input `debug_names`) prints each unlabelled observed name as an
+`[identity-eval-debug]` line — the corpus is synthetic, so nothing real can appear, and the summary step filters them out. `KnowledgeIdentityHoldout.report` then scores the resolver (`KnowledgeEntityResolver` under
 `.experimental`) over every cross-meeting same-kind pair: precision and recall per merge rule (`exactName`, `exactOrAlias`,
 `knownEntity`, `score>=` each threshold) overall and per kind, the coverage counts (observed, labelled, ambiguous, unknown,
 mentions covered), and the lowest score threshold reaching 0.98 precision. The job prints `[identity-eval]` lines (counts,

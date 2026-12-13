@@ -71,6 +71,7 @@ struct KnowledgeIdentityEvalRunner {
     }
 
     /// One meeting's extraction: what it produced and what it cost, or why it failed (a content-free code).
+    /// `retries` is the waits a rate-limited extraction rode out, in seconds and in order.
     struct MeetingOutcome {
         let source: String
         let observed: [KnowledgeIdentityHoldout.Observed]
@@ -78,6 +79,7 @@ struct KnowledgeIdentityEvalRunner {
         let outputTokens: Int
         let discardedFacts: Int
         let passes: Int
+        let retries: [Int]
         let failed: String?
     }
 
@@ -106,6 +108,12 @@ struct KnowledgeIdentityEvalRunner {
                           + " failed_meetings=\(failed.count) mentions_covered=\(coveredMentions)"
                           + " input_tokens=\(input) output_tokens=\(output)"
                           + " discarded_facts=\(outcomes.reduce(0) { $0 + $1.discardedFacts })")
+            for outcome in outcomes where !outcome.retries.isEmpty {
+                for (index, wait) in outcome.retries.enumerated() {
+                    result.append("[identity-eval] \(tag) meeting=\(outcome.source)"
+                                  + " retry=\(index + 1) after=\(wait)s status=429")
+                }
+            }
             for outcome in failed {
                 result.append("[identity-eval] \(tag) meeting=\(outcome.source) failed=\(outcome.failed ?? "unknown")")
             }
@@ -122,6 +130,18 @@ struct KnowledgeIdentityEvalRunner {
     let llm: any LLMProvider
     let provider: AIProvider
     let model: String?
+    /// How the runner waits out a rate limit; the tests substitute a recorder so they never sleep.
+    let sleep: @Sendable (TimeInterval) async throws -> Void
+
+    init(llm: any LLMProvider, provider: AIProvider, model: String?,
+         sleep: @escaping @Sendable (TimeInterval) async throws -> Void = {
+            try await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000))
+         }) {
+        self.llm = llm
+        self.provider = provider
+        self.model = model
+        self.sleep = sleep
+    }
 
     /// The authorization the run extracts under: the feature on, remote allowed for this provider with the
     /// person's consent — the same shape `KnowledgeExtractionKnownEntitiesTests.allowed()` uses.
@@ -141,15 +161,41 @@ struct KnowledgeIdentityEvalRunner {
         return false
     }
 
+    /// Whether a thrown error is the vendor's rate limit. `AppError` surfaces the status through
+    /// `apiError(statusCode:)`; the transport already honored `Retry-After` for its own attempts, so
+    /// the runner waits the fixed schedule below. The corpus passes blow past the per-minute token
+    /// budget, which is why a single retry cannot ride this out.
+    static func rateLimited(_ error: any Error) -> Bool {
+        guard case .apiError(let status, _) = error as? AppError else { return false }
+        return status == 429
+    }
+
+    /// The backoff a 429 rides out, in seconds, up to five retries.
+    static let rateLimitWaits = [20, 40, 80, 160, 320]
+
+    /// The `failed=` token for a meeting: a `KnowledgeExtractionError` names its case (the enum code in
+    /// `publicLogCode` would print an index), a provider API failure adds its status, anything else keeps
+    /// the content-free code.
+    static func failureCode(_ error: any Error) -> String {
+        if let extraction = error as? KnowledgeExtractionError { return extraction.rawValue }
+        if case .apiError(let status, _) = error as? AppError {
+            return "provider_api status=\(status)"
+        }
+        return error.publicLogCode
+    }
+
     /// One source's extraction: what the service produced, how the pass's anchors map back to fixture
     /// segment IDs, and the known entities the pass was offered.
     private struct Extracted {
         let result: KnowledgeExtractionService.Result
         let mapping: [String: String]
         let offered: [KnowledgeEntityResolutionValue]
+        /// The waits a rate-limited meeting rode out before succeeding, in seconds.
+        var retries: [Int] = []
     }
 
-    /// The extraction of one source's segments, with one retry when the first failure was transport.
+    /// The extraction of one source's segments: a 429 backs off through `rateLimitWaits`, another
+    /// transport failure gets one retry, anything else fails the meeting.
     private func extract(source: KnowledgeAskEvalFixture.Source, fixture: KnowledgeAskEvalFixture,
                          variant: Variant, earlier: [KnowledgeEntityResolutionValue]) async throws
         -> Extracted {
@@ -179,11 +225,26 @@ struct KnowledgeIdentityEvalRunner {
                 authorization: { Self.allowed(for: provider) }, model: model),
                       mapping: mapping, offered: offered)
         }
-        do {
-            return try await run()
-        } catch {
-            guard Self.transport(error) else { throw error }
-            return try await run()
+        var retries: [Int] = []
+        var transportRetried = false
+        while true {
+            do {
+                var extracted = try await run()
+                extracted.retries = retries
+                return extracted
+            } catch {
+                if Self.rateLimited(error), retries.count < Self.rateLimitWaits.count {
+                    let wait = Self.rateLimitWaits[retries.count]
+                    retries.append(wait)
+                    try await sleep(TimeInterval(wait))
+                    continue
+                }
+                if Self.transport(error), !transportRetried {
+                    transportRetried = true
+                    continue
+                }
+                throw error
+            }
         }
     }
 
@@ -217,6 +278,7 @@ struct KnowledgeIdentityEvalRunner {
                 let extracted = try await extract(source: source, fixture: fixture,
                                                   variant: variant, earlier: earlier)
                 let (result, mapping, offered) = (extracted.result, extracted.mapping, extracted.offered)
+                let retries = extracted.retries
                 let produced = result.passes.flatMap {
                     Self.observed(in: $0, meeting: source.id, mapping: mapping, known: offered)
                 }
@@ -228,10 +290,12 @@ struct KnowledgeIdentityEvalRunner {
                 outcomes.append(MeetingOutcome(
                     source: source.id, observed: produced,
                     inputTokens: usage?.promptTokens ?? 0, outputTokens: usage?.completionTokens ?? 0,
-                    discardedFacts: result.discardedFacts, passes: result.passes.count, failed: nil))
+                    discardedFacts: result.discardedFacts, passes: result.passes.count,
+                    retries: retries, failed: nil))
             } catch {
                 outcomes.append(MeetingOutcome(source: source.id, observed: [], inputTokens: 0, outputTokens: 0,
-                                               discardedFacts: 0, passes: 0, failed: error.publicLogCode))
+                                               discardedFacts: 0, passes: 0, retries: [],
+                                               failed: Self.failureCode(error)))
             }
         }
         let labels = KnowledgeIdentityHoldout.label(observed, mentions: truth.mentions, entities: truth.entities)
