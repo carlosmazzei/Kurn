@@ -75,6 +75,10 @@ public struct ReliabilityEvent: Sendable, Codable {
     /// (H9 PR 22's `ReliabilityEventStore`), which has no other record of
     /// when an event happened.
     public let recordedAt: Date
+    /// An opaque reference to what the run was about, e.g.
+    /// `OperationLogStore.reference(for:)` of a meeting, so a run can be tied to
+    /// the lines that name the same meeting. Never an ID, title or path.
+    public let subject: String?
 
     public init(
         operationID: OperationID,
@@ -84,7 +88,8 @@ public struct ReliabilityEvent: Sendable, Codable {
         attempt: Int = 0,
         elapsedSeconds: TimeInterval? = nil,
         code: String? = nil,
-        recordedAt: Date = Date()
+        recordedAt: Date = Date(),
+        subject: String? = nil
     ) {
         self.operationID = operationID
         self.operation = operation
@@ -94,6 +99,7 @@ public struct ReliabilityEvent: Sendable, Codable {
         self.elapsedSeconds = elapsedSeconds
         self.code = code
         self.recordedAt = recordedAt
+        self.subject = subject
     }
 
     /// A single-line, content-free rendering safe to hand to `os_log` (or any
@@ -102,6 +108,9 @@ public struct ReliabilityEvent: Sendable, Codable {
         var parts = ["\(operation): \(outcome.rawValue)", "run=\(operationID)"]
         if !stage.isEmpty {
             parts.append("stage=\(stage)")
+        }
+        if let subject, !subject.isEmpty {
+            parts.append("subject=\(subject)")
         }
         if attempt > 0 {
             parts.append("attempt=\(attempt)")
