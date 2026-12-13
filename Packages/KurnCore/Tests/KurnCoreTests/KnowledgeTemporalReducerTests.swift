@@ -82,6 +82,21 @@ struct KnowledgeTemporalReducerTests {
         #expect(conflict.reason == .unorderedValues && Set(conflict.claimIDs) == [open.id, blocked.id])
     }
 
+    @Test func aLaterStatusWithAnEndLetsTheEarlierOneResume() {
+        let subject = UUID()
+        let claims = [claim("open", from: Self.day("2026-01-10"), subject: subject),
+                      claim("blocked", from: Self.day("2026-03-10"), to: Self.day("2026-06-10"), subject: subject)]
+        let known = Self.date("2026-12-01")
+        func statuses(at day: String) -> [String] {
+            Self.statuses(KnowledgeTemporalReducer.state(of: subject, validAt: Self.date(day), knownAt: known, claims: claims))
+        }
+        #expect(statuses(at: "2026-02-01") == ["open:definite"])
+        #expect(statuses(at: "2026-04-01") == ["blocked:definite"])
+        // The end day is the possible boundary of both.
+        #expect(statuses(at: "2026-06-10") == ["blocked:possible", "open:possible"])
+        #expect(statuses(at: "2026-07-01") == ["open:definite"])
+    }
+
     @Test func monthPrecisionIsPossibleInsideTheMonthAndDefiniteAfterIt() throws {
         let subject = UUID()
         let month = try #require(KnowledgeTemporalValue(text: "2026-10", precision: .month))
