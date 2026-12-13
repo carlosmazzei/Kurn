@@ -2960,7 +2960,12 @@ empty state. See "Visual system" for the rule.
   pass is kept (`decodeReport` returns the counts; the service logs them). The
   prompt labels segments `s1…sN` per pass and the service maps them back to the
   real IDs before validation; the extraction's output budget follows the model
-  catalog's output limit (32k cap).
+  catalog's output limit (32k cap) — except on Anthropic, where every
+  non-streaming Messages call clamps `max_tokens` to
+  `AnthropicProvider.nonStreamingMaxOutputTokens` (16,384): the vendor rejects
+  a buffered request whose output could run past ten minutes (a 400 at
+  `max_tokens` > ~21,333 for a 128k-output model); streaming calls are
+  unaffected.
   `Application/Knowledge/KnowledgeExtractionService` is value-in/value-out: K1.6b
   composes it through `KnowledgeCompilationCoordinator`. It accepts an injected `LLMProvider`, `ContextBudget` and live
   authorization callback. Full context goes first when it fits; otherwise

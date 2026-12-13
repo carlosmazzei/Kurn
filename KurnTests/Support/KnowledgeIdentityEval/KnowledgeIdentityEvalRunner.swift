@@ -174,12 +174,14 @@ struct KnowledgeIdentityEvalRunner {
     static let rateLimitWaits = [20, 40, 80, 160, 320]
 
     /// The `failed=` token for a meeting: a `KnowledgeExtractionError` names its case (the enum code in
-    /// `publicLogCode` would print an index), a provider API failure adds its status, anything else keeps
-    /// the content-free code.
+    /// `publicLogCode` would print an index), a provider API failure adds its status and the vendor's
+    /// error message (truncated — the transport decodes `error.message` into `apiError`), anything
+    /// else keeps the content-free code.
     static func failureCode(_ error: any Error) -> String {
         if let extraction = error as? KnowledgeExtractionError { return extraction.rawValue }
-        if case .apiError(let status, _) = error as? AppError {
-            return "provider_api status=\(status)"
+        if case .apiError(let status, let message) = error as? AppError {
+            let detail = message.isEmpty ? "" : " message=\(message.prefix(120))"
+            return "provider_api status=\(status)\(detail)"
         }
         return error.publicLogCode
     }

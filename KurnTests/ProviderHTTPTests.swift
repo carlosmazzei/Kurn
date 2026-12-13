@@ -461,6 +461,36 @@ struct ProviderHTTPTests {
         #expect(messages?.first?["role"] == "user")
     }
 
+    /// Anthropic rejects a non-streaming Messages request whose `max_tokens`
+    /// may run past ten minutes (a 400); the provider clamps a caller's budget
+    /// to its non-streaming ceiling, while the generic extraction options keep
+    /// their 32k for vendors that accept it.
+    @Test func anthropicChatClampsMaxTokensForNonStreamingCalls() async throws {
+        MockURLProtocol.enqueue([
+            MockURLProtocol.json(["content": [["type": "text", "text": "ok"]]]),
+            MockURLProtocol.json(["content": [["type": "text", "text": "ok"]]])
+        ])
+        let provider = AnthropicProvider(apiKey: "ak", session: MockURLProtocol.session())
+
+        _ = try await provider.chat(
+            systemPrompt: "s", messages: [ChatMessage(role: .user, content: "hi")],
+            options: TextGenerationOptions(maxOutputTokens: 32_768, timeout: 60))
+        var body = try JSONSerialization.jsonObject(
+            with: MockURLProtocol.body(of: try #require(MockURLProtocol.lastRequest))) as? [String: Any]
+        #expect(body?["max_tokens"] as? Int == AnthropicProvider.nonStreamingMaxOutputTokens)
+
+        _ = try await provider.chat(
+            systemPrompt: "s", messages: [ChatMessage(role: .user, content: "hi")],
+            options: TextGenerationOptions(maxOutputTokens: 8_192, timeout: 60))
+        body = try JSONSerialization.jsonObject(
+            with: MockURLProtocol.body(of: try #require(MockURLProtocol.lastRequest))) as? [String: Any]
+        #expect(body?["max_tokens"] as? Int == 8_192)
+
+        // The clamp is the provider's; the options still hand it the full cap.
+        #expect(TextGenerationOptions
+            .knowledgeExtraction(for: .anthropic, modelOutputLimit: 128_000).maxOutputTokens == 32_768)
+    }
+
     @Test func googleChatFoldsSystemIntoUserTurnAndReturnsText() async throws {
         MockURLProtocol.enqueue([
             MockURLProtocol.json([
