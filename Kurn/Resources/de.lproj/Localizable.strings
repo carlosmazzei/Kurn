@@ -625,6 +625,10 @@
 "settings.log_level_footer" = "Aus deaktiviert die Protokollierung vollständig; Ausführlich fügt Details hinzu, die beim Melden eines Fehlers hilfreich sind.";
 "settings.export_logs" = "Protokolle exportieren";
 "settings.export_logs_footer" = "Teilt die letzten 24 Stunden der Protokolle als Textdatei.";
+"settings.verbose_log.start" = "1 Stunde lang alles protokollieren";
+"settings.verbose_log.footer" = "Setzt die Protokollstufe auf Debug und stellt sie von selbst wieder her. Nützlich, um ein Problem nachzustellen, bevor du die Protokolle exportierst.";
+"settings.verbose_log.active" = "Ausführliche Protokollierung aktiv · noch %d Min.";
+"settings.verbose_log.stop" = "Jetzt beenden";
 "settings.view_logs" = "Letzte Protokolle anzeigen";
 "settings.view_logs.empty" = "Keine Protokolleinträge in den letzten 24 Stunden";
 "settings.diagnostic_reports" = "Diagnoseberichte";

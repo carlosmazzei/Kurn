@@ -1178,9 +1178,12 @@ Related gaps:
 
 *Status (2026-12-13): items 1, 2 (pilot), 3 (events only) and 4 are in; not built or run on a device yet.
 Done: durable per-launch file log, salted references, reliability events mirrored into it, export with the
-operation log and reliability events, erase with "Delete all data", `WikiCoordinator.generate` converted.
-Open: the header (app/OS/device/provider kinds/disk), the remaining `.private` sites, `OperationLog.begin/step/end`
-as one call for log + event, the self-reverting verbose level, and a fault test for a full disk.*
+operation log and reliability events, erase with "Delete all data", `WikiCoordinator.generate` converted,
+an environment header in the export (app, system, log level, low power mode, free disk; no provider or content),
+and "Log everything for 1 hour" in Settings → Diagnostics (`VerboseLogWindow`, `AppSettings+VerboseLogging`: the
+previous level is stored with the window, so an expired window ends at launch or activation).
+Open: the remaining `.private` sites, `OperationLog.begin/step/end` as one call for log + event, and a fault test
+for a full disk.*
 
 1. **Durable, rotating file log** (`Infrastructure/OperationLog`): one protected
    (`.completeUnlessOpen`) JSONL file per launch under Application Support, the

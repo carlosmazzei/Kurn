@@ -52,6 +52,7 @@ extension AppSettings {
         static let allowsConstrainedNetworkTransfers = "settings.allowsConstrainedNetworkTransfers"
         static let cloudTranscriptionConsentKeys = "settings.cloudTranscriptionConsentKeys"
         static let logLevel = "settings.logLevel"
+        static let verboseLogWindow = "settings.verboseLogWindow.v1"
         static let requireAuthForRecordings = "settings.requireAuthForRecordings"
         static let hideLiveActivityMeetingTitle = "settings.hideLiveActivityMeetingTitle"
         static let meetingsSortOrder = "settings.meetingsSortOrder"

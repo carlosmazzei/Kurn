@@ -625,6 +625,10 @@
 "settings.log_level_footer" = "Desactivado inhabilita el registro por completo; Detallado añade información útil para reportar errores.";
 "settings.export_logs" = "Exportar Registros";
 "settings.export_logs_footer" = "Comparte las últimas 24 horas de registros como un archivo de texto.";
+"settings.verbose_log.start" = "Registrar todo durante 1 hora";
+"settings.verbose_log.footer" = "Sube el nivel de registro a Depuración y lo devuelve solo. Úsalo para reproducir un problema antes de exportar los registros.";
+"settings.verbose_log.active" = "Registro detallado activo · quedan %d min";
+"settings.verbose_log.stop" = "Detener ahora";
 "settings.view_logs" = "Ver Registros Recientes";
 "settings.view_logs.empty" = "No hay entradas de registro en las últimas 24 horas";
 "settings.diagnostic_reports" = "Informes de Diagnóstico";

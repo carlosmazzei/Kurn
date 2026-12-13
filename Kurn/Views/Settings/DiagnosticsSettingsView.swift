@@ -62,6 +62,7 @@ struct DiagnosticsSettingsView: View {
                     detail: NSLocalizedString("settings.log_level_footer", comment: "Explains logging levels")
                 )
             }
+            verboseLoggingRow
             Button {
                 exportLogs()
             } label: {
@@ -78,6 +79,41 @@ struct DiagnosticsSettingsView: View {
                 LogEntriesListView()
             } label: {
                 Label(NSLocalizedString("settings.view_logs", comment: "View recent logs"), systemImage: "doc.text.magnifyingglass")
+            }
+        }
+    }
+
+    /// "Log everything for an hour" (F1): one row that starts the window or,
+    /// while it runs, says how long is left and offers to stop it.
+    @ViewBuilder private var verboseLoggingRow: some View {
+        if let window = settings.verboseLogWindow {
+            Button {
+                settings.stopVerboseLogging()
+            } label: {
+                Label {
+                    SettingsRowLabel(
+                        title: String(
+                            format: NSLocalizedString("settings.verbose_log.active", comment: "Verbose logging is on; minutes left"),
+                            window.minutesRemaining(at: Date())
+                        ),
+                        detail: NSLocalizedString("settings.verbose_log.stop", comment: "Stop verbose logging now")
+                    )
+                } icon: {
+                    Image(systemName: "stop.circle")
+                }
+            }
+        } else {
+            Button {
+                settings.startVerboseLogging()
+            } label: {
+                Label {
+                    SettingsRowLabel(
+                        title: NSLocalizedString("settings.verbose_log.start", comment: "Log everything for one hour"),
+                        detail: NSLocalizedString("settings.verbose_log.footer", comment: "Explains the one-hour verbose window")
+                    )
+                } icon: {
+                    Image(systemName: "text.badge.plus")
+                }
             }
         }
     }

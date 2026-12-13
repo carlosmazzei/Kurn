@@ -625,6 +625,10 @@
 "settings.log_level_footer" = "Desligado desativa o registro por completo; Detalhado adiciona informações úteis para relatar problemas.";
 "settings.export_logs" = "Exportar Logs";
 "settings.export_logs_footer" = "Compartilha as últimas 24 horas de registros como um arquivo de texto.";
+"settings.verbose_log.start" = "Registrar tudo por 1 hora";
+"settings.verbose_log.footer" = "Eleva o nível de log para Depuração e o devolve sozinho. Use para reproduzir um problema antes de exportar os logs.";
+"settings.verbose_log.active" = "Log detalhado ativo · faltam %d min";
+"settings.verbose_log.stop" = "Parar agora";
 "settings.view_logs" = "Ver Logs Recentes";
 "settings.view_logs.empty" = "Nenhuma entrada de log nas últimas 24 horas";
 "settings.diagnostic_reports" = "Relatórios de Diagnóstico";

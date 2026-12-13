@@ -388,6 +388,20 @@ final class AppSettings {
         }
     }
 
+    /// The running "log everything for an hour" window, if any. It remembers the
+    /// level to go back to; `endVerboseLoggingIfExpired(now:)` restores it.
+    /// Kept apart from `logLevel` so a window that outlives the process is
+    /// still ended by the next launch instead of leaving debug logging on.
+    var verboseLogWindow: VerboseLogWindow? {
+        didSet {
+            if let window = verboseLogWindow {
+                defaults.set(JSONStorage.encode(window), forKey: Keys.verboseLogWindow)
+            } else {
+                defaults.removeObject(forKey: Keys.verboseLogWindow)
+            }
+        }
+    }
+
     /// Local-only usage counters (recordings completed, engine/template usage),
     /// shown read-only in the "My Data" screen. Never transmitted anywhere.
     private var usageStats: UsageStats {
@@ -620,6 +634,7 @@ final class AppSettings {
         let resolvedLogLevel = defaults.enumValue(forKey: Keys.logLevel, default: AppLog.minimumLevel)
         logLevel = resolvedLogLevel
         AppLog.minimumLevel = resolvedLogLevel
+        verboseLogWindow = defaults.decoded(VerboseLogWindow.self, forKey: Keys.verboseLogWindow)
         summaryModels = defaults.decoded([String: String].self, forKey: Keys.summaryModels) ?? [:]
         wikiProviderID = defaults.string(forKey: Keys.wikiProvider)
         wikiModels = defaults.decoded([String: String].self, forKey: Keys.wikiModels) ?? [:]
@@ -640,6 +655,8 @@ final class AppSettings {
         templatesSyncEnabled = defaults.bool(forKey: Keys.templatesSyncEnabled, default: false)
 
         migrateCloudConsentsIfNeeded()
+        // A window that ended while the app was not running ends at launch.
+        endVerboseLoggingIfExpired()
         if templatesSyncEnabled {
             reconcileTemplatesWithCloud()
         }
