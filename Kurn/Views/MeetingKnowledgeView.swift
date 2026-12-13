@@ -191,31 +191,57 @@ struct MeetingKnowledgeView: View {
         }
     }
 
+    /// What the row shows, decided in plain code: the type checker gave up on one `@ViewBuilder` holding every
+    /// condition at once.
+    private enum StatusKind {
+        case writing
+        case compileFailure(String)
+        case outcome(OperationOutcome)
+        case attemptFailure(String)
+        case idle
+    }
+
+    private var statusKind: StatusKind {
+        let outcome = wiki.outcomes[meeting.id]
+        let outcomeRunning = outcome?.isRunning ?? false
+        if isGeneratingArticle, !outcomeRunning { return .writing }
+        if !outcomeRunning, let compileError = lastCompileErrorText { return .compileFailure(compileError) }
+        if let outcome { return .outcome(outcome) }
+        if let attemptError = lastAttemptErrorText { return .attemptFailure(attemptError) }
+        return .idle
+    }
+
     /// Generation in flight or the last explicit failure — a row that joins and
     /// leaves without moving the facts underneath.
     @ViewBuilder
     private var statusRow: some View {
-        let outcome = wiki.outcomes[meeting.id]
-        if isGeneratingArticle, outcome?.isRunning != true {
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text(String(format: NSLocalizedString("detail.wiki.writing", comment: "Page being written"),
-                            writerLabel))
-                    .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-            }
-        } else if outcome?.isRunning != true, let compileError = lastCompileErrorText {
+        switch statusKind {
+        case .writing:
+            writingRow
+        case .compileFailure(let reason):
             KnowledgeFailureRow(
                 title: NSLocalizedString("knowledge.update.failed_title", comment: "Failure title"),
-                reason: compileError, retry: updateKnowledge)
-        } else if let outcome {
+                reason: reason, retry: updateKnowledge)
+        case .outcome(let outcome):
             wikiOutcomeBanner(outcome)
-        } else if let errorText = lastAttemptErrorText {
+        case .attemptFailure(let reason):
             // The Audio tab's failed-row shape: the reason on its own line in a grouped card and an icon-only retry.
             KnowledgeFailureRow(
                 title: NSLocalizedString("detail.wiki.failed_title", comment: "Failure title"),
-                reason: errorText,
-                retry: canGenerateArticle ? generate : nil
+                reason: reason,
+                retry: wikiRetryAction
             )
+        case .idle:
+            EmptyView()
+        }
+    }
+
+    private var writingRow: some View {
+        HStack(spacing: 8) {
+            ProgressView().controlSize(.small)
+            Text(String(format: NSLocalizedString("detail.wiki.writing", comment: "Page being written"),
+                        writerLabel))
+                .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
         }
     }
 
