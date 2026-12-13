@@ -49,7 +49,7 @@ struct HarnessSessionReviewTests {
         let output = HarnessStoreSalvage.markdown(sessions: [session], documents: [])
         #expect(output.contains("Readable question") && output.contains("Readable answer"))
         #expect(output.contains("Readable document") && output.contains("Readable draft good"))
-        #expect(output.contains("Recovery metadata could not be decoded"))
+        #expect(output.contains(HarnessStoreSalvage.warning(.recoveryMetadata)))
         #expect(row.payloadData == Data("corrupt".utf8))
     }
 
@@ -65,7 +65,8 @@ struct HarnessSessionReviewTests {
         let output = HarnessStoreSalvage.markdown(sessions: [session], documents: [])
         #expect(!output.contains("Readable question") && output.contains("Readable answer"))
         #expect(!output.contains("Readable document"))
-        #expect(output.contains("Retained entry could not be decoded") && output.contains("Artifact revision could not be decoded"))
+        #expect(output.contains(HarnessStoreSalvage.warning(.retainedEntry))
+                && output.contains(HarnessStoreSalvage.warning(.artifactRevision)))
         #expect(entry.ordinal == 99 && revision.version == 99)
     }
 
@@ -95,7 +96,7 @@ struct HarnessSessionReviewTests {
         session.turnsData = Data("corrupt".utf8); session.scopeData = Data("corrupt".utf8)
         session.artifactsData = try HarnessPresentationCodec.encode([ChatDocumentArtifact(title: "Recovered", markdown: "Readable legacy artifact")])
         let output = HarnessStoreSalvage.markdown(sessions: [session], documents: [])
-        #expect(output.contains("Conversation could not be decoded") && output.contains("Readable legacy artifact"))
+        #expect(output.contains(HarnessStoreSalvage.warning(.conversation)) && output.contains("Readable legacy artifact"))
     }
     @Test(arguments: [false, true])
     func invalidLegacyArtifactDoesNotHideValidNeighborsOrChangeOriginalBytes(converted: Bool) throws {

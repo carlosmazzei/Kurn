@@ -581,6 +581,11 @@ python3 Tools/check_static_policy.py
 (cd Packages/AgentHarness && swift test)
 ```
 
+Unit tests compare localized output against the same `NSLocalizedString` the code formats, never against an
+English literal, so they pass on a simulator in any language; to reproduce the CI runner exactly, pass
+`-testLanguage en` or use a simulator set to English. `KurnUITests` has a 26.5 deployment target, so a 26.4.x
+simulator cannot run the UI suites.
+
 If `xcodebuild`/SwiftLint can't find SourceKit, point the toolchain at Xcode:
 `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
 
