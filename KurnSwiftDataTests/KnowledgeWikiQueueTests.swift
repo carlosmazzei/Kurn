@@ -75,6 +75,12 @@ struct KnowledgeWikiQueueTests {
         func chat(systemPrompt: String, messages: [ChatMessage], options: TextGenerationOptions) async throws -> String { "" }
     }
 
+    /// A queue that holds the work back (recording, background) now answers with its code instead of a bare skip.
+    private static func isDeferred(_ outcome: WikiCoordinator.GenerationOutcome) -> Bool {
+        if case .deferred = outcome { return true }
+        return false
+    }
+
     private func wait(_ gate: Gate) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(15))
         while !(await gate.started) {
@@ -102,7 +108,7 @@ struct KnowledgeWikiQueueTests {
         queue.setRecording(true)
         await gate.release()
         let outcome = await task.value
-        #expect(outcome == .skipped)
+        #expect(Self.isDeferred(outcome))
         #expect(meeting.wikiArticle == nil)
         queue.setRecording(false)
         await queue.waitUntilIdle()
@@ -204,7 +210,8 @@ struct KnowledgeWikiQueueTests {
         meeting.wikiArticle?.updatedAt = Date(timeIntervalSince1970: 4_000_000_000)
         try context.save()
         queue.setForeground(false)
-        #expect(await wiki.generate(meeting, force: true) == .skipped)
+        let forced = await wiki.generate(meeting, force: true)
+        #expect(Self.isDeferred(forced))
         let store = await queue.writer()
         let records = try await store.queuedJobs(kinds: ["meetingArticle"])
         let record = try #require(records.first)
