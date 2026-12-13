@@ -111,6 +111,18 @@ struct KnowledgeTimelinePresentationTests {
         #expect(asOf.upper == next.bounds?.lower)
     }
 
+    /// K3 as-of: a meeting's day ends at the calendar zone's midnight, not UTC's —
+    /// a late-evening meeting in a negative-offset zone keeps what it said.
+    @Test func asOfFollowsTheCalendarsZoneNotUTC() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Sao_Paulo"))
+        let date = try #require(ISO8601DateFormatter().date(from: "2026-11-11T01:30:00Z")) // Nov 10, 22:30 in São Paulo
+        let meeting = KnowledgeComparePresentation.MeetingChoice(id: UUID(), title: "Example sync", date: date)
+        let asOf = try #require(KnowledgeTimelinePresentation.asOf(meeting: meeting, calendar: calendar))
+        #expect(asOf.upper == ISO8601DateFormatter().date(from: "2026-11-11T03:00:00Z")) // local midnight Nov 11
+        #expect(date < asOf.upper)
+    }
+
     @Test func restrictWithoutAsOfKeepsEveryPageAndAddsNoNote() throws {
         let read = try KnowledgeAskEvalFiles.fixture("en-moved-deadline").read(selection: nil)
         let restricted = KnowledgeTimelinePresentation.restrict(pages: read.pages, asOf: nil)

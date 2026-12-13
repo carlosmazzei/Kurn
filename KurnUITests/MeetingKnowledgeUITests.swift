@@ -2,8 +2,8 @@ import XCTest
 
 @MainActor
 final class MeetingKnowledgeUITests: XCTestCase {
-    private func launch(largeType: Bool = false, prototype: Bool = false, longTranscript: Bool = false, review: Bool = false,
-                        graph: Bool = false) -> XCUIApplication {
+    func launch(largeType: Bool = false, prototype: Bool = false, longTranscript: Bool = false, review: Bool = false,
+                graph: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["UI-Testing-Screenshots", "UI-Testing-DisableAnimations", "UI-Testing-KnowledgeFixture",
             "-settings.knowledgeEnabled", "YES", "-settings.semanticSearchEnabled", "NO",
@@ -344,24 +344,6 @@ final class MeetingKnowledgeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["knowledge.browser.claim"].firstMatch.waitForExistence(timeout: 10))
     }
 
-    /// K3: the timeline can be read "as said by" one meeting's day (the
-    /// source-time clock); the note says what the restriction left out.
-    func testTimelineCanBeReadAsSaidByAMeeting() throws {
-        continueAfterFailure = false
-        let app = launch(prototype: true)
-        let timeline = app.buttons["knowledge.browser.timeline"]
-        XCTAssertTrue(timeline.waitForExistence(timeout: 15))
-        timeline.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["knowledge.timeline.entry"].firstMatch.waitForExistence(timeout: 10))
-        app.buttons["knowledge.timeline.asOf"].tap()
-        let meeting = app.buttons["knowledge.timeline.asOf.meeting"].firstMatch
-        XCTAssertTrue(meeting.waitForExistence(timeout: 5))
-        meeting.tap()
-        XCTAssertTrue(app.staticTexts["knowledge.timeline.asOf.note"].waitForExistence(timeout: 5))
-        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
-        capture(app, named: "knowledge-timeline-as-of")
-    }
-
     /// K7.5/K4: the graph fixture links the portal and its platform team, so
     /// the home offers one community, and the community page is a door into
     /// the graph centred on its leading entity.
@@ -610,7 +592,7 @@ final class MeetingKnowledgeUITests: XCTestCase {
         return false
     }
 
-    private func capture(_ app: XCUIApplication, named name: String) {
+    func capture(_ app: XCUIApplication, named name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
