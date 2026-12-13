@@ -94,6 +94,37 @@ enum KnowledgePageRows {
         let claimCount: Int
     }
 
+    /// A decoded page's header plus what a query may match on, so the fields a listing never shows stay
+    /// out of `LibraryEntity`.
+    private struct LibraryHeader: Sendable {
+        let entity: LibraryEntity
+        let aliases: [String]
+    }
+
+    /// The decoded headers of a scope's stored pages, so a session's repeated listings decode each page once.
+    /// The key is the scope plus the stored row count and the newest `updatedAt`, so a publication, a deletion
+    /// or a rebuilt page replaces the entry instead of serving stale names. Bounded to the last eight scopes.
+    private static let headerCache = HeaderCache()
+
+    private final class HeaderCache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var entries: [(key: String, headers: [LibraryHeader])] = []
+
+        func headers(for key: String, decode: () -> [LibraryHeader]) -> [LibraryHeader] {
+            lock.withLock {
+                if let index = entries.firstIndex(where: { $0.key == key }) {
+                    let hit = entries.remove(at: index)
+                    entries.append(hit)
+                    return hit.headers
+                }
+                let headers = decode()
+                entries.append((key, headers))
+                if entries.count > 8 { entries.removeFirst() }
+                return headers
+            }
+        }
+    }
+
     /// The scope's stored entities, by normalized name then ID, `limit` from `offset`, and how many are stored in all.
     /// Only the entity header and its claim count of each page are used, so listing never touches the canonical claims;
     /// a row that is damaged or from another version is left out of the list (it is rebuilt by the page read).
@@ -107,15 +138,24 @@ enum KnowledgePageRows {
         guard let policy = sources.first?.policyRevisionKey else { throw KnowledgeWikiStoreError.scopeDenied }
         let key = try scopeKey(scope: scope, meetingIDs: meetingIDs, policyRevisionKey: policy)
         let rows = try context.fetch(FetchDescriptor<KnowledgePageProjection>(predicate: #Predicate { $0.scopeKey == key }))
-        var all: [LibraryEntity] = []
-        for row in rows {
-            guard row.schemaVersion == schemaVersion, row.pageData.count <= pageByteLimit,
-                  let page = JSONStorage.decodeAuthoritative(KnowledgeWikiPage.self, from: row.pageData).decodedValue,
-                  page.entity.id == row.entityID else { continue }
-            if let query, !KnowledgeLibraryNameMatch.matches(query: query, name: page.entity.name,
-                                                             aliases: page.entity.aliases) { continue }
-            all.append(LibraryEntity(id: page.entity.id, name: page.entity.name, kind: page.entity.kind,
-                                     claimCount: page.claimCount))
+        let stamp = rows.map(\.updatedAt).max() ?? .distantPast
+        let cacheKey = "\(key)#\(rows.count)#\(stamp.timeIntervalSince1970.bitPattern)"
+        let headers = headerCache.headers(for: cacheKey) {
+            rows.compactMap { row -> LibraryHeader? in
+                guard row.schemaVersion == schemaVersion, row.pageData.count <= pageByteLimit,
+                      let page = JSONStorage.decodeAuthoritative(KnowledgeWikiPage.self, from: row.pageData).decodedValue,
+                      page.entity.id == row.entityID else { return nil }
+                return LibraryHeader(entity: LibraryEntity(id: page.entity.id, name: page.entity.name,
+                                                           kind: page.entity.kind, claimCount: page.claimCount),
+                                     aliases: page.entity.aliases)
+            }
+        }
+        var all = headers.map(\.entity)
+        if let query {
+            all = headers.compactMap { header in
+                KnowledgeLibraryNameMatch.matches(query: query, name: header.entity.name,
+                                                  aliases: header.aliases) ? header.entity : nil
+            }
         }
         all.sort {
             if order == .claims, $0.claimCount != $1.claimCount { return $0.claimCount > $1.claimCount }
