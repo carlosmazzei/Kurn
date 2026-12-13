@@ -2,8 +2,8 @@ import XCTest
 
 @MainActor
 final class MeetingKnowledgeUITests: XCTestCase {
-    private func launch(largeType: Bool = false, prototype: Bool = false, longTranscript: Bool = false, review: Bool = false,
-                        graph: Bool = false) -> XCUIApplication {
+    func launch(largeType: Bool = false, prototype: Bool = false, longTranscript: Bool = false, review: Bool = false,
+                graph: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["UI-Testing-Screenshots", "UI-Testing-DisableAnimations", "UI-Testing-KnowledgeFixture",
             "-settings.knowledgeEnabled", "YES", "-settings.semanticSearchEnabled", "NO",
@@ -270,64 +270,6 @@ final class MeetingKnowledgeUITests: XCTestCase {
         XCTAssertTrue(knowledge.waitForExistence(timeout: 10))
         knowledge.tap()
         XCTAssertTrue(entity.waitForExistence(timeout: 10))
-    }
-
-    func testWholeLibraryListsEntitiesAndOpensAPageFromTheSourcePicker() throws {
-        continueAfterFailure = false
-        let app = launch()
-        let knowledge = app.buttons["root.destination.knowledge"]
-        XCTAssertTrue(knowledge.waitForExistence(timeout: 10))
-        knowledge.tap()
-        let choose = app.buttons["knowledge.chooseSources"]
-        XCTAssertTrue(choose.waitForExistence(timeout: 10))
-        choose.tap()
-        let whole = app.buttons["knowledge.library.open"]
-        XCTAssertTrue(whole.waitForExistence(timeout: 10))
-        whole.tap()
-        let entity = app.buttons["knowledge.library.entity"].firstMatch
-        XCTAssertTrue(entity.waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts["knowledge.library.summary"].exists)
-        capture(app, named: "knowledge-whole-library")
-        entity.tap()
-        XCTAssertTrue(app.staticTexts["knowledge.browser.claim"].firstMatch.waitForExistence(timeout: 10))
-        // A library page offers no route that needs a chosen set of meetings.
-        XCTAssertFalse(app.buttons["knowledge.browser.timeline"].exists)
-        XCTAssertFalse(app.buttons["knowledge.browser.graph"].exists)
-    }
-
-    /// K8.5: the library list narrows to what the search names — prefix tokens over names and aliases —
-    /// and says when nothing matches.
-    func testWholeLibrarySearchNarrowsTheListToWhatMatches() throws {
-        continueAfterFailure = false
-        let app = launch(graph: true)
-        let knowledge = app.buttons["root.destination.knowledge"]
-        XCTAssertTrue(knowledge.waitForExistence(timeout: 10))
-        knowledge.tap()
-        let choose = app.buttons["knowledge.chooseSources"]
-        XCTAssertTrue(choose.waitForExistence(timeout: 10))
-        choose.tap()
-        let whole = app.buttons["knowledge.library.open"]
-        XCTAssertTrue(whole.waitForExistence(timeout: 10))
-        whole.tap()
-        let rows = app.buttons.matching(identifier: "knowledge.library.entity")
-        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 15))
-        XCTAssertTrue(rows.matching(
-            NSPredicate(format: "label CONTAINS 'Example portal'")).firstMatch.exists)
-        XCTAssertTrue(rows.matching(
-            NSPredicate(format: "label CONTAINS 'Example platform team'")).firstMatch.exists)
-        let search = app.searchFields.matching(
-            NSPredicate(format: "placeholderValue == 'Search pages and facts'")).firstMatch
-        XCTAssertTrue(search.waitForExistence(timeout: 5))
-        search.tap()
-        search.typeText("porta")
-        XCTAssertTrue(app.staticTexts["knowledge.library.summary"].waitForExistence(timeout: 5))
-        XCTAssertTrue(rows.matching(
-            NSPredicate(format: "label CONTAINS 'Example portal'")).firstMatch.waitForExistence(timeout: 5))
-        XCTAssertFalse(rows.matching(
-            NSPredicate(format: "label CONTAINS 'Example platform team'")).firstMatch.exists)
-        search.typeText("zz")
-        XCTAssertTrue(app.descendants(matching: .any)["knowledge.library.search_empty"].waitForExistence(timeout: 5))
-        capture(app, named: "knowledge-whole-library-search")
     }
 
     func testTimelineOpensFromHomeAndLeadsToEvidence() throws {
@@ -610,7 +552,7 @@ final class MeetingKnowledgeUITests: XCTestCase {
         return false
     }
 
-    private func capture(_ app: XCUIApplication, named name: String) {
+    func capture(_ app: XCUIApplication, named name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways

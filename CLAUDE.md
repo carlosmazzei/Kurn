@@ -4001,8 +4001,11 @@ no claim read), each page opened on its own. The list is searchable: `entities(q
 `KnowledgeEntityResolver.normalizedName`, order-free, so "ori port" finds "Orion portal" — and `total` is the matched
 count; the query is passed per call (never stored in the model or a route) and a search reloads without republishing
 (`reload(query:)`, 250 ms debounce in the view, late results fenced by the request ID). A library page shows claims,
-notes and sources as text and no timeline, graph, comparison or evidence link, because those routes read a chosen set
-of up to 16 meetings. Settings → Wiki's "Whole library" section (`KnowledgeLibraryStatusSection`,
+notes and sources as text and no inline timeline, graph, comparison or evidence link, because those routes read a
+chosen set of up to 16 meetings; its "Explore relations" button opens the scoped `KnowledgeBrowserView` on the
+page's own meetings instead (`KnowledgeLibraryExplore.scope`: the newest 16 by each meeting's latest claim time, the
+omitted count named in the scope chip), straight on the entity page, so every scoped route works from there under
+the reader's own authorization; the sheet closes when the feature is turned off or the page becomes unavailable. Settings → Wiki's "Whole library" section (`KnowledgeLibraryStatusSection`,
 `KnowledgePageRows.status`) shows pages stored, revisions waiting (and whether the next publication rebuilds every
 page) and an "Update library pages" button; counts only, no model.
 

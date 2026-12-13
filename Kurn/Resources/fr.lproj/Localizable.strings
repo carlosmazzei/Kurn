@@ -1573,6 +1573,7 @@
 "knowledge.library.empty" = "Aucune page pour l’instant";
 "knowledge.library.empty_detail" = "Les pages apparaissent une fois vos réunions compilées dans le wiki. Vous pouvez aussi les reconstruire dans les Réglages.";
 "knowledge.library.search_empty" = "Aucune page ne correspond à la recherche.";
+"knowledge.library.explore" = "Explorer les relations";
 "knowledge.library.shown" = "%d pages sur %d";
 "knowledge.library.capped" = "les %d plus récentes seulement";
 "knowledge.library.more" = "Afficher plus";
