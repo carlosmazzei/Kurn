@@ -99,25 +99,58 @@ public enum KnowledgeEntityResolver {
     /// many identities needs the whole eligible set to know whether it cut anything.
     static func eligibleMatches(_ query: KnowledgeEntityResolutionValue, candidates: [KnowledgeEntityResolutionValue],
                                 profile: KnowledgeEntityResolutionProfile) throws -> [KnowledgeEntityResolutionMatch] {
-        try profile.validate() // Synthesized Codable must not bypass validation.
+        try profile.validate() // Before the candidates, so a bad profile is reported whatever the candidates hold.
+        return try eligibleMatches(query, prepared: prepare(candidates), profile: profile)
+    }
+
+    /// A candidate with its normalized name, aliases and words computed once, so a scan of every identity against
+    /// every other does not normalize each name once per query (quadratic in the library).
+    struct PreparedCandidate: Sendable {
+        fileprivate let value: KnowledgeEntityResolutionValue
+        fileprivate let name: String
+        fileprivate let aliases: Set<String>
+        fileprivate let tokens: Set<String>
+        fileprivate let spellingKey: [Character]?
+    }
+
+    /// Prepares `candidates` for `eligibleMatches(_:prepared:profile:)`; duplicate IDs are refused here, once.
+    static func prepare(_ candidates: [KnowledgeEntityResolutionValue]) throws -> [PreparedCandidate] {
         guard Set(candidates.map(\.id)).count == candidates.count else { throw KnowledgeEntityResolutionError.duplicateEntity }
+        return candidates.map { candidate in
+            let name = normalizedName(candidate.name)
+            return PreparedCandidate(value: candidate, name: name,
+                                     aliases: Set(candidate.aliases.map(normalizedName).filter { !$0.isEmpty }),
+                                     tokens: tokens(name), spellingKey: comparableSpellingKey(name))
+        }
+    }
+
+    static func eligibleMatches(_ query: KnowledgeEntityResolutionValue, prepared candidates: [PreparedCandidate],
+                                profile: KnowledgeEntityResolutionProfile) throws -> [KnowledgeEntityResolutionMatch] {
+        try profile.validate() // Synthesized Codable must not bypass validation.
         let name = normalizedName(query.name)
         guard !name.isEmpty else { return [] }
         let queryAliases = Set(query.aliases.map(normalizedName).filter { !$0.isEmpty })
         let queryTokens = tokens(name)
-        let matches = candidates.compactMap { candidate -> KnowledgeEntityResolutionMatch? in
+        let querySpelling = comparableSpellingKey(name)
+        let matches = candidates.compactMap { prepared -> KnowledgeEntityResolutionMatch? in
+            let candidate = prepared.value
             guard candidate.id != query.id, candidate.kind == query.kind else { return nil }
-            let candidateName = normalizedName(candidate.name)
+            let candidateName = prepared.name
             guard !candidateName.isEmpty else { return nil }
-            let candidateAliases = Set(candidate.aliases.map(normalizedName).filter { !$0.isEmpty })
+            let candidateAliases = prepared.aliases
             let exact = candidateName == name
             let alias = !queryAliases.intersection(candidateAliases.union([candidateName])).isEmpty || candidateAliases.contains(name)
-            let otherTokens = tokens(candidateName)
+            let otherTokens = prepared.tokens
             let shared = queryTokens.intersection(otherTokens).count
             let union = queryTokens.union(otherTokens).count
             let similarity = union == 0 ? 0 : Double(shared) / Double(union)
             // Only a spelling at or above the threshold is returned, so it both explains and scores the pair.
-            let spelling = exact ? nil : spellingSimilarity(name, candidateName)
+            let spelling: Double?
+            if !exact, let first = querySpelling, let second = prepared.spellingKey {
+                spelling = spellingSimilarity(keys: first, second)
+            } else {
+                spelling = nil
+            }
             // A generic shared word alone is not a candidate signal; a near-identical spelling is.
             guard exact || alias || (shared >= 2 && similarity >= 0.5) || spelling != nil else { return nil }
             // The name-similarity share takes the stronger of the word and spelling signals.
