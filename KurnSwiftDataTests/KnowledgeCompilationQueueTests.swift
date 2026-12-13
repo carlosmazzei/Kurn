@@ -129,7 +129,10 @@ struct KnowledgeCompilationQueueTests {
         #expect(try await store.pendingProjection()?.number == 1)
         #expect(try ModelContext(f.container).fetchCount(FetchDescriptor<KnowledgeJob>()) == 1)
         let wiki = WikiCoordinator(modelContext: f.container.mainContext, appSettings: f.settings, jobQueue: f.queue)
-        #expect(await f.coordinator.generateLocalMeetingNotes(f.meeting, wiki: wiki) == .skipped)
+        let notes = await f.coordinator.generateLocalMeetingNotes(f.meeting, wiki: wiki)
+        var notEligible = false
+        if case .notEligible = notes { notEligible = true }
+        #expect(notEligible)
         #expect(try ModelContext(f.container).fetchCount(FetchDescriptor<KnowledgeJob>()) == 1)
         f.policy.enabled = false
         await #expect(throws: KnowledgeWikiStoreError.scopeDenied) { try await f.coordinator.readMeetingKnowledge(meetingID: f.meeting.id) }
