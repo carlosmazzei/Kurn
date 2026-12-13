@@ -7,7 +7,11 @@ import SwiftUI
 /// UI-test arguments; it supplies only the initial synthetic Knowledge
 /// selection, while Ask and Documents use the real screens.
 struct KnowledgeNavigationPrototype: View {
-    @Query(filter: #Predicate<Meeting> { $0.title == "Example portal review" }) private var meetings: [Meeting]
+    // The automatic-links fixture adds "Example portal follow-up"; it must be
+    // in the initial scope for its seeded cross-meeting merge to appear in the
+    // Review inbox (the read filters audits to the selected meetings).
+    @Query(filter: #Predicate<Meeting> { $0.title == "Example portal review" || $0.title == "Example portal follow-up" })
+    private var meetings: [Meeting]
     @State private var selection: LibrarySelection = .allMeetings
 
     var body: some View {

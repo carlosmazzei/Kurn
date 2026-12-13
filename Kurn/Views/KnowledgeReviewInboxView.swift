@@ -15,7 +15,7 @@ struct KnowledgeReviewInboxView: View {
     @State private var evidence: EvidenceRoute?
     @State private var segment: ReviewSegment = .pending
 
-    private enum ReviewSegment: Hashable { case pending, kept, history }
+    private enum ReviewSegment: Hashable { case pending, kept, history, automatic }
 
     private struct EvidenceRoute: Identifiable {
         let selection: KnowledgeEvidenceSelection
@@ -88,6 +88,7 @@ struct KnowledgeReviewInboxView: View {
                     Text("\(KnowledgeReviewCopy.text("pending")) · \(open.count)").tag(ReviewSegment.pending)
                     Text(KnowledgeReviewCopy.text("kept")).tag(ReviewSegment.kept)
                     Text(KnowledgeReviewCopy.text("history")).tag(ReviewSegment.history)
+                    Text(KnowledgeReviewCopy.text("automatic")).tag(ReviewSegment.automatic)
                 }
                 .pickerStyle(.segmented)
                 .padding(.top, 4)
@@ -121,8 +122,20 @@ struct KnowledgeReviewInboxView: View {
             ForEach(read.candidates.filter(\.isDismissed)) { candidate in candidateLink(candidate) }
             if !read.candidates.contains(where: \.isDismissed) { emptyCard }
         case .history:
-            ForEach(read.merges) { merge in mergeCard(merge, allowsMutation: read.allowsMutation) }
-            if read.merges.isEmpty { emptyCard }
+            let merges = read.merges.filter { $0.origin != .automaticExactName }
+            ForEach(merges) { merge in mergeCard(merge, allowsMutation: read.allowsMutation) }
+            if merges.isEmpty { emptyCard }
+        case .automatic:
+            let merges = read.merges.filter { $0.origin == .automaticExactName }
+            // The identifier marks the section, not the rows: an identifier on
+            // a container propagates to its children and would mask each
+            // row's "knowledge.review.undo" button identifier.
+            KnowledgeSectionLabel(KnowledgeReviewCopy.text("automatic"))
+                .accessibilityIdentifier("knowledge.review.automatic")
+            VStack(spacing: 0) {
+                ForEach(merges) { merge in mergeCard(merge, allowsMutation: read.allowsMutation) }
+            }
+            if merges.isEmpty { emptyCard }
         }
     }
 

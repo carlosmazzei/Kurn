@@ -3,7 +3,7 @@ import XCTest
 @MainActor
 final class MeetingKnowledgeUITests: XCTestCase {
     func launch(largeType: Bool = false, prototype: Bool = false, longTranscript: Bool = false, review: Bool = false,
-                graph: Bool = false) -> XCUIApplication {
+                graph: Bool = false, automatic: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["UI-Testing-Screenshots", "UI-Testing-DisableAnimations", "UI-Testing-KnowledgeFixture",
             "-settings.knowledgeEnabled", "YES", "-settings.semanticSearchEnabled", "NO",
@@ -14,6 +14,7 @@ final class MeetingKnowledgeUITests: XCTestCase {
         if longTranscript { app.launchArguments += ["UI-Testing-KnowledgeLongTranscript"] }
         if review { app.launchArguments += ["UI-Testing-KnowledgeReviewFixture"] }
         if graph { app.launchArguments += ["UI-Testing-KnowledgeGraphFixture"] }
+        if automatic { app.launchArguments += ["UI-Testing-KnowledgeAutomaticFixture"] }
         app.launch()
         return app
     }
@@ -453,6 +454,23 @@ final class MeetingKnowledgeUITests: XCTestCase {
         undo.tap()
         XCTAssertTrue(candidate.waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["knowledge.review.failed"].exists)
+    }
+
+    func testReviewListsAutomaticLinksWithAnUndoButton() throws {
+        continueAfterFailure = false
+        let app = launch(prototype: true, automatic: true)
+        let open = app.buttons["knowledge.review.open"]
+        XCTAssertTrue(open.waitForExistence(timeout: 15)); open.tap()
+        let segment = app.buttons["Linked automatically"]
+        XCTAssertTrue(segment.waitForExistence(timeout: 10)); segment.tap()
+        let section = app.descendants(matching: .any)["knowledge.review.automatic"].firstMatch
+        XCTAssertTrue(section.waitForExistence(timeout: 10))
+        let undo = app.buttons["knowledge.review.undo"].firstMatch
+        let list = app.descendants(matching: .any)["knowledge.review.inbox"].firstMatch
+        for _ in 0..<6 where !undo.exists { list.swipeUp() }
+        XCTAssertTrue(undo.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "example portal → Example portal")).firstMatch.exists)
+        capture(app, named: "knowledge-review-automatic-links")
     }
 
     func testReviewCanKeepIdentitiesSeparateAndInspectConflictingEvidence() throws {

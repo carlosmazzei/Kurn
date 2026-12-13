@@ -56,7 +56,8 @@ enum KnowledgeReviewRows {
                     try KnowledgeEntityOriginRows.verify(audit.origins, sources: sources, in: context)
                     guard let source = try value(audit.applied.sourceID, pool: pool), let target = try value(audit.applied.targetID, pool: pool) else { continue }
                     if merges.count < 128 {
-                        merges.append(.init(receipt: audit.applied, sourceName: source.name, targetName: target.name, isUndone: audit.undone != nil))
+                        merges.append(.init(receipt: audit.applied, sourceName: source.name, targetName: target.name,
+                                            isUndone: audit.undone != nil, origin: audit.origin))
                     } else { truncated = true }
                 }
             }

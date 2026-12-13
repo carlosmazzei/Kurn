@@ -90,6 +90,9 @@ enum KnowledgeMeetingSeed {
         _ = try KnowledgeStoreRows.commit(request, auth: auth, container: container, beforeSave: {})
         try seedPagelessMeeting(auth: auth, sourceContext: sourceContext, container: container)
         try seedEmptyMeeting(container: container)
+        if ProcessInfo.processInfo.arguments.contains("UI-Testing-KnowledgeAutomaticFixture") {
+            try seedAutomaticLink(meetingID: meeting.id, auth: auth, container: container)
+        }
         if ProcessInfo.processInfo.arguments.contains("UI-Testing-KnowledgeNarrativeFixture") {
             try seedNarrative(meetingID: meeting.id, auth: auth, container: container)
         }
@@ -159,6 +162,64 @@ enum KnowledgeMeetingSeed {
         context.insert(transcript)
         recording.transcript = transcript
         try context.save()
+    }
+
+    /// The automatic-links fixture (K7.6): a meeting whose commit introduces
+    /// "example portal", linked to the portal review's "Example portal" through
+    /// the real audited merge path with `origin: .automaticExactName`, so the
+    /// Review inbox's "Linked automatically" section has a row to undo.
+    private static func seedAutomaticLink(meetingID: UUID, auth: KnowledgeExtractionAuthorization,
+                                          container: ModelContainer) throws {
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let meeting = Meeting(title: "Example portal follow-up")
+        meeting.createdAt = Date(timeIntervalSinceNow: -30)
+        context.insert(meeting)
+        let recording = Recording(meeting: meeting, fileName: "synthetic-automatic.m4a",
+            duration: 4, transcriptionStatus: .done)
+        context.insert(recording)
+        let segment = TranscriptSegment(speakerLabel: "Speaker 1", startTime: 0, endTime: 4,
+            text: "The example portal is still open.")
+        let transcript = Transcript(recording: recording, segments: [segment], language: "en")
+        context.insert(transcript)
+        recording.transcript = transcript
+        try context.save()
+        let sourceContext = ModelContext(container)
+        let snapshot = try KnowledgeStoreRows.readSnapshot(meetingID: meeting.id, scope: "workspace", auth: auth, in: sourceContext)
+        let anchor = segment.id.uuidString.lowercased()
+        let wire: [String: Any] = ["version": 1,
+            "entities": [["ref": "e1", "kind": "project", "name": "example portal", "aliases": []]],
+            "assertions": [["ref": "a1", "subject": "e1", "predicate": "hasStatus", "value": ["type": "enum", "value": "open"],
+                "modality": "reported", "polarity": "positive", "claimKind": "internalStatusReport", "authorityStatus": "attributed",
+                "confidence": "medium", "attributedToSegmentID": anchor,
+                "evidence": [["segmentIDs": [anchor], "quote": segment.text]]]], "events": [],
+            "examinedSegmentIDs": [anchor]]
+        let document = try JSONDecoder().decode(KnowledgeExtraction.self, from: JSONSerialization.data(withJSONObject: wire))
+        guard let recordingSource = snapshot.recordings.first, let fingerprint = recordingSource.fingerprint else {
+            throw KnowledgeStoreError.sourceMissing
+        }
+        let result = KnowledgeExtractionService.Result(transcriptFingerprint: fingerprint, strategy: .fullContext,
+            passes: [document], examinedSegmentIDs: [anchor], targetedPassCount: 0)
+        let request = KnowledgeCommitRequest(snapshot: snapshot, extractorVersion: "synthetic-meeting-ui-v1", schemaVersion: 1,
+            provider: .appleOnDevice, compilations: [try KnowledgeRecordingCompilation(recordingID: recording.id, result: result)])
+        _ = try KnowledgeStoreRows.commit(request, auth: auth, container: container, beforeSave: {})
+        // Apply the link the way the post-commit pass would, through the same
+        // audited rows; the audit's origin marks it automatic.
+        let read = ModelContext(container)
+        let sourceEntity = try read.fetch(FetchDescriptor<KnowledgeAssertion>())
+            .first(where: { $0.sourceMeetingID == meeting.id })
+        guard let sourceEntity else { throw KnowledgeStoreError.sourceMissing }
+        let targetEntity = try read.fetch(FetchDescriptor<KnowledgeEntity>())
+            .first(where: { $0.canonicalName == "Example portal" })
+        guard let targetEntity else { throw KnowledgeStoreError.sourceMissing }
+        let scopeIDs: Set<UUID> = [meetingID, meeting.id]
+        let identityAuth = KnowledgeEntityResolutionAuthorization(extraction: auth, meetingIDs: scopeIDs)
+        let mutation = try KnowledgeEntityResolutionRows.readMutation(meetingIDs: scopeIDs, scope: "workspace",
+            auth: identityAuth, container: container)
+        _ = try KnowledgeEntityMergeRows.apply(
+            KnowledgeEntityMergeRequest(operationID: UUID(), sourceID: sourceEntity.subjectEntityID,
+                targetID: targetEntity.id, snapshot: mutation, origin: .automaticExactName),
+            auth: identityAuth, container: container, beforeSave: {})
     }
 
     private static func seedNarrative(meetingID: UUID, auth: KnowledgeExtractionAuthorization, container: ModelContainer) throws {
