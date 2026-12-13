@@ -1437,6 +1437,7 @@
 "knowledge.timeline.filter" = "Filtrar";
 "knowledge.timeline.include_tentative" = "Afirmações provisórias";
 "knowledge.timeline.include_negated" = "Afirmações negadas";
+"knowledge.timeline.group_by_context" = "Agrupar por contexto";
 "knowledge.timeline.empty" = "Nada na linha do tempo ainda";
 "knowledge.timeline.empty_filtered" = "Nenhuma afirmação corresponde a estes filtros.";
 "knowledge.timeline.as_of" = "Como dito até uma reunião";

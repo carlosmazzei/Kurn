@@ -65,9 +65,9 @@ extension KnowledgeGraphPresentation {
         return counts.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key ?? 0
     }
 
-    private static func laneID(_ context: KnowledgeBrowserContext) -> String { context.id?.uuidString ?? "unknown" }
+    static func laneID(_ context: KnowledgeBrowserContext) -> String { context.id?.uuidString ?? "unknown" }
 
-    private static func laneOrder(_ lhs: KnowledgeBrowserContext, _ rhs: KnowledgeBrowserContext) -> Bool {
+    static func laneOrder(_ lhs: KnowledgeBrowserContext, _ rhs: KnowledgeBrowserContext) -> Bool {
         let kinds = KnowledgeContextKind.allCases
         let left = kinds.firstIndex(of: lhs.kind) ?? kinds.count, right = kinds.firstIndex(of: rhs.kind) ?? kinds.count
         guard left == right else { return left < right }
@@ -75,7 +75,7 @@ extension KnowledgeGraphPresentation {
         return leftTitle == rightTitle ? laneID(lhs) < laneID(rhs) : leftTitle.localizedStandardCompare(rightTitle) == .orderedAscending
     }
 
-    private static func lane(_ context: KnowledgeBrowserContext) -> Lane {
+    static func lane(_ context: KnowledgeBrowserContext) -> Lane {
         let kind = kindName(context.kind)
         let name = context.name.trimmingCharacters(in: .whitespacesAndNewlines)
         return Lane(id: laneID(context), title: name.isEmpty ? kind : name, detail: name.isEmpty ? nil : kind)

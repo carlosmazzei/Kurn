@@ -8,6 +8,8 @@ struct KnowledgeTimelineView: View {
     let read: KnowledgeBrowserRead
     @State private var filter = KnowledgeTimeline.Filter()
     @State private var asOfMeeting: UUID?
+    /// One block per context the claims were said in, instead of one list (K3.3).
+    @State private var groupsByContext = false
 
     private var meetings: [KnowledgeComparePresentation.MeetingChoice] {
         KnowledgeComparePresentation.meetingChoices(pages: read.pages, titles: read.meetingTitles)
@@ -50,17 +52,13 @@ struct KnowledgeTimelineView: View {
                         Text(KnowledgeTimelinePresentation.text("footer"))
                             .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        ForEach(timeline.periods, id: \.month.text) { period in
-                            KnowledgeSectionLabel(KnowledgeTimelinePresentation.monthTitle(period.month)).padding(.top, 8)
-                            entries(period.entries)
-                        }
-                        if !timeline.undated.isEmpty {
-                            KnowledgeSectionLabel(KnowledgeTimelinePresentation.text("undated")).padding(.top, 8)
-                                .accessibilityIdentifier("knowledge.timeline.undated")
-                            entries(timeline.undated)
-                            Text(KnowledgeTimelinePresentation.text("undated_footer"))
-                                .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
+                        if groupsByContext {
+                            ForEach(KnowledgeTimelinePresentation.grouped(timeline, contexts: read.meetingContexts)) { group in
+                                contextHeader(group.lane)
+                                months(group.months, undated: group.undated)
+                            }
+                        } else {
+                            months(timeline.periods.map { .init(month: $0.month, entries: $0.entries) }, undated: timeline.undated)
                         }
                     }
                     .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
@@ -75,6 +73,38 @@ struct KnowledgeTimelineView: View {
             }
             ToolbarItem(placement: .topBarTrailing) { filterMenu }
         }
+    }
+
+    private func months(_ months: [KnowledgeTimelinePresentation.ContextMonth], undated: [KnowledgeTimeline.Entry]) -> some View {
+        Group {
+            ForEach(months, id: \.month.text) { period in
+                KnowledgeSectionLabel(KnowledgeTimelinePresentation.monthTitle(period.month)).padding(.top, 8)
+                entries(period.entries)
+            }
+            if !undated.isEmpty {
+                KnowledgeSectionLabel(KnowledgeTimelinePresentation.text("undated")).padding(.top, 8)
+                    .accessibilityIdentifier("knowledge.timeline.undated")
+                entries(undated)
+                Text(KnowledgeTimelinePresentation.text("undated_footer"))
+                    .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// A context's name, with its kind beneath when the name is its own: the group is named in words, never by
+    /// position alone.
+    private func contextHeader(_ lane: KnowledgeGraphPresentation.Lane) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: lane.title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
+            if let detail = lane.detail {
+                Text(verbatim: detail).font(Theme.caption).foregroundStyle(Theme.textSecondary)
+            }
+        }
+        .padding(.top, 16)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("knowledge.timeline.context")
     }
 
     /// The "as said by" menu: one meeting's day ends the window; what a later meeting said is hidden,
@@ -119,6 +149,11 @@ struct KnowledgeTimelineView: View {
             Section {
                 Toggle(KnowledgeTimelinePresentation.text("include_tentative"), isOn: $filter.includesTentative)
                 Toggle(KnowledgeTimelinePresentation.text("include_negated"), isOn: $filter.includesNegated)
+            }
+            if KnowledgeTimelinePresentation.grouped(timeline, contexts: read.meetingContexts).count > 1 {
+                Section {
+                    Toggle(KnowledgeTimelinePresentation.text("group_by_context"), isOn: $groupsByContext)
+                }
             }
             if !filter.isDefault {
                 Button(KnowledgeTimelinePresentation.text("reset")) { filter = KnowledgeTimeline.Filter() }

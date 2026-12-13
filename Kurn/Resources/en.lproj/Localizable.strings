@@ -1437,6 +1437,7 @@
 "knowledge.timeline.filter" = "Filter";
 "knowledge.timeline.include_tentative" = "Tentative claims";
 "knowledge.timeline.include_negated" = "Negated claims";
+"knowledge.timeline.group_by_context" = "Group by context";
 "knowledge.timeline.empty" = "Nothing on the timeline yet";
 "knowledge.timeline.empty_filtered" = "No claims match these filters.";
 "knowledge.timeline.as_of" = "As said by a meeting";

@@ -1437,6 +1437,7 @@
 "knowledge.timeline.filter" = "筛选";
 "knowledge.timeline.include_tentative" = "暂定陈述";
 "knowledge.timeline.include_negated" = "否定陈述";
+"knowledge.timeline.group_by_context" = "按情境分组";
 "knowledge.timeline.empty" = "时间线上还没有内容";
 "knowledge.timeline.empty_filtered" = "没有符合这些筛选条件的陈述。";
 "knowledge.timeline.as_of" = "按会议日期回顾";

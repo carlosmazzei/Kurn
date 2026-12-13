@@ -1437,6 +1437,7 @@
 "knowledge.timeline.filter" = "Filtrar";
 "knowledge.timeline.include_tentative" = "Afirmaciones provisionales";
 "knowledge.timeline.include_negated" = "Afirmaciones negadas";
+"knowledge.timeline.group_by_context" = "Agrupar por contexto";
 "knowledge.timeline.empty" = "Aún no hay nada en la cronología";
 "knowledge.timeline.empty_filtered" = "Ninguna afirmación coincide con estos filtros.";
 "knowledge.timeline.as_of" = "Como dicho hasta una reunión";
