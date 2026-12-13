@@ -107,6 +107,13 @@ environment deployment in `.github/workflows/accessibility-labels.yml`:
 - [ ] Read a generated note and open its claims: open a Knowledge entity page,
       read the generated narrative ("Notes"), expand its "Based on N claims"
       disclosure, and inspect the underlying claims/evidence.
+- [ ] Automatic links: with two meetings naming the same project, open the
+      Review inbox's "Linked automatically" list, confirm the link names both
+      entities and its rule ("Same name" / "Same alias"), tap Undo and confirm
+      the entity page and search show two entities again.
+- [ ] Whole library: in the Knowledge source picker choose "Read the whole
+      library", confirm the list and its search respond without a stall at
+      the library's real size, and open one page and "Explore relations".
 - [ ] Change provider: open Settings → AI Providers and switch or configure
       the active provider.
 - [ ] Delete: delete a meeting or clear Knowledge data and confirm the
