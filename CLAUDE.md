@@ -4062,7 +4062,10 @@ the page-row path serves only libraries past it, up to `KnowledgeSourceSet.libra
 The source picker offers "Read the whole library" (`KnowledgeWholeLibraryView`, `KnowledgeLibraryViewModel`,
 `KnowledgeLibraryCoordinator`): the newest allowed meetings up to 256, pending pages published once on open, the
 stored entities listed 50 at a time from the page rows (`KnowledgePageRows.entities`: name, kind and claim count,
-no claim read), each page opened on its own. The list is searchable: `entities(query:)` keeps the pages KurnCore's
+no claim read), each page opened on its own. The decoded name/kind/claim-count headers are cached in memory per
+scope, keyed by the scope key plus the stored row count and newest `updatedAt`, so a session's repeated listings
+decode each page once and any publication replaces the entry (the first listing at 256 meetings is the decode,
+~1.3 s debug; warm listings ~0.4 s — `KnowledgeLibraryScaleTests`). The list is searchable: `entities(query:)` keeps the pages KurnCore's
 `KnowledgeLibraryNameMatch` selects — every query token a prefix of some token of the name or an alias after
 `KnowledgeEntityResolver.normalizedName`, order-free, so "ori port" finds "Orion portal" — and `total` is the matched
 count; the query is passed per call (never stored in the model or a route) and a search reloads without republishing
