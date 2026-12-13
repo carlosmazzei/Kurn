@@ -2076,3 +2076,4 @@
 "settings.compact.none_message" = "It stopped before any recording was re-encoded. Your recordings are untouched.";
 "operation.reason.attachment.no_text" = "Attached, but it has no readable text, so summaries cannot use it.";
 "operation.reason.attachment.text_truncated" = "Attached, but only the first part of its text is used.";
+"meetings.status.failed_code" = "Reason code: %@";

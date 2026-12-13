@@ -15,9 +15,9 @@ public enum RecordingStatusLine: Equatable, Sendable {
     case none
     /// Waiting to resume; `attempt` is the one that will run next (1-based).
     case queued(attempt: Int, of: Int)
-    /// Gave up, or failed outright. The code and action are present only while
-    /// the failure is still in memory; after a relaunch the row says it failed
-    /// and points to the transcript's own retry.
+    /// Gave up, or failed outright. The action is present only while the error
+    /// is still in memory; the code also survives a relaunch, read back from the
+    /// reliability store.
     case failed(code: String?, action: AppErrorRecoveryAction?)
     /// Finished, with this many stages that fell back or degraded.
     case completedWithWarnings(count: Int)
@@ -27,6 +27,7 @@ public enum RecordingStatusLine: Equatable, Sendable {
         automaticResumeAttempts: Int,
         maximumAttempts: Int,
         error: AppError?,
+        persistedFailureCode: String? = nil,
         warningCount: Int
     ) -> RecordingStatusLine {
         switch status {
@@ -35,7 +36,7 @@ public enum RecordingStatusLine: Equatable, Sendable {
             // A first, untouched wait is not a retry.
             return automaticResumeAttempts > 0 ? .queued(attempt: next, of: max(maximumAttempts, 1)) : .none
         case .failed:
-            return .failed(code: error?.logCode, action: error?.recoveryAction)
+            return .failed(code: error?.logCode ?? persistedFailureCode, action: error?.recoveryAction)
         case .done:
             return warningCount > 0 ? .completedWithWarnings(count: warningCount) : .none
         case .none, .inProgress:

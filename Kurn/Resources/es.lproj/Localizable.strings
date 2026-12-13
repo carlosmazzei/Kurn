@@ -2076,3 +2076,4 @@
 "settings.compact.none_message" = "Se detuvo antes de recodificar ninguna grabación. Tus grabaciones no se han tocado.";
 "operation.reason.attachment.no_text" = "Adjuntado, pero sin texto legible; los resúmenes no pueden usarlo.";
 "operation.reason.attachment.text_truncated" = "Adjuntado, pero solo se usa la primera parte del texto.";
+"meetings.status.failed_code" = "Código del motivo: %@";
