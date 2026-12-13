@@ -75,10 +75,14 @@ enum KnowledgeTimelinePresentation {
         let upper: Date
     }
 
-    /// The bound for `meeting`'s day in `calendar`'s zone.
+    /// The bound for `meeting`'s day in `calendar`'s zone. A meeting is held on a local
+    /// date, so its day ends at the zone's midnight — unlike a stated day, whose
+    /// `KnowledgeTemporalValue.bounds` is read in UTC.
     static func asOf(meeting: KnowledgeComparePresentation.MeetingChoice, calendar: Calendar = .current) -> AsOf? {
-        guard let day = KnowledgeComparePresentation.day(meeting.date, calendar: calendar),
-              let upper = KnowledgeObservedTime.dayEnd(day) else { return nil }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let start = gregorian.startOfDay(for: meeting.date)
+        guard let upper = gregorian.date(byAdding: .day, value: 1, to: start) else { return nil }
         return AsOf(meetingID: meeting.id, title: KnowledgeComparePresentation.menuTitle(meeting), upper: upper)
     }
 
