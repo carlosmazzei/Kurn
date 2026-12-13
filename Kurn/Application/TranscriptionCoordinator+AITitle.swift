@@ -28,7 +28,7 @@ extension TranscriptionCoordinator {
               !Task.isCancelled else { return }
         meeting.aiTitle = title
         persist()
-        AppLog.transcription.atNotice.notice("VM: AI title id=\(meeting.id, privacy: .public) \"\(title, privacy: .private)\"")
+        AppLog.transcription.atNotice.notice("VM: AI title meeting=\(OperationLogStore.reference(for: meeting.id), privacy: .public) chars=\(title.count, privacy: .public)")
     }
 
     /// Whether `meeting`'s AI title is currently being (re)generated, so the

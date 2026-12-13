@@ -26,6 +26,7 @@ extension MeetingDetailView {
         let tagInputs = allTags.map { AutoTaggingService.TagInput(id: $0.id, name: $0.name) }
         let provider = settings.aiProvider
         let model = settings.summaryModel(for: provider)
+        let scope = OperationScope.begin("auto_tagging", subject: OperationLogStore.reference(for: meeting.id))
         Task { @MainActor in
             defer { isAutoTagging = false }
             do {
@@ -36,8 +37,10 @@ extension MeetingDetailView {
                     provider: provider,
                     model: model
                 )
+                scope.succeed()
             } catch {
                 let code = (error as? AppError)?.logCode ?? "unexpected"
+                if error is CancellationError { scope.cancel() } else { scope.fail(code: code) }
                 AppLog.ui.atError.error("Auto-tagging failed code=\(code, privacy: .public)")
                 autoTagError = .autoTaggingFailed(error.localizedDescription)
             }

@@ -67,6 +67,7 @@ extension SummaryViewModel {
             return
         }
 
+        let scope = OperationScope.begin("summary_translation", subject: OperationLogStore.reference(for: meeting.id))
         AppLog.transcription.atNotice.notice("VM: summary translation start provider=\(provider.rawValue, privacy: .public)")
         do {
             let result = try await summaryService.translate(
@@ -91,16 +92,21 @@ extension SummaryViewModel {
             translated.sectionsData = sectionsData
             modelContext.insert(translated)
             persist()
+            scope.succeed()
             AppLog.transcription.atNotice.notice("VM: summary translation done")
         } catch is CancellationError {
+            scope.cancel()
             AppLog.transcription.atNotice.notice("VM: summary translation cancelled")
         } catch let AppError.networkError(urlError) where urlError.code == .cancelled || Task.isCancelled {
+            scope.cancel()
             AppLog.transcription.atNotice.notice("VM: summary translation cancelled")
         } catch let appError as AppError {
             error = appError
+            scope.fail(code: appError.logCode)
             AppLog.transcription.atError.error("VM: summary translation failed code=\(appError.logCode, privacy: .public)")
         } catch {
             self.error = .apiError(statusCode: 0, message: error.localizedDescription)
+            scope.fail(code: "unexpected")
             AppLog.transcription.atError.error("VM: summary translation failed code=unexpected")
         }
     }

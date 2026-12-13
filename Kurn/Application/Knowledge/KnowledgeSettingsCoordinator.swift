@@ -36,9 +36,16 @@ final class KnowledgeSettingsCoordinator {
         progressControls = plan.controls
         progressMeetingIDs = plan.read.meetingIDs
         progress = KnowledgeBackfillProgress(total: plan.pending.count)
+        let scope = OperationScope.begin("knowledge_backfill")
         task = Task { [weak self] in
             guard let self else { return }
-            defer { self.progress?.isRunning = false; self.task = nil }
+            defer {
+                // Counts only: which meeting failed is in its own `knowledge_compilation` run.
+                let counts = self.progress.map { "total=\($0.total) completed=\($0.completed) deferred=\($0.deferred) failed=\($0.failed)" } ?? "total=0"
+                OperationLogStore.note("Knowledge", "backfill finished \(counts)", run: scope.id.value)
+                self.progress?.isRunning = false
+                self.task = nil
+            }
             do {
                 guard !plan.requiresRebuild else { throw KnowledgeSettingsError.recompileRequired }
                 for source in plan.pending {
@@ -63,11 +70,13 @@ final class KnowledgeSettingsCoordinator {
                     case .failed: self.progress?.failed += 1
                     }
                 }
+                if (self.progress?.failed ?? 0) > 0 { scope.fail(code: "items_failed", stage: "batch") } else { scope.succeed(stage: "batch") }
             } catch {
                 self.failed = !(error is CancellationError)
                 if self.failed {
-                    ReliabilityLog.record(ReliabilityEvent(operationID: OperationID(), operation: "knowledge_backfill", stage: "batch",
-                        outcome: .failed, code: "backfill_changed_or_unavailable"))
+                    scope.fail(code: "backfill_changed_or_unavailable", stage: "batch")
+                } else {
+                    scope.cancel(stage: "batch")
                 }
             }
         }
