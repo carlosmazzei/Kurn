@@ -21,11 +21,8 @@ enum ModelPricing {
     /// prefix matches longest (so "gpt-4o-mini-2024-07-18" is priced as "gpt-4o-mini", not as the
     /// shorter "gpt-4o"). Figures are list prices at the catalog's review date and will drift;
     /// update them in the JSON, never here. A model the catalog does not recognize has no price.
-    private static func rate(for model: String) -> (input: Double, output: Double, cacheRead: Double, cacheWrite: Double)? {
-        guard let price = ModelCatalog.pricing(for: model) else { return nil }
-        // The catalog quotes USD per million tokens; dividing once here keeps the cost a plain
-        // multiplication. Cache reads and writes are the vendor's multiples of the input rate.
-        return (price.inputPerMillion / 1_000_000, price.outputPerMillion / 1_000_000, price.cacheRead, price.cacheWrite)
+    private static func rate(for model: String) -> ModelCatalogDocument.Pricing? {
+        ModelCatalog.pricing(for: model)
     }
 
     /// Estimated USD cost of `usage` under `model`, or `nil` when the model
@@ -42,7 +39,10 @@ enum ModelPricing {
         let read = min(usage.cacheReadTokens ?? 0, usage.inputTokens)
         let written = min(usage.cacheWriteTokens ?? 0, usage.inputTokens - read)
         let uncached = usage.inputTokens - read - written
-        return (Double(uncached) + Double(read) * rate.cacheRead + Double(written) * rate.cacheWrite) * rate.input
-            + Double(usage.outputTokens) * rate.output
+        // The catalog quotes USD per million tokens; cache reads and writes are the vendor's multiples
+        // of the input rate.
+        let input = rate.inputPerMillion / 1_000_000, output = rate.outputPerMillion / 1_000_000
+        return (Double(uncached) + Double(read) * rate.cacheRead + Double(written) * rate.cacheWrite) * input
+            + Double(usage.outputTokens) * output
     }
 }
