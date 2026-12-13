@@ -2066,3 +2066,5 @@
 "meetings.status.next.changeProviderOrModel" = "Cambia el modelo de IA";
 "meetings.status.next.recoverQuarantinedAudio" = "Recupera el audio en Salud y recuperación";
 "meetings.status.next.exportDiagnostics" = "Exporta los diagnósticos";
+"detail.summary.stage" = "Condensando parte %d de %d…";
+"detail.summary.fallback_staged" = "La transcripción era demasiado larga para una sola solicitud, así que se resume por partes.";

@@ -67,7 +67,8 @@ struct SummaryService {
         resume: SummaryMapCheckpoint? = nil,
         onProgress: (@Sendable (Int, Int) -> Void)? = nil,
         onDraft: (@Sendable (SummaryDraftSnapshot) -> Void)? = nil,
-        onMapStageCompleted: (@Sendable (SummaryMapCheckpoint) async throws -> Void)? = nil
+        onMapStageCompleted: (@Sendable (SummaryMapCheckpoint) async throws -> Void)? = nil,
+        onFellBackToStaged: (@Sendable () -> Void)? = nil
     ) async throws -> SummaryResult {
         let trimmed = transcriptText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
@@ -104,6 +105,7 @@ struct SummaryService {
                 guard !ContextBudget.conservative.fits(trimmed) else { throw error }
                 AppLog.transcription.atNotice.notice("summary: provider rejected single pass as too long, staging chars=\(trimmed.count, privacy: .public)")
                 budget = .conservative
+                onFellBackToStaged?()
             }
         }
 

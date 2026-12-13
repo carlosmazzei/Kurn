@@ -170,6 +170,27 @@ struct SummaryServiceGenerationTests {
         #expect(llm.summarizeCalls[1].systemPrompt == SummaryPrompt.system(for: SummaryService.notesTemplate))
     }
 
+    @Test func theFallbackToStagesIsReportedOnceAndOnlyThen() async throws {
+        let counter = FallbackCounter()
+        let rejecting = ScriptedLLMProvider { _, index in
+            if index == 0 { throw Self.tooLong }
+            return SummaryResult(sections: [SummarySection(title: "Part", body: "notes \(index)")])
+        }
+        _ = try await service(rejecting, budget: .forContextWindow(128_000, reservedOutputTokens: 8_192)).generate(
+            transcriptText: twoHourTranscript.trimmingCharacters(in: .whitespacesAndNewlines),
+            meetingTitle: "Longa", provider: .openAI, model: "gpt-4o", template: .general,
+            onFellBackToStaged: { counter.bump() }
+        )
+        #expect(counter.value == 1)
+
+        let fitting = ScriptedLLMProvider()
+        _ = try await service(fitting, budget: .forContextWindow(128_000, reservedOutputTokens: 8_192)).generate(
+            transcriptText: "[00:01] Ana: curto", meetingTitle: "t", provider: .openAI, model: "gpt-4o", template: .general,
+            onFellBackToStaged: { counter.bump() }
+        )
+        #expect(counter.value == 1)
+    }
+
     @Test func aRejectionStagingCouldNotHelpSurfaces() async {
         let llm = ScriptedLLMProvider { _, _ in throw Self.tooLong }
         await #expect(throws: AppError.self) {
@@ -309,4 +330,11 @@ struct SummaryServiceGenerationTests {
             Issue.record("unexpected \(error)")
         }
     }
+}
+
+private final class FallbackCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+    var value: Int { lock.lock(); defer { lock.unlock() }; return count }
+    func bump() { lock.lock(); count += 1; lock.unlock() }
 }

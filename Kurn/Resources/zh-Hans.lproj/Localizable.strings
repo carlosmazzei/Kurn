@@ -2066,3 +2066,5 @@
 "meetings.status.next.changeProviderOrModel" = "请更换 AI 模型";
 "meetings.status.next.recoverQuarantinedAudio" = "请在“健康与恢复”中恢复音频";
 "meetings.status.next.exportDiagnostics" = "请导出诊断信息";
+"detail.summary.stage" = "正在浓缩第 %d 部分（共 %d 部分）…";
+"detail.summary.fallback_staged" = "转录内容过长，无法一次请求完成，正在分段摘要。";

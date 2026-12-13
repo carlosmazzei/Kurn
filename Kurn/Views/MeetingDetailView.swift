@@ -369,6 +369,7 @@ struct MeetingDetailView: View {
                     isTranslatingSummary: summaries?.isTranslatingSummary == true,
                     translationTargetLanguage: summaries?.translationTargetLanguage,
                     summaryProgress: summaries?.summaryProgress,
+                    summaryFellBackToStaged: summaries?.summaryFellBackToStaged == true,
                     summaryWordsReceived: summaries?.summaryWordsReceived,
                     summaryDraft: summaries?.summaryDraft ?? "",
                     summaryRequestStartedAt: summaries?.summaryRequestStartedAt,
