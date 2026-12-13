@@ -15,7 +15,7 @@ final class KnowledgeSettingsCoordinator {
     /// Titles are for the screen only and never logged.
     private(set) var report: OperationBatchReport?
     private(set) var reportTitles: [UUID: String] = [:]
-    static let operationName = "knowledge_backfill"
+    nonisolated static let operationName = "knowledge_backfill"
 
     /// How the last batch ended, in the shared vocabulary; nil before any batch.
     var outcome: OperationOutcome? { report.map { $0.outcome() } }
