@@ -854,7 +854,8 @@ measurement. The extraction stats line counts unlabelled `topic` entities apart 
 from generic filler and the truth never names them, so they are filler, not misses. `KURN_IDENTITY_EVAL_DEBUG=1` (workflow input `debug_names`) prints each unlabelled observed name as an
 `[identity-eval-debug]` line — the corpus is synthetic, so nothing real can appear, and the summary step filters them out. `KnowledgeIdentityHoldout.report` then scores the resolver (`KnowledgeEntityResolver` under
 `.experimental`) over every cross-meeting same-kind pair: precision and recall per merge rule (`exactName`, `exactOrAlias`,
-`knownEntity`, `score>=` each threshold) overall and per kind, the coverage counts (observed, labelled, ambiguous, unknown,
+`knownEntity`, the union `exactOrAliasOrKnown`, the marginal `knownOnly` — predicted by the hint and not by the name rule —
+`score>=` each threshold) overall and per kind, the coverage counts (observed, labelled, ambiguous, unknown,
 mentions covered), and the lowest score threshold reaching 0.98 precision. The job prints `[identity-eval]` lines (counts,
 thresholds, tokens), never a prompt, an extraction or a key, and there is no pass/fail threshold: runs are compared with each
 other. The scripted offline test in that suite runs in every CI. Auto-merge stays gated until this holdout meets its precision

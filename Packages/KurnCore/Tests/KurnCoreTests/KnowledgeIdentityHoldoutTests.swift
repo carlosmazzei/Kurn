@@ -248,6 +248,32 @@ struct KnowledgeIdentityHoldoutScoreTests {
         #expect(known.truePositives == 1 && known.falsePositives == 0)
     }
 
+    /// `exactOrAliasOrKnown` is the union of the two rules; `knownOnly` counts the pairs the hint
+    /// reaches that the name rules miss — the marginal recall a third automatic step would add.
+    @Test func theUnionAndMarginalRulesMeasureWhatTheHintAdds() throws {
+        // A true pair the name rules cannot see: a misspelled name, hinted at, plus a look-alike.
+        let a = observed("m1", .project, "Project Kestrel Lagoon", cites: ["s1"])
+        let b = observed("m2", .project, "Beacon Zephyr", aliases: ["Beacon"], cites: ["s2"], known: a.id)
+        let c = observed("m3", .project, "Beacon Meadow", cites: ["s3"])
+        let all = [a, b, c]
+        let mapping = labels([a.id: "e1", b.id: "e1", c.id: "e2"])
+        let pairs = Holdout.pairs(all, labels: mapping)
+        let report = try Holdout.score(pairs: pairs, profile: .experimental)
+        // The hinted pair is the only positive; the name rules reach none of it.
+        #expect(try row(report, "exactOrAlias").truePositives == 0)
+        #expect(try row(report, "knownOnly").truePositives == 1)
+        #expect(try row(report, "knownOnly").falsePositives == 0)
+        let union = try row(report, "exactOrAliasOrKnown")
+        #expect(union.truePositives == 1 && union.recall == 1.0)
+        #expect(union.recall > (try row(report, "exactOrAlias")).recall)
+
+        // When the hint only restates what the name rules see, the marginal rule finds nothing.
+        let report2 = try Holdout.score(pairs: scenario().pairs, profile: .experimental)
+        #expect(try row(report2, "knownOnly").truePositives == 0)
+        #expect(try row(report2, "knownOnly").falsePositives == 0)
+        #expect(try row(report2, "exactOrAliasOrKnown").truePositives == 3)
+    }
+
     @Test func precisionIsNilWhenNothingIsPredicted() {
         // A rule that predicts no positives has no precision to claim — nil, not 1.
         let empty = Holdout.Row(rule: "r", kind: nil, positives: 2, negatives: 3,
