@@ -282,7 +282,7 @@ struct ProviderHTTPTests {
         ])
         let service = ProviderModelsService(session: MockURLProtocol.session(), apiKey: "groq-secret")
         let models = try await service.models(for: .groq)
-        #expect(models.contains("llama-3.3-70b-versatile"))
+        #expect(models.contains("openai/gpt-oss-120b"))
         #expect(models.contains("whisper-large-v3"))
 
         let request = try #require(MockURLProtocol.lastRequest)
@@ -296,7 +296,7 @@ struct ProviderHTTPTests {
         ])
         let service = ProviderModelsService(session: MockURLProtocol.session(), apiKey: "groq-secret")
         let models = try await service.models(for: .groq)
-        #expect(models.contains("llama-3.1-8b-instant"))
+        #expect(models.contains("openai/gpt-oss-20b"))
         #expect(models.contains("whisper-large-v3-turbo"))
     }
 
