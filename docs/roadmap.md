@@ -1260,7 +1260,11 @@ not. Items 3–7 are open.*
 4. **Transcription**: failure row carries the reason code in words and the
    suggested action (reuse `AppError.recoveryAction`); "completed with warnings"
    surfaces on the row as well as the transcript banner; resume attempts
-   ("attempt 2 of 3") are shown while pending.
+   ("attempt 2 of 3") are shown while pending. *Shipped:* KurnCore's `RecordingStatusLine`
+   decides the row (`RecordingSegmentRow.transcriptionResultLine`): a failure shows the
+   in-memory error's reason and its recovery step, a resume names its attempt and a done
+   transcript with pipeline warnings says so. *Open:* a failure's reason is not persisted,
+   so after a relaunch the row says only that it failed; the UI test.
 5. **Summary and translation**: stage count for staged runs ("Condensing part 3
    of 8"), a visible note when the single pass fell back to staged because of a
    context overflow, translation progress, and reliability events for both.
