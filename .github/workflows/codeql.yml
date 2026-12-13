@@ -9,10 +9,9 @@ name: CodeQL
 #   analysis builds the app under CodeQL's tracer for about 55 minutes on a
 #   macOS runner, the scarce kind, and the default setup let it finish for
 #   every superseded commit while `iOS CI` waited in the queue behind it;
-# - on a pull request, Swift is analysed only when the diff can change the
-#   result (Swift sources, the app target directories, the Xcode project, the packages, this workflow).
-#   Every push to main and the weekly run analyse it unconditionally, so the
-#   default branch's results stay complete.
+# - Swift is not analysed on pull requests at all, only on every push to main
+#   and in the weekly run, so a PR never waits for the 55-minute macOS build and
+#   the default branch's results stay complete.
 #
 # The other languages take under a minute each on Linux and always run.
 
@@ -60,41 +59,11 @@ jobs:
         with:
           category: /language:${{ matrix.language }}
 
-  swift-changes:
-    runs-on: ubuntu-latest
-    outputs:
-      swift: ${{ steps.detect.outputs.swift }}
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # The pull_request checkout is GitHub's merge commit; its first
-          # parent is the base branch.
-          fetch-depth: 2
-
-      - name: Detect whether the Swift analysis is needed
-        id: detect
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          swift=true
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            # A diff that fails keeps `swift=true`: when in doubt, analyse.
-            if changed=$(git diff --name-only --no-renames HEAD^1 HEAD) && [ -n "$changed" ]; then
-              echo "$changed"
-              if ! echo "$changed" | grep -Eq '(\.swift$|^(Kurn|KurnWatch|KurnLiveActivityExtension|Kurn\.xcodeproj|Packages)/|^\.github/workflows/codeql\.yml$)'; then
-                swift=false
-              fi
-            fi
-          fi
-          echo "swift=$swift" | tee -a "$GITHUB_OUTPUT"
-
   analyze-swift:
     name: Analyze (swift)
-    needs: swift-changes
-    if: needs.swift-changes.outputs.swift == 'true'
+    # Never on a pull request: the build under CodeQL's tracer takes about 55
+    # minutes on a macOS runner. Swift is analysed on pushes to main and weekly.
+    if: github.event_name != 'pull_request'
     runs-on: macos-26
     timeout-minutes: 120
     permissions:
