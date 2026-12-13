@@ -16,6 +16,7 @@
 import Foundation
 import os
 import OSLog
+import KurnCore
 
 /// A plain snapshot of one log entry, decoupled from `OSLogEntryLog` (an
 /// OS-constructed type with no public initializer, and not audited as
@@ -42,6 +43,13 @@ enum LogExport {
             out += "[\(formatter.string(from: entry.date))] [\(entry.category)] [\(entry.level)] \(entry.message)\n"
         }
         return out
+    }
+
+    /// One content-free line per event, with the time it was recorded.
+    static func reliabilityText(_ events: [ReliabilityEvent]) -> String {
+        guard !events.isEmpty else { return "No reliability events recorded.\n" }
+        let formatter = ISO8601DateFormatter()
+        return events.map { "[\(formatter.string(from: $0.recordedAt))] \($0.logLine)\n" }.joined()
     }
 
     private static func levelName(_ level: OSLogEntryLog.Level) -> String {
@@ -81,6 +89,12 @@ enum LogExport {
     static func temporaryFile(hoursBack: Int = 24) throws -> URL {
         let entries = try fetchRecentEntries(hoursBack: hoursBack)
         var text = formatText(entries: entries, generatedAt: Date())
+        text += "\n# Operation log (this and earlier launches)\n"
+        text += OperationLogExport.render(
+            launches: OperationLogStore.launches(), currentName: OperationLogStore.currentLaunchName()
+        )
+        text += "\n# Reliability events (newest first)\n"
+        text += reliabilityText(ReliabilityEventStore.recentEvents())
         text += "\n# Harness trace (JSONL)\n"
         text += (try? HarnessTraceStore.shared.exportJSONL()) ?? "Harness trace unavailable.\n"
         return try MeetingExport.temporaryFile(markdown: text, suggestedName: "kurn-logs-\(Date().timeIntervalSince1970)")
