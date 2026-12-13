@@ -30,6 +30,9 @@ final class SummaryViewModel {
     /// Staged-summary progress as (stage, total) when a long transcript is
     /// being summarized in parts; nil for single-pass summaries.
     var summaryProgress: (stage: Int, total: Int)?
+    /// True once a single request was refused as too long and the run moved to
+    /// staged notes, so the Summary tab can say why it is taking longer (OF2.5).
+    var summaryFellBackToStaged = false
     /// Approximate words the model has written so far in the request in
     /// flight; nil until text starts arriving, and back to nil as each
     /// staged request begins.
@@ -143,6 +146,7 @@ final class SummaryViewModel {
             isSummarizing = false
             isCancellingSummary = false
             summaryProgress = nil
+            summaryFellBackToStaged = false
             resetSummaryDraft()
             summaryTask = nil
         }
@@ -179,6 +183,9 @@ final class SummaryViewModel {
                 },
                 onMapStageCompleted: { [weak self] checkpoint in
                     try await self?.storeSummaryMapCheckpointDurably(checkpoint, forMeetingID: meetingID)
+                },
+                onFellBackToStaged: { [weak self] in
+                    Task { @MainActor in self?.summaryFellBackToStaged = true }
                 }
             )
             try Task.checkCancellation()

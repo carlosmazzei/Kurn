@@ -1255,6 +1255,11 @@ not. Items 3–7 are open.*
 5. **Summary and translation**: stage count for staged runs ("Condensing part 3
    of 8"), a visible note when the single pass fell back to staged because of a
    context overflow, translation progress, and reliability events for both.
+   *Shipped:* the Summary tab says "Condensing part n of m…" under the bar, and a note
+   when a rejected single request moved to staged notes (`onFellBackToStaged`,
+   `SummaryViewModel.summaryFellBackToStaged`); both runs were already under
+   `OperationScope` (OF1). *Open:* translation keeps its one-line "Translating to…" row
+   (a single request has no stages to count) and shows no completion capsule yet.
 6. **Model downloads, storage compaction, enhancement, attachment import/OCR,
    semantic reindex, auto-tag, bulk export**: success confirmation with size/count,
    failure with reason and recovery action, and a log/reliability record for each

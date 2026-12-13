@@ -212,6 +212,8 @@ struct SummaryTab: View {
     /// (stage, total) when a long transcript is summarized in parts; nil for
     /// single-pass summaries.
     var summaryProgress: (stage: Int, total: Int)?
+    /// A single request was refused as too long, so the run moved to staged notes.
+    var summaryFellBackToStaged = false
     /// Approximate words the model has streamed so far in the current
     /// request; nil until text starts arriving.
     var summaryWordsReceived: Int?
@@ -299,6 +301,19 @@ struct SummaryTab: View {
                 ProgressView(value: progressValue)
                     .progressViewStyle(.linear)
                     .tint(Theme.ink)
+            }
+            if let progress = summaryProgress, progress.total > 0 {
+                Text(String(
+                    format: NSLocalizedString("detail.summary.stage", comment: "Condensing part n of m"),
+                    progress.stage, progress.total
+                ))
+                .font(Theme.footnote)
+                .foregroundStyle(Theme.textSecondary)
+            }
+            if summaryFellBackToStaged {
+                Text(NSLocalizedString("detail.summary.fallback_staged", comment: "The transcript was too long for one request"))
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textSecondary)
             }
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 HStack(spacing: 6) {

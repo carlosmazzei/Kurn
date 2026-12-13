@@ -2066,3 +2066,5 @@
 "meetings.status.next.changeProviderOrModel" = "KI-Modell wechseln";
 "meetings.status.next.recoverQuarantinedAudio" = "Audio unter Status und Wiederherstellung retten";
 "meetings.status.next.exportDiagnostics" = "Diagnose exportieren";
+"detail.summary.stage" = "Teil %d von %d wird verdichtet…";
+"detail.summary.fallback_staged" = "Das Transkript war für eine einzelne Anfrage zu lang und wird daher in Teilen zusammengefasst.";
