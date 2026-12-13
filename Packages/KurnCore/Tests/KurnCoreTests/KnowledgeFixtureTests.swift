@@ -103,6 +103,19 @@ struct KnowledgeFixture: Decodable {
         let mustNotMerge: [[String]]
     }
 
+    /// Ground truth for the entity-identity holdout: which written surface in
+    /// which segment mentions which entity (optional; old fixtures have none).
+    struct Identity: Decodable {
+        struct Mention: Decodable {
+            let source: String
+            let segmentIDs: [String]
+            let entity: String
+            let surface: String
+            let form: String
+        }
+        let mentions: [Mention]
+    }
+
     let format: String
     let version: Int
     let id: String
@@ -113,12 +126,13 @@ struct KnowledgeFixture: Decodable {
     let caseSegments: [String: [String]]
     let sources: [Source]
     let expected: Expected
+    let identity: Identity?
 }
 
 enum KnowledgeFixtureVocabulary {
     static let files = [
-        "en-moved-deadline", "en-ownership-handover", "en-platform-review", "en-three-contexts", "pt-corrected-transcript",
-        "pt-provisioning-timeline"
+        "en-identity-mentions", "en-moved-deadline", "en-ownership-handover", "en-platform-review", "en-three-contexts",
+        "pt-corrected-transcript", "pt-provisioning-timeline"
     ]
     static let languages: Set = ["en", "pt-BR"]
     static let hardCases: Set = [
@@ -484,6 +498,32 @@ struct KnowledgeFixtureTests {
                     let validator = try #require(validators[evidence.source], "\(label): source")
                     let result = validator.validate(KnowledgeEvidenceClaim(segmentIDs: evidence.segmentIDs, quote: evidence.quote))
                     #expect((try? result.get()) != nil, "\(label): evidence rejected")
+                }
+            }
+        }
+    }
+
+    /// The identity holdout's ground truth, the same structural checks
+    /// `Tools/evaluation/synthetic_meetings/validate.py` runs on a generated corpus:
+    /// every mention's surface is verbatim in a segment it cites, its entity resolves,
+    /// and an alias-form surface is listed on that entity.
+    @Test func identityMentionsAreVerbatimAndResolve() throws {
+        for fixture in try Self.loadAll() {
+            guard let identity = fixture.identity else { continue }
+            let entities = Dictionary(uniqueKeysWithValues: fixture.expected.entities.map { ($0.ref, $0) })
+            let segments = Dictionary(uniqueKeysWithValues: fixture.sources.flatMap { source in
+                source.segments.map { (source.id + "/" + $0.id, $0.text) }
+            })
+            for (index, mention) in identity.mentions.enumerated() {
+                let label = "\(fixture.id)/identity \(index)"
+                let entity = try #require(entities[mention.entity], "\(label): unknown entity")
+                #expect(["canonical", "alias", "misspelling"].contains(mention.form), "\(label): form")
+                let cited = mention.segmentIDs.map { segments[mention.source + "/" + $0] }
+                #expect(!mention.segmentIDs.isEmpty && cited.allSatisfy { $0 != nil }, "\(label): unknown segment")
+                #expect(cited.compactMap { $0 }.contains { $0.contains(mention.surface) },
+                        "\(label): surface not verbatim in the cited segment")
+                if mention.form == "alias" {
+                    #expect(entity.aliases.contains(mention.surface), "\(label): alias form not in aliases")
                 }
             }
         }

@@ -1,0 +1,252 @@
+import Foundation
+import KurnCore
+@testable import Kurn
+
+/// K0.4 / K7.6: runs the app's real `KnowledgeExtractionService` over each fixture meeting in `recordedAt`
+/// order, labels every extracted entity against the fixture's `identity.mentions` ground truth, and scores
+/// the resolver over the cross-meeting pairs (`KnowledgeIdentityHoldout.report`). The `known` variant offers
+/// each pass the entities earlier meetings produced, selected the way the app's coordinator selects them
+/// (`KnowledgeKnownEntities.select`), so the run measures the same path a library would take.
+/// Nothing here prints a prompt, an extraction or a key; the `[identity-eval]` lines are counts only.
+struct KnowledgeIdentityEvalRunner {
+
+    /// Whether a pass is offered what earlier meetings produced.
+    enum Variant: String, CaseIterable {
+        case plain, known
+    }
+
+    enum EvalError: Error, Equatable {
+        /// A workflow input that is not a known variant or usable value: refused before any paid call.
+        case invalidInput(String)
+    }
+
+    /// The ground truth a fixture's `identity` key carries, decoded beside `KnowledgeAskEvalFixture`
+    /// (which predates the key and ignores it). Fixtures without `identity` hold no ground truth.
+    struct Truth {
+        let mentions: [KnowledgeIdentityHoldout.Mention]
+        let entities: [String: KnowledgeIdentityHoldout.Truth]
+    }
+
+    private struct RawTruth: Decodable {
+        struct Entity: Decodable {
+            let ref: String
+            let name: String
+            let aliases: [String]
+        }
+        struct Expected: Decodable { let entities: [Entity] }
+        struct Identity: Decodable { let mentions: [KnowledgeIdentityHoldout.Mention] }
+        let expected: Expected
+        let identity: Identity?
+    }
+
+    /// The truth of one fixture file, or nil when it carries no `identity` key.
+    static func truth(of data: Data) throws -> Truth? {
+        let raw = try JSONDecoder().decode(RawTruth.self, from: data)
+        guard let mentions = raw.identity?.mentions, !mentions.isEmpty else { return nil }
+        return Truth(mentions: mentions, entities: Dictionary(uniqueKeysWithValues: raw.expected.entities.map {
+            ($0.ref, KnowledgeIdentityHoldout.Truth(name: $0.name, aliases: $0.aliases))
+        }))
+    }
+
+    /// The fixture files under `root`'s `knowledge/` that carry identity ground truth, sorted by name.
+    static func fixtureNames(in root: URL? = nil) throws -> [String] {
+        let directory = (root ?? KnowledgeAskEvalFiles.fixtures).appendingPathComponent("knowledge")
+        return try FileManager.default.contentsOfDirectory(atPath: directory.path)
+            .filter { $0.hasSuffix(".json") }
+            .sorted()
+            .filter { name in
+                (try? truth(of: Data(contentsOf: directory.appendingPathComponent(name)))) != nil
+            }
+            .map { String($0.dropLast(".json".count)) }
+    }
+
+    /// The variants named in a workflow input; blank means both. A name that is not one is refused, never skipped.
+    static func variants(from input: String) throws -> [Variant] {
+        let names = input.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard !names.isEmpty else { return Variant.allCases }
+        return try names.map { name in
+            guard let variant = Variant(rawValue: name) else { throw EvalError.invalidInput("variants") }
+            return variant
+        }
+    }
+
+    /// One meeting's extraction: what it produced and what it cost, or why it failed (a content-free code).
+    struct MeetingOutcome {
+        let source: String
+        let observed: [KnowledgeIdentityHoldout.Observed]
+        let inputTokens: Int
+        let outputTokens: Int
+        let discardedFacts: Int
+        let passes: Int
+        let failed: String?
+    }
+
+    /// A whole run: the report plus the counts the `[identity-eval]` lines print.
+    struct FixtureResult {
+        let fixtureID: String
+        let variant: Variant
+        let meetings: Int
+        let outcomes: [MeetingOutcome]
+        let observed: [KnowledgeIdentityHoldout.Observed]
+        let labels: [UUID: KnowledgeIdentityHoldout.Label]
+        let report: KnowledgeIdentityHoldout.Report
+        /// Mentions whose entity some labelled observation in the mention's meeting covers.
+        let coveredMentions: Int
+
+        /// Every line of the run's report: the report rows, the extraction stats, one line per failed
+        /// meeting, and the precision-gated threshold per entity kind present in the pairs.
+        func lines() -> [String] {
+            let tag = "fixture=\(fixtureID) variant=\(variant.rawValue)"
+            let failed = outcomes.filter { $0.failed != nil }
+            let input = outcomes.reduce(0) { $0 + $1.inputTokens }
+            let output = outcomes.reduce(0) { $0 + $1.outputTokens }
+            var result = ["[identity-eval] \(tag) meetings=\(meetings)"]
+            result += report.lines(prefix: "[identity-eval] \(tag)")
+            result.append("[identity-eval] \(tag) extraction passes=\(outcomes.reduce(0) { $0 + $1.passes })"
+                          + " failed_meetings=\(failed.count) mentions_covered=\(coveredMentions)"
+                          + " input_tokens=\(input) output_tokens=\(output)"
+                          + " discarded_facts=\(outcomes.reduce(0) { $0 + $1.discardedFacts })")
+            for outcome in failed {
+                result.append("[identity-eval] \(tag) meeting=\(outcome.source) failed=\(outcome.failed ?? "unknown")")
+            }
+            for kind in Set(outcomes.flatMap(\.observed).map(\.kind)).sorted(by: { $0.rawValue < $1.rawValue }) {
+                let threshold = report.threshold(atPrecision: 0.98, kind: kind)
+                result.append("[identity-eval] \(tag) kind=\(kind.rawValue)"
+                              + (threshold.map { " threshold=\(String(format: "%.2f", $0.threshold)) recall=\(String(format: "%.3f", $0.recall))" }
+                                     ?? " threshold=none"))
+            }
+            return result
+        }
+    }
+
+    let llm: any LLMProvider
+    let provider: AIProvider
+    let model: String?
+
+    /// The authorization the run extracts under: the feature on, remote allowed for this provider with the
+    /// person's consent — the same shape `KnowledgeExtractionKnownEntitiesTests.allowed()` uses.
+    static func allowed(for provider: AIProvider) -> KnowledgeExtractionAuthorization {
+        KnowledgeExtractionAuthorization(
+            featureEnabled: true,
+            policies: [KnowledgeProcessingPolicy(allowedRemoteProviderIDs: [provider.id],
+                                                 maxRemoteClassification: .confidential)],
+            sourceClassifications: [.internal], userConsentedToRemote: true)
+    }
+
+    /// Whether a thrown error is worth one retry: a transport failure, not a policy or shape refusal.
+    static func transport(_ error: any Error) -> Bool {
+        if error is URLError { return true }
+        guard let appError = error as? AppError else { return false }
+        if case .networkError = appError { return true }
+        return false
+    }
+
+    /// One source's extraction: what the service produced, how the pass's anchors map back to fixture
+    /// segment IDs, and the known entities the pass was offered.
+    private struct Extracted {
+        let result: KnowledgeExtractionService.Result
+        let mapping: [String: String]
+        let offered: [KnowledgeEntityResolutionValue]
+    }
+
+    /// The extraction of one source's segments, with one retry when the first failure was transport.
+    private func extract(source: KnowledgeAskEvalFixture.Source, fixture: KnowledgeAskEvalFixture,
+                         variant: Variant, earlier: [KnowledgeEntityResolutionValue]) async throws
+        -> Extracted {
+        let segments = source.segments.map {
+            TranscriptSegment(speakerLabel: $0.speaker ?? "Speaker", startTime: Double($0.startMs) / 1_000,
+                              endTime: Double($0.endMs) / 1_000, text: $0.text)
+        }
+        let revision = try KnowledgeTranscriptRevision(segments: segments, language: fixture.language)
+        // The prompt and the extraction's citations name the revision's anchors; map each back to the
+        // fixture's own segment ID through the shared index, with the per-pass "sN" alias as a fallback.
+        var mapping = Dictionary(uniqueKeysWithValues: zip(revision.snapshot.sourceSegments, source.segments)
+            .map { ($0.id, $1.id) })
+        for (index, segment) in source.segments.enumerated() { mapping["s\(index + 1)"] = segment.id }
+        let context = KnowledgeExtractionContext(
+            recordedAt: source.recordedAt, timeZone: "UTC",
+            kind: KnowledgeContextKind(rawValue: source.context) ?? .internalMeeting)
+        let limit = provider.kind == .appleOnDevice
+            ? KnowledgeKnownEntities.maximumOnDeviceEntities : KnowledgeKnownEntities.maximumEntities
+        let offered = variant == .known
+            ? KnowledgeKnownEntities.select(earlier, mentionedIn: source.segments.map(\.text), limit: limit)
+            : []
+        let service = KnowledgeExtractionService(knownEntities: offered)
+        func run() async throws -> Extracted {
+            Extracted(result: try await service.extract(
+                segments: segments, language: fixture.language, context: context, llm: llm,
+                budget: provider.kind == .appleOnDevice ? .onDevice : .conservative,
+                authorization: { Self.allowed(for: provider) }, model: model),
+                      mapping: mapping, offered: offered)
+        }
+        do {
+            return try await run()
+        } catch {
+            guard Self.transport(error) else { throw error }
+            return try await run()
+        }
+    }
+
+    /// What one pass's entities are as `Observed`: cited segments are the fixture IDs of every segment the
+    /// entity's assertions cite (as subject or object); `knownEntity` resolves the pass's `kN` reference.
+    static func observed(in pass: KnowledgeExtraction, meeting: String, mapping: [String: String],
+                         known: [KnowledgeEntityResolutionValue]) -> [KnowledgeIdentityHoldout.Observed] {
+        pass.entities.map { entity in
+            let cited = pass.assertions
+                .filter { $0.subject == entity.ref || $0.object == entity.ref }
+                .flatMap { $0.evidence.flatMap(\.segmentIDs) }
+            let knownID = entity.knownEntity
+                .flatMap { $0.hasPrefix("k") ? Int($0.dropFirst()) : nil }
+                .flatMap { (1...known.count).contains($0) ? known[$0 - 1].id : nil }
+            return KnowledgeIdentityHoldout.Observed(
+                id: UUID(), meeting: meeting, kind: entity.kind, name: entity.name, aliases: entity.aliases,
+                citedSegmentIDs: Set(cited.compactMap { mapping[$0] }), knownEntity: knownID)
+        }
+    }
+
+    /// One fixture under one variant: every source extracted in `recordedAt` order, a failed meeting
+    /// excluded from the counts (it extracted nothing), then labelled, paired and scored under
+    /// `KnowledgeEntityResolutionProfile.experimental`.
+    func run(fixture: KnowledgeAskEvalFixture, truth: Truth, variant: Variant) async throws -> FixtureResult {
+        let sources = fixture.sources.sorted { $0.recordedAt < $1.recordedAt }
+        var outcomes: [MeetingOutcome] = []
+        var observed: [KnowledgeIdentityHoldout.Observed] = []
+        var earlier: [KnowledgeEntityResolutionValue] = []
+        for source in sources {
+            do {
+                let extracted = try await extract(source: source, fixture: fixture,
+                                                  variant: variant, earlier: earlier)
+                let (result, mapping, offered) = (extracted.result, extracted.mapping, extracted.offered)
+                let produced = result.passes.flatMap {
+                    Self.observed(in: $0, meeting: source.id, mapping: mapping, known: offered)
+                }
+                observed += produced
+                earlier += produced.map {
+                    KnowledgeEntityResolutionValue(id: $0.id, kind: $0.kind, name: $0.name, aliases: $0.aliases)
+                }
+                let usage = result.usage
+                outcomes.append(MeetingOutcome(
+                    source: source.id, observed: produced,
+                    inputTokens: usage?.promptTokens ?? 0, outputTokens: usage?.completionTokens ?? 0,
+                    discardedFacts: result.discardedFacts, passes: result.passes.count, failed: nil))
+            } catch {
+                outcomes.append(MeetingOutcome(source: source.id, observed: [], inputTokens: 0, outputTokens: 0,
+                                               discardedFacts: 0, passes: 0, failed: error.publicLogCode))
+            }
+        }
+        let labels = KnowledgeIdentityHoldout.label(observed, mentions: truth.mentions, entities: truth.entities)
+        let pairs = KnowledgeIdentityHoldout.pairs(observed, labels: labels)
+        let report = try KnowledgeIdentityHoldout.report(observed: observed, labels: labels, pairs: pairs,
+                                                         profile: .experimental)
+        // A mention is covered when an observation in its meeting labelled to its entity.
+        let labelled = Dictionary(uniqueKeysWithValues: observed.compactMap { entity in
+            labels[entity.id]?.entity.map { (entity.id, $0) }
+        })
+        let covered = truth.mentions.filter { mention in
+            observed.contains { $0.meeting == mention.source && labelled[$0.id] == mention.entity }
+        }.count
+        return FixtureResult(fixtureID: fixture.id, variant: variant, meetings: sources.count,
+                             outcomes: outcomes, observed: observed, labels: labels, report: report,
+                             coveredMentions: covered)
+    }
+}

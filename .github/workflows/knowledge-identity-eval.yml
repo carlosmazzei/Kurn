@@ -1,0 +1,121 @@
+name: Knowledge identity evaluation
+
+# K0.4 / K7.6 on demand only: it spends API credit, so it never runs on a push or a pull request. It runs
+# the app's real KnowledgeExtractionService over every fixture that carries an `identity` key — a generated
+# corpus when `corpus_meetings` is set, else the golden `en-identity-mentions` fixture — one pass per meeting
+# in recording order, under two variants: `plain` (no memory) and `known` (each pass offered the entities
+# earlier meetings produced, selected exactly as the coordinator selects them). Every extracted entity is
+# labelled against the planted ground truth by exact normalized equality — never by the resolver's own
+# score — and `KnowledgeIdentityHoldout` reports the resolver's precision and recall per merge rule and per
+# score threshold, which is the measurement that gates automatic merging. The job prints `[identity-eval]`
+# lines (counts, thresholds, tokens) and no prompt, extraction or key.
+# There is no pass/fail threshold: the runs are compared with each other, like the Ask evaluation.
+
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        description: "Comma-separated: plain, known (blank = both)"
+        type: string
+        default: ""
+      provider:
+        description: "Extracting provider: openai, anthropic or google (blank = openai)"
+        type: string
+        default: ""
+      model:
+        description: "Extracting model (blank only for openai; anthropic and google need an explicit model)"
+        type: string
+        default: ""
+      corpus_meetings:
+        description: "Meetings of a generated long-meeting corpus (30 min to 3 h, up to 10 speakers; at least 3). Blank = the golden fixtures. At most 327 (the generator's name pools; larger is refused before anything is built)"
+        type: string
+        default: ""
+      corpus_seed:
+        description: "Seed of the generated corpus: the same seed and size give the same meetings and questions"
+        type: string
+        default: "7"
+
+permissions:
+  contents: read
+
+jobs:
+  identity-eval:
+    runs-on: macos-26
+    timeout-minutes: 150
+    # The provider keys live in the `paid-evals` GitHub Environment, which releases them only after its
+    # reviewer approves and only to runs of `main`; a workflow that names them without declaring it is
+    # refused by Tools/check_workflow_security.py (CLAUDE.md "CI supply chain").
+    environment: paid-evals
+
+    env:
+      XCODE_PROJECT: Kurn.xcodeproj
+      XCODE_SCHEME: Kurn
+      IOS_DESTINATION: platform=iOS Simulator,name=iPhone 17
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - uses: ./.github/actions/prepare-simulator
+
+      - uses: ./.github/actions/cache-spm-packages
+
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -destination "$IOS_DESTINATION" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            build-for-testing \
+            | tee "$RUNNER_TEMP/build.log"
+
+      # Invented from a seed, nothing real and nothing committed (Tools/evaluation/synthetic_meetings). The test reads it
+      # from KURN_ASK_EVAL_CORPUS; without it the committed golden fixtures with an identity key are used.
+      - name: Generate the long-meeting corpus
+        if: ${{ inputs.corpus_meetings != '' }}
+        env:
+          CORPUS_MEETINGS: ${{ inputs.corpus_meetings }}
+          CORPUS_SEED: ${{ inputs.corpus_seed }}
+        run: |
+          python3 Tools/evaluation/synthetic_meetings/generate.py \
+            --out "$RUNNER_TEMP/corpus" --meetings "$CORPUS_MEETINGS" --seed "$CORPUS_SEED"
+          echo "TEST_RUNNER_KURN_ASK_EVAL_CORPUS=$RUNNER_TEMP/corpus" >> "$GITHUB_ENV"
+
+      - name: Run the evaluation
+        env:
+          # xcodebuild forwards environment variables to the test runner only with the
+          # TEST_RUNNER_ prefix, which it strips.
+          TEST_RUNNER_KURN_IDENTITY_EVAL: "1"
+          TEST_RUNNER_OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TEST_RUNNER_ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TEST_RUNNER_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TEST_RUNNER_KURN_ASK_EVAL_PROVIDER: ${{ inputs.provider }}
+          TEST_RUNNER_KURN_ASK_EVAL_MODEL: ${{ inputs.model }}
+          TEST_RUNNER_KURN_IDENTITY_EVAL_VARIANTS: ${{ inputs.variants }}
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -destination "$IOS_DESTINATION" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            test-without-building \
+            -only-testing:KurnTests/KnowledgeIdentityEvalTests \
+            | tee "$RUNNER_TEMP/identity-eval.log"
+
+      - name: Publish measurements
+        if: always()
+        run: |
+          {
+            echo "## Knowledge identity evaluation"
+            echo '```'
+            grep -hE '\[identity-eval\]' "$RUNNER_TEMP/identity-eval.log" 2>/dev/null | sed -E 's/^.*(\[identity-eval\])/\1/' || echo "no measurements"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
