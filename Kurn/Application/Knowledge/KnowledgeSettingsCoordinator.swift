@@ -11,6 +11,14 @@ final class KnowledgeSettingsCoordinator {
     private(set) var progressControls: KnowledgeControls?
     private(set) var progressMeetingIDs: Set<UUID> = []
     private(set) var failed = false
+    /// Item by item, what the last batch did (OF2): which meetings were written, left current, deferred or failed and why.
+    /// Titles are for the screen only and never logged.
+    private(set) var report: OperationBatchReport?
+    private(set) var reportTitles: [UUID: String] = [:]
+    static let operationName = "knowledge_backfill"
+
+    /// How the last batch ended, in the shared vocabulary; nil before any batch.
+    var outcome: OperationOutcome? { report.map { $0.outcome() } }
     @ObservationIgnored private var task: Task<Void, Never>?
     private var settings: AppSettings { compilation.settings }
 
@@ -36,7 +44,9 @@ final class KnowledgeSettingsCoordinator {
         progressControls = plan.controls
         progressMeetingIDs = plan.read.meetingIDs
         progress = KnowledgeBackfillProgress(total: plan.pending.count)
-        let scope = OperationScope.begin("knowledge_backfill")
+        report = OperationBatchReport(operation: Self.operationName, planned: plan.pending.map(\.id))
+        reportTitles = Dictionary(plan.pending.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+        let scope = OperationScope.begin(Self.operationName)
         task = Task { [weak self] in
             guard let self else { return }
             defer {
@@ -59,20 +69,29 @@ final class KnowledgeSettingsCoordinator {
                     // preview. Missing-only mode never rebuilds that output.
                     if !plan.rebuild, fresh.sources.first(where: { $0.id == source.id })?.isCurrent == true {
                         self.progress?.completed += 1
+                        self.report?.record(.upToDate, for: source.id)
                         continue
                     }
                     let outcome = await self.compilation.compile(meetingID: source.id, trigger: .explicit,
                         rebuildGeneration: plan.rebuild ? plan.id : nil,
                         expectedSource: .init(fingerprint: source.fingerprint, policyRevisionKey: plan.read.policyRevisionKey))
+                    let code = self.compilation.lastExplicitFailure.flatMap { $0.meetingID == source.id ? $0.code : nil }
                     switch outcome {
-                    case .completed: self.progress?.completed += 1
-                    case .deferred: self.progress?.deferred += 1
-                    case .failed: self.progress?.failed += 1
+                    case .completed:
+                        self.progress?.completed += 1
+                        self.report?.record(.done, for: source.id)
+                    case .deferred:
+                        self.progress?.deferred += 1
+                        self.report?.record(.skipped(code: code ?? "deferred"), for: source.id)
+                    case .failed:
+                        self.progress?.failed += 1
+                        self.report?.record(.failed(code: code ?? "compilation_failed"), for: source.id)
                     }
                 }
                 if (self.progress?.failed ?? 0) > 0 { scope.fail(code: "items_failed", stage: "batch") } else { scope.succeed(stage: "batch") }
             } catch {
                 self.failed = !(error is CancellationError)
+                self.report?.stop(self.failed ? .failure(code: "backfill_changed_or_unavailable") : .cancelled)
                 if self.failed {
                     scope.fail(code: "backfill_changed_or_unavailable", stage: "batch")
                 } else {

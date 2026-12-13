@@ -315,6 +315,10 @@ struct KnowledgeSettingsView: View {
                     Text(String(format: KnowledgeSettingsCopy.text("progress_counts"), progress.completed, progress.deferred, progress.failed))
                     if progress.isRunning { ProgressView() }
                     if management.failed { Text(KnowledgeSettingsCopy.text("failed")) }
+                    if !progress.isRunning, let report = management.report {
+                        KnowledgeBackfillResultRows(outcome: management.outcome, presentation: OperationBatchPresentation(
+                            report: report, titles: management.reportTitles, operation: KnowledgeSettingsCoordinator.operationName))
+                    }
                 }
             } else if management.progress?.isRunning == true {
                 Section(KnowledgeSettingsCopy.text("progress")) { ProgressView() }

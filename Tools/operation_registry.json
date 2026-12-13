@@ -10,6 +10,10 @@
     {
       "operation": "wiki_bulk",
       "coordinator": "Kurn/Application/WikiCoordinator.swift"
+    },
+    {
+      "operation": "knowledge_backfill",
+      "coordinator": "Kurn/Application/Knowledge/KnowledgeSettingsCoordinator.swift"
     }
   ]
 }
