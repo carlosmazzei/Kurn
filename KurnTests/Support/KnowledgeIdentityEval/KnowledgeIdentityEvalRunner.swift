@@ -72,7 +72,9 @@ struct KnowledgeIdentityEvalRunner {
     }
 
     /// One meeting's extraction: what it produced and what it cost, or why it failed (a content-free code).
-    /// `retries` is the waits a rate-limited extraction rode out, in seconds and in order.
+    /// `retries` is the waits a rate-limited extraction rode out, in seconds and in order; `failureDetail`
+    /// adds the validator's structural path and attempt count (`path=… attempts=N`) or the coverage miss
+    /// (`missing=N`) — schema names only, never reply content.
     struct MeetingOutcome {
         let source: String
         let observed: [KnowledgeIdentityHoldout.Observed]
@@ -82,6 +84,7 @@ struct KnowledgeIdentityEvalRunner {
         let passes: Int
         let retries: [Int]
         let failed: String?
+        var failureDetail: String?
     }
 
     /// A whole run: the report plus the counts the `[identity-eval]` lines print.
@@ -120,7 +123,8 @@ struct KnowledgeIdentityEvalRunner {
                 }
             }
             for outcome in failed {
-                result.append("[identity-eval] \(tag) meeting=\(outcome.source) failed=\(outcome.failed ?? "unknown")")
+                result.append("[identity-eval] \(tag) meeting=\(outcome.source) failed=\(outcome.failed ?? "unknown")"
+                              + (outcome.failureDetail.map { " \($0)" } ?? ""))
             }
             for kind in Set(outcomes.flatMap(\.observed).map(\.kind)).sorted(by: { $0.rawValue < $1.rawValue }) {
                 let threshold = report.threshold(atPrecision: 0.98, kind: kind)
@@ -178,17 +182,27 @@ struct KnowledgeIdentityEvalRunner {
     /// The backoff a 429 rides out, in seconds, up to five retries.
     static let rateLimitWaits = [20, 40, 80, 160, 320]
 
-    /// The `failed=` token for a meeting: a `KnowledgeExtractionError` names its case (the enum code in
+    /// The `failed=` token for a meeting: an extraction or service error names its case (the enum code in
     /// `publicLogCode` would print an index), a provider API failure adds its status and the vendor's
     /// error message (truncated — the transport decodes `error.message` into `apiError`), anything
     /// else keeps the content-free code.
     static func failureCode(_ error: any Error) -> String {
         if let extraction = error as? KnowledgeExtractionError { return extraction.rawValue }
+        if let service = error as? KnowledgeExtractionServiceError { return service.rawValue }
         if case .apiError(let status, let message) = error as? AppError {
             let detail = message.isEmpty ? "" : " message=\(message.prefix(120))"
             return "provider_api status=\(status)\(detail)"
         }
         return error.publicLogCode
+    }
+
+    /// The structural rejections the service reported for one meeting, in order — the codes and paths
+    /// a failed `failed=` line prints, kept out of the outcome when the meeting succeeds.
+    final class Rejections: @unchecked Sendable {
+        private let lock = NSLock()
+        private var recorded: [(code: String, detail: String)] = []
+        func record(_ code: String, _ detail: String) { lock.withLock { recorded.append((code, detail)) } }
+        var entries: [(code: String, detail: String)] { lock.withLock { recorded } }
     }
 
     /// One source's extraction: what the service produced, how the pass's anchors map back to fixture
@@ -204,7 +218,7 @@ struct KnowledgeIdentityEvalRunner {
     /// The extraction of one source's segments: a 429 backs off through `rateLimitWaits`, another
     /// transport failure gets one retry, anything else fails the meeting.
     private func extract(source: KnowledgeAskEvalFixture.Source, fixture: KnowledgeAskEvalFixture,
-                         variant: Variant, earlier: [KnowledgeEntityResolutionValue]) async throws
+                         variant: Variant, earlier: [KnowledgeEntityResolutionValue], rejections: Rejections) async throws
         -> Extracted {
         let segments = source.segments.map {
             TranscriptSegment(speakerLabel: $0.speaker ?? "Speaker", startTime: Double($0.startMs) / 1_000,
@@ -229,7 +243,8 @@ struct KnowledgeIdentityEvalRunner {
             Extracted(result: try await service.extract(
                 segments: segments, language: fixture.language, context: context, llm: llm,
                 budget: provider.kind == .appleOnDevice ? .onDevice : .conservative,
-                authorization: { Self.allowed(for: provider) }, model: model),
+                authorization: { Self.allowed(for: provider) }, model: model,
+                onRejection: { rejections.record($0, $1) }),
                       mapping: mapping, offered: offered)
         }
         var retries: [Int] = []
@@ -281,9 +296,10 @@ struct KnowledgeIdentityEvalRunner {
         var observed: [KnowledgeIdentityHoldout.Observed] = []
         var earlier: [KnowledgeEntityResolutionValue] = []
         for source in sources {
+            let rejections = Rejections()
             do {
                 let extracted = try await extract(source: source, fixture: fixture,
-                                                  variant: variant, earlier: earlier)
+                                                  variant: variant, earlier: earlier, rejections: rejections)
                 let (result, mapping, offered) = (extracted.result, extracted.mapping, extracted.offered)
                 let retries = extracted.retries
                 let produced = result.passes.flatMap {
@@ -300,9 +316,16 @@ struct KnowledgeIdentityEvalRunner {
                     discardedFacts: result.discardedFacts, passes: result.passes.count,
                     retries: retries, failed: nil))
             } catch {
+                let entries = rejections.entries
+                var detail = entries.last.map {
+                    $0.code == "incomplete_coverage" ? $0.detail : "path=\($0.detail)"
+                }
+                if error is KnowledgeExtractionError, !entries.isEmpty {
+                    detail = (detail ?? "") + " attempts=\(entries.count)"
+                }
                 outcomes.append(MeetingOutcome(source: source.id, observed: [], inputTokens: 0, outputTokens: 0,
                                                discardedFacts: 0, passes: 0, retries: [],
-                                               failed: Self.failureCode(error)))
+                                               failed: Self.failureCode(error), failureDetail: detail))
             }
         }
         let labels = KnowledgeIdentityHoldout.label(observed, mentions: truth.mentions, entities: truth.entities)
