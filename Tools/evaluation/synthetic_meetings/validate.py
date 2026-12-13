@@ -84,6 +84,21 @@ def problems(fixture, questions, filler_free_of=()):
         for evidence in item["evidence"]:
             check_evidence(item["ref"], evidence)
 
+    for index, mention in enumerate(fixture.get("identity", {}).get("mentions", [])):
+        entity = entities.get(mention["entity"])
+        if entity is None:
+            found.append(f"identity {index}: unknown entity")
+            continue
+        if mention["form"] not in {"canonical", "alias", "misspelling"}:
+            found.append(f"identity {index}: form {mention['form']}")
+        cited = [segments.get((mention["source"], sid)) for sid in mention["segmentIDs"]]
+        if not mention["segmentIDs"] or None in cited:
+            found.append(f"identity {index}: unknown segment")
+        elif not any(mention["surface"] in segment["text"] for segment in cited):
+            found.append(f"identity {index}: surface not verbatim in the cited segment")
+        if mention["form"] == "alias" and mention["surface"] not in entity["aliases"]:
+            found.append(f"identity {index}: alias form is not in {mention['entity']}'s aliases")
+
     for index, item in enumerate(forbidden):
         if item["subject"] not in entities:
             found.append(f"forbidden {index}: unknown subject")
@@ -115,8 +130,10 @@ def problems(fixture, questions, filler_free_of=()):
             found.append(f"{question['id']}: nothing expected and no refusal")
 
     # The planted facts must be the only facts: no generic segment may carry a name or a figure from the plot.
+    # Echo mentions are planted too: they name an entity on purpose while stating nothing about it.
     planted = {(e["source"], sid) for a in assertions.values() for e in a["evidence"] for sid in e["segmentIDs"]}
     planted |= {(f["source"], sid) for f in forbidden for sid in f["segmentIDs"]}
+    planted |= {(m["source"], sid) for m in fixture.get("identity", {}).get("mentions", []) for sid in m["segmentIDs"]}
     names = [e["name"] for e in entities.values()] + list(filler_free_of)
     for (source, segment_id), segment in segments.items():
         if (source, segment_id) in planted:

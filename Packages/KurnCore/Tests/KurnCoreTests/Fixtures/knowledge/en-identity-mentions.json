@@ -1,0 +1,239 @@
+{
+ "format": "kurn.knowledge-fixture",
+ "version": 1,
+ "id": "en-identity-mentions",
+ "language": "en",
+ "summary": "Synthetic. Two meetings mention one project by name, alias and a misspelling next to a look-alike project, for the entity-identity holdout.",
+ "covers": [
+  "homonyms",
+  "units"
+ ],
+ "caseSegments": {
+  "homonyms": [
+   "s2",
+   "s4"
+  ],
+  "units": [
+   "s1",
+   "s3"
+  ]
+ },
+ "sources": [
+  {
+   "id": "m1",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-10-05T14:00:00Z",
+   "ingestedAt": "2026-10-05T15:00:00Z",
+   "timezone": "America/New_York",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Speaker 1",
+     "startMs": 0,
+     "endMs": 9000,
+     "text": "The budget for Project Kestrel Lagoon is approved at 400 thousand dollars."
+    },
+    {
+     "id": "s2",
+     "speaker": "Speaker 2",
+     "startMs": 9000,
+     "endMs": 17500,
+     "text": "Separately, Project Kestrel Meadow is deferred pending the vendor review."
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-10-12T14:00:00Z",
+   "ingestedAt": "2026-10-12T15:00:00Z",
+   "timezone": "America/New_York",
+   "segments": [
+    {
+     "id": "s3",
+     "speaker": "Speaker 1",
+     "startMs": 0,
+     "endMs": 9000,
+     "text": "Kestrel Lagoon reported spending of 120 thousand dollars this quarter."
+    },
+    {
+     "id": "s4",
+     "speaker": "Speaker 2",
+     "startMs": 9000,
+     "endMs": 19000,
+     "text": "Maria Santos said Kestrel Lagon still needs two more engineers on the migration."
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "entities": [
+   {
+    "ref": "e1",
+    "kind": "project",
+    "name": "Project Kestrel Lagoon",
+    "aliases": [
+     "Kestrel Lagoon"
+    ]
+   },
+   {
+    "ref": "e2",
+    "kind": "project",
+    "name": "Project Kestrel Meadow",
+    "aliases": []
+   },
+   {
+    "ref": "e3",
+    "kind": "person",
+    "name": "Maria Santos",
+    "aliases": [
+     "Maria"
+    ]
+   }
+  ],
+  "assertions": [
+   {
+    "ref": "a1",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "400000",
+     "unit": "USD"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-10-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s1"
+      ],
+      "quote": "budget for Project Kestrel Lagoon is approved at 400 thousand dollars"
+     }
+    ]
+   },
+   {
+    "ref": "a2",
+    "subject": "e2",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "deferred"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-10-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "Project Kestrel Meadow is deferred"
+     }
+    ]
+   },
+   {
+    "ref": "a3",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "120000",
+     "unit": "USD"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-10-12",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "Kestrel Lagoon reported spending of 120 thousand dollars"
+     }
+    ]
+   }
+  ],
+  "mustNotAssert": [
+   {
+    "segmentIDs": [
+     "s4"
+    ],
+    "source": "m2",
+    "quote": "Kestrel Lagon still needs two more engineers",
+    "subject": "e2",
+    "predicate": "assignedTo",
+    "object": null,
+    "value": null,
+    "reason": "The misspelled mention belongs to Project Kestrel Lagoon; Project Kestrel Meadow was not discussed in this meeting."
+   }
+  ],
+  "mustNotMerge": [
+   [
+    "e1",
+    "e2"
+   ]
+  ]
+ },
+ "identity": {
+  "mentions": [
+   {
+    "source": "m1",
+    "segmentIDs": [
+     "s1"
+    ],
+    "entity": "e1",
+    "surface": "Project Kestrel Lagoon",
+    "form": "canonical"
+   },
+   {
+    "source": "m1",
+    "segmentIDs": [
+     "s2"
+    ],
+    "entity": "e2",
+    "surface": "Project Kestrel Meadow",
+    "form": "canonical"
+   },
+   {
+    "source": "m2",
+    "segmentIDs": [
+     "s3"
+    ],
+    "entity": "e1",
+    "surface": "Kestrel Lagoon",
+    "form": "alias"
+   },
+   {
+    "source": "m2",
+    "segmentIDs": [
+     "s4"
+    ],
+    "entity": "e1",
+    "surface": "Kestrel Lagon",
+    "form": "misspelling"
+   },
+   {
+    "source": "m2",
+    "segmentIDs": [
+     "s4"
+    ],
+    "entity": "e3",
+    "surface": "Maria Santos",
+    "form": "canonical"
+   }
+  ]
+ }
+}

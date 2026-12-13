@@ -593,6 +593,23 @@
         "multiHop"
       ],
       "hops": 2
+    },
+    {
+      "id": "en-identity-mention-spend",
+      "fixture": "en-identity-mentions",
+      "language": "en",
+      "kind": "fact",
+      "question": "How much did the Kestrel Lagoon project report spending this quarter?",
+      "expected": [
+        "a3"
+      ],
+      "forbidden": [
+        0
+      ],
+      "mustRefuse": false,
+      "citable": [
+        "m2/s3"
+      ]
     }
   ]
 }

@@ -37,7 +37,7 @@ import sys
 
 # Part of the corpus ID, so a question ID names the generator that wrote it: the same seed and size give other facts
 # and questions once the generator changes, and results from two versions must never be compared by accident.
-GENERATOR_VERSION = "v4"
+GENERATOR_VERSION = "v5"
 FORMAT_FIXTURE = "kurn.knowledge-fixture"
 FORMAT_QUESTIONS = "kurn.knowledge-questions"
 WORDS_PER_MINUTE = 135  # conversational pace, used to size a meeting from its length
@@ -162,6 +162,10 @@ class Corpus:
         self.used_names = set()
         self.teams = {}
         self.reserved = set()  # deliverables and systems, each used by one storyline only
+        self.entities_by_ref = {}
+        self.mentions = []  # ground truth: one row per planted entity mention
+        self._pending_mentions = []  # surfaced names of the segment being written
+        self._first_mentions = set()  # entity refs already named once in the corpus
         start = datetime.date(2026, 6, 1)
         for index in range(meetings):
             minutes = self.rng.randint(min_minutes, max_minutes)
@@ -175,6 +179,7 @@ class Corpus:
         kinds = STORYLINE_KINDS
         for number in range(storylines):
             getattr(self, "plant_" + kinds[number % len(kinds)])(number)
+        self.plant_echoes()
         self.plant_absence()
 
     # MARK: names, entities and assertions
@@ -211,8 +216,76 @@ class Corpus:
 
     def entity(self, kind, name, aliases=()):
         ref = f"e{len(self.entities) + 1}"
-        self.entities.append({"ref": ref, "kind": kind, "name": name, "aliases": list(aliases)})
+        item = {"ref": ref, "kind": kind, "name": name, "aliases": list(aliases)}
+        self.entities.append(item)
+        self.entities_by_ref[ref] = item
         return ref
+
+    # MARK: mention surfaces
+
+    def alias_forms(self, entity):
+        """How an entity's name is said again once introduced. Deliverables and systems are never shortened:
+        their look-alikes are the trap the corpus already plants."""
+        name, kind = entity["name"], entity["kind"]
+        if kind == "project" and name.startswith("Project "):
+            short = name[len("Project "):]
+            return [short, f"the {short} project"]
+        if kind == "team" and name.endswith(" team"):
+            return [name[:-len(" team")], f"the {name}"]
+        return []
+
+    def misspell(self, name):
+        """One word of at least six letters loses an interior letter or swaps two adjacent interior ones —
+        the errors a transcript makes and the resolver must survive. People are never misspelled (invariant)."""
+        parts = name.split()
+        long = [i for i, word in enumerate(parts) if len(word) >= 6]
+        if not long:
+            return name
+        at = self.rng.choice(long)
+        word = parts[at]
+        swap = self.rng.random() < 0.5
+        if swap and len(word) >= 4:
+            index = self.rng.randrange(1, len(word) - 2)  # both letters stay interior
+            if word[index] != word[index + 1]:
+                word = word[:index] + word[index + 1] + word[index] + word[index + 2:]
+                parts[at] = word
+                return " ".join(parts)
+        index = self.rng.randrange(1, len(word) - 1)
+        parts[at] = word[:index] + word[index + 1:]
+        return " ".join(parts)
+
+    def surface(self, ref, meeting, capital=False, echo=False):
+        """The written form of a mention of `ref` in `meeting`: an entity's first mention in the corpus is its
+        canonical name; later mentions are canonical 55%, an alias 30%, a misspelling 15% of the time
+        (`echo` mentions roll 40/35/25 — they exist to feed the holdout more non-canonical surfaces). Every
+        call records a ground-truth mention for the planted segment (filled in when `plant` lays it out);
+        `capital` upper-cases the first letter for a mention that opens the sentence."""
+        entity = self.entities_by_ref[ref]
+        form, surface = "canonical", entity["name"]
+        if ref in self._first_mentions and entity["kind"] != "person":
+            roll = self.rng.randrange(20)
+            canonical, alias = (8, 15) if echo else (11, 17)
+            if roll < canonical:
+                pass
+            elif roll < alias:
+                aliases = self.alias_forms(entity)
+                if aliases:
+                    form, surface = "alias", self.rng.choice(aliases)
+            else:
+                misspelled = self.misspell(entity["name"])
+                if misspelled != entity["name"]:
+                    form, surface = "misspelling", misspelled
+        if capital:
+            surface = sentence_case(surface)
+        if form == "alias" and surface not in entity["aliases"]:
+            entity["aliases"].append(surface)
+        self._first_mentions.add(ref)
+        mention = {"source": self.meetings[meeting]["id"], "segmentIDs": [],
+                   "entity": ref, "surface": surface, "form": form}
+        if echo:
+            mention["echo"] = True
+        self._pending_mentions.append(mention)
+        return surface
 
     def assertion(self, subject, predicate, evidence, *, obj=None, value=None, modality, claim, valid_from,
                   polarity="positive", precision="day"):
@@ -261,6 +334,11 @@ class Corpus:
     def plant(self, meeting, text, quote=None):
         """A planted segment; the quote defaults to the whole text. Returns the evidence, filled in on layout."""
         evidence = {"source": self.meetings[meeting]["id"], "segmentIDs": [], "quote": quote or text}  # ids set in place
+        # The mentions surfaced while composing this segment cite its segment ids once the layout numbers them.
+        for mention in self._pending_mentions:
+            mention["segmentIDs"] = evidence["segmentIDs"]
+        self.mentions += self._pending_mentions
+        self._pending_mentions = []
         self.meetings[meeting]["planted"].append((text, evidence))
         return evidence
 
@@ -277,15 +355,16 @@ class Corpus:
         approved = proposed - self.rng.choice([50, 100, 150])
         lookalike = approved + self.rng.choice([-50, 50])
         a = self.entity("project", project)
-        self.entity("project", other)
+        b = self.entity("project", other)
         thread = self.entity("decisionThread", f"Budget for {project}")
-        proposal = self.plant(first, f"For the budget of {project} we propose {proposed} thousand dollars.",
+        proposal = self.plant(first, f"For the budget of {self.surface(a, first)} we propose {proposed} thousand dollars.",
                               f"we propose {proposed} thousand dollars")
-        decision = self.plant(second, f"We approve the budget for {project} at {approved} thousand dollars.",
-                              f"We approve the budget for {project}")
-        amount = self.plant(second, f"The budget for {project} is {approved} thousand dollars.",
+        said = self.surface(a, second)
+        decision = self.plant(second, f"We approve the budget for {said} at {approved} thousand dollars.",
+                              f"We approve the budget for {said}")
+        amount = self.plant(second, f"The budget for {self.surface(a, second)} is {approved} thousand dollars.",
                             f"{approved} thousand dollars")
-        distractor = self.plant(third, f"The budget for {other} is {lookalike} thousand dollars.",
+        distractor = self.plant(third, f"The budget for {self.surface(b, third)} is {lookalike} thousand dollars.",
                                 f"{lookalike} thousand dollars")
         self.assertion(thread, "hasStatus", proposal, value={"type": "enum", "value": "proposed"},
                        modality="proposed", claim="internalProposal", valid_from=self.day(first))
@@ -322,19 +401,26 @@ class Corpus:
         due = [base + datetime.timedelta(days=14), base + datetime.timedelta(days=35), base + datetime.timedelta(days=60)]
         other_due = base + datetime.timedelta(days=20)
         task = self.entity("actionItem", f"{item[0].upper()}{item[1:]}")
-        twin = self.entity("actionItem", f"{lookalike[0].upper()}{lookalike[1:]}")  # noqa: F841 (named in the corpus)
+        twin = self.entity("actionItem", f"{lookalike[0].upper()}{lookalike[1:]}")
         o1 = self.entity("person", first_owner, [first_owner.split()[0]])
         o2 = self.entity("person", second_owner, [second_owner.split()[0]])
-        start = self.plant(steps[0], f"{first_owner} will deliver the {item} by {self.spoken(due[0])}.",
-                           f"{first_owner} will deliver the {item} by {self.spoken(due[0])}")
-        move = self.plant(steps[1], f"The date for the {item} moves to {self.spoken(due[1])}.",
-                          f"The date for the {item} moves to {self.spoken(due[1])}")
-        hand = self.plant(steps[2], f"{second_owner} takes over the {item} from {first_owner}, and the date is now "
-                          f"{self.spoken(due[2])}.", f"{second_owner} takes over the {item} from {first_owner}")
-        new_date = self.plant(steps[2], f"For the {item} the new date is {self.spoken(due[2])}.",
+        owner, deliverable = self.surface(o1, steps[0]), self.surface(task, steps[0])
+        start = self.plant(steps[0], f"{owner} will deliver the {deliverable} by {self.spoken(due[0])}.",
+                           f"{owner} will deliver the {deliverable} by {self.spoken(due[0])}")
+        deliverable = self.surface(task, steps[1])
+        move = self.plant(steps[1], f"The date for the {deliverable} moves to {self.spoken(due[1])}.",
+                          f"The date for the {deliverable} moves to {self.spoken(due[1])}")
+        owner, former, deliverable = (self.surface(o2, steps[2]), self.surface(o1, steps[2]),
+                                      self.surface(task, steps[2]))
+        hand = self.plant(steps[2], f"{owner} takes over the {deliverable} from {former}, and the date is now "
+                          f"{self.spoken(due[2])}.", f"{owner} takes over the {deliverable} from {former}")
+        deliverable = self.surface(task, steps[2])
+        new_date = self.plant(steps[2], f"For the {deliverable} the new date is {self.spoken(due[2])}.",
                               f"the new date is {self.spoken(due[2])}")
-        twin_line = self.plant(self.spare(steps), f"The {lookalike} is due on {self.spoken(other_due)}.",
-                               f"The {lookalike} is due on {self.spoken(other_due)}")
+        spare = self.spare(steps)
+        twin_said = self.surface(twin, spare)
+        twin_line = self.plant(spare, f"The {twin_said} is due on {self.spoken(other_due)}.",
+                               f"The {twin_said} is due on {self.spoken(other_due)}")
         date = lambda d: {"type": "date", "value": d.isoformat(), "precision": "day"}
         owner1 = self.assertion(task, "assignedTo", start, obj=o1, modality="agreed", claim="commitment",
                                 valid_from=self.day(steps[0]))
@@ -368,9 +454,12 @@ class Corpus:
         p = self.entity("project", project)
         t1 = self.team(blocker)
         t2 = self.team(asker)
-        block = self.plant(first, f"The {blocker} team is blocking {project} until the access review closes.",
-                           f"The {blocker} team is blocking {project}")
-        ask = self.plant(second, f"The {asker} team asked how {project} is going.", f"The {asker} team asked how {project} is going")
+        said_team, said_project = self.surface(t1, first, capital=True), self.surface(p, first)
+        block = self.plant(first, f"{said_team} is blocking {said_project} until the access review closes.",
+                           f"{said_team} is blocking {said_project}")
+        said_team, said_project = self.surface(t2, second, capital=True), self.surface(p, second)
+        ask = self.plant(second, f"{said_team} asked how {said_project} is going.",
+                         f"{said_team} asked how {said_project} is going")
         blocks = self.assertion(t1, "blocks", block, obj=p, modality="reported", claim="internalStatusReport",
                                 valid_from=self.day(first))
         asked = self.tempt(ask, t2, "blocks", f"The {asker} team only asked about it; nobody said it blocks anything.",
@@ -395,6 +484,29 @@ class Corpus:
         swapped = self.tempt(yes, rejected, "hasStatus", f"That approval is for {other}, not {system}.", value="approved")
         self.question(f"{self.id}-rejected-{n}", "fact", f"Was migrating {system} to {vendor} approved?", [refused],
                       [swapped], [ref(no)])
+
+    ECHO_SENTENCES = [
+        "We also touched on {0} briefly; nothing to decide there today.",
+        "{0} came up again, mostly as context for the rest.",
+        "A quick note that {0} is still on the radar for later.",
+    ]
+
+    def plant_echoes(self):
+        """Three extra mentions of every project and team, each in a meeting that has not mentioned
+        the entity yet, carrying no fact at all (the filler rule: no figure, date, status or decision).
+        They exist so the identity holdout has enough non-canonical surfaces to measure."""
+        for entity in self.entities:
+            if entity["kind"] not in ("project", "team"):
+                continue
+            ref = entity["ref"]
+            count = 3
+            used = {m["source"] for m in self.mentions if m["entity"] == ref}
+            free = [m["index"] for m in self.meetings if m["id"] not in used]
+            pool = free if len(free) >= count else [m["index"] for m in self.meetings]
+            for meeting in self.rng.sample(pool, count):
+                text = self.rng.choice(self.ECHO_SENTENCES).format(
+                    self.surface(ref, meeting, capital=True, echo=True))
+                self.plant(meeting, text)
 
     def plant_absence(self):
         topic = self.rng.choice(UNDISCUSSED)
@@ -455,12 +567,18 @@ class Corpus:
                 "summary": "Synthetic corpus of long meetings generated from a seed; nothing in it is real.",
                 "covers": [], "caseSegments": {}, "sources": sources,
                 "expected": {"entities": self.entities, "assertions": self.assertions,
-                             "mustNotAssert": self.forbidden, "mustNotMerge": []}}
+                             "mustNotAssert": self.forbidden, "mustNotMerge": []},
+                "identity": {"mentions": self.mentions}}
 
     def question_file(self):
         questions = [dict(item, citable=[citation(evidence) for evidence in item["citable"]]) for item in self.questions]
         return {"format": FORMAT_QUESTIONS, "version": 1,
                 "summary": "Synthetic questions over a generated corpus.", "questions": questions}
+
+
+def sentence_case(text):
+    """Upper-case only the first letter, so "the Data Platform team" opens a sentence as itself."""
+    return text[:1].upper() + text[1:]
 
 
 def ref(evidence):

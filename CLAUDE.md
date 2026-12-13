@@ -816,6 +816,29 @@ variants keep the pools large enough for 327 meetings at the default of one stor
 The corpus ID and every question ID carry `GENERATOR_VERSION`, so results from two generator versions are never compared by accident. The corpus is English only and its golden read is still perfect extraction, so it measures retrieval and token cost over
 long meetings, not extraction.
 
+### Identity evaluation (K0.4 / K7.6)
+
+The Ask evaluation compiles knowledge from the golden assertions, so real extraction never runs and no duplicate entity ever
+appears — it cannot measure the resolver. The identity holdout closes that: the v5 generator writes every entity's first mention
+as its canonical name and later ones as canonical, an alias or a misspelling (55/30/15 on storyline sentences, 40/35/25 on the
+three fact-free `echo` mentions each project and team gets in other meetings), and records every written surface in the fixture's
+`identity.mentions` ground truth. `.github/workflows/knowledge-identity-eval.yml` (`workflow_dispatch` only, `paid-evals`
+environment, the same provider keys) runs `KnowledgeIdentityEvalTests` with `KURN_IDENTITY_EVAL=1`: for each fixture that carries
+`identity` (`en-identity-mentions` in the golden set, or a generated corpus via `corpus_meetings`/`corpus_seed` through
+`KURN_ASK_EVAL_CORPUS`), `KnowledgeIdentityEvalRunner` runs the app's real `KnowledgeExtractionService` over each meeting in
+recording order — `plain` (nothing offered) and `known` (each pass offered the entities earlier meetings produced, selected by
+`KnowledgeKnownEntities.select` exactly as the coordinator does) — under the provider and model inputs, with one retry on a
+transport failure and a failed meeting excluded from the counts. Each extracted entity becomes a
+`KnowledgeIdentityHoldout.Observed` (the fixture segment IDs its assertions cite, its `kN` known-entity resolved) and is labelled
+against the ground truth by exact normalized equality only — labelling never uses the resolver's scoring, so a weak resolver
+cannot flatter its own measurement. `KnowledgeIdentityHoldout.report` then scores the resolver (`KnowledgeEntityResolver` under
+`.experimental`) over every cross-meeting same-kind pair: precision and recall per merge rule (`exactName`, `exactOrAlias`,
+`knownEntity`, `score>=` each threshold) overall and per kind, the coverage counts (observed, labelled, ambiguous, unknown,
+mentions covered), and the lowest score threshold reaching 0.98 precision. The job prints `[identity-eval]` lines (counts,
+thresholds, tokens), never a prompt, an extraction or a key, and there is no pass/fail threshold: runs are compared with each
+other. The scripted offline test in that suite runs in every CI. Auto-merge stays gated until this holdout meets its precision
+target; people stay manual regardless.
+
 ### Measuring accuracy (WER / DER)
 
 `KurnTests/Support/Evaluation/` implements the two standard metrics, so an
