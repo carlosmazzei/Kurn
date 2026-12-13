@@ -1252,7 +1252,11 @@ not. Items 3–7 are open.*
    current meeting by title (title is shown on screen, never logged).
 3. **Post-transcription enrichment**: a per-recording result line (Title ✓ Indexed
    ✓ Page ✗ tap for reason) that stays until seen, instead of a spinner that
-   disappears; failures also reach the capsule once.
+   disappears; failures also reach the capsule once. *Shipped:* `PostTranscriptionReport`
+   (KurnCore), `TranscriptionCoordinator.postTranscriptionReports` and
+   `PostTranscriptionResultLine` on the recording row (kept until tapped). *Open:* the
+   completion capsule, the `post_transcription` registry entry (needs an
+   `OperationScope` in the coordinator) and the UI test.
 4. **Transcription**: failure row carries the reason code in words and the
    suggested action (reuse `AppError.recoveryAction`); "completed with warnings"
    surfaces on the row as well as the transcript banner; resume attempts

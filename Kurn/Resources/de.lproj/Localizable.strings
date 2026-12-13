@@ -2049,3 +2049,11 @@
 "operation.batch.untitled" = "Besprechung ohne Titel";
 "operation.batch.retry" = "Nicht abgeschlossene erneut versuchen";
 "operation.batch.more" = "und %d weitere";
+"post_result.title" = "Titel";
+"post_result.index" = "Index";
+"post_result.page" = "Wiki";
+"post_result.knowledge" = "Wissen";
+"post_result.ok" = "✓";
+"post_result.failed" = "✗";
+"post_result.cancelled" = "gestoppt";
+"post_result.hint" = "Zeigt, warum ein Schritt nicht abgeschlossen wurde";

@@ -31,6 +31,17 @@ final class WikiCoordinator {
         case deferred(code: String)
         case failed(code: String)
 
+        /// The enrichment line's result for this outcome (OF2.3).
+        var postTranscriptionResult: PostTranscriptionResult {
+            switch self {
+            case .generated: .done
+            case .upToDate: .upToDate
+            case .notEligible(let reason): .skipped(code: reason.code)
+            case .deferred(let code): .skipped(code: code)
+            case .failed(let code): .failed(code: code)
+            }
+        }
+
         var isFailure: Bool {
             if case .failed = self { return true }
             return false

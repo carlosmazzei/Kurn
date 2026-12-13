@@ -149,6 +149,10 @@ struct RecordingSegmentRow: View {
                     .font(Theme.caption2)
                     .foregroundStyle(Theme.textTertiary)
             }
+        } else if let report = transcription?.postTranscriptionReport(for: recording) {
+            PostTranscriptionResultLine(report: report) {
+                transcription?.markPostTranscriptionSeen(for: recording)
+            }
         } else if !isLoaded, let enhancementProgress {
             EnhancementProgressView(progress: enhancementProgress)
         } else if recording.transcriptionStatus == .pending {
