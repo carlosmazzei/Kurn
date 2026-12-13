@@ -10,8 +10,8 @@ struct ModelCatalogDocumentTests {
     static let version = ModelCatalogDocument.bundledVersion
 
     static func json(version: String = version, format: String = "kurn.model-catalog", schema: Int = 1,
-                     models: String) -> Data {
-        Data(#"{"format":"\#(format)","schema":\#(schema),"version":"\#(version)","models":{\#(models)}}"#.utf8)
+                     models: String, extra: String = "") -> Data {
+        Data(#"{"format":"\#(format)","schema":\#(schema),"version":"\#(version)","models":{\#(models)}\#(extra)}"#.utf8)
     }
 
     static func rejection(_ data: Data) -> ModelCatalogDocument.ValidationError? {
@@ -119,24 +119,55 @@ struct ModelCatalogDocumentTests {
         #expect(ModelCatalogOverlay.current?.version == "2099-01-01")
     }
 
-    /// The document published in the repository reads, and states nothing that contradicts the
-    /// bundled catalogs it was written from.
-    @Test func thePublishedCatalogAgreesWithTheBundledOne() throws {
+    /// The compiled-in catalog is the document the repository publishes: `BundledModelCatalog` is
+    /// generated from it, so a stale copy would ship facts the published file no longer states.
+    @Test func theBundledCatalogIsThePublishedOne() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent(
             "../../../../catalog/model-catalog-v1.json").standardizedFileURL
-        let document = try ModelCatalogDocument.decode(try Data(contentsOf: url))
-        #expect(document.version >= ModelCatalogDocument.bundledVersion)
-        #expect(!document.models.isEmpty)
-        for (model, entry) in document.models {
-            if let bundled = ModelContextCatalog.bundledEntry(for: model) {
-                #expect(entry.contextTokens == bundled.tokens, "\(model)")
-                #expect(entry.maxOutputTokens == bundled.maxOutputTokens, "\(model)")
-                #expect(entry.limitKind == bundled.limitKind, "\(model)")
-            }
-            if let facts = ModelCapabilityCatalog.facts(for: model), facts.source == .catalog {
-                #expect(entry.tools == facts.facts.tools && entry.reasoning == facts.facts.reasoning
-                        && entry.imageInput == facts.facts.imageInput, "\(model)")
+        let published = try ModelCatalogDocument.decode(try Data(contentsOf: url))
+        #expect(published == ModelCatalogDocument.bundled)
+    }
+
+    @Test func theBundledCatalogIsCoherent() {
+        let bundled = ModelCatalogDocument.bundled
+        #expect(!bundled.models.isEmpty && !bundled.families.isEmpty)
+        for (id, provider) in bundled.providers {
+            // A default is a model the catalog can say something about.
+            if let model = provider.defaultModel {
+                #expect(bundled.entry(for: model)?.contextTokens != nil, "\(id) default \(model) has no window")
+                #expect(bundled.capabilities(for: model) != nil, "\(id) default \(model) has no capabilities")
+                #expect(bundled.pricing(for: model) != nil, "\(id) default \(model) has no price")
             }
         }
+        // Every windowed model also states its capabilities.
+        for (model, entry) in bundled.models where entry.contextTokens != nil {
+            #expect(bundled.capabilities(for: model) != nil, "\(model)")
+        }
+    }
+
+    @Test func aFamilyStatesCapabilitiesAndPricesButNeverAWindow() throws {
+        let document = try ModelCatalogDocument.decode(Self.json(models: #""kurn-test-a":{"price":{"input":1,"output":2}}"#,
+            extra: #","families":{"kurn-test":{"tools":"supported","price":{"input":3,"output":4}},"kurn-test-long":{"price":{"input":5,"output":6}}}"#))
+        // An exact entry wins; otherwise the longest family that states the fact.
+        #expect(document.pricing(for: "kurn-test-a")?.inputPerMillion == 1)
+        #expect(document.pricing(for: "kurn-test-long-1")?.inputPerMillion == 5)
+        #expect(document.pricing(for: "kurn-test-other")?.inputPerMillion == 3)
+        #expect(document.pricing(for: "unrelated") == nil)
+        // The longer family states no capability, so the shorter one answers for it.
+        #expect(document.capabilities(for: "kurn-test-long-1")?.entry.tools == .supported)
+        #expect(document.capabilities(for: "kurn-test-long-1")?.isFamily == true)
+        #expect(Self.rejection(Self.json(models: "", extra: #","families":{"kurn-test":{"context":300000}}"#))
+            == .outOfRange(model: "kurn-test", field: "context"))
+        #expect(Self.rejection(Self.json(models: "", extra: #","families":{"Kurn Test":{}}"#)) == .invalidModelID("Kurn Test"))
+    }
+
+    @Test func providersCarryTheirDefaultAndFallbackNames() throws {
+        let document = try ModelCatalogDocument.decode(Self.json(models: "",
+            extra: #","providers":{"acme":{"defaultModel":"vendor/model-1","fallbackModels":["b","a"]},"bare":{}}"#))
+        #expect(document.providers["acme"] == .init(defaultModel: "vendor/model-1", fallbackModels: ["b", "a"]))
+        #expect(document.providers["bare"] == .init(defaultModel: nil, fallbackModels: []))
+        #expect(Self.rejection(Self.json(models: "", extra: #","providers":{"a b":{}}"#)) == .invalidProvider("a b"))
+        #expect(Self.rejection(Self.json(models: "", extra: #","providers":{"acme":{"defaultModel":"has space"}}"#))
+            == .invalidProvider("acme"))
     }
 }
