@@ -1219,6 +1219,13 @@ started/ended); moving them onto `OperationScope` and a golden export file are l
 
 ### OF2 · Fix operation by operation (2–3 sprints, in this order)
 
+*Status (2026-12-13), CI-verified only: item 1 has its steps ("Reading the transcript", "Condensing N of M", "Writing the
+page"), the "Page ready" / "Already up to date" capsule and the reason row, through `OperationFeedbackBanner`. Item 2 is
+in for the Wiki bulk runs (`WikiCoordinator.lastBulkRun`, `WikiBulkResultSection`: counts, "Stopped after N of M — reason",
+the first failures with their reasons, "Retry the ones not done", kept until dismissed) and for the Knowledge backfill
+(item-by-item `OperationBatchReport` under the counts); "Open Health" and the current meeting title during a run are
+not. Items 3–7 are open.*
+
 1. **Meeting page (wiki)**: step text from the job checkpoint ("Reading
    transcript", "Condensing part 2 of 4", "Writing page"), completion capsule
    "Page ready · 3 min ago" or "Already up to date", reason row for every
