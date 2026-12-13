@@ -415,9 +415,9 @@ struct KnowledgeAskEvalRunner {
         return target
     }
 
-    /// The model a workflow input names for `target`. Blank means OpenAI's app default; the other vendors have no
-    /// current default in the app (theirs are retired models), so a blank is refused before any paid call
-    /// rather than spent on a request every question would fail.
+    /// The model a workflow input names for `target`. Blank means the app default of an OpenAI-compatible
+    /// provider; the eval wants an explicit choice for the other vendors, so a blank is refused before any
+    /// paid call rather than spent on a request the run never picked.
     static func model(from input: String, for target: LiveProviderSmokeTests.Target) throws -> String {
         let name = input.trimmingCharacters(in: .whitespaces)
         if !name.isEmpty { return name }

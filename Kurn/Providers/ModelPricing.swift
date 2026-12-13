@@ -37,18 +37,69 @@ enum ModelPricing {
     private static let rates: [(prefix: String, rate: Rate)] = [
         ("gpt-4o-mini", Rate(input: 0.15e-6, output: 0.6e-6, cacheRead: 0.5)),
         ("gpt-4o", Rate(input: 2.5e-6, output: 10e-6, cacheRead: 0.5)),
-        // developers.openai.com/api/docs/models/gpt-6.1-terra (2026-11-22): $1 in, $5 out, cached input 5%,
-        // 30-minute cache writes $1.25 (1.25×). Prompts over 272k input tokens cost more; not modelled.
+        ("gpt-4.1-mini", Rate(input: 0.4e-6, output: 1.6e-6, cacheRead: 0.25)),
+        ("gpt-4.1", Rate(input: 2e-6, output: 8e-6, cacheRead: 0.25)),
+        // developers.openai.com/api/docs/pricing (Standard, short context ≤272K; 2026-12-13).
+        // Prompts over 272k input tokens cost more; not modelled. The gpt-6 and gpt-5.6 families
+        // charge 30-minute cache writes at 1.25× input; gpt-5.5 and older list no cache write.
+        ("gpt-6.3-astra", Rate(input: 8e-6, output: 40e-6, cacheRead: 0.05, cacheWrite: 1.25)),
+        ("gpt-6.2-sol", Rate(input: 2e-6, output: 10e-6, cacheRead: 0.05, cacheWrite: 1.25)),
+        ("gpt-6.2-astra", Rate(input: 8e-6, output: 40e-6, cacheRead: 0.05, cacheWrite: 1.25)),
         ("gpt-6.1-terra", Rate(input: 1e-6, output: 5e-6, cacheRead: 0.05, cacheWrite: 1.25)),
-        ("gpt-5.4", Rate(input: 1.25e-6, output: 10e-6, cacheRead: 0.1)),
+        ("gpt-6.1-sol", Rate(input: 2e-6, output: 10e-6, cacheRead: 0.05, cacheWrite: 1.25)),
+        ("gpt-6-astra", Rate(input: 10e-6, output: 50e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("gpt-6-sol", Rate(input: 2e-6, output: 10e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("gpt-6-luna", Rate(input: 0.1e-6, output: 0.5e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("gpt-5.6-sol", Rate(input: 5e-6, output: 30e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("gpt-5.6-terra", Rate(input: 2e-6, output: 12e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("gpt-5.6-luna", Rate(input: 0.2e-6, output: 1.2e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("gpt-5.5", Rate(input: 5e-6, output: 30e-6, cacheRead: 0.1)),
+        ("gpt-5.4-mini", Rate(input: 0.75e-6, output: 4.5e-6, cacheRead: 0.1)),
+        ("gpt-5.4-nano", Rate(input: 0.2e-6, output: 1.25e-6, cacheRead: 0.1)),
+        ("gpt-5.4", Rate(input: 2.5e-6, output: 15e-6, cacheRead: 0.1)),
+        ("gpt-5.2", Rate(input: 1.75e-6, output: 14e-6, cacheRead: 0.1)),
+        ("gpt-5.1", Rate(input: 1.25e-6, output: 10e-6, cacheRead: 0.1)),
         ("gpt-5", Rate(input: 1.25e-6, output: 10e-6, cacheRead: 0.1)),
+        // platform.claude.com/docs/en/models/overview (2026-12-13): five-minute cache writes are
+        // 1.25× input for every Claude; cache reads are the stated fraction of input (10% default).
+        ("claude-fable-5-2", Rate(input: 8e-6, output: 40e-6, cacheRead: 0.025, cacheWrite: 1.25)),
+        ("claude-fable-5-1", Rate(input: 10e-6, output: 50e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("claude-opus-5-5", Rate(input: 4e-6, output: 20e-6, cacheRead: 0.05, cacheWrite: 1.25)),
+        ("claude-sonnet-5-5", Rate(input: 2e-6, output: 10e-6, cacheRead: 0.05, cacheWrite: 1.25)),
+        ("claude-haiku-5-5", Rate(input: 0.1e-6, output: 0.5e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("claude-opus-5", Rate(input: 5e-6, output: 25e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("claude-sonnet-5", Rate(input: 2e-6, output: 10e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("claude-opus-4", Rate(input: 5e-6, output: 25e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("claude-sonnet-4-6", Rate(input: 3e-6, output: 15e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        ("claude-haiku-4-5", Rate(input: 1e-6, output: 5e-6, cacheRead: 0.1, cacheWrite: 1.25)),
         ("claude-3-5-haiku", Rate(input: 0.8e-6, output: 4e-6, cacheRead: 0.1, cacheWrite: 1.25)),
         ("claude-3-5-sonnet", Rate(input: 3e-6, output: 15e-6, cacheRead: 0.1, cacheWrite: 1.25)),
         ("claude-opus", Rate(input: 15e-6, output: 75e-6, cacheRead: 0.1, cacheWrite: 1.25)),
         ("claude", Rate(input: 3e-6, output: 15e-6, cacheRead: 0.1, cacheWrite: 1.25)),
+        // ai.google.dev/gemini-api/docs/pricing (2026-12-13). The gemini-3.8-flash and
+        // gemini-3.6-flash rates are promotional through 2026-12-31; gemini-4-argon is deprecated
+        // 2026-12-15 and requests route to gemini-4-carbon. gemini-2.5-pro/flash are deprecated and
+        // route to gemini-3.8-flash and gemini-3.5-flash-lite respectively.
+        ("gemini-4-carbon", Rate(input: 4e-6, output: 20e-6, cacheRead: 0.05)),
+        ("gemini-4-neon", Rate(input: 3e-6, output: 15e-6, cacheRead: 0.05)),
+        ("gemini-4-hydrogen", Rate(input: 1.5e-6, output: 7.5e-6, cacheRead: 0.05)),
+        ("gemini-4-argon", Rate(input: 4e-6, output: 20e-6, cacheRead: 0.05)),
+        ("gemini-3.8-flash", Rate(input: 0.75e-6, output: 3.75e-6, cacheRead: 0.1)),
+        ("gemini-3.6-flash", Rate(input: 0.75e-6, output: 3.75e-6, cacheRead: 0.1)),
+        ("gemini-3.5-flash-lite", Rate(input: 0.3e-6, output: 2.5e-6, cacheRead: 0.1)),
+        ("gemini-3.1-flash-lite", Rate(input: 0.25e-6, output: 1.5e-6, cacheRead: 0.1)),
+        ("gemini-2.5-flash-lite", Rate(input: 0.1e-6, output: 0.4e-6, cacheRead: 0.1)),
         ("gemini-1.5-flash", Rate(input: 0.075e-6, output: 0.3e-6, cacheRead: 0.25)),
         ("gemini-1.5-pro", Rate(input: 1.25e-6, output: 5e-6, cacheRead: 0.25)),
         ("gemini", Rate(input: 1.25e-6, output: 5e-6, cacheRead: 0.25)),
+        // console.groq.com/docs/models (2026-12-13), developer plan list prices. The model is stored
+        // with or without the "openai/" vendor prefix, so both forms get a prefix.
+        ("openai/gpt-oss-120b", Rate(input: 0.33e-6, output: 0.71e-6)),
+        ("openai/gpt-oss-20b", Rate(input: 0.17e-6, output: 0.36e-6)),
+        ("gpt-oss-120b", Rate(input: 0.33e-6, output: 0.71e-6)),
+        ("gpt-oss-20b", Rate(input: 0.17e-6, output: 0.36e-6)),
+        // llama-3.3-70b-versatile and llama-3.1-8b-instant are Enterprise-only on Groq since their
+        // 2026-08-16 shutdown of the developer tier; kept for any stored selection still naming one.
         ("llama-3.3-70b", Rate(input: 0.59e-6, output: 0.79e-6)),
         ("llama-3.1-8b", Rate(input: 0.05e-6, output: 0.08e-6)),
         ("llama", Rate(input: 0.59e-6, output: 0.79e-6))

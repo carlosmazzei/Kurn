@@ -1,10 +1,10 @@
 import Foundation
 
-/// Bundled capacity facts, reviewed against official model cards on 2026-11-08.
+/// Bundled capacity facts, reviewed against official model cards on 2026-12-13.
 /// Availability still comes from the user's endpoint. No unrecognized future variant
 /// inherits a capacity just because its name begins with a familiar model name.
 public enum ModelContextCatalog {
-    public static let version = "2026-11-08"
+    public static let version = "2026-12-13"
 
     public struct Entry: Sendable, Equatable {
         public let tokens: Int
@@ -48,11 +48,13 @@ public enum ModelContextCatalog {
 
     private static let entries: [String: Entry] = {
         var result: [String: Entry] = [:]
-        for model in ["gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-5.4", "gpt-5.4-pro"] {
+        for model in ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6.1-sol",
+                      "gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra",
+                      "gpt-5.6-luna", "gpt-5.5", "gpt-5.4", "gpt-5.4-pro"] {
             result[model] = Entry(tokens: 1_050_000, maxOutputTokens: 128_000, limitKind: .combined,
                                   reference: "https://developers.openai.com/api/docs/models/\(model)")
         }
-        for model in ["gpt-5.4-mini", "gpt-5.2", "gpt-5.1", "gpt-5", "gpt-5-mini", "gpt-5-nano"] {
+        for model in ["gpt-5.4-mini", "gpt-5.4-nano", "gpt-5.2", "gpt-5.1", "gpt-5", "gpt-5-mini", "gpt-5-nano"] {
             result[model] = Entry(tokens: 400_000, maxOutputTokens: 128_000, limitKind: .combined,
                                   reference: "https://developers.openai.com/api/docs/models/\(model)")
         }
@@ -60,9 +62,25 @@ public enum ModelContextCatalog {
             result[model] = Entry(tokens: 1_047_576, maxOutputTokens: 32_768, limitKind: .combined,
                                   reference: "https://developers.openai.com/api/docs/models/\(model)")
         }
-        for model in ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.6-flash"] {
+        // platform.claude.com/docs/en/models/overview (2026-12-13): the four current models.
+        for model in ["claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"] {
+            result[model] = Entry(tokens: 1_000_000, maxOutputTokens: 128_000, limitKind: .input,
+                                  reference: "https://platform.claude.com/docs/en/models/overview")
+        }
+        // gemini-2.5-pro and gemini-2.5-flash are deprecated and route to gemini-3.8-flash and
+        // gemini-3.5-flash-lite; their entries stay because the IDs still resolve.
+        for model in ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.6-flash",
+                      "gemini-3.8-flash", "gemini-3.5-flash-lite"] {
             result[model] = Entry(tokens: 1_048_576, maxOutputTokens: 65_536, limitKind: .input,
                                   reference: "https://ai.google.dev/gemini-api/docs/models/\(model)")
+        }
+        for model in ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen"] {
+            result[model] = Entry(tokens: 1_048_576, maxOutputTokens: 65_536, limitKind: .combined,
+                                  reference: "https://ai.google.dev/gemini-api/docs/models/\(model)")
+        }
+        for model in ["gpt-oss-120b", "gpt-oss-20b"] {
+            result[model] = Entry(tokens: 131_072, maxOutputTokens: 65_536, limitKind: .input,
+                                  reference: "https://console.groq.com/docs/model/openai/\(model)")
         }
         result["llama-3.3-70b-versatile"] = Entry(
             tokens: 131_072, maxOutputTokens: 32_768, limitKind: .combined,

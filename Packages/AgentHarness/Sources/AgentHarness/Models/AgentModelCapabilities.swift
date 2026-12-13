@@ -110,11 +110,11 @@ public struct AgentReportedCapabilities: Codable, Sendable, Equatable {
     }
 }
 
-/// Bundled capability facts, reviewed against the vendors' model documentation on 2026-11-14.
+/// Bundled capability facts, reviewed against the vendors' model documentation on 2026-12-13.
 /// Exact entries come first; a family rule applies only to a prefix whose every current model shares
 /// the fact. Anything else stays `unknown`.
 public enum ModelCapabilityCatalog {
-    public static let version = "2026-11-14"
+    public static let version = "2026-12-13"
 
     struct Facts: Equatable {
         let tools: AgentModelCapabilities.Support
@@ -191,9 +191,15 @@ public enum ModelCapabilityCatalog {
     private static let entries: [String: Facts] = {
         var result: [String: Facts] = [:]
         let reasoningModel = Facts(tools: .supported, reasoning: .supported, imageInput: .supported)
-        for model in ["gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-5.4", "gpt-5.4-pro",
-                      "gpt-5.4-mini", "gpt-5.2", "gpt-5.1", "gpt-5", "gpt-5-mini", "gpt-5-nano",
-                      "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.6-flash"] {
+        for model in ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6.1-sol",
+                      "gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra",
+                      "gpt-5.6-luna", "gpt-5.5", "gpt-5.4", "gpt-5.4-pro",
+                      "gpt-5.4-mini", "gpt-5.4-nano", "gpt-5.2", "gpt-5.1", "gpt-5", "gpt-5-mini", "gpt-5-nano",
+                      "gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen",
+                      "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.6-flash",
+                      "gemini-3.8-flash", "gemini-3.5-flash-lite",
+                      "claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-sonnet-5-5",
+                      "claude-haiku-5-5", "claude-opus-5", "claude-sonnet-5"] {
             result[model] = reasoningModel
         }
         for model in ["gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano", "gpt-4o", "gpt-4o-mini"] {
@@ -201,6 +207,11 @@ public enum ModelCapabilityCatalog {
         }
         for model in ["o3", "o4-mini"] { result[model] = reasoningModel }
         result["llama-3.3-70b-versatile"] = Facts(tools: .supported, reasoning: .unsupported, imageInput: .unsupported)
+        // Groq's gpt-oss pair reasons and calls tools over text only; qwen3.8-27b also reads images.
+        for model in ["gpt-oss-120b", "gpt-oss-20b"] {
+            result[model] = Facts(tools: .supported, reasoning: .supported, imageInput: .unsupported)
+        }
+        result["qwen3.8-27b"] = reasoningModel
         // The first small reasoning model shipped without function calling or image input.
         result["o1-mini"] = Facts(tools: .unsupported, reasoning: .supported, imageInput: .unsupported)
         return result

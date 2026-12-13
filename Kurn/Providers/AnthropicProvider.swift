@@ -21,7 +21,7 @@ struct AnthropicProvider: LLMProvider {
     private let model: String
     private let apiVersion = "2023-06-01"
 
-    init(provider: AIProvider = .anthropic, apiKey: String, model: String = "claude-3-5-sonnet-latest", session: URLSession = .shared) {
+    init(provider: AIProvider = .anthropic, apiKey: String, model: String = "claude-sonnet-5-5", session: URLSession = .shared) {
         self.provider = provider
         self.apiKey = apiKey
         self.model = model
