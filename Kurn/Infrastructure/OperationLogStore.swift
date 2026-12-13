@@ -140,7 +140,11 @@ enum OperationLogStore {
 
     private static func resolveDirectory(_ directory: URL?) throws -> URL {
         let url = try location(directory)
-        if !FileManager.default.fileExists(atPath: url.path) {
+        var isDirectory: ObjCBool = false
+        if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) {
+            // Something that is not a folder holds the place: nothing can be logged there.
+            guard isDirectory.boolValue else { throw CocoaError(.fileWriteFileExists) }
+        } else {
             try FileManager.default.createDirectory(
                 at: url, withIntermediateDirectories: true,
                 attributes: [.protectionKey: RecordingProtection.protectionType]
