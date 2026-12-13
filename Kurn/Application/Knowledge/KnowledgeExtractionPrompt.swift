@@ -40,6 +40,8 @@ enum KnowledgeExtractionPrompt {
     Set knownEntity to one of their IDs only when the transcript clearly refers to that same entity, of the same kind;
     a shared first name or a generic word is not enough. It is a suggestion a person reviews, never a merge. Still
     write the entity's own name as said in this transcript, and omit knownEntity when unsure.
+    An entity is something a claim is about — a named project, team, person, system, deliverable, decision, risk,
+    metric or question; never mint a topic entity for a theme of general discussion that carries no attributed claim.
     """
 
     static var vocabulary: String {

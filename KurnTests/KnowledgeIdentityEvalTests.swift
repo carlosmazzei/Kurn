@@ -158,6 +158,59 @@ struct KnowledgeIdentityEvalTests {
         #expect(result.lines().contains { $0.contains("meeting=m1 failed=invalid_schema") })
     }
 
+    /// A reply that fails host validation on both attempts reports the validator's structural
+    /// path and the attempts the failing pass made — schema keys, never reply content.
+    @Test func theRunnerReportsTheRejectedPathAndAttempts() async throws {
+        let data = try Data(contentsOf: KnowledgeAskEvalFiles.fixtures
+            .appendingPathComponent("knowledge/en-identity-mentions.json"))
+        let fixture = try KnowledgeAskEvalFixture(data: data)
+        let truth = try #require(try Runner.truth(of: data))
+        let provider = ScriptedLLMProvider(chat: { call, _ in
+            if call.messages.first?.content.contains("Project Kestrel Lagoon is approved") == true {
+                return "{}"
+            }
+            return try Self.reply(to: call)
+        })
+        let runner = Runner(llm: provider, provider: .openAI, model: "scripted",
+                            sleep: { _ in })
+        let result = try await runner.run(fixture: fixture, truth: truth, variant: .plain)
+        #expect(result.outcomes[0].failed == "invalid_schema")
+        #expect(result.outcomes[0].failureDetail == "path=root: missing assertions attempts=2")
+        #expect(result.outcomes[1].failed == nil)
+        #expect(result.lines().contains {
+            $0.contains("meeting=m1 failed=invalid_schema path=root: missing assertions attempts=2")
+        })
+    }
+
+    /// A reply that under-declares its examined segments fails the meeting `incomplete_coverage`
+    /// and reports how many supplied segments were never examined.
+    @Test func theRunnerReportsTheMissingCoverageCount() async throws {
+        let data = try Data(contentsOf: KnowledgeAskEvalFiles.fixtures
+            .appendingPathComponent("knowledge/en-identity-mentions.json"))
+        let fixture = try KnowledgeAskEvalFixture(data: data)
+        let truth = try #require(try Runner.truth(of: data))
+        let provider = ScriptedLLMProvider(chat: { call, _ in
+            let content = try #require(call.messages.first?.content)
+            if content.contains("Project Kestrel Lagoon is approved") {
+                let data = try JSONSerialization.data(withJSONObject: [
+                    "version": 1, "entities": [], "assertions": [], "events": [],
+                    "examinedSegmentIDs": []
+                ])
+                return try #require(String(data: data, encoding: .utf8))
+            }
+            return try Self.reply(to: call)
+        })
+        let runner = Runner(llm: provider, provider: .openAI, model: "scripted",
+                            sleep: { _ in })
+        let result = try await runner.run(fixture: fixture, truth: truth, variant: .plain)
+        #expect(result.outcomes[0].failed == "incomplete_coverage")
+        #expect(result.outcomes[0].failureDetail?.hasPrefix("missing=") == true)
+        #expect(result.outcomes[1].failed == nil)
+        #expect(result.lines().contains {
+            $0.contains("meeting=m1 failed=incomplete_coverage missing=")
+        })
+    }
+
     @Test func fixtureDiscoveryAndTruthDecoding() throws {
         let names = try Runner.fixtureNames()
         #expect(names == ["en-identity-mentions"])

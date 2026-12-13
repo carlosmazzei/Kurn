@@ -71,12 +71,15 @@ struct KnowledgeExtractionService: Sendable {
         budget: ContextBudget,
         authorization: @Sendable () async -> KnowledgeExtractionAuthorization,
         model: String? = nil,
-        onPass: (@Sendable (_ completed: Int, _ total: Int) async -> Void)? = nil
+        onPass: (@Sendable (_ completed: Int, _ total: Int) async -> Void)? = nil,
+        /// Diagnostics the run may keep: the validator's structural code and path on each rejected
+        /// reply, and the missing-segment count when coverage fails — schema names only, no content.
+        onRejection: (@Sendable (_ code: String, _ detail: String) -> Void)? = nil
     ) async throws -> Result {
         let tally = Tally()
         var result = try await Tally.$current.withValue(tally) {
             try await extractPasses(segments: segments, language: language, context: context, llm: llm,
-                budget: budget, authorization: authorization, model: model, onPass: onPass)
+                budget: budget, authorization: authorization, model: model, onPass: onPass, onRejection: onRejection)
         }
         result.usage = tally.usage.total
         result.discardedFacts = tally.discardedFacts
@@ -87,7 +90,8 @@ struct KnowledgeExtractionService: Sendable {
     private func extractPasses(
         segments: [TranscriptSegment], language: String, context: KnowledgeExtractionContext, llm: any LLMProvider,
         budget: ContextBudget, authorization: @Sendable () async -> KnowledgeExtractionAuthorization,
-        model: String?, onPass: (@Sendable (_ completed: Int, _ total: Int) async -> Void)?
+        model: String?, onPass: (@Sendable (_ completed: Int, _ total: Int) async -> Void)?,
+        onRejection: (@Sendable (_ code: String, _ detail: String) -> Void)? = nil
     ) async throws -> Result {
         try Task.checkCancellation()
         try await authorize(llm, authorization)
@@ -105,16 +109,18 @@ struct KnowledgeExtractionService: Sendable {
             for: llm.provider, modelOutputLimit: model.flatMap(ModelContextCatalog.maxOutputTokens(for:)))
         let groups = try plan(sources, context: context, budget: budget, outputTokens: options.maxOutputTokens)
         let initial = try await runGroups(groups, context: context, revision: revision, llm: llm,
-            authorization: authorization, remainingPasses: 64, options: options, onPass: onPass)
+            authorization: authorization, remainingPasses: 64, options: options, onPass: onPass, onRejection: onRejection)
         let examined = Set(initial.documents.flatMap(\.examinedSegmentIDs))
         // Explicit coverage of all anchors implies start/middle/end coverage.
         // Apply the same input AND output planning to the one targeted round.
         let missing = sources.filter { !examined.contains($0.id) }
         let targeted = try missing.isEmpty ? [] : plan(missing, context: context, budget: budget, outputTokens: options.maxOutputTokens)
         let recovery = try await runGroups(targeted, context: context, revision: revision, llm: llm,
-            authorization: authorization, remainingPasses: 64 - initial.attempts, options: options)
+            authorization: authorization, remainingPasses: 64 - initial.attempts, options: options, onRejection: onRejection)
         let passes = initial.documents + recovery.documents
-        guard Set(passes.flatMap(\.examinedSegmentIDs)).count == sources.count else {
+        let unexamined = sources.count - Set(passes.flatMap(\.examinedSegmentIDs)).count
+        guard unexamined == 0 else {
+            onRejection?("incomplete_coverage", "missing=\(unexamined)")
             throw KnowledgeExtractionServiceError.incompleteCoverage
         }
         let strategy: Strategy = groups.count == 1 && !initial.wasSplit ? .fullContext : .blocks
@@ -147,14 +153,16 @@ struct KnowledgeExtractionService: Sendable {
         _ groups: [[KnowledgeExtractionPrompt.Source]], context: KnowledgeExtractionContext,
         revision: KnowledgeTranscriptRevision, llm: any LLMProvider,
         authorization: @Sendable () async -> KnowledgeExtractionAuthorization, remainingPasses: Int, options: TextGenerationOptions,
-        onPass: (@Sendable (Int, Int) async -> Void)? = nil
+        onPass: (@Sendable (Int, Int) async -> Void)? = nil,
+        onRejection: (@Sendable (_ code: String, _ detail: String) -> Void)? = nil
     ) async throws -> Batch {
         guard groups.count <= remainingPasses else { throw KnowledgeExtractionServiceError.requestLimit }
         var result = Batch()
         for (index, group) in groups.enumerated() {
             result.attempts += 1
             do {
-                result.documents.append(try await run(group, context: context, revision: revision, llm: llm, authorization: authorization, options: options))
+                result.documents.append(try await run(group, context: context, revision: revision, llm: llm,
+                    authorization: authorization, options: options, onRejection: onRejection))
             } catch AppError.generationTruncated {
                 // One split only, preserving original anchors. A single huge
                 // segment or a second truncation fails explicitly, never loops.
@@ -167,7 +175,8 @@ struct KnowledgeExtractionService: Sendable {
                 let middle = group.count / 2
                 for half in [Array(group[..<middle]), Array(group[middle...])] {
                     result.attempts += 1
-                    result.documents.append(try await run(half, context: context, revision: revision, llm: llm, authorization: authorization, options: options))
+                    result.documents.append(try await run(half, context: context, revision: revision, llm: llm,
+                        authorization: authorization, options: options, onRejection: onRejection))
                 }
             }
             await onPass?(index + 1, groups.count)
@@ -203,7 +212,8 @@ struct KnowledgeExtractionService: Sendable {
     private func run(
         _ sources: [KnowledgeExtractionPrompt.Source], context: KnowledgeExtractionContext,
         revision: KnowledgeTranscriptRevision, llm: any LLMProvider,
-        authorization: @Sendable () async -> KnowledgeExtractionAuthorization, options: TextGenerationOptions
+        authorization: @Sendable () async -> KnowledgeExtractionAuthorization, options: TextGenerationOptions,
+        onRejection: (@Sendable (_ code: String, _ detail: String) -> Void)? = nil
     ) async throws -> KnowledgeExtraction {
         try Task.checkCancellation()
         try await authorize(llm, authorization)
@@ -265,6 +275,7 @@ struct KnowledgeExtractionService: Sendable {
                 // Structural path only (schema key names and indices), never
                 // model text — safe to log publicly and to send in the repair.
                 let location = KnowledgeExtractionShape.diagnose(data) ?? Self.decodingPath(data) ?? "content"
+                onRejection?(error.rawValue, location)
                 AppLog.knowledge.atError.error("knowledge extraction pass rejected attempt=\(attempt + 1, privacy: .public) elapsed=\(elapsed, privacy: .public)s replyBytes=\(data.count, privacy: .public) code=\(error.rawValue, privacy: .public) at=\(location, privacy: .public)")
                 guard attempt == 0 else { throw error }
                 diagnostic = "\nThe previous response failed host validation (\(error.rawValue) at \(location)). "
