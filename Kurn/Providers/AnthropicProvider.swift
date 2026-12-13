@@ -16,6 +16,15 @@ struct AnthropicProvider: LLMProvider {
     /// The chat's chosen reasoning level for agent turns (`ChatReasoningPreference`); nil keeps the default.
     var reasoning: AgentReasoningLevel?
 
+    /// The ceiling a non-streaming Messages request may put on `max_tokens`.
+    /// Anthropic refuses non-streaming calls whose `max_tokens` could run past
+    /// ten minutes — for a 128k-output model that threshold is 21,333 tokens
+    /// ("Streaming is required for operations that may take longer than 10
+    /// minutes"), an HTTP 400. A larger caller-supplied limit (e.g. the
+    /// extraction options' 32,768 once the catalog reports 128k) is clamped
+    /// here; the streaming path is untouched.
+    static let nonStreamingMaxOutputTokens = 16_384
+
     private let apiKey: String
     private let session: URLSession
     private let model: String
@@ -37,7 +46,7 @@ struct AnthropicProvider: LLMProvider {
             timeout: LLMHTTP.summaryTimeout,
             body: [
                 "model": model,
-                "max_tokens": LLMHTTP.summaryMaxOutputTokens,
+                "max_tokens": Self.nonStreamingMaxTokens(LLMHTTP.summaryMaxOutputTokens),
                 "system": systemPrompt,
                 "messages": [
                     ["role": "user", "content": userPrompt]
@@ -118,7 +127,7 @@ struct AnthropicProvider: LLMProvider {
             timeout: options.timeout,
             body: [
                 "model": model,
-                "max_tokens": options.maxOutputTokens,
+                "max_tokens": Self.nonStreamingMaxTokens(options.maxOutputTokens),
                 "system": Self.systemField(systemPrompt, options),
                 "messages": wire
             ]
@@ -152,6 +161,12 @@ struct AnthropicProvider: LLMProvider {
     }
 
     // MARK: - Helpers
+
+    /// `max_tokens` for a non-streaming request, clamped to the vendor's
+    /// ten-minute-operation ceiling (`nonStreamingMaxOutputTokens`).
+    private static func nonStreamingMaxTokens(_ requested: Int) -> Int {
+        min(requested, nonStreamingMaxOutputTokens)
+    }
 
     /// A Messages API request with Anthropic's auth + version headers.
     private func makeRequest(timeout: TimeInterval, body: [String: Any]) throws -> URLRequest {
