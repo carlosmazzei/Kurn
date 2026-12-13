@@ -1619,6 +1619,8 @@
 "knowledge.review.replacement_detail" = "A later passage names someone or something else for the same role. Nothing was changed: check whether it replaced the earlier one or both still hold.";
 "knowledge.review.history" = "History";
 "knowledge.review.automatic" = "Linked automatically";
+"knowledge.review.rule_name" = "Same name";
+"knowledge.review.rule_alias" = "Same alias";
 "knowledge.review.undone" = "Merge undone";
 "knowledge.review.undo" = "Undo merge";
 "knowledge.review.kept_separate" = "Kept separate";
@@ -1646,7 +1648,7 @@
 "knowledge.settings.pause" = "Pause Wiki compilation";
 "knowledge.settings.export" = "Allow exporting Wiki as JSON";
 "knowledge.settings.auto_links" = "Link same-name entities automatically";
-"knowledge.settings.auto_links_footer" = "Entities with exactly the same name and kind across your meetings are linked without review; people are never linked automatically. Every automatic link is listed in Review and can be undone.";
+"knowledge.settings.auto_links_footer" = "Entities with exactly the same name and kind across your meetings — or an alias one of them already carries — are linked without review; people are never linked automatically. Every automatic link is listed in Review and can be undone.";
 "knowledge.settings.provider" = "Processing provider";
 "knowledge.settings.unavailable" = "On-device processing is unavailable";
 "knowledge.settings.use_local" = "Use on-device processing";

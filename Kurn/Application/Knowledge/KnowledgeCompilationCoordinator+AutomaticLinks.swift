@@ -33,7 +33,7 @@ extension KnowledgeCompilationCoordinator {
                     authorization: { [weak self] in await self?.linkingAuthorization(meetingIDs: read.meetingIDs) ?? .denied })
                 _ = try await store.mergeEntities(
                     KnowledgeEntityMergeRequest(operationID: UUID(), sourceID: link.sourceID, targetID: link.targetID,
-                                                snapshot: snapshot, origin: .automaticExactName),
+                                                snapshot: snapshot, origin: link.rule.origin),
                     authorization: { [weak self] in await self?.linkingAuthorization(meetingIDs: read.meetingIDs) ?? .denied })
                 applied += 1
             } catch is CancellationError {
@@ -54,6 +54,16 @@ extension KnowledgeCompilationCoordinator {
     private func linkingAuthorization(meetingIDs: Set<UUID>) -> KnowledgeEntityResolutionAuthorization {
         let source = browserReadAuthorization(meetingIDs: meetingIDs)
         return KnowledgeEntityResolutionAuthorization(extraction: source.extraction, meetingIDs: source.meetingIDs)
+    }
+}
+
+extension KnowledgeAutomaticLinking.Rule {
+    /// The audit origin recording which rule proposed the link.
+    var origin: KnowledgeEntityMergeOrigin {
+        switch self {
+        case .exactName: return .automaticExactName
+        case .exactAlias: return .automaticExactAlias
+        }
     }
 }
 

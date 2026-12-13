@@ -32,7 +32,17 @@ struct AutomaticLinkingIntegrationTests {
 
     /// A meeting with one recording/transcript committed through the real
     /// canonical boundary, each entry minting one entity with one assertion.
+    private struct Seed {
+        let name: String
+        let kind: KnowledgeEntityKind
+        var aliases: [String] = []
+    }
+
     private func commit(_ fx: Fixture, title: String, entities: [(name: String, kind: KnowledgeEntityKind)]) async throws -> Meeting {
+        try await commit(fx, title: title, seeded: entities.map { Seed(name: $0.name, kind: $0.kind) })
+    }
+
+    private func commit(_ fx: Fixture, title: String, seeded entities: [Seed]) async throws -> Meeting {
         let context = fx.container.mainContext
         let meeting = Meeting(title: title)
         context.insert(meeting)
@@ -51,7 +61,7 @@ struct AutomaticLinkingIntegrationTests {
         let anchor = segment.id.uuidString.lowercased()
         let wire: [String: Any] = ["version": 1,
             "entities": entities.enumerated().map { ["ref": "e\($0.offset)", "kind": $0.element.kind.rawValue,
-                "name": $0.element.name, "aliases": []] },
+                "name": $0.element.name, "aliases": $0.element.aliases] },
             "assertions": entities.indices.map { ["ref": "a\($0)", "subject": "e\($0)", "predicate": "hasStatus",
                 "value": ["type": "enum", "value": "open"], "modality": "reported", "polarity": "positive",
                 "claimKind": "internalStatusReport", "authorityStatus": "attributed", "confidence": "low",
@@ -71,7 +81,7 @@ struct AutomaticLinkingIntegrationTests {
     private func automaticMerges(_ fx: Fixture) throws -> [KnowledgeEntityReviewPayload.Merge] {
         try ModelContext(fx.container).fetch(FetchDescriptor<KnowledgeReview>()).compactMap {
             try? KnowledgeEntityResolutionRows.reviewPayload($0).merge
-        }.filter { $0.origin == .automaticExactName }
+        }.filter { $0.origin != .review }
     }
 
     private func values(_ fx: Fixture, meetingIDs: Set<UUID>) async throws -> [KnowledgeEntityResolutionValue] {
@@ -133,6 +143,27 @@ struct AutomaticLinkingIntegrationTests {
         await fx.coordinator.applyAutomaticExactLinks(meetingID: c.id, scope: "workspace")
         #expect(try automaticMerges(fx).isEmpty)
         #expect(try await kindCounts(fx, meetingIDs: [a.id, b.id, c.id], kind: .project) == 3)
+    }
+
+    @Test func anAliasOnTheExistingEntityLinksWithTheAliasOrigin() async throws {
+        let fx = try await fixture()
+        let a = try await commit(fx, title: "Example kickoff", seeded: [
+            Seed(name: "Project Kestrel Lagoon", kind: .project, aliases: ["Kestrel Lagoon"])])
+        fx.settings.knowledgeAutomaticExactLinks = true
+        let b = try await commit(fx, title: "Example follow-up",
+            entities: [("Kestrel Lagoon", .project), ("Project Kestrel Meadow", .project)])
+        await fx.coordinator.applyAutomaticExactLinks(meetingID: b.id, scope: "workspace")
+        let scope: Set<UUID> = [a.id, b.id]
+        let merges = try automaticMerges(fx)
+        #expect(merges.count == 1)
+        #expect(merges.first?.origin == .automaticExactAlias)
+        // The name link folds B's "Kestrel Lagoon" into A's project; the look-alike stays.
+        #expect(try await kindCounts(fx, meetingIDs: scope, kind: .project) == 2)
+        let inbox = try await fx.coordinator.readKnowledgeReview(meetingIDs: scope)
+        let merge = try #require(inbox.merges.first { $0.origin == .automaticExactAlias })
+        try await fx.coordinator.decideKnowledgeReview(.undo(merge.id), snapshot: inbox.snapshot)
+        #expect(try await kindCounts(fx, meetingIDs: scope, kind: .project) == 3)
+        #expect(try automaticMerges(fx).first?.undone != nil)
     }
 }
 }

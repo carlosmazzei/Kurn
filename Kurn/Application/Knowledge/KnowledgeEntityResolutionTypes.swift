@@ -35,11 +35,13 @@ struct KnowledgeEntityMutationSnapshot: Equatable, Sendable {
 }
 
 /// Who ordered a merge: a human in Review, or the host's automatic
-/// exact-name rule when the person turned it on (K7.6). Never the model.
+/// exact-name/exact-alias rule when the person turned it on (K7.6).
+/// Never the model.
 /// Stored audits written before the field existed decode as `.review`.
 enum KnowledgeEntityMergeOrigin: String, Codable, Sendable {
     case review
     case automaticExactName
+    case automaticExactAlias
 }
 
 struct KnowledgeEntityMergeRequest: Sendable {

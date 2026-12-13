@@ -1619,6 +1619,8 @@
 "knowledge.review.replacement_detail" = "Uma passagem posterior indica outra pessoa ou outro item para o mesmo papel. Nada foi alterado: verifique se substituiu o anterior ou se ambos continuam valendo.";
 "knowledge.review.history" = "Histórico";
 "knowledge.review.automatic" = "Vinculadas automaticamente";
+"knowledge.review.rule_name" = "Mesmo nome";
+"knowledge.review.rule_alias" = "Mesmo alias";
 "knowledge.review.undone" = "Merge desfeito";
 "knowledge.review.undo" = "Desfazer merge";
 "knowledge.review.kept_separate" = "Mantidas separadas";
@@ -1646,7 +1648,7 @@
 "knowledge.settings.pause" = "Pausar compilação da Wiki";
 "knowledge.settings.export" = "Permitir exportar a Wiki em JSON";
 "knowledge.settings.auto_links" = "Vincular itens com o mesmo nome automaticamente";
-"knowledge.settings.auto_links_footer" = "Itens com exatamente o mesmo nome e tipo nas suas reuniões são vinculados sem revisão; pessoas nunca são vinculadas automaticamente. Cada vínculo automático aparece em Revisar e pode ser desfeito.";
+"knowledge.settings.auto_links_footer" = "Itens com exatamente o mesmo nome e tipo nas suas reuniões — ou um alias que um deles já carrega — são vinculados sem revisão; pessoas nunca são vinculadas automaticamente. Cada vínculo automático aparece em Revisar e pode ser desfeito.";
 "knowledge.settings.provider" = "Provedor de processamento";
 "knowledge.settings.unavailable" = "O processamento local está indisponível";
 "knowledge.settings.use_local" = "Usar processamento local";

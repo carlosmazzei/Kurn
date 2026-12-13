@@ -2,9 +2,9 @@
 //  KnowledgeAutomaticLinkingTests.swift
 //  KurnCoreTests
 //
-//  The exact normalized-name link rule: people never link, ambiguity never
-//  links, case/diacritics fold, kinds never cross, and the result is
-//  order-independent.
+//  The automatic link rules: people never link, ambiguity never links,
+//  case/diacritics fold, kinds never cross, the result is order-independent,
+//  and the exact-name rule wins before the exact-alias rule is tried.
 //
 
 import Foundation
@@ -51,12 +51,79 @@ struct KnowledgeAutomaticLinkingTests {
         #expect(KnowledgeAutomaticLinking.exactNameLinks(new: [new], existing: [existing]).isEmpty)
     }
 
-    @Test func aliasesPlayNoPart() {
+    @Test func aliasesPlayNoPartInTheExactNameRule() {
         let existing = entity("Orion workspace", aliases: ["Project Orion"])
         let new = entity("Project Orion")
         #expect(KnowledgeAutomaticLinking.exactNameLinks(new: [new], existing: [existing]).isEmpty)
         let sameName = entity("Project Orion", aliases: ["Orion workspace"])
         #expect(KnowledgeAutomaticLinking.exactNameLinks(new: [new], existing: [sameName]).count == 1)
+    }
+
+    @Test func anAliasOnTheExistingSideLinks() {
+        let existing = entity("Orion workspace", aliases: ["Project Orion"])
+        let new = entity("Project Orion")
+        let links = KnowledgeAutomaticLinking.links(new: [new], existing: [existing])
+        #expect(links == [.init(sourceID: new.id, targetID: existing.id, rule: .exactAlias)])
+    }
+
+    @Test func anAliasOnTheNewSideLinksToAnExistingName() {
+        let existing = entity("Project Orion")
+        let new = entity("Orion workspace", aliases: ["project orion"])
+        let links = KnowledgeAutomaticLinking.links(new: [new], existing: [existing])
+        #expect(links == [.init(sourceID: new.id, targetID: existing.id, rule: .exactAlias)])
+    }
+
+    @Test func twoAliasesMatchingEachOtherLink() {
+        let existing = entity("Orion workspace", aliases: ["Orion"])
+        let new = entity("Orion programme", aliases: ["  orion "])
+        let links = KnowledgeAutomaticLinking.links(new: [new], existing: [existing])
+        #expect(links == [.init(sourceID: new.id, targetID: existing.id, rule: .exactAlias)])
+    }
+
+    @Test func anExactNameMatchWinsBeforeTheAliasRuleIsTried() {
+        let aliased = entity("Orion workspace", aliases: ["Project Orion"])
+        let named = entity("Project Orion")
+        let new = entity("project orion")
+        #expect(KnowledgeAutomaticLinking.links(new: [new], existing: [aliased, named])
+            == [.init(sourceID: new.id, targetID: named.id, rule: .exactName)])
+    }
+
+    @Test func twoAliasCandidatesLinkNothing() {
+        let a = entity("Orion workspace", aliases: ["Project Orion"])
+        let b = entity("Orion programme", aliases: ["project orion"])
+        let new = entity("Project Orion")
+        #expect(KnowledgeAutomaticLinking.links(new: [new], existing: [a, b]).isEmpty)
+    }
+
+    @Test func aPersonIsNeverAliasLinkedEither() {
+        let existing = entity("Alex Moreno", .person, aliases: ["Alex"])
+        let new = entity("Alex", .person)
+        #expect(KnowledgeAutomaticLinking.links(new: [new], existing: [existing]).isEmpty)
+    }
+
+    @Test func anAliasMatchAcrossKindsNeverLinks() {
+        let existing = entity("Orion workspace", .system, aliases: ["Project Orion"])
+        let new = entity("Project Orion", .metric)
+        #expect(KnowledgeAutomaticLinking.links(new: [new], existing: [existing]).isEmpty)
+    }
+
+    /// The rule's alias relation is the same one the resolver scores: the
+    /// rule must find exactly the pairs `knownReference` reports as an alias
+    /// match, and only those.
+    @Test func theAliasRuleAgreesWithTheResolversAliasRelation() throws {
+        let pairs: [(KnowledgeEntityResolutionValue, KnowledgeEntityResolutionValue)] = [
+            (entity("Orion workspace", aliases: ["Project Orion"]), entity("Project Orion")),
+            (entity("Orion workspace", aliases: ["Orion"]), entity("Orion programme", aliases: ["orion"])),
+            (entity("Orion workspace"), entity("Orion programme", aliases: ["orion workspace"])),
+            (entity("Orion workspace", aliases: ["Orion"]), entity("Orion programme")),
+            (entity("Orion workspace", aliases: ["Orion"]), entity("Project Orion", .metric))
+        ]
+        for (existing, new) in pairs {
+            let match = try KnowledgeEntityResolver.knownReference(new, target: existing, profile: .experimental)
+            let alias = match?.aliasMatch == true
+            let links = KnowledgeAutomaticLinking.links(new: [new], existing: [existing])
+            #expect(links == (alias ? [.init(sourceID: new.id, targetID: existing.id, rule: .exactAlias)] : []))
+        }
     }
 
     @Test func aNearNameIsNotAMatch() {

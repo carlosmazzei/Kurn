@@ -77,7 +77,7 @@ enum KnowledgeAutomaticLinkingRows {
         let introducedIDs = introduced.subtracting(earlier)
         let new = snapshot.entities.filter { introducedIDs.contains($0.id) }
         let existing = snapshot.entities.filter { !introducedIDs.contains($0.id) }
-        let links = KnowledgeAutomaticLinking.exactNameLinks(new: new, existing: existing)
+        let links = KnowledgeAutomaticLinking.links(new: new, existing: existing)
         return KnowledgeAutomaticLinkRead(links: links, meetingIDs: meetingIDs, snapshot: snapshot)
     }
 }
