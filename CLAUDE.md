@@ -3131,9 +3131,12 @@ empty state. See "Visual system" for the rule.
   automatic path is K7.6's `knowledgeAutomaticExactLinks` setting (off by
   default, held for the K0.4 holdout gate): after a commit it links a newly
   introduced entity to exactly one same-named existing entity of the same kind
-  (`KnowledgeAutomaticLinking.exactNameLinks`), never a person, through the same
-  audited/undoable merge rows a review decision uses (`origin: .automaticExactName`);
-  ambiguity stays in review. No other threshold or flag enables automatic linking.
+  (`KnowledgeAutomaticLinking.links`, rule `exactName`) or, when no name matches, to
+  exactly one whose aliases carry the new entity's name or vice versa (rule
+  `exactAlias`, the resolver's own alias relation), never a person, through the same
+  audited/undoable merge rows a review decision uses (`origin: .automaticExactName`
+  / `.automaticExactAlias`; the Review inbox's "Linked automatically" list says which);
+  ambiguity under either rule stays in review. No other threshold or flag enables automatic linking.
   Canonical commit retains separate UUIDs and stages `mergeCandidate` reviews in
   the same graph/provenance transaction. Candidate origins are restricted to the
   already-authorized meeting, compilation scope and current policy revision.

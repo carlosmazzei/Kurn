@@ -1619,6 +1619,8 @@
 "knowledge.review.replacement_detail" = "Un passage ultérieur désigne une autre personne ou un autre élément pour le même rôle. Rien n’a été modifié : vérifiez s’il a remplacé le précédent ou si les deux restent valables.";
 "knowledge.review.history" = "Historique";
 "knowledge.review.automatic" = "Liées automatiquement";
+"knowledge.review.rule_name" = "Même nom";
+"knowledge.review.rule_alias" = "Même alias";
 "knowledge.review.undone" = "Fusion annulée";
 "knowledge.review.undo" = "Annuler la fusion";
 "knowledge.review.kept_separate" = "Identités conservées séparément";
@@ -1646,7 +1648,7 @@
 "knowledge.settings.pause" = "Suspendre la compilation Wiki";
 "knowledge.settings.export" = "Autoriser l’export de Wiki en JSON";
 "knowledge.settings.auto_links" = "Lier automatiquement les entrées du même nom";
-"knowledge.settings.auto_links_footer" = "Les entrées portant exactement le même nom et le même type dans vos réunions sont liées sans révision ; les personnes ne sont jamais liées automatiquement. Chaque lien automatique figure dans Révision et peut être annulé.";
+"knowledge.settings.auto_links_footer" = "Les entrées portant exactement le même nom et le même type dans vos réunions — ou un alias que l'une d'elles porte déjà — sont liées sans révision ; les personnes ne sont jamais liées automatiquement. Chaque lien automatique figure dans Révision et peut être annulé.";
 "knowledge.settings.provider" = "Fournisseur de traitement";
 "knowledge.settings.unavailable" = "Le traitement local est indisponible";
 "knowledge.settings.use_local" = "Utiliser le traitement local";

@@ -122,11 +122,11 @@ struct KnowledgeReviewInboxView: View {
             ForEach(read.candidates.filter(\.isDismissed)) { candidate in candidateLink(candidate) }
             if !read.candidates.contains(where: \.isDismissed) { emptyCard }
         case .history:
-            let merges = read.merges.filter { $0.origin != .automaticExactName }
+            let merges = read.merges.filter { $0.origin == .review }
             ForEach(merges) { merge in mergeCard(merge, allowsMutation: read.allowsMutation) }
             if merges.isEmpty { emptyCard }
         case .automatic:
-            let merges = read.merges.filter { $0.origin == .automaticExactName }
+            let merges = read.merges.filter { $0.origin != .review }
             // The identifier marks the section, not the rows: an identifier on
             // a container propagates to its children and would mask each
             // row's "knowledge.review.undo" button identifier.
@@ -197,8 +197,14 @@ struct KnowledgeReviewInboxView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 KnowledgeIconWell(systemImage: "arrow.triangle.merge", tint: Theme.info)
-                Text(verbatim: merge.sourceName + " → " + merge.targetName)
-                    .font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: merge.sourceName + " → " + merge.targetName)
+                        .font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
+                    if merge.origin != .review {
+                        Text(KnowledgeReviewCopy.text(merge.origin == .automaticExactAlias ? "rule_alias" : "rule_name"))
+                            .font(Theme.caption).foregroundStyle(Theme.textSecondary)
+                    }
+                }
             }
             if merge.isUndone {
                 Text(KnowledgeReviewCopy.text("undone")).font(Theme.caption).foregroundStyle(Theme.textSecondary)
