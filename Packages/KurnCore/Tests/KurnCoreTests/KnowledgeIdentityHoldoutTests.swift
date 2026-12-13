@@ -37,10 +37,11 @@ private func row(_ report: Holdout.Report, _ rule: String,
 struct KnowledgeIdentityHoldoutLabellingTests {
 
     private let entities: [String: Holdout.Truth] = [
-        "e1": Holdout.Truth(name: "Project Kestrel Lagoon", aliases: ["Kestrel Lagoon"]),
-        "e2": Holdout.Truth(name: "Project Cedar Indigo", aliases: []),
-        "e7": Holdout.Truth(name: "Mercury", aliases: []),
-        "e8": Holdout.Truth(name: "Mercury", aliases: ["the Mercury review"])
+        "e1": Holdout.Truth(kind: .project, name: "Project Kestrel Lagoon", aliases: ["Kestrel Lagoon"]),
+        "e2": Holdout.Truth(kind: .project, name: "Project Cedar Indigo", aliases: []),
+        "e7": Holdout.Truth(kind: .project, name: "Mercury", aliases: []),
+        "e8": Holdout.Truth(kind: .project, name: "Mercury", aliases: ["the Mercury review"]),
+        "t9": Holdout.Truth(kind: .topic, name: "Cloud costs", aliases: [])
     ]
     private let mentions = [
         mention("m1", ["s1"], "e1", "Project Kestrel Lagoon", .canonical),
@@ -68,10 +69,42 @@ struct KnowledgeIdentityHoldoutLabellingTests {
         #expect(Holdout.label([entity], mentions: mentions, entities: entities)[entity.id] == .entity("e1"))
     }
 
-    @Test func aMentionInASegmentTheEntityDidNotCiteDoesNotLabel() {
-        // Same surface, but the only matching mention is in a segment this entity never cited.
+    @Test func anUncitedSegmentMentionFallsBackToTheTruthName() {
+        // The gated rules match nothing (the only matching mention is in a segment this entity never
+        // cited), so the name fallback labels it: the planted name singles out exactly one truth entity.
         let entity = observed("m2", .project, "Kestrel Lagoon", cites: ["s4"])
+        #expect(Holdout.label([entity], mentions: mentions, entities: entities)[entity.id] == .entity("e1"))
+    }
+
+    @Test func anEchoDerivedEntityWithNoCitedSegmentsLabelsByName() {
+        // Echo mentions carry no fact: the model mints "Project Beacon Zephyr" citing nothing,
+        // and the name alone singles out the planted entity.
+        let echo = observed("m2", .project, "Project Cedar Indigo", cites: [])
+        #expect(Holdout.label([echo], mentions: mentions, entities: entities)[echo.id] == .entity("e2"))
+        let alias = observed("m2", .project, "Kestrel Lagoon", cites: [])
+        #expect(Holdout.label([alias], mentions: mentions, entities: entities)[alias.id] == .entity("e1"))
+    }
+
+    @Test func aNameSharedByTwoTruthEntitiesIsAmbiguous() {
+        let entity = observed("m3", .project, "Mercury", cites: [])
+        #expect(Holdout.label([entity], mentions: mentions, entities: entities)[entity.id]
+                == .ambiguous(["e7", "e8"]))
+    }
+
+    @Test func aFillerNameAbsentFromTheTruthStaysUnknown() {
+        let entity = observed("m1", .topic, "Pipelines", cites: [])
         #expect(Holdout.label([entity], mentions: mentions, entities: entities)[entity.id] == .unknown)
+        // Kind-gated: the same written name planted as a topic does not label a project.
+        let project = observed("m1", .project, "Cloud costs", cites: [])
+        #expect(Holdout.label([project], mentions: mentions, entities: entities)[project.id] == .unknown)
+    }
+
+    @Test func aCitedSegmentLabelsBeforeTheTruthNameFallback() {
+        // Cites s9, whose mentions name e8 through its alias surface; the name fallback would also
+        // reach e1 through the entity's "Kestrel Lagoon" alias — the gated rule wins alone.
+        let entity = observed("m3", .project, "the Mercury review",
+                              aliases: ["Kestrel Lagoon"], cites: ["s9"])
+        #expect(Holdout.label([entity], mentions: mentions, entities: entities)[entity.id] == .entity("e8"))
     }
 
     @Test func twoDifferentRefsInCitedSegmentsAreAmbiguous() {

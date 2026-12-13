@@ -845,8 +845,13 @@ extracted entity becomes a
 `KnowledgeIdentityHoldout.Observed` (the fixture segment IDs its assertions cite, its `kN` known-entity resolved) and is labelled
 against the ground truth by exact normalized equality — plus a documented framing-word strip (`stripped(_:kind:)`: a leading
 "the", and the kind's own word at either end — "project" for projects, "team" for teams) as a second-chance equality, because
-models add and drop those words freely. Labelling never uses the resolver's scoring, so a weak resolver cannot flatter its own
-measurement. `KURN_IDENTITY_EVAL_DEBUG=1` (workflow input `debug_names`) prints each unlabelled observed name as an
+models add and drop those words freely. When the gated rules match nothing — echo mentions let the model mint an entity
+that cites no segment — a third rule tries the same equality (plus the strip) of the observed name or aliases against every
+truth entity's canonical name and aliases, gated to the same kind, and labels only when it singles out exactly one (planted
+names are unique by construction, so a collision is `ambiguous` and filler stays `unknown`). Labelling never uses the
+resolver's scoring, so a weak resolver cannot flatter its own
+measurement. The extraction stats line counts unlabelled `topic` entities apart as `unknown_topics` — the model mints them
+from generic filler and the truth never names them, so they are filler, not misses. `KURN_IDENTITY_EVAL_DEBUG=1` (workflow input `debug_names`) prints each unlabelled observed name as an
 `[identity-eval-debug]` line — the corpus is synthetic, so nothing real can appear, and the summary step filters them out. `KnowledgeIdentityHoldout.report` then scores the resolver (`KnowledgeEntityResolver` under
 `.experimental`) over every cross-meeting same-kind pair: precision and recall per merge rule (`exactName`, `exactOrAlias`,
 `knownEntity`, `score>=` each threshold) overall and per kind, the coverage counts (observed, labelled, ambiguous, unknown,

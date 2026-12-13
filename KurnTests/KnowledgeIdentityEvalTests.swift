@@ -158,7 +158,7 @@ struct KnowledgeIdentityEvalTests {
         #expect(truth.mentions.count == 5)
         #expect(truth.mentions.contains { $0.form == .alias && $0.surface == "Kestrel Lagoon" })
         #expect(truth.entities["e1"] == KnowledgeIdentityHoldout.Truth(
-            name: "Project Kestrel Lagoon", aliases: ["Kestrel Lagoon"]))
+            kind: .project, name: "Project Kestrel Lagoon", aliases: ["Kestrel Lagoon"]))
         // Variants: blank means both; a name that is not one is refused.
         #expect(try Runner.variants(from: "") == [.plain, .known])
         #expect(try Runner.variants(from: "known") == [.known])

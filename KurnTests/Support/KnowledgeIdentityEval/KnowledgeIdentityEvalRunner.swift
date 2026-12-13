@@ -30,6 +30,7 @@ struct KnowledgeIdentityEvalRunner {
     private struct RawTruth: Decodable {
         struct Entity: Decodable {
             let ref: String
+            let kind: KnowledgeEntityKind
             let name: String
             let aliases: [String]
         }
@@ -44,7 +45,7 @@ struct KnowledgeIdentityEvalRunner {
         let raw = try JSONDecoder().decode(RawTruth.self, from: data)
         guard let mentions = raw.identity?.mentions, !mentions.isEmpty else { return nil }
         return Truth(mentions: mentions, entities: Dictionary(uniqueKeysWithValues: raw.expected.entities.map {
-            ($0.ref, KnowledgeIdentityHoldout.Truth(name: $0.name, aliases: $0.aliases))
+            ($0.ref, KnowledgeIdentityHoldout.Truth(kind: $0.kind, name: $0.name, aliases: $0.aliases))
         }))
     }
 
@@ -104,10 +105,14 @@ struct KnowledgeIdentityEvalRunner {
             let output = outcomes.reduce(0) { $0 + $1.outputTokens }
             var result = ["[identity-eval] \(tag) meetings=\(meetings)"]
             result += report.lines(prefix: "[identity-eval] \(tag)")
+            // Unlabelled `topic`s are the filler the model mints from generic text, separate from
+            // real misses — counted apart so `unknown=` stops hiding real coverage.
+            let unknownTopics = observed.filter { $0.kind == .topic && labels[$0.id] == .unknown }.count
             result.append("[identity-eval] \(tag) extraction passes=\(outcomes.reduce(0) { $0 + $1.passes })"
                           + " failed_meetings=\(failed.count) mentions_covered=\(coveredMentions)"
                           + " input_tokens=\(input) output_tokens=\(output)"
-                          + " discarded_facts=\(outcomes.reduce(0) { $0 + $1.discardedFacts })")
+                          + " discarded_facts=\(outcomes.reduce(0) { $0 + $1.discardedFacts })"
+                          + " unknown_topics=\(unknownTopics)")
             for outcome in outcomes where !outcome.retries.isEmpty {
                 for (index, wait) in outcome.retries.enumerated() {
                     result.append("[identity-eval] \(tag) meeting=\(outcome.source)"

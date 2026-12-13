@@ -80,12 +80,14 @@ public enum KnowledgeIdentityHoldout {
         }
     }
 
-    /// A fixture entity's names as planted: canonical name and the alias forms the corpus lists for it.
+    /// A fixture entity as planted: its kind, canonical name and the alias forms the corpus lists for it.
     public struct Truth: Equatable, Sendable {
+        public let kind: KnowledgeEntityKind
         public let name: String
         public let aliases: [String]
 
-        public init(name: String, aliases: [String] = []) {
+        public init(kind: KnowledgeEntityKind = .project, name: String, aliases: [String] = []) {
+            self.kind = kind
             self.name = name
             self.aliases = aliases
         }
@@ -206,7 +208,14 @@ public enum KnowledgeIdentityHoldout {
     /// canonical name or listed aliases, so a model that writes the canonical name where the text had an
     /// alias still labels. When exact equality fails, both sides are compared once more through
     /// `stripped(_:kind:)` — a fixed word list, still equality, never the resolver's score. Two
-    /// different refs make it `ambiguous`; none makes it `unknown`.
+    /// different refs make it `ambiguous`; none makes it `unknown`. A third rule covers entities that
+    /// cite no segment — echo mentions let the model mint a name with no fact resting on it, so nothing
+    /// is cited: the same equality (plus the strip) is tried once more against every truth entity's
+    /// canonical name and aliases, and labels only when exactly one truth entity of the same kind
+    /// matches. That is safe on this corpus because planted names are unique by construction — a
+    /// collision can only be a same-name pair planted on purpose, and it labels `ambiguous` — while a
+    /// filler name that is not planted stays `unknown`. The segment-gated rules win whenever they
+    /// match: a cited segment names the entity the text means, over any name the truth happens to share.
     public static func label(_ observed: [Observed], mentions: [Mention],
                              entities: [String: Truth] = [:]) -> [UUID: Label] {
         struct Surfaced {
@@ -225,8 +234,8 @@ public enum KnowledgeIdentityHoldout {
         }
         var labels: [UUID: Label] = [:]
         for entity in observed {
-            let names = Set([entity.name] + entity.aliases)
-                .map(KnowledgeEntityResolver.normalizedName).filter { !$0.isEmpty }
+            let names = Set(([entity.name] + entity.aliases)
+                .map(KnowledgeEntityResolver.normalizedName).filter { !$0.isEmpty })
             let namesStripped = Set(names.map { stripped($0, kind: entity.kind) }.filter { !$0.isEmpty })
             let refs = Set(surfaced.compactMap { mention -> String? in
                 guard !mention.segments.isDisjoint(with: entity.citedSegmentIDs) else { return nil }
@@ -235,10 +244,24 @@ public enum KnowledgeIdentityHoldout {
                     .filter { !$0.isEmpty })
                 return namesStripped.isDisjoint(with: strippedMention) ? nil : mention.ref
             })
-            switch refs.count {
+            // Third rule: nothing cited (echo-derived entities cite no segment) — exact or stripped
+            // equality of the observed name/aliases against the truth entities' names and aliases,
+            // gated to the same kind, valid only when it singles out one truth entity.
+            let named = refs.isEmpty ? Set(entities.compactMap { element -> String? in
+                let (ref, truth) = element
+                guard truth.kind == entity.kind else { return nil }
+                var truthNames = [KnowledgeEntityResolver.normalizedName(truth.name)]
+                truthNames += truth.aliases.map(KnowledgeEntityResolver.normalizedName)
+                let truthNamesSet = Set(truthNames.filter { !$0.isEmpty })
+                if !names.isDisjoint(with: truthNamesSet) { return ref }
+                let truthStripped = Set(truthNamesSet.map { stripped($0, kind: entity.kind) }
+                    .filter { !$0.isEmpty })
+                return namesStripped.isDisjoint(with: truthStripped) ? nil : ref
+            }) : refs
+            switch named.count {
             case 0: labels[entity.id] = .unknown
-            case 1: labels[entity.id] = .entity(refs.first!)
-            default: labels[entity.id] = .ambiguous(refs.sorted())
+            case 1: labels[entity.id] = .entity(named.first!)
+            default: labels[entity.id] = .ambiguous(named.sorted())
             }
         }
         return labels
