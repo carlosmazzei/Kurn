@@ -103,6 +103,51 @@ struct KnowledgeIdentityEvalTests {
         }
     }
 
+    /// A 429 backs off through the runner's schedule (here recorded, not slept) and the meeting still
+    /// lands; the lines name the retries and the status.
+    @Test func theRunnerRetriesARateLimitedMeetingAndReportsTheBackoff() async throws {
+        let data = try Data(contentsOf: KnowledgeAskEvalFiles.fixtures
+            .appendingPathComponent("knowledge/en-identity-mentions.json"))
+        let fixture = try KnowledgeAskEvalFixture(data: data)
+        let truth = try #require(try Runner.truth(of: data))
+        final class Waits: @unchecked Sendable { var values: [TimeInterval] = [] }
+        let waits = Waits()
+        let provider = ScriptedLLMProvider(chat: { call, index in
+            if index < 2 { throw AppError.apiError(statusCode: 429, message: "rate limited") }
+            return try Self.reply(to: call)
+        })
+        let runner = Runner(llm: provider, provider: .openAI, model: "scripted",
+                            sleep: { waits.values.append($0) })
+        let result = try await runner.run(fixture: fixture, truth: truth, variant: .plain)
+        #expect(result.outcomes.allSatisfy { $0.failed == nil })
+        #expect(result.outcomes[0].retries == [20, 40])
+        #expect(waits.values == [20, 40])
+        let lines = result.lines()
+        #expect(lines.contains { $0.contains("meeting=m1 retry=1 after=20s status=429") })
+        #expect(lines.contains { $0.contains("meeting=m1 retry=2 after=40s status=429") })
+    }
+
+    /// A shape failure prints the error's case name, not its enum index.
+    @Test func theRunnerReportsAnInvalidSchemaFailureByName() async throws {
+        let data = try Data(contentsOf: KnowledgeAskEvalFiles.fixtures
+            .appendingPathComponent("knowledge/en-identity-mentions.json"))
+        let fixture = try KnowledgeAskEvalFixture(data: data)
+        let truth = try #require(try Runner.truth(of: data))
+        let provider = ScriptedLLMProvider(chat: { call, _ in
+            // Every pass over meeting one's segments throws the shape error; meeting two replies.
+            if call.messages.first?.content.contains("Project Kestrel Lagoon is approved") == true {
+                throw KnowledgeExtractionError.invalidSchema
+            }
+            return try Self.reply(to: call)
+        })
+        let runner = Runner(llm: provider, provider: .openAI, model: "scripted",
+                            sleep: { _ in })
+        let result = try await runner.run(fixture: fixture, truth: truth, variant: .plain)
+        #expect(result.outcomes[0].failed == "invalid_schema")
+        #expect(result.outcomes[1].failed == nil)
+        #expect(result.lines().contains { $0.contains("meeting=m1 failed=invalid_schema") })
+    }
+
     @Test func fixtureDiscoveryAndTruthDecoding() throws {
         let names = try Runner.fixtureNames()
         #expect(names == ["en-identity-mentions"])
@@ -145,6 +190,7 @@ struct KnowledgeIdentityEvalTests {
         }
         let runner = Runner(llm: KnowledgeAskEvalRunner.llm(target, key: key, model: model),
                             provider: target.provider, model: model)
+        let debug = Self.environment["KURN_IDENTITY_EVAL_DEBUG"] == "1"
         print("[identity-eval] provider=\(target.name) model=\(model) fixtures=\(names.joined(separator: ","))"
               + " variants=\(variants.map(\.rawValue).joined(separator: ","))")
         for name in names {
@@ -152,9 +198,22 @@ struct KnowledgeIdentityEvalTests {
                 .appendingPathComponent("knowledge/\(name).json"))
             let fixture = try KnowledgeAskEvalFixture(data: data)
             guard let truth = try Runner.truth(of: data) else { continue }
-            for variant in variants {
+            for (index, variant) in variants.enumerated() {
+                if index > 0 {
+                    // A `plain` pass can exhaust the vendor's per-minute token budget; give `known` a
+                    // fresh window instead of starting it already limited.
+                    print("[identity-eval] fixture=\(name) pause=60s reason=variant_rate_limit")
+                    try await runner.sleep(60)
+                }
                 let result = try await runner.run(fixture: fixture, truth: truth, variant: variant)
                 result.lines().forEach { print($0) }
+                if debug {
+                    // The corpus is synthetic, so nothing real can reach the log.
+                    for entity in result.observed where result.labels[entity.id]?.entity == nil {
+                        print("[identity-eval-debug] fixture=\(name) variant=\(variant.rawValue)"
+                              + " meeting=\(entity.meeting) kind=\(entity.kind.rawValue) name=\(entity.name)")
+                    }
+                }
             }
         }
     }

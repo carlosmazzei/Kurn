@@ -9,8 +9,9 @@ import Foundation
 /// `KnowledgeEntityResolver` on those pairs and reports precision/recall per merge rule and per score
 /// threshold — the numbers that gate automatic merging.
 ///
-/// Labelling never uses the resolver's scoring — only exact normalized equality — so a weak resolver cannot
-/// flatter its own measurement.
+/// Labelling never uses the resolver's scoring — only exact normalized equality, plus the fixed
+/// framing-word strip in `stripped(_:kind:)` as a second chance — so a weak resolver cannot flatter
+/// its own measurement.
 public enum KnowledgeIdentityHoldout {
 
     /// One planted mention, decoded from a fixture's `identity.mentions`.
@@ -179,11 +180,33 @@ public enum KnowledgeIdentityHoldout {
     /// The score thresholds measured as merge rules.
     public static let thresholds = [0.50, 0.60, 0.70, 0.75, 0.80, 0.90, 1.00]
 
+    /// The generic framing words `label` strips after `normalizedName` before its second-chance
+    /// comparison: a leading "the" for every kind, and the kind's own framing word at either end —
+    /// "project" for `.project`, "team" for `.team`. Extraction models add and drop these freely
+    /// ("the Kestrel Lagoon project" for a mention written "Project Kestrel Lagoon"); stripping them
+    /// keeps the comparison exact-equality still, never a score. Other kinds strip only "the".
+    public static func stripped(_ normalized: String, kind: KnowledgeEntityKind) -> String {
+        var name = normalized
+        if name.hasPrefix("the ") { name = String(name.dropFirst("the ".count)) }
+        let word: String? = switch kind {
+        case .project: "project"
+        case .team: "team"
+        default: nil
+        }
+        if let word {
+            if name.hasPrefix("\(word) ") { name = String(name.dropFirst(word.count + 1)) }
+            if name.hasSuffix(" \(word)") { name = String(name.dropLast(word.count + 1)) }
+        }
+        return name
+    }
+
     /// Labels every observed entity by exact normalized equality against the ground truth. An observed
     /// entity is `ref` when its normalized name or one of its normalized aliases equals the normalized
     /// surface of a mention whose segment is among its cited segments — or equals that mention entity's
     /// canonical name or listed aliases, so a model that writes the canonical name where the text had an
-    /// alias still labels. Two different refs make it `ambiguous`; none makes it `unknown`.
+    /// alias still labels. When exact equality fails, both sides are compared once more through
+    /// `stripped(_:kind:)` — a fixed word list, still equality, never the resolver's score. Two
+    /// different refs make it `ambiguous`; none makes it `unknown`.
     public static func label(_ observed: [Observed], mentions: [Mention],
                              entities: [String: Truth] = [:]) -> [UUID: Label] {
         struct Surfaced {
@@ -204,10 +227,13 @@ public enum KnowledgeIdentityHoldout {
         for entity in observed {
             let names = Set([entity.name] + entity.aliases)
                 .map(KnowledgeEntityResolver.normalizedName).filter { !$0.isEmpty }
+            let namesStripped = Set(names.map { stripped($0, kind: entity.kind) }.filter { !$0.isEmpty })
             let refs = Set(surfaced.compactMap { mention -> String? in
-                guard !mention.segments.isDisjoint(with: entity.citedSegmentIDs),
-                      !mention.names.isDisjoint(with: names) else { return nil }
-                return mention.ref
+                guard !mention.segments.isDisjoint(with: entity.citedSegmentIDs) else { return nil }
+                if !mention.names.isDisjoint(with: names) { return mention.ref }
+                let strippedMention = Set(mention.names.map { stripped($0, kind: entity.kind) }
+                    .filter { !$0.isEmpty })
+                return namesStripped.isDisjoint(with: strippedMention) ? nil : mention.ref
             })
             switch refs.count {
             case 0: labels[entity.id] = .unknown

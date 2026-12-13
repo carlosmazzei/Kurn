@@ -34,6 +34,10 @@ on:
         description: "Seed of the generated corpus: the same seed and size give the same meetings and questions"
         type: string
         default: "7"
+      debug_names:
+        description: "Print each unlabelled observed entity name as an [identity-eval-debug] line (synthetic corpus only): 1 = on"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -41,7 +45,7 @@ permissions:
 jobs:
   identity-eval:
     runs-on: macos-26
-    timeout-minutes: 150
+    timeout-minutes: 180
     # The provider keys live in the `paid-evals` GitHub Environment, which releases them only after its
     # reviewer approves and only to runs of `main`; a workflow that names them without declaring it is
     # refused by Tools/check_workflow_security.py (CLAUDE.md "CI supply chain").
@@ -99,6 +103,7 @@ jobs:
           TEST_RUNNER_KURN_ASK_EVAL_PROVIDER: ${{ inputs.provider }}
           TEST_RUNNER_KURN_ASK_EVAL_MODEL: ${{ inputs.model }}
           TEST_RUNNER_KURN_IDENTITY_EVAL_VARIANTS: ${{ inputs.variants }}
+          TEST_RUNNER_KURN_IDENTITY_EVAL_DEBUG: ${{ inputs.debug_names }}
         run: |
           set -o pipefail
           xcodebuild \
@@ -116,6 +121,6 @@ jobs:
           {
             echo "## Knowledge identity evaluation"
             echo '```'
-            grep -hE '\[identity-eval\]' "$RUNNER_TEMP/identity-eval.log" 2>/dev/null | sed -E 's/^.*(\[identity-eval\])/\1/' || echo "no measurements"
+            grep -hv '\[identity-eval-debug\]' "$RUNNER_TEMP/identity-eval.log" 2>/dev/null | grep -hE '\[identity-eval\]' | sed -E 's/^.*(\[identity-eval\])/\1/' || echo "no measurements"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
