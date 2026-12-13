@@ -110,16 +110,29 @@ public struct AgentReportedCapabilities: Codable, Sendable, Equatable {
     }
 }
 
-/// Bundled capability facts, reviewed against the vendors' model documentation on 2026-12-13.
+/// Bundled capability facts, read from the bundled catalog document (`catalog/model-catalog-v1.json`).
 /// Exact entries come first; a family rule applies only to a prefix whose every current model shares
 /// the fact. Anything else stays `unknown`.
 public enum ModelCapabilityCatalog {
-    public static let version = "2026-12-13"
+    public static var version: String { ModelCatalogDocument.bundled.version }
 
     struct Facts: Equatable {
         let tools: AgentModelCapabilities.Support
         let reasoning: AgentModelCapabilities.Support
         let imageInput: AgentModelCapabilities.Support
+
+        init(tools: AgentModelCapabilities.Support, reasoning: AgentModelCapabilities.Support,
+             imageInput: AgentModelCapabilities.Support) {
+            self.tools = tools
+            self.reasoning = reasoning
+            self.imageInput = imageInput
+        }
+
+        /// What a catalog entry states; a fact it leaves out is `unknown`.
+        init(_ entry: ModelCatalogDocument.Entry) {
+            self.init(tools: entry.tools ?? .unknown, reasoning: entry.reasoning ?? .unknown,
+                      imageInput: entry.imageInput ?? .unknown)
+        }
     }
 
     /// The snapshot for `model` on `api`. `reported` overrides what the catalog says about the same
@@ -154,8 +167,9 @@ public enum ModelCapabilityCatalog {
     static func facts(for model: String) -> (facts: Facts, source: AgentModelCapabilities.Source, version: String)? {
         let name = model.split(separator: "/").last.map { $0.trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
         guard !name.isEmpty else { return nil }
-        let bundled: (facts: Facts, source: AgentModelCapabilities.Source)? = exactEntry(name).map { ($0, .catalog) }
-            ?? families.filter({ name.hasPrefix($0.prefix) }).max(by: { $0.prefix.count < $1.prefix.count }).map { ($0.facts, .family) }
+        let bundled = ModelCatalogDocument.bundled.capabilities(for: name).map {
+            (facts: Facts($0.entry), source: $0.isFamily ? AgentModelCapabilities.Source.family : .catalog)
+        }
         if let remote = ModelCatalogOverlay.entry(for: name),
            remote.entry.tools != nil || remote.entry.reasoning != nil || remote.entry.imageInput != nil {
             let facts = Facts(tools: remote.entry.tools ?? bundled?.facts.tools ?? .unknown,
@@ -164,15 +178,6 @@ public enum ModelCapabilityCatalog {
             return (facts, .catalog, remote.provenance)
         }
         return bundled.map { ($0.facts, $0.source, version) }
-    }
-
-    private static func exactEntry(_ name: String) -> Facts? {
-        if let entry = entries[name] { return entry }
-        // Only a documented date-shaped snapshot suffix inherits an exact model's facts.
-        guard name.count > 11 else { return nil }
-        let suffix = String(name.suffix(11))
-        guard suffix.range(of: #"^-\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil else { return nil }
-        return entries[String(name.dropLast(11))]
     }
 
     /// The vendor's caching mechanism, which belongs to the API serving the model: a compatible
@@ -187,39 +192,4 @@ public enum ModelCapabilityCatalog {
         default: return .unknown
         }
     }
-
-    private static let entries: [String: Facts] = {
-        var result: [String: Facts] = [:]
-        let reasoningModel = Facts(tools: .supported, reasoning: .supported, imageInput: .supported)
-        for model in ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6.1-sol",
-                      "gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra",
-                      "gpt-5.6-luna", "gpt-5.5", "gpt-5.4", "gpt-5.4-pro",
-                      "gpt-5.4-mini", "gpt-5.4-nano", "gpt-5.2", "gpt-5.1", "gpt-5", "gpt-5-mini", "gpt-5-nano",
-                      "gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen",
-                      "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.6-flash",
-                      "gemini-3.8-flash", "gemini-3.5-flash-lite",
-                      "claude-fable-5-2", "claude-fable-5-1", "claude-opus-5-5", "claude-sonnet-5-5",
-                      "claude-haiku-5-5", "claude-opus-5", "claude-sonnet-5"] {
-            result[model] = reasoningModel
-        }
-        for model in ["gpt-4.1", "gpt-4.1-mini", "gpt-4.1-nano", "gpt-4o", "gpt-4o-mini"] {
-            result[model] = Facts(tools: .supported, reasoning: .unsupported, imageInput: .supported)
-        }
-        for model in ["o3", "o4-mini"] { result[model] = reasoningModel }
-        result["llama-3.3-70b-versatile"] = Facts(tools: .supported, reasoning: .unsupported, imageInput: .unsupported)
-        // Groq's gpt-oss pair reasons and calls tools over text only; qwen3.8-27b also reads images.
-        for model in ["gpt-oss-120b", "gpt-oss-20b"] {
-            result[model] = Facts(tools: .supported, reasoning: .supported, imageInput: .unsupported)
-        }
-        result["qwen3.8-27b"] = reasoningModel
-        // The first small reasoning model shipped without function calling or image input.
-        result["o1-mini"] = Facts(tools: .unsupported, reasoning: .supported, imageInput: .unsupported)
-        return result
-    }()
-
-    /// Claude 3 and later call tools and read images; extended thinking depends on the model. Other
-    /// families have members without tools (search, audio, image-generation variants), so they are
-    /// listed exactly instead.
-    private static let families: [(prefix: String, facts: Facts)] = ["claude-3", "claude-opus-", "claude-sonnet-", "claude-haiku-"]
-        .map { ($0, Facts(tools: .supported, reasoning: .unknown, imageInput: .supported)) }
 }
