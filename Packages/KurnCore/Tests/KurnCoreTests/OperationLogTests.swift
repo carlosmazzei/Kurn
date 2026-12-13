@@ -49,6 +49,15 @@ struct OperationLogTests {
         #expect(!first.contains(id.uuidString.prefix(8)))
     }
 
+    @Test func saltsAreFreshAndChangeTheReference() {
+        let first = LogReference.makeSalt()
+        let second = LogReference.makeSalt()
+        #expect(first != second)
+        #expect(!first.isEmpty)
+        let id = UUID()
+        #expect(LogReference.make(id, salt: first) != LogReference.make(id, salt: second))
+    }
+
     @Test func retentionKeepsNewestAndCurrent() {
         let files = (1...10).map { OperationLogFileInfo(name: "launch-\($0 < 10 ? "0" : "")\($0)", bytes: 100) }
         let doomed = OperationLogRetention.filesToDelete(files, keeping: "launch-10")
