@@ -207,14 +207,8 @@ struct MeetingKnowledgeView: View {
             KnowledgeFailureRow(
                 title: NSLocalizedString("knowledge.update.failed_title", comment: "Failure title"),
                 reason: compileError, retry: updateKnowledge)
-        } else if outcome != nil {
-            // The shared outcome presentation: the step while it runs, then the result, which leaves by
-            // itself when all is well and stays, with its reason and a retry, when the person may need to act.
-            OperationFeedbackBanner(
-                outcome: outcome,
-                onDismiss: { wiki.dismissOutcome(for: meeting.id) },
-                onRetry: canGenerateArticle ? generate : nil
-            )
+        } else if let outcome {
+            wikiOutcomeBanner(outcome)
         } else if let errorText = lastAttemptErrorText {
             // The Audio tab's failed-row shape: the reason on its own line in a grouped card and an icon-only retry.
             KnowledgeFailureRow(
@@ -223,6 +217,24 @@ struct MeetingKnowledgeView: View {
                 retry: canGenerateArticle ? generate : nil
             )
         }
+    }
+
+    /// The shared outcome presentation: the step while it runs, then the result, which leaves by itself when
+    /// all is well and stays, with its reason and a retry, when the person may need to act.
+    private func wikiOutcomeBanner(_ outcome: OperationOutcome) -> some View {
+        let meetingID = meeting.id
+        return OperationFeedbackBanner(
+            outcome: outcome,
+            onDismiss: { wiki.dismissOutcome(for: meetingID) },
+            onRetry: wikiRetryAction
+        )
+    }
+
+    /// The banner's retry, spelled out as a closure: a ternary between a method reference and nil made the
+    /// type checker give up on `statusRow`.
+    private var wikiRetryAction: (() -> Void)? {
+        guard canGenerateArticle else { return nil }
+        return { generate() }
     }
 
     /// "Writing the meeting page · <provider/model>" — the same resolution the
