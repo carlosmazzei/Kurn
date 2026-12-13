@@ -208,6 +208,58 @@ extension SwiftDataConcurrencySensitiveTests.KnowledgeWikiProjectionTests {
         #expect(try await publishPages(f, last).upserted == 0)
     }
 
+    /// K8.3: a merge folds the source's page into the target's and an undo restores it. The dirty set each one records is
+    /// closed over the merge group, so publishing the pending set after either ends at what a fresh full projection holds.
+    @Test func aMergeAndItsUndoPublishOnlyTheirGroupAndMatchTheFullProjection() async throws {
+        let f = try fixture(count: 2)
+        let auth = f.auth
+        try await compile(f, meetingID: f.meetings[0].id, withAction: true, withBlock: true)
+        try await compile(f, meetingID: f.meetings[1].id, withAction: true, withBlock: true)
+        let first = try await snapshot(f)
+        _ = try await f.store.publishPendingWikiPages(first, authorization: { auth })
+        let before = try KnowledgeWikiProjector.project(first.wiki)
+        let relation = try #require(first.wiki.facts.first { $0.objectID != nil })
+        let target = try #require(relation.objectID)
+        let merge = KnowledgeEntityResolutionAuthorization(extraction: auth.extraction, meetingIDs: f.ids)
+        let mutation = try await f.store.entityMutationSnapshot(meetingIDs: f.ids, scope: first.scope, authorization: { merge })
+        let operation = UUID()
+        _ = try await f.store.mergeEntities(.init(operationID: operation, sourceID: relation.subjectID, targetID: target, snapshot: mutation),
+                                            authorization: { merge })
+        #expect(try await f.store.pendingProjection() != nil)
+
+        func expectStoredEqualsFull(_ token: KnowledgeWikiProjectionSnapshot) async throws -> [KnowledgeWikiPage] {
+            let full = try KnowledgeWikiProjector.project(token.wiki)
+            #expect(try rows(f, try scopeKey(f, token)).count == full.count)
+            for page in full {
+                let stored = try #require(await f.store.storedWikiPage(entityID: page.entity.id, meetingIDs: f.ids, scope: token.scope,
+                                                                        authorization: { auth }))
+                #expect(stored.entity == page.entity && stored.sections == page.sections)
+            }
+            return full
+        }
+
+        let merged = try await snapshot(f)
+        let afterMerge = try KnowledgeWikiProjector.project(merged.wiki)
+        let mergeReceipt = try await f.store.publishPendingWikiPages(merged, authorization: { auth })
+        // The source's own page is gone and the target's now holds both; the pages outside the group were not rewritten.
+        #expect(mergeReceipt.deleted >= 1 && mergeReceipt.upserted >= 1)
+        #expect(mergeReceipt.upserted < afterMerge.count || afterMerge.count <= 2)
+        #expect(afterMerge.count < before.count)
+        #expect(try await f.store.pendingProjection() == nil)
+        _ = try await expectStoredEqualsFull(merged)
+
+        let undoToken = try await f.store.entityMutationSnapshot(meetingIDs: f.ids, scope: first.scope, authorization: { merge })
+        _ = try await f.store.undoEntityMerge(operationID: operation, snapshot: undoToken, authorization: { merge })
+        let restored = try await snapshot(f)
+        _ = try await f.store.publishPendingWikiPages(restored, authorization: { auth })
+        #expect(try await f.store.pendingProjection() == nil)
+        let afterUndo = try await expectStoredEqualsFull(restored)
+        #expect(afterUndo.count == before.count)
+        // Nothing is left to do, and a full rewrite changes no page.
+        #expect(try await f.store.publishPendingWikiPages(restored, authorization: { auth }).upserted == 0)
+        #expect(try await publishPages(f, restored).upserted == 0)
+    }
+
     @Test func aFailedPendingPublicationKeepsTheRevisionsPending() async throws {
         let f = try fixture(count: 2)
         try await compile(f, meetingID: f.meetings[0].id, withAction: true)
