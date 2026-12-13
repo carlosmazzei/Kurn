@@ -29,8 +29,22 @@ struct RecordingStatusLineTests {
         #expect(decide(.failed, error: error) == .failed(code: error.logCode, action: error.recoveryAction))
     }
 
-    @Test func aFailureAfterRelaunchHasNoReason() {
+    @Test func aFailureAfterRelaunchHasNoReasonUnlessTheStoreKeptItsCode() {
         #expect(decide(.failed) == .failed(code: nil, action: nil))
+        let kept = RecordingStatusLine.decide(
+            status: .failed, automaticResumeAttempts: 0, maximumAttempts: 3,
+            error: nil, persistedFailureCode: "disk_full", warningCount: 0
+        )
+        #expect(kept == .failed(code: "disk_full", action: nil))
+    }
+
+    @Test func theLiveErrorWinsOverTheStoredCode() {
+        let error = AppError.noAPIKey(provider: "x")
+        let line = RecordingStatusLine.decide(
+            status: .failed, automaticResumeAttempts: 0, maximumAttempts: 3,
+            error: error, persistedFailureCode: "old", warningCount: 0
+        )
+        #expect(line == .failed(code: error.logCode, action: error.recoveryAction))
     }
 
     @Test func warningsShowOnlyOnADoneTranscript() {

@@ -2076,3 +2076,4 @@
 "settings.compact.none_message" = "Parou antes de reencodar qualquer gravação. Suas gravações não foram alteradas.";
 "operation.reason.attachment.no_text" = "Anexado, mas sem texto legível; os resumos não conseguem usá-lo.";
 "operation.reason.attachment.text_truncated" = "Anexado, mas só o início do texto é usado.";
+"meetings.status.failed_code" = "Código do motivo: %@";

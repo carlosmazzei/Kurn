@@ -212,6 +212,25 @@ final class TranscriptionCoordinator {
     /// Operation name of the enrichment run in the log and the outcome shown for it.
     nonisolated static let postTranscriptionOperationName = "post_transcription"
 
+    nonisolated static let transcriptionOperationName = "transcription"
+
+    /// Failure codes read back from the reliability store, by opaque recording
+    /// reference, loaded once (the row asks on every render) and kept current as
+    /// failures are recorded. Lets a row say why after a relaunch (OF2.4).
+    private var persistedFailureCodes: [String: String]?
+
+    /// The code of this recording's last failed transcription, in this process
+    /// or an earlier one; nil when it has none.
+    func failureCode(for recording: Recording) -> String? {
+        if let error = errorsByRecording[recording.id] { return error.logCode }
+        if persistedFailureCodes == nil {
+            persistedFailureCodes = OperationFailureIndex.latestFailureCodes(
+                in: ReliabilityEventStore.recentEvents(), operation: Self.transcriptionOperationName
+            )
+        }
+        return persistedFailureCodes?[OperationLogStore.reference(for: recording.id)]
+    }
+
     /// The result to announce for `recording`, once: a failure reaches VoiceOver
     /// and the haptic a single time, not on every redraw of the row.
     func claimPostTranscriptionAnnouncement(for recording: Recording) -> OperationOutcome? {
@@ -310,7 +329,7 @@ final class TranscriptionCoordinator {
         let runID = OperationID()
         let startedAt = Date()
         AppLog.transcription.atNotice.notice("VM: transcribe requested id=\(recordingID, privacy: .public) engine=\(config.transcription.rawValue, privacy: .public)")
-        ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: "transcription", outcome: .started))
+        ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: Self.transcriptionOperationName, outcome: .started, subject: OperationLogStore.reference(for: recordingID)))
 
         cancelPostTranscriptionWork(for: recording.meeting?.id)
         transcribingIDs.insert(recordingID)
@@ -341,8 +360,9 @@ final class TranscriptionCoordinator {
                 // to one recording, not a `persist()`-shaped generic one.
                 errorsByRecording[recordingID] = .speechRecognitionDenied
                 ReliabilityLog.record(ReliabilityEvent(
-                    operationID: runID, operation: "transcription", outcome: .failed,
-                    elapsedSeconds: Date().timeIntervalSince(startedAt), code: AppError.speechRecognitionDenied.logCode
+                    operationID: runID, operation: Self.transcriptionOperationName, outcome: .failed,
+                    elapsedSeconds: Date().timeIntervalSince(startedAt), code: AppError.speechRecognitionDenied.logCode,
+                    subject: OperationLogStore.reference(for: recordingID)
                 ))
                 return
             }
@@ -443,8 +463,9 @@ final class TranscriptionCoordinator {
             try saveTranscript(output, for: recording)
             AppLog.transcription.atNotice.notice("VM: transcribe succeeded id=\(recordingID, privacy: .public) segments=\(output.segments.count, privacy: .public)")
             ReliabilityLog.record(ReliabilityEvent(
-                operationID: runID, operation: "transcription", outcome: .succeeded,
-                elapsedSeconds: Date().timeIntervalSince(startedAt)
+                operationID: runID, operation: Self.transcriptionOperationName, outcome: .succeeded,
+                elapsedSeconds: Date().timeIntervalSince(startedAt),
+                subject: OperationLogStore.reference(for: recordingID)
             ))
             appSettings?.recordTranscriptionEngineUsed(config.transcription)
             reviewPrompt?.noteSuccessfulMoment()
@@ -454,16 +475,18 @@ final class TranscriptionCoordinator {
         } catch is CancellationError {
             await drainEvents()
             ReliabilityLog.record(ReliabilityEvent(
-                operationID: runID, operation: "transcription", outcome: .cancelled,
-                elapsedSeconds: Date().timeIntervalSince(startedAt)
+                operationID: runID, operation: Self.transcriptionOperationName, outcome: .cancelled,
+                elapsedSeconds: Date().timeIntervalSince(startedAt),
+                subject: OperationLogStore.reference(for: recordingID)
             ))
             finishCancelled(recording, id: recordingID)
         } catch let appError as AppError {
             await drainEvents()
             if Self.isResumableCancellation(appError) {
                 ReliabilityLog.record(ReliabilityEvent(
-                    operationID: runID, operation: "transcription", outcome: .cancelled,
-                    elapsedSeconds: Date().timeIntervalSince(startedAt)
+                    operationID: runID, operation: Self.transcriptionOperationName, outcome: .cancelled,
+                    elapsedSeconds: Date().timeIntervalSince(startedAt),
+                    subject: OperationLogStore.reference(for: recordingID)
                 ))
                 finishCancelled(recording, id: recordingID)
             } else {
@@ -482,8 +505,9 @@ final class TranscriptionCoordinator {
                 // private-data profile, never in the default log stream.
                 AppLog.transcription.atError.error("VM: transcribe failed (AppError) id=\(recordingID, privacy: .public) context=\(context, privacy: .public) code=\(appError.logCode, privacy: .public) detail=\(appError.privateContext ?? "", privacy: .private)")
                 ReliabilityLog.record(ReliabilityEvent(
-                    operationID: runID, operation: "transcription", outcome: .failed,
-                    elapsedSeconds: Date().timeIntervalSince(startedAt), code: appError.logCode
+                    operationID: runID, operation: Self.transcriptionOperationName, outcome: .failed,
+                    elapsedSeconds: Date().timeIntervalSince(startedAt), code: appError.logCode,
+                    subject: OperationLogStore.reference(for: recordingID)
                 ))
             }
         } catch {
@@ -494,8 +518,9 @@ final class TranscriptionCoordinator {
             errorsByRecording[recordingID] = wrapped
             AppLog.transcription.atError.error("VM: transcribe failed id=\(recordingID, privacy: .public) code=\(wrapped.logCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
             ReliabilityLog.record(ReliabilityEvent(
-                operationID: runID, operation: "transcription", outcome: .failed,
-                elapsedSeconds: Date().timeIntervalSince(startedAt), code: wrapped.logCode
+                operationID: runID, operation: Self.transcriptionOperationName, outcome: .failed,
+                elapsedSeconds: Date().timeIntervalSince(startedAt), code: wrapped.logCode,
+                subject: OperationLogStore.reference(for: recordingID)
             ))
         }
     }

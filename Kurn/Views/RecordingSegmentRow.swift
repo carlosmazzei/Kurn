@@ -172,6 +172,7 @@ struct RecordingSegmentRow: View {
             automaticResumeAttempts: recording.automaticResumeAttempts,
             maximumAttempts: TranscriptionCoordinator.maxAutomaticResumeAttemptsWithoutProgress,
             error: transcription?.transcriptionError(for: recording),
+            persistedFailureCode: transcription?.failureCode(for: recording),
             warningCount: recording.transcript?.pipelineReport?.warnings.count ?? 0
         ) {
         case .none:
@@ -184,11 +185,17 @@ struct RecordingSegmentRow: View {
             Text(String(format: NSLocalizedString("meetings.status.queued_attempt", comment: "Queued to resume, attempt n of m"), attempt, total))
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
-        case .failed(_, let action):
+        case .failed(let code, let action):
             VStack(alignment: .leading, spacing: 2) {
                 Text(failureText)
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.destructive)
+                // After a relaunch only the fixed code survives, not the sentence.
+                if let code, transcription?.transcriptionError(for: recording) == nil {
+                    Text(String(format: NSLocalizedString("meetings.status.failed_code", comment: "Failure code kept after a relaunch"), code))
+                        .font(Theme.caption2)
+                        .foregroundStyle(Theme.textSecondary)
+                }
                 if let action {
                     Text(NSLocalizedString("meetings.status.next.\(action.rawValue)", comment: "Suggested next step after a failed transcription"))
                         .font(Theme.caption2)

@@ -2076,3 +2076,4 @@
 "settings.compact.none_message" = "在重新编码任何录音之前就已停止。您的录音未改动。";
 "operation.reason.attachment.no_text" = "已附加，但没有可读文本，摘要无法使用。";
 "operation.reason.attachment.text_truncated" = "已附加，但只使用文本的前一部分。";
+"meetings.status.failed_code" = "原因代码：%@";

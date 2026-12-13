@@ -1264,8 +1264,10 @@ not. Items 3–7 are open.*
    ("attempt 2 of 3") are shown while pending. *Shipped:* KurnCore's `RecordingStatusLine`
    decides the row (`RecordingSegmentRow.transcriptionResultLine`): a failure shows the
    in-memory error's reason and its recovery step, a resume names its attempt and a done
-   transcript with pipeline warnings says so. *Open:* a failure's reason is not persisted,
-   so after a relaunch the row says only that it failed; the UI test.
+   transcript with pipeline warnings says so. After a relaunch the row
+   keeps the fixed failure code (read back from the reliability store through
+   `OperationFailureIndex`, no schema change; the sentence and the recovery action stay in
+   memory only). *Open:* the UI test.
 5. **Summary and translation**: stage count for staged runs ("Condensing part 3
    of 8"), a visible note when the single pass fell back to staged because of a
    context overflow, translation progress, and reliability events for both.
