@@ -167,9 +167,18 @@ struct KnowledgeLibraryEntityView: View {
 
     private enum Phase { case loading, page(KnowledgeWikiPage), unavailable }
 
+    /// The scoped reader opened on the meetings the page was said in (K8.5).
+    private struct Explore: Identifiable {
+        let page: KnowledgeWikiPage
+        let scope: KnowledgeLibraryExplore.EntityScope
+        var id: UUID { page.entity.id }
+    }
+
     @Environment(KnowledgeCompilationCoordinator.self) private var coordinator
     @Environment(AppSettings.self) private var settings
     @State private var phase: Phase = .loading
+    @State private var explore: Explore?
+    private var isUnavailable: Bool { if case .unavailable = phase { return true }; return false }
 
     var body: some View {
         Group {
@@ -189,6 +198,37 @@ struct KnowledgeLibraryEntityView: View {
             }
         }
         .knowledgeReadingSurface()
+        .toolbar {
+            if case let .page(page) = phase {
+                let scope = KnowledgeLibraryExplore.scope(for: page)
+                if !scope.meetingIDs.isEmpty {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            explore = Explore(page: page, scope: scope)
+                        } label: {
+                            Label(NSLocalizedString("knowledge.library.explore", comment: "Explore relations"),
+                                  systemImage: "point.3.connected.trianglepath.dotted")
+                        }
+                        .accessibilityIdentifier("knowledge.library.explore")
+                    }
+                }
+            }
+        }
+        .sheet(item: $explore) { item in
+            KnowledgeBrowserView(meetingIDs: item.scope.meetingIDs, initialEntityID: item.page.entity.id,
+                                 showsDone: true,
+                                 scopeLabel: item.scope.omitted > 0
+                                     ? String(format: NSLocalizedString("knowledge.library.capped",
+                                                                        comment: "Newest meetings only"),
+                                              item.scope.meetingIDs.count)
+                                     : "")
+        }
+        .onChange(of: settings.knowledgeEnabled) { _, enabled in
+            if !enabled { explore = nil }
+        }
+        .onChange(of: isUnavailable) { _, unavailable in
+            if unavailable { explore = nil }
+        }
         .task(id: entityID) {
             guard settings.knowledgeEnabled else { phase = .unavailable; return }
             do {
