@@ -119,7 +119,10 @@ struct RecordingCompactionViewModelTests {
         viewModel.start(targetBitRate: Self.target)
         await Self.waitUntilIdle(viewModel)
 
-        #expect(viewModel.result?.kind == .nothingToDo)
+        // The rows were candidates, so the run completed; the files were absent,
+        // so it freed nothing (`nothingToDo` is only for a run with no candidates).
+        #expect(viewModel.result?.kind == .complete)
+        #expect(viewModel.result?.compacted == 2)
         #expect(viewModel.result?.bytesFreed == 0)
         #expect(viewModel.error == nil)
         #expect(first.fileSize == 0)
