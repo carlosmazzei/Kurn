@@ -420,46 +420,46 @@ struct MeetingDetailView: View {
 
     private var recordingsList: some View {
         List {
-            Section {
-                ForEach(Array(sortedRecordings.enumerated()), id: \.element.id) { index, recording in
-                    RecordingSegmentRow(
-                        recording: recording,
-                        index: index,
-                        player: player,
-                        transcription: transcription,
-                        enhancement: enhancement,
-                        pendingRetranscribe: $pendingRetranscribe,
-                        onTogglePlay: { togglePlay(recording) },
-                        onToggleEnhancement: { toggleEnhancement(recording) },
-                        onCancelTranscription: { cancelTranscription(recording) },
-                        onStopTranscription: { stopTranscription(recording) },
-                        onStartTranscription: { startTranscription(recording) },
-                        onRetryCaptureRecovery: { retryCaptureRecovery(recording) },
-                        onRequestDelete: { pendingDeleteRecording = recording }
-                    )
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) { pendingDeleteRecording = recording } label: {
-                            Label(NSLocalizedString("common.delete", comment: "Delete"), systemImage: "trash")
-                        }
+            Text(NSLocalizedString("detail.recordings", comment: "Recordings")).cardSectionHeader()
+            // Recordings and the "add" row form one card group; each row draws
+            // its own surface so a swiped card moves whole.
+            let rowCount = sortedRecordings.count + 1
+            ForEach(Array(sortedRecordings.enumerated()), id: \.element.id) { index, recording in
+                RecordingSegmentRow(
+                    recording: recording,
+                    index: index,
+                    player: player,
+                    transcription: transcription,
+                    enhancement: enhancement,
+                    pendingRetranscribe: $pendingRetranscribe,
+                    onTogglePlay: { togglePlay(recording) },
+                    onToggleEnhancement: { toggleEnhancement(recording) },
+                    onCancelTranscription: { cancelTranscription(recording) },
+                    onStopTranscription: { stopTranscription(recording) },
+                    onStartTranscription: { startTranscription(recording) },
+                    onRetryCaptureRecovery: { retryCaptureRecovery(recording) },
+                    onRequestDelete: { pendingDeleteRecording = recording }
+                )
+                .swipeableCardRow(position: .init(index: index, count: rowCount))
+                .swipeActions(edge: .trailing) {
+                    Button(role: .destructive) { pendingDeleteRecording = recording } label: {
+                        Label(NSLocalizedString("common.delete", comment: "Delete"), systemImage: "trash")
                     }
                 }
-                addRecordingRow
-            } header: {
-                Text(NSLocalizedString("detail.recordings", comment: "Recordings"))
             }
+            addRecordingRow
+                .swipeableCardRow(position: .init(index: rowCount - 1, count: rowCount))
 
             if let loaded = loadedRecording {
-                Section {
-                    playerCard(loaded)
-                }
+                playerCard(loaded)
+                    .swipeableCardRow(position: .only)
             }
 
             photosSection
             attachmentsSection
         }
-        .listStyle(.insetGrouped)
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .listRowBackground(Theme.surface)
     }
 
     /// The recording currently loaded into `player`, if any — drives the

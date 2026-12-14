@@ -15,39 +15,43 @@ import SwiftData
 import SwiftUI
 
 extension MeetingDetailView {
+    @ViewBuilder
     var attachmentsSection: some View {
-        Section {
-            ForEach(meeting.sortedAttachments) { attachment in
-                Button { attachments.preview(attachment) } label: {
-                    AttachmentRow(attachment: attachment)
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(NSLocalizedString("detail.attachments.open_hint", comment: "Opens the document"))
-                .accessibilityIdentifier("detail.attachments.row")
-                .swipeActions(edge: .trailing) {
-                    Button(role: .destructive) { attachments.requestDelete(attachment) } label: {
-                        Label(NSLocalizedString("common.delete", comment: "Delete"), systemImage: "trash")
-                    }
-                    .accessibilityIdentifier("detail.attachments.delete")
-                }
+        let items = meeting.sortedAttachments
+        let rowCount = items.count + 1
+        Text(NSLocalizedString("detail.attachments", comment: "Documents attached to the meeting"))
+            .cardSectionHeader(topPadding: 16)
+        ForEach(Array(items.enumerated()), id: \.element.id) { index, attachment in
+            Button { attachments.preview(attachment) } label: {
+                AttachmentRow(attachment: attachment)
             }
-            addAttachmentRow
-        } header: {
-            Text(NSLocalizedString("detail.attachments", comment: "Documents attached to the meeting"))
-        } footer: {
-            if let outcome = attachments.importOutcome {
-                OperationFeedbackBanner(outcome: outcome, onDismiss: { attachments.dismissImportOutcome() })
-            }
-            if attachments.isImporting {
-                HStack(spacing: 6) {
-                    ProgressView()
-                        .controlSize(.mini)
-                    Text(String(
-                        format: NSLocalizedString("detail.attachments.reading", comment: "Reading an attachment"),
-                        attachments.importingName ?? ""
-                    ))
+            .buttonStyle(.plain)
+            .accessibilityHint(NSLocalizedString("detail.attachments.open_hint", comment: "Opens the document"))
+            .accessibilityIdentifier("detail.attachments.row")
+            .swipeableCardRow(position: .init(index: index, count: rowCount))
+            .swipeActions(edge: .trailing) {
+                Button(role: .destructive) { attachments.requestDelete(attachment) } label: {
+                    Label(NSLocalizedString("common.delete", comment: "Delete"), systemImage: "trash")
                 }
+                .accessibilityIdentifier("detail.attachments.delete")
             }
+        }
+        addAttachmentRow
+            .swipeableCardRow(position: .init(index: rowCount - 1, count: rowCount))
+        if let outcome = attachments.importOutcome {
+            OperationFeedbackBanner(outcome: outcome, onDismiss: { attachments.dismissImportOutcome() })
+                .clearListRow()
+        }
+        if attachments.isImporting {
+            HStack(spacing: 6) {
+                ProgressView()
+                    .controlSize(.mini)
+                Text(String(
+                    format: NSLocalizedString("detail.attachments.reading", comment: "Reading an attachment"),
+                    attachments.importingName ?? ""
+                ))
+            }
+            .cardSectionFooter()
         }
     }
 

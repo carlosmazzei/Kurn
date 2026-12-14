@@ -58,36 +58,38 @@ struct TagPickerView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    HStack(spacing: 12) {
-                        TextField(
-                            NSLocalizedString("tag.search_or_create", comment: "Search or create a tag"),
-                            text: $newTagName
-                        )
-                        Button {
-                            createTag()
-                        } label: {
-                            Text(NSLocalizedString("tag.add", comment: "Add"))
-                        }
-                        .disabled(newTagName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                HStack(spacing: 12) {
+                    TextField(
+                        NSLocalizedString("tag.search_or_create", comment: "Search or create a tag"),
+                        text: $newTagName
+                    )
+                    Button {
+                        createTag()
+                    } label: {
+                        Text(NSLocalizedString("tag.add", comment: "Add"))
                     }
+                    .disabled(newTagName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
+                .swipeableCardRow(position: .only)
 
-                Section {
-                    if allTags.isEmpty {
-                        Text(NSLocalizedString("tag.empty", comment: "No tags yet"))
-                            .foregroundStyle(Theme.textSecondary)
-                    } else {
-                        ForEach(allTags) { tag in
-                            tagRow(tag)
-                        }
+                Text(NSLocalizedString("tag.select", comment: "Select tags")).cardSectionHeader(topPadding: 16)
+                if allTags.isEmpty {
+                    Text(NSLocalizedString("tag.empty", comment: "No tags yet"))
+                        .foregroundStyle(Theme.textSecondary)
+                        .swipeableCardRow(position: .only)
+                } else {
+                    ForEach(Array(allTags.enumerated()), id: \.element.id) { index, tag in
+                        tagRow(tag)
+                            .swipeableCardRow(position: .init(index: index, count: allTags.count))
+                            .swipeActions(edge: .trailing) { tagSwipeActions(tag) }
                     }
-                } header: {
-                    Text(NSLocalizedString("tag.select", comment: "Select tags"))
-                } footer: {
-                    Text(NSLocalizedString("tag.delete.message", comment: "Deleting removes from all meetings"))
                 }
+                Text(NSLocalizedString("tag.delete.message", comment: "Deleting removes from all meetings"))
+                    .cardSectionFooter()
             }
+            // Each row draws its own surface so a swiped card moves whole.
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .navigationTitle(NSLocalizedString("tag.title", comment: "Tags"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -161,19 +163,24 @@ struct TagPickerView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(state == 2 ? .isSelected : [])
-        .swipeActions(edge: .trailing) {
-            Button(role: .destructive) {
-                pendingDelete = tag
-            } label: {
-                Label(NSLocalizedString("tag.delete", comment: "Delete"), systemImage: "trash")
-            }
-            Button {
-                editingTag = tag
-            } label: {
-                Label(NSLocalizedString("tag.edit", comment: "Edit"), systemImage: "pencil")
-            }
-            .tint(Theme.info)
+    }
+
+    /// Icon-only actions; the labels stay for VoiceOver.
+    @ViewBuilder
+    private func tagSwipeActions(_ tag: Tag) -> some View {
+        Button(role: .destructive) {
+            pendingDelete = tag
+        } label: {
+            Label(NSLocalizedString("tag.delete", comment: "Delete"), systemImage: "trash")
+                .labelStyle(.iconOnly)
         }
+        Button {
+            editingTag = tag
+        } label: {
+            Label(NSLocalizedString("tag.edit", comment: "Edit"), systemImage: "pencil")
+                .labelStyle(.iconOnly)
+        }
+        .tint(Theme.info)
     }
 
     /// Records the pick in the draft: fully on → take off; off or mixed →
