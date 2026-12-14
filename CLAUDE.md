@@ -4938,7 +4938,7 @@ enforced by lint and by a CI audit test, not just convention:
   them). Operations run under KurnCore's `OperationScope` (`begin`, `step`, `succeed`/`fail`/`cancel`/`skip`), which gives every sink of `ReliabilityLog` the same `OperationID`, the elapsed time and an opaque `subject` reference. Log a meeting as `OperationLogStore.reference(for:)` at `.public` instead of its ID at
   `.private`, which an export shows as `<private>`; the salt lives in the log directory and "Delete all
   data" removes both. `LogExport` writes the operation log, the reliability events and the harness trace.
-  Wiki, Knowledge compilation and backfill, summary, translation, auto-tagging, the semantic index and playback enhancement run under that scope; no `.private` interpolation hides an ID any more (what stays `.private` is `detail=` error text). Model downloads and the transcription coordinator keep their own events and run IDs until OF0/OF2.
+  Wiki, Knowledge compilation and backfill, summary, translation, auto-tagging, the semantic index, playback enhancement, storage compaction and the post-transcription work run under that scope; no `.private` interpolation hides an ID any more (what stays `.private` is `detail=` error text). Model downloads and the transcription coordinator keep their own events and run IDs (the coordinator's carry the recording's `subject` reference); moving them onto the scope is open in the roadmap.
   The export opens with an environment header (`LogExport.environmentHeader`: build, system, log level, low
   power mode, free disk, never a provider, title or path). Settings → Diagnostics offers "Log everything for 1
   hour" (`AppSettings.startVerboseLogging`): it raises the level to debug and stores the level to return to in
@@ -4956,6 +4956,23 @@ enforced by lint and by a CI audit test, not just convention:
   A coordinator listed in `Tools/operation_registry.json` must publish an `OperationOutcome` and record its operation
   through `OperationScope`; `Tools/check_operation_registry.py` (run by `check_static_policy.py`) fails otherwise. Add a
   new waited-for operation to the registry in the same change.
+- **Operation results per operation (OF2):** the wiki of one meeting shows its step ("Reading the transcript",
+  "Condensing n of m", "Writing the page"), "Page ready" or "Already up to date", and the reason of every non-success.
+  A wiki batch (`WikiCoordinator.lastBulkRun`, `WikiBulkResultSection`) and the Knowledge backfill (`OperationBatchReport`)
+  keep a per-item result on screen until dismissed ("Stopped after n of m — reason", the first failures, "Retry the
+  ones not done"). After a transcription, KurnCore's `PostTranscriptionReport` (title, index, wiki, Knowledge) is kept
+  per recording by `TranscriptionCoordinator.postTranscriptionReports` and shown by `PostTranscriptionResultLine`
+  ("Title ✓ · Index ✓ · Wiki ✗", reasons on tap, kept until seen); a new failure is announced once
+  (`claimPostTranscriptionAnnouncement`), and the run is the registered `post_transcription` operation. The
+  recording row's transcription line is decided by `RecordingStatusLine` (reason plus the `AppError.recoveryAction`
+  step, "Queued to resume — attempt n of 3", "Completed with warnings (n)"); after a relaunch only the fixed failure
+  code remains, read back from the reliability store by `OperationFailureIndex` (the `transcription` events carry the
+  recording's `subject` reference; no schema change). The Summary tab names the staged part ("Condensing part n of m…")
+  and says when a rejected single request fell back to stages (`onFellBackToStaged`). Storage compaction reports
+  complete / stopped early / nothing done (`RecordingCompactionResult`, never "compacted" after a stop), and a PDF
+  import batch reports files without readable or with truncated text (`AttachmentImportSummary`). Their mappings to
+  `OperationOutcome` are swept by `OperationOutcomeContractTests` (no `skipped`/`failed` without a code, nothing stays
+  on screen without a haptic).
 - **Reliability events:** a failure the user may need to recover from later —
   capture, store boot, journal replay, model install, provider circuit,
   transcription/document stages — is recorded as a `ReliabilityEvent`

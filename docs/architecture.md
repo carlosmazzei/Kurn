@@ -279,7 +279,12 @@ The specification the harness is held to is [`docs/contracts/native-harness-v1.m
 - **Leaving the sandbox.** Content copies only through an expiring local pasteboard. Model Markdown
   renders with links disabled. Downloaded models are pinned by SHA-256.
 - **Diagnostics.** Reliability events, harness diagnostics and crash reports carry fixed codes and
-  counts, never content.
+  counts, never content. A protected per-launch operation log (7 launches, 2 MiB) mirrors every event;
+  an operation is logged under one `OperationScope` ID and refers to a meeting by an opaque salted
+  reference, never its ID or title. "Delete all data" erases the log and its salt.
+- **Operation results.** A long operation ends in one `OperationOutcome` (succeeded, up to date, partial,
+  skipped, failed or cancelled, always with a code), shown by one banner that owns the haptic and the VoiceOver
+  announcement. See `CLAUDE.md`, "Operation outcomes (OF0)" and "Operation results per operation (OF2)".
 
 See `CLAUDE.md`, "Secure local storage for recordings", and [`SECURITY_MODEL.md`](../SECURITY_MODEL.md).
 
