@@ -2096,3 +2096,4 @@
 "knowledge.settings.pages_detail" = "Rebuild saved pages redraws the pages of these meetings from what is already compiled. Coverage shows how much of each transcript was read.";
 "knowledge.settings.section_more" = "Links and export";
 "knowledge.settings.export_footer" = "Lets you save the Wiki as a JSON file. Off keeps it from leaving the app.";
+"knowledge.settings.meeting_pages_note" = "Optional. These are short written summaries of each meeting that Ask can read. They are separate from the Wiki above, which is built straight from the transcripts, and they are not needed for it.";

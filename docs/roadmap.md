@@ -62,6 +62,13 @@ accepted limitations and the device checks are recorded.
 The remote model catalog (`catalog/model-catalog-v1.json`) is read from the default branch, so it takes
 effect only once this work reaches `main`; until then the check gets a 404 and the bundled catalogs apply.
 
+## Decide whether per-meeting articles stay
+
+The meeting article (`WikiArticle`, `read_wiki`) is a paid cloud call per transcription and is not read by canonical
+extraction. Run `knowledge-ask-eval` (variants `sources` and `knowledge`, with and without the wiki part) and keep the
+article only if it lowers cost or raises correct answers; otherwise remove the producer, the Settings section and the
+tool. Until then it sits last in Settings → Wiki, labelled optional.
+
 ## Knowledge Engine — wiki refactor (K-track)
 
 The per-meeting wiki (`WikiArticle`, `WikiService`, `WikiCoordinator`,

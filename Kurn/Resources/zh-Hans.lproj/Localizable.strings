@@ -2096,3 +2096,4 @@
 "knowledge.settings.pages_detail" = "“重建已保存页面”会根据已编译的内容重新生成这些会议的页面。“覆盖率”显示每份转录被读取了多少。";
 "knowledge.settings.section_more" = "关联与导出";
 "knowledge.settings.export_footer" = "允许将 Wiki 保存为 JSON 文件。关闭时,它不会离开此 App。";
+"knowledge.settings.meeting_pages_note" = "可选。这是 Ask 可以读取的每场会议的简短书面摘要。它们独立于上方的 Wiki（Wiki 直接由转录内容生成），Wiki 并不需要它们。";

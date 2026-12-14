@@ -3583,7 +3583,7 @@ or network call; physical-device and wider-layout release checks remain open.
 **Layout (settings review, 2026-12-14).** Settings → Wiki is organised by task, top to bottom: the switch plus a status
 line (`KnowledgeSettingsStatus`: off / compiling n of m / paused / on with or without automatic updates), *New
 recordings* (automatic, pause), *Write with* (the Wiki's provider), *Which meetings* (scope with "n of m meetings" and
-the link to `KnowledgeOlderMeetingsView`), *Whole library*, *Meeting pages* (`KnowledgeMeetingPagesSection`: the
+the link to `KnowledgeOlderMeetingsView`), *Whole library*, *Links and export*, *Meeting pages* (last before Delete, with a note that they are optional and independent of the Wiki; `KnowledgeMeetingPagesSection`: the
 per-meeting article's switch, its own writer and model, count, generate missing, rebuild all, clear, each with its
 progress and result beneath), *Links and export* and *Delete Wiki*. The older-meetings batch is its own screen with
 numbered steps (choose, preview, start) whose progress, result and spinners (`KnowledgeSettingsViewModel.runningAction`,

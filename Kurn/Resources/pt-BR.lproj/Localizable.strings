@@ -2096,3 +2096,4 @@
 "knowledge.settings.pages_detail" = "Reconstruir páginas salvas refaz as páginas destas reuniões a partir do que já foi compilado. Cobertura mostra quanto de cada transcrição foi lido.";
 "knowledge.settings.section_more" = "Vínculos e exportação";
 "knowledge.settings.export_footer" = "Permite salvar a Wiki como arquivo JSON. Desligado, ela não sai do app.";
+"knowledge.settings.meeting_pages_note" = "Opcional. São resumos escritos de cada reunião que o Ask pode ler. Ficam separados da Wiki acima, que é montada direto das transcrições, e ela não depende deles.";

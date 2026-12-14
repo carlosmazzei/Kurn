@@ -47,7 +47,10 @@ struct KnowledgeMeetingPagesSection: View {
         } header: {
             Text(KnowledgeSettingsCopy.text("section_meeting_pages"))
         } footer: {
-            Text(NSLocalizedString("settings.wiki_section_footer", comment: "Explains Generate Missing"))
+            VStack(alignment: .leading, spacing: 8) {
+                Text(NSLocalizedString("knowledge.settings.meeting_pages_note", comment: "Meeting pages are optional"))
+                Text(NSLocalizedString("settings.wiki_section_footer", comment: "Explains Generate Missing"))
+            }
         }
         .task { articleCount = wiki.articleCount() }
         .kurnDialog(

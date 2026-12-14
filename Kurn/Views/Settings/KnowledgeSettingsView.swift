@@ -132,7 +132,6 @@ struct KnowledgeSettingsView: View {
                 Text(KnowledgeSettingsCopy.text("section_meetings"))
             } footer: { Text(KnowledgeSettingsCopy.text("older_detail")) }
             KnowledgeLibraryStatusSection()
-            KnowledgeMeetingPagesSection(writers: knowledgeProviders, chooseWriter: chooseWikiWriter)
             Section {
                 Toggle(KnowledgeSettingsCopy.text("auto_links"), isOn: Binding(
                     get: { settings.knowledgeAutomaticExactLinks }, set: { settings.knowledgeAutomaticExactLinks = $0 }))
@@ -151,6 +150,7 @@ struct KnowledgeSettingsView: View {
                     Text(KnowledgeSettingsCopy.text("export_footer"))
                 }
             }
+            KnowledgeMeetingPagesSection(writers: knowledgeProviders, chooseWriter: chooseWikiWriter)
             Section {
                 Button(KnowledgeSettingsCopy.text("delete"), role: .destructive) { deleting = true }
                     .disabled(deletion == nil || model.isDeletingCorpus || deletion?.isDeletingCorpus == true

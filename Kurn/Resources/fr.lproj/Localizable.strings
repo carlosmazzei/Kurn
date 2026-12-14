@@ -2096,3 +2096,4 @@
 "knowledge.settings.pages_detail" = "Reconstruire les pages enregistrées refait les pages de ces réunions à partir de ce qui est déjà compilé. La couverture indique la part de chaque transcription lue.";
 "knowledge.settings.section_more" = "Liens et export";
 "knowledge.settings.export_footer" = "Permet d’enregistrer le Wiki en fichier JSON. Désactivé, il ne quitte pas l’app.";
+"knowledge.settings.meeting_pages_note" = "Facultatif. Ce sont de courts résumés écrits de chaque réunion que Ask peut lire. Ils sont distincts du Wiki ci-dessus, construit directement à partir des transcriptions, qui n'en a pas besoin.";
