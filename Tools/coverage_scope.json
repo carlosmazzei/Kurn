@@ -3,6 +3,7 @@
   "include": [
     "Kurn/",
     "Packages/KurnCore/Sources/",
+    "Packages/KurnKnowledge/Sources/",
     "Packages/AgentHarness/Sources/"
   ],
   "exclude": [

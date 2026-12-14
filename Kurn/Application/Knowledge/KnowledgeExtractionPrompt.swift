@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 struct KnowledgeExtractionContext: Codable, Sendable {
     let recordedAt: String

@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// K7.5: Ask can orient itself in a library through the communities of the identities the selected meetings tie
 /// together (`KnowledgeCommunities`). Both tools are projections of the same authorized read as the other knowledge

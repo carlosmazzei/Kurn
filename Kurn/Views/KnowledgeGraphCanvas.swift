@@ -1,4 +1,5 @@
 import KurnCore
+import KurnKnowledge
 import SwiftUI
 
 /// The Graph Explorer's drawing and its hit-testing overlay (K4.3). The canvas is decorative for assistive

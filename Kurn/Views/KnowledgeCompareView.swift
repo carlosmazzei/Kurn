@@ -1,4 +1,5 @@
 import KurnCore
+import KurnKnowledge
 import SwiftUI
 
 /// An entity's state at the end of two days, side by side (K3.4). Built from

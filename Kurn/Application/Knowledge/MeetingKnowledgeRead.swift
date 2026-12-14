@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 enum MeetingKnowledgeState: Equatable, Sendable {
     case idle, loading, unavailable

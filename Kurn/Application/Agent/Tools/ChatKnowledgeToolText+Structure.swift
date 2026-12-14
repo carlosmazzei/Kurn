@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Lines for the structure tools (`ChatKnowledgeTools+Structure`), in the same compact form as
 /// the other knowledge tools: IDs the model passes back and vocabulary raw values.

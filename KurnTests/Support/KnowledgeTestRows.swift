@@ -9,6 +9,7 @@
 
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 @testable import Kurn
 

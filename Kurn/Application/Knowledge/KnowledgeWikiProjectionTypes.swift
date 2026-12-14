@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Scope names never grant access. The host supplies a fresh source-ID ACL on
 /// every read/publication; deterministic projections require no provider.

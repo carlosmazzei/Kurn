@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// The Graph Explorer's evolution and compare modes (K4.3, CLAUDE.md "Knowledge
 /// graph explorer (K4.3)"): the same neighbourhood, showing only the

@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Words, dates and links for comparing an entity between two days (K3.4,
 /// CLAUDE.md "Knowledge comparison (K3.4)"). The days the person picks are read

@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// The one-line state Settings → Wiki leads with: whether the Wiki is working, waiting for the next transcription,
 /// paused or off. Pure, so the wording a person reads first is decided and tested outside the view.

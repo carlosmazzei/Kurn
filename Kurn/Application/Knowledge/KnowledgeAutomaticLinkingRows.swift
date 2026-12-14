@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 /// The links a finished commit may apply and the scope they were computed

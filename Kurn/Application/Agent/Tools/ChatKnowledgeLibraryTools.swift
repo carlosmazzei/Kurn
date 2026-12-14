@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// What a chat run reads of a whole library's knowledge (K8.4, CLAUDE.md "Knowledge source set (K8.1)"): the stored
 /// entity pages of K8.3, which the Whole-library reader shows, never a snapshot of every claim. The closures are the

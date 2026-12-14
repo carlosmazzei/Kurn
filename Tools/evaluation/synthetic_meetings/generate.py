@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic synthetic meeting corpus for the Ask evaluation (K7.0).
 
-The golden fixtures in `Packages/KurnCore/Tests/KurnCoreTests/Fixtures` are a few segments long, so a whole
+The golden fixtures in `Packages/KurnKnowledge/Tests/KurnKnowledgeTests/Fixtures` are a few segments long, so a whole
 transcript fits in a prompt and the token saving the knowledge layer is meant to give cannot show. This writes the
 same formats (`kurn.knowledge-fixture` v1 and `kurn.knowledge-questions` v1) for a corpus of long meetings:
 30 minutes to 3 hours, up to 10 speakers, about technology leadership (data, AI, budget, technology management).

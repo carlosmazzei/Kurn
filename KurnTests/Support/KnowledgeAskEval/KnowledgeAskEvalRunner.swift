@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 @testable import Kurn
 
 /// K7.0: asks one golden question under one variant and scores the answer with `KnowledgeAnswerScorer`.

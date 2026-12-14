@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Immutable source revision for extraction and evidence resolution. Construct
 /// again at commit (K1.5); a changed fingerprint makes an in-flight result stale.

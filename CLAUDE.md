@@ -30,11 +30,17 @@ The project is an Xcode project (`Kurn.xcodeproj`) with three app targets: `Kurn
 `KurnSwiftDataTests` (SwiftData store boot/salvage and concurrency-sensitive
 suites, split into their own target for process isolation), `KurnUITests`
 (accessibility audit and fastlane screenshots) and `KurnWatchUITests`.
-There is no root `Package.swift`; three local packages live under `Packages/`:
+There is no root `Package.swift`; four local packages live under `Packages/`:
 `Packages/KurnCore` (pure-Foundation logic — `AppError`, `ReliabilityEvent`,
 the filesystem/clock seams, the transcript pipeline value types — compiled and
 tested with `swift test` on Linux, no Xcode needed; see
-`Packages/KurnCore/Package.swift`), `Packages/AgentHarness` (standalone Foundation-only
+`Packages/KurnCore/Package.swift`), `Packages/KurnKnowledge` (the Knowledge Engine's
+pure logic — closed vocabularies, extraction and evidence validation, temporal reducer, lifecycle,
+wiki/timeline/graph/community projections, search ranking, inference, review hints and the processing
+policy — split out of KurnCore; it depends only on KurnCore, KurnCore never on it, and
+`KnowledgeFailureReason` stays in KurnCore because `AppError` reads it; its tests and the
+`Fixtures/knowledge*` golden sets live in `Packages/KurnKnowledge/Tests`; `Tools/check_static_policy.py`
+enforces the direction), `Packages/AgentHarness` (standalone Foundation-only
 agent loop, context compaction and vendor wire formats, with no dependencies),
 and `Packages/WhisperCpp`, whose only target
 is a `.binaryTarget` pointing at whisper.cpp's official prebuilt XCFramework
@@ -589,6 +595,7 @@ swiftlint lint --config .swiftlint.yml
 # Xcode-free checks that also run in CI (work on Linux)
 python3 Tools/check_static_policy.py
 (cd Packages/KurnCore && swift test)
+(cd Packages/KurnKnowledge && swift test)
 (cd Packages/AgentHarness && swift test)
 ```
 
@@ -669,7 +676,7 @@ store-metadata checks; Linux, so it never waits for a macOS runner), `static-pol
 `ui-accessibility-tests` (`KurnUITests` minus the screenshot suite, run as two
 `ui-tests` shards — `main` and `flows` — on separate runners and reported as
 this one check) and `kurncore-linux` (a matrix running `swift test` and exporting
-coverage separately for `Packages/KurnCore` and `Packages/AgentHarness`). `unit-tests` and both `ui-tests` shards compile nothing: they `needs:` the
+coverage separately for `Packages/KurnCore`, `Packages/KurnKnowledge` and `Packages/AgentHarness`). `unit-tests` and both `ui-tests` shards compile nothing: they `needs:` the
 `build-for-testing` job, which builds once and uploads the products and
 `.xctestrun` (artifact `test-products`), and run `test-without-building`, so a
 compile error shows up in `build-for-testing`. A cancelled or timed-out shard still fails
@@ -791,7 +798,7 @@ the scorer needs one of each stated claim's own evidence segments. An unreadable
 empty answer, and `[ask-eval]` summaries report what was attempted plus a `common` group over the questions every
 variant scored; an unknown variant or a non-positive `limit` is refused before any paid call. `[ask-eval]` lines carry the question ID, kind, scores, tool
 calls and tokens, never a prompt, an answer or a key (the `debug_answers` input adds, for the first N questions of each variant, the answer, the claims it was graded against and the judge's verdict as `[ask-eval-debug]` lines, each under that prefix so an answer cannot pass for a result line; the text asked is synthetic), and there is no pass/fail threshold: runs are compared with each
-other. Each failed `knowledge` answer is classified with KurnCore's `KnowledgeAskFailureClassifier`: the `[ask-eval]` line ends with `failure_class=<extraction|island|lostHop|temporal>` and a `failure_classes`/`failure_class … remedy=` summary ranks the classes with the K7 step each points to. What it knows is what the eval can see: the golden read compiles every expected assertion, so `extraction` cannot occur here; `island` is whether the expected claims' entities join through the fixture's claims; `retrieved` is the expected fact IDs that appear in the text the tools returned (each tool is wrapped to record it); `clockMismatch` has no signal, so a surfaced-but-misjudged answer reads `temporal`. Variants without tools are not classified, and the counts of one run on one model are not a ranking. Only claim failures count: an answer whose facts are right but whose citations are missing, or that only misses a refusal, is not a failed answer here. An answer that surfaced every expected fact is never an `island` (the graph's shape is not proof the run missed them). `list_open_actions` prints the claim IDs behind the assignees and due dates it shows, so a fact surfaced there counts as retrieved. Inputs are `limit` (default 3, so a first run shows the cost: type 30 for the whole set, since an empty field falls back to the default), `variants`, the two providers and the two model names. The offline
+other. Each failed `knowledge` answer is classified with KurnKnowledge's `KnowledgeAskFailureClassifier`: the `[ask-eval]` line ends with `failure_class=<extraction|island|lostHop|temporal>` and a `failure_classes`/`failure_class … remedy=` summary ranks the classes with the K7 step each points to. What it knows is what the eval can see: the golden read compiles every expected assertion, so `extraction` cannot occur here; `island` is whether the expected claims' entities join through the fixture's claims; `retrieved` is the expected fact IDs that appear in the text the tools returned (each tool is wrapped to record it); `clockMismatch` has no signal, so a surfaced-but-misjudged answer reads `temporal`. Variants without tools are not classified, and the counts of one run on one model are not a ranking. Only claim failures count: an answer whose facts are right but whose citations are missing, or that only misses a refusal, is not a failed answer here. An answer that surfaced every expected fact is never an `island` (the graph's shape is not proof the run missed them). `list_open_actions` prints the claim IDs behind the assignees and due dates it shows, so a fact surfaced there counts as retrieved. Inputs are `limit` (default 3, so a first run shows the cost: type 30 for the whole set, since an empty field falls back to the default), `variants`, the two providers and the two model names. The offline
 tests in that suite (fixture to read, prompts, verdict parsing, report lines) run in every CI; the K5.4 variants A and B
 (hybrid transcript search, a plain Markdown wiki) and C–F are not built.
 
@@ -2874,7 +2881,7 @@ empty state. See "Visual system" for the rule.
   graph, search) works offline with no provider; only Ask needs an `AgentModel`.
 - **Separate opt-in, default-deny egress** (ADR-008, spec §20.5).
   `AppSettings.knowledgeEnabled` (off by default, independent of
-  `wikiEnabled`) gates everything. KurnCore's `KnowledgePolicyEvaluator`
+  `wikiEnabled`) gates everything. KurnKnowledge's `KnowledgePolicyEvaluator`
   decides each operation (`KnowledgeOperation`: extraction, page narrative,
   semantic lint, embedding, answer synthesis, export) under the intersection of
   every `KnowledgeProcessingPolicy` in play — workspace, sources, contexts —
@@ -2888,7 +2895,7 @@ empty state. See "Visual system" for the rule.
   `KnowledgePolicyEvaluator.revisionKey` names the policy revisions every cache
   key must include. It is checked before retrieval, before a prompt is
   assembled, before egress and before export.
-- **Closed vocabularies and host-side checks (K1.1).** KurnCore's `Knowledge/`
+- **Closed vocabularies and host-side checks (K1.1).** KurnKnowledge's `Knowledge/`
   holds the canonical layer's persisted vocabularies (`KnowledgeEntityKind`,
   `KnowledgeModality`, `KnowledgePolarity`, `KnowledgeReviewState`,
   `KnowledgeConfidenceBand`, `KnowledgeClaimKind`, `KnowledgeAuthorityStatus`,
@@ -2949,7 +2956,7 @@ empty state. See "Visual system" for the rule.
   `KnowledgeStore` recaptures the revision at commit and marks replaced
   evidence unavailable when its source revision is gone. Readers must still
   resolve against the current fingerprint: an edit may precede recompilation.
-- **Extraction contract (K1.4).** KurnCore's `KnowledgeExtraction.decode`
+- **Extraction contract (K1.4).** KurnKnowledge's `KnowledgeExtraction.decode`
   validates the complete version-1 Codable document before it can leave a pass:
   known fields/vocabularies only, local unique references, predicate/object rules,
   stated dates, original contiguous verbatim evidence, cited attribution anchors
@@ -3021,7 +3028,7 @@ empty state. See "Visual system" for the rule.
   back all rows and retractions. Authoritative JSON (provenance, coverage, aliases,
   typed values and evidence anchors) uses `JSONStorage` envelopes with checksums; unreadable/future job data is refused
   without overwriting its bytes. The injected `beforeSave` seam proves rollback.
-  KurnCore's `KnowledgeCompilationIdentity` encodes an unambiguous, reversible
+  KurnKnowledge's `KnowledgeCompilationIdentity` encodes an unambiguous, reversible
   job key over scope, meeting ID, meeting source fingerprint, extractor version
   and extraction schema version (independent of SwiftData's schema version).
   Completed retries return the original receipt even after an unrelated
@@ -3119,7 +3126,7 @@ empty state. See "Visual system" for the rule.
   `knowledge_compilation` reliability events with operation ID, elapsed time and
   fixed error code; expected deferrals/obsolete intents are not failures.
 - **Review-only entity resolution and reversible redirects (K1.7).**
-  KurnCore's `KnowledgeEntityResolver` normalizes case/diacritics and whitespace,
+  KurnKnowledge's `KnowledgeEntityResolver` normalizes case/diacritics and whitespace,
   preserves punctuation for exact matching, and records exact-name, alias and
   token-Jaccard features, plus a spelling feature (G1,
   `KnowledgeEntityResolution+Spelling`): one minus the edit distance between the
@@ -3180,7 +3187,7 @@ empty state. See "Visual system" for the rule.
   Review UI, broader authorized candidate browsing and holdout calibration stay
   in K2.6/K0.4; numeric/semantic matching accuracy has not been established.
 - **Public material is synthetic.** The golden set
-  (`Packages/KurnCore/Tests/KurnCoreTests/Fixtures/knowledge/`, format
+  (`Packages/KurnKnowledge/Tests/KurnKnowledgeTests/Fixtures/knowledge/`, format
   `kurn.knowledge-fixture` v1) holds fictional meetings in Portuguese and
   English with stable segment IDs, the entities and assertions a correct
   extraction yields, what it must not assert and which entities it must not
@@ -3233,7 +3240,7 @@ automatic grant (the Wiki/Knowledge permission in Privacy & Cloud), on-device al
   their classifications join the live authorization of every request that carries the list. Entities come from the
   existing origin-bound pool (current policy, visible, merges folded). A failed read offers nothing and the extraction
   runs as before.
-- **Which entities.** KurnCore's `KnowledgeKnownEntities.select` keeps only entities whose name, an alias or a
+- **Which entities.** KurnKnowledge's `KnowledgeKnownEntities.select` keeps only entities whose name, an alias or a
   distinctive word of the name (5+ characters) occurs in the recording's transcript, best mention first, at most 64
   (12 on-device), names over 80 characters never offered, 3 aliases each. An entity this meeting never mentions is
   never sent.
@@ -3248,7 +3255,7 @@ automatic grant (the Wiki/Knowledge permission in Privacy & Cloud), on-device al
 
 ### Global wiki projection (K2.1)
 
-`KnowledgeWikiProjector` in KurnCore builds deterministic structured entity
+`KnowledgeWikiProjector` in KurnKnowledge builds deterministic structured entity
 pages from host-checked assertions. Redirects group views without rewriting
 fact or evidence IDs; incoming relationships preserve their direction. Every
 claim retains modality, negation, authority, confidence, review state,
@@ -3302,7 +3309,7 @@ as generated, above the claims, and Ask reads them with `get_wiki_page`.
 
 ### Knowledge maintenance lint (K2.2)
 
-`KnowledgeMaintenanceLinter` in KurnCore returns the v1 Codable maintenance
+`KnowledgeMaintenanceLinter` in KurnKnowledge returns the v1 Codable maintenance
 schema: stable deduplicated finding IDs, closed codes/recommendations, canonical
 revision, completeness and per-recording segment examination counts. These are
 measured coverage counts, not semantic recall/precision. Broken entity/evidence
@@ -3673,7 +3680,7 @@ per code per process; an unknown scope or pipeline is refused, never dropped.
   (format `kurn.knowledge-questions` v1, synthetic, Portuguese and English) asks questions over
   the golden fixtures. For each one it lists the assertion refs a correct answer states, the
   `mustNotAssert` entries it must not state, whether it must decline, and the `source/segment` IDs
-  it may cite. KurnCore's `KnowledgeAnswerScorer` scores an answer for precision, recall, tempting
+  it may cite. KurnKnowledge's `KnowledgeAnswerScorer` scores an answer for precision, recall, tempting
   claims stated, refusal honoured and resolvable citations, and summarizes a run so Ask variants
   can be compared. `KnowledgeQuestionFixtureTests` checks every reference against its fixture, that
   an oracle answer scores perfectly and that declining everything does not. K7.0 adds temporal multi-hop questions (`traits`
@@ -3709,7 +3716,7 @@ per code per process; an unknown scope or pipeline is refused, never dropped.
 
 ### Temporal reducer (K3.1)
 
-KurnCore's `KnowledgeTemporalReducer.state(of:validAt:knownAt:claims:)` answers
+KurnKnowledge's `KnowledgeTemporalReducer.state(of:validAt:knownAt:claims:)` answers
 "what held for this entity at valid time T, as known at transaction time K". It
 is pure, Foundation-only and not yet wired to the store or any reader; the host
 will supply `KnowledgeTemporalClaim`s that already passed source authorization
@@ -3750,7 +3757,7 @@ and evidence checks.
 
 ### Lifecycle state machines (K3.2)
 
-KurnCore's `KnowledgeLifecycle` (`decision` for `decisionThread`, `action` for
+KurnKnowledge's `KnowledgeLifecycle` (`decision` for `decisionThread`, `action` for
 `actionItem`, `risk`) projects an entity's status history from the claims known
 at a transaction time (`project(entityID:knownAt:claims:)`); a status is never
 the latest mention. The machines follow `KnowledgeStatus`: a decision is
@@ -3836,7 +3843,7 @@ An entity page opens "Compare dates" (`KnowledgeBrowserRoute.compare`,
 `KnowledgeCompareView`): the entity's state at the end of two days the person
 picks, from the same authorized pages the reader shows, offline.
 
-- KurnCore's `KnowledgeStateComparison.compare(entityID:earlier:later:claims:)`
+- KurnKnowledge's `KnowledgeStateComparison.compare(entityID:earlier:later:claims:)`
   runs the K3.1 reducer at two `Point`s (a valid time and a transaction time
   each) and lines up their holdings: the same statement at both is
   `unchanged` (with `certaintyChanged` when it is definite at one point and only
@@ -3895,7 +3902,7 @@ with nothing said by then still answers (an empty page), never "unknown", and co
 claims, not the names used to find them. It is source time only: it does not read
 the stated validity or what the store had compiled by then (`compare_state`'s `asKnownThen` does). The comparison screen reads it as "as said by each day" and a menu sets a day
 to a meeting's day (K3.4); the graph explorer's day modes read only the reducer's two clocks and show no such cut.
-`search_knowledge` also takes an optional `focusEntityID` (G3): KurnCore's `KnowledgeSearchReranking.rerank` reorders the
+`search_knowledge` also takes an optional `focusEntityID` (G3): KurnKnowledge's `KnowledgeSearchReranking.rerank` reorders the
 hits offline, with no model, over the same scoped pages. Each keeps its search rank's reciprocal-rank score, gains a bonus
 for being within two hops of the focus in the graph (largest at the focus, halved at one hop), and a smaller one by how many
 meetings mention its entity; then a greedy maximal marginal relevance halves an entity's next claim for each claim of it
@@ -3908,7 +3915,7 @@ inside that day's comparison and outside the same date's `as_of`.
 
 ### Knowledge derived edges (K7.4)
 
-KurnCore's `KnowledgeInference.derive(from:hops:)` derives relations the graph never
+KurnKnowledge's `KnowledgeInference.derive(from:hops:)` derives relations the graph never
 stated, from the graph's own edges and nothing else. Pure, deterministic and not yet
 wired to a store, reader or tool: the next step stores the result as a versioned,
 checksummed projection like the wiki pages and shows it dotted and off by default.
@@ -3989,7 +3996,7 @@ checksummed projection like the wiki pages and shows it dotted and off by defaul
 
 ### Knowledge communities (K7.5)
 
-KurnCore's `KnowledgeCommunities.detect(pages:)` partitions the identities one authorized read's pages tie together.
+KurnKnowledge's `KnowledgeCommunities.detect(pages:)` partitions the identities one authorized read's pages tie together.
 Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a narrative page.
 
 - **Weighted label propagation, in a fixed order.** Nodes are visited in UUID order and adopt the label with the most
@@ -4093,7 +4100,7 @@ page) and an "Update library pages" button; counts only, no model.
 
 ### Knowledge source set (K8.1)
 
-KurnCore's `KnowledgeSourceSet` is the meetings one Knowledge read may draw from: an `explicit` ID set or a
+KurnKnowledge's `KnowledgeSourceSet` is the meetings one Knowledge read may draw from: an `explicit` ID set or a
 `library` rule from `KnowledgeControls` (exclusions win), resolved against the meetings that exist with their
 source tokens. `resolve` refuses an empty result and one above `maximumMeetings` (16, the single constant the
 reader, search index, projection, review and Ask gate now share), never truncating. `Resolved` carries the
@@ -4125,7 +4132,7 @@ the fact changed what held on earlier days (`KnowledgeLateArrivalsView`,
 cache to invalidate: "recomputing the affected interval" is computing, on read,
 only the stretch of valid time an arrival changed.
 
-- KurnCore's `KnowledgeLateArrival.recompute(entityID:arrivedAt:claims:)` takes
+- KurnKnowledge's `KnowledgeLateArrival.recompute(entityID:arrivedAt:claims:)` takes
   the claims recorded at one transaction time that name the entity. It needs
   earlier knowledge of the entity and starts at the earliest moment the new
   claims could hold (an undated one reaches back to the entity's earliest stated
@@ -4150,7 +4157,7 @@ only the stretch of valid time an arrival changed.
 
 ### Knowledge written events (K7.2)
 
-KurnCore's `KnowledgeEventDerivation.derive(entityID:lifecycle:knownAt:claims:)` turns the claims known at a
+KurnKnowledge's `KnowledgeEventDerivation.derive(entityID:lifecycle:knownAt:claims:)` turns the claims known at a
 transaction time into the entity's dated changes: lifecycle transitions (status changes, `reopened`,
 `superseded`, in the machine's own order even where month and day precision make the dates disagree) and due-date
 and owner changes from stated `dueOn`, `assignedTo` and `owns` claims. Only established, positive, dated claims
@@ -4175,7 +4182,7 @@ extraction writes. `trace_influence` appends the entity's events (derived on rea
 The relationship graph of a scoped knowledge read, queried a neighbourhood at a
 time. Positions come from K4.2 below and the drawing from the Graph Explorer (K4.3).
 
-- KurnCore's `KnowledgeGraphIndex(pages:)` indexes the reader's authorized,
+- KurnKnowledge's `KnowledgeGraphIndex(pages:)` indexes the reader's authorized,
   evidence-checked pages once; it is a projection, never a second store. A node
   is an identity a page shows (a merged identity is the one it was merged into)
   and an edge is one claim between two entities, in its stated direction, with
@@ -4206,7 +4213,7 @@ time. Positions come from K4.2 below and the drawing from the Graph Explorer (K4
 
 ### Knowledge graph layout (K4.2)
 
-Positions for a graph neighbourhood, computed in KurnCore and cached by the
+Positions for a graph neighbourhood, computed in KurnKnowledge and cached by the
 app; the Graph Explorer (K4.3) draws them.
 
 - `KnowledgeGraphLayout.layout(_:seed:fixed:iterations:)` is a force-directed
@@ -4260,7 +4267,7 @@ On a day (evolution), Compare and Contexts (lanes).
   supersession loop by every member, named from the whole read even beyond the bounds. Words, labels and links are `KnowledgeGraphPresentation` (Application,
   tested); the view only binds them. The UI fixture's graph variant
   (`UI-Testing-KnowledgeGraphFixture`) adds a team that blocks the portal.
-- **On a day and Compare** ask KurnCore's `KnowledgeGraphTimeline`, which runs the K3.1 reducer for
+- **On a day and Compare** ask KurnKnowledge's `KnowledgeGraphTimeline`, which runs the K3.1 reducer for
   each edge's source: `holdings(of:at:claims:)` gives how certainly each edge held at a point
   (`KnowledgeStateComparison.Point`, the end of a picked day in the person's calendar, as known now or,
   with "As known on each date", as known then), and `compare(_:from:to:claims:)` whether it started,
@@ -4294,7 +4301,7 @@ On a day (evolution), Compare and Contexts (lanes).
   VoiceOver action on its node): `KnowledgeGraph.Query.expanding` adds that node's direct neighbours one step deeper
   (up to 6 expanded nodes, 20 nodes and 40 edges each on top of the walk's bounds, a cut reported as truncation), and
   the nodes already shown keep their places. Recentring starts over.
-- **Corroboration (G5).** In All, KurnCore's `KnowledgeCorroboration.fold` draws the same statement said in several
+- **Corroboration (G5).** In All, KurnKnowledge's `KnowledgeCorroboration.fold` draws the same statement said in several
   meetings as one edge: same two identities, predicate and polarity (either direction for a symmetric predicate), with
   tentative and inferred claims kept apart from established and stated ones, so a fold's claims are the temporal
   reducer's folded claim IDs. The edge lists every claim (`Edge.factIDs`), its row says "Stated in N meetings" (or "Stated
@@ -4326,7 +4333,7 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   cloud-consent ledger ("Cloud consent"); a policy alone never stands in for consent.
 - **Text from transcripts is neutralized, not trusted.** Every name, alias, speaker, quote, title, excerpt and
   generated paragraph that any chat tool (source, document or knowledge) or the brief puts into a result goes through
-  `ChatSourceToolText.field`/`renderedField`, the one entry point, which runs KurnCore's `KnowledgeTextNeutralizer`
+  `ChatSourceToolText.field`/`renderedField`, the one entry point, which runs KurnKnowledge's `KnowledgeTextNeutralizer`
   (code-fence and brace characters, control, line-separator and invisible format characters become single spaces;
   `<` and `>` become `‹` and `›`, so a comparison keeps its direction and a tag cannot open; a zero-width joiner stays
   between two letters, digits or emoji) before the one-line clip. A quote the model sees may therefore differ from the
@@ -4361,7 +4368,7 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   on read and never stored, so a retracted claim drops out on the next call; its page is 60 lines (40 by default) where
   the other tools' is 20. `knowledge_policy` sends the model to it first for one entity.
   **`knowledge_brief` (K7.3)** is the system-prompt section after the policy, present only when the run offers the
-  knowledge tools: KurnCore's `KnowledgeBrief` (the 8 busiest entities, the 5 action items whose latest stated status
+  knowledge tools: KurnKnowledge's `KnowledgeBrief` (the 8 busiest entities, the 5 action items whose latest stated status
   is not a closure, the 5 latest stated changes, with their IDs and the counts) worded by `ChatKnowledgeBrief`. It is
   read once per run from a fresh authorized read, reads no clock and leaves out the global canonical revision (so it
   changes only with the selected knowledge, and a `systemPatch` carries only that section), holds no quote and is a map

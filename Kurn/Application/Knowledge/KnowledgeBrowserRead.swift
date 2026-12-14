@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Routes carry identifiers only. Every destination is resolved again from the
 /// currently authorized sources; navigation history is never a content cache.

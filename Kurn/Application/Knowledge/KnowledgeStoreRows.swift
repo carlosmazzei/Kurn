@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 /// Synchronous helpers called only inside KnowledgeStore's actor. Keeping them

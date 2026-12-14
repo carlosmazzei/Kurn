@@ -15,6 +15,7 @@
 
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 @Model

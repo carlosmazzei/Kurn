@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// The `knowledge_brief` system-prompt section (K7.3): KurnCore's `KnowledgeBrief` of one authorized read, worded
 /// in the knowledge tools' compact text. It is orientation for choosing what to query, never evidence, so every

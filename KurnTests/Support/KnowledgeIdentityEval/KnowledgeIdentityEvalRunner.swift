@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 @testable import Kurn
 
 /// K0.4 / K7.6: runs the app's real `KnowledgeExtractionService` over each fixture meeting in `recordedAt`

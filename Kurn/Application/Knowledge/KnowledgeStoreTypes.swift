@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// No live SwiftData model crosses the writer's actor boundary.
 struct KnowledgeStoreSnapshot: Sendable {

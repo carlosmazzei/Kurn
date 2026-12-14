@@ -1,6 +1,7 @@
 #if DEBUG
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 /// Synthetic UI fixture through the real canonical commit boundary. No model,

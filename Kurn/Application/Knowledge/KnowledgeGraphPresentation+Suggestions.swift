@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// The derived suggestions the Graph Explorer lists (K7.4, CLAUDE.md "Knowledge derived edges
 /// (K7.4)"): relations, current owners with their due date, and identities that may be one. They

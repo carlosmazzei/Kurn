@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 struct KnowledgeScopedMaintenanceReport: Codable, Equatable, Sendable {

@@ -1,6 +1,7 @@
 import CryptoKit
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Host-authored intent. Source text and intermediate notes stay in the
 /// protected store, never preferences or a loose task file.

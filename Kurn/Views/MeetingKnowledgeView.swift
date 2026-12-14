@@ -1,4 +1,5 @@
 import KurnCore
+import KurnKnowledge
 import SwiftUI
 
 /// The meeting Wiki tab: the extracted knowledge is the content — each fact

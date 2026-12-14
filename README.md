@@ -464,6 +464,8 @@ test targets and two Foundation-only packages:
   which only runs via `fastlane screenshots`).
 - `Packages/KurnCore/Tests` — the pure-Foundation package, runnable without
   Xcode: `(cd Packages/KurnCore && swift test)`.
+- `Packages/KurnKnowledge/Tests` — the Knowledge Engine's pure logic and its golden fixtures:
+  `(cd Packages/KurnKnowledge && swift test)`.
 - `Packages/AgentHarness/Tests` — the agent runtime and vendor wire formats:
   `(cd Packages/AgentHarness && swift test)`.
 - `KurnWatchUITests` — Watch accessibility and screenshots, run through the
@@ -488,7 +490,7 @@ followed by a `coverage-gate`:
 logs, against an allow-list baseline that fails when it goes stale),
 `unit-tests` (`KurnTests` + `KurnSwiftDataTests` on a macOS simulator),
 `ui-accessibility-tests` (`KurnUITests`, sharded across two runners) and `kurncore-linux` (`swift test`
-for both `Packages/KurnCore` and `Packages/AgentHarness` on Ubuntu). A pull request that changes
+for `Packages/KurnCore`, `Packages/KurnKnowledge` and `Packages/AgentHarness` on Ubuntu). A pull request that changes
 documentation only skips the macOS build and simulator jobs.
 
 ### Coverage
@@ -497,7 +499,7 @@ The three test jobs export lcov reports (`Tools/xccov_to_lcov.py` reading
 the `.xcresult` coverage archive on macOS, `llvm-cov export` from SwiftPM's
 profile data on Linux) and upload
 them to [Codecov](https://codecov.io/gh/carlosmazzei/Kurn) under the
-`unittests`, `uitests`, `kurncore` and `agentharness` flags, which is what the badge at the
+`unittests`, `uitests`, `kurncore`, `kurnknowledge` and `agentharness` flags, which is what the badge at the
 top of this file reports. Third-party SwiftPM checkouts and test sources are
 excluded so the number describes first-party production code. Codecov's own
 statuses stay informational (`codecov.yml` marks every status

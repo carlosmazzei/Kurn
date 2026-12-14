@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 struct KnowledgeCompilationExpectation: Sendable {
     let fingerprint: String

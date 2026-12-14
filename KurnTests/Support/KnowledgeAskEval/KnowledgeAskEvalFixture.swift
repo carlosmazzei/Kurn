@@ -1,11 +1,12 @@
 import CryptoKit
 import Foundation
 import KurnCore
+import KurnKnowledge
 @testable import Kurn
 
-/// K7.0: a golden knowledge fixture (`Packages/KurnCore/Tests/KurnCoreTests/Fixtures/knowledge`, synthetic)
+/// K7.0: a golden knowledge fixture (`Packages/KurnKnowledge/Tests/KurnKnowledgeTests/Fixtures/knowledge`, synthetic)
 /// turned into the authorized read the Ask knowledge tools answer from, plus the plain text the judge
-/// and the full-transcript variant need. The fixtures live in KurnCore's test bundle, which this target
+/// and the full-transcript variant need. The fixtures live in KurnKnowledge's test bundle, which this target
 /// cannot import, so they are read from the checkout by path (`KnowledgeAskEvalFiles`).
 struct KnowledgeAskEvalFixture {
     struct Segment: Decodable, Equatable {
@@ -332,7 +333,7 @@ struct KnowledgeAskEvalFixture {
 enum KnowledgeAskEvalFiles {
     static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent()
-    static let fixtures = root.appendingPathComponent("Packages/KurnCore/Tests/KurnCoreTests/Fixtures")
+    static let fixtures = root.appendingPathComponent("Packages/KurnKnowledge/Tests/KurnKnowledgeTests/Fixtures")
 
     /// A generated corpus (`Tools/evaluation/synthetic_meetings`) when `KURN_ASK_EVAL_CORPUS` names its folder, in the same
     /// layout as `fixtures`; nil reads the golden set in the checkout. Only the paid run reads it, so the offline tests

@@ -15,7 +15,7 @@ RESOURCE_ROOTS = (
     Path("KurnLiveActivityExtension"),
 )
 CODE_SOURCE_ROOTS = {
-    "Kurn": (Path("Kurn"), Path("Packages/KurnCore/Sources")),
+    "Kurn": (Path("Kurn"), Path("Packages/KurnCore/Sources"), Path("Packages/KurnKnowledge/Sources")),
     "KurnWatch": (Path("KurnWatch"),),
     "KurnLiveActivityExtension": (Path("KurnLiveActivityExtension"),),
 }
