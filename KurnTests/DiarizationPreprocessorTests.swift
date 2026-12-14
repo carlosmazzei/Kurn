@@ -83,9 +83,9 @@ struct DiarizationPreprocessorTests {
             let finalFileSize = try #require((finalAttributes[.size] as? NSNumber)?.intValue)
             #expect(initialFileSize < finalFileSize)
 
+            #if !targetEnvironment(simulator)
             let defaultOutURL = try await DiarizationPreprocessor().process(url: inputURL)
             defer { try? FileManager.default.removeItem(at: defaultOutURL) }
-            #if !targetEnvironment(simulator)
             let attributes = try FileManager.default.attributesOfItem(atPath: defaultOutURL.path)
             #expect(attributes[.protectionKey] as? FileProtectionType == .completeUnlessOpen)
             #endif

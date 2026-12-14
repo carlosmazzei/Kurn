@@ -58,7 +58,7 @@ enum ProtectedDataAvailability {
         let notifications = notificationCenter.notifications(
             named: UIApplication.protectedDataDidBecomeAvailableNotification
         )
-        var iterator = notifications.makeAsyncIterator()
+        let iterator = notifications.makeAsyncIterator()
         guard !isAvailable() else { return }
 
         AppLog.transcription.atNotice.notice("protected data unavailable; waiting for unlock")

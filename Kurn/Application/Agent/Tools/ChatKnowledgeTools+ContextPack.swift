@@ -50,8 +50,8 @@ extension ChatKnowledgeTools {
 
         // The neighbourhood, depth 1. Smaller than the graph tool's bounds, so the state, changes and evidence still fit
         // one page; the query keeps every relationship so each listed neighbour can keep one, and a cut says so.
-        let query = try KnowledgeGraph.Query(rootID: id, depth: 1, maxNodes: contextPackNeighbours + 1,
-                                             includesTentative: true, includesNegated: true, includesInferred: false)
+        let query = KnowledgeGraph.Query(rootID: id, depth: 1, maxNodes: contextPackNeighbours + 1,
+                                         includesTentative: true, includesNegated: true, includesInferred: false)
         var neighboursCut = false
         if let graph = KnowledgeGraphIndex(pages: read.pages).query(query) {
             let neighbours = graph.nodes.filter { $0.id != id }
