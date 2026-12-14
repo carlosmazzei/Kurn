@@ -66,6 +66,15 @@ struct ProviderCircuitBreakerTests {
         #expect(await breaker.record(for: "anthropic") == nil)
     }
 
+    @Test func contentLimitFailureDoesNotBlockTheProvider() async {
+        let breaker = ProviderCircuitBreaker(store: InMemoryProviderCircuitStore())
+
+        await breaker.recordFailure(providerID: "anthropic", failure: .contentLimit)
+
+        #expect(await breaker.allows(providerID: "anthropic", trigger: .automatic))
+        #expect(await breaker.record(for: "anthropic") == nil)
+    }
+
     @Test func ambiguousFailureDoesNotBlockOtherProviders() async {
         let breaker = ProviderCircuitBreaker(store: InMemoryProviderCircuitStore())
         await breaker.recordFailure(providerID: "openai", failure: .ambiguous)
@@ -131,6 +140,8 @@ struct ProviderCircuitBreakerTests {
     @Test func errorsAreClassifiedWithoutPersistingTheirMessages() {
         #expect(ProviderCircuitFailure(error: AppError.ambiguousProviderResult) == .ambiguous)
         #expect(ProviderCircuitFailure(error: AppError.invalidProviderURL) == .configuration)
+        #expect(ProviderCircuitFailure(error: AppError.summaryTruncated) == .contentLimit)
+        #expect(ProviderCircuitFailure(error: AppError.generationTruncated) == .contentLimit)
         #expect(ProviderCircuitFailure(error: AppError.apiError(
             statusCode: 401,
             message: "secret response"
