@@ -23,8 +23,9 @@ final class KnowledgeSettingsUITests: XCTestCase {
         capture(app, named: "knowledge-settings-controls")
         XCTAssertTrue(flip(pause, to: "1"))
         XCTAssertTrue(flip(pause, to: "0"))
+        openOlderMeetings(app)
         let choose = app.buttons["knowledge.settings.choose"]
-        for _ in 0..<4 where !choose.isHittable { app.swipeUp() }
+        XCTAssertTrue(choose.waitForExistence(timeout: 10))
         choose.tap()
         let source = app.buttons["knowledge.sourceMeeting"].firstMatch
         XCTAssertTrue(source.waitForExistence(timeout: 10)); source.tap()
@@ -94,11 +95,20 @@ final class KnowledgeSettingsUITests: XCTestCase {
         XCTAssertTrue(flip(all, to: "0"))
         capture(app, named: "knowledge-settings-explicit-empty-scope")
         app.buttons["knowledge.settings.scopeDone"].tap()
+        openOlderMeetings(app)
         let choose = app.buttons["knowledge.settings.choose"]
-        for _ in 0..<4 where !choose.isHittable { app.swipeUp() }
+        XCTAssertTrue(choose.waitForExistence(timeout: 10))
         choose.tap()
         XCTAssertTrue(app.buttons["knowledge.sources.done"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.buttons.matching(identifier: "knowledge.sourceMeeting").count, 0)
+    }
+
+    /// "Process older meetings" is its own screen, reached from the Wiki settings.
+    private func openOlderMeetings(_ app: XCUIApplication) {
+        let link = app.buttons["knowledge.settings.older"]
+        for _ in 0..<4 where !link.isHittable { app.swipeUp() }
+        XCTAssertTrue(link.waitForExistence(timeout: 10))
+        link.tap()
     }
 
     /// A Form toggle's element spans its whole row, and a tap at the row's centre lands

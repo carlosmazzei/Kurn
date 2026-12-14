@@ -13,6 +13,10 @@ final class KnowledgeSettingsViewModel {
     private(set) var plan: KnowledgeBackfillPlan?
     private(set) var coverage: KnowledgeScopedMaintenanceReport?
     private(set) var isBusy = false
+    /// The action in flight, so its own row can show a spinner instead of a silent wait.
+    private(set) var runningAction: SettingsAction?
+    /// Set once "Rebuild saved pages" finished for the current selection, so the result stays visible.
+    private(set) var pagesRebuilt = false
     private(set) var isDeletingCorpus = false
     private(set) var corpusDeleted = false
     var error: AppError?
@@ -20,7 +24,7 @@ final class KnowledgeSettingsViewModel {
 
     func invalidate() {
         requestID = UUID()
-        plan = nil; coverage = nil; error = nil; isBusy = false
+        plan = nil; coverage = nil; error = nil; isBusy = false; runningAction = nil; pagesRebuilt = false
     }
 
     func perform(_ action: SettingsAction, meetingIDs: Set<UUID>, rebuild: Bool, settings: AppSettings, operations: SettingsOperations) async {
@@ -30,7 +34,8 @@ final class KnowledgeSettingsViewModel {
         guard settings.knowledgeEnabled, let controls = settings.knowledgeControls,
               !meetingIDs.isEmpty, meetingIDs.count <= KnowledgeSourceSet.maximumMeetings, meetingIDs.allSatisfy(controls.allows) else { reportError(); return }
         isBusy = true
-        defer { if requestID == request { isBusy = false } }
+        runningAction = action
+        defer { if requestID == request { isBusy = false; runningAction = nil } }
         do {
             switch action {
             case .preview:
@@ -47,6 +52,8 @@ final class KnowledgeSettingsViewModel {
                 coverage = result
             case .pages:
                 try await operations.pages(meetingIDs)
+                guard current(request, controls: controls, settings: settings) else { return }
+                pagesRebuilt = true
             }
         } catch { if current(request, controls: controls, settings: settings) { reportError() } }
     }

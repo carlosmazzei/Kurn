@@ -98,3 +98,39 @@ struct KnowledgeSettingsViewModelTests {
         #expect(deletions == 1 && model.corpusDeleted)
     }
 }
+
+@MainActor
+struct KnowledgeSettingsStatusTests {
+    private func controls(paused: Bool = false, automatic: Bool = true) -> KnowledgeControls {
+        var controls = KnowledgeControls()
+        controls.isPaused = paused
+        controls.automaticCompilation = automatic
+        return controls
+    }
+
+    @Test func statusLeadsWithOffThenRunThenPausedThenAutomation() {
+        #expect(KnowledgeSettingsStatus(enabled: false, controls: controls(), progress: nil) == .off)
+        #expect(KnowledgeSettingsStatus(enabled: true, controls: nil, progress: nil) == .off)
+        var progress = KnowledgeBackfillProgress(total: 5)
+        progress.completed = 2; progress.failed = 1
+        #expect(KnowledgeSettingsStatus(enabled: true, controls: controls(paused: true), progress: progress) == .running(done: 3, total: 5))
+        progress.isRunning = false
+        #expect(KnowledgeSettingsStatus(enabled: true, controls: controls(paused: true), progress: progress) == .paused)
+        #expect(KnowledgeSettingsStatus(enabled: true, controls: controls(), progress: progress) == .automatic)
+        #expect(KnowledgeSettingsStatus(enabled: true, controls: controls(automatic: false), progress: nil) == .manual)
+    }
+
+    @Test func rebuildingPagesReportsItsRunAndItsResult() async throws {
+        let settings = MeetingFixtures.isolatedSettings(); settings.knowledgeEnabled = true
+        let id = UUID(), model = KnowledgeSettingsViewModel()
+        var observed: KnowledgeSettingsViewModel.SettingsAction?
+        let operations = KnowledgeSettingsViewModel.SettingsOperations(
+            preview: { _, _ in throw KnowledgeSettingsError.unavailable },
+            coverage: { _ in throw KnowledgeSettingsError.unavailable },
+            pages: { _ in observed = model.runningAction })
+        await model.perform(.pages, meetingIDs: [id], rebuild: false, settings: settings, operations: operations)
+        #expect(observed == .pages && model.runningAction == nil && model.pagesRebuilt && model.error == nil)
+        model.invalidate()
+        #expect(!model.pagesRebuilt)
+    }
+}
