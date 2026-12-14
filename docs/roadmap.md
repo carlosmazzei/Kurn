@@ -62,6 +62,26 @@ accepted limitations and the device checks are recorded.
 The remote model catalog (`catalog/model-catalog-v1.json`) is read from the default branch, so it takes
 effect only once this work reaches `main`; until then the check gets a 404 and the bundled catalogs apply.
 
+## Extract `KurnKnowledge` from KurnCore
+
+`Packages/KurnCore/Sources/KurnCore/Knowledge/` (64 files, about 7,400 lines, plus `WikiDefaultScope`) is pure Foundation and
+references only `HybridSearchRanking` and `TranscriptSegment` from the rest of KurnCore, so it can become a package of its own
+that depends on KurnCore, like KurnCore and AgentHarness were split out: it compiles and tests on Linux and an edit to it no
+longer recompiles KurnCore's other consumers. Open points: `KnowledgeFailureReason` stays in KurnCore because `AppError` and
+`AppErrorMetadata` read it; the app and its tests need `import KurnKnowledge` (about 180 files); `Kurn.xcodeproj` needs the
+local package and its product on the three targets that link KurnCore; `swift.yml`'s `kurncore-linux` matrix, `codecov.yml`
+flags, `Tools/coverage_scope.json`, the floor and `check_static_policy.py`'s package boundaries need the new package; the
+Knowledge tests and `Fixtures/knowledge*` move with it. A second step may move the Foundation-only presentation types of
+`Kurn/Application/Knowledge` (graph geometry, timeline, compare, community presentation) once the app types they name are
+inverted. Do it in its own PR, after the Wiki settings layout PR.
+
+## Decide whether per-meeting articles stay
+
+The meeting article (`WikiArticle`, `read_wiki`) is a paid cloud call per transcription and is not read by canonical
+extraction. Run `knowledge-ask-eval` (variants `sources` and `knowledge`, with and without the wiki part) and keep the
+article only if it lowers cost or raises correct answers; otherwise remove the producer, the Settings section and the
+tool. Until then it sits last in Settings → Wiki, labelled optional.
+
 ## Knowledge Engine — wiki refactor (K-track)
 
 The per-meeting wiki (`WikiArticle`, `WikiService`, `WikiCoordinator`,

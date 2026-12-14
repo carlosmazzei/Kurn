@@ -3580,6 +3580,16 @@ or network call; physical-device and wider-layout release checks remain open.
 
 ### Knowledge settings and explicit backfill (K2.7)
 
+**Layout (settings review, 2026-12-14).** Settings → Wiki is organised by task, top to bottom: the switch plus a status
+line (`KnowledgeSettingsStatus`: off / compiling n of m / paused / on with or without automatic updates), *New
+recordings* (automatic, pause), *Write with* (the Wiki's provider), *Which meetings* (scope with "n of m meetings" and
+the link to `KnowledgeOlderMeetingsView`), *Whole library*, *Links and export*, *Meeting pages* (last before Delete, with a note that they are optional and independent of the Wiki; `KnowledgeMeetingPagesSection`: the
+per-meeting article's switch, its own writer and model, count, generate missing, rebuild all, clear, each with its
+progress and result beneath), *Links and export* and *Delete Wiki*. The older-meetings batch is its own screen with
+numbered steps (choose, preview, start) whose progress, result and spinners (`KnowledgeSettingsViewModel.runningAction`,
+`pagesRebuilt`) sit beside the button that caused them. Identifiers are unchanged; the batch's are reached through
+`knowledge.settings.older`.
+
 Settings → Wiki (`KnowledgeSettingsView`, which since the design review also
 holds the former `WikiSettingsView` meeting-page options) exposes the separate, off-by-default feature flag, an
 opt-in future-transcription trigger, a compilation pause, on-device provider,

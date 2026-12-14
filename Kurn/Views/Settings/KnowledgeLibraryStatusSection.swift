@@ -27,7 +27,10 @@ struct KnowledgeLibraryStatusSection: View {
 
     var body: some View {
         Section {
-            Text(verbatim: statusText).accessibilityIdentifier("knowledge.settings.library.status")
+            HStack {
+                Text(verbatim: statusText).accessibilityIdentifier("knowledge.settings.library.status")
+                if phase == .loading || phase == .updating { Spacer(); ProgressView() }
+            }
             Button { Task { await update() } } label: {
                 Label(NSLocalizedString("knowledge.settings.library.update", comment: "Update library pages"),
                       systemImage: "arrow.triangle.2.circlepath")
