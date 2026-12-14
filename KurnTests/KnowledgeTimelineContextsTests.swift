@@ -4,8 +4,8 @@ import Testing
 @testable import Kurn
 
 struct KnowledgeTimelineContextsTests {
-    private static func fact(_ entity: UUID, status: String, month: String, meeting: UUID) throws -> KnowledgeWikiSnapshot.Fact {
-        let validFrom = month.isEmpty ? nil : try #require(KnowledgeTemporalValue(text: month, precision: .month))
+    private static func fact(_ entity: UUID, status: String, month: String, meeting: UUID) -> KnowledgeWikiSnapshot.Fact {
+        let validFrom = month.isEmpty ? nil : KnowledgeTemporalValue(text: month, precision: .month)
         return KnowledgeWikiSnapshot.Fact(
             id: UUID(), subjectID: entity, predicate: .hasStatus, value: .enumeration(status),
             qualifiers: .init(modality: .reported, polarity: .positive, claimKind: .internalStatusReport, authority: .attributed,
@@ -20,10 +20,10 @@ struct KnowledgeTimelineContextsTests {
     @Test func claimsAreRegroupedByTheirMeetingsContextWithoutMovingInTime() throws {
         let entity = UUID(), internalMeeting = UUID(), vendorMeeting = UUID(), orphanMeeting = UUID()
         let facts = [
-            try Self.fact(entity, status: "open", month: "2026-10", meeting: internalMeeting),
-            try Self.fact(entity, status: "blocked", month: "2026-10", meeting: vendorMeeting),
-            try Self.fact(entity, status: "completed", month: "2026-11", meeting: vendorMeeting),
-            try Self.fact(entity, status: "reopened", month: "", meeting: orphanMeeting),
+            Self.fact(entity, status: "open", month: "2026-10", meeting: internalMeeting),
+            Self.fact(entity, status: "blocked", month: "2026-10", meeting: vendorMeeting),
+            Self.fact(entity, status: "completed", month: "2026-11", meeting: vendorMeeting),
+            Self.fact(entity, status: "reopened", month: "", meeting: orphanMeeting),
         ]
         let wiki = KnowledgeWikiSnapshot(revision: 1, entities: [.init(id: entity, kind: .actionItem, name: "Example runbook")],
                                          facts: facts)
@@ -51,7 +51,7 @@ struct KnowledgeTimelineContextsTests {
         let entity = UUID(), meeting = UUID()
         let wiki = KnowledgeWikiSnapshot(
             revision: 1, entities: [.init(id: entity, kind: .actionItem, name: "Example runbook")],
-            facts: [try Self.fact(entity, status: "open", month: "2026-10", meeting: meeting)])
+            facts: [Self.fact(entity, status: "open", month: "2026-10", meeting: meeting)])
         let timeline = KnowledgeTimeline.build(pages: try KnowledgeWikiProjector.project(wiki))
         #expect(KnowledgeTimelinePresentation.grouped(timeline, contexts: [:]).map(\.lane.id) == ["unknown"])
     }

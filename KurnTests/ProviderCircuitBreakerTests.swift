@@ -38,7 +38,7 @@ struct ProviderCircuitBreakerTests {
         await breaker.recordFailure(providerID: "openai", failure: .transient)
         await breaker.recordFailure(providerID: "anthropic", failure: .configuration)
         #expect(await breaker.blockedProviderIDs() == ["anthropic", "openai"])
-        var iterator = changes.makeAsyncIterator()
+        let iterator = changes.makeAsyncIterator()
         #expect(await iterator.next() != nil)
 
         await breaker.reset(providerID: "openai")
