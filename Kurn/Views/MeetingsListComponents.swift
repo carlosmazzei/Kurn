@@ -157,6 +157,32 @@ extension View {
     }
 }
 
+extension View {
+    /// A section title as its own flat row above card rows (a plain `List`
+    /// would pin a real `Section` header).
+    func cardSectionHeader(topPadding: CGFloat = 0) -> some View {
+        self
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Theme.textSecondary)
+            .padding(.top, topPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
+    }
+
+    /// Small explanatory text under a group of card rows.
+    func cardSectionFooter() -> some View {
+        self
+            .font(.footnote)
+            .foregroundStyle(Theme.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 0, trailing: 20))
+    }
+}
+
 /// One row in the meetings list: title, a metadata-or-status line, an optional
 /// folder/tags line, and trailing grey indicators (favourite, transcript,
 /// summary count). No card chrome — it sits in a grouped `List` row.

@@ -25,30 +25,27 @@ extension MeetingDetailView {
     @ViewBuilder
     var photosSection: some View {
         if !allPhotos.isEmpty {
-            Section {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 14) {
-                        ForEach(allPhotos) { photo in
-                            Button {
-                                presentedPhoto = photo
-                            } label: {
-                                VStack(spacing: 4) {
-                                    PhotoThumbnail(photo: photo, size: 84, cornerRadius: 14)
-                                    Text(meetingRelativeTime(of: photo).clockDisplay)
-                                        .font(Theme.caption)
-                                        .foregroundStyle(Theme.textSecondary)
-                                        .monospacedDigit()
-                                }
+            Text(NSLocalizedString("detail.photos", comment: "Photos")).cardSectionHeader(topPadding: 16)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 14) {
+                    ForEach(allPhotos) { photo in
+                        Button {
+                            presentedPhoto = photo
+                        } label: {
+                            VStack(spacing: 4) {
+                                PhotoThumbnail(photo: photo, size: 84, cornerRadius: 14)
+                                Text(meetingRelativeTime(of: photo).clockDisplay)
+                                    .font(Theme.caption)
+                                    .foregroundStyle(Theme.textSecondary)
+                                    .monospacedDigit()
                             }
-                            .buttonStyle(.plain)
                         }
+                        .buttonStyle(.plain)
                     }
-                    .padding(.vertical, 4)
                 }
-                .clearListRow()
-            } header: {
-                Text(NSLocalizedString("detail.photos", comment: "Photos"))
+                .padding(.vertical, 4)
             }
+            .clearListRow()
         }
     }
 

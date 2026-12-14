@@ -23,8 +23,9 @@ struct DiagnosticReportsListView: View {
             if entries.isEmpty {
                 Text(NSLocalizedString("settings.diagnostic_reports.empty", comment: "No diagnostic reports"))
                     .foregroundStyle(Theme.textSecondary)
+                    .swipeableCardRow(position: .only)
             } else {
-                ForEach(entries) { entry in
+                ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                     Button {
                         share(entry)
                     } label: {
@@ -47,10 +48,18 @@ struct DiagnosticReportsListView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .swipeableCardRow(position: .init(index: index, count: entries.count))
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) { deleteEntry(entry) } label: {
+                            Label(NSLocalizedString("common.delete", comment: "Delete"), systemImage: "trash")
+                        }
+                    }
                 }
-                .onDelete(perform: deleteEntries)
             }
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(Theme.background.ignoresSafeArea())
         .navigationTitle(NSLocalizedString("settings.diagnostic_reports.view", comment: "View diagnostic reports"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { refresh() }
@@ -77,10 +86,8 @@ struct DiagnosticReportsListView: View {
         }
     }
 
-    private func deleteEntries(at offsets: IndexSet) {
-        for index in offsets {
-            DiagnosticReportStore.delete(entries[index])
-        }
+    private func deleteEntry(_ entry: DiagnosticReportEntry) {
+        DiagnosticReportStore.delete(entry)
         refresh()
     }
 }

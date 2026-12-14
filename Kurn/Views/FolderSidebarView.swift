@@ -91,23 +91,30 @@ struct FolderSidebarView: View {
 
     private var rootContent: some View {
         List {
-            Section(NSLocalizedString("folder.section.library", comment: "Library")) {
-                ForEach(MeetingsLibraryBucket.allCases) { bucket in
-                    bucketRow(bucket)
-                }
+            // Flat rows with their own rounded surface (`swipeableCardRow`), so
+            // a swiped folder moves as a whole card like the meetings list.
+            Text(NSLocalizedString("folder.section.library", comment: "Library")).cardSectionHeader()
+            let buckets = Array(MeetingsLibraryBucket.allCases)
+            ForEach(Array(buckets.enumerated()), id: \.element.id) { index, bucket in
+                bucketRow(bucket)
+                    .swipeableCardRow(position: .init(index: index, count: buckets.count))
             }
             if !smartFolders.isEmpty {
-                Section(NSLocalizedString("smart_folder.title", comment: "Smart Folders")) {
-                    ForEach(smartFolders) { smartFolder in
-                        smartFolderRow(smartFolder)
-                    }
+                Text(NSLocalizedString("smart_folder.title", comment: "Smart Folders"))
+                    .cardSectionHeader(topPadding: 16)
+                ForEach(Array(smartFolders.enumerated()), id: \.element.id) { index, smartFolder in
+                    smartFolderRow(smartFolder)
+                        .swipeableCardRow(position: .init(index: index, count: smartFolders.count))
                 }
             }
-            folderSection(folders: rootFolders, parent: nil)
+            folderSection(folders: rootFolders, parent: nil, topPadding: 16)
             if filter != nil, !tags.isEmpty {
                 tagsSection
             }
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(Theme.background.ignoresSafeArea())
         .navigationTitle(NSLocalizedString("meetings.bucket", comment: "Library"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -140,6 +147,9 @@ struct FolderSidebarView: View {
             folderSection(folders: parent.children.sorted(by: { $0.createdAt < $1.createdAt }),
                           parent: parent)
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(Theme.background.ignoresSafeArea())
         .navigationTitle(parent.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -161,31 +171,39 @@ struct FolderSidebarView: View {
     // MARK: - Reusable folder section
 
     @ViewBuilder
-    private func folderSection(folders: [Folder], parent: Folder?) -> some View {
-        Section {
-            if folders.isEmpty {
-                Text(NSLocalizedString("folder.empty", comment: "No folders yet"))
-                    .font(.footnote)
-                    .foregroundStyle(Theme.textTertiary)
-            } else {
-                ForEach(folders) { folder in
-                    folderRow(folder)
-                }
+    private func folderSection(folders: [Folder], parent: Folder?, topPadding: CGFloat = 0) -> some View {
+        HStack {
+            Text(parent == nil
+                 ? NSLocalizedString("folder.section.folders", comment: "Folders")
+                 : NSLocalizedString("folder.section.subfolders", comment: "Subfolders"))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.textSecondary)
+            Spacer()
+            Button {
+                creating = NewFolderContext(parent: parent)
+            } label: {
+                Text(NSLocalizedString("folder.new_short", comment: "New"))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.link)
             }
-        } header: {
-            HStack {
-                Text(parent == nil
-                     ? NSLocalizedString("folder.section.folders", comment: "Folders")
-                     : NSLocalizedString("folder.section.subfolders", comment: "Subfolders"))
-                Spacer()
-                Button {
-                    creating = NewFolderContext(parent: parent)
-                } label: {
-                    Text(NSLocalizedString("folder.new_short", comment: "New"))
-                        .foregroundStyle(Theme.link)
-                }
-                .accessibilityLabel(NSLocalizedString("folder.new", comment: "New folder"))
-                .accessibilityIdentifier(parent == nil ? "folders.new" : "folders.new_subfolder")
+            .buttonStyle(.borderless)
+            .accessibilityLabel(NSLocalizedString("folder.new", comment: "New folder"))
+            .accessibilityIdentifier(parent == nil ? "folders.new" : "folders.new_subfolder")
+        }
+        .padding(.top, topPadding)
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
+        if folders.isEmpty {
+            Text(NSLocalizedString("folder.empty", comment: "No folders yet"))
+                .font(.footnote)
+                .foregroundStyle(Theme.textTertiary)
+                .swipeableCardRow(position: .only)
+        } else {
+            ForEach(Array(folders.enumerated()), id: \.element.id) { index, folder in
+                folderRow(folder)
+                    .swipeableCardRow(position: .init(index: index, count: folders.count))
+                    .swipeActions(edge: .trailing) { folderSwipeActions(folder) }
             }
         }
     }
@@ -254,6 +272,25 @@ struct FolderSidebarView: View {
         .buttonStyle(.plain)
     }
 
+    /// Icon-only actions; the labels stay for VoiceOver.
+    @ViewBuilder
+    private func folderSwipeActions(_ folder: Folder) -> some View {
+        Button(role: .destructive) {
+            pendingDelete = folder
+        } label: {
+            Label(NSLocalizedString("folder.delete", comment: "Delete"), systemImage: "trash")
+                .labelStyle(.iconOnly)
+        }
+        .accessibilityIdentifier("folders.row.delete")
+        Button {
+            editing = folder
+        } label: {
+            Label(NSLocalizedString("folder.rename", comment: "Edit"), systemImage: "pencil")
+                .labelStyle(.iconOnly)
+        }
+        .tint(Theme.info)
+    }
+
     private func folderRow(_ folder: Folder) -> some View {
         let isSelected = selection == .folder(folder.persistentModelID)
         let count = folder.meetings.count
@@ -295,20 +332,6 @@ struct FolderSidebarView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NSLocalizedString("folder.open_subfolders", comment: "Open subfolders"))
-        }
-        .swipeActions(edge: .trailing) {
-            Button(role: .destructive) {
-                pendingDelete = folder
-            } label: {
-                Label(NSLocalizedString("folder.delete", comment: "Delete"), systemImage: "trash")
-            }
-            .accessibilityIdentifier("folders.row.delete")
-            Button {
-                editing = folder
-            } label: {
-                Label(NSLocalizedString("folder.rename", comment: "Edit"), systemImage: "pencil")
-            }
-            .tint(Theme.info)
         }
         .contextMenu {
             Button {
@@ -353,12 +376,14 @@ struct FolderSidebarView: View {
     /// Outlined chips of every tag; tapping one filters the list to that
     /// single tag and dismisses the sheet.
     private var tagsSection: some View {
-        Section(NSLocalizedString("tag.title", comment: "Tags")) {
+        Group {
+            Text(NSLocalizedString("tag.title", comment: "Tags")).cardSectionHeader(topPadding: 16)
             FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
                 ForEach(tags) { tag in
                     tagChip(tag)
                 }
             }
+            .swipeableCardRow(position: .only)
         }
     }
 

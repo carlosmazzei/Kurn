@@ -29,7 +29,7 @@ struct TagManagementView: View {
             List {
                 // Flat rows with their own rounded surface (`swipeableCardRow`),
                 // so a swiped tag moves as a whole card like the meetings list.
-                listHeader(NSLocalizedString("tag.new", comment: "New tag"))
+                Text(NSLocalizedString("tag.new", comment: "New tag")).cardSectionHeader()
                 HStack(spacing: 12) {
                     TextField(
                         NSLocalizedString("tag.name_placeholder", comment: "Tag name"),
@@ -48,8 +48,7 @@ struct TagManagementView: View {
                 }
                 .swipeableCardRow(position: .only)
 
-                listHeader(NSLocalizedString("tag.title", comment: "Tags"))
-                    .padding(.top, 16)
+                Text(NSLocalizedString("tag.title", comment: "Tags")).cardSectionHeader(topPadding: 16)
                 if tags.isEmpty {
                     Text(NSLocalizedString("tag.empty", comment: "No tags yet"))
                         .foregroundStyle(Theme.textSecondary)
@@ -62,12 +61,7 @@ struct TagManagementView: View {
                     }
                 }
                 Text(NSLocalizedString("tag.delete.message", comment: "Deleting removes from all meetings"))
-                    .font(.footnote)
-                    .foregroundStyle(Theme.textSecondary)
-                    .padding(.horizontal, 4)
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 0, trailing: 20))
+                    .cardSectionFooter()
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -122,16 +116,6 @@ struct TagManagementView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("tags.row.\(tag.name)")
-    }
-
-    private func listHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(Theme.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
     }
 
     /// Icon-only actions: a text label is squeezed to nothing at swipe width.
