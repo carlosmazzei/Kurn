@@ -1,6 +1,7 @@
 // Frozen V7 (1.6.0) storage shape: the Knowledge Engine's canonical layer.
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 extension KurnSchemaV7 {

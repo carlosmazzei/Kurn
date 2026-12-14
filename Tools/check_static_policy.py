@@ -69,6 +69,7 @@ EXCLUDED_DIR_PARTS = {
     "KurnSwiftDataTests",
     "KurnWatchUITests",
     "KurnCoreTests",
+    "KurnKnowledgeTests",
     "AgentHarnessTests",
     "DebugSupport",
     ".build",
@@ -80,6 +81,7 @@ SOURCE_ROOTS = [
     ROOT / "KurnWatch",
     ROOT / "KurnLiveActivityExtension",
     ROOT / "Packages" / "KurnCore" / "Sources",
+    ROOT / "Packages" / "KurnKnowledge" / "Sources",
     ROOT / "Packages" / "AgentHarness" / "Sources",
 ]
 
@@ -127,7 +129,7 @@ KNOWLEDGE_DIRS = (
     "Kurn/Application/Agent/Tools/ChatKnowledge",
     "Kurn/Views/Knowledge",
     "Kurn/Views/MeetingKnowledge",
-    "Packages/KurnCore/Sources/KurnCore/Knowledge/",
+    "Packages/KurnKnowledge/Sources/KurnKnowledge/",
 )
 
 
@@ -135,12 +137,18 @@ RULES = [
     Rule(
         name="domain-agent-dependency",
         pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?AgentHarness\b"),
-        description="KurnCore contains domain logic; register agent bindings in Kurn/Application/Agent instead.",
+        description="KurnCore and KurnKnowledge contain domain logic; register agent bindings in Kurn/Application/Agent instead.",
+        scope=("Packages/KurnCore/Sources/", "Packages/KurnKnowledge/Sources/"),
+    ),
+    Rule(
+        name="core-knowledge-dependency",
+        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?KurnKnowledge\b"),
+        description="KurnCore must not depend on KurnKnowledge; the dependency points the other way.",
         scope=("Packages/KurnCore/Sources/",),
     ),
     Rule(
         name="agent-domain-dependency",
-        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(?:KurnCore|Kurn|SwiftData|SwiftUI)\b"),
+        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(?:KurnCore|KurnKnowledge|Kurn|SwiftData|SwiftUI)\b"),
         description="AgentHarness must remain independent of Kurn domain and platform adapters.",
         scope=("Packages/AgentHarness/Sources/",),
     ),

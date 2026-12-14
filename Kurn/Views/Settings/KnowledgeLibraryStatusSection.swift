@@ -1,4 +1,5 @@
 import KurnCore
+import KurnKnowledge
 import SwiftData
 import SwiftUI
 

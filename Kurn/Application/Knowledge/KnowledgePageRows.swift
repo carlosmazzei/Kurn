@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 /// The stored entity pages of a scope (K8.3, `KnowledgePageProjection`). A page is a rebuildable cache of the claims one

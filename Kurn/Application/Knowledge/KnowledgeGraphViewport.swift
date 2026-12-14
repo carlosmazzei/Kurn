@@ -1,5 +1,6 @@
 import CoreGraphics
 import KurnCore
+import KurnKnowledge
 
 /// How far the Graph Explorer is zoomed and where it is panned (CLAUDE.md "Knowledge graph explorer (K4.3)").
 /// Positions stay in the layout's unit square: zooming spreads them apart while node marks and names keep their

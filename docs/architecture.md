@@ -31,12 +31,15 @@ flowchart TB
     end
     subgraph Packages["Local packages (Packages/)"]
         CORE["KurnCore<br/>Foundation-only domain logic"]
+        KNOW["KurnKnowledge<br/>Foundation-only Knowledge Engine logic"]
         AH["AgentHarness<br/>Foundation-only agent runtime"]
         WCPP["WhisperCpp<br/>binary XCFramework"]
     end
     FA["FluidAudio<br/>(remote package)"]
     SH["sherpa-onnx<br/>(remote package)"]
     APP --> CORE
+    APP --> KNOW
+    KNOW --> CORE
     APP --> AH
     APP --> WCPP
     APP --> FA
@@ -49,12 +52,13 @@ flowchart TB
 | --- | --- | --- |
 | `Kurn` | The iOS app: capture, pipeline, providers, SwiftData, UI | Xcode, `KurnTests`, `KurnSwiftDataTests`, `KurnUITests` |
 | `KurnCore` | Pure Foundation logic: errors, reliability events, transcript pipeline value types, export documents, chat domain types, policies | `swift test` on Linux |
+| `KurnKnowledge` | The Knowledge Engine's pure logic: vocabularies, extraction and evidence validation, temporal reducer, lifecycle, wiki/timeline/graph/community projections, search ranking, inference, processing policy; depends on `KurnCore` only | `swift test` on Linux |
 | `AgentHarness` | The agent loop, context management, sessions and vendor wire formats ([module guide](../Packages/AgentHarness/README.md)) | `swift test` on Linux |
 | `WhisperCpp` | A `.binaryTarget` pointing at whisper.cpp's official XCFramework | Linked by the app only |
 | `KurnWatch` | Watch remote for pause/resume/stop, sharing no source with the app | Xcode |
 | `KurnLiveActivityExtension` | Lock Screen Live Activity, Control Center control, start-recording widget | Xcode |
 
-`KurnCore` and `AgentHarness` are independent: neither imports the other. The app composes both.
+`KurnCore` and `AgentHarness` are independent: neither imports the other. `KurnKnowledge` builds on `KurnCore`, never the reverse. The app composes all three.
 
 ## Layers of the app target
 
@@ -86,7 +90,7 @@ Dependencies point down. `Tools/check_static_policy.py` rejects:
 - an upward dependency;
 - a store mutation inside a view;
 - Keychain access from a view;
-- an import that crosses the `KurnCore`/`AgentHarness` boundary;
+- an import that crosses the `KurnCore`/`AgentHarness` boundary, or a `KurnCore` import of `KurnKnowledge`;
 - an unredacted log of error text.
 
 `AppComposition` builds every store-dependent coordinator once per container. The scene and the

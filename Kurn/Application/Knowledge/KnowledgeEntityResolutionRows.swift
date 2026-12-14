@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 /// Synchronous helpers under KnowledgeStore's serial executor. Names are only

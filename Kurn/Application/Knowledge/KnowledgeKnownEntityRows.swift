@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 /// G2: the entities other meetings already compiled, offered to an extraction pass so it can name one it refers to

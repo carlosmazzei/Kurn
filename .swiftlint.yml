@@ -5,6 +5,8 @@ included:
   - KurnLiveActivityExtension
   - Packages/KurnCore/Sources
   - Packages/KurnCore/Tests
+  - Packages/KurnKnowledge/Sources
+  - Packages/KurnKnowledge/Tests
   - Packages/AgentHarness/Sources
   - Packages/AgentHarness/Tests
 

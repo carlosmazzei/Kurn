@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Compact, canonical text for the knowledge tools (K5.1), in the form of `ChatSourceToolText`:
 /// one line per item, IDs the model passes back, vocabulary raw values rather than localized

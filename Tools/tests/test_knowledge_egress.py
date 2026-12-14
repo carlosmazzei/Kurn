@@ -10,7 +10,7 @@ class KnowledgeEgressTests(unittest.TestCase):
                      "Kurn/Application/Agent/Tools/ChatKnowledgeTools.swift",
                      "Kurn/Views/KnowledgeGraphView.swift",
                      "Kurn/Views/MeetingKnowledgeView.swift",
-                     "Packages/KurnCore/Sources/KurnCore/Knowledge/KnowledgePolicy.swift"):
+                     "Packages/KurnKnowledge/Sources/KurnKnowledge/KnowledgePolicy.swift"):
             with self.subTest(path=path):
                 self.assertTrue(rule.applies_to(path))
         for source in ("let session = URLSession.shared", "var request = URLRequest(url: url)",

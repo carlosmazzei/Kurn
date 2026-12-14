@@ -1,4 +1,5 @@
 import KurnCore
+import KurnKnowledge
 import SwiftUI
 
 /// The scoped timeline (K3.3): claims placed by the date they state, with the

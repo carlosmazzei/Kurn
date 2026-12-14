@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// The K5.1 tools that read the knowledge's structure rather than one page: name resolution, an
 /// entity's neighbourhood, its state between two days, open actions and the contexts the

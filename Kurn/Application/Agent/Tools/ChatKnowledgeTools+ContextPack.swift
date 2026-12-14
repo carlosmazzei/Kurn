@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// `get_context_pack` (K7.3): everything the model usually asks for about one entity, in one call.
 /// A question about a person, project or decision used to cost a page read, a graph read, a state

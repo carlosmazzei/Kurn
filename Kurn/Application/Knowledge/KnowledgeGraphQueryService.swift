@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Answers graph queries over one scoped knowledge read (K4.1, CLAUDE.md
 /// "Knowledge graph query (K4.1)"). The read is already authorized and

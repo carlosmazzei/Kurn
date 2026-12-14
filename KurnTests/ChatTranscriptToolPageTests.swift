@@ -2,6 +2,7 @@ import AgentHarness
 import Foundation
 import Testing
 import KurnCore
+import KurnKnowledge
 @testable import Kurn
 
 struct ChatTranscriptToolPageTests {

@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 import Observation
 
 /// Retains an explicitly confirmed batch beyond the Settings view lifetime.

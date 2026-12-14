@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 enum MeetingKnowledgeClaimPresentation {
     static func text(_ entry: KnowledgeWikiPage.Entry) -> String {

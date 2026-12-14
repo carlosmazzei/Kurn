@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// A scope label is not an ACL. The host must explicitly authorize every
 /// meeting whose entity identities may be read or changed.

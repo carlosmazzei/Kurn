@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 struct KnowledgeReviewRead: Equatable, Sendable {
     struct Candidate: Equatable, Sendable, Identifiable {

@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Where the chat reads canonical knowledge from (K5.1, CLAUDE.md "Knowledge Engine decisions",
 /// ADR-007): the same authorized, evidence-checked read the Knowledge reader shows, never a second

@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// `get_coverage` (K5.1): how much of each selected recording the latest compilation examined, the
 /// K2.2 maintenance measure (`KnowledgeCoverageRead`). It reads counts and states, never content,

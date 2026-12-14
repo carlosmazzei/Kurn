@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// What a Graph Explorer covers, said above the drawing (K4.3): the entity it is centred on and which of the
 /// reader's selected meetings the relationships shown come from. The graph never reads beyond that selection,

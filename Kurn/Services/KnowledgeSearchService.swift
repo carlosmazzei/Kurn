@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Vectors are typed derivatives of one authorized revision, not transcript
 /// passages. They live only for this request and never reach a provider.

@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 import Testing
 @testable import Kurn
