@@ -858,8 +858,10 @@ from generic filler and the truth never names them, so they are filler, not miss
 `score>=` each threshold) overall and per kind, the coverage counts (observed, labelled, ambiguous, unknown,
 mentions covered), and the lowest score threshold reaching 0.98 precision. The job prints `[identity-eval]` lines (counts,
 thresholds, tokens), never a prompt, an extraction or a key, and there is no pass/fail threshold: runs are compared with each
-other. The scripted offline test in that suite runs in every CI. Auto-merge stays gated until this holdout meets its precision
-target; people stay manual regardless.
+other. The scripted offline test in that suite runs in every CI. The holdout met its target on 2026-12-13 (seven variant-runs,
+two vendors, two seeds: 0 false positives in 600 negative pairs for `exactName` and `exactOrAlias`, recall 0.62 / 0.76), which is
+why those two rules link automatically by default (K7.6); the `knownEntity` hint measured precision 1.000 and recall 0.47 / 0.61
+and remains a review suggestion until `knownOnly` shows what it adds; people stay manual regardless.
 
 ### Measuring accuracy (WER / DER)
 
