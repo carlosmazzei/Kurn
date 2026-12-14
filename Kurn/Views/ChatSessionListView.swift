@@ -60,11 +60,20 @@ struct ChatSessionListView: View {
                     ContentUnavailableView.search(text: query)
                 } else {
                     List {
-                        ForEach(results, id: \.session.id) { result in
+                        ForEach(Array(results.enumerated()), id: \.element.session.id) { index, result in
                             row(for: result.session, excerpt: result.match.excerpt)
+                                .swipeableCardRow(position: .init(index: index, count: results.count))
+                                .swipeActions(edge: .trailing) {
+                                    Button(role: .destructive) {
+                                        deleteSession(result.session)
+                                    } label: {
+                                        Label(NSLocalizedString("common.delete", comment: "Delete"), systemImage: "trash")
+                                    }
+                                }
                         }
-                        .onDelete(perform: delete)
                     }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
                 }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
@@ -133,9 +142,8 @@ struct ChatSessionListView: View {
     /// Hands each deletion to `onDelete` for the actual SwiftData delete +
     /// save, then removes from this view's snapshot only the rows it deleted.
     /// The offsets are positions in the filtered results.
-    private func delete(at offsets: IndexSet) {
-        let shown = results.map(\.session)
-        let deleted = Set(offsets.map { shown[$0] }.filter { onDelete($0) }.map(\.id))
-        sessions.removeAll { deleted.contains($0.id) }
+    private func deleteSession(_ session: ChatSession) {
+        guard onDelete(session) else { return }
+        sessions.removeAll { $0.id == session.id }
     }
 }
