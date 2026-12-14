@@ -12,6 +12,7 @@ import KurnCore
 import Observation
 import os
 import SwiftData
+import UIKit
 
 /// Recording-preference bundle for `RecorderViewModel.init`, grouping
 /// settings-derived options so the initializer doesn't accumulate a
@@ -454,6 +455,7 @@ final class RecorderViewModel {
             )
             await liveStartTask?.value
             AppLog.recorderUI.atInfo.info("startRecording: done, state=\(String(describing: self.recorder.state), privacy: .public)")
+            OperationLogStore.note("Recorder", "capture started state=\(recorder.state) app_state=\(UIApplication.shared.applicationState.rawValue) protected_data=\(UIApplication.shared.isProtectedDataAvailable)")
         } catch let appError as AppError {
             if cancellationRequested { return }
             // H9 PR 22, item 5: `logCode` is content-free; `errorDescription`
@@ -574,6 +576,7 @@ final class RecorderViewModel {
     @discardableResult
     func stopAndSave() -> Bool {
         AppLog.recorderUI.atNotice.notice("stopAndSave: called state=\(String(describing: self.recorder.state), privacy: .public)")
+        OperationLogStore.note("Recorder", "stop requested state=\(recorder.state)")
         stopLiveTranscription()
         guard let recording = activeRecording else {
             finishExternalRecordingState()

@@ -334,6 +334,7 @@ final class ResourcePressureMonitor {
                 guard let self else { return }
                 self.lastWarningObservedAt = self.clock.now
                 AppLog.transcription.atError.error("resource: received memory warning")
+                OperationLogStore.note("Resource", "memory warning", level: .error)
             }
         }
     }

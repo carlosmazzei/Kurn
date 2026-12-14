@@ -118,6 +118,9 @@ extension AudioRecorderService {
     /// route loss pause; a stopped engine after a reconfiguration is restarted
     /// in place when possible (see `recoverEngineIfNeeded`).
     func handleCaptureEvent(_ event: AudioCaptureEvent) {
+        // Persisted per launch (the OS log is not), so a capture that dies
+        // leaves the last thing the system told it.
+        OperationLogStore.note("Recorder", "capture event \(event) state=\(state)")
         switch event {
         case .interruptionBegan:
             wasRecordingBeforeInterruption = (state == .recording)
