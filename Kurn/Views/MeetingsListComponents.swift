@@ -142,6 +142,21 @@ struct MeetingRowBackground: View {
     static let sideMargin: CGFloat = 16
 }
 
+extension View {
+    /// Makes a plain-`List` row draw its own rounded surface, like the meetings
+    /// list, so the whole card travels with a swipe instead of sliding under a
+    /// stationary grouped-section mask. The list must use `.listStyle(.plain)`.
+    func swipeableCardRow(position: MeetingRowPosition) -> some View {
+        self
+            .padding(.horizontal, MeetingRowBackground.sideMargin + 16)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .listRowBackground(MeetingRowBackground(position: position))
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets())
+    }
+}
+
 /// One row in the meetings list: title, a metadata-or-status line, an optional
 /// folder/tags line, and trailing grey indicators (favourite, transcript,
 /// summary count). No card chrome — it sits in a grouped `List` row.

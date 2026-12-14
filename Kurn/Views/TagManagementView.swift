@@ -27,40 +27,50 @@ struct TagManagementView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section(NSLocalizedString("tag.new", comment: "New tag")) {
-                    HStack(spacing: 12) {
-                        TextField(
-                            NSLocalizedString("tag.name_placeholder", comment: "Tag name"),
-                            text: $newTagName
-                        )
-                        .accessibilityIdentifier("tags.new_name")
-                        .submitLabel(.done)
-                        .onSubmit(createTag)
-                        Button {
-                            createTag()
-                        } label: {
-                            Text(NSLocalizedString("tag.add", comment: "Add"))
-                        }
-                        .disabled(newTagName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        .accessibilityIdentifier("tags.add")
+                // Flat rows with their own rounded surface (`swipeableCardRow`),
+                // so a swiped tag moves as a whole card like the meetings list.
+                listHeader(NSLocalizedString("tag.new", comment: "New tag"))
+                HStack(spacing: 12) {
+                    TextField(
+                        NSLocalizedString("tag.name_placeholder", comment: "Tag name"),
+                        text: $newTagName
+                    )
+                    .accessibilityIdentifier("tags.new_name")
+                    .submitLabel(.done)
+                    .onSubmit(createTag)
+                    Button {
+                        createTag()
+                    } label: {
+                        Text(NSLocalizedString("tag.add", comment: "Add"))
                     }
+                    .disabled(newTagName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("tags.add")
                 }
+                .swipeableCardRow(position: .only)
 
-                Section {
-                    if tags.isEmpty {
-                        Text(NSLocalizedString("tag.empty", comment: "No tags yet"))
-                            .foregroundStyle(Theme.textSecondary)
-                    } else {
-                        ForEach(tags) { tag in
-                            tagRow(tag)
-                        }
+                listHeader(NSLocalizedString("tag.title", comment: "Tags"))
+                    .padding(.top, 16)
+                if tags.isEmpty {
+                    Text(NSLocalizedString("tag.empty", comment: "No tags yet"))
+                        .foregroundStyle(Theme.textSecondary)
+                        .swipeableCardRow(position: .only)
+                } else {
+                    ForEach(Array(tags.enumerated()), id: \.element.id) { index, tag in
+                        tagRow(tag)
+                            .swipeableCardRow(position: .init(index: index, count: tags.count))
+                            .swipeActions(edge: .trailing) { tagSwipeActions(tag) }
                     }
-                } header: {
-                    Text(NSLocalizedString("tag.title", comment: "Tags"))
-                } footer: {
-                    Text(NSLocalizedString("tag.delete.message", comment: "Deleting removes from all meetings"))
                 }
+                Text(NSLocalizedString("tag.delete.message", comment: "Deleting removes from all meetings"))
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                    .padding(.horizontal, 4)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 0, trailing: 20))
             }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
             .navigationTitle(NSLocalizedString("tag.manage", comment: "Manage Tags"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -112,29 +122,43 @@ struct TagManagementView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("tags.row.\(tag.name)")
-        .swipeActions(edge: .trailing) {
-            Button(role: .destructive) {
-                pendingDelete = tag
-            } label: {
-                Label(NSLocalizedString("tag.delete", comment: "Delete"), systemImage: "trash")
-            }
-            .accessibilityIdentifier("tags.row.delete")
-            Button {
-                editingTag = tag
-            } label: {
-                Label(NSLocalizedString("tag.edit", comment: "Edit"), systemImage: "pencil")
-            }
-            .tint(Theme.info)
-            Button {
-                mergeSource = tag
-            } label: {
-                Label(
-                    NSLocalizedString("tag.merge", comment: "Merge"),
-                    systemImage: "arrow.merge"
-                )
-            }
-            .tint(Theme.ink)
+    }
+
+    private func listHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Theme.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
+    }
+
+    /// Icon-only actions: a text label is squeezed to nothing at swipe width.
+    /// The label stays for VoiceOver; each action has its own colour.
+    @ViewBuilder
+    private func tagSwipeActions(_ tag: Tag) -> some View {
+        Button(role: .destructive) {
+            pendingDelete = tag
+        } label: {
+            Label(NSLocalizedString("tag.delete", comment: "Delete"), systemImage: "trash")
+                .labelStyle(.iconOnly)
         }
+        .accessibilityIdentifier("tags.row.delete")
+        Button {
+            editingTag = tag
+        } label: {
+            Label(NSLocalizedString("tag.edit", comment: "Edit"), systemImage: "pencil")
+                .labelStyle(.iconOnly)
+        }
+        .tint(Theme.info)
+        Button {
+            mergeSource = tag
+        } label: {
+            Label(NSLocalizedString("tag.merge", comment: "Merge"), systemImage: "arrow.merge")
+                .labelStyle(.iconOnly)
+        }
+        .tint(Theme.success)
     }
 
     private func createTag() {

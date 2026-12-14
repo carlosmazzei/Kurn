@@ -68,12 +68,14 @@ struct DocumentsListView: View {
                     .clearListRow()
                 }
             } else {
-                ForEach(filteredDocuments) { document in
+                let shown = filteredDocuments
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, document in
                     Button { selectedDocument = document } label: {
                         documentRow(document)
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("documents.open")
+                    .swipeableCardRow(position: .init(index: index, count: shown.count))
                     .swipeActions {
                         Button(role: .destructive) { pendingDelete = document } label: {
                             Label(NSLocalizedString("common.delete", comment: "Delete"), systemImage: "trash")
@@ -82,7 +84,8 @@ struct DocumentsListView: View {
                 }
             }
         }
-        .listStyle(.insetGrouped)
+        // Each row draws its own surface so a swiped card moves whole.
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Theme.background.ignoresSafeArea())
         .searchable(
