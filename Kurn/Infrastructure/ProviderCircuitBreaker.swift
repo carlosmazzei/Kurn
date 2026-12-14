@@ -120,11 +120,12 @@ actor ProviderCircuitBreaker {
     }
 
     func recordFailure(providerID: String, failure: ProviderCircuitFailure) {
-        if failure == .contentLimit { return }
         let previousFailures = records[providerID]?.consecutiveFailures ?? 0
         let failures = min(previousFailures + 1, Self.transientDelays.count)
         let record: ProviderCircuitRecord
         switch failure {
+        case .contentLimit:
+            return
         case .configuration:
             record = ProviderCircuitRecord(
                 consecutiveFailures: failures,
