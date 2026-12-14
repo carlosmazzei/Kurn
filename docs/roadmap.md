@@ -1102,222 +1102,32 @@ VoiceOver, so no U-phase is "done" on audits alone.
 
 ## Operation feedback and diagnostics (OF-track)
 
-Opened 2026-12-13 from an audit of every operation that runs longer than a
-second. The question each one must answer for the person: *is it running, how far
-along, did it work, and if not, why and what do I do?* Nothing here changes what
-is sent or stored; it changes what is shown and what is kept for debugging.
+OF0 (outcome contract), OF1 (durable logs), OF2.1–OF2.6 and the Linux-testable part of OF3 shipped on 2026-12-13/14
+(#598); what stays true is in CLAUDE.md ("Operation log (OF1)", "Operation outcomes (OF0)", "Operation results per
+operation (OF2)"). The rule for any new operation a person waits for is there too: it ends in an `OperationOutcome`
+and is registered in `Tools/operation_registry.json`. Open items:
 
-### Audit: what the code does today
-
-**Feedback.** There is no shared pattern for "finished". The app has no toast,
-no haptic (`sensoryFeedback`/`UINotificationFeedbackGenerator` appear nowhere) and
-only three VoiceOver announcements (`MeetingsListView`, `RecorderView`,
-`RecordingSessionPresenter`). Each screen invented its own state:
-
-| Operation | Progress shown | Outcome shown | Gap |
-| --- | --- | --- | --- |
-| Meeting page (wiki), one meeting (`MeetingKnowledgeView.statusRow`) | Indeterminate spinner "writing…" | Row vanishes on success; failure row only for explicit runs | Job checkpoint already holds staged notes but no step/count reaches the UI; no "done" and no "already up to date". `generate` returns `.skipped` for up to date, no transcript, cloud review required, deferred and not-enabled alike |
-| Wiki bulk (Settings → Wiki, `runBulkGeneration`) | Real "N of M" bar | None: `bulkOperation = nil` on exit | Stops at the first failure with no message; no count generated/skipped/failed; leaving the screen loses the run's result |
-| Knowledge backfill / rebuild pages (`KnowledgeSettingsView` progress section) | Indeterminate spinner + "completed/deferred/failed" counts | Generic "failed" text | No total, no current meeting, no per-meeting reason; deferred is never explained |
-| Post-transcription (title, indexing, wiki; `RecordingSegmentRow.statusLine`) | Mini spinner + phase name | Disappears | A failed enrichment is invisible unless Health is opened |
-| Transcription (`TranscriptionPhase`) | Best: bands, chunk X of Y | `Transcription failed` word only | Failure reason, "completed with warnings" and resume attempts are not on the row |
-| Summary / translation | Streaming draft, thinking row | Result replaces draft | Translation and staged (map/reduce) runs show no stage count; truncation/overflow fallback to staged path is silent |
-| Knowledge update (`knowledge.update.*`) | Phase bar (`KnowledgeCompilationPhase`) | Failure row | Good model; reuse it |
-| Model downloads (`ModelDownloadController`) | Byte progress in Settings | Alert on failure | No success confirmation, no log at all in the controller |
-| Storage compaction, enhancement (`EnhancementProgressView`) | Real bar | Silent end | Enhancement has no log and no failure reason |
-| Attachment import / OCR | Spinner | Row appears | OCR page progress and "no readable text" are not said |
-| Semantic index rebuild, auto-tag, bulk export, read aloud | Spinner | Silent / alert | Same: end state not announced |
-| Chat run | Rich timeline, status line, usage | Good | Reference implementation for wording |
-
-**Diagnostics.** `LogExport` reads `OSLogStore(scope: .currentProcessIdentifier)`:
-the file holds only the current launch, so a crash, a background run
-(`BGProcessingTask`) or yesterday's failed wiki is gone when someone reports it.
-Related gaps:
-
-- Default level is `.notice`; `.info`/`.debug` lines (e.g. "wiki map stage
-  completed") are dropped before the OS sees them unless the person raised the
-  level beforehand.
-- 84 call sites log with `privacy: .private`; in an exported file those render as
-  `<private>`, so meeting IDs and error detail are unreadable by the reader of the
-  export. Correlation between lines is lost.
-- `ReliabilityEvent`s are the only durable record (500 events, content-free) and
-  are not in the exported log. Only about ten operations record them
-  (`wiki_generation`, `knowledge_*`, `transcription`, `harness_store`, …).
-  None for summary, translation, auto-tagging, model download
-  (`ModelDownloadController` has no log line at all), enhancement, semantic
-  indexing, or the Knowledge backfill's per-meeting outcomes.
-- The wiki's `runID` appears in reliability events but not in its `AppLog`
-  lines, so the two cannot be joined.
-- Failure causes are often the `.localizedDescription` at `.private` only (see
-  `WikiCoordinator.generate`), with no `publicLogCode` on the same line for the
-  non-`AppError` path.
-
-### OF0 · One outcome contract (1 sprint)
-
-*Status (2026-12-13): in, verified only by CI for the app target. `OperationOutcome` and the closed
-`OperationSkipReason` are in KurnCore (`running`, `succeeded`, `upToDate`, `partial(Tally)`, `skipped(code)`,
-`failed(code)`, `cancelled`) with `OperationOutcomePresentation` (tone, headline key, bar, haptic, whether the result
-stays) and tests on Linux. `WikiCoordinator.GenerationOutcome.skipped` is split into `upToDate`, `notEligible(reason)`,
-`deferred(code)` and `failed(code)`, and the coordinator publishes `outcomes[meetingID]` (step while running, then the
-result). The words are `OperationFeedbackText` (localized, per-operation headline with a generic fallback) and the one
-view is `OperationFeedbackBanner` (haptic, VoiceOver announcement, 4 s transient capsule, retry on a result that
-stays), used by the Wiki tab. `Tools/operation_registry.json` plus `check_operation_registry.py` (in `static-policy`)
-fail when a listed coordinator stops publishing an outcome or recording its `OperationScope`.
-Open: "elapsed when > 10 s" in the status row; the bulk/backfill result (OF2.2) and the other operations are not on the
-contract yet — add each to the registry as it moves.*
-
-1. **`OperationOutcome` (KurnCore, pure, Linux-tested).** `state`
-   (`running(step, fraction?, completed/total?)`, `succeeded(summary)`,
-   `partial(done, skipped, failed, reasons)`, `failed(code)`, `cancelled`,
-   `upToDate`), the `OperationID` of the run, and reasons as a closed code
-   vocabulary run through `KnowledgeFailureReason`-style tables so no stop is a
-   bare "failed". Split `WikiCoordinator.GenerationOutcome.skipped` into
-   `upToDate`, `notEligible(reason)` and `deferred(reason)`.
-2. **One presentation set (`Views/OperationFeedback*.swift`).** A status row
-   (spinner or bar, step name, "N of M", elapsed when > 10 s), a transient
-   completion capsule (glass, ~4 s, stays for `partial`/`failed` with a "Details"
-   action to the reason and to Health), a success haptic and a VoiceOver
-   announcement through one modifier so call sites cannot forget one. Reduce
-   Motion and AX5 handled once. Wording reuses the Ask run line ("Thought for
-   12 s · 6 actions") as the model: what ran, how long, what it produced.
-3. **Rule, enforced.** An operation that can take longer than one second ends in a
-   visible outcome. `Tools/check_static_policy.py` gains a check that a
-   coordinator listed in a registry (`Tools/operation_registry.json`) both publishes
-   an `OperationOutcome` and records its reliability event; a new operation
-   without both fails CI, like the localization check.
-
-### OF1 · Logs that can debug a report (1 sprint, ships before OF2 so OF2 is observable)
-
-*Status (2026-12-13): items 1–6 are in; the Swift code of the app target is verified only by CI, not run on a device.
-Done: durable per-launch file log, salted references, reliability events mirrored into it, export with the
-operation log and reliability events, erase with "Delete all data", an environment header in the export (app, system,
-log level, low power mode, free disk; no provider or content), "Log everything for 1 hour" in Settings → Diagnostics
-(`VerboseLogWindow`), and `OperationScope` (KurnCore): `begin/step/succeed/fail/cancel/skip` write one `OperationID`
-and the measured time to every sink of `ReliabilityLog` (unified log, reliability store, operation log), with an optional
-opaque `subject` reference on `ReliabilityEvent`. Used by wiki generation, Knowledge compilation and backfill, summary,
-summary translation, auto-tagging, the semantic index and playback enhancement. Every `.private` that hid an ID or a
-title is now a reference or a count; the remaining `.private` sites are `detail=` error text, the existing convention.
-Fault tests: an unwritable location, a vanished launch file, rotation, one-line records.
-Open: model downloads and the transcription coordinator keep their own events and run IDs (they already record
-started/ended); moving them onto `OperationScope` and a golden export file are left to OF0/OF2.*
-
-1. **Durable, rotating file log** (`Infrastructure/OperationLog`): one protected
-   (`.completeUnlessOpen`) JSONL file per launch under Application Support, the
-   last 7 launches or 2 MiB, written for `notice` and above plus a bounded ring of
-   `info` lines flushed only on a failure. Same content rules as
-   `ReliabilityEvent` (fixed codes, durations, counts, short IDs; no titles,
-   text, URLs, keys). Includes background-task launches and records an
-   "unclean previous exit" marker so a crash is visible.
-2. **Opaque IDs instead of `.private`.** A per-install, salted short reference
-   (`meetingRef`, 8 hex) logged at `.public` so a line can be followed across
-   entries and export without revealing the meeting. Migrate the 84 `.private`
-   sites by rule: IDs → refs, error detail → `publicLogCode` at `.public` plus
-   text at `.private` (existing convention).
-3. **One run ID everywhere.** `OperationLog.begin(kind)` returns the
-   `OperationID`; `step`, `end` write the os log line, the file-log line and the
-   `ReliabilityEvent` together, so the three never drift. Existing `runID`s in
-   `WikiCoordinator`, `TranscriptionCoordinator`, `KnowledgeCompilationCoordinator`
-   are replaced by it.
-4. **Export that is complete.** `LogExport.temporaryFile` concatenates the file
-   log, the reliability events, the harness trace, the pipeline report summary for
-   recent transcripts (already closed vocabulary) and a header (app/OS/device
-   class, log level, provider kinds configured, feature flags, free disk). Share
-   stays explicit.
-5. **Level.** Keep `.notice` as the default, but make "Verbose for 1 hour" a
-   one-tap toggle in Diagnostics that reverts itself, so a person can reproduce a
-   problem with full detail without leaving it on.
-6. Tests: fault-injection for a full disk and an unwritable directory (the log
-   must never fail the operation), rotation, redaction (a fixture with a title,
-   transcript and URL must not appear), and a golden export.
-
-### OF2 · Fix operation by operation (2–3 sprints, in this order)
-
-*Status (2026-12-13), CI-verified only: item 1 has its steps ("Reading the transcript", "Condensing N of M", "Writing the
-page"), the "Page ready" / "Already up to date" capsule and the reason row, through `OperationFeedbackBanner`. Item 2 is
-in for the Wiki bulk runs (`WikiCoordinator.lastBulkRun`, `WikiBulkResultSection`: counts, "Stopped after N of M — reason",
-the first failures with their reasons, "Retry the ones not done", kept until dismissed) and for the Knowledge backfill
-(item-by-item `OperationBatchReport` under the counts); "Open Health" and the current meeting title during a run are
-not. Items 3–7 are open.*
-
-1. **Meeting page (wiki)**: step text from the job checkpoint ("Reading
-   transcript", "Condensing part 2 of 4", "Writing page"), completion capsule
-   "Page ready · 3 min ago" or "Already up to date", reason row for every
-   non-success. Log `submitted`, `deferred`, `completed` with duration and stage
-   count at notice.
-2. **Wiki bulk and Knowledge backfill/rebuild pages**: a result sheet that outlives
-   the Settings screen (kept until dismissed): generated / up to date / deferred /
-   failed counts, the first failures with reasons, "Retry failed" and "Open
-   Health". Stop-on-first-failure says so ("Stopped after 4 of 12: provider
-   rejected the key") instead of ending silently. Backfill shows N of M and the
-   current meeting by title (title is shown on screen, never logged).
-3. **Post-transcription enrichment**: a per-recording result line (Title ✓ Indexed
-   ✓ Page ✗ tap for reason) that stays until seen, instead of a spinner that
-   disappears; failures also reach the capsule once. *Shipped:* `PostTranscriptionReport`
-   (KurnCore), `TranscriptionCoordinator.postTranscriptionReports` and
-   `PostTranscriptionResultLine` on the recording row (kept until tapped). The run is under
-   `OperationScope` and in `Tools/operation_registry.json`, and a failure is announced once
-   (VoiceOver and haptic, `claimPostTranscriptionAnnouncement`) when the line first shows.
-   *Open:* the UI test.
-4. **Transcription**: failure row carries the reason code in words and the
-   suggested action (reuse `AppError.recoveryAction`); "completed with warnings"
-   surfaces on the row as well as the transcript banner; resume attempts
-   ("attempt 2 of 3") are shown while pending. *Shipped:* KurnCore's `RecordingStatusLine`
-   decides the row (`RecordingSegmentRow.transcriptionResultLine`): a failure shows the
-   in-memory error's reason and its recovery step, a resume names its attempt and a done
-   transcript with pipeline warnings says so. After a relaunch the row
-   keeps the fixed failure code (read back from the reliability store through
-   `OperationFailureIndex`, no schema change; the sentence and the recovery action stay in
-   memory only). *Open:* the UI test.
-5. **Summary and translation**: stage count for staged runs ("Condensing part 3
-   of 8"), a visible note when the single pass fell back to staged because of a
-   context overflow, translation progress, and reliability events for both.
-   *Shipped:* the Summary tab says "Condensing part n of m…" under the bar, and a note
-   when a rejected single request moved to staged notes (`onFellBackToStaged`,
-   `SummaryViewModel.summaryFellBackToStaged`); both runs were already under
-   `OperationScope` (OF1). *Open:* translation keeps its one-line "Translating to…" row
-   (a single request has no stages to count) and shows no completion capsule yet.
-6. **Model downloads, storage compaction, enhancement, attachment import/OCR,
-   semantic reindex, auto-tag, bulk export**: success confirmation with size/count,
-   failure with reason and recovery action, and a log/reliability record for each
-   (`ModelDownloadController`, `PlaybackEnhancementViewModel`, `AutoTaggingService`
-   have none today). *Shipped (compaction):* KurnCore's `RecordingCompactionResult`
-   (complete, stopped early, stopped with nothing done, nothing to do) drives the Storage
-   dialog (`RecordingCompactionPresentation`), so a stop or failure part-way no longer reads
-   as "Recordings compacted", and the run is under `OperationScope`. *Shipped (attachments):*
-   KurnCore's `AttachmentImportSummary` turns an import batch into one outcome; a PDF kept with
-   no readable text or cut text is counted apart from a clean one, with its reason, in a banner
-   under the attachment list. *Open:* model downloads (`ModelDownloadController` has its own
-   consent/progress flow), enhancement (already has progress, an error and an `OperationScope`),
-   bulk export.
-7. **Accessibility pass**: every outcome announced once, status rows labelled
-   with step and fraction, capsule reachable and not time-limited for VoiceOver.
-
-### OF3 · Verification
-
-*Status:* the KurnCore mapping test exists (`OperationOutcomeContractTests`: compaction, attachment
-import and the post-transcription report each map to one outcome, no `skipped`/`failed` without a
-code, nothing that stays on screen without a haptic). Still open: the seeded-launch UI tests
-(`operation.outcome.*`), the physical checklist, and the OF2.7 VoiceOver pass on a device.
-
-- Unit tests per outcome mapping (KurnCore, Linux): every coordinator result maps
-  to exactly one `OperationOutcome`; no `skipped` without a reason.
-- UI tests on the seeded launch with a scripted provider: wiki success, up to
-  date, failure with retry, bulk partial; the capsule's identifiers
-  (`operation.outcome.*`) are audited by the existing accessibility audit.
-- Seven-language strings for every step and reason; `Tools/check_localization.py`
-  already enforces them.
-- Coverage: new logic stays outside `Views/` so the patch gate measures it.
-- Physical checklist: kill during a wiki run, background-task run, full disk and
-  airplane mode; confirm the exported log explains each.
-
-### Order and risks
-
-OF1 → OF0 → OF2 (1, 2, 3 first: they are what people hit most) → OF3 alongside.
-Risks: the file log is itself a privacy surface, so it ships only with the
-redaction tests and the same protection class as the store, and "Delete all
-data" erases it (`LibraryEraser`); too many capsules become noise, so success
-capsules are shown only for operations the person started and for background
-results seen on next foreground, never per automatic step.
+- **UI tests (OF3).** Seeded-launch tests with a scripted provider and the `operation.outcome.*` identifiers: wiki
+  success, up to date and failure with retry; a bulk partial; the post-transcription result line (kept until tapped);
+  a failed transcription row with its reason; the compaction result dialog. They were deferred because the app target
+  had not yet built and passed on CI when the track merged; run them once, then keep them in `ui-accessibility-tests`.
+- **VoiceOver pass and physical checklist (OF2.7, OF3), need a device.** Every outcome announced once, status rows
+  labelled with step and fraction, the capsule reachable and not time-limited for VoiceOver; then kill during a wiki
+  run, a background-task run, a full disk and airplane mode, and confirm the exported log explains each.
+- **Failure sentence after a relaunch (OF2.4).** Only the fixed failure code survives a restart (read back from the
+  reliability store); the localized sentence and the recovery action stay in memory. Persisting them would need a
+  field on `Recording`, so a SwiftData schema version.
+- **Translation (OF2.5).** It keeps its one-line "Translating to…" row (one request, no stages to count) and no
+  completion capsule.
+- **Operations not on the contract (OF2.6).** Model downloads (`ModelDownloadController` has its own consent, progress
+  and error flow, and records no `OperationScope`), playback enhancement (progress, error and scope exist, no
+  outcome banner), OCR page progress, auto-tag, semantic reindex and bulk export. Move each onto `OperationOutcome` and
+  the registry when it is next touched; do not rewrite one without a device to check it on.
+- **"Elapsed when > 10 s"** in the shared status row, and "Open Health" plus the current meeting title during a
+  backfill run (OF2.2).
+- **Golden export file (OF1)** for the full `LogExport` layout (the operation-log part is pinned byte for byte).
+- **Transcription coordinator run IDs.** Its events carry the recording's `subject` reference but keep their own run
+  IDs; moving them onto `OperationScope` is open.
 
 ## Follow-ups on shipped work
 
