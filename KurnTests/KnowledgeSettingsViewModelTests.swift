@@ -120,6 +120,18 @@ struct KnowledgeSettingsStatusTests {
         #expect(KnowledgeSettingsStatus(enabled: true, controls: controls(automatic: false), progress: nil) == .manual)
     }
 
+    @Test func everyStatusHasItsOwnWordingIconAndRunningFlag() {
+        let all: [KnowledgeSettingsStatus] = [.off, .running(done: 2, total: 7), .paused, .automatic, .manual]
+        #expect(Set(all.map(\.key)).count == all.count)
+        #expect(Set(all.map(\.systemImage)).count == all.count - 1) // automatic and manual share the check mark
+        #expect(all.filter(\.isRunning) == [.running(done: 2, total: 7)])
+        for status in all where !status.isRunning {
+            #expect(status.text == NSLocalizedString("knowledge.settings." + status.key, comment: ""))
+        }
+        let format = NSLocalizedString("knowledge.settings.status_running", comment: "")
+        #expect(KnowledgeSettingsStatus.running(done: 2, total: 7).text == String(format: format, 2, 7))
+    }
+
     @Test func rebuildingPagesReportsItsRunAndItsResult() async throws {
         let settings = MeetingFixtures.isolatedSettings(); settings.knowledgeEnabled = true
         let id = UUID(), model = KnowledgeSettingsViewModel()
