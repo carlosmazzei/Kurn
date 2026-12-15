@@ -162,6 +162,22 @@ struct KnowledgeExtractionTests {
         })
     }
 
+    @Test func diagnoseLocatesNestedProblemsWithSchemaKeysOnly() throws {
+        func place(_ change: (inout [String: Any]) -> Void) throws -> String? {
+            KnowledgeExtractionShape.diagnose(try JSONSerialization.data(withJSONObject: changingAssertion(change)))
+        }
+        #expect(try place { $0["value"] = ["type": "enum", "value": "open", "unit": "ms"] } == "assertions[0].value: unit on a non-number")
+        #expect(try place { $0["value"] = ["type": "enum", "value": "open", "precision": "day"] } == "assertions[0].value: precision on a non-date")
+        #expect(try place { $0["value"] = ["type": "enum"] } == "assertions[0].value: shape")
+        #expect(try place { $0["validFrom"] = ["text": "2026-11"] } == "assertions[0].validFrom: shape")
+        #expect(try place { $0["validTo"] = ["text": "2026-11", "precision": "month", "x": 1] } == "assertions[0].validTo: shape")
+        #expect(try place { $0["evidence"] = [["segmentIDs": ["s1"], "quote": "q", "x": 1]] } == "assertions[0].evidence[0]: shape")
+        #expect(try place { $0["value"] = ["type": "enum", "value": "open", "unit": NSNull()] } == nil)
+        var event = wire()
+        event["events"] = [["ref": "v1", "entity": "e1", "assertion": "a1", "kind": "created", "occurredAt": ["text": "x"]]]
+        #expect(KnowledgeExtractionShape.diagnose(try JSONSerialization.data(withJSONObject: event)) == "events[0].occurredAt: shape")
+    }
+
     @Test func emptyExtractionIsValidButNotAClaimOfCoverage() throws {
         let empty = try decode(["version": 1, "entities": [], "assertions": [], "events": [], "examinedSegmentIDs": []])
         #expect(empty.examinedSegmentIDs.isEmpty)
