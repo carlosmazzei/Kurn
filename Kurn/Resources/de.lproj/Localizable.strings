@@ -2097,3 +2097,8 @@
 "knowledge.settings.section_more" = "Verknüpfungen und Export";
 "knowledge.settings.export_footer" = "Erlaubt, das Wiki als JSON-Datei zu sichern. Aus: Es verlässt die App nicht.";
 "knowledge.settings.meeting_pages_note" = "Optional. Das sind kurze schriftliche Zusammenfassungen jeder Besprechung, die Ask lesen kann. Sie sind vom Wiki oben getrennt, das direkt aus den Transkripten entsteht und sie nicht braucht.";
+
+"recorder.alert.paused.title" = "Aufnahme pausiert";
+"recorder.alert.paused.body" = "Das System hat das Mikrofon gestoppt. Öffnen Sie Kurn, um die Aufnahme fortzusetzen.";
+"recorder.alert.saved.title" = "Aufnahme gespeichert";
+"recorder.alert.saved.body" = "Das System wollte Kurn anhalten, daher wurde die Aufnahme gespeichert. Öffnen Sie Kurn, um ein neues Segment hinzuzufügen.";

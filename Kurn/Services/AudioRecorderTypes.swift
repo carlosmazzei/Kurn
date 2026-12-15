@@ -50,3 +50,25 @@ enum AudioRecorderPauseReason: String {
     case sinkFailure = "audio conversion or file write failed"
     case captureStalled = "no output frames reached the recording file"
 }
+
+extension AudioRecorderPauseReason {
+    /// The engine itself stopped (not the person, not the route), so trying it
+    /// again on its own is right: the system often hands the microphone back
+    /// seconds later.
+    var restartsAutomatically: Bool {
+        switch self {
+        case .engineRecoveryFailed, .engineRestartFailed, .captureStalled: true
+        case .userToggle, .watchCommand, .audioInterruption, .routeChanged, .sinkFailure: false
+        }
+    }
+
+    /// The pause did not come from the person: nobody is going to resume it
+    /// while the app sits in the background.
+    var isSystemCaused: Bool {
+        switch self {
+        case .userToggle, .watchCommand: false
+        case .audioInterruption, .engineRecoveryFailed, .engineRestartFailed,
+             .routeChanged, .sinkFailure, .captureStalled: true
+        }
+    }
+}

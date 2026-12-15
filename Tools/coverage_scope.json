@@ -90,7 +90,7 @@
     {
       "pattern": "Kurn/Services/LockScreenRecordingController.swift",
       "reason": "Adapter: ActivityKit requests and updates a Live Activity only in a signed app on a device or simulator with activities enabled, which no test target can drive. The content state lives in RecordingSurfacePayloads (tested); what remains is the start/end ordering guard around Activity.request.",
-      "maxLines": 165
+      "maxLines": 170
     },
     {
       "pattern": "Kurn/Services/PhoneSessionController.swift",
@@ -141,6 +141,11 @@
       "pattern": "Kurn/Services/SherpaOnnx/SherpaOnnxCWrapper.swift",
       "reason": "Adapter: thin Swift wrapper over sherpa-onnx's C diarization API, which needs the downloaded ONNX model pair. Labeling lives in KurnCore's DiarizerSegmentLabeling, the fallback and time budget in SherpaOnnxDiarizer (tested).",
       "maxLines": 111
+    },
+    {
+      "pattern": "Kurn/Services/UserNotificationCaptureAlerts.swift",
+      "reason": "Adapter: UNUserNotificationCenter posts to the system notification centre, which no test target can observe. Which alert to post and when lives in CaptureContinuityGuard (tested against a fake poster); the alert texts and identifiers live in CaptureAlert.",
+      "maxLines": 30
     }
   ]
 }

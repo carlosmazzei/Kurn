@@ -2,6 +2,7 @@
 "live_activity.paused" = "Pausada";
 "live_activity.pause" = "Pausar";
 "live_activity.resume" = "Retomar";
+"live_activity.stale" = "Pode ter parado — abra o Kurn";
 "live_activity.stop" = "Parar";
 "live_activity.highlight" = "Destacar";
 

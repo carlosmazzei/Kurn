@@ -2097,3 +2097,8 @@
 "knowledge.settings.section_more" = "Vínculos e exportação";
 "knowledge.settings.export_footer" = "Permite salvar a Wiki como arquivo JSON. Desligado, ela não sai do app.";
 "knowledge.settings.meeting_pages_note" = "Opcional. São resumos escritos de cada reunião que o Ask pode ler. Ficam separados da Wiki acima, que é montada direto das transcrições, e ela não depende deles.";
+
+"recorder.alert.paused.title" = "Gravação pausada";
+"recorder.alert.paused.body" = "O sistema interrompeu o microfone. Abra o Kurn para continuar gravando.";
+"recorder.alert.saved.title" = "Gravação salva";
+"recorder.alert.saved.body" = "O sistema ia suspender o Kurn, então a gravação foi salva. Abra o Kurn para adicionar um novo trecho.";

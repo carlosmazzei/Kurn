@@ -2097,3 +2097,8 @@
 "knowledge.settings.section_more" = "关联与导出";
 "knowledge.settings.export_footer" = "允许将 Wiki 保存为 JSON 文件。关闭时,它不会离开此 App。";
 "knowledge.settings.meeting_pages_note" = "可选。这是 Ask 可以读取的每场会议的简短书面摘要。它们独立于上方的 Wiki（Wiki 直接由转录内容生成），Wiki 并不需要它们。";
+
+"recorder.alert.paused.title" = "录音已暂停";
+"recorder.alert.paused.body" = "系统已停止麦克风。请打开 Kurn 继续录音。";
+"recorder.alert.saved.title" = "录音已保存";
+"recorder.alert.saved.body" = "系统即将挂起 Kurn，因此录音已保存。请打开 Kurn 添加新的片段。";

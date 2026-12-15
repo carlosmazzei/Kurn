@@ -132,6 +132,11 @@ final class AppComposition {
         // Clean up after a process that died mid-recording (orphaned Live
         // Activity + an unsaved audio file with no matching `Recording` row).
         RecordingRecovery.recoverOrphans(modelContainer: container)
+        // A capture killed while the app was in the background is rebuilt from
+        // its journal right away, so a launch the person never opens (the
+        // system relaunching for a Live Activity button) still leaves the audio
+        // readable instead of waiting for the next foreground activation.
+        Task { await RecordingRecovery.repairFromCaptureJournals(modelContainer: container) }
         // Reconcile any delete or replace whose trash-then-purge was
         // interrupted by a process death. Journaled operations resolve from
         // their own durable record (replay forward past a committed mutation,

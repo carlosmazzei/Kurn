@@ -2097,3 +2097,8 @@
 "knowledge.settings.section_more" = "Collegamenti ed esportazione";
 "knowledge.settings.export_footer" = "Permette di salvare il Wiki come file JSON. Disattivato, non esce dall’app.";
 "knowledge.settings.meeting_pages_note" = "Facoltativo. Sono brevi riassunti scritti di ogni riunione che Ask può leggere. Sono separati dalla Wiki qui sopra, creata direttamente dalle trascrizioni, che non ne ha bisogno.";
+
+"recorder.alert.paused.title" = "Registrazione in pausa";
+"recorder.alert.paused.body" = "Il sistema ha fermato il microfono. Apri Kurn per continuare a registrare.";
+"recorder.alert.saved.title" = "Registrazione salvata";
+"recorder.alert.saved.body" = "Il sistema stava per sospendere Kurn, quindi la registrazione è stata salvata. Apri Kurn per aggiungere un nuovo segmento.";

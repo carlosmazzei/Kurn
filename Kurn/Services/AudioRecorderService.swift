@@ -110,6 +110,19 @@ final class AudioRecorderService: NSObject {
     /// decide whether to auto-resume when it ends.
     var wasRecordingBeforeInterruption = false
 
+    /// Why the capture is paused (`nil` unless `state == .paused`), so the
+    /// continuity guard can tell a pause the system forced from one the person
+    /// asked for.
+    private(set) var pauseReason: AudioRecorderPauseReason?
+    /// The automatic restart of an engine the system stopped
+    /// (`AudioRecorderService+Continuity`).
+    @ObservationIgnored var restartTask: Task<Void, Never>?
+    /// The wait between restart attempts; a test replaces it with an
+    /// immediate one.
+    @ObservationIgnored var restartSleep: @Sendable (TimeInterval) async -> Void = { seconds in
+        try? await Task.sleep(for: .seconds(seconds))
+    }
+
     init(
         engine: any AudioCaptureEngine = AVFoundationCaptureEngine(),
         sink: any AudioSinkWriting = RecordingSink(),
@@ -263,7 +276,9 @@ final class AudioRecorderService: NSObject {
         stopMetering()
         level = 0
         state = .paused
+        pauseReason = reason
         notifyStateChanged()
+        if reason.restartsAutomatically { scheduleAutomaticRestart() }
     }
 
     func resume() {
@@ -312,6 +327,7 @@ final class AudioRecorderService: NSObject {
         segmentStart = Date()
         routeChangeMessage = nil
         state = .recording
+        pauseReason = nil
         notifyStateChanged()
         startMetering()
     }
@@ -396,6 +412,9 @@ final class AudioRecorderService: NSObject {
     }
 
     private func resetRuntimeState() {
+        restartTask?.cancel()
+        restartTask = nil
+        pauseReason = nil
         currentFileName = nil
         currentFileURL = nil
         state = .idle
