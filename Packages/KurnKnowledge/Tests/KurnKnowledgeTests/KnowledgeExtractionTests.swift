@@ -187,6 +187,28 @@ struct KnowledgeExtractionTests {
         #expect(KnowledgeExtractionShape.diagnose(try JSONSerialization.data(withJSONObject: event)) == "events[0].occurredAt: shape")
     }
 
+    @Test func theStrictCheckRejectsEveryStructuralBreakAsInvalidSchema() {
+        func broken(_ change: (inout [String: Any]) -> Void) -> [String: Any] {
+            var root = wire()
+            change(&root)
+            return root
+        }
+        let entity: [String: Any] = ["ref": "e1", "kind": "project", "name": "A", "aliases": []]
+        for invalid in [
+            broken { $0["entities"] = "none" },
+            broken { $0["assertions"] = 1 },
+            broken { $0["events"] = [] as [Any]; $0["entities"] = [1] },
+            broken { $0["entities"] = [entity.merging(["knownEntity": 7]) { $1 }] },
+            broken { $0["events"] = [["ref": "v1", "entity": "e1", "assertion": "a1", "kind": "created", "x": 1]] },
+            broken { $0["events"] = [["ref": "v1", "entity": "e1", "assertion": "a1", "kind": "created", "occurredAt": ["text": "x"]]] },
+            changingAssertion { $0["evidence"] = "none" },
+            changingAssertion { $0["value"] = "open" },
+            changingAssertion { $0["validTo"] = ["text": "2026-11"] }
+        ] {
+            #expect(throws: KnowledgeExtractionError.invalidSchema) { try decode(invalid) }
+        }
+    }
+
     @Test func emptyExtractionIsValidButNotAClaimOfCoverage() throws {
         let empty = try decode(["version": 1, "entities": [], "assertions": [], "events": [], "examinedSegmentIDs": []])
         #expect(empty.examinedSegmentIDs.isEmpty)
