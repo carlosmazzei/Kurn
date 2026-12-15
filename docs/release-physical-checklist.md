@@ -60,6 +60,16 @@ the release the same as a failed CI job would.
 - [ ] Thermal pressure: let the device get genuinely warm (extended
       recording + charging + a bright display) and confirm the live
       thermal-state check in `ResourceScheduler` engages.
+- [ ] Capture continuity (`CaptureContinuityGuard`): record, then (a) lock the
+      device and let it sit for ten minutes, (b) take a phone call, (c) start
+      another app that takes the microphone. Confirm the capture either keeps
+      recording or pauses with the "Recording paused" notification (delivered
+      quietly, once), resumes by itself or when the app returns, and that a
+      recording the system suspended shows "Recording saved" and opens
+      complete. Read the exported operation log: heartbeat lines every 15 s in
+      the background, the restart attempts and the wind-down decision. With a
+      Live Activity running, kill the app and confirm the activity reads
+      "May have stopped" within about two minutes instead of a running timer.
 - [ ] Chat in the background (A68): ask a long question in a saved
       conversation, type a follow-up without sending it, lock the device
       until the background window ends, then force quit and relaunch;

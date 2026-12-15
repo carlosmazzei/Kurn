@@ -53,9 +53,15 @@ send data only to the configured provider.
   the meeting records.
 - Control active recordings from the Lock Screen, Dynamic Island, or Apple
   Watch.
+- Keep a recording honest when the app leaves the foreground: the capture holds
+  a background window and is closed as a complete file before the system
+  suspends the app, an engine the system stopped is restarted on its own, a
+  quiet notification says when the system paused or saved the recording, and a
+  Live Activity whose recorder is gone reads "May have stopped".
 - Mirror recording state and the elapsed time to the Watch app.
 - Search meetings and filter them by date range, tags, transcription status,
-  summary presence, and duration.
+  summary presence, and duration. Select several meetings at once to export,
+  move to a folder, tag or delete them.
 - Organize meetings into user-defined folders, mark them favorite, or archive
   them, alongside built-in All / Inbox / Favorites / Archive views. On iPad the
   folder list is a persistent sidebar column instead of a sheet.
@@ -66,6 +72,12 @@ send data only to the configured provider.
   distribution, and top speakers.
 - Attach PDFs to a meeting — from inside it, or shared from another app — so
   summaries use them together with the transcript and photos.
+- Keep several summaries of one meeting (one per template and provider) and
+  compare two of them side by side, locally, with no AI call.
+- Waited-for operations end in a result you can read: a wiki page ready or already
+  up to date, the items of a batch that were not done and why, the title/index/wiki
+  result after a transcription, and the reason and next step on a recording that
+  failed.
 - Play saved recordings and seek from transcript timestamps.
 - Delete meetings and individual recording segments. Deletion moves audio into
   a protected trash folder first and only purges it once the SwiftData
@@ -83,6 +95,21 @@ send data only to the configured provider.
 - Optional, off-by-default derived artifacts: a per-meeting wiki article,
   free-form documents created as agent artifacts in chat, and an LLM correction pass
   over the transcript with a change-magnitude guardrail.
+- **Wiki** (off by default, its own switch in Settings): a global layer of
+  attributed, dated facts compiled from your transcripts. Every fact quotes the
+  transcript segments it rests on and keeps who said it, whether it was a
+  decision or only a proposal, negation, and the date it states at its stated
+  precision. Compilation runs on the device, or on a cloud provider only with
+  its automatic permission; reading it needs no provider and works offline.
+  From a meeting's Wiki tab or the Wiki source picker you can browse entities
+  and their evidence (with the cited passage and its audio), search them, follow
+  a timeline of when things were said and stated, compare what held on two days
+  or what had been said by a given meeting, explore the relationship graph and
+  its communities, review suggested identity merges (exact names and aliases of
+  two tokens or more link automatically and can be undone), read the whole
+  library of up to 256 meetings, and export the selection as one JSON file.
+  Ask reads the same facts through read-only tools and cites their evidence;
+  "Delete Wiki" erases everything it derived.
 - Ask the agent in chat for a document, report, or minutes. Preview versioned
   artifacts, save them to Documents, update a saved document after a revision,
   or export Markdown, Word, and HTML. Ordinary chat replies are not documents.
@@ -259,6 +286,15 @@ also re-scored with the reference tools (Whisper's normalizers, `meeteval`,
 `pyannote.metrics`); those "standard" figures are the ones to compare with
 published results.
 
+The Wiki is measured separately, on invented meetings only, in
+[`docs/knowledge-evaluation.md`](docs/knowledge-evaluation.md). Over a generated
+library, Ask answered about four times as many questions fully correctly through
+the Wiki's tools as through the transcript and summary tools, at under half the
+cost per correct answer (two vendors, two seeds, 2026-12-13); exact-name and
+exact-alias identity links made no false positive in 600 negative pairs. Those
+runs measure retrieval and identity, not extraction accuracy on real speech, and
+ordering is the finding, not a single count.
+
 Every recorded run, the full per-configuration tables, and what the numbers do
 and do not mean live in
 [`docs/pipeline-evaluation.md`](docs/pipeline-evaluation.md).
@@ -364,7 +400,8 @@ Kurn is designed to avoid a backend service controlled by the app.
   key or content.
 - Cloud provider calls go through a hardened HTTP boundary: request timeouts,
   bounded retries, HTTPS-only URL validation with redirect limits, and a
-  per-provider circuit breaker that stops retrying a failing vendor.
+  per-provider circuit breaker that stops retrying a failing vendor (a meeting
+  too long for the model's output limit never counts against it).
 - Reliability diagnostics (see [Resilience](#resilience)) record only
   operation IDs and error codes — never paths, titles, audio or transcript
   text — and the exportable log is redacted the same way.
