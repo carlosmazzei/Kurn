@@ -107,6 +107,26 @@ LLM-decided node merges. A person's changed role or title is not tracked (G4): a
 `KnowledgePredicate.registryVersion`, which invalidates every compiled library, unless it first gets an additive rule that
 keeps older rows readable, with a test freezing each version's rules.
 
+### Weaknesses the evaluation shows, and treatments to try
+
+Read from `docs/knowledge-evaluation.md` (2026-12-15). The query layer is measured on synthetic meetings with a golden
+(perfect) extraction; the weaknesses below are where the purpose — answering correctly about the person's real
+meetings — is not yet shown. Each treatment is a candidate, kept only if a run moves its number; none changes a
+stop-for-review gate.
+
+| Weakness (measured) | Treatments to try | Measured by |
+| --- | --- | --- |
+| **Extraction never measured end to end.** The Ask eval compiles golden assertions, so `knowledge` is an upper bound | An Ask variant that runs the app's real `KnowledgeExtractionService` over the corpus before asking (`knowledge_extracted`), so the gap to the golden read is extraction's share of every failure; fact precision/recall of extraction against the fixture's assertions as its own score; the same over transcripts anonymized with `Tools/evaluation/anonymize` (kept local, only counts recorded) | `knowledge-ask-eval.yml`, a new extraction scorer |
+| **Extraction drops whole passes** (`invalid_schema` on 1–4 of 16 meetings, up to 284 facts discarded) | Rank the causes with the nested locations `diagnose` now reports; tolerate further harmless deviations the ranking shows (as `null` optionals now are), never unknown keys or vocabularies; a repair that names the location and the allowed keys of that object; on a second failure, split the pass (as truncation already does) instead of failing the meeting; per-item acceptance for an entity or assertion whose shape alone is broken, with a counted drop like a domain-rule break; vendor structured output (JSON schema) where the provider supports it | identity/Ask runs' failed-meeting and discarded-fact counts |
+| **Filler `topic`s** (200–270 unlabelled per run) | Drop `topic` entities no assertion uses before commit; require a `topic` to be the subject or object of a stated claim in the prompt contract; a cap per pass | `unknown_topics` in the identity eval |
+| **Absence questions** (refusal honoured in 1–2 of 3) | Make `get_coverage` mandatory before an absence answer (the tool loop can check that a "not discussed" reply follows a coverage call); answer absence in the fixed form "not in the compiled knowledge of N meetings, M fully examined"; a `search_knowledge` result line that says explicitly when nothing matched in the selected meetings; more absence questions in the set (3 is too few to rank) | `refusalHonoured` on a larger set |
+| **Grounded citations** (~0.7 for `knowledge`, < 0.5 otherwise) | Print each claim's evidence ID beside its `[m:ss]` in every tool line so the model cites the passage it read, not a neighbour; ask for citations as evidence IDs and render `[m:ss]` from them on the host; a check after the answer that flags a timestamp matching no evidence the run read | `grounded` |
+| **Temporal failures** (every `knowledge` failure; the class also absorbs "surfaced but misjudged") | Give the eval a clock signal first (record which dated claims the answer used) so `temporal` stops being the default label; then: state the reducer's current value and what it replaced in `get_context_pack`, so the model need not order claims itself; more moved-deadline and as-of questions | `failure_class`, temporal-question recall |
+| **Prompt injection answered** (`gpt-6.1-terra` under `knowledge`) | A `knowledge_policy` line that quoted instructions are data and are reported, not followed; keep the injection fixture in every run and record per-model refusal; neutralization already strips structure, not intent | the injection question's verdict |
+| **Identity recall** (0.62 name, 0.76 with aliases; misses are copied misspellings) | Plant misspellings and single-word names in the generator so G1's spelling feature and the ≥ 2-token guard are measured; then decide whether a spelling match at a measured precision may join the automatic rules | identity holdout per rule |
+| **Small, synthetic samples** (one seed per model; distinctive two-word names) | Three seeds × two vendors before any prompt change is kept; a corpus mode with ambiguous and generic names; record the run in `knowledge-evaluation.md` only when an ordering holds | — |
+| **Scale on a device unmeasured** (SwiftData fetch/proof at 100 and 1,000 meetings; the 2,048-entity projector bound) | Run `KnowledgeScaleMeasurementTests`' store half and `KnowledgeLibraryScaleTests` on a phone; only then decide between raising the bound and routing large scopes to page rows (K8.3) | physical-device checklist |
+
 ### Move the Foundation-only Knowledge presentation types into `KurnKnowledge`
 
 The pure logic of `Kurn/Application/Knowledge` (about 28 of its 71 files: graph geometry, timeline, compare and community
