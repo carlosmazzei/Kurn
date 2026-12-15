@@ -123,6 +123,9 @@ final class RecordingCommandRouter {
     /// reflects a pause on the Lock Screen when one actually happened.
     @discardableResult
     func handle(_ action: RecordingControlAction) -> Bool {
+        // `live_recorder=false`: the process that was capturing is gone (a
+        // Live Activity can outlive it), so this button had nothing to stop.
+        OperationLogStore.note("Recorder", "live activity \(action.rawValue) live_recorder=\(onStop != nil)")
         AppLog.recorderUI.atNotice.notice("RecordingCommandRouter: Live Activity \(action.rawValue, privacy: .public) received")
         switch action {
         case .togglePause:

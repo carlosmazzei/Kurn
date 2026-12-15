@@ -9,6 +9,7 @@
 
 import ActivityKit
 import Foundation
+import KurnCore
 
 @MainActor
 final class LockScreenRecordingController {
@@ -90,7 +91,7 @@ final class LockScreenRecordingController {
                 let attributes = RecordingActivityAttributes(meetingTitle: title)
                 let content = ActivityContent(
                     state: self.contentState(state: state, elapsed: elapsed, highlightCount: highlightCount),
-                    staleDate: nil
+                    staleDate: CaptureContinuityPolicy.activityStaleDate(from: Date())
                 )
                 self.activity = try Activity.request(
                     attributes: attributes,
@@ -116,7 +117,7 @@ final class LockScreenRecordingController {
 
         let content = ActivityContent(
             state: contentState(state: state, elapsed: elapsed, highlightCount: highlightCount),
-            staleDate: nil
+            staleDate: CaptureContinuityPolicy.activityStaleDate(from: Date())
         )
         let id = runID
 

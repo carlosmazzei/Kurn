@@ -12,6 +12,7 @@ import KurnCore
 import Observation
 import os
 import SwiftData
+import UIKit
 
 /// Recording-preference bundle for `RecorderViewModel.init`, grouping
 /// settings-derived options so the initializer doesn't accumulate a
@@ -75,6 +76,9 @@ final class RecorderViewModel {
     private var micChoiceContinuation: CheckedContinuation<String?, Never>?
     private var finishAfterErrorDismissal = false
     private let lockScreenController = LockScreenRecordingController()
+    /// Keeps the capture alive and honest once the app leaves the
+    /// foreground; built last in `init`, as it calls back into this model.
+    @ObservationIgnored private var continuity: CaptureContinuityGuard?
     /// Invoked once a recording is actually persisted (not on the "ignored"
     /// no-result/too-short paths, and not on a save failure) — lets the caller
     /// bump the local usage counter without threading `AppSettings` through
@@ -90,7 +94,9 @@ final class RecorderViewModel {
         liveTranscription: LiveTranscriptionService = LiveTranscriptionService(),
         fileFinalizer: any RecordingFileFinalizing = RecordingFileFinalizer(),
         lifecycleSaver: any RecordingLifecycleSaving = ModelContextRecordingLifecycleSaver(),
-        onRecordingSaved: @escaping () -> Void = {}
+        onRecordingSaved: @escaping () -> Void = {},
+        continuityWindow: any BackgroundExecutionWindow = BackgroundActivity(),
+        captureAlerts: any CaptureAlertPosting = UserNotificationCaptureAlerts()
     ) {
         self.meeting = meeting
         self.modelContext = modelContext
@@ -112,6 +118,7 @@ final class RecorderViewModel {
         self.recorder.onStateChanged = { [weak self] state, elapsed in
             self?.lockScreenController.update(state: state, elapsed: elapsed, highlightCount: self?.recorder.highlights.count ?? 0)
             self?.pushWatchState(state: state, elapsed: elapsed)
+            self?.continuity?.recorderStateChanged(state)
         }
         // Marking a highlight doesn't change `state`/`elapsed`, so
         // `onStateChanged` above never fires for it — this is the only signal
@@ -135,6 +142,20 @@ final class RecorderViewModel {
                 live.append(buffer)
             }
         }
+        self.continuity = CaptureContinuityGuard(
+            recorder: recorder,
+            window: continuityWindow,
+            alerts: captureAlerts,
+            saveAndStop: { [weak self] in self?.stopAndSave() ?? false },
+            refreshActivity: { [weak self] in
+                guard let self else { return }
+                self.lockScreenController.update(
+                    state: self.recorder.state,
+                    elapsed: self.recorder.elapsed,
+                    highlightCount: self.recorder.highlights.count
+                )
+            }
+        )
     }
 
     var livePartialText: String { liveTranscription.partialText }
@@ -452,8 +473,10 @@ final class RecorderViewModel {
                 onStop: { [weak self] in self?.stopAndSave() ?? false },
                 onHighlight: { [weak self] in self?.markHighlight() }
             )
+            continuity?.begin()
             await liveStartTask?.value
             AppLog.recorderUI.atInfo.info("startRecording: done, state=\(String(describing: self.recorder.state), privacy: .public)")
+            OperationLogStore.note("Recorder", "capture started state=\(recorder.state) app_state=\(UIApplication.shared.applicationState.rawValue) protected_data=\(UIApplication.shared.isProtectedDataAvailable)")
         } catch let appError as AppError {
             if cancellationRequested { return }
             // H9 PR 22, item 5: `logCode` is content-free; `errorDescription`
@@ -574,6 +597,7 @@ final class RecorderViewModel {
     @discardableResult
     func stopAndSave() -> Bool {
         AppLog.recorderUI.atNotice.notice("stopAndSave: called state=\(String(describing: self.recorder.state), privacy: .public)")
+        OperationLogStore.note("Recorder", "stop requested state=\(recorder.state)")
         stopLiveTranscription()
         guard let recording = activeRecording else {
             finishExternalRecordingState()
@@ -691,6 +715,7 @@ final class RecorderViewModel {
     }
 
     private func finishExternalRecordingState() {
+        continuity?.end()
         lockScreenController.end()
         RecordingCommandRouter.shared.unregister()
         PhoneSessionController.shared.notifyEnded()

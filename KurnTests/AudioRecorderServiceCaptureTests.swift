@@ -31,6 +31,9 @@ struct AudioRecorderServiceCaptureTests {
             // report a stall on any test slow enough under CI load; the stall path
             // is driven explicitly through `reportCaptureStall()` instead.
             recorder = AudioRecorderService(engine: engine, sink: sink, stallInterval: 3_600)
+            // The automatic restart of a stopped engine has its own suite; here
+            // a pause stays paused until the test resumes it.
+            recorder.restartSleep = { _ in try? await Task.sleep(for: .seconds(3_600)) }
             fileName = "capture-test-\(UUID().uuidString).m4a"
         }
 
