@@ -133,9 +133,7 @@ extension AudioRecorderService {
                     // The engine would not start (often because the system has not
                     // handed the microphone back yet). Leave it to the same bounded
                     // retries as any other engine failure instead of staying paused.
-                    pauseReason = .engineRestartFailed
-                    notifyStateChanged()
-                    if !isAutomaticRestartInFlight { scheduleAutomaticRestart() }
+                    markResumeFailedForAutomaticRestart()
                     AppLog.recorder.atNotice.notice("handleInterruption: resume failed, scheduling automatic restart")
                 } else {
                     AppLog.recorder.atNotice.notice("handleInterruption: auto-resumed after interruption ended")

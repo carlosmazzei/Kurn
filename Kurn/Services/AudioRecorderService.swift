@@ -284,6 +284,15 @@ final class AudioRecorderService: NSObject {
         if reason.restartsAutomatically, !isAutomaticRestartInFlight { scheduleAutomaticRestart() }
     }
 
+    /// A resume that could not restart the engine leaves the capture paused for
+    /// an engine reason, so the bounded automatic restarts take over.
+    func markResumeFailedForAutomaticRestart() {
+        guard state == .paused else { return }
+        pauseReason = .engineRestartFailed
+        notifyStateChanged()
+        if !isAutomaticRestartInFlight { scheduleAutomaticRestart() }
+    }
+
     func resume() {
         AppLog.recorder.atInfo.info("resume: called state=\(String(describing: self.state), privacy: .public)")
         guard state == .paused else { return }
