@@ -147,6 +147,21 @@ struct KnowledgeExtractionTests {
         }).assertions.isEmpty)
     }
 
+    @Test func nullOptionalsOnATypedValueAreAbsentNotASchemaBreak() throws {
+        // Models write `"unit": null` / `"precision": null` on values that have none; that is not a reason to
+        // reject (and repair) a whole pass. A non-null stray value is still rejected above.
+        let document = try decode(changingAssertion {
+            $0["value"] = ["type": "enum", "value": "open", "unit": NSNull(), "precision": NSNull()]
+        })
+        #expect(document.assertions.count == 1)
+        #expect(document.assertions[0].value == .enumeration("open"))
+        // A domain-rule mismatch may drop the fact, but a null precision must not fail the pass.
+        _ = try decode(changingAssertion {
+            $0["predicate"] = "reportsMetric"
+            $0["value"] = ["type": "number", "value": "12", "unit": "ms", "precision": NSNull()]
+        })
+    }
+
     @Test func emptyExtractionIsValidButNotAClaimOfCoverage() throws {
         let empty = try decode(["version": 1, "entities": [], "assertions": [], "events": [], "examinedSegmentIDs": []])
         #expect(empty.examinedSegmentIDs.isEmpty)

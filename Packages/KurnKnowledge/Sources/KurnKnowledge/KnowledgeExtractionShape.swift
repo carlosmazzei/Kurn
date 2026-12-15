@@ -59,7 +59,10 @@ public enum KnowledgeExtractionShape {
             if let value = assertion["value"], !(value is NSNull) {
                 let typed = try object(value, required: ["type", "value"], optional: ["unit", "precision"])
                 let kind = typed["type"] as? String
-                guard (typed["unit"] == nil || kind == "number"), (typed["precision"] == nil || kind == "date") else {
+                // A JSON `null` is an absent optional (models write `"unit": null` on every non-number value);
+                // only a real stray value is a schema break.
+                guard presentValue(typed["unit"]) == nil || kind == "number",
+                      presentValue(typed["precision"]) == nil || kind == "date" else {
                     throw KnowledgeExtractionError.invalidSchema
                 }
             }
@@ -73,6 +76,11 @@ public enum KnowledgeExtractionShape {
             let event = try object(item, required: ["ref", "entity", "assertion", "kind"], optional: ["occurredAt"])
             try date(event["occurredAt"])
         }
+    }
+
+    private static func presentValue(_ raw: Any?) -> Any? {
+        guard let raw, !(raw is NSNull) else { return nil }
+        return raw
     }
 
     private static func date(_ raw: Any?) throws {
