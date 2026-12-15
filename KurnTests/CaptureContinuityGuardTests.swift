@@ -15,7 +15,7 @@ import Testing
 @testable import Kurn
 
 @MainActor
-private final class FakeBackgroundWindow: BackgroundExecutionWindow {
+private final class CaptureTestWindow: BackgroundExecutionWindow {
     private(set) var began = 0
     private(set) var ended = 0
     private(set) var expiration: (@MainActor @Sendable () -> Void)?
@@ -51,7 +51,7 @@ struct CaptureContinuityGuardTests {
         let engine = FakeAudioCaptureEngine()
         let sink = FakeAudioSinkWriting()
         let recorder: AudioRecorderService
-        let window = FakeBackgroundWindow()
+        let window = CaptureTestWindow()
         let alerts = FakeCaptureAlerts()
         let saves = Counter()
         let refreshes = Counter()
