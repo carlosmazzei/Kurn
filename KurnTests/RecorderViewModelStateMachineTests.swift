@@ -296,6 +296,33 @@ struct RecorderViewModelStateMachineTests {
         #expect(harness.recordingsSaved == 0)
     }
 
+    @Test func unreadableFileNoticeDoesNotBlameStorageSpace() async throws {
+        let harness = try Harness(
+            finalizer: StubRecordingFileFinalizer(failure: RecordingFileFinalizationError.unreadable)
+        )
+        await harness.viewModel.startRecording()
+
+        _ = harness.viewModel.stopAndSave()
+
+        let expected = NSLocalizedString("recorder.partial_saved.recoverable", comment: "")
+        guard case .audioError(let message) = harness.viewModel.error else {
+            Issue.record("expected the partial-saved notice")
+            return
+        }
+        #expect(message == expected)
+        #expect(message != NSLocalizedString("recorder.partial_saved", comment: ""))
+    }
+
+    @Test func partialSavedMessageMentionsSpaceOnlyForDiskShapedFailures() {
+        let spaceKey = "recorder.partial_saved"
+        let recoverKey = "recorder.partial_saved.recoverable"
+        #expect(CaptureRecoveryReason.writeFailed.partialSavedMessageKey == spaceKey)
+        #expect(CaptureRecoveryReason.finalDrainFailed.partialSavedMessageKey == spaceKey)
+        #expect(CaptureRecoveryReason.unreadableFile.partialSavedMessageKey == recoverKey)
+        #expect(CaptureRecoveryReason.protectionFailed.partialSavedMessageKey == recoverKey)
+        #expect(CaptureRecoveryReason.interruptedDuringCapture.partialSavedMessageKey == recoverKey)
+    }
+
     @Test func tooShortRecordingIsDiscardedButStillCompletesTheSheet() async throws {
         let harness = try Harness(
             finalizer: StubRecordingFileFinalizer(result: FinalizedRecordingFile(duration: 0.2, fileSize: 64))

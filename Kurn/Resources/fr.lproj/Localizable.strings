@@ -226,6 +226,7 @@
 "recorder.storage_unknown" = "Impossible de vérifier l’espace disponible. L’enregistrement continuera ; surveillez le stockage de l’appareil.";
 "recorder.storage_low" = "Durée d’enregistrement restante estimée : %@. Libérez de l’espace ou arrêtez pour conserver l’enregistrement.";
 "recorder.partial_saved" = "Un enregistrement partiel a été sauvegardé après un échec de capture audio. Vérifiez l’espace disponible avant de recommencer.";
+"recorder.partial_saved.recoverable" = "L'enregistrement s'est arrêté avant d'être fermé correctement, mais l'audio a été conservé. Ouvrez Réglages › Santé et récupération pour le récupérer.";
 "recorder.recovery_failed" = "L’enregistrement est toujours indisponible. L’audio a été conservé afin de réessayer la récupération.";
 "recorder.title" = "Nouvel Enregistrement";
 "recorder.discard" = "Supprimer";

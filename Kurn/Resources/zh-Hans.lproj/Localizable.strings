@@ -226,6 +226,7 @@
 "recorder.storage_unknown" = "无法检查可用存储空间。录音将继续；请留意设备存储空间。";
 "recorder.storage_low" = "预计剩余录音时间：%@。请释放空间或停止录音以保留当前内容。";
 "recorder.partial_saved" = "音频采集失败后已保存部分录音。再次录音前请检查可用存储空间。";
+"recorder.partial_saved.recoverable" = "录音在正常关闭之前就停止了，但音频已保留。请打开“设置 › 健康与恢复”来恢复它。";
 "recorder.recovery_failed" = "录音仍不可用。音频已保留，您可以再次尝试恢复。";
 "recorder.title" = "新建录音";
 "recorder.discard" = "放弃";

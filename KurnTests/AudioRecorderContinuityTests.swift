@@ -57,6 +57,44 @@ struct AudioRecorderContinuityTests {
         }
     }
 
+    @Test func aFailedResumeAfterAnInterruptionIsRetriedByItself() async throws {
+        let harness = Harness()
+        defer { harness.cleanUp() }
+        let log = SleepLog()
+        harness.restartsImmediately(log)
+        try await harness.start()
+
+        harness.recorder.handleCaptureEvent(.interruptionBegan)
+        #expect(harness.recorder.pauseReason == .audioInterruption)
+        harness.engine.stopBehindTheRecordersBack()
+        harness.engine.failNextStarts(1)
+        harness.recorder.handleCaptureEvent(.interruptionEnded(shouldResume: true))
+
+        #expect(harness.recorder.state == .paused)
+        #expect(harness.recorder.pauseReason == .engineRestartFailed)
+
+        await harness.settle { harness.recorder.state == .recording }
+
+        #expect(harness.recorder.state == .recording)
+        #expect(harness.recorder.pauseReason == nil)
+        #expect(log.delays == [1])
+    }
+
+    @Test func aSuccessfulResumeAfterAnInterruptionSchedulesNoRetry() async throws {
+        let harness = Harness()
+        defer { harness.cleanUp() }
+        let log = SleepLog()
+        harness.restartsImmediately(log)
+        try await harness.start()
+
+        harness.recorder.handleCaptureEvent(.interruptionBegan)
+        harness.recorder.handleCaptureEvent(.interruptionEnded(shouldResume: true))
+        await harness.settle { false }
+
+        #expect(harness.recorder.state == .recording)
+        #expect(log.delays.isEmpty)
+    }
+
     @Test func theEngineIsRestartedByItselfAfterTheSystemStoppedIt() async throws {
         let harness = Harness()
         defer { harness.cleanUp() }
