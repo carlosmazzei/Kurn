@@ -39,7 +39,9 @@ extension AudioRecorderService {
                 await sleep(delay)
                 guard !Task.isCancelled, let recorder = self, recorder.state == .paused,
                       recorder.pauseReason?.restartsAutomatically == true else { return }
+                recorder.isAutomaticRestartInFlight = true
                 let resumed = recorder.resumeAfterSystemPause()
+                recorder.isAutomaticRestartInFlight = false
                 OperationLogStore.note("Recorder", "capture restart attempt \(attempt + 1) resumed=\(resumed)")
                 if resumed { return }
                 attempt += 1

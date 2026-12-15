@@ -117,6 +117,9 @@ final class AudioRecorderService: NSObject {
     /// The automatic restart of an engine the system stopped
     /// (`AudioRecorderService+Continuity`).
     @ObservationIgnored var restartTask: Task<Void, Never>?
+    /// True while an automatic attempt is resuming, so its own failed pause
+    /// does not start the series over.
+    @ObservationIgnored var isAutomaticRestartInFlight = false
     /// The wait between restart attempts; a test replaces it with an
     /// immediate one.
     @ObservationIgnored var restartSleep: @Sendable (TimeInterval) async -> Void = { seconds in
@@ -278,7 +281,7 @@ final class AudioRecorderService: NSObject {
         state = .paused
         pauseReason = reason
         notifyStateChanged()
-        if reason.restartsAutomatically { scheduleAutomaticRestart() }
+        if reason.restartsAutomatically, !isAutomaticRestartInFlight { scheduleAutomaticRestart() }
     }
 
     func resume() {
