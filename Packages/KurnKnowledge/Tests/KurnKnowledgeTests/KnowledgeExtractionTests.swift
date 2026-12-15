@@ -173,6 +173,15 @@ struct KnowledgeExtractionTests {
         #expect(try place { $0["validTo"] = ["text": "2026-11", "precision": "month", "x": 1] } == "assertions[0].validTo: shape")
         #expect(try place { $0["evidence"] = [["segmentIDs": ["s1"], "quote": "q", "x": 1]] } == "assertions[0].evidence[0]: shape")
         #expect(try place { $0["value"] = ["type": "enum", "value": "open", "unit": NSNull()] } == nil)
+        func shape(_ w: [String: Any]) throws -> String? { KnowledgeExtractionShape.diagnose(try JSONSerialization.data(withJSONObject: w)) }
+        var notArrays = wire()
+        notArrays["examinedSegmentIDs"] = "s1"
+        notArrays["entities"] = [["ref": "e1", "kind": "project", "name": "A", "aliases": [], "knownEntity": 7]]
+        #expect(try shape(notArrays) == "entities[0].knownEntity: not a string")
+        var badEntity = wire()
+        badEntity["entities"] = [["ref": "e1", "kind": "project", "name": "A", "aliases": [], "extra": 1]]
+        #expect(try shape(badEntity) == "entities[0]: unexpected key")
+        #expect(try place { $0["evidence"] = "none" } == "assertions[0].evidence: not an array")
         var event = wire()
         event["events"] = [["ref": "v1", "entity": "e1", "assertion": "a1", "kind": "created", "occurredAt": ["text": "x"]]]
         #expect(KnowledgeExtractionShape.diagnose(try JSONSerialization.data(withJSONObject: event)) == "events[0].occurredAt: shape")
