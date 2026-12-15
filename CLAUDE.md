@@ -561,7 +561,9 @@ rerank findings against (keep its component names stable). `docs/` holds only do
 `docs/architecture.md` (the module/layer/flow map, pointing back here for depth),
 `docs/contracts/` (the native-harness contract and its machine-checked catalog),
 `docs/roadmap.md` (the single list of open work — nothing shipped is described
-there), `docs/pipeline-evaluation.md` (the recorded accuracy history),
+there), `docs/pipeline-evaluation.md` (the recorded accuracy history of the transcription pipeline),
+`docs/knowledge-evaluation.md` (the same for Ask over knowledge, entity identity and library scale),
+`docs/design/` (the interface prototype, its deviations and the accessibility audit history),
 `docs/supported-languages.md`, and the two release checklists
 (`docs/app-store-submission-checklist.md`, `docs/release-physical-checklist.md`).
 Do not add a separate plan or review document for a new track: put its open
@@ -2282,7 +2284,10 @@ calls go through `ProviderHTTPTransport`/`ProviderHTTPPolicy` (timeouts, bounded
 retries, redirect limits), `ProviderURLPolicy` (HTTPS-only base-URL validation)
 and `Infrastructure/ProviderCircuitBreaker.swift` (a per-provider breaker that
 opens after repeated failures so a failing vendor is not hammered on every
-retry, and emits a reliability event when it trips). **Cloud (`.whisperAPI`) transcription is not pinned to
+retry, and emits a reliability event when it trips; a request whose own content
+outgrew the output limit (`summaryTruncated`, `generationTruncated`) is the `contentLimit`
+failure, which never counts against the circuit — the provider works, so one very long
+meeting must not block titles and other meetings). **Cloud (`.whisperAPI`) transcription is not pinned to
 OpenAI** — `AIProvider.supportsTranscription` is true for any `openAICompatible`
 provider (OpenAI, Groq, or a custom OpenAI-compatible endpoint the user adds)
 plus `.elevenLabs`, since between them they're the only kinds exposing a
@@ -2384,6 +2389,9 @@ convention rather than reaching for a singular summary:
 - Single-summary consumers pick deliberately: `MeetingExport` and the chat's
   context builder both take `latestSummary`, because "the newest one" is the
   sensible default when only one can be used.
+- **Summaries can be compared.** The summary pill menu's "Compare side by side" (`SummaryCompareView`) lays the summary on
+  screen against another of the same meeting: "Only differences" lists the lines unique to each side grouped by section
+  title (KurnCore's `SummaryDiff`, which runs locally with no AI call), "Everything" shows both in full.
 
 Every provider HTTP call funnels through `LLMHTTP.sendValidated`, which retries
 transient transport errors and `429/500/502/503/504` with exponential
@@ -2486,7 +2494,8 @@ renderer remembered it.
   (`MeetingsListSelectionMode`, which only renders `MeetingListSelection` —
   picks, chrome titles and the delete), which bulk-deletes through
   `MeetingLibrary.deleteMeetings` — one journaled
-  operation, refused whole if any meeting is being recorded. Actions apply to
+  operation, refused whole if any meeting is being recorded. The same bar offers Export, Move
+  (to a folder) and Tags for the selection. Actions apply to
   the selected meetings *shown*, never to ones the current filter hides.
   `MeetingBulkExportView` renders `MeetingBulkExportViewModel` (file writing
   and the pasteboard injected), and `MeetingBulkExport` plans the export: each meeting's latest summary and/or
@@ -2599,6 +2608,41 @@ microphone permission and actual capture.
 visible on a locked device and in StandBy, so it must never show a meeting
 title, count or last recording — the same reasoning as
 `hideLiveActivityMeetingTitle`.
+
+### Capture continuity (`Services/CaptureContinuityGuard.swift`)
+
+A capture must not die silently once the app leaves the foreground. `RecorderViewModel` builds one
+`CaptureContinuityGuard` per recorder: `begin()` when capture starts, `end()` on every way it ends. The decisions
+live in KurnCore's pure `CaptureContinuityPolicy` (tested on Linux); the guard and the recorder only apply them.
+
+- **A background window held for the whole capture** (`BackgroundActivity`, through the `BackgroundExecutionWindow`
+  seam of the chat). Its wind-down callback fires while time remains, not at the system's own expiration:
+  `windDown` decides by `CaptureContinuityPolicy.windDown(isRecording:isPaused:engineRunning:pausedBySystem:)`. A
+  recording whose engine is not delivering audio, or one the system (not the person) paused, is closed now through
+  the normal stop-and-save path, so the file is complete instead of waiting for the capture journal's rebuild; a
+  running engine is never ended on a wrong reading of "time is short"; a pause the person asked for is theirs to
+  resume.
+- **Automatic restart of an engine the system stopped** (`AudioRecorderService+Continuity`). Only pauses whose
+  `AudioRecorderPauseReason.restartsAutomatically` is true (`engineRecoveryFailed`, `engineRestartFailed`,
+  `captureStalled`) schedule attempts after 1, 3, 8 and 20 s (`CaptureContinuityPolicy.restartDelays`), each
+  reactivating the audio session first, since a restart from the background fails on a deactivated one. A user
+  toggle, a Watch command, an audio interruption, a lost route and a sink failure are never resumed here (they need
+  a decision). The app returning to the foreground, or protected data becoming readable again, makes one more
+  attempt (`appBecameActive`).
+- **A trace a killed process leaves.** A heartbeat line goes to the operation log every 15 s in the background and
+  60 s in the foreground (state, engine running, app state, remaining background time, elapsed, frames written),
+  next to capture start/stop notes. The Live Activity gets a `staleDate` two minutes ahead and the guard refreshes it
+  on every beat, so a suspended or dead recorder reads "May have stopped — open Kurn"
+  (`live_activity.stale`) instead of a timer that still counts. `AppComposition` also repairs capture journals right
+  at launch (`RecordingRecovery.repairFromCaptureJournals`), so a launch the person never opens still leaves the audio
+  readable.
+- **The person is told once.** A local notification (`CaptureAlert`: paused by the system, saved before suspension;
+  `UserNotificationCaptureAlerts`, the only file that touches `UNUserNotificationCenter`, an excluded adapter) is posted
+  when the system paused the capture while the app is out of sight, once per pause. Authorization is provisional
+  (`.provisional`), so it arrives quietly and a capture started from the lock screen is never interrupted by a prompt.
+
+`CaptureContinuityGuardTests` and `AudioRecorderContinuityTests` drive it with a fake window, poster and clock; a
+suspension on a physical device (lock, background, a call, another app taking the microphone) remains a release check.
 
 ### Durability & recovery (`Infrastructure/`)
 
@@ -2811,14 +2855,14 @@ decisions, action items, numbers, names. `Meeting.wikiArticle` is one-to-one and
   owns the main-actor/SwiftData half; the LLM call runs off-main in the service.
 - Gated by `AppSettings.wikiEnabled`, **off by default** — it makes a paid cloud
   LLM call per transcription.
-- **It is being refactored into the Knowledge Engine** (roadmap, "Knowledge
-  Engine — wiki refactor"). The article stays as the *episodic* layer — a
-  per-meeting condensation that may orient extraction but is never evidence —
-  while a canonical layer of attributed, evidence-backed, bitemporal assertions
-  feeds a global wiki, a timeline and a graph. Until that ships, nothing here
-  changes; new wiki work should go through that plan rather than extend
-  `WikiCoordinator`'s own generate/backfill loop, which the plan folds into a
-  shared knowledge job queue.
+- **It is the episodic layer of the Knowledge Engine** ("Knowledge Engine
+  decisions" below). The article is a per-meeting condensation that may orient
+  extraction but is never evidence; the canonical layer of attributed,
+  evidence-backed, bitemporal assertions feeds the global wiki, timeline and graph.
+  `WikiCoordinator` keeps its observable/menu/bulk API but is the shared knowledge
+  job queue's `meetingArticle` producer (K1.6a), so new scheduling work goes
+  through that queue rather than a loop of its own. Whether the article stays at
+  all is an open decision in `docs/roadmap.md`.
 
 **`GeneratedDocument`** (`Models/GeneratedDocument.swift`) is a saved agent artifact.
 The Documents library's plus button opens library chat. Ask the agent for a
@@ -2844,8 +2888,8 @@ Ordinary assistant replies cannot be saved as documents.
 
 ### Knowledge Engine decisions
 
-The wiki refactor ("Knowledge Engine — wiki refactor" in `docs/roadmap.md`)
-follows an external specification (v1.3 with its §20 private-corporate
+The Knowledge Engine (the wiki refactor; what is still open is in `docs/roadmap.md`,
+"Knowledge Engine — what is left") follows an external specification (v1.3 with its §20 private-corporate
 extension) that is deliberately not kept in the repository. These decisions
 hold for every phase; code comments cite this section.
 
@@ -2939,7 +2983,7 @@ empty state. See "Visual system" for the rule.
   writes nothing. `LibraryEraser` deletes all ten. `KnowledgeStore` (K1.5) is
   their canonical writer. K1.6 wires the shared queue, meeting articles and
   disabled-by-default, local-only canonical extraction.
-- **Transcript revisions and anchors (K1.3).** KurnCore's
+- **Transcript revisions and anchors (K1.3).** KurnKnowledge's
   `KnowledgeTranscriptSnapshot` freezes transcript array order and UUID anchors
   (lowercase strings), and produces versioned, length-prefixed UTF-8 canonical
   bytes over language and every segment's ID, speaker label, exact IEEE time
@@ -3296,7 +3340,7 @@ page; the host renders their evidence links. Missing/foreign/future/oversized
 output is refused for the whole publication. This checks citation integrity,
 not semantic entailment. Narratives stay visibly separate from attributed
 claims and never become canonical evidence. "Rebuild pages" generates them
-(`KnowledgeSettingsCoordinator.pageNarratives`): KurnCore's
+(`KnowledgeSettingsCoordinator.pageNarratives`): KurnKnowledge's
 `KnowledgeNarrativePrompt` shows the model a page's claims (up to 40) as `[c1]`
 references and keeps only paragraphs citing them, within the projector limits.
 Narratives go to the 24 pages with the most claims, from the Knowledge provider
@@ -3685,7 +3729,7 @@ per code per process; an unknown scope or pipeline is refused, never dropped.
   can be compared. `KnowledgeQuestionFixtureTests` checks every reference against its fixture, that
   an oracle answer scores perfectly and that declining everything does not. K7.0 adds temporal multi-hop questions (`traits`
   such as `multiHop`, `asOf`, `lateArrival`, `deadlineMoved`, plus `hops`) over the `en-moved-deadline` fixture and
-  the existing ones, and `KnowledgeAskFailureClassifier` (KurnCore) sorts a failed answer into
+  the existing ones, and `KnowledgeAskFailureClassifier` (KurnKnowledge) sorts a failed answer into
   `KnowledgeAskFailureClass` — `extraction`, `island`, `lostHop` or `temporal`, tried from the cause furthest
   upstream — so the K7 steps are ordered by measured failures, not guessed ones. Running variants A–F
   on a device to produce observations is still to do.
@@ -3718,9 +3762,9 @@ per code per process; an unknown scope or pipeline is refused, never dropped.
 
 KurnKnowledge's `KnowledgeTemporalReducer.state(of:validAt:knownAt:claims:)` answers
 "what held for this entity at valid time T, as known at transaction time K". It
-is pure, Foundation-only and not yet wired to the store or any reader; the host
-will supply `KnowledgeTemporalClaim`s that already passed source authorization
-and evidence checks.
+is pure and Foundation-only; the host supplies `KnowledgeTemporalClaim`s that already passed
+source authorization and evidence checks (the reader's pages), and the timeline, comparison,
+late-arrival, graph-evolution and Ask tools all read it.
 
 - **Two clocks, never mixed.** A claim is known when `recordedAt <= knownAt` and
   `knownAt` is before `retractedAt` (half-open). Valid time is the stated
@@ -3766,7 +3810,8 @@ or deferred one may be proposed again); an action is proposed → committed →
 inProgress → completed/cancelled, reopened explicitly; a risk is identified →
 mitigated/accepted/closed, reopened explicitly. A decision is also superseded by
 a `supersedes` claim naming it as the replaced entity. Pure and Foundation-only;
-like the reducer it is not yet wired to the store or a reader.
+like the reducer it reads the claims of the reader's authorized pages, and the timeline and
+`list_open_actions` show its findings.
 
 - **Transitions come from stated valid time**, ordered by their stated period.
   A group of changes whose periods overlap (directly or through each other) is
@@ -3798,7 +3843,7 @@ like the reducer it is not yet wired to the store or a reader.
 
 The scoped Knowledge reader opens a Timeline from Knowledge Home
 (`KnowledgeBrowserRoute.timeline`, `KnowledgeTimelineView`). It is a projection of
-the same authorized, evidence-checked pages the reader shows (KurnCore's
+the same authorized, evidence-checked pages the reader shows (KurnKnowledge's
 `KnowledgeTimeline.build(pages:filter:)`), never a second store, and reads offline
 with no provider.
 
@@ -3834,8 +3879,11 @@ with no provider.
   of that meeting's day — the source-time clock of K7.1 (`KnowledgeTimelinePresentation.asOf`/`restrict` over
   `KnowledgeObservedTime.restricting`), never transaction time — and a note above the list names the meeting and
   counts the claims hidden, saying how many of them have no meeting day. The choice is per view, never persisted.
-- Not yet: context lanes on iPad (the read carries no context per claim yet) and canonical `KnowledgeEvent` rows
-  (the written events live in the projection payload, K7.2).
+- **Group by context.** "Group by context" in the filter menu (offered when the claims were said in more than one
+  context) regroups the timeline into one block per context in the Graph Explorer's lane order, each with its own months
+  and undated claims (`KnowledgeTimelinePresentation.grouped`, from the read's `meetingContexts`).
+- Not yet: a wider-layout (iPad) arrangement of those groups and canonical `KnowledgeEvent` rows (the written events
+  live in the projection payload, K7.2).
 
 ### Knowledge comparison (K3.4)
 
@@ -3864,6 +3912,9 @@ picks, from the same authorized pages the reader shows, offline.
   meeting by then".
 - `KnowledgeStateComparison.claims(from:)` turns pages into temporal claims that
   name the identities the pages show, so a merged identity compares as one.
+- **Two recordings.** A segmented "Two days" / "Two recordings" choice: `KnowledgeComparePresentation.compareRecordings`
+  keeps one stated day and compares what the store had recorded about it by the end of each of two other days (two
+  transaction times on one valid time).
 - **Three bases** (`KnowledgeComparePresentation.Basis`, a picker, not a toggle): everything recorded so far,
   as recorded by each day's end (transaction time), or as said by each day's end (source time, K7.1). The last sets
   `KnowledgeStateComparison.Point.saidBefore` (`saying(before:)`), which makes `compare` read only
@@ -3885,7 +3936,7 @@ A claim has three clocks that are never mixed: stated valid time (`validFrom`/`v
 before it existed decodes with nil. It rides on `KnowledgeTemporalClaim`, which the reducer ignores, and on
 `KnowledgeTimeline.Entry`. The app's timeline row adds "said <date>" before "recorded <date>" only when the two days
 differ (a meeting imported late); `get_timeline` prints `said` beside `recorded`, and `get_entity` prints it after the
-claim's meeting (that line has no `recorded`). Both only when the source time is known. KurnCore's
+claim's meeting (that line has no `recorded`). Both only when the source time is known. KurnKnowledge's
 `KnowledgeObservedTime.saidBefore(_:in:)` answers "what had been said by then" (an exclusive upper bound, the midnight
 that ends a day; claims with an unknown source time left out) so a meeting imported long after it happened is known late but said early;
 `KnowledgeObservedTimeTests` checks it, and that the timeline keeps the two dates apart, on the late-import fixtures.
@@ -3916,9 +3967,11 @@ inside that day's comparison and outside the same date's `as_of`.
 ### Knowledge derived edges (K7.4)
 
 KurnKnowledge's `KnowledgeInference.derive(from:hops:)` derives relations the graph never
-stated, from the graph's own edges and nothing else. Pure, deterministic and not yet
-wired to a store, reader or tool: the next step stores the result as a versioned,
-checksummed projection like the wiki pages and shows it dotted and off by default.
+stated, from the graph's own edges and nothing else. Pure and deterministic; it is computed on read
+over the pages of one authorized read and shown dotted and off by default (below), never stored: a
+stored, checksummed projection like the wiki pages was considered and closed, because at 600 meetings
+the derivations cost milliseconds to under a second (`docs/knowledge-evaluation.md`, K6.3), so it is
+revisited only if a whole-library graph appears.
 
 - **Two rules.** `transitive_blocks` (`a blocks b`, or `b dependsOn a`, chained) and
   `supersession_chain`. A derived edge is `.inferred`, names its predicate and lists
@@ -3991,13 +4044,11 @@ checksummed projection like the wiki pages and shows it dotted and off by defaul
   (a quadratic curve), so the two stay two lines; every arrowhead is drawn after the nodes and stops at the centre's
   rectangle instead of under it. The geometry is `KnowledgeGraphGeometry` (Application, tested): the bowed control point and
   the head placed on the curve itself, at the inset from the node, with the curve's direction there.
-- Not yet: the stored, checksummed projection. Nothing needs it today (the derivations are bounded and run on read),
-  so it waits for a measured cost.
 
 ### Knowledge communities (K7.5)
 
 KurnKnowledge's `KnowledgeCommunities.detect(pages:)` partitions the identities one authorized read's pages tie together.
-Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a narrative page.
+Pure, deterministic and Foundation-only; the reader's Communities page, the community tools and the stored overviews below read it.
 
 - **Weighted label propagation, in a fixed order.** Nodes are visited in UUID order and adopt the label with the most
   claim weight among their neighbours (a tie keeps the node's own label, otherwise the smallest), for at most 20 rounds
@@ -4031,8 +4082,8 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
   answer may be unknown now ("search again"). A read with more than 4,096 linked identities is an error, never a partial
   partition (a backstop: the wiki projection the read comes from already refuses more than 2,048 entities, so a
   selection that large fails the read itself before any community is computed). Their text passes the same neutralizer, and `knowledge_policy` calls a community orientation, never evidence.
-- **A community's narrative is cited, bounded and never evidence** (`KnowledgeCommunityNarrative`, KurnCore, pure; not yet
-  wired to a provider, a store or a view). The prompt shows the model the community's own claims (up to 40, newest first) as
+- **A community's narrative is cited, bounded and never evidence** (`KnowledgeCommunityNarrative`, KurnKnowledge, pure; generated, stored and
+  shown as described below). The prompt shows the model the community's own claims (up to 40, newest first) as
   numbered references `[c1]…` plus its leaders' names, neutralized like every transcript-derived text and called data;
   `parse` keeps only paragraphs citing at least one of those references (so a citation outside the community cannot
   survive), strips the markers and bounds paragraphs (12, 2,048 bytes each, 8,192 in all, 16 citations a paragraph).
@@ -4070,7 +4121,7 @@ Pure, deterministic and Foundation-only; not yet wired to the app, a tool or a n
 
 Above 16 meetings the reader does not take a snapshot; it reads stored entity pages. `KurnSchemaV8`'s
 `KnowledgePageProjection` row holds one page per entity under a scope key (scope + meeting set + policy revision)
-with its `claimDigest` (KurnCore `KnowledgePageDigest`, over the page's claims, never the global revision), and
+with its `claimDigest` (KurnKnowledge `KnowledgePageDigest`, over the page's claims, never the global revision), and
 `KnowledgePageRows.publish` upserts the pages of a `KnowledgeDirtySet` in one transaction after rechecking sources
 and policy (a failed save keeps the previous pages). The dirty set is recorded in the outbox
 (`KnowledgeRevision.dirtyEntitiesData`, written with every compilation commit, merge and undo, closed over merge
@@ -4085,7 +4136,7 @@ stored entities listed 50 at a time from the page rows (`KnowledgePageRows.entit
 no claim read), each page opened on its own. The decoded name/kind/claim-count headers are cached in memory per
 scope, keyed by the scope key plus the stored row count and newest `updatedAt`, so a session's repeated listings
 decode each page once and any publication replaces the entry (the first listing at 256 meetings is the decode,
-~1.3 s debug; warm listings ~0.4 s — `KnowledgeLibraryScaleTests`). The list is searchable: `entities(query:)` keeps the pages KurnCore's
+~1.3 s debug; warm listings ~0.4 s — `KnowledgeLibraryScaleTests`). The list is searchable: `entities(query:)` keeps the pages KurnKnowledge's
 `KnowledgeLibraryNameMatch` selects — every query token a prefix of some token of the name or an alias after
 `KnowledgeEntityResolver.normalizedName`, order-free, so "ori port" finds "Orion portal" — and `total` is the matched
 count; the query is passed per call (never stored in the model or a route) and a search reloads without republishing
@@ -4098,6 +4149,18 @@ the reader's own authorization; the sheet closes when the feature is turned off 
 `KnowledgePageRows.status`) shows pages stored, revisions waiting (and whether the next publication rebuilds every
 page) and an "Update library pages" button; counts only, no model.
 
+**Ask over the library (K8.4).** A run whose selected meetings pass the 16 the scoped tools read (up to 256, the
+newest by date, `ChatKnowledgeGate.newest`) takes the same `answerSynthesis` decision, consent and live controls
+(`ChatKnowledgeGate.libraryMeetings`) and offers two tools over the stored entity pages (`ChatKnowledgeLibraryTools`):
+`search_library` (the busiest entities first, or those a query names, paged) and `get_library_entity` (claims with their
+first passage), plus a `knowledge_brief` read from the stored rows (`ChatKnowledgeLibraryBrief`, no claim loaded), under
+`HarnessChatService.knowledgeLibraryPolicy`. Relationships, timeline, comparison, communities, `get_evidence` and
+`get_coverage` stay scoped to 16 meetings, and open actions and latest changes are not in the library brief. No stored
+page means no answer: pages are published from Settings → Wiki → Whole library, never by a chat tool. Every knowledge
+tool's footer reads `revision: R; meetings: N; with knowledge: M` (`KnowledgeBrowserRead.meetingsWithKnowledge`, the
+selected meetings holding a visible claim; omitted for an entity read, which cannot say), so "absent" is never read as
+"never said" at library scale. Measured timings are in `docs/knowledge-evaluation.md`.
+
 ### Knowledge source set (K8.1)
 
 KurnKnowledge's `KnowledgeSourceSet` is the meetings one Knowledge read may draw from: an `explicit` ID set or a
@@ -4105,8 +4168,9 @@ KurnKnowledge's `KnowledgeSourceSet` is the meetings one Knowledge read may draw
 source tokens. `resolve` refuses an empty result and one above `maximumMeetings` (16, the single constant the
 reader, search index, projection, review and Ask gate now share), never truncating. `Resolved` carries the
 meetings in UUID order, their tokens and a root digest (FNV-1a over length-prefixed lines, a change detector, not a
-security hash); `changedMeetings(from:)` names which meeting moved the root. Pure and not yet wired to the store:
-the cap stays 16 until K8.2's entity-indexed reads make a larger scope cheap. A scope string is still no ACL.
+security hash); `changedMeetings(from:)` names which meeting moved the root. The scoped readers, tools and projection
+still resolve at most 16 meetings; only the stored-page path of K8.3–K8.5 reaches
+`libraryMaximumMeetings` (256). A scope string is still no ACL.
 
 ### Knowledge entity-indexed reads (K8.2)
 
@@ -4390,7 +4454,7 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   knowledge; an empty selection stays empty. An entity page's Ask button opens a separate library conversation
   scoped to the meetings its facts come from, with a drafted question.
 - `get_wiki_page` returns a page's generated narrative (`KnowledgeWikiNarrative` paragraphs with the assertion IDs
-  each summarizes), labelled as not evidence, or says the page has none. `trace_influence` (KurnCore `KnowledgeInfluenceTrace`) lists, in stated order, every claim about
+  each summarizes), labelled as not evidence, or says the page has none. `trace_influence` (KurnKnowledge `KnowledgeInfluenceTrace`) lists, in stated order, every claim about
   or naming an entity, the earlier claims on the same subject and predicate each replaces, its meeting, speakers and
   evidence IDs.
 - **Knowledge-first query policy (K5.2)**: when a run offers the knowledge tools, `HarnessChatService.system(knowledge:)`
@@ -4404,7 +4468,7 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   code (`Application/Knowledge/`, `ChatKnowledgeTools*`, `Views/Knowledge*`, `Views/MeetingKnowledge*`, KurnCore
   `Knowledge/`); its only egress is the provider call admitted by the policy and the consent ledger.
 - **Knowledge export (K6.2)**: `KnowledgeCompilationCoordinator.exportKnowledge` authorizes `.export` before the
-  browser read and again with the read's classifications, then encodes KurnCore `KnowledgeExportBundle` (format
+  browser read and again with the read's classifications, then encodes KurnKnowledge `KnowledgeExportBundle` (format
   `kurn.knowledge-export`, schema 1: meetings, entities, claims with qualifiers and evidence, sorted by ID). The browser
   writes it with `fileExporter` (a save to a chosen location), never the generic share sheet. Runs without knowledge tools keep the old prompt.
 
@@ -4774,7 +4838,10 @@ toolbar would be the wrong control**:
   `NavigationStack`, a `.cancellationAction` and `.presentationDetents`
   (`CrossMeetingSpeakerMatchView` is the reference). Short utility pickers open
   at `.medium` / `[.medium, .large]`, and every sheet has an explicit
-  Cancel/Done independent of the swipe.
+  Cancel/Done independent of the swipe. One rule per destination type: a *place* you
+  go deeper into (a meeting, a document, folder analytics) is pushed; a *task* that
+  returns you to where you were (Library, Filters, the Wiki reader, Ask, Settings, the
+  recorder, every picker) is a sheet. Ask is the one full-height sheet.
 - **`kurnDialog` is the app's alert component, deliberately.** The shared
   `errorAlert(_:)` modifier wraps it and the UI flows drive it through
   `dialog.title`/`dialog.primary`/`dialog.secondary`, which a native `.alert`
@@ -4884,6 +4951,32 @@ enforced by lint and by a CI audit test, not just convention:
   `reliability-hardening.yml`'s `ui-flake-rate` lane); a suite that starts
   flaking is demoted with a `-skip-testing` line in `swift.yml` and
   re-measured there before coming back.
+- **Contrast, display settings and touch targets are tokens, not per-screen fixes.** `Theme.textTertiary` is at least
+  4.5:1 on `background` and `surface` in both appearances (dark white at 0.68, 0.82 with Increase Contrast; light
+  `#56565C`, `#3A3A3E` increased), so it may carry text; `Theme.decorationTertiary` is for non-text decoration (disabled
+  chevrons, dashed borders) and `Theme.indicator` stays at `textTertiary`. `Theme.accent`, `success`, `info` and
+  `warning` have light-mode variants that reach 4.5:1 for text and 3:1 for glyphs; views route status colours through
+  them rather than `.green`/`.red`/`.orange`. The shared components in `DesignComponents.swift` read the display
+  settings once so a screen need not: Reduce Transparency swaps `RecordingMiniBar` and `.kurnComposerSurface` to the
+  opaque `Theme.surface`; Increase Contrast (`colorSchemeContrast`) strengthens strokes on `kurnCard`, `StatusBadge`,
+  `FilterChip`, `KnowledgeChipLabel`, the mini bar and the composer; Differentiate Without Color gives `StatusBadge` a
+  symbol instead of a colour-only dot; Button Shapes outlines `FilterChip` and `KnowledgeChipLabel` in a capsule.
+  `.accessibilityIgnoresInvertColors(true)` is on meeting photos, the photo viewer, the camera thumbnail and speaker
+  avatars. Every interactive icon-only control and chip is at least 44 × 44 pt
+  (`frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())`), the recorder's and the mini bar's transport controls
+  carry `accessibilityShowsLargeContentViewer`, and `MeetingDetailTabs` heights are `@ScaledMetric` minimums; rows and chips were moved off fixed
+  fonts and fixed heights, but fixed sizes and `lineLimit(1)` still exist (14 `.font(.system(size:))` sites and 24
+  `lineLimit(1)`, counted 2026-12-15) and only the AX5 audit says which of them clip. `FolderIconCatalog.accessibleName(for:)` gives the folder form's
+  icon picker localized names in the seven languages, never a raw SF Symbol identifier. A destructive action says what
+  is lost (and what regenerating costs) in a `kurnDialog`: attached PDFs, "Clear wiki", "Clear index" and the rest.
+- **A wider audit measures, a narrower one gates.** `AccessibilityBaselineUITests` audits seeded screens (the list with
+  Knowledge off and on, the folder form, Settings, every meeting-detail mode, the Wiki entity page and reader toolbar,
+  the recorder, the Ask sheet) over `.contrast`, `.dynamicType`, `.hitRegion`, `.sufficientElementDescription`,
+  `.textClipped` and `.trait` at the default size and at AX5 (the DEBUG launch argument `UI-Testing-AX5`,
+  `UITestLaunchOptions`). It continues after a failure so one run lists every finding, is skipped in `swift.yml` and in
+  the `ui-flake-rate` lane (known findings are not flakes), and runs on demand and weekly from
+  `reliability-hardening.yml`; `Tools/classify_accessibility_baseline.py` tells a complete measurement from a partial one
+  in the job summary. Its history is in `docs/design/README.md`.
 - **Speaker identity, not color, carries meaning** everywhere it matters: the
   Live Activity says "Recording"/"Paused" in words — under "Kurn" on the Lock
   Screen, beside the dot in the expanded Dynamic Island — rather than with a

@@ -115,7 +115,7 @@ flowchart LR
     D -->|menu| SH["Share"]
 ```
 
-One rule per destination type (roadmap rule 8): a *place* you go deeper into
+One rule per destination type (`CLAUDE.md`, "Navigation chrome"): a *place* you go deeper into
 (meeting, document, folder analytics) is pushed; a *task* that returns you to
 where you were (Library, Filters, Wiki reader, Ask, Settings, the recorder and
 every picker) is a sheet with an explicit Cancel/Done. The recorder is the one
@@ -185,7 +185,10 @@ flowchart LR
 - **Each transcript records its pipeline report:** what each stage was asked for, what ran, and
   whether it degraded.
 
-See `CLAUDE.md`: "Audio storage format", "Transcription pipeline", "Resumable transcription",
+While a capture runs, `CaptureContinuityGuard` holds a background window, restarts an engine the
+system stopped, leaves a heartbeat in the operation log and keeps the Live Activity honest.
+
+See `CLAUDE.md`: "Audio storage format", "Capture continuity", "Transcription pipeline", "Resumable transcription",
 "Choosing the diarizer", "Speaker identity".
 
 ## Flow 2: summaries, wiki and documents
@@ -202,13 +205,19 @@ flowchart LR
 ```
 
 - **Templates** shape each summary. A meeting accumulates summaries rather than holding one.
-- **The wiki** reuses the summary service's notes stage.
-  It is planned to become the episodic layer of the Knowledge Engine (canonical
-  assertions → global wiki, timeline and graph projections); see `docs/roadmap.md`,
-  "Knowledge Engine — wiki refactor".
+- **The per-meeting wiki article** reuses the summary service's notes stage. It is the episodic layer
+  of the Knowledge Engine: it may orient extraction but is never evidence, and whether it stays is
+  open in `docs/roadmap.md`.
+- **The Knowledge Engine** (the "Wiki" in the interface; off by default) compiles attributed,
+  evidence-backed, bitemporal assertions from transcripts into canonical rows. Pages, the timeline,
+  comparison, graph, communities and search are projections of that one layer and are read offline;
+  Ask reads the same layer through read-only tools. Every read is authorized again against the
+  consent ledger and the processing policy, and the pure logic lives in `KurnKnowledge`.
 - **Documents** are artifacts the chat agent writes (flow 3) and the user saves into the library.
 
-See `CLAUDE.md`: "Providers", "Derived artifacts: wiki and documents", "Export formats".
+See `CLAUDE.md`: "Providers", "Derived artifacts: wiki and documents", "Knowledge Engine decisions"
+and the K-sections after it, "Export formats". Measurements of the Knowledge Engine are in
+`docs/knowledge-evaluation.md`.
 
 ## Flow 3: chat through the agent harness
 
@@ -340,4 +349,5 @@ See `CLAUDE.md`: "Commands", "Verifying without a local macOS/Xcode toolchain", 
 | How the agent runtime works | [`Packages/AgentHarness/README.md`](../Packages/AgentHarness/README.md) |
 | What the harness must satisfy, and what is verified | [`docs/contracts/native-harness-v1.md`](contracts/native-harness-v1.md) |
 | What is still open | [`docs/roadmap.md`](roadmap.md) |
+| What was measured (transcription, Knowledge) | [`docs/pipeline-evaluation.md`](pipeline-evaluation.md), [`docs/knowledge-evaluation.md`](knowledge-evaluation.md) |
 | Threat model | [`SECURITY_MODEL.md`](../SECURITY_MODEL.md) |

@@ -50,3 +50,23 @@ captures taken during implementation live in the PR.
 2. Add a row to the first table and update the deviations table.
 3. Record the decisions it changes in `CLAUDE.md` → "Visual system" and the
    status in `docs/roadmap.md` before implementing.
+
+## Accessibility audit history
+
+`KurnUITests/AccessibilityBaselineUITests` runs `performAccessibilityAudit` over
+`[.contrast, .dynamicType, .hitRegion, .sufficientElementDescription, .textClipped, .trait]` on seeded
+screens at the default text size and at AX5 (`UI-Testing-AX5`, `UITestLaunchOptions`). It is a
+measurement, not a gate: it is skipped in `swift.yml` and in the flake lane, run on demand and weekly
+from `reliability-hardening.yml`, and `Tools/classify_accessibility_baseline.py` separates a complete
+measurement from a partial or unmeasured run in the job summary. The required
+`AccessibilityAuditUITests` keeps the narrower `[.sufficientElementDescription, .trait]` audit.
+
+| Date | Screen-states | Findings | What it showed |
+| --- | --- | --- | --- |
+| 2026-11-21 (before the design review, iPhone 17 simulator) | 12 | 351 (0 `.trait`) | Contrast on tertiary text and chips (meetings list 27, transcript 25), 18 hit-region failures on transcript speaker badges and timestamps, 17 raw SF Symbol names read as labels in the folder form, clipped single-line labels, the recorder's deliberate Dynamic Type cap |
+| 2026-11-22 (after it, iPhone 17 Pro simulator) | 24, adding the Ask sheet | 85 (0 `.sufficientElementDescription`, 0 `.trait`) | Meetings list contrast 27 → 1, transcript 25/14/18/2 → 7/5/0/1, folder form symbol labels 17 → 0, Settings clipping 5 → 0; 4 new `.hitRegion` findings on the Audio tab's recording-row controls; remaining Ask sheet subtitle contrast and clipping, recorder 2/4/0/0 (its Dynamic Type cap), summary at AX5 2/3/0/3 |
+
+At AX5 a centre tap on a meeting row can be swallowed (the test taps the row's upper area); whether a
+floating or bottom bar overlaps the last row is a device check in the roadmap. A simulator audit
+cannot run VoiceOver, so no accessibility claim rests on these numbers alone (see
+`docs/release-physical-checklist.md`, "Common-task accessibility certification").

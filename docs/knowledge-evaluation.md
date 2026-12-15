@@ -1,0 +1,154 @@
+# Knowledge evaluation results
+
+Measurements of the Knowledge Engine — Ask over knowledge, entity identity, derived layers and library
+scale — recorded run by run, newest first within each section. It is the Knowledge counterpart of
+[`pipeline-evaluation.md`](pipeline-evaluation.md), and it exists for the same reason: the workflows'
+own output does not survive (a job summary belongs to a run page; artifacts expire), so a number is
+only comparable with an older one if it is in git.
+
+**How to read these numbers.** There is deliberately no pass/fail threshold; runs are compared with
+each other. Every corpus is synthetic (golden fixtures under
+`Packages/KurnKnowledge/Tests/KurnKnowledgeTests/Fixtures/`, or the generated long-meeting corpus of
+`Tools/evaluation/synthetic_meetings`), so a result describes retrieval and identity on invented
+meetings, not extraction accuracy on real speech. One seed on one model is noise-sized: an ordering
+that holds across seeds and vendors is a finding, a single count is not. The harnesses and the way to
+run them are described in `CLAUDE.md` ("Ask evaluation (K7.0)", "Identity evaluation (K0.4 / K7.6)")
+and in the workflow files (`knowledge-ask-eval.yml`, `knowledge-identity-eval.yml`,
+`live-provider-smoke.yml`, all `workflow_dispatch` under the `paid-evals` environment).
+
+Add a run here when it changes a decision; a partial or failed dispatch is not worth a commit. Results
+produced by a different generator version (`GENERATOR_VERSION` in the corpus ID) or a different judge
+are not comparable and say so.
+
+## Ask over knowledge (K7.0, K7.3, K8.0)
+
+Variants: `closed_book`, `full_transcript`, `sources` (transcripts and summaries through the source
+tools), `knowledge` (the knowledge tools over a read built from the golden assertions) and
+`knowledge_plus_sources`. "Correct" is a fully correct judged answer; "grounded" is the share of
+answers whose citations resolve to the claim's own evidence.
+
+### Golden fixtures (30 questions, 17 temporal)
+
+| Date | Run | Answering / judge | Result |
+| --- | --- | --- | --- |
+| 2026-12-13 | A, 49052380598 (K7.3: context pack and brief) | `gpt-6.1-terra` / same | `knowledge`: 8.3 → 6.8 tool calls a question against 2026-11-29, recall 0.97 → 0.99, refusals honoured 0.80 → 0.85, grounded 0.67 → 0.73, input tokens ~17k → 23k a question (the brief rides in every prompt: fewer calls, more tokens per call, a net cost gain only where a call costs more than ~6k tokens of context). 4 Portuguese questions failed on the network and are excluded |
+| 2026-12-13 | D, 49052389886 | `claude-sonnet-5-5` / `gpt-5.4` | `knowledge`: precision 0.95, recall 1.00, refusals honoured 1.00, grounded 0.70, 4.2 tool calls and 34.9k input tokens a question, $0.061 per correct answer (18 of 30 correct); `knowledge_plus_sources` 16 of 30. All 4 failures `temporal`. Claude declines the injection question in both variants, where `gpt-6.1-terra` answers it under `knowledge`; fewer calls but more read per call, 3× the cost per correct answer |
+| 2026-11-29 | run 6, main at #489 | `gpt-6.1-terra` / same | `closed_book` precision 0.97, recall 0.07; `full_transcript` precision 0.97, recall 0.91, refusals 0.83, grounded 0.70; `knowledge` precision 1.00, recall 0.97, refusals 0.80, grounded 0.67. On the 17 temporal questions `full_transcript` recall 0.90, `knowledge` 0.95 (misses: `en-cost-report-due` 0.50 and `en-deadline-moved` 0.67, both a moved deadline). `knowledge` read 510k input tokens against 11k (8.3 calls a question) over fixtures a few segments long: the cost gap says nothing about a real library. About a third of the answers cite a segment that is not the claim's own, and the injection question was answered rather than declined |
+
+### Generated corpus (12–16 long synthetic meetings)
+
+- **2026-12-13, seeds 7 and 11, 19 questions** (runs B 49052383955 and C 49052386876, `gpt-6.1-terra` /
+  `gpt-5.4`): `knowledge` 13 and 12 correct (precision 0.90/0.96, grounded 0.74/0.68, $0.020/$0.021
+  per correct answer), `knowledge_plus_sources` 7 and 8 (precision 1.00, grounded 0.41/0.42,
+  $0.039/$0.038), `sources` 3 and 3 (grounded 0.18/0.16, $0.050/$0.053; two network failures on seed 7).
+  The ordering holds on both seeds: the knowledge tools answer about four times as many questions
+  correctly as the source tools at well under half the cost per correct answer, and adding the source
+  tools on top lowers the count (the model reads transcripts instead of trusting the claims). Weak
+  spots on both: absence questions honour the refusal in 1–2 of 3 under every variant, every
+  `knowledge` failure is classed `temporal` (4 and 2; no `island`, no `lostHop`), and the source
+  variants cite grounded passages in under a fifth of answers. Six questions across runs A and B
+  ended `failed=network` and are excluded; the runner now retries a transport failure once
+  (`KnowledgeAskEvalRunner.retryingTransport`).
+- **2026-12-08/09, 16 meetings, seed 7, 19 questions** (runs 48263672341 and 48319685130,
+  `claude-sonnet-5-5` / `gpt-5.4`): the first judge counted a figure the answer called "only a
+  proposal" and true history beyond the listed claims as `unsupported` (precision 0.37–0.51, 1 correct
+  of 19 in every variant), so those numbers are not comparable with anything after #566. With the
+  corrected judge: `sources` 1 correct (precision 1.00, grounded 0.06), `knowledge` 3 (precision 0.72,
+  grounded 0.42, $0.25 per correct answer), `knowledge_plus_sources` 8 (precision 0.93, grounded
+  0.47, $0.09); recall 1.00 in all three.
+- **2026-12-06/07, 12 meetings, seed 7, 16 questions**, one run per generator version. Generator v3
+  planted each budget thread apart from its project, so the four budget questions were `island`
+  failures whatever the extraction; v4 links them (`partOf`) and a test keeps every question in one
+  component. `knowledge`, v3 → v4: correct 6 → 5, recall 0.87 → 0.93, precision 0.68 → 0.71, tool calls
+  4.6 → 4.6, cost $0.25 → $0.25; `knowledge_plus_sources` 6 → 6; `sources` 0 → 1 with 4.9 → 6.8 calls.
+  `knowledge` failures: 4 `island` + 4 `temporal` → 5 `temporal` + 3 `lostHop`, none `island`. Only the
+  disappearance of `island` is a measured effect. `temporal` is also the default label for any failed
+  answer that surfaced every expected fact (the eval has no clock signal), so it counts a failure, not
+  a confirmed date error.
+- **2026-12-02/03** (golden fixtures and a 16-meeting corpus, one seed, two different models):
+  the knowledge layer cost about 8× less per correct answer than `sources`, which answered 1/17 fully
+  correct against 8/17. Weak spots then: temporal questions (2/8), absence questions (0/3), low
+  grounded citations, and input tokens that did not fall.
+
+### Deterministic rerankers (G3) and corroboration (G5)
+
+`search_knowledge`'s `focusEntityID` was measured on 2026-12-06 on the golden fixtures with no gain:
+recall 0.97 → 0.96 and tool calls 4.6 → 4.5 (`knowledge`), 4.8 → 4.9 (`knowledge_plus_sources`),
+within the noise of one run on one model. G1 (spelling similarity) had no `island` failure to fix in
+any run on 2026-12-13, so the class it targets is empty on this eval; measuring it directly needs
+misspelled names planted in the corpus.
+
+## Entity identity (K0.4, K7.6)
+
+The holdout (`KnowledgeIdentityHoldout`, generator v5 mention ground truth) scores the resolver per
+merge rule over every cross-meeting same-kind pair. Target for an automatic rule: precision ≥ 0.98.
+
+**Seven valid variant-runs on 2026-12-13, two vendors, two seeds: the exact-name and exact-alias rules made
+0 false positives in 600 negative pairs**, 61 of 99 true pairs found by exact name and 75 by name or alias.
+The misses are misspellings the model copies ("Projcet Ember Thistle") and surfaces with no listed alias:
+review material (G1), not a reason to widen the rule. Automatic linking for the two rules is on by
+default since that date, with a ≥ 2-token guard on the name and any matching alias, bounding the
+generic single-word names the holdout did not measure.
+
+| Run | Extractor | Variant | exactName (P / R) | exactOrAlias (P / R) | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 49103784875, seed 7 | `claude-sonnet-5-5` | plain | 1.000 / 0.64 | 1.000 / 0.79 | 9/14 true pairs over 97 negative pairs; projects R 0.60, teams 0.67; no look-alike merged |
+| 49103788055, seed 11 | `claude-sonnet-5-5` | plain | 1.000 / 0.82 | 1.000 / 0.91 | 9/11 true pairs over 78 negative pairs |
+| 49103791299 | `claude-haiku-5-5` | plain | — | — | failed schema validation on 4 of 16 meetings: not an extraction model |
+| 49140493950, seed 7 | `gpt-6.1-terra` | plain | 1.000 / 1.000 | — | 7 true pairs, 59 negative; 4 of 16 meetings `invalid_schema`, 284 facts discarded; of 330 observed entities 269 were unlabelled `topic`s minted from filler (now counted as `unknown_topics`) |
+| 49158100625, seed 7 | `claude-sonnet-5-5` | plain / known | 1.000 / 0.43 (plain), 0.30 (known) | 1.000 / 0.63, 0.50 | fixed runner; teams reach R 1.00 under the alias rule |
+| 49158104547, seed 11 | `claude-sonnet-5-5` | plain / known | 1.000 / 0.73, 0.75 | 1.000 / 0.82, 0.88 | `known` scored 0 `knownEntity` hits: the runner dropped every hint (it expected `kN`, the service had already written the UUID; fixed the same day) |
+| 49174474527, seed 7 | `claude-sonnet-5-5` | known | `knownEntity` 1.000 / 0.47 (14/30) | `exactOrAlias` R 0.93 | 0 false positives in 134 negative pairs; projects R 0.43, teams 0.33 |
+| 49174478633, seed 11 | `claude-sonnet-5-5` | known | `knownEntity` 1.000 / 0.61 (14/23) | `exactOrAlias` R 0.83 | 0 false positives in 124 negative pairs; projects R 0.50, teams 1.00 |
+
+Reading: the `knownEntity` hint (G2) is reliable and conservative, so it stays a review suggestion
+(K1.7: never a merge). Whether it becomes a third automatic step depends on its marginal recall over the
+name rules, which the scorer's `knownOnly` / `exactOrAliasOrKnown` rows (added 2026-12-13) read on the
+next `known` run. Every `score>=t` row equalled `exactName`, because a non-exact match tops out at 0.40
+under the experimental weights. Caveats: small labelled samples (24–27 of 175–187 observed entities on the
+first runs, because the model mints entities the ground truth does not name and rewrites names, so recall
+is understated), distinctive two-word synthetic names, and one `known` run per seed. The Anthropic `known`
+variant first failed on 2026-12-13 because of an empty API credit balance (HTTP 400), not the rate limit
+first assumed; the 20/40/80/160/320 s 429 backoff, the 60 s pause between variants, case-named failures,
+the framing-word strip and `debug_names` remain as defensive measures. Extraction on the `known` runs failed
+2/16 and 1/16 meetings with `unknown_topics` 203 and 210 (before the topic sentence of #607).
+
+## Extraction reliability
+
+On 30-minute to 3-hour synthetic meetings, extraction failed schema validation (`invalid_schema`) on
+4/16 meetings under `gpt-6.1-terra`, 4/16 under `claude-haiku-5-5` and 1/16 under `claude-sonnet-5-5`, and
+discarded up to 284 facts a run (decode report's dropped-fact counts). Repair strategy and its
+measurement are open in the roadmap.
+
+## Fixture-level measurements of derived layers
+
+- **Derived edges (K7.4), `KnowledgeInferenceFixtureTests`.** No fixture chains two `blocks` or
+  `supersedes` claims, so no edge is derived and no cycle is reported. The only `same_as` candidate
+  offered anywhere is the `mustNotMerge` pair itself (Alex / Alex Moreno, score 0.275, because "Alex" is a
+  recorded alias of the second): a false positive of a review-only list, nothing merged. Commitments on
+  `en-moved-deadline`: recall 1, precision 1/6 over the six owner × date pairings (the true one, Lee →
+  2026-11-06), and precision 1 once narrowed by `deriveCurrentCommitments`. Multi-hop precision has no
+  real-meeting evidence yet.
+- **Communities (K7.5), `KnowledgeCommunityChurnTests`.** 2.4% of placed identities moved per added
+  meeting on average, at most 3 communities regenerated, worst single step 0.58: there is no tight
+  per-meeting churn bound, only the regeneration of what changed.
+- **Pure-layer scale (K6.3), 2026-12-13, `KnowledgeScaleMeasurementTests` (`[knowledge-scale]` lines),
+  a Linux x86_64 release build, not an iPhone.** Over a synthetic library of 600 meetings (1,800
+  identities, about 1,800 claims): projector 77 ms, graph index 22 ms, communities 107 ms, timeline 83 ms,
+  events 38 ms, `knowledge_brief` build 307 ms, `same_as` candidates 0.9 s (0.3 s at 100 meetings). A
+  library of 1,000 meetings (3,000 identities) is refused by the projector's 2,048-entity bound, never
+  truncated. Two quadratic costs were found and removed: the projector's merged-identity grouping
+  (639 ms → 100 ms at 600 meetings, debug build) and the resolver's per-query name normalization
+  (`same_as` 2.1 s → 0.9 s). The spec's §14 targets are goals, not measurements; the SwiftData fetch and
+  proof cost at 100 and 1,000 meetings and a physical device remain unmeasured.
+- **Whole-library reader (K8.4, `KnowledgeLibraryScaleTests`), debug build, iPhone 17 Pro simulator,
+  256 meetings / 2,048 pages of 5–40 claims.** First `entities` listing ~1.65 s (~1.28 s JSON decoding,
+  ~43 ms fetch); with the per-scope in-memory header cache, warm listings, queries and `search_library`
+  ~0.2–0.5 s, `libraryStatus` ~0.13 s, `get_library_entity` ~0.18 s. The measured 256-meeting bound is the
+  one `KnowledgeSourceSet.libraryMaximumMeetings` encodes.
+
+## Live provider smoke
+
+No measurement from `live-provider-smoke.yml` is recorded yet: the first one (time to first streamed
+content, to first reply text, a 1,000-entry session, concurrency warnings) is open in the roadmap, and
+belongs here once it exists.
