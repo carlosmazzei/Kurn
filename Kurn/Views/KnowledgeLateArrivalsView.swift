@@ -1,4 +1,5 @@
 import KurnCore
+import KurnKnowledge
 import SwiftUI
 
 /// What later recordings revised about an entity's past (K3.5); nothing when

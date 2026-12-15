@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// The meetings a library page was said in, bounded to the scoped reader's set (K8.5): the newest `limit` by each
 /// meeting's latest claim time, so graph, timeline, compare and evidence can open from a library page.

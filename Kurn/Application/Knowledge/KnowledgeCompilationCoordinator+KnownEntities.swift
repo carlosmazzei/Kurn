@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 extension KnowledgeCompilationCoordinator {
     /// G2: the entities other allowed meetings already compiled that this recording mentions, read under the same

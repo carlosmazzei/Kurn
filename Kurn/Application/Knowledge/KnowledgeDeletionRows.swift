@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 /// What a deletion tombstone removes. Raw values are persisted in

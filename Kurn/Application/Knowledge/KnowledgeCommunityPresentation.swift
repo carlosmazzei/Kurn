@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// K7.5: what the reader's Communities page and community page show, derived on read from the same authorized
 /// `KnowledgeBrowserRead` as every other knowledge destination. Nothing is stored and no provider is called: the

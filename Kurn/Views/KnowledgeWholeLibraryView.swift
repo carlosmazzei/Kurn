@@ -1,4 +1,5 @@
 import KurnCore
+import KurnKnowledge
 import SwiftUI
 
 /// The wiki of the whole library (K8.5): every entity from the newest meetings, listed a page at a time from the stored

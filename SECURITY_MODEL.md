@@ -24,6 +24,7 @@ Trust boundaries:
 | **On-device Models** | `ModelFileDownloader.swift`, `ModelVerification.swift`, `ModelStore.swift`, `*ModelDownloader.swift`, `FluidAudio*`, `SherpaOnnx*`, `Kurn/Services/Embedding/`, `Packages/WhisperCpp` (prebuilt XCFramework binary target), `ModelDownloadConsent*` |
 | **Knowledge Engine** | `Kurn/Application/Knowledge/` (protected `KnowledgeStore`, `KnowledgeCompilationCoordinator`, `KnowledgeExtractionService`, readers), `Kurn/Application/Agent/Tools/ChatKnowledgeTools*`, `Kurn/Views/Knowledge*`, `Packages/KurnCore/Sources/KurnCore/Knowledge/` (`KnowledgeProcessingPolicy`, `KnowledgePolicyEvaluator`) |
 | **KurnCore** | `Packages/KurnCore/` (pure-Foundation logic: export, pipeline types, provider types, policies) |
+| **KurnKnowledge** | `Packages/KurnKnowledge/` (pure-Foundation Knowledge Engine logic: vocabularies, extraction validation, temporal reducer, projections, search ranking, processing policy) |
 | **CI & Release** | `.github/workflows/` (`swift.yml`, `screenshots.yml`, `app-store-submit.yml`, `accessibility-labels.yml`, `reliability-hardening.yml`, `marketing-screenshots.yml`, `live-provider-smoke.yml`, `pipeline-eval.yml`, `knowledge-ask-eval.yml`, `knowledge-identity-eval.yml`), `.github/CODEOWNERS`, `Tools/check_workflow_security.py`, `.github/actions/`, `fastlane/`, `scripts/` |
 
 ## Entry points and who can reach them

@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Compact line-oriented text for source-tool results. The model reads results as plain text, so
 /// per-item JSON keys, quoting and repeated meeting IDs only spent tokens (about 45% of a

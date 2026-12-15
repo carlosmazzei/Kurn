@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Words and links for the K3.3 timeline (CLAUDE.md "Knowledge timeline (K3.3)").
 /// A month is named from the stated month in UTC, the date a claim states is shown

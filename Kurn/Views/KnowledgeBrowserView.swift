@@ -1,6 +1,7 @@
 import Combine
 import CoreData
 import KurnCore
+import KurnKnowledge
 import SwiftUI
 import UniformTypeIdentifiers
 

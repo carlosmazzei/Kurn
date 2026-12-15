@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 extension AppSettings {
     /// The Knowledge Engine's feature flag (CLAUDE.md, "Knowledge Engine

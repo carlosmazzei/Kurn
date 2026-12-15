@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// The whole-library reader's access to stored entity pages (K8.5). Every call authorizes the explicit meeting set
 /// under the live Knowledge controls, like the scoped reader, and reads only what the stored rows say: names, kinds and

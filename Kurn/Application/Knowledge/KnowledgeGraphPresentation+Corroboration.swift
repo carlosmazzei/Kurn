@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// G5 in the Graph Explorer: a statement said in several meetings is drawn once (`KnowledgeCorroboration`), and
 /// its row says where it was said, each place opening its own passage, so no claim or evidence is lost by folding.

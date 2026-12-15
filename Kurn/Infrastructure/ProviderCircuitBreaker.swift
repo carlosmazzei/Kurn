@@ -15,6 +15,10 @@ enum ProviderCircuitFailure: Equatable, Sendable {
     case transient
     case ambiguous
     case configuration
+    /// The request's own content outgrew the output limit (a very long
+    /// meeting). The provider works, so it must not block other automatic
+    /// work (titles, other meetings): the circuit stays as it is.
+    case contentLimit
 
     init(error: Error) {
         guard let error = error as? AppError else {
@@ -24,8 +28,10 @@ enum ProviderCircuitFailure: Equatable, Sendable {
         switch error {
         case .ambiguousProviderResult:
             self = .ambiguous
+        case .summaryTruncated, .generationTruncated:
+            self = .contentLimit
         case .noAPIKey, .invalidProviderURL, .providerResponseTooLarge,
-             .decodingError, .summaryTruncated, .generationTruncated:
+             .decodingError:
             self = .configuration
         case .apiError(let status, _):
             self = [400, 401, 403, 404, 422].contains(status) ? .configuration : .transient
@@ -118,6 +124,8 @@ actor ProviderCircuitBreaker {
         let failures = min(previousFailures + 1, Self.transientDelays.count)
         let record: ProviderCircuitRecord
         switch failure {
+        case .contentLimit:
+            return
         case .configuration:
             record = ProviderCircuitRecord(
                 consecutiveFailures: failures,

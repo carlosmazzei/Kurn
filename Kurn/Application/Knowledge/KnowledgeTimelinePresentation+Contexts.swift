@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// The timeline grouped by context (K3.3): one block per context the shown claims were said in, in the Graph
 /// Explorer's lane order (kind, unknown last, then title), each with its own months and undated claims. Nothing is

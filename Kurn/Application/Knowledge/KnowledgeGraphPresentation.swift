@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Words, positions and links for the Graph Explorer (K4.3, CLAUDE.md "Knowledge
 /// graph explorer (K4.3)"). The neighbourhood and its positions come from

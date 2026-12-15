@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Lossless passage pagination. A partial passage continues at the same passage offset
 /// with a scalar offset; advancing to the next passage would lose its unread suffix.

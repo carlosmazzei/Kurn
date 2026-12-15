@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 /// Words and dates for the late arrivals an entity page shows (K3.5, CLAUDE.md
 /// "Knowledge late arrivals (K3.5)"). KurnCore's `KnowledgeLateArrival` decides

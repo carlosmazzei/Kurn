@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 /// Discovery is bounded; mutation origin proofs are not a candidate page.

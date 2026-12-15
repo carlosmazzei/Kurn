@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import KurnCore
+import KurnKnowledge
 import Testing
 @testable import Kurn
 

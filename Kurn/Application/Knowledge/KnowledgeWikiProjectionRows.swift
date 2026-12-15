@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 import SwiftData
 
 /// Completed projection jobs hold rebuildable, checksummed pages in the same

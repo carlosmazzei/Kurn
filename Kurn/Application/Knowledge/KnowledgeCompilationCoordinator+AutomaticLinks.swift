@@ -1,5 +1,6 @@
 import Foundation
 import KurnCore
+import KurnKnowledge
 
 extension KnowledgeCompilationCoordinator {
     /// K7.6: after M's commit, link the entities it introduced to exactly-one
