@@ -118,7 +118,10 @@ the framing-word strip and `debug_names` remain as defensive measures. Extractio
 On 30-minute to 3-hour synthetic meetings, extraction failed schema validation (`invalid_schema`) on
 4/16 meetings under `gpt-6.1-terra`, 4/16 under `claude-haiku-5-5` and 1/16 under `claude-sonnet-5-5`, and
 discarded up to 284 facts a run (decode report's dropped-fact counts). Repair strategy and its
-measurement are open in the roadmap.
+measurement are open in the roadmap. One cause found by reading the shape check (2026-12-15, not yet measured on a
+paid run): a JSON `null` on a typed value's optional `unit` or `precision` (`{"type":"enum","value":"open","unit":null}`)
+was rejected as a schema break, which sends the whole pass to repair and, if it recurs, discards the meeting's pass.
+`KnowledgeExtractionShape` now reads `null` as absent; a non-null stray value is still rejected.
 
 ## Fixture-level measurements of derived layers
 
