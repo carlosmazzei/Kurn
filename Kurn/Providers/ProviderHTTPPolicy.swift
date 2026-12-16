@@ -131,10 +131,16 @@ enum LLMHTTP {
     /// a vendor rule for non-streaming requests (Anthropic's
     /// `nonStreamingMaxOutputTokens`) is applied by that vendor's client.
     static func summaryMaxOutputTokens(forModel model: String) -> Int {
-        guard let limit = ModelContextCatalog.maxOutputTokens(for: model) else { return summaryMaxOutputTokens }
+        tableOutputBudget(forModel: model) ?? summaryMaxOutputTokens
+    }
+
+    /// The model table's output budget for `model`, nil when the table has no output limit for it.
+    static func tableOutputBudget(forModel model: String) -> Int? {
+        guard let limit = ModelContextCatalog.maxOutputTokens(for: model) else { return nil }
         let window = ModelContextCatalog.entry(for: model)?.tokens
         return max(1, window.map { min(limit, $0 / 2) } ?? limit)
     }
+
     /// Output budget for chat replies. Smaller than a summary — a grounded
     /// answer over retrieved passages is short — but generous enough for a
     /// multi-paragraph explanation with quotes.

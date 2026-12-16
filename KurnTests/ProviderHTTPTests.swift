@@ -405,7 +405,7 @@ struct ProviderHTTPTests {
         let body = try JSONSerialization.jsonObject(with: MockURLProtocol.body(of: request)) as? [String: Any]
         #expect(body?["reasoning"] as? [String: String] == ["effort": "low"])
         #expect(body?["reasoning_effort"] == nil)
-        #expect(body?["max_output_tokens"] as? Int == 4096)
+        #expect(body?["max_output_tokens"] as? Int == TextGenerationOptions.chat.resolved(forModel: "gpt-5.4").maxOutputTokens)
     }
 
     @Test func openAIDocumentGenerationUsesLongOutputBudget() async throws {
@@ -422,7 +422,7 @@ struct ProviderHTTPTests {
 
         let request = try #require(MockURLProtocol.lastRequest)
         let body = try JSONSerialization.jsonObject(with: MockURLProtocol.body(of: request)) as? [String: Any]
-        #expect(body?["max_output_tokens"] as? Int == 8192)
+        #expect(body?["max_output_tokens"] as? Int == TextGenerationOptions.document.resolved(forModel: "gpt-5.4").maxOutputTokens)
         #expect(request.timeoutInterval == LLMHTTP.summaryTimeout)
     }
 

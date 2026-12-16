@@ -56,9 +56,9 @@ struct TextGenerationOptions: Sendable, Equatable {
     /// the stated budget, and the table's output limit for a model
     /// the catalogs know. A model they do not know keeps the stated one.
     func resolved(forModel model: String) -> Self {
-        guard scalesWithModel else { return self }
+        guard scalesWithModel, let budget = LLMHTTP.tableOutputBudget(forModel: model) else { return self }
         var copy = self
-        copy.maxOutputTokens = max(maxOutputTokens, LLMHTTP.summaryMaxOutputTokens(forModel: model))
+        copy.maxOutputTokens = max(maxOutputTokens, budget)
         return copy
     }
 
