@@ -44,6 +44,13 @@ struct ProviderHTTPTests {
         #expect(request.timeoutInterval == LLMHTTP.summaryTimeout)
     }
 
+    @Test func summaryOutputBudgetFollowsTheModelsOutputLimit() {
+        // A large input window says nothing about output: the budget comes from the
+        // model's own output limit, capped, and an unknown model keeps the old 8192.
+        #expect(LLMHTTP.summaryMaxOutputTokens(forModel: "claude-sonnet-5-5") == LLMHTTP.summaryOutputCeiling)
+        #expect(LLMHTTP.summaryMaxOutputTokens(forModel: "no-such-model") == LLMHTTP.summaryMaxOutputTokens)
+    }
+
     @Test func openAITruncatedSummaryThrowsSummaryTruncated() async {
         // finish_reason "length" means the JSON payload was cut off by the
         // output-token cap; the specific error must surface, not a decode error.

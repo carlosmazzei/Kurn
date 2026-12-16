@@ -3,6 +3,7 @@
 //  Kurn
 //
 
+import AgentHarness
 import Foundation
 
 enum HTTPReplaySafety: Equatable, Sendable {
@@ -121,6 +122,20 @@ enum LLMHTTP {
     /// long-meeting summaries off mid-JSON, which then failed to parse; 8192
     /// leaves room for a detailed multi-section summary on every vendor.
     static let summaryMaxOutputTokens = 8192
+    /// The most a summary may ask for, whatever the model could write. It is
+    /// also what Anthropic accepts from a non-streaming request.
+    static let summaryOutputCeiling = 16_384
+
+    /// Output budget for one summary on `model`. The input window says nothing
+    /// about how much a model may write, so a fixed 8192 cut a long meeting's
+    /// summary off on a model that can write far more (`summary_truncated`).
+    /// A model whose output limit the catalogs state gets that limit up to
+    /// `summaryOutputCeiling`; an unknown or smaller one keeps the old budget
+    /// (never above its own limit).
+    static func summaryMaxOutputTokens(forModel model: String) -> Int {
+        guard let limit = ModelContextCatalog.maxOutputTokens(for: model) else { return summaryMaxOutputTokens }
+        return min(summaryOutputCeiling, max(1, limit))
+    }
     /// Output budget for chat replies. Smaller than a summary — a grounded
     /// answer over retrieved passages is short — but generous enough for a
     /// multi-paragraph explanation with quotes.

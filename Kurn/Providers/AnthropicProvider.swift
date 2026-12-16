@@ -46,7 +46,7 @@ struct AnthropicProvider: LLMProvider {
             timeout: LLMHTTP.summaryTimeout,
             body: [
                 "model": model,
-                "max_tokens": Self.nonStreamingMaxTokens(LLMHTTP.summaryMaxOutputTokens),
+                "max_tokens": Self.nonStreamingMaxTokens(LLMHTTP.summaryMaxOutputTokens(forModel: model)),
                 "system": systemPrompt,
                 "messages": [
                     ["role": "user", "content": userPrompt]
@@ -77,7 +77,7 @@ struct AnthropicProvider: LLMProvider {
             timeout: LLMHTTP.summaryTimeout,
             body: [
                 "model": model,
-                "max_tokens": LLMHTTP.summaryMaxOutputTokens,
+                "max_tokens": LLMHTTP.summaryMaxOutputTokens(forModel: model),
                 "system": systemPrompt,
                 "messages": [
                     ["role": "user", "content": userPrompt]

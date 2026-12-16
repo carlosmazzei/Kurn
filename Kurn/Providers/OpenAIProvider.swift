@@ -257,7 +257,7 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
             timeout: LLMHTTP.summaryTimeout,
             body: [
                 "model": chatModel,
-                "max_completion_tokens": LLMHTTP.summaryMaxOutputTokens,
+                "max_completion_tokens": LLMHTTP.summaryMaxOutputTokens(forModel: chatModel),
                 "messages": [
                     ["role": "system", "content": systemPrompt],
                     ["role": "user", "content": userPrompt]
@@ -292,7 +292,7 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
             timeout: LLMHTTP.summaryTimeout,
             body: [
                 "model": chatModel,
-                "max_completion_tokens": LLMHTTP.summaryMaxOutputTokens,
+                "max_completion_tokens": LLMHTTP.summaryMaxOutputTokens(forModel: chatModel),
                 "messages": [
                     ["role": "system", "content": systemPrompt],
                     ["role": "user", "content": userPrompt]

@@ -32,7 +32,7 @@ struct GoogleProvider: LLMProvider {
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: Self.summaryBody(systemPrompt: systemPrompt, userPrompt: userPrompt)
+            body: Self.summaryBody(systemPrompt: systemPrompt, userPrompt: userPrompt, model: model)
         )
 
         let (data, _) = try await LLMHTTP.sendValidated(request, session: session)
@@ -57,7 +57,7 @@ struct GoogleProvider: LLMProvider {
 
         let request = try makeStreamRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: Self.summaryBody(systemPrompt: systemPrompt, userPrompt: userPrompt)
+            body: Self.summaryBody(systemPrompt: systemPrompt, userPrompt: userPrompt, model: model)
         )
 
         let accumulator = StreamingAccumulator()
@@ -87,11 +87,11 @@ struct GoogleProvider: LLMProvider {
     /// Gemini has no dedicated system role here, so the system prompt is
     /// folded into the user turn. No response schema: the reply is Markdown
     /// (`SummaryMarkdown`), like every other vendor's.
-    private static func summaryBody(systemPrompt: String, userPrompt: String) -> [String: Any] {
+    private static func summaryBody(systemPrompt: String, userPrompt: String, model: String) -> [String: Any] {
         [
             "contents": [["role": "user", "parts": [["text": "\(systemPrompt)\n\n\(userPrompt)"]]]],
             "generationConfig": [
-                "maxOutputTokens": LLMHTTP.summaryMaxOutputTokens
+                "maxOutputTokens": LLMHTTP.summaryMaxOutputTokens(forModel: model)
             ]
         ]
     }
