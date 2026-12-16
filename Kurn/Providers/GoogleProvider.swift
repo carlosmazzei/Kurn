@@ -104,6 +104,7 @@ struct GoogleProvider: LLMProvider {
         options: TextGenerationOptions
     ) async throws -> String {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
+        let options = options.resolved(forModel: model)
 
         // Gemini has no dedicated system role here; fold the system prompt into
         // the first user turn (as `summarize` does) and map assistant → model.

@@ -339,6 +339,7 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
         options: TextGenerationOptions
     ) async throws -> String {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
+        let options = options.resolved(forModel: chatModel)
 
         var wire: [[String: String]] = [["role": "system", "content": systemPrompt]]
         wire += messages.map { ["role": $0.role.rawValue, "content": $0.content] }

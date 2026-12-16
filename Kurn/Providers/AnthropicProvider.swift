@@ -117,6 +117,7 @@ struct AnthropicProvider: LLMProvider {
         options: TextGenerationOptions
     ) async throws -> String {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
+        let options = options.resolved(forModel: model)
 
         // Anthropic takes the system prompt as a top-level field; the message
         // list carries only the user/assistant turns.

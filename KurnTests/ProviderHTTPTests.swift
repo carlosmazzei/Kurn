@@ -51,6 +51,15 @@ struct ProviderHTTPTests {
         #expect(LLMHTTP.summaryMaxOutputTokens(forModel: "no-such-model") == LLMHTTP.summaryMaxOutputTokens)
     }
 
+    @Test func textOptionsScaleWithTheModelButExtractionKeepsItsOwnBudget() {
+        let big = "claude-sonnet-5-5"
+        #expect(TextGenerationOptions.document.resolved(forModel: big).maxOutputTokens == LLMHTTP.summaryOutputCeiling)
+        #expect(TextGenerationOptions.chat.resolved(forModel: big).maxOutputTokens == LLMHTTP.summaryOutputCeiling)
+        #expect(TextGenerationOptions.chat.resolved(forModel: "no-such-model") == .chat)
+        let extraction = TextGenerationOptions.knowledgeExtraction(for: .anthropic, modelOutputLimit: 32_768)
+        #expect(extraction.resolved(forModel: big) == extraction)
+    }
+
     @Test func openAITruncatedSummaryThrowsSummaryTruncated() async {
         // finish_reason "length" means the JSON payload was cut off by the
         // output-token cap; the specific error must surface, not a decode error.
