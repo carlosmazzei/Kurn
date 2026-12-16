@@ -53,8 +53,8 @@ struct TextGenerationOptions: Sendable, Equatable {
     var scalesWithModel = false
 
     /// These options with `maxOutputTokens` read from the model table: never below
-    /// the stated budget, and at most `LLMHTTP.summaryOutputCeiling` for a model
-    /// whose limit the catalogs know. A model they do not know keeps the stated one.
+    /// the stated budget, and the table's output limit for a model
+    /// the catalogs know. A model they do not know keeps the stated one.
     func resolved(forModel model: String) -> Self {
         guard scalesWithModel else { return self }
         var copy = self

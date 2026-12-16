@@ -8,6 +8,7 @@
 //  touched. Serialized because `MockURLProtocol` holds process-global state.
 //
 
+import AgentHarness
 import Foundation
 import KurnCore
 import Testing
@@ -44,17 +45,19 @@ struct ProviderHTTPTests {
         #expect(request.timeoutInterval == LLMHTTP.summaryTimeout)
     }
 
-    @Test func summaryOutputBudgetFollowsTheModelsOutputLimit() {
+    @Test func summaryOutputBudgetFollowsTheModelsOutputLimit() throws {
         // A large input window says nothing about output: the budget comes from the
         // model's own output limit, capped, and an unknown model keeps the old 8192.
-        #expect(LLMHTTP.summaryMaxOutputTokens(forModel: "claude-sonnet-5-5") == LLMHTTP.summaryOutputCeiling)
+        let limit = try #require(ModelContextCatalog.maxOutputTokens(for: "claude-sonnet-5-5"))
+        #expect(LLMHTTP.summaryMaxOutputTokens(forModel: "claude-sonnet-5-5") == limit)
         #expect(LLMHTTP.summaryMaxOutputTokens(forModel: "no-such-model") == LLMHTTP.summaryMaxOutputTokens)
     }
 
     @Test func textOptionsScaleWithTheModelButExtractionKeepsItsOwnBudget() {
         let big = "claude-sonnet-5-5"
-        #expect(TextGenerationOptions.document.resolved(forModel: big).maxOutputTokens == LLMHTTP.summaryOutputCeiling)
-        #expect(TextGenerationOptions.chat.resolved(forModel: big).maxOutputTokens == LLMHTTP.summaryOutputCeiling)
+        let expected = LLMHTTP.summaryMaxOutputTokens(forModel: big)
+        #expect(TextGenerationOptions.document.resolved(forModel: big).maxOutputTokens == expected)
+        #expect(TextGenerationOptions.chat.resolved(forModel: big).maxOutputTokens == expected)
         #expect(TextGenerationOptions.chat.resolved(forModel: "no-such-model") == .chat)
         let extraction = TextGenerationOptions.knowledgeExtraction(for: .anthropic, modelOutputLimit: 32_768)
         #expect(extraction.resolved(forModel: big) == extraction)
