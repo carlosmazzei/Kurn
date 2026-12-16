@@ -42,52 +42,76 @@ public enum KnowledgeExtractionShape {
                 }
             }
         }
-        return (try? check(data)) == nil ? "nested value or date shape" : nil
+        return problem(in: raw)
     }
 
     static func check(_ data: Data) throws {
         let raw: Any
         do { raw = try JSONSerialization.jsonObject(with: data) } catch { throw KnowledgeExtractionError.invalidJSON }
-        let root = try object(raw, required: ["version", "entities", "assertions", "events", "examinedSegmentIDs"])
-        for entity in try array(root["entities"]) {
-            let item = try object(entity, required: ["ref", "kind", "name", "aliases"], optional: ["knownEntity"])
-            if let known = item["knownEntity"], !(known is NSNull), !(known is String) { throw KnowledgeExtractionError.invalidSchema }
+        if problem(in: raw) != nil { throw KnowledgeExtractionError.invalidSchema }
+    }
+
+    /// The first nested problem, named by schema keys and indices only (never a model-supplied key or value).
+    /// One walk serves `check` and `diagnose`, so the location always names what rejected the reply.
+    static func problem(in raw: Any) -> String? {
+        let rootKeys: Set<String> = ["version", "entities", "assertions", "events", "examinedSegmentIDs"]
+        guard let root = raw as? [String: Any], Set(root.keys) == rootKeys else { return "root: shape" }
+        func objects(_ name: String) -> [Any]? { root[name] as? [Any] }
+        guard let entities = objects("entities"), let assertions = objects("assertions"), let events = objects("events") else {
+            return "root: arrays"
         }
-        for item in try array(root["assertions"]) {
-            let assertion = try object(item, required: ["ref", "subject", "predicate", "modality", "polarity", "claimKind",
-                "authorityStatus", "confidence", "attributedToSegmentID", "evidence"], optional: ["object", "value", "validFrom", "validTo"])
+        for (index, entity) in entities.enumerated() {
+            guard let item = fits(entity, required: ["ref", "kind", "name", "aliases"], optional: ["knownEntity"]) else {
+                return "entities[\(index)]: shape"
+            }
+            if let known = item["knownEntity"], !(known is NSNull), !(known is String) {
+                return "entities[\(index)].knownEntity: not a string"
+            }
+        }
+        for (index, entry) in assertions.enumerated() {
+            let name = "assertions[\(index)]"
+            guard let assertion = fits(entry, required: ["ref", "subject", "predicate", "modality", "polarity", "claimKind",
+                "authorityStatus", "confidence", "attributedToSegmentID", "evidence"],
+                optional: ["object", "value", "validFrom", "validTo"]) else { return "\(name): shape" }
             if let value = assertion["value"], !(value is NSNull) {
-                let typed = try object(value, required: ["type", "value"], optional: ["unit", "precision"])
-                let kind = typed["type"] as? String
-                guard (typed["unit"] == nil || kind == "number"), (typed["precision"] == nil || kind == "date") else {
-                    throw KnowledgeExtractionError.invalidSchema
+                guard let typed = fits(value, required: ["type", "value"], optional: ["unit", "precision"]) else {
+                    return "\(name).value: shape"
                 }
+                // A JSON `null` is an absent optional (models write `"unit": null` on every non-number value);
+                // only a real stray value is a schema break.
+                let kind = typed["type"] as? String
+                if present(typed["unit"]) != nil, kind != "number" { return "\(name).value: unit on a non-number" }
+                if present(typed["precision"]) != nil, kind != "date" { return "\(name).value: precision on a non-date" }
             }
-            try date(assertion["validFrom"])
-            try date(assertion["validTo"])
-            for evidence in try array(assertion["evidence"]) {
-                _ = try object(evidence, required: ["segmentIDs", "quote"], optional: ["startMs", "endMs"])
+            for field in ["validFrom", "validTo"] where !dateFits(assertion[field]) { return "\(name).\(field): shape" }
+            guard let evidence = assertion["evidence"] as? [Any] else { return "\(name).evidence: not an array" }
+            for (offset, citation) in evidence.enumerated()
+            where fits(citation, required: ["segmentIDs", "quote"], optional: ["startMs", "endMs"]) == nil {
+                return "\(name).evidence[\(offset)]: shape"
             }
         }
-        for item in try array(root["events"]) {
-            let event = try object(item, required: ["ref", "entity", "assertion", "kind"], optional: ["occurredAt"])
-            try date(event["occurredAt"])
+        for (index, entry) in events.enumerated() {
+            guard let event = fits(entry, required: ["ref", "entity", "assertion", "kind"], optional: ["occurredAt"]) else {
+                return "events[\(index)]: shape"
+            }
+            if !dateFits(event["occurredAt"]) { return "events[\(index)].occurredAt: shape" }
         }
+        return nil
     }
 
-    private static func date(_ raw: Any?) throws {
-        guard let raw, !(raw is NSNull) else { return }
-        _ = try object(raw, required: ["text", "precision"])
+    private static func present(_ raw: Any?) -> Any? {
+        guard let raw, !(raw is NSNull) else { return nil }
+        return raw
     }
 
-    private static func array(_ raw: Any?) throws -> [Any] {
-        guard let array = raw as? [Any] else { throw KnowledgeExtractionError.invalidSchema }
-        return array
+    private static func dateFits(_ raw: Any?) -> Bool {
+        guard let raw, !(raw is NSNull) else { return true }
+        return fits(raw, required: ["text", "precision"], optional: []) != nil
     }
 
-    private static func object(_ raw: Any, required: Set<String>, optional: Set<String> = []) throws -> [String: Any] {
+    private static func fits(_ raw: Any, required: Set<String>, optional: Set<String>) -> [String: Any]? {
         guard let object = raw as? [String: Any], required.isSubset(of: Set(object.keys)),
-              Set(object.keys).isSubset(of: required.union(optional)) else { throw KnowledgeExtractionError.invalidSchema }
+              Set(object.keys).isSubset(of: required.union(optional)) else { return nil }
         return object
     }
 }

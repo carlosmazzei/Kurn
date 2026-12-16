@@ -147,6 +147,68 @@ struct KnowledgeExtractionTests {
         }).assertions.isEmpty)
     }
 
+    @Test func nullOptionalsOnATypedValueAreAbsentNotASchemaBreak() throws {
+        // Models write `"unit": null` / `"precision": null` on values that have none; that is not a reason to
+        // reject (and repair) a whole pass. A non-null stray value is still rejected above.
+        let document = try decode(changingAssertion {
+            $0["value"] = ["type": "enum", "value": "open", "unit": NSNull(), "precision": NSNull()]
+        })
+        #expect(document.assertions.count == 1)
+        #expect(document.assertions[0].value == .enumeration("open"))
+        // A domain-rule mismatch may drop the fact, but a null precision must not fail the pass.
+        _ = try decode(changingAssertion {
+            $0["predicate"] = "reportsMetric"
+            $0["value"] = ["type": "number", "value": "12", "unit": "ms", "precision": NSNull()]
+        })
+    }
+
+    @Test func diagnoseLocatesNestedProblemsWithSchemaKeysOnly() throws {
+        func place(_ change: (inout [String: Any]) -> Void) throws -> String? {
+            KnowledgeExtractionShape.diagnose(try JSONSerialization.data(withJSONObject: changingAssertion(change)))
+        }
+        #expect(try place { $0["value"] = ["type": "enum", "value": "open", "unit": "ms"] } == "assertions[0].value: unit on a non-number")
+        #expect(try place { $0["value"] = ["type": "enum", "value": "open", "precision": "day"] } == "assertions[0].value: precision on a non-date")
+        #expect(try place { $0["value"] = ["type": "enum"] } == "assertions[0].value: shape")
+        #expect(try place { $0["validFrom"] = ["text": "2026-11"] } == "assertions[0].validFrom: shape")
+        #expect(try place { $0["validTo"] = ["text": "2026-11", "precision": "month", "x": 1] } == "assertions[0].validTo: shape")
+        #expect(try place { $0["evidence"] = [["segmentIDs": ["s1"], "quote": "q", "x": 1]] } == "assertions[0].evidence[0]: shape")
+        #expect(try place { $0["value"] = ["type": "enum", "value": "open", "unit": NSNull()] } == nil)
+        func shape(_ w: [String: Any]) throws -> String? { KnowledgeExtractionShape.diagnose(try JSONSerialization.data(withJSONObject: w)) }
+        var notArrays = wire()
+        notArrays["examinedSegmentIDs"] = "s1"
+        notArrays["entities"] = [["ref": "e1", "kind": "project", "name": "A", "aliases": [], "knownEntity": 7]]
+        #expect(try shape(notArrays) == "entities[0].knownEntity: not a string")
+        var badEntity = wire()
+        badEntity["entities"] = [["ref": "e1", "kind": "project", "name": "A", "aliases": [], "extra": 1]]
+        #expect(try shape(badEntity) == "entities[0]: unexpected key")
+        #expect(try place { $0["evidence"] = "none" } == "assertions[0].evidence: not an array")
+        var event = wire()
+        event["events"] = [["ref": "v1", "entity": "e1", "assertion": "a1", "kind": "created", "occurredAt": ["text": "x"]]]
+        #expect(KnowledgeExtractionShape.diagnose(try JSONSerialization.data(withJSONObject: event)) == "events[0].occurredAt: shape")
+    }
+
+    @Test func theStrictCheckRejectsEveryStructuralBreakAsInvalidSchema() {
+        func broken(_ change: (inout [String: Any]) -> Void) -> [String: Any] {
+            var root = wire()
+            change(&root)
+            return root
+        }
+        let entity: [String: Any] = ["ref": "e1", "kind": "project", "name": "A", "aliases": []]
+        for invalid in [
+            broken { $0["entities"] = "none" },
+            broken { $0["assertions"] = 1 },
+            broken { $0["events"] = [] as [Any]; $0["entities"] = [1] },
+            broken { $0["entities"] = [entity.merging(["knownEntity": 7]) { $1 }] },
+            broken { $0["events"] = [["ref": "v1", "entity": "e1", "assertion": "a1", "kind": "created", "x": 1]] },
+            broken { $0["events"] = [["ref": "v1", "entity": "e1", "assertion": "a1", "kind": "created", "occurredAt": ["text": "x"]]] },
+            changingAssertion { $0["evidence"] = "none" },
+            changingAssertion { $0["value"] = "open" },
+            changingAssertion { $0["validTo"] = ["text": "2026-11"] }
+        ] {
+            #expect(throws: KnowledgeExtractionError.invalidSchema) { try decode(invalid) }
+        }
+    }
+
     @Test func emptyExtractionIsValidButNotAClaimOfCoverage() throws {
         let empty = try decode(["version": 1, "entities": [], "assertions": [], "events": [], "examinedSegmentIDs": []])
         #expect(empty.examinedSegmentIDs.isEmpty)
