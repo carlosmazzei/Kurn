@@ -675,21 +675,27 @@ GitHub Actions `iOS CI` workflow** (`.github/workflows/swift.yml`). It is five
 independently-reporting test/check jobs plus the `coverage-gate` that follows them: `lint-and-validate` (SwiftLint from its official Linux image, localization and
 store-metadata checks; Linux, so it never waits for a macOS runner), `static-policy` (`Tools/check_static_policy.py`, Linux),
 `unit-tests` (`KurnTests` + `KurnSwiftDataTests` on a macOS simulator),
-`ui-accessibility-tests` (`KurnUITests` minus the screenshot suite, run as two
-`ui-tests` shards — `main` and `flows` — on separate runners and reported as
+`ui-accessibility-tests` (`KurnUITests` minus the screenshot suite, run by the one
+`ui-tests` job — a single macOS runner, since the queue for those is what hurts — and reported as
 this one check) and `kurncore-linux` (a matrix running `swift test` and exporting
-coverage separately for `Packages/KurnCore`, `Packages/KurnKnowledge` and `Packages/AgentHarness`). `unit-tests` and both `ui-tests` shards compile nothing: they `needs:` the
+coverage separately for `Packages/KurnCore`, `Packages/KurnKnowledge` and `Packages/AgentHarness`). `unit-tests` and `ui-tests` compile nothing: they `needs:` the
 `build-for-testing` job, which builds once and uploads the products and
 `.xctestrun` (artifact `test-products`), and run `test-without-building`, so a
-compile error shows up in `build-for-testing`. A cancelled or timed-out shard still fails
+compile error shows up in `build-for-testing`. A cancelled or timed-out `ui-tests` still fails
 `ui-accessibility-tests`. A pull request that changes documentation only (`Tools/ci_changes.py`: `docs/`,
-Markdown outside the target and package source directories) skips `build-for-testing` and the three
-simulator jobs, and `coverage-gate` with them (no covered line changed); the Linux jobs still run, and pushes to `main` and release tags never skip. The `release` job
+Markdown outside the target and package source directories) skips `build-for-testing` and the two
+simulator jobs, and `coverage-gate` with them (no covered line changed); the Linux jobs still run. The
+macOS jobs are the scarce, queued resource ("The job was not acquired by Runner of type hosted" cancels
+`build-for-testing` and fails everything behind it, which is infrastructure, not code: re-run the failed
+jobs), so `changes` also skips them for a **draft pull request** and for a **push to `main`** (the merged PR
+already ran them). To get the simulator result on a draft, add the `run-ios-ci` label (or mark it ready
+for review); never claim a draft's change passes from a run that skipped them. Release tags, the weekly
+schedule (which refreshes Codecov's `main` base) and a manual `workflow_dispatch` always run everything. The `release` job
 needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
 Sanitizer run over the concurrency-sensitive suites, a Release-configuration
 test run and a UI-test flake measurement. `codeql.yml` (`CodeQL`) replaces CodeQL's default
 setup, which must stay off in the repository settings: it cancels the run of a superseded commit and, on a
-pull request, runs only the fast Linux languages; Swift (about 55 minutes on a macOS runner) is analysed on pushes to `main` and in the weekly run. The test jobs also upload
+pull request, runs only the fast Linux languages. Swift is not analysed: its 55-minute build ran on a macOS runner and competed with `iOS CI` for it. The test jobs also upload
 lcov coverage to Codecov (flags `unittests`/`uitests`/`kurncore`/`agentharness`, via
 `.github/actions/upload-xcode-coverage`, which converts the `.xcresult`
 coverage archive with `Tools/xccov_to_lcov.py`, and `llvm-cov export` on
@@ -706,7 +712,7 @@ Every in-scope layer is above the 80% target; the remaining file-level gaps
 are listed in `docs/roadmap.md`.
 
 **Coverage gate (target: 80%).** `coverage-gate` unions the lcov reports
-(app unit tests, both UI shards and both Swift packages) with
+(app unit tests, the UI tests and the Swift packages) with
 `Tools/coverage_gate.py` and fails a PR on either of two checks,
 both restricted to the files `Tools/coverage_scope.json` puts in scope — app
 logic (`Kurn/` minus `Views/`, `ContentView.swift`, `DebugSupport/`,
@@ -761,7 +767,8 @@ How coverage was raised to target, and how to keep it there:
 To verify a change through CI:
 
 - Push the change to its branch and open (or update) a PR. Every PR runs CI,
-  whatever branch it targets (work stacked on an integration branch included);
+  whatever branch it targets (work stacked on an integration branch included),
+  but a draft's macOS jobs wait for the `run-ios-ci` label or ready-for-review;
   pushing to a feature branch alone does not trigger CI.
 - Read the run's outcome with the GitHub Actions tooling/API: fetch the
   `unit-tests` (or `ui-accessibility-tests`) job logs and grep for `error:`
@@ -3438,7 +3445,7 @@ canonical cloud processing or automatic generation.
 UI tests opt in through the ephemeral UserDefaults argument domain, seed a
 synthetic meeting through the real canonical commit boundary in an in-memory
 store, audit the new mode, and retain compact / inline-notes / accessibility-size
-screenshots. `ui-tests (main)` exports attachments as `ui-review-previews` for PR
+screenshots. `ui-tests` exports attachments as `ui-review-previews` for PR
 review. All seven app languages include the new labels; the existing default-off
 four-mode accessibility audit remains in place. Entity/evidence destinations,
 review/settings UI and the global Knowledge Home remain later K2 work.
