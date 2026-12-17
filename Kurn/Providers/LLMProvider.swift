@@ -44,10 +44,23 @@ struct ChatMessage: Sendable, Equatable {
 /// responsive, while document generation gets the same room and timeout as a
 /// full meeting summary.
 struct TextGenerationOptions: Sendable, Equatable {
-    let maxOutputTokens: Int
+    var maxOutputTokens: Int
     let timeout: TimeInterval
     /// Structured extraction needs an intact JSON document; prose may stop naturally.
     var requiresCompleteJSON = false
+    /// The budget is a floor: a vendor client raises it to the model's own
+    /// output limit (`resolved(forModel:)`). Extraction states its own.
+    var scalesWithModel = false
+
+    /// These options with `maxOutputTokens` read from the model table: never below
+    /// the stated budget, and the table's output limit for a model
+    /// the catalogs know. A model they do not know keeps the stated one.
+    func resolved(forModel model: String) -> Self {
+        guard scalesWithModel, let budget = LLMHTTP.tableOutputBudget(forModel: model) else { return self }
+        var copy = self
+        copy.maxOutputTokens = max(maxOutputTokens, budget)
+        return copy
+    }
 
     /// The extraction's output budget follows the model's published output
     /// limit (`modelOutputLimit`, from the model catalog) up to a 32k cap, so
@@ -67,11 +80,13 @@ struct TextGenerationOptions: Sendable, Equatable {
 
     static let chat = Self(
         maxOutputTokens: LLMHTTP.chatMaxOutputTokens,
-        timeout: LLMHTTP.chatTimeout
+        timeout: LLMHTTP.chatTimeout,
+        scalesWithModel: true
     )
     static let document = Self(
         maxOutputTokens: LLMHTTP.documentMaxOutputTokens,
-        timeout: LLMHTTP.summaryTimeout
+        timeout: LLMHTTP.summaryTimeout,
+        scalesWithModel: true
     )
 }
 

@@ -46,7 +46,7 @@ struct AnthropicProvider: LLMProvider {
             timeout: LLMHTTP.summaryTimeout,
             body: [
                 "model": model,
-                "max_tokens": Self.nonStreamingMaxTokens(LLMHTTP.summaryMaxOutputTokens),
+                "max_tokens": Self.nonStreamingMaxTokens(LLMHTTP.summaryMaxOutputTokens(forModel: model)),
                 "system": systemPrompt,
                 "messages": [
                     ["role": "user", "content": userPrompt]
@@ -77,7 +77,7 @@ struct AnthropicProvider: LLMProvider {
             timeout: LLMHTTP.summaryTimeout,
             body: [
                 "model": model,
-                "max_tokens": LLMHTTP.summaryMaxOutputTokens,
+                "max_tokens": LLMHTTP.summaryMaxOutputTokens(forModel: model),
                 "system": systemPrompt,
                 "messages": [
                     ["role": "user", "content": userPrompt]
@@ -117,6 +117,7 @@ struct AnthropicProvider: LLMProvider {
         options: TextGenerationOptions
     ) async throws -> String {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
+        let options = options.resolved(forModel: model)
 
         // Anthropic takes the system prompt as a top-level field; the message
         // list carries only the user/assistant turns.

@@ -134,6 +134,6 @@ extension ContextBudget {
         guard provider.kind != .appleOnDevice else { return .onDevice }
         let resolution = windows.resolution(for: provider, model: model)
         guard resolution.source != .fixedFallback else { return .conservative }
-        return .forContextWindow(resolution.contextWindowTokens, reservedOutputTokens: LLMHTTP.summaryMaxOutputTokens)
+        return .forContextWindow(resolution.contextWindowTokens, reservedOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model))
     }
 }

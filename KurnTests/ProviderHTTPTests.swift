@@ -8,6 +8,7 @@
 //  touched. Serialized because `MockURLProtocol` holds process-global state.
 //
 
+import AgentHarness
 import Foundation
 import KurnCore
 import Testing
@@ -42,6 +43,24 @@ struct ProviderHTTPTests {
         #expect(body?["text"] == nil)
         #expect(body?["max_output_tokens"] as? Int == LLMHTTP.summaryMaxOutputTokens)
         #expect(request.timeoutInterval == LLMHTTP.summaryTimeout)
+    }
+
+    @Test func summaryOutputBudgetFollowsTheModelsOutputLimit() throws {
+        // A large input window says nothing about output: the budget comes from the
+        // model's own output limit, capped, and an unknown model keeps the old 8192.
+        let limit = try #require(ModelContextCatalog.maxOutputTokens(for: "claude-sonnet-5-5"))
+        #expect(LLMHTTP.summaryMaxOutputTokens(forModel: "claude-sonnet-5-5") == limit)
+        #expect(LLMHTTP.summaryMaxOutputTokens(forModel: "no-such-model") == LLMHTTP.summaryMaxOutputTokens)
+    }
+
+    @Test func textOptionsScaleWithTheModelButExtractionKeepsItsOwnBudget() {
+        let big = "claude-sonnet-5-5"
+        let expected = LLMHTTP.summaryMaxOutputTokens(forModel: big)
+        #expect(TextGenerationOptions.document.resolved(forModel: big).maxOutputTokens == expected)
+        #expect(TextGenerationOptions.chat.resolved(forModel: big).maxOutputTokens == expected)
+        #expect(TextGenerationOptions.chat.resolved(forModel: "no-such-model") == .chat)
+        let extraction = TextGenerationOptions.knowledgeExtraction(for: .anthropic, modelOutputLimit: 32_768)
+        #expect(extraction.resolved(forModel: big) == extraction)
     }
 
     @Test func openAITruncatedSummaryThrowsSummaryTruncated() async {
@@ -386,7 +405,7 @@ struct ProviderHTTPTests {
         let body = try JSONSerialization.jsonObject(with: MockURLProtocol.body(of: request)) as? [String: Any]
         #expect(body?["reasoning"] as? [String: String] == ["effort": "low"])
         #expect(body?["reasoning_effort"] == nil)
-        #expect(body?["max_output_tokens"] as? Int == 4096)
+        #expect(body?["max_output_tokens"] as? Int == TextGenerationOptions.chat.resolved(forModel: "gpt-5.4").maxOutputTokens)
     }
 
     @Test func openAIDocumentGenerationUsesLongOutputBudget() async throws {
@@ -403,7 +422,7 @@ struct ProviderHTTPTests {
 
         let request = try #require(MockURLProtocol.lastRequest)
         let body = try JSONSerialization.jsonObject(with: MockURLProtocol.body(of: request)) as? [String: Any]
-        #expect(body?["max_output_tokens"] as? Int == 8192)
+        #expect(body?["max_output_tokens"] as? Int == TextGenerationOptions.document.resolved(forModel: "gpt-5.4").maxOutputTokens)
         #expect(request.timeoutInterval == LLMHTTP.summaryTimeout)
     }
 
