@@ -682,14 +682,15 @@ coverage separately for `Packages/KurnCore`, `Packages/KurnKnowledge` and `Packa
 `build-for-testing` job, which builds once and uploads the products and
 `.xctestrun` (artifact `test-products`), and run `test-without-building`, so a
 compile error shows up in `build-for-testing`. A cancelled or timed-out `ui-tests` still fails
-`ui-accessibility-tests`. A pull request that changes documentation only (`Tools/ci_changes.py`: `docs/`,
-Markdown outside the target and package source directories) skips `build-for-testing` and the two
+`ui-accessibility-tests`. A pull request that changes documentation or Linux-only tooling only (`Tools/ci_changes.py`: `docs/`,
+Markdown outside the target and package source directories, tooling directories) skips `build-for-testing` and the two
 simulator jobs, and `coverage-gate` with them (no covered line changed); the Linux jobs still run. The
 macOS jobs are the scarce, queued resource ("The job was not acquired by Runner of type hosted" cancels
 `build-for-testing` and fails everything behind it, which is infrastructure, not code: re-run the failed
-jobs), so `changes` also skips them for a **draft pull request** and for a **push to `main`** (the merged PR
-already ran them). To get the simulator result on a draft, add the `run-ios-ci` label (or mark it ready
-for review); never claim a draft's change passes from a run that skipped them. Release tags, the weekly
+jobs), so `changes` also skips them for a **push to `main`** (the merged PR already ran them) and for a PR whose
+changed paths are all documentation or Linux-only tooling (`Tools/` except the coverage scripts the macOS jobs
+call, `fastlane/`, `scripts/`, other workflows); a draft that touches app, package or `swift.yml` files runs them.
+Never claim a change passes from a run that skipped them. Release tags, the weekly
 schedule (which refreshes Codecov's `main` base) and a manual `workflow_dispatch` always run everything. The `release` job
 needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
 Sanitizer run over the concurrency-sensitive suites, a Release-configuration
@@ -768,7 +769,7 @@ To verify a change through CI:
 
 - Push the change to its branch and open (or update) a PR. Every PR runs CI,
   whatever branch it targets (work stacked on an integration branch included),
-  but a draft's macOS jobs wait for the `run-ios-ci` label or ready-for-review;
+  but its macOS jobs run only when the changed paths need them;
   pushing to a feature branch alone does not trigger CI.
 - Read the run's outcome with the GitHub Actions tooling/API: fetch the
   `unit-tests` (or `ui-accessibility-tests`) job logs and grep for `error:`

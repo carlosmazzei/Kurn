@@ -528,7 +528,7 @@ logs, against an allow-list baseline that fails when it goes stale),
 `unit-tests` (`KurnTests` + `KurnSwiftDataTests` on a macOS simulator),
 `ui-accessibility-tests` (`KurnUITests`) and `kurncore-linux` (`swift test`
 for `Packages/KurnCore`, `Packages/KurnKnowledge` and `Packages/AgentHarness` on Ubuntu). A pull request that changes
-documentation only, or that is still a draft (unless labelled `run-ios-ci`), skips the macOS build and simulator jobs.
+documentation or Linux-only tooling only skips the macOS build and simulator jobs.
 
 ### Coverage
 

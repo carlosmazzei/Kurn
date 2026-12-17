@@ -8,12 +8,10 @@ on:
     tags: [ "v*.*.*" ]
   # Every pull request runs CI, whatever branch it targets, so work stacked on an
   # integration branch is verified before it is merged there.
-  # A draft pull request skips the macOS jobs unless it carries the `run-ios-ci`
-  # label (see `changes`); `ready_for_review` and `labeled` start the run that
-  # was skipped. A weekly run and a manual one keep the main branch's Codecov
-  # base fresh, since a push to main no longer runs the macOS jobs.
+  # A pull request that changes only documentation or Linux-only tooling skips the macOS jobs
+  # (see `changes`). A weekly run and a manual one keep the main branch's Codecov base fresh,
+  # since a push to main no longer runs the macOS jobs.
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, labeled]
   schedule:
     - cron: "17 5 * * 1"
   workflow_dispatch:
@@ -160,17 +158,14 @@ jobs:
       # only where they add information:
       #  - a push to main does not repeat what the merged pull request ran
       #    (the weekly and manual runs refresh the Codecov base);
-      #  - a draft pull request waits for review, or for the `run-ios-ci` label
-      #    when its author wants the simulator result sooner;
-      #  - a pull request that only changes documentation never needs them.
+      #  - a pull request that only changes documentation or Linux-only tooling
+      #    (`Tools/ci_changes.py`) never needs them, draft or not.
       # Tags, the weekly run and a manual run always run everything.
       - name: Detect whether the app jobs are needed
         id: detect
         env:
           EVENT_NAME: ${{ github.event_name }}
           REF: ${{ github.ref }}
-          IS_DRAFT: ${{ github.event.pull_request.draft }}
-          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: |
           if [ "$EVENT_NAME" = "push" ] && [ "$REF" = "refs/heads/main" ]; then
             echo "push to main: the merged pull request already ran the app jobs"
@@ -179,11 +174,6 @@ jobs:
           fi
           if [ "$EVENT_NAME" != "pull_request" ]; then
             echo "app=true" | tee -a "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "$IS_DRAFT" = "true" ] && ! echo "$LABELS" | grep -q '"run-ios-ci"'; then
-            echo "draft pull request without the run-ios-ci label: app jobs wait for review"
-            echo "app=false" | tee -a "$GITHUB_OUTPUT"
             exit 0
           fi
           # A diff that fails leaves the list empty, which runs everything.
