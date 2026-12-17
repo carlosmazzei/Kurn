@@ -2,18 +2,12 @@ name: CodeQL
 
 # Replaces CodeQL's default setup, which must be switched off in the repository
 # settings (Security > Code scanning) for these uploads to be accepted. Same
-# languages, same default query suite, same build modes. Two things the default
-# setup cannot do are the reason this file exists:
+# languages and query suite as the default setup, minus Swift: its analysis
+# builds the app under CodeQL's tracer for about 55 minutes on a macOS runner,
+# the scarce kind, and competed with `iOS CI` for it on every push to main. It
+# is not analysed here; a run for a commit a newer push replaced is cancelled.
 #
-# - a run for a commit that a newer push has replaced is cancelled. The Swift
-#   analysis builds the app under CodeQL's tracer for about 55 minutes on a
-#   macOS runner, the scarce kind, and the default setup let it finish for
-#   every superseded commit while `iOS CI` waited in the queue behind it;
-# - Swift is not analysed on pull requests at all, only on every push to main
-#   and in the weekly run, so a PR never waits for the 55-minute macOS build and
-#   the default branch's results stay complete.
-#
-# The other languages take under a minute each on Linux and always run.
+# The languages below take under a minute each on Linux and always run.
 
 on:
   push:
@@ -58,34 +52,3 @@ jobs:
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:${{ matrix.language }}
-
-  analyze-swift:
-    name: Analyze (swift)
-    # Never on a pull request: the build under CodeQL's tracer takes about 55
-    # minutes on a macOS runner. Swift is analysed on pushes to main and weekly.
-    if: github.event_name != 'pull_request'
-    runs-on: macos-26
-    timeout-minutes: 120
-    permissions:
-      contents: read
-      security-events: write
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Initialize CodeQL
-        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          languages: swift
-          build-mode: autobuild
-
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-
-      - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          category: /language:swift
