@@ -226,6 +226,7 @@
 "recorder.storage_unknown" = "Der verfügbare Speicher konnte nicht geprüft werden. Die Aufnahme wird fortgesetzt; überwachen Sie den Gerätespeicher.";
 "recorder.storage_low" = "Geschätzte verbleibende Aufnahmezeit: %@. Geben Sie Speicher frei oder stoppen Sie, um die Aufnahme zu behalten.";
 "recorder.partial_saved" = "Nach einem Fehler bei der Audioaufnahme wurde eine Teilaufnahme gespeichert. Prüfen Sie den freien Speicher, bevor Sie erneut aufnehmen.";
+"recorder.partial_saved.recoverable" = "Die Aufnahme wurde beendet, bevor sie sauber abgeschlossen werden konnte, aber das Audio wurde behalten. Öffne Einstellungen › Zustand & Wiederherstellung, um es wiederherzustellen.";
 "recorder.recovery_failed" = "Die Aufnahme ist weiterhin nicht verfügbar. Das Audio wurde für einen erneuten Wiederherstellungsversuch erhalten.";
 "recorder.title" = "Neue Aufnahme";
 "recorder.discard" = "Verwerfen";

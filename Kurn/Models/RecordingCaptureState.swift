@@ -31,3 +31,18 @@ enum CaptureRecoveryReason: String, Codable, Sendable {
         }
     }
 }
+
+extension CaptureRecoveryReason {
+    /// Localization key for the message shown when a recording ends needing
+    /// recovery. Only failures that can come from a full or failing disk talk
+    /// about space; the rest say the audio was kept and where to recover it.
+    var partialSavedMessageKey: String {
+        switch self {
+        case .writeFailed, .finalDrainFailed, .frameProgressStalled, .conversionFailed:
+            "recorder.partial_saved"
+        case .interruptedBeforeStart, .interruptedDuringCapture, .interruptedDuringFinalization,
+             .fileMissing, .emptyFile, .unreadableFile, .invalidDuration, .protectionFailed:
+            "recorder.partial_saved.recoverable"
+        }
+    }
+}

@@ -226,6 +226,7 @@
 "recorder.storage_unknown" = "Available storage could not be checked. Recording will continue; monitor device storage.";
 "recorder.storage_low" = "Estimated recording time remaining: %@. Free space or stop to keep the recording.";
 "recorder.partial_saved" = "A partial recording was saved after an audio capture failure. Check available storage before recording again.";
+"recorder.partial_saved.recoverable" = "The recording stopped before it could be closed cleanly, but the audio was kept. Open Settings › Health & Recovery to recover it.";
 "recorder.recovery_failed" = "The recording is still unavailable. Its audio was preserved so you can try recovery again.";
 "recorder.title" = "New Recording";
 "recorder.discard" = "Discard";

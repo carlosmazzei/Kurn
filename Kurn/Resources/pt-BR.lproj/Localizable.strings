@@ -226,6 +226,7 @@
 "recorder.storage_unknown" = "Não foi possível verificar o espaço disponível. A gravação continuará; monitore o armazenamento do dispositivo.";
 "recorder.storage_low" = "Tempo estimado restante de gravação: %@. Libere espaço ou pare para manter a gravação.";
 "recorder.partial_saved" = "Uma gravação parcial foi salva após uma falha na captura de áudio. Verifique o espaço disponível antes de gravar novamente.";
+"recorder.partial_saved.recoverable" = "A gravação parou antes de ser fechada corretamente, mas o áudio foi preservado. Abra Ajustes › Saúde e Recuperação para recuperá-lo.";
 "recorder.recovery_failed" = "A gravação ainda está indisponível. O áudio foi preservado para que você tente recuperá-lo novamente.";
 "recorder.title" = "Nova Gravação";
 "recorder.discard" = "Descartar";

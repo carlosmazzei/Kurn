@@ -667,7 +667,7 @@ final class RecorderViewModel {
         } else {
             finishAfterErrorDismissal = true
             error = .audioError(NSLocalizedString(
-                "recorder.partial_saved",
+                recording.captureRecoveryReason?.partialSavedMessageKey ?? "recorder.partial_saved.recoverable",
                 comment: "A partial recording was preserved after a capture failure"
             ))
             return false
