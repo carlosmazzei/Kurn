@@ -690,6 +690,8 @@ macOS jobs are the scarce, queued resource ("The job was not acquired by Runner 
 jobs), so `changes` also skips them for a **push to `main`** (the merged PR already ran them) and for a PR whose
 changed paths are all documentation or Linux-only tooling (`Tools/` except the coverage scripts the macOS jobs
 call, `fastlane/`, `scripts/`, other workflows); a draft that touches app, package or `swift.yml` files runs them.
+`Tools/tests/test_ci_changes.py` reads `swift.yml` and the composite actions and fails when the scripts the macOS-gated
+jobs run (imports included) differ from `ci_changes.APP_JOB_FILES`, so that list cannot drift silently.
 Never claim a change passes from a run that skipped them. Release tags, the weekly
 schedule (which refreshes Codecov's `main` base) and a manual `workflow_dispatch` always run everything. The `release` job
 needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
