@@ -23,10 +23,16 @@ let package = Package(
     name: "KurnCore",
     platforms: [.iOS(.v16), .macOS(.v13), .watchOS(.v10)],
     products: [
-        .library(name: "KurnCore", targets: ["KurnCore"])
+        .library(name: "KurnCore", targets: ["KurnCore"]),
+        // Test-only measuring instruments (WER, DER, RTTM). The app targets never link it: see CLAUDE.md,
+        // "Measuring accuracy (WER / DER)".
+        .library(name: "KurnEvaluation", targets: ["KurnEvaluation"])
     ],
     targets: [
         .target(name: "KurnCore", path: "Sources/KurnCore"),
-        .testTarget(name: "KurnCoreTests", dependencies: ["KurnCore"], path: "Tests/KurnCoreTests", resources: [.copy("Fixtures")])
+        .target(name: "KurnEvaluation", path: "Sources/KurnEvaluation"),
+        // One test target for the whole package: the CI coverage export reads a single test binary, so a second
+        // target would leave KurnEvaluation's coverage out of the gate.
+        .testTarget(name: "KurnCoreTests", dependencies: ["KurnCore", "KurnEvaluation"], path: "Tests/KurnCoreTests", resources: [.copy("Fixtures")])
     ]
 )

@@ -24,7 +24,7 @@ smoothed over.
 | ------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | **I1** | Nothing leaves the device without an explicit request | Network only on opt-in cloud transcription or a cloud LLM provider; a fresh install works offline                       |
 | **I2** | Meeting-derived content lives in the encrypted store  | `ModelStoreProtection` (`.completeUnlessOpen`) covers the SwiftData store; never a loose file, cache, or `UserDefaults` |
-| **I3** | Accuracy is measured, not asserted                    | `KurnTests/Support/Evaluation/` (WER, DER, RTTM) plus the public-dataset matrix                                         |
+| **I3** | Accuracy is measured, not asserted                    | `Packages/KurnCore/Sources/KurnEvaluation/` (WER, DER, RTTM) plus the public-dataset matrix                                         |
 | **I4** | The subject is meetings, not dictation                | The value is a 90-minute multi-speaker file, not a six-second insert                                                    |
 | **I5** | Heavy dependencies are opt-in                         | `ModelDownloadConsent` gates every model fetch, with a working fallback when declined                                   |
 

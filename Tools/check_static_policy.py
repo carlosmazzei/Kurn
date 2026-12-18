@@ -153,6 +153,19 @@ RULES = [
         scope=("Packages/AgentHarness/Sources/",),
     ),
     Rule(
+        name="evaluation-in-shipped-code",
+        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?KurnEvaluation\b"),
+        description="KurnEvaluation holds test-only measuring instruments (TextNormalizer must never touch a stored transcript); only test targets import it.",
+        scope=("Kurn/", "KurnWatch/", "KurnLiveActivityExtension/", "Packages/KurnCore/Sources/KurnCore/",
+               "Packages/KurnKnowledge/Sources/", "Packages/AgentHarness/Sources/"),
+    ),
+    Rule(
+        name="evaluation-independence",
+        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(?:KurnCore|KurnKnowledge|AgentHarness|Kurn|SwiftData|SwiftUI)\b"),
+        description="KurnEvaluation must stay a Foundation-only leaf: it measures the pipeline from outside and depends on none of it.",
+        scope=("Packages/KurnCore/Sources/KurnEvaluation/",),
+    ),
+    Rule(
         name="knowledge-network",
         pattern=re.compile(
             r"\b(?:URLSession|URLRequest|NWConnection|LLMHTTP|ProviderHTTPTransport|CKContainer|CKDatabase"
