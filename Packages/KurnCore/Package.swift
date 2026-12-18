@@ -31,7 +31,8 @@ let package = Package(
     targets: [
         .target(name: "KurnCore", path: "Sources/KurnCore"),
         .target(name: "KurnEvaluation", path: "Sources/KurnEvaluation"),
-        .testTarget(name: "KurnEvaluationTests", dependencies: ["KurnEvaluation"], path: "Tests/KurnEvaluationTests"),
-        .testTarget(name: "KurnCoreTests", dependencies: ["KurnCore"], path: "Tests/KurnCoreTests", resources: [.copy("Fixtures")])
+        // One test target for the whole package: the CI coverage export reads a single test binary, so a second
+        // target would leave KurnEvaluation's coverage out of the gate.
+        .testTarget(name: "KurnCoreTests", dependencies: ["KurnCore", "KurnEvaluation"], path: "Tests/KurnCoreTests", resources: [.copy("Fixtures")])
     ]
 )
