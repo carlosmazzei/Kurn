@@ -877,6 +877,10 @@ and remains a review suggestion until `knownOnly` shows what it adds; people sta
 `KurnTests/Support/Evaluation/` implements the two standard metrics, so an
 accuracy claim can be *measured* instead of inferred from the literature —
 which is what every claim about this pipeline had been until it existed.
+The four Foundation-only files (`WordErrorRate`, `DiarizationErrorRate`, `RTTM`, `TextNormalizer`)
+have one copy, here; `Packages/KurnCore/Tests/KurnCoreTests/Evaluation/` symlinks them into KurnCore's
+test target, which is where `EvaluationMetricsTests` runs (on Linux, no macOS runner). They stay out of the
+shipped KurnCore module on purpose: `TextNormalizer` must never touch a stored transcript.
 
 - `WordErrorRate` — Levenshtein over normalized tokens, reporting
   substitutions / insertions / deletions separately, because they mean different
