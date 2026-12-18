@@ -26,11 +26,13 @@ DOCUMENTATION_FILES = {"LICENSE", ".github/CODEOWNERS", ".github/FUNDING.yml"}
 DOCUMENTATION_DIRECTORIES = ("docs/", ".github/ISSUE_TEMPLATE/")
 # Files no Xcode target compiles and no macOS job runs: the Linux-only repository tooling, release
 # automation and the other workflows. The exceptions are what the macOS jobs themselves execute
-# (the workflow, the coverage/crash-report scripts their composite actions call).
+# (the workflow, the coverage/crash-report scripts their jobs and composite actions call);
+# `Tools/tests/test_ci_changes.py` reads swift.yml and fails when this list and those jobs diverge.
 NON_APP_DIRECTORIES = ("Tools/", "fastlane/", "scripts/", ".github/workflows/")
 APP_JOB_FILES = {
     ".github/workflows/swift.yml",
-    "Tools/xccov_to_lcov.py", "Tools/coverage_report.py", "Tools/lcov.py", "Tools/summarize_crash_reports.py",
+    "Tools/xccov_to_lcov.py", "Tools/coverage_report.py", "Tools/coverage_gate.py", "Tools/lcov.py",
+    "Tools/summarize_crash_reports.py",
 }
 
 
