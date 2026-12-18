@@ -874,13 +874,16 @@ and remains a review suggestion until `knownOnly` shows what it adds; people sta
 
 ### Measuring accuracy (WER / DER)
 
-`KurnTests/Support/Evaluation/` implements the two standard metrics, so an
+`Packages/KurnCore/Sources/KurnEvaluation/` implements the two standard metrics, so an
 accuracy claim can be *measured* instead of inferred from the literature —
 which is what every claim about this pipeline had been until it existed.
-The four Foundation-only files (`WordErrorRate`, `DiarizationErrorRate`, `RTTM`, `TextNormalizer`)
-have one copy, here; `Packages/KurnCore/Tests/KurnCoreTests/Evaluation/` symlinks them into KurnCore's
-test target, which is where `EvaluationMetricsTests` runs (on Linux, no macOS runner). They stay out of the
-shipped KurnCore module on purpose: `TextNormalizer` must never touch a stored transcript.
+The four Foundation-only files (`WordErrorRate`, `DiarizationErrorRate`, `RTTM`, `TextNormalizer`) live in
+their own module, `KurnEvaluation` (`Packages/KurnCore/Sources/KurnEvaluation`, a second library product of the
+KurnCore package), so `swift test` runs `EvaluationMetricsTests` on Linux with no macOS runner and `KurnTests`
+consumes them through an ordinary package product dependency. The module is a Foundation-only leaf that only
+test targets import (`Tools/check_static_policy.py`: `evaluation-in-shipped-code`, `evaluation-independence`),
+because `TextNormalizer` must never touch a stored transcript. The harnesses that drive the app's own pipeline
+(`PipelineEvaluationMatrix`, `PublicEvaluationDataset`) stay in `KurnTests/Support/Evaluation/`.
 
 - `WordErrorRate` — Levenshtein over normalized tokens, reporting
   substitutions / insertions / deletions separately, because they mean different
@@ -1719,7 +1722,7 @@ transcript.
   drift before it is rejected: `maxWordChangeRatio` 0.35, `maxLengthRatio` 1.5,
   `minLengthRatio` 0.6 — a plausible spelling fix, not a paraphrase, invention,
   or emptied segment. It deliberately does **not** reuse
-  `KurnTests/Support/Evaluation/`'s `WordErrorRate`/`TextNormalizer`: those are
+  `KurnEvaluation`'s `WordErrorRate`/`TextNormalizer`: that module is
   test-target-only, and `TextNormalizer` must never touch stored or displayed
   transcript text. The guardrail works on raw, unnormalized strings and only
   needs to bound the *magnitude* of a change, not produce a comparable metric.

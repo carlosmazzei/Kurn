@@ -18,6 +18,7 @@
 //
 
 import Foundation
+import KurnEvaluation
 import Testing
 @testable import Kurn
 

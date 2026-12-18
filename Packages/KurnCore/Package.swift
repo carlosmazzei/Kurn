@@ -23,10 +23,15 @@ let package = Package(
     name: "KurnCore",
     platforms: [.iOS(.v16), .macOS(.v13), .watchOS(.v10)],
     products: [
-        .library(name: "KurnCore", targets: ["KurnCore"])
+        .library(name: "KurnCore", targets: ["KurnCore"]),
+        // Test-only measuring instruments (WER, DER, RTTM). The app targets never link it: see CLAUDE.md,
+        // "Measuring accuracy (WER / DER)".
+        .library(name: "KurnEvaluation", targets: ["KurnEvaluation"])
     ],
     targets: [
         .target(name: "KurnCore", path: "Sources/KurnCore"),
+        .target(name: "KurnEvaluation", path: "Sources/KurnEvaluation"),
+        .testTarget(name: "KurnEvaluationTests", dependencies: ["KurnEvaluation"], path: "Tests/KurnEvaluationTests"),
         .testTarget(name: "KurnCoreTests", dependencies: ["KurnCore"], path: "Tests/KurnCoreTests", resources: [.copy("Fixtures")])
     ]
 )

@@ -73,7 +73,7 @@ Owner: meeting content and provider API keys matter **equally** and are top prio
 - Attacker with **physical access to an unlocked device** (`SECURITY.md`).
 - Vulnerabilities in third-party services/SDKs themselves (OpenAI, Anthropic, Google, Groq, FluidAudio, Apple frameworks) (`SECURITY.md`).
 - **The user disabling the Face ID / passcode gate in Settings** — the user's choice; findings that only matter once the gate is off are accepted risk.
-- **`Tools/` Python scripts and the evaluation pipeline** (`Tools/`, `Tools/evaluation/`, `.github/workflows/pipeline-eval.yml`, `KurnTests/Support/Evaluation/`).
+- **`Tools/` Python scripts and the evaluation pipeline** (`Tools/`, `Tools/evaluation/`, `.github/workflows/pipeline-eval.yml`, `KurnTests/Support/Evaluation/`, `Packages/KurnCore/Sources/KurnEvaluation/`).
 - **DEBUG-only, UI-test and screenshot-seeding code** (`Kurn/DebugSupport/`, `#if DEBUG` paths, `KurnUITests/`, `KurnWatchUITests/`, screenshot seed data, `scripts/screenshots/`).
 
 ## Open questions

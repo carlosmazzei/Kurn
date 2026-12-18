@@ -23,7 +23,7 @@
 
 import Foundation
 
-enum TextNormalizer {
+public enum TextNormalizer {
 
     /// Comparable tokens: lowercased, compatibility-normalized, punctuation
     /// removed.
@@ -33,7 +33,7 @@ enum TextNormalizer {
     /// clauses. That makes the result a *character* error rate for those
     /// languages, which is the convention for them anyway — but it does mean a
     /// Chinese rate and a Portuguese rate are not the same measurement.
-    static func tokens(_ text: String) -> [String] {
+    public static func tokens(_ text: String) -> [String] {
         let folded = text.precomposedStringWithCompatibilityMapping.lowercased()
         let words = folded.split { !$0.isLetter && !$0.isNumber }
         return words.flatMap { word -> [String] in
@@ -44,7 +44,7 @@ enum TextNormalizer {
     }
 
     /// The tokens joined back into a string, for eyeballing a diff.
-    static func normalized(_ text: String) -> String {
+    public static func normalized(_ text: String) -> String {
         tokens(text).joined(separator: " ")
     }
 
