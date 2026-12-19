@@ -7,7 +7,7 @@
 
 Every accuracy claim about this app's pipeline — "Whisper's own thresholds",
 "the standard far-field front end", "reduces DER by 3–7 points" — is inference
-from the literature, not measurement on this material. `KurnTests/Support/Evaluation/`
+from the literature, not measurement on this material. `Packages/KurnCore/Sources/KurnEvaluation/`
 implements the two standard metrics so that can change. This is the recipe for
 feeding them.
 

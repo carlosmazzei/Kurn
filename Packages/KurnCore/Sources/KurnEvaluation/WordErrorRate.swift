@@ -20,26 +20,33 @@
 
 import Foundation
 
-enum WordErrorRate {
+public enum WordErrorRate {
 
-    struct Result: Equatable, Sendable {
-        var substitutions: Int
-        var insertions: Int
-        var deletions: Int
+    public struct Result: Equatable, Sendable {
+        public var substitutions: Int
+        public var insertions: Int
+        public var deletions: Int
         /// Token count of the reference — the denominator.
-        var referenceCount: Int
+        public var referenceCount: Int
 
-        var errors: Int { substitutions + insertions + deletions }
+        public init(substitutions: Int, insertions: Int, deletions: Int, referenceCount: Int) {
+            self.substitutions = substitutions
+            self.insertions = insertions
+            self.deletions = deletions
+            self.referenceCount = referenceCount
+        }
+
+        public var errors: Int { substitutions + insertions + deletions }
 
         /// Errors per reference token. Can exceed 1 when the hypothesis invents
         /// more than the reference contains, which is not a bug: a run of
         /// hallucinated text is genuinely worse than saying nothing.
-        var rate: Double {
+        public var rate: Double {
             guard referenceCount > 0 else { return errors > 0 ? 1 : 0 }
             return Double(errors) / Double(referenceCount)
         }
 
-        var summary: String {
+        public var summary: String {
             String(
                 format: "WER %.1f%% (S %d, I %d, D %d over %d)",
                 rate * 100, substitutions, insertions, deletions, referenceCount
@@ -48,7 +55,7 @@ enum WordErrorRate {
     }
 
     /// Compare two transcripts, normalizing both first.
-    static func compare(reference: String, hypothesis: String) -> Result {
+    public static func compare(reference: String, hypothesis: String) -> Result {
         compare(
             reference: TextNormalizer.tokens(reference),
             hypothesis: TextNormalizer.tokens(hypothesis)
@@ -56,7 +63,7 @@ enum WordErrorRate {
     }
 
     /// Compare token sequences that are already normalized.
-    static func compare(reference: [String], hypothesis: [String]) -> Result {
+    public static func compare(reference: [String], hypothesis: [String]) -> Result {
         guard !reference.isEmpty else {
             return Result(
                 substitutions: 0,

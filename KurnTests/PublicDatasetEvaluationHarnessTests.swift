@@ -27,6 +27,7 @@
 
 import Foundation
 import KurnCore
+import KurnEvaluation
 import Testing
 @testable import Kurn
 

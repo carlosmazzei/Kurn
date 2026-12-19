@@ -19,11 +19,11 @@
 
 import Foundation
 
-enum RTTM {
+public enum RTTM {
 
     /// Parse turns out of an RTTM document. Malformed lines are skipped, not
     /// thrown on: a reference file with one bad row should still score.
-    static func parse(_ text: String) -> [DiarizationErrorRate.Segment] {
+    public static func parse(_ text: String) -> [DiarizationErrorRate.Segment] {
         text.split(whereSeparator: \.isNewline).compactMap { line in
             let fields = line.split(whereSeparator: \.isWhitespace)
             guard fields.count >= 8, fields[0] == "SPEAKER" else { return nil }
@@ -39,7 +39,7 @@ enum RTTM {
     }
 
     /// Render turns as RTTM, so a result can be handed to an external scorer.
-    static func format(_ segments: [DiarizationErrorRate.Segment], fileID: String) -> String {
+    public static func format(_ segments: [DiarizationErrorRate.Segment], fileID: String) -> String {
         segments
             .map { segment in
                 String(

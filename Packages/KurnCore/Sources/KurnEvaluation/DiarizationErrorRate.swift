@@ -30,40 +30,54 @@
 
 import Foundation
 
-enum DiarizationErrorRate {
+public enum DiarizationErrorRate {
 
-    struct Segment: Equatable, Sendable {
-        var label: String
-        var start: TimeInterval
-        var end: TimeInterval
+    public struct Segment: Equatable, Sendable {
+        public var label: String
+        public var start: TimeInterval
+        public var end: TimeInterval
 
-        init(label: String, start: TimeInterval, end: TimeInterval) {
+        public init(label: String, start: TimeInterval, end: TimeInterval) {
             self.label = label
             self.start = start
             self.end = max(start, end)
         }
 
-        var duration: TimeInterval { end - start }
+        public var duration: TimeInterval { end - start }
     }
 
-    struct Result: Sendable {
-        var missed: TimeInterval
-        var falseAlarm: TimeInterval
-        var confusion: TimeInterval
+    public struct Result: Sendable {
+        public var missed: TimeInterval
+        public var falseAlarm: TimeInterval
+        public var confusion: TimeInterval
         /// Denominator: reference speech inside the scored region, counted once
         /// per simultaneous speaker.
-        var referenceSpeech: TimeInterval
+        public var referenceSpeech: TimeInterval
         /// Reference label → hypothesis label, the assignment the score used.
-        var mapping: [String: String]
+        public var mapping: [String: String]
 
-        var errors: TimeInterval { missed + falseAlarm + confusion }
+        public init(
+            missed: TimeInterval,
+            falseAlarm: TimeInterval,
+            confusion: TimeInterval,
+            referenceSpeech: TimeInterval,
+            mapping: [String: String]
+        ) {
+            self.missed = missed
+            self.falseAlarm = falseAlarm
+            self.confusion = confusion
+            self.referenceSpeech = referenceSpeech
+            self.mapping = mapping
+        }
 
-        var rate: Double {
+        public var errors: TimeInterval { missed + falseAlarm + confusion }
+
+        public var rate: Double {
             guard referenceSpeech > 0 else { return falseAlarm > 0 ? 1 : 0 }
             return errors / referenceSpeech
         }
 
-        var summary: String {
+        public var summary: String {
             String(
                 format: "DER %.1f%% (missed %.1fs, false alarm %.1fs, confusion %.1fs of %.1fs)",
                 rate * 100, missed, falseAlarm, confusion, referenceSpeech
@@ -76,9 +90,9 @@ enum DiarizationErrorRate {
     /// which reads several points higher on the same output — so a figure is
     /// only comparable with its collar stated. `Tools/evaluation/rescore.py`
     /// reports both.
-    static let defaultCollar: TimeInterval = 0.25
+    public static let defaultCollar: TimeInterval = 0.25
 
-    static func compare(
+    public static func compare(
         reference: [Segment],
         hypothesis: [Segment],
         collar: TimeInterval = defaultCollar

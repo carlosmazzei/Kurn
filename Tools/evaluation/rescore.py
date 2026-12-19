@@ -2,7 +2,7 @@
 """Re-score a pipeline-eval run with the industry's reference scorers.
 
 `PublicDatasetEvaluationHarnessTests` scores WER and DER with this repository's
-own implementations (`KurnTests/Support/Evaluation/`). Those are deliberately
+own implementations (`Packages/KurnCore/Sources/KurnEvaluation/`). Those are deliberately
 simple and comparable *between runs*, but two things they cannot do on their
 own: prove that they compute what the standard tools compute, and produce a
 number comparable to published results. This script does both, from the same

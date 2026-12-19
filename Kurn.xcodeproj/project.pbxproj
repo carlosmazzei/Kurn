@@ -18,6 +18,7 @@
 		2AF0000000000000000000B1 /* AgentHarness in Frameworks */ = {isa = PBXBuildFile; productRef = 2AF0000000000000000000B2 /* AgentHarness */; };
 		2AF0000000000000000000C1 /* AgentHarness in Frameworks */ = {isa = PBXBuildFile; productRef = 2AF0000000000000000000C2 /* AgentHarness */; };
 		2AE0000000000000000000B1 /* KurnCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2AE0000000000000000000B2 /* KurnCore */; };
+		2AE0000000000000000000B3 /* KurnEvaluation in Frameworks */ = {isa = PBXBuildFile; productRef = 2AE0000000000000000000B4 /* KurnEvaluation */; };
 		2A10000000000000000000B1 /* KurnKnowledge in Frameworks */ = {isa = PBXBuildFile; productRef = 2A10000000000000000000B2 /* KurnKnowledge */; };
 		2AE0000000000000000000C1 /* KurnCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2AE0000000000000000000C2 /* KurnCore */; };
 		2A10000000000000000000C1 /* KurnKnowledge in Frameworks */ = {isa = PBXBuildFile; productRef = 2A10000000000000000000C2 /* KurnKnowledge */; };
@@ -191,6 +192,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2AE0000000000000000000B1 /* KurnCore in Frameworks */,
+				2AE0000000000000000000B3 /* KurnEvaluation in Frameworks */,
 				2A10000000000000000000B1 /* KurnKnowledge in Frameworks */,
 				2AF0000000000000000000B1 /* AgentHarness in Frameworks */,
 			);
@@ -360,6 +362,7 @@
 			name = KurnTests;
 			packageProductDependencies = (
 				2AE0000000000000000000B2 /* KurnCore */,
+				2AE0000000000000000000B4 /* KurnEvaluation */,
 				2A10000000000000000000B2 /* KurnKnowledge */,
 				2AF0000000000000000000B2 /* AgentHarness */,
 			);
@@ -1256,6 +1259,10 @@
 		2AE0000000000000000000B2 /* KurnCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = KurnCore;
+		};
+		2AE0000000000000000000B4 /* KurnEvaluation */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KurnEvaluation;
 		};
 		2A10000000000000000000B2 /* KurnKnowledge */ = {
 			isa = XCSwiftPackageProductDependency;
