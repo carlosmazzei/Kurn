@@ -8,7 +8,13 @@ on:
     tags: [ "v*.*.*" ]
   # Every pull request runs CI, whatever branch it targets, so work stacked on an
   # integration branch is verified before it is merged there.
+  # A pull request that changes only documentation or Linux-only tooling skips the macOS jobs
+  # (see `changes`). A weekly run and a manual one keep the main branch's Codecov base fresh,
+  # since a push to main no longer runs the macOS jobs.
   pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ startsWith(github.ref, 'refs/tags/v') && 'release' || github.ref }}
@@ -148,11 +154,24 @@ jobs:
           # parent is the base branch.
           fetch-depth: 2
 
+      # The macOS runners are the scarce, queued resource, so the app jobs run
+      # only where they add information:
+      #  - a push to main does not repeat what the merged pull request ran
+      #    (the weekly and manual runs refresh the Codecov base);
+      #  - a pull request that only changes documentation or Linux-only tooling
+      #    (`Tools/ci_changes.py`) never needs them, draft or not.
+      # Tags, the weekly run and a manual run always run everything.
       - name: Detect whether the app jobs are needed
         id: detect
         env:
           EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
         run: |
+          if [ "$EVENT_NAME" = "push" ] && [ "$REF" = "refs/heads/main" ]; then
+            echo "push to main: the merged pull request already ran the app jobs"
+            echo "app=false" | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$EVENT_NAME" != "pull_request" ]; then
             echo "app=true" | tee -a "$GITHUB_OUTPUT"
             exit 0
@@ -165,7 +184,7 @@ jobs:
 
   # Build once, test many (docs/roadmap.md): the app and every test bundle are
   # compiled here, once, and the products plus the generated .xctestrun are
-  # handed to unit-tests and both ui-tests shards, which run
+  # handed to unit-tests and ui-tests, which run
   # `test-without-building`. Before, each of those three jobs ran its own
   # `clean test`, so a PR compiled the app three times, and a UI shard compiled
   # it beside a booted simulator on a 3-core runner (about 15 minutes against
@@ -323,42 +342,25 @@ jobs:
   # back behind a -skip-testing line until it is fixed and re-measured.
   #
   # UI tests run serially on one simulator and each relaunches the app, so
-  # the suite is sharded across two runners (about half the wall time each)
-  # rather than parallelized on clones of one simulator, which a 3-core
-  # runner would make flakier. The `flows` shard names four flow suites;
-  # `main` runs everything else in KurnUITests, so a new test class lands in
-  # a shard without anyone having to list it. The split follows measured
-  # test time: with two suites in `flows`, `main` ran about 1,020 s of tests
-  # against 620 s; AttachmentDeleteFlowUITests and BulkSelectionFlowUITests
-  # (about 200 s together) moved to bring both near 820 s.
+  # the suite runs on one runner rather than on clones of one simulator, which
+  # a 3-core runner would make flakier. It used to be sharded across two
+  # runners (about 14 minutes each); the macOS queue, not the wall time, is
+  # what hurts, so a pull request now holds one runner for about 28 minutes
+  # of tests instead of two for 14. A new test class lands in the suite
+  # without anyone having to list it.
   #
   # Test timeouts turn a hung UI test (a dialog nothing dismisses, a wait on
   # an element that never comes) into a failure with diagnostics after four
   # minutes, instead of the job sitting until its own timeout. The slowest
   # flow takes under two.
   ui-tests:
-    name: ui-tests (${{ matrix.shard }})
+    name: ui-tests
     needs: build-for-testing
     runs-on: macos-26
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - shard: main
-            selection: >-
-              -only-testing:KurnUITests
-              -skip-testing:KurnUITests/ScreenshotUITests
-              -skip-testing:KurnUITests/AccessibilityBaselineUITests
-              -skip-testing:KurnUITests/LibraryFlowUITests
-              -skip-testing:KurnUITests/SettingsFlowUITests
-              -skip-testing:KurnUITests/AttachmentDeleteFlowUITests
-              -skip-testing:KurnUITests/BulkSelectionFlowUITests
-          - shard: flows
-            selection: >-
-              -only-testing:KurnUITests/LibraryFlowUITests
-              -only-testing:KurnUITests/SettingsFlowUITests
-              -only-testing:KurnUITests/AttachmentDeleteFlowUITests
-              -only-testing:KurnUITests/BulkSelectionFlowUITests
+    # Both halves of the suite run here in sequence (about 28 minutes of tests):
+    # one runner instead of two, because a macOS runner is what the queue
+    # waits for. Test timeouts below turn a hang into a failure long before.
+    timeout-minutes: 75
 
     env:
       IOS_DESTINATION: platform=iOS Simulator,name=iPhone 17
@@ -411,7 +413,10 @@ jobs:
 
       - name: Test
         env:
-          TEST_SELECTION: ${{ matrix.selection }}
+          TEST_SELECTION: >-
+            -only-testing:KurnUITests
+            -skip-testing:KurnUITests/ScreenshotUITests
+            -skip-testing:KurnUITests/AccessibilityBaselineUITests
         run: |
           # Word splitting is intended: the selection is a list of flags.
           # shellcheck disable=SC2086
@@ -434,10 +439,10 @@ jobs:
         if: failure()
         uses: ./.github/actions/collect-failure-diagnostics
         with:
-          artifact-name: ui-tests-${{ matrix.shard }}-failure-diagnostics
+          artifact-name: ui-tests-failure-diagnostics
 
       - name: Export UI review previews
-        if: always() && matrix.shard == 'main'
+        if: always()
         run: |
           if [ -d "$RUNNER_TEMP/TestResults.xcresult" ]; then
             xcrun xcresulttool export attachments \
@@ -446,7 +451,7 @@ jobs:
           fi
 
       - name: Upload UI review previews
-        if: always() && matrix.shard == 'main'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-review-previews
@@ -458,7 +463,7 @@ jobs:
         uses: ./.github/actions/upload-xcode-coverage
         with:
           flag: uitests
-          output-file: coverage-ui-tests-${{ matrix.shard }}.lcov
+          output-file: coverage-ui-tests.lcov
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
 
   # One stable check for the sharded UI suite, so branch protection, the
@@ -620,8 +625,7 @@ jobs:
           set -o pipefail
           python3 Tools/coverage_gate.py --root "$GITHUB_WORKSPACE" $PATCH_ARGS \
             "$RUNNER_TEMP/coverage/coverage-unit-tests.lcov" \
-            "$RUNNER_TEMP/coverage/coverage-ui-tests-main.lcov" \
-            "$RUNNER_TEMP/coverage/coverage-ui-tests-flows.lcov" \
+            "$RUNNER_TEMP/coverage/coverage-ui-tests.lcov" \
             "$RUNNER_TEMP/coverage/kurncore-coverage.lcov" \
             "$RUNNER_TEMP/coverage/kurnknowledge-coverage.lcov" \
             "$RUNNER_TEMP/coverage/agentharness-coverage.lcov" \
@@ -635,8 +639,7 @@ jobs:
         run: |
           python3 Tools/coverage_report.py --root "$GITHUB_WORKSPACE" --top 60 \
             "$RUNNER_TEMP/coverage/coverage-unit-tests.lcov" \
-            "$RUNNER_TEMP/coverage/coverage-ui-tests-main.lcov" \
-            "$RUNNER_TEMP/coverage/coverage-ui-tests-flows.lcov" \
+            "$RUNNER_TEMP/coverage/coverage-ui-tests.lcov" \
             "$RUNNER_TEMP/coverage/kurncore-coverage.lcov" \
             "$RUNNER_TEMP/coverage/kurnknowledge-coverage.lcov" \
             "$RUNNER_TEMP/coverage/agentharness-coverage.lcov" \

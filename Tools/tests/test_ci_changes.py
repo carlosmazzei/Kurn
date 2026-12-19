@@ -6,6 +6,42 @@ from Tools import ci_changes
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/swift.yml"
+ACTIONS = ROOT / ".github/actions"
+SCRIPT = re.compile(r"Tools/([A-Za-z0-9_]+\.py)")
+LOCAL_IMPORT = re.compile(r"^\s*(?:import|from)\s+([A-Za-z0-9_]+)", re.MULTILINE)
+
+
+def _jobs(workflow: str) -> dict:
+    """Job id -> its text, read without a YAML dependency (the jobs are the two-space keys)."""
+    body = workflow.split("\njobs:\n", 1)[1]
+    parts = re.split(r"^  ([a-z0-9-]+):\s*$", body, flags=re.MULTILINE)
+    return {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
+
+
+def _needs(job: str) -> list:
+    match = re.search(r"^    needs:\s*(.+)$", job, re.MULTILINE)
+    if not match:
+        return []
+    return re.findall(r"[a-z0-9-]+", match.group(1))
+
+
+def _gated_jobs(jobs: dict) -> set:
+    """Jobs that need a macOS runner, or run only after one that does."""
+    gated = {name for name, text in jobs.items() if re.search(r"^    runs-on:\s*macos", text, re.MULTILINE)}
+    gated.update(name for name, text in jobs.items() if "needs.changes.outputs.app == 'true'" in text)
+    changed = True
+    while changed:
+        changed = False
+        for name, text in jobs.items():
+            if name not in gated and any(need in gated for need in _needs(text)):
+                gated.add(name)
+                changed = True
+    return gated
+
+
+def _local_imports(script: str) -> set:
+    names = set(LOCAL_IMPORT.findall((ROOT / "Tools" / script).read_text(encoding="utf-8")))
+    return {f"{name}.py" for name in names if (ROOT / "Tools" / f"{name}.py").is_file()}
 
 
 class CIChangesTests(unittest.TestCase):
@@ -16,10 +52,21 @@ class CIChangesTests(unittest.TestCase):
 
     def test_any_other_file_keeps_the_app_jobs(self):
         for path in ("Kurn/KurnApp.swift", "Kurn.xcodeproj/project.pbxproj", ".github/workflows/swift.yml",
-                     "catalog/model-catalog-v1.json", "Tools/ci_changes.py", "fastlane/Fastfile",
+                     "catalog/model-catalog-v1.json", "Tools/xccov_to_lcov.py", "Tools/coverage_report.py",
                      ".github/actions/prepare-simulator/action.yml", "codecov.yml"):
             with self.subTest(path=path):
                 self.assertTrue(ci_changes.needs_app_jobs(["README.md", path]))
+
+    def test_linux_only_tooling_skips_the_app_jobs(self):
+        paths = ["Tools/check_static_policy.py", "Tools/tests/test_ci_changes.py", "fastlane/Fastfile",
+                 "fastlane/metadata/en-US/name.txt", ".github/workflows/codeql.yml", "scripts/screenshots/render.js"]
+        self.assertFalse(ci_changes.needs_app_jobs(paths))
+
+    def test_what_the_macos_jobs_run_keeps_the_app_jobs(self):
+        for path in sorted(ci_changes.APP_JOB_FILES):
+            with self.subTest(path=path):
+                self.assertTrue((ROOT / path).is_file())
+                self.assertTrue(ci_changes.needs_app_jobs([path]))
 
     def test_markdown_inside_a_target_or_package_code_is_not_documentation(self):
         for path in ("Kurn/Resources/Help.md", "KurnTests/Fixtures/meeting.md",
@@ -38,10 +85,12 @@ class CIChangesTests(unittest.TestCase):
         project = (ROOT / "Kurn.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
         self.assertNotRegex(project, r"\bdocs/|\.md\b")
 
-    def test_only_pull_requests_can_skip_and_the_aggregate_check_stays_strict(self):
+    def test_tags_schedule_and_manual_runs_never_skip_and_the_aggregate_check_stays_strict(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         changes = workflow.split("\n  changes:\n", 1)[1].split("\n  build-for-testing:\n", 1)[0]
         self.assertIn("if [ \"$EVENT_NAME\" != \"pull_request\" ]; then", changes)
+        self.assertIn("push to main", changes)
+        self.assertNotIn("IS_DRAFT", changes)
         self.assertIn("git diff --name-only --no-renames HEAD^1 HEAD", changes)
         build = workflow.split("\n  build-for-testing:\n", 1)[1].split("\n    steps:\n", 1)[0]
         self.assertIn("needs: changes", build)
@@ -50,6 +99,36 @@ class CIChangesTests(unittest.TestCase):
         self.assertIn("if: always()", aggregate)
         self.assertNotIn("!cancelled()", aggregate)
         self.assertRegex(aggregate, re.compile(r'"\$APP_CHANGED" = "false" \] && \[ "\$SHARDS_RESULT" = "skipped"'))
+
+    def test_every_script_the_macos_jobs_run_is_listed_and_nothing_stale_is(self):
+        # The skip decision lives in ci_changes.APP_JOB_FILES while what the macOS jobs run lives in
+        # swift.yml and the composite actions: a script added to one and not the other would let a PR
+        # that changes it skip the jobs that execute it (or keep a dead entry forever).
+        jobs = _jobs(WORKFLOW.read_text(encoding="utf-8"))
+        gated = _gated_jobs(jobs)
+        self.assertIn("build-for-testing", gated)
+        self.assertIn("unit-tests", gated)
+        self.assertIn("ui-tests", gated)
+        self.assertIn("coverage-gate", gated)
+        self.assertNotIn("kurncore-linux", gated)
+        self.assertNotIn("static-policy", gated)
+        run_by_gated = set()
+        for name in gated:
+            run_by_gated.update(SCRIPT.findall(jobs[name]))
+        for action in ACTIONS.glob("*/action.yml"):
+            run_by_gated.update(SCRIPT.findall(action.read_text(encoding="utf-8")))
+        pending = set(run_by_gated)
+        while pending:
+            for imported in _local_imports(pending.pop()):
+                if imported not in run_by_gated:
+                    run_by_gated.add(imported)
+                    pending.add(imported)
+        listed = {path.removeprefix("Tools/") for path in ci_changes.APP_JOB_FILES if path.startswith("Tools/")}
+        self.assertEqual(run_by_gated - listed, set(), "run by a macOS-gated job but missing from APP_JOB_FILES")
+        self.assertEqual(listed - run_by_gated, set(), "listed in APP_JOB_FILES but no macOS-gated job runs it")
+        for script in sorted(run_by_gated):
+            with self.subTest(script=script):
+                self.assertTrue(ci_changes.needs_app_jobs([f"Tools/{script}"]))
 
 
 if __name__ == "__main__":
