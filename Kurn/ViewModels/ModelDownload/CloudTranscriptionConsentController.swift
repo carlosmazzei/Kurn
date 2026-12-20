@@ -66,7 +66,7 @@ final class CloudTranscriptionConsentController {
             ?? settings.transcriptionProvider
         let destination = URLComponents(string: provider.baseURLString)?.host ?? provider.displayName
         let hourlySize = ByteCountFormatter.string(
-            fromByteCount: settings.audioQuality.approximateBytesPerHour,
+            fromByteCount: settings.capture.audioQuality.approximateBytesPerHour,
             countStyle: .file
         )
         return String(

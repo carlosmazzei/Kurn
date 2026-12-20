@@ -41,6 +41,14 @@ final class AppSettings {
     /// never replaced after `init`.
     var pipeline: PipelineSettings
 
+    /// Logging level, the "log everything for an hour" window and the
+    /// diagnostic-reports consent (`DiagnosticsSettings`).
+    var diagnostics: DiagnosticsSettings
+
+    /// Microphone, recording quality, the live preview and what the Live
+    /// Activity shows (`CaptureSettings`).
+    var capture: CaptureSettings
+
     var providers: [AIProvider] {
         didSet { persistProviders() }
     }
@@ -86,24 +94,6 @@ final class AppSettings {
         didSet { defaults.set(defaultLanguage.rawValue, forKey: Keys.defaultLanguage) }
     }
 
-    /// Built-in microphone pickup preference. Defaults to whole-room capture.
-    var micPickup: MicPickup {
-        didSet { defaults.set(micPickup.rawValue, forKey: Keys.micPickup) }
-    }
-
-    /// Recording audio quality (encoder bit rate). Defaults to high.
-    var audioQuality: AudioQuality {
-        didSet { defaults.set(audioQuality.rawValue, forKey: Keys.audioQuality) }
-    }
-
-    /// When on, recordings always use the iPhone's built-in microphone, even
-    /// if an external (e.g. Bluetooth) input is connected, and the recorder
-    /// never asks which microphone to use. Off by default, so a connected
-    /// accessory is offered as a choice when more than one input is available.
-    var alwaysUseBuiltInMic: Bool {
-        didSet { defaults.set(alwaysUseBuiltInMic, forKey: Keys.alwaysUseBuiltInMic) }
-    }
-
     /// How the meetings list is sorted. Defaults to newest first to match the
     /// previous hard-coded behavior. See `MeetingsSortOrder.apply(to:)`.
     var meetingsSortOrder: MeetingsSortOrder {
@@ -114,12 +104,6 @@ final class AppSettings {
     /// a transcription finishes and the user can apply them with one tap.
     var autoTaggingEnabled: Bool {
         didSet { defaults.set(autoTaggingEnabled, forKey: Keys.autoTaggingEnabled) }
-    }
-
-    /// Opt-in live transcription preview during recording (FluidAudio streaming
-    /// ASR). Off by default; never replaces the post-recording transcript.
-    var liveTranscriptionEnabled: Bool {
-        didSet { defaults.set(liveTranscriptionEnabled, forKey: Keys.liveTranscriptionEnabled) }
     }
 
     /// Whether on-device semantic indexing, search, and meeting chat retrieval
@@ -187,16 +171,6 @@ final class AppSettings {
         didSet { defaults.set(requireAuthForRecordings, forKey: Keys.requireAuthForRecordings) }
     }
 
-    /// When on, the Lock Screen / Dynamic Island Live Activity shows a generic
-    /// "Recording…" label instead of the real meeting title, since the Live
-    /// Activity is visible to anyone glancing at a locked phone. Defaults to
-    /// on so the private option is the default.
-    var hideLiveActivityMeetingTitle: Bool {
-        didSet {
-            defaults.set(hideLiveActivityMeetingTitle, forKey: Keys.hideLiveActivityMeetingTitle)
-        }
-    }
-
     /// When on, playback prefers an enhanced copy of each recording — equalized,
     /// level-controlled and loudness-normalized — generated on first use. Off by
     /// default: it changes what the user hears relative to what was recorded, and
@@ -236,42 +210,6 @@ final class AppSettings {
 
     private func cloudTranscriptionConsentKey(for provider: AIProvider) -> String {
         "\(provider.id)|\(provider.baseURLString)"
-    }
-
-    /// Whether the user has opted in to on-device MetricKit diagnostic reports
-    /// (crashes + hangs). Off by default: until this is `true`,
-    /// `DiagnosticsSubscriber` discards every payload it receives instead of
-    /// persisting it, so nothing is captured without explicit consent. Even
-    /// when on, nothing leaves the device automatically — reports only leave
-    /// via an explicit "Share" action on a specific report.
-    var diagnosticReportsConsented: Bool {
-        didSet {
-            defaults.set(diagnosticReportsConsented, forKey: AppSettingsKeys.diagnosticReportsConsented)
-        }
-    }
-
-    /// Minimum severity emitted by `AppLog`. Persisted here and pushed to
-    /// `AppLog.minimumLevel` so the choice survives relaunches. `.off` disables
-    /// all app logging.
-    var logLevel: LogLevel {
-        didSet {
-            defaults.set(logLevel.rawValue, forKey: Keys.logLevel)
-            AppLog.minimumLevel = logLevel
-        }
-    }
-
-    /// The running "log everything for an hour" window, if any. It remembers the
-    /// level to go back to; `endVerboseLoggingIfExpired(now:)` restores it.
-    /// Kept apart from `logLevel` so a window that outlives the process is
-    /// still ended by the next launch instead of leaving debug logging on.
-    var verboseLogWindow: VerboseLogWindow? {
-        didSet {
-            if let window = verboseLogWindow {
-                defaults.set(JSONStorage.encode(window), forKey: Keys.verboseLogWindow)
-            } else {
-                defaults.removeObject(forKey: Keys.verboseLogWindow)
-            }
-        }
     }
 
     /// Local-only usage counters (recordings completed, engine/template usage),
@@ -416,15 +354,9 @@ final class AppSettings {
         defaultMode = resolvedDefaultMode
         let resolvedDefaultLanguage = defaults.enumValue(forKey: Keys.defaultLanguage, default: MeetingLanguage.autoDetect)
         defaultLanguage = resolvedDefaultLanguage
-        micPickup = defaults.enumValue(forKey: Keys.micPickup, default: .wholeRoom)
-        // `.standard` (48 kbps mono at the recorder's fixed 24kHz) is transparent
-        // for speech, so it is the default rather than `.high`. Users who already
-        // picked a tier keep it — they still gain from the fixed sample rate.
-        audioQuality = defaults.enumValue(forKey: Keys.audioQuality, default: .standard)
-        alwaysUseBuiltInMic = defaults.bool(forKey: Keys.alwaysUseBuiltInMic)
+        capture = CaptureSettings(defaults: defaults)
         meetingsSortOrder = defaults.enumValue(forKey: Keys.meetingsSortOrder, default: .dateNewest)
         autoTaggingEnabled = defaults.bool(forKey: Keys.autoTaggingEnabled, default: false)
-        liveTranscriptionEnabled = defaults.bool(forKey: Keys.liveTranscriptionEnabled)
         semanticSearchEnabled = defaults.bool(forKey: Keys.semanticSearchEnabled, default: true)
         // Off by default: wiki generation makes paid cloud LLM calls, so it is an
         // explicit opt-in.
@@ -447,7 +379,6 @@ final class AppSettings {
         #else
         requireAuthForRecordings = defaults.bool(forKey: Keys.requireAuthForRecordings, default: true)
         #endif
-        hideLiveActivityMeetingTitle = defaults.bool(forKey: Keys.hideLiveActivityMeetingTitle, default: true)
         playbackEnhancementEnabled = defaults.bool(forKey: Keys.playbackEnhancementEnabled)
         pipeline = PipelineSettings(
             defaults: defaults,
@@ -457,13 +388,7 @@ final class AppSettings {
         cloudTranscriptionConsentKeys = Set(
             defaults.stringArray(forKey: Keys.cloudTranscriptionConsentKeys) ?? []
         )
-        diagnosticReportsConsented = defaults.bool(forKey: AppSettingsKeys.diagnosticReportsConsented)
-        // Fall back to the environment-derived default (set on `AppLog` at
-        // launch) when the user hasn't chosen a level yet.
-        let resolvedLogLevel = defaults.enumValue(forKey: Keys.logLevel, default: AppLog.minimumLevel)
-        logLevel = resolvedLogLevel
-        AppLog.minimumLevel = resolvedLogLevel
-        verboseLogWindow = defaults.decoded(VerboseLogWindow.self, forKey: Keys.verboseLogWindow)
+        diagnostics = DiagnosticsSettings(defaults: defaults)
         summaryModels = defaults.decoded([String: String].self, forKey: Keys.summaryModels) ?? [:]
         wikiProviderID = defaults.string(forKey: Keys.wikiProvider)
         wikiModels = defaults.decoded([String: String].self, forKey: Keys.wikiModels) ?? [:]
@@ -484,8 +409,6 @@ final class AppSettings {
         templatesSyncEnabled = defaults.bool(forKey: Keys.templatesSyncEnabled, default: false)
 
         migrateCloudConsentsIfNeeded()
-        // A window that ended while the app was not running ends at launch.
-        endVerboseLoggingIfExpired()
         if templatesSyncEnabled {
             reconcileTemplatesWithCloud()
         }

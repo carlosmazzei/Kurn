@@ -54,3 +54,38 @@ struct PipelineSettingsTests {
         #expect(defaults.string(forKey: AppSettings.Keys.diarizationEngine) == DiarizationEngine.heuristic.rawValue)
     }
 }
+
+@MainActor
+struct CaptureAndDiagnosticsSettingsTests {
+    private func isolatedDefaults() throws -> UserDefaults {
+        let name = "CaptureAndDiagnosticsSettingsTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    @Test func captureChoicesPersistAndDefaultToTheirPrivateOptions() throws {
+        let defaults = try isolatedDefaults()
+        let first = CaptureSettings(defaults: defaults)
+        #expect(first.hideLiveActivityMeetingTitle)
+        #expect(first.audioQuality == .standard)
+        first.liveTranscriptionEnabled = true
+        first.hideLiveActivityMeetingTitle = false
+
+        let second = CaptureSettings(defaults: defaults)
+        #expect(second.liveTranscriptionEnabled)
+        #expect(!second.hideLiveActivityMeetingTitle)
+    }
+
+    @Test func diagnosticsConsentPersistsUnderTheSubscribersKey() throws {
+        let defaults = try isolatedDefaults()
+        let originalLevel = AppLog.minimumLevel
+        defer { AppLog.minimumLevel = originalLevel }
+        let diagnostics = DiagnosticsSettings(defaults: defaults)
+        diagnostics.diagnosticReportsConsented = true
+        diagnostics.logLevel = .error
+        #expect(defaults.bool(forKey: DiagnosticPayloadIntake.consentKey))
+        #expect(AppLog.minimumLevel == .error)
+        #expect(DiagnosticsSettings(defaults: defaults).logLevel == .error)
+    }
+}

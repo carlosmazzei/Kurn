@@ -50,7 +50,7 @@ extension FluidAudioModelIntegrationTests {
             harness.controller.cancelDiarization()
             harness.controller.setLiveTranscriptionEnabled(true, settings: harness.settings)
             #expect(harness.controller.showingASRConsent)
-            #expect(!harness.settings.liveTranscriptionEnabled)
+            #expect(!harness.settings.capture.liveTranscriptionEnabled)
             #expect(!harness.settings.pipeline.fluidAudioBatchASRModelsConsented)
             #expect(!harness.settings.pipeline.fluidAudioDiarizationModelsConsented)
             #expect(!harness.settings.pipeline.fluidAudioASRModelsConsented)
@@ -83,7 +83,7 @@ extension FluidAudioModelIntegrationTests {
             harness.controller.confirmLiveTranscriptionASR(settings: harness.settings)
             await harness.awaitDownloadSettled()
             #expect(harness.settings.pipeline.fluidAudioLiveModel == .automatic)
-            #expect(!harness.settings.liveTranscriptionEnabled)
+            #expect(!harness.settings.capture.liveTranscriptionEnabled)
             #expect(harness.script.calls.map(\.set) == [.onDeviceASR, .diarization, .liveTranscriptionASR])
         }
     }
@@ -111,10 +111,10 @@ extension FluidAudioModelIntegrationTests {
             #expect(harness.settings.pipeline.diarizationEngine == .fluidAudio)
             harness.controller.setLiveTranscriptionEnabled(true, settings: harness.settings)
             #expect(harness.controller.showingASRConsent)
-            #expect(!harness.settings.liveTranscriptionEnabled)
+            #expect(!harness.settings.capture.liveTranscriptionEnabled)
             harness.controller.confirmLiveTranscriptionASR(settings: harness.settings)
             await harness.awaitDownloadSettled()
-            #expect(harness.settings.liveTranscriptionEnabled)
+            #expect(harness.settings.capture.liveTranscriptionEnabled)
             #expect(harness.script.calls.map(\.set) == [.onDeviceASR, .diarization, .liveTranscriptionASR])
         }
     }
@@ -133,7 +133,7 @@ extension FluidAudioModelIntegrationTests {
             harness.controller.setLiveTranscriptionEnabled(true, settings: harness.settings)
             #expect(harness.settings.pipeline.transcriptionEngine == .fluidAudioParakeet)
             #expect(harness.settings.pipeline.diarizationEngine == .fluidAudio)
-            #expect(harness.settings.liveTranscriptionEnabled)
+            #expect(harness.settings.capture.liveTranscriptionEnabled)
             #expect(!harness.controller.showingBatchASRConsent)
             #expect(!harness.controller.showingDiarizationConsent)
             #expect(!harness.controller.showingASRConsent)

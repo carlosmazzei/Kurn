@@ -84,7 +84,7 @@ enum FluidAudioModelSelection {
             } else {
                 settings.pipeline.fluidAudioUnifiedStreamingConsented = true
             }
-            if enable { settings.liveTranscriptionEnabled = true }
+            if enable { settings.capture.liveTranscriptionEnabled = true }
         }
     }
 }

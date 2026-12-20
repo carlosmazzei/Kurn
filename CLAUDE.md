@@ -1104,7 +1104,10 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   `UserDefaults` keys, split into `AppSettings+*.swift` by subject, with
   cohesive subjects in stores of their own that it owns: `PipelineSettings`,
   `settings.pipeline`, holds every stage's engine, model variant and download
-  consent and the large-transfer network policy), the
+  consent and the large-transfer network policy; `CaptureSettings`,
+  `settings.capture`, the microphone, bit rate, live preview and Live Activity
+  title; `DiagnosticsSettings`, `settings.diagnostics`, the log level, the
+  verbose-logging window and the diagnostic-reports consent), the
   observable key status `CredentialStore`, template sync (`CloudSettingsSync`,
   `TemplateSyncMerger`), and the small extensions that read settings on behalf
   of a lower layer (`TranscriptionPreset+Settings`,
@@ -1955,7 +1958,7 @@ segment boundaries — its VBx clustering step routinely drives every mixture
 weight but one to ~1e-20 on far-field/single-mic audio, so the whole meeting
 comes back as one speaker. Four things address that, all outside FluidAudio:
 
-- **`AppSettings.fluidAudioSpeakerCount`** pins an exact count
+- **`AppSettings.pipeline.fluidAudioSpeakerCount`** pins an exact count
   (`clustering.numSpeakers`), which makes the library re-cluster the raw
   embeddings with KMeans. It deliberately does *not* set `minSpeakers`: FluidAudio
   decides whether to apply a constraint by comparing the bounds against the
@@ -2313,12 +2316,12 @@ instead of restarting from scratch:
 
 ### Live transcription preview (`Services/Transcription/LiveTranscriptionService.swift`)
 
-An opt-in (`AppSettings.liveTranscriptionEnabled`, off by default),
+An opt-in (`AppSettings.capture.liveTranscriptionEnabled`, off by default),
 preview-only transcript shown while recording — nothing it produces is
 persisted; the authoritative transcript still comes from `TranscriptionService`
 after the recording stops. `RecorderViewModel` feeds it live audio buffers
 through a `nonisolated append(_:)` entry point wired to
-`AudioRecorderService.onAudioBuffer`. `AppSettings.fluidAudioLiveModel` is
+`AudioRecorderService.onAudioBuffer`. `AppSettings.pipeline.fluidAudioLiveModel` is
 independent of the post-recording ASR model:
 
 - **`.automatic` (default)** preserves the legacy language routing: English
@@ -2629,7 +2632,7 @@ The watchOS target does **not** share source files with the app — types like
 strings) are intentionally duplicated byte-for-byte in `KurnWatch/`. Keep both
 copies in sync.
 
-`AppSettings.hideLiveActivityMeetingTitle` (**default on**) is applied in
+`AppSettings.capture.hideLiveActivityMeetingTitle` (**default on**) is applied in
 `RecorderViewModel.displayTitle`, which substitutes a generic localized string
 for `meeting.title`. That one property feeds **both** the Live Activity and the
 paired Watch, because both are glanceable surfaces someone other than the owner
@@ -5113,7 +5116,7 @@ enforced by lint and by a CI audit test, not just convention:
   Pick the severity per call site — `.debug` for high-frequency/per-iteration traces,
   `.info` for details (counts, formats, timings), `.notice` for lifecycle milestones,
   `.error`/`.fault` for failures. The user controls the threshold in Settings
-  (persisted via `AppSettings.logLevel`); `.off` silences everything. The launch
+  (persisted via `AppSettings.diagnostics.logLevel`); `.off` silences everything. The launch
   default is `.notice`, overridable with `KURN_LOG_LEVEL=debug|info|notice|error|off`
   or `KURN_LOG=0`. Mark interpolated values `privacy:` explicitly. Never log an
   error's `localizedDescription` at `.public`: log `error.publicLogCode`
@@ -5141,7 +5144,7 @@ enforced by lint and by a CI audit test, not just convention:
   Wiki, Knowledge compilation and backfill, summary, translation, auto-tagging, the semantic index, playback enhancement, storage compaction and the post-transcription work run under that scope; no `.private` interpolation hides an ID any more (what stays `.private` is `detail=` error text). Model downloads and the transcription coordinator keep their own events and run IDs (the coordinator's carry the recording's `subject` reference); moving them onto the scope is open in the roadmap.
   The export opens with an environment header (`LogExport.environmentHeader`: build, system, log level, low
   power mode, free disk, never a provider, title or path). Settings → Diagnostics offers "Log everything for 1
-  hour" (`AppSettings.startVerboseLogging`): it raises the level to debug and stores the level to return to in
+  hour" (`AppSettings.diagnostics.startVerboseLogging`): it raises the level to debug and stores the level to return to in
   a `VerboseLogWindow`, which `endVerboseLoggingIfExpired` ends at launch and on activation, so a killed
   process never leaves debug logging on.
 - **Operation outcomes (OF0):** an operation a person waits for ends in an `OperationOutcome` (KurnCore: `running(step,

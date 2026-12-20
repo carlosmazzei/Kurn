@@ -111,7 +111,7 @@ struct FluidAudioModelIntegrationTests {
             #expect(harness.settings.pipeline.fluidAudioUnifiedStreamingConsented)
             #expect(harness.settings.pipeline.selectedFluidAudioLiveModelsConsented)
             #expect(!harness.settings.pipeline.fluidAudioASRModelsConsented)
-            #expect(!harness.settings.liveTranscriptionEnabled)
+            #expect(!harness.settings.capture.liveTranscriptionEnabled)
             #expect(harness.script.calls.isEmpty)
         }
     }
@@ -188,7 +188,7 @@ struct FluidAudioModelIntegrationTests {
             await harness.awaitDownloadSettled()
             #expect(harness.settings.pipeline.fluidAudioLiveModel == .automatic)
             #expect(!harness.settings.pipeline.fluidAudioUnifiedStreamingConsented)
-            #expect(!harness.settings.liveTranscriptionEnabled)
+            #expect(!harness.settings.capture.liveTranscriptionEnabled)
             #expect(harness.script.calls.map(\.set) == [.fluidAudioDiarization(.nemotron3), .fluidAudioUnifiedStreaming])
         }
     }
@@ -250,10 +250,10 @@ struct FluidAudioModelIntegrationTests {
             harness.settings.pipeline.fluidAudioLiveModel = .nemotronUnified
             harness.settings.pipeline.fluidAudioASRModelsConsented = true
             harness.controller.setLiveTranscriptionEnabled(true, settings: harness.settings)
-            #expect(!harness.settings.liveTranscriptionEnabled)
+            #expect(!harness.settings.capture.liveTranscriptionEnabled)
             harness.controller.confirmFluidAudioModel(settings: harness.settings)
             await harness.awaitDownloadSettled()
-            #expect(harness.settings.liveTranscriptionEnabled)
+            #expect(harness.settings.capture.liveTranscriptionEnabled)
             #expect(harness.settings.pipeline.fluidAudioUnifiedStreamingConsented)
             #expect(!harness.settings.pipeline.fluidAudioASRModelConsents.contains(FluidAudioASRModel.nemotronUnified.rawValue))
             #expect(harness.script.calls.map(\.set) == [.fluidAudioDiarization(.nemotron3), .fluidAudioUnifiedStreaming])
@@ -304,7 +304,7 @@ struct FluidAudioModelIntegrationTests {
             #expect(!harness.settings.pipeline.fluidAudioUnifiedStreamingConsented)
             #expect(harness.settings.pipeline.fluidAudioASRModelsConsented)
             #expect(harness.settings.pipeline.selectedFluidAudioLiveModelsConsented)
-            #expect(!harness.settings.liveTranscriptionEnabled)
+            #expect(!harness.settings.capture.liveTranscriptionEnabled)
             #expect(harness.controller.error == nil)
         }
     }
@@ -343,7 +343,7 @@ struct FluidAudioModelIntegrationTests {
             harness.controller.confirmLiveTranscriptionASR(settings: harness.settings)
             await harness.awaitDownloadSettled()
             #expect(harness.settings.pipeline.fluidAudioLiveModel == .automatic)
-            #expect(!harness.settings.liveTranscriptionEnabled)
+            #expect(!harness.settings.capture.liveTranscriptionEnabled)
             #expect(harness.script.calls.map(\.set) == [.onDeviceASR, .diarization, .liveTranscriptionASR])
         }
     }

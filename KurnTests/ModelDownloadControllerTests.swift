@@ -324,7 +324,7 @@ struct ModelDownloadControllerTests {
             h.downloader.holdUntilCancelled()
             h.controller.setLiveTranscriptionEnabled(true, settings: h.settings)
             #expect(h.controller.showingASRConsent)
-            #expect(!h.settings.liveTranscriptionEnabled)
+            #expect(!h.settings.capture.liveTranscriptionEnabled)
 
             h.controller.confirmLiveTranscriptionASR(settings: h.settings)
             #expect(h.controller.downloadingModel == .liveTranscriptionASR)
@@ -336,7 +336,7 @@ struct ModelDownloadControllerTests {
 
             #expect(h.controller.error == nil)
             #expect(!h.settings.pipeline.fluidAudioASRModelsConsented)
-            #expect(!h.settings.liveTranscriptionEnabled)
+            #expect(!h.settings.capture.liveTranscriptionEnabled)
             #expect(h.controller.downloadProgress == nil)
         }
     }
@@ -352,10 +352,10 @@ struct ModelDownloadControllerTests {
         try await withScopedDefaults { h in
             h.settings.pipeline.fluidAudioASRModelsConsented = true
             h.controller.setLiveTranscriptionEnabled(true, settings: h.settings)
-            #expect(h.settings.liveTranscriptionEnabled)
+            #expect(h.settings.capture.liveTranscriptionEnabled)
             #expect(!h.controller.showingASRConsent)
             h.controller.setLiveTranscriptionEnabled(false, settings: h.settings)
-            #expect(!h.settings.liveTranscriptionEnabled)
+            #expect(!h.settings.capture.liveTranscriptionEnabled)
         }
     }
 
@@ -484,12 +484,12 @@ struct ModelDownloadControllerDeleteModelTests {
     @Test func deletingLiveTranscriptionModelsTurnsTheFeatureOff() async throws {
         try await withScopedDefaults { h in
             h.settings.pipeline.fluidAudioASRModelsConsented = true
-            h.settings.liveTranscriptionEnabled = true
+            h.settings.capture.liveTranscriptionEnabled = true
             h.controller.pendingModelDeletion = installed(.liveTranscription)
 
             h.controller.deleteModel(installed(.liveTranscription), settings: h.settings)
 
-            #expect(!h.settings.liveTranscriptionEnabled)
+            #expect(!h.settings.capture.liveTranscriptionEnabled)
             #expect(!h.settings.pipeline.fluidAudioASRModelsConsented)
             #expect(h.controller.pendingModelDeletion == nil)
         }

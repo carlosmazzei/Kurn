@@ -61,7 +61,7 @@ struct AppSettingsTests {
     @Test func logLevelUpdatesTheLoggingThresholdWithoutChangingItsValue() {
         withScopedDefaults { settings in
             for level in LogLevel.allCases {
-                settings.logLevel = level
+                settings.diagnostics.logLevel = level
                 #expect(AppLog.minimumLevel == level)
                 #expect(AppLog.isEnabled == (level != .off))
             }
@@ -313,16 +313,16 @@ struct AppSettingsTests {
 
     @Test func hideLiveActivityMeetingTitleDefaultsToTrueAndPersists() {
         withScopedDefaults { settings in
-            #expect(settings.hideLiveActivityMeetingTitle == true)
-            settings.hideLiveActivityMeetingTitle = false
+            #expect(settings.capture.hideLiveActivityMeetingTitle == true)
+            settings.capture.hideLiveActivityMeetingTitle = false
             #expect(AppSettings().hideLiveActivityMeetingTitle == false)
         }
     }
 
     @Test func diagnosticReportsConsentedDefaultsToFalseAndPersists() {
         withScopedDefaults { settings in
-            #expect(settings.diagnosticReportsConsented == false)
-            settings.diagnosticReportsConsented = true
+            #expect(settings.diagnostics.diagnosticReportsConsented == false)
+            settings.diagnostics.diagnosticReportsConsented = true
             #expect(AppSettings().diagnosticReportsConsented == true)
         }
     }

@@ -204,7 +204,7 @@ struct KurnApp: App {
                 .onOpenURL { incomingFiles.receive($0) }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     OperationLogStore.recordScenePhase(phase)
-                    if phase == .active { settings.endVerboseLoggingIfExpired() }
+                    if phase == .active { settings.diagnostics.endVerboseLoggingIfExpired() }
                     // A background-only launch while locked, or a launch that
                     // failed to open, gets one retry attempt per activation —
                     // this is what lets an app that started in

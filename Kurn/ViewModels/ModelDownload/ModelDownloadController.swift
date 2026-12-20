@@ -228,7 +228,7 @@ final class ModelDownloadController {
     func setLiveTranscriptionEnabled(_ enabled: Bool, settings: AppSettings) {
         guard !isDownloading else { return }
         if interceptFluidAudioLive(enabled, settings: settings) { return }
-        settings.liveTranscriptionEnabled = enabled
+        settings.capture.liveTranscriptionEnabled = enabled
     }
 
     // MARK: - Confirmed downloads
@@ -237,7 +237,7 @@ final class ModelDownloadController {
         download(.liveTranscriptionASR, recordingAs: .liveTranscription, policy: settings.pipeline.largeTransferPolicy) { [self] in
             settings.pipeline.fluidAudioASRModelsConsented = true
             if !applyPendingDefaultFluidAudioSelection(for: .liveTranscriptionASR, settings: settings) {
-                settings.liveTranscriptionEnabled = true
+                settings.capture.liveTranscriptionEnabled = true
             }
         } cleanup: { [self] in
             clearPendingFluidAudioSelection(for: .liveTranscriptionASR)
