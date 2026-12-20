@@ -462,10 +462,13 @@ empty baseline. What the review found that a text check does not catch, in the o
   `FileManager.removeIfPresent` in Infrastructure). `Infrastructure/` now names no Models/Services/Providers/Persistence/
   Settings type and the check says so: `ResourceScheduler` and `ModelDownloadConsent` are in Services/,
   `TranscriptionScheduler` in `Application/Background/`, `ModelSet` is split (enum in Models/, `isInstalled` in
-  `Services/ModelDownload/`) and `DiagnosticsSubscriber` takes its consent check as a closure. Left, in order: in `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`,
-  `ModelDownloadController`) and the pure policies (`ChatProviderPolicy`, `ChatSessionSearch`, `MeetingBulkExport`,
-  `DocumentExport`, `PlaybackScrubberLayout`) are not screen view models. Give the flat `Services/` (83 files) and
-  `Views/` (105 files) folders feature subfolders (Capture, FluidAudio, Recording, Chat, Knowledge).
+  `Services/ModelDownload/`) and `DiagnosticsSubscriber` takes its consent check as a closure. `ViewModels/` is in feature subfolders (Chat, Knowledge, Recording, ModelDownload, Export, Meeting, Recovery); what was
+  not screen state moved down (`ChatArtifactStore` to `Application/Agent/`, `DocumentExport` and `MeetingExportItem` to
+  `Services/Export/`, `AIProviderKind.supportsAgentChat` to Providers/, which used it). The app-wide owners
+  (`ChatConversationHost`, `RecordingSessionController`) stay: they own view models, which Application/ may not name.
+  The layer check reads type names only, so an extension member declared above and used below (as `supportsAgentChat`
+  was) passes it unseen. Left: give the flat `Services/` (83 files) and `Views/` (105 files) folders feature subfolders
+  (Capture, FluidAudio, Recording, Chat, Knowledge).
 - **Split `AppSettings`** (~1,440 lines in 12 extensions, `@MainActor`, read by six services) into stores per subject,
   handing services `Sendable` value slices as `PipelineConfiguration` already does.
 - **Inject the process-wide singletons** (`KeychainManager.shared`, `ProviderCircuitBreaker`, `ModelContextWindowStore`,
