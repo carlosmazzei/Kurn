@@ -192,7 +192,7 @@ extension MeetingDetailView {
 
     /// Whether the overflow menu should offer a wiki action at all — needs a
     /// transcript to condense and a usable provider, same gate
-    /// `TranscriptionCoordinator.shouldGenerateWiki` uses for the automatic
+    /// `PostTranscriptionWork.shouldGenerateWiki` uses for the automatic
     /// post-transcription pass. Deliberately not also gated on
     /// `settings.wikiEnabled`: a meeting missing its wiki because generation
     /// was off (or blocked) when it transcribed should still be one tap away

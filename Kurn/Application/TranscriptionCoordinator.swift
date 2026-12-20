@@ -42,13 +42,6 @@ final class TranscriptionCoordinator {
     private(set) var transcribingIDs: Set<UUID> = []
     /// Active pipeline phase per recording, so the UI can show the current stage.
     private(set) var phases: [UUID: TranscriptionPhase] = [:]
-    /// Best-effort work still running after a transcript has already been saved.
-    /// Kept separate from `phases` so the recording can honestly show `.done`
-    /// instead of holding the transcription bar at "Finalizing".
-    private(set) var postTranscriptionPhases: [UUID: PostTranscriptionPhase] = [:]
-    /// What each enrichment step did (OF2.3), kept after the work ends so a
-    /// failure stays readable until the person has seen it.
-    private(set) var postTranscriptionReports: [UUID: PostTranscriptionReport] = [:]
     /// Failures not tied to any one recording — a generic `persist()` save
     /// (which commits whatever is pending across the whole context, not one
     /// recording's own changes) or an explicit AI title regeneration.
@@ -81,17 +74,6 @@ final class TranscriptionCoordinator {
     /// Task handles for transcriptions started via `startTranscription`, so
     /// they can be cancelled (by the user or by the background window expiring).
     private var transcriptionTasks: [UUID: Task<Void, Never>] = [:]
-    /// Post-transcription work is intentionally unstructured relative to the
-    /// transcription task: pausing/stopping the audio pipeline no longer applies
-    /// after its transcript has been persisted.
-    private var postTranscriptionTasks: [UUID: Task<Void, Never>] = [:]
-    /// Identity guard preventing a cancelled task's deferred cleanup from
-    /// clearing a newer task registered for the same recording.
-    private var postTranscriptionRunIDs: [UUID: UUID] = [:]
-    /// Meeting associated with each post-processing task. Starting another
-    /// transcription for the same meeting cancels stale work based on the old
-    /// transcript, even when it belongs to a different recording.
-    private var postTranscriptionMeetingIDs: [UUID: UUID] = [:]
     /// Recordings being fully stopped (not just paused): on cancellation their
     /// checkpoint is cleared and status resets to `.none` instead of `.pending`.
     private var stoppingIDs: Set<UUID> = []
@@ -133,6 +115,9 @@ final class TranscriptionCoordinator {
     /// Told about each finished transcript, to time the App Store rating
     /// request. `nil` only in tests.
     let reviewPrompt: ReviewPromptCoordinator?
+    /// The enrichment that follows a saved transcript (title, index, wiki,
+    /// Knowledge) and the per-step report its recording row shows.
+    let postTranscription: PostTranscriptionWork
 
     init(
         modelContext: ModelContext,
@@ -150,6 +135,11 @@ final class TranscriptionCoordinator {
         self.wikiCoordinator = wikiCoordinator
         self.knowledgeCoordinator = knowledgeCoordinator
         self.reviewPrompt = reviewPrompt
+        self.postTranscription = PostTranscriptionWork(
+            semanticIndex: semanticIndexCoordinator,
+            wiki: wikiCoordinator,
+            knowledge: knowledgeCoordinator
+        )
         self.aiTitleCoordinator = aiTitleCoordinator
         self.transcriptionService = transcriptionService
     }
@@ -200,17 +190,13 @@ final class TranscriptionCoordinator {
     }
 
     func postTranscriptionPhase(for recording: Recording) -> PostTranscriptionPhase? {
-        postTranscriptionPhases[recording.id]
+        postTranscription.phase(for: recording.id)
     }
 
     /// The result line to show for `recording`, or nil when there is nothing to read.
     func postTranscriptionReport(for recording: Recording) -> PostTranscriptionReport? {
-        guard let report = postTranscriptionReports[recording.id], report.isVisible else { return nil }
-        return report
+        postTranscription.report(for: recording.id)
     }
-
-    /// Operation name of the enrichment run in the log and the outcome shown for it.
-    nonisolated static let postTranscriptionOperationName = "post_transcription"
 
     nonisolated static let transcriptionOperationName = "transcription"
 
@@ -234,17 +220,12 @@ final class TranscriptionCoordinator {
     /// The result to announce for `recording`, once: a failure reaches VoiceOver
     /// and the haptic a single time, not on every redraw of the row.
     func claimPostTranscriptionAnnouncement(for recording: Recording) -> OperationOutcome? {
-        guard postTranscriptionReports[recording.id]?.claimAnnouncement() == true else { return nil }
-        return postTranscriptionReports[recording.id]?.outcome(finishedAt: Date())
+        postTranscription.claimAnnouncement(for: recording.id)
     }
 
     /// The person has read the line: stop keeping it.
     func markPostTranscriptionSeen(for recording: Recording) {
-        postTranscriptionReports[recording.id]?.markSeen()
-    }
-
-    private func record(_ result: PostTranscriptionResult, _ step: PostTranscriptionStep, for recordingID: UUID) {
-        postTranscriptionReports[recordingID, default: PostTranscriptionReport()].record(result, for: step)
+        postTranscription.markSeen(for: recording.id)
     }
 
     // MARK: - Transcription
@@ -331,7 +312,7 @@ final class TranscriptionCoordinator {
         AppLog.transcription.atNotice.notice("VM: transcribe requested id=\(recordingID, privacy: .public) engine=\(config.transcription.rawValue, privacy: .public)")
         ReliabilityLog.record(ReliabilityEvent(operationID: runID, operation: Self.transcriptionOperationName, outcome: .started, subject: OperationLogStore.reference(for: recordingID)))
 
-        cancelPostTranscriptionWork(for: recording.meeting?.id)
+        postTranscription.cancel(meetingID: recording.meeting?.id)
         transcribingIDs.insert(recordingID)
         activeRecordings[recordingID] = recording
         phases[recordingID] = .preparing
@@ -470,7 +451,9 @@ final class TranscriptionCoordinator {
             appSettings?.recordTranscriptionEngineUsed(config.transcription)
             reviewPrompt?.noteSuccessfulMoment()
             if let settings = appSettings {
-                startPostTranscriptionWork(for: recording, settings: settings)
+                postTranscription.start(for: recording, settings: settings) { [weak self] meeting, settings in
+                    await self?.generateAITitle(for: meeting, settings: settings)
+                }
             }
         } catch is CancellationError {
             await drainEvents()
@@ -523,106 +506,6 @@ final class TranscriptionCoordinator {
                 subject: OperationLogStore.reference(for: recordingID)
             ))
         }
-    }
-
-    /// Continue optional enrichment after the authoritative transcript has been
-    /// persisted and the transcription task has returned to the UI. Each step is
-    /// best-effort and exposes its own state; failures never mutate transcription
-    /// status and do not prevent later steps from being attempted.
-    private func startPostTranscriptionWork(for recording: Recording, settings: AppSettings) {
-        guard let meeting = recording.meeting else { return }
-        let recordingID = recording.id
-        let meetingID = meeting.id
-        let runID = UUID()
-
-        postTranscriptionTasks[recordingID]?.cancel()
-        postTranscriptionMeetingIDs[recordingID] = meetingID
-        postTranscriptionRunIDs[recordingID] = runID
-        postTranscriptionReports[recordingID] = PostTranscriptionReport()
-        postTranscriptionTasks[recordingID] = Task { [weak self] in
-            guard let self else { return }
-            let scope = OperationScope.begin(
-                Self.postTranscriptionOperationName, subject: OperationLogStore.reference(for: recordingID)
-            )
-            defer {
-                if Task.isCancelled {
-                    scope.cancel()
-                } else if let failure = self.postTranscriptionReports[recordingID]?.failures.first {
-                    scope.fail(code: failure.code)
-                } else {
-                    scope.succeed()
-                }
-                if self.postTranscriptionRunIDs[recordingID] == runID {
-                    self.postTranscriptionPhases[recordingID] = nil
-                    self.postTranscriptionTasks[recordingID] = nil
-                    self.postTranscriptionMeetingIDs[recordingID] = nil
-                    self.postTranscriptionRunIDs[recordingID] = nil
-                }
-            }
-
-            if self.shouldGenerateAITitle(for: meeting, settings: settings) {
-                self.postTranscriptionPhases[recordingID] = .generatingTitle
-                self.record(.running, .title, for: recordingID)
-                await self.generateAITitle(for: meeting, settings: settings)
-                self.record(
-                    Task.isCancelled ? .cancelled : (meeting.aiTitle == nil ? .failed(code: "title_not_generated") : .done),
-                    .title, for: recordingID
-                )
-            }
-            guard !Task.isCancelled else { return }
-
-            if settings.semanticSearchEnabled, let semanticIndexCoordinator = self.semanticIndexCoordinator {
-                self.postTranscriptionPhases[recordingID] = .indexing
-                self.record(.running, .index, for: recordingID)
-                await semanticIndexCoordinator.index(meeting)
-                self.record(Task.isCancelled ? .cancelled : .done, .index, for: recordingID)
-            }
-            guard !Task.isCancelled else { return }
-
-            if self.shouldGenerateWiki(settings: settings),
-               let wikiCoordinator = self.wikiCoordinator {
-                self.postTranscriptionPhases[recordingID] = .generatingWiki
-                self.record(.running, .page, for: recordingID)
-                let outcome = await wikiCoordinator.generate(meeting)
-                self.record(Task.isCancelled ? .cancelled : outcome.postTranscriptionResult, .page, for: recordingID)
-            }
-            guard !Task.isCancelled else { return }
-            if settings.knowledgeEnabled, let knowledgeCoordinator = self.knowledgeCoordinator {
-                self.record(.running, .knowledge, for: recordingID)
-                let outcome = await knowledgeCoordinator.compile(meetingID: meetingID)
-                let result: PostTranscriptionResult = switch outcome {
-                case .completed: .done
-                case .deferred: .skipped(code: "deferred")
-                case .failed: .failed(code: knowledgeCoordinator.lastFailureCode ?? "knowledge_failed")
-                }
-                self.record(Task.isCancelled ? .cancelled : result, .knowledge, for: recordingID)
-            }
-        }
-    }
-
-    /// Stop enrichment based on a now-stale transcript before re-transcribing any
-    /// recording in the same meeting.
-    private func cancelPostTranscriptionWork(for meetingID: UUID?) {
-        guard let meetingID else { return }
-        let staleRecordingIDs = postTranscriptionMeetingIDs.compactMap { recordingID, candidateMeetingID in
-            candidateMeetingID == meetingID ? recordingID : nil
-        }
-        for recordingID in staleRecordingIDs {
-            postTranscriptionTasks[recordingID]?.cancel()
-            postTranscriptionPhases[recordingID] = nil
-            postTranscriptionReports[recordingID] = nil
-        }
-    }
-
-    private func shouldGenerateAITitle(for meeting: Meeting, settings: AppSettings) -> Bool {
-        meeting.aiTitle == nil
-            && meeting.hasAnyTranscript
-            && settings.aiProvider.isUsable
-    }
-
-    private func shouldGenerateWiki(settings: AppSettings) -> Bool {
-        settings.wikiEnabled
-            && settings.aiProvider.isUsable
     }
 
     /// Settle a run that ended in cancellation. Which of the two cancellation
