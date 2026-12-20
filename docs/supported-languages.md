@@ -91,7 +91,7 @@ detection still uses Parakeet v3 under its own consented setting.
 
 Language pickers warn about unsupported selections, Settings disables incompatible
 model choices, and the pipeline validates again before running (see
-`Kurn/Services/TranscriptionLanguageSupport.swift`). Auto is not a bypass for an
+`Kurn/Services/Transcription/TranscriptionLanguageSupport.swift`). Auto is not a bypass for an
 English-only model. The additional models' real-audio accuracy, speed, and
 physical-device inference/memory behavior still need validation. These choices
 cover transcription and diarization only, not TTS, Canary translation, or voice

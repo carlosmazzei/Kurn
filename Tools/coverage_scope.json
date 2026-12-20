@@ -29,12 +29,12 @@
       "maxLines": 449
     },
     {
-      "pattern": "Kurn/Services/FluidAudioDiarizer.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioDiarizer.swift",
       "reason": "Adapter: drives FluidAudio's OfflineDiarizerManager, which needs downloaded CoreML models. Labeling and progress live in KurnCore's DiarizerSegmentLabeling/ChunkProgressSampler, the rescue, smoothing, voiceprints and time budget in DiarizationFinalization (all tested).",
       "maxLines": 271
     },
     {
-      "pattern": "Kurn/Services/FluidAudioTranscriber.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioTranscriber.swift",
       "reason": "Adapter: drives FluidAudio's AsrManager, which needs downloaded CoreML models. The progress threshold, fraction clamp and transcript assembly live in KurnCore's BatchTranscriptAssembly (tested).",
       "maxLines": 114
     },
@@ -44,77 +44,77 @@
       "maxLines": 98
     },
     {
-      "pattern": "Kurn/Services/FluidAudioModelStore.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioModelStore.swift",
       "reason": "Adapter: locally loads FluidAudio's cached Parakeet models and compiles CoreML/ANE artifacts; downloads occur only through explicit consent. Load-once, coalescing and retry-after-failure live in KurnCore's CoalescedLoader (tested).",
       "maxLines": 83
     },
     {
-      "pattern": "Kurn/Services/FluidAudioASRModelRuntime+Download.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioASRModelRuntime+Download.swift",
       "reason": "Adapter: downloads, loads and releases real CoreML model bundles. Backend selection, cache requirements, progress mapping and consent/network policy remain in measured FluidAudioASRModelRuntime, FluidAudioRuntimePolicy and ModelDownloadConsent.",
       "maxLines": 60
     },
     {
-      "pattern": "Kurn/Services/FluidAudioModelTranscriber+Models.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioModelTranscriber+Models.swift",
       "reason": "Adapter: local CoreML model loading and native ASR inference require downloaded weights. Validation, backend selection and result assembly remain in measured FluidAudioRuntimePolicy, FluidAudioModelTranscriber and KurnCore timing types.",
       "maxLines": 81
     },
     {
-      "pattern": "Kurn/Services/FluidAudioAutomaticStreamingRuntime+Models.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioAutomaticStreamingRuntime+Models.swift",
       "reason": "Adapter: locally loads native EOU and multilingual streaming managers. Language, backend choice, complete-cache validation and installation policy remain in measured FluidAudioAutomaticStreamingRuntime and FluidAudioRuntimePolicy.",
       "maxLines": 30
     },
     {
-      "pattern": "Kurn/Services/FluidAudioUnifiedStreamingManager+Models.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioUnifiedStreamingManager+Models.swift",
       "reason": "Adapter: constructs and locally loads FluidAudio's native streaming model and drains its native timing buffer. Language/installation gates, buffering and lifecycle are tested in the measured FluidAudioUnifiedStreamingManager.",
       "maxLines": 27
     },
     {
-      "pattern": "Kurn/Services/FluidAudioDiarizationModelRuntime+Models.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioDiarizationModelRuntime+Models.swift",
       "reason": "Adapter: loads four real cached CoreML models and constructs the Pyannote model payload. Cache completeness, revision and PLDA decoding are tested in KurnCore's PyannoteDiarizationCache and PyannotePLDAParameters.",
       "maxLines": 42
     },
     {
-      "pattern": "Kurn/Services/FluidAudioDiarizationModelRuntime+Download.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioDiarizationModelRuntime+Download.swift",
       "reason": "Adapter: explicit consent-only loading/downloading of Pyannote and Nemotron model bundles. Selection, consent, network policy and progress mapping remain in measured controller, ModelDownloadConsent and runtime metadata types.",
       "maxLines": 40
     },
     {
-      "pattern": "Kurn/Services/FluidAudioNemotronDiarizer+Models.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioNemotronDiarizer+Models.swift",
       "reason": "Adapter: local CoreML loading, audio decoding and native streaming diarization. Installation, cancellation, failure and fallback policy remain in the measured actor; speaker timelines and budgets are tested in KurnCore.",
       "maxLines": 60
     },
     {
-      "pattern": "Kurn/Services/FluidAudioMultilingualStreamingManager.swift",
+      "pattern": "Kurn/Services/FluidAudio/FluidAudioMultilingualStreamingManager.swift",
       "reason": "Adapter: forwards the streaming protocol to a downloaded native model. Cache completeness and local-only load requirements live in measured FluidAudioAutomaticStreamingRuntime and FluidAudioRuntimePolicy. Budget grows by seven lines for local-only loading and callback wiring, not new decision logic.",
       "maxLines": 109
     },
     {
-      "pattern": "Kurn/Services/LockScreenRecordingController.swift",
+      "pattern": "Kurn/Services/RecordingControl/LockScreenRecordingController.swift",
       "reason": "Adapter: ActivityKit requests and updates a Live Activity only in a signed app on a device or simulator with activities enabled, which no test target can drive. The content state lives in RecordingSurfacePayloads (tested); what remains is the start/end ordering guard around Activity.request.",
       "maxLines": 170
     },
     {
-      "pattern": "Kurn/Services/PhoneSessionController.swift",
+      "pattern": "Kurn/Services/RecordingControl/PhoneSessionController.swift",
       "reason": "Adapter: WCSession needs a paired Watch. The application context, command decoding and replies live in RecordingSurfacePayloads, command handling in RecordingCommandRouter (both tested).",
       "maxLines": 116
     },
     {
-      "pattern": "Kurn/Services/OnDeviceTranscriber.swift",
+      "pattern": "Kurn/Services/Transcription/OnDeviceTranscriber.swift",
       "reason": "Adapter: drives SpeechAnalyzer/SpeechTranscriber, which need a downloaded Speech locale asset. Result bounds, word validation, the timeline check, progress and the no-speech decision live in KurnCore's AppleSpeechResultAssembly (tested).",
       "maxLines": 153
     },
     {
-      "pattern": "Kurn/Services/SystemLocalAuthenticator.swift",
+      "pattern": "Kurn/Services/Security/SystemLocalAuthenticator.swift",
       "reason": "Adapter: LAContext presents Face ID/Touch ID/passcode, which needs an enrolled device credential. RecordingAccessGate's coalescing, relock and error mapping are tested through a stub authenticator.",
       "maxLines": 32
     },
     {
-      "pattern": "Kurn/Services/CaptureAudioSession.swift",
+      "pattern": "Kurn/Services/Capture/CaptureAudioSession.swift",
       "reason": "Adapter: configures the shared AVAudioSession, whose inputs and ports need real audio hardware. Input choice, category, polar-pattern order and activation retry live in CaptureInputSelection/SessionActivationRetry (tested).",
       "maxLines": 113
     },
     {
-      "pattern": "Kurn/Services/AVFoundationCaptureEngine.swift",
+      "pattern": "Kurn/Services/Capture/AVFoundationCaptureEngine.swift",
       "reason": "Adapter: AVAudioEngine input tap and session notifications need a microphone. Notification decoding and the output file's format and fallback live in AudioCaptureEvent/CaptureOutputFile (tested); the recorder runs against FakeAudioCaptureEngine.",
       "maxLines": 155
     },
@@ -134,7 +134,7 @@
       "maxLines": 118
     },
     {
-      "pattern": "Kurn/Services/PhotoCaptureController.swift",
+      "pattern": "Kurn/Services/Media/PhotoCaptureController.swift",
       "reason": "Adapter: drives AVCaptureSession/AVCapturePhotoOutput, and the simulator has no camera. The flash and timer choices, which lens buttons to offer, the zoom clamp, the exposure mapping and the control rotation live in PhotoFlashMode.swift (PhotoFlashMode, PhotoTimer, PhotoZoom, PhotoExposure, PhotoControlRotation; tested). Budget raised from 153 for lens switching, camera flip and exposure bias, each a thin AVCaptureDevice call.",
       "maxLines": 270
     },
@@ -144,7 +144,7 @@
       "maxLines": 111
     },
     {
-      "pattern": "Kurn/Services/UserNotificationCaptureAlerts.swift",
+      "pattern": "Kurn/Services/Capture/UserNotificationCaptureAlerts.swift",
       "reason": "Adapter: UNUserNotificationCenter posts to the system notification centre, which no test target can observe. Which alert to post and when lives in CaptureContinuityGuard (tested against a fake poster); the alert texts and identifiers live in CaptureAlert.",
       "maxLines": 30
     }

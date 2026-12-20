@@ -467,8 +467,11 @@ empty baseline. What the review found that a text check does not catch, in the o
   `Services/Export/`, `AIProviderKind.supportsAgentChat` to Providers/, which used it). The app-wide owners
   (`ChatConversationHost`, `RecordingSessionController`) stay: they own view models, which Application/ may not name.
   The layer check reads type names only, so an extension member declared above and used below (as `supportsAgentChat`
-  was) passes it unseen. Left: give the flat `Services/` (83 files) and `Views/` (105 files) folders feature subfolders
-  (Capture, FluidAudio, Recording, Chat, Knowledge).
+  was) passes it unseen. `Services/` and `Views/` are in feature subfolders too (Services: Capture, Storage,
+  RecordingControl, FluidAudio, ModelDownload, SherpaOnnx, Transcription, Generation, Search, Media, Security, Playback,
+  Library, beside the existing Pipeline, Enhancement, Embedding, Export, Recovery and Speech; Views: Chat, Knowledge,
+  MeetingDetail, MeetingsList, Library, Recording, Security, Settings, Shared). `ResourceScheduler` and the Watch wire
+  contract (`WatchSessionProtocol`, a file the watch target names by path) stay at the root of `Services/`.
 - **Split `AppSettings`** (~1,440 lines in 12 extensions, `@MainActor`, read by six services) into stores per subject,
   handing services `Sendable` value slices as `PipelineConfiguration` already does.
 - **Inject the process-wide singletons** (`KeychainManager.shared`, `ProviderCircuitBreaker`, `ModelContextWindowStore`,

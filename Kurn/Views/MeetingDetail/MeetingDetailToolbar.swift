@@ -4,7 +4,7 @@
 //
 //  MeetingDetailView's toolbar content, split out of that file to keep it
 //  under SwiftLint's file-length limit — the same reason
-//  Views/MeetingsListToolbar.swift lives in its own file.
+//  Views/MeetingsList/MeetingsListToolbar.swift lives in its own file.
 //
 
 import SwiftUI

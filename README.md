@@ -779,14 +779,14 @@ invariants.
 
 Useful files:
 
-- `Kurn/Services/AudioRecorderService.swift`
-- `Kurn/Services/TranscriptionService.swift`
-- `Kurn/Services/LiveTranscriptionService.swift`
-- `Kurn/Services/SummaryService.swift`
-- `Kurn/Services/SpeakerDiarizer.swift`
-- `Kurn/Services/PhoneSessionController.swift`
+- `Kurn/Services/Capture/AudioRecorderService.swift`
+- `Kurn/Services/Transcription/TranscriptionService.swift`
+- `Kurn/Services/Transcription/LiveTranscriptionService.swift`
+- `Kurn/Services/Generation/SummaryService.swift`
+- `Kurn/Services/Transcription/SpeakerDiarizer.swift`
+- `Kurn/Services/RecordingControl/PhoneSessionController.swift`
 - `Kurn/Services/ModelDownload/ModelDownloadConsent.swift`
-- `Kurn/Views/SettingsView.swift`
+- `Kurn/Views/Settings/SettingsView.swift`
 - `Kurn/Services/Export/MeetingExport.swift`
 
 Before shipping:

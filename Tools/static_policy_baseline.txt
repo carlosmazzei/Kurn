@@ -26,5 +26,5 @@ fatal-error|Kurn/Services/Pipeline/STFT.swift|preconditionFailure("vDSP.Discrete
 # seams (CLAUDE.md's "Providers"/"Infrastructure" sections) — the ones
 # a new ad hoc URLSession should route through instead of duplicating.
 custom-url-session|Kurn/Providers/ProviderHTTPTransport.swift|let controlledSession = URLSession(
-custom-url-session|Kurn/Services/ModelFileDownloader.swift|let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
-custom-url-session|Kurn/Services/WhisperBackgroundUploader.swift|let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
+custom-url-session|Kurn/Services/ModelDownload/ModelFileDownloader.swift|let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+custom-url-session|Kurn/Services/Transcription/WhisperBackgroundUploader.swift|let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
