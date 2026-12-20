@@ -15,13 +15,22 @@ def write(root: Path, rel_path: str, text: str) -> None:
 class LowerLayerBoundaryTests(unittest.TestCase):
     def test_forbidden_directions(self):
         forbidden = policy.LOWER_LAYER_FORBIDDEN
-        for layer in ("Kurn/Models/", "Kurn/Providers/", "Kurn/Services/", "Kurn/Infrastructure/"):
+        for layer in (
+            "Kurn/Models/", "Kurn/Providers/", "Kurn/Services/", "Kurn/Persistence/", "Kurn/Infrastructure/",
+        ):
             with self.subTest(layer=layer):
                 self.assertIn("Kurn/Application/", forbidden[layer])
                 self.assertIn("Kurn/AppIntents/", forbidden[layer])
         self.assertIn("Kurn/Services/", forbidden["Kurn/Models/"])
         self.assertIn("Kurn/Providers/", forbidden["Kurn/Models/"])
         self.assertIn("Kurn/Services/", forbidden["Kurn/Providers/"])
+        # Persistence sits on Models: neither Models nor Providers reach up
+        # into it, and it reaches into no feature layer.
+        self.assertIn("Kurn/Persistence/", forbidden["Kurn/Models/"])
+        self.assertIn("Kurn/Persistence/", forbidden["Kurn/Providers/"])
+        self.assertIn("Kurn/Services/", forbidden["Kurn/Persistence/"])
+        self.assertIn("Kurn/Providers/", forbidden["Kurn/Persistence/"])
+        self.assertIn("Kurn/Persistence/", policy.LOWER_LAYER_DIRS)
         # Application may use every layer below it, so it is never scanned here.
         self.assertNotIn("Kurn/Application/", forbidden)
         self.assertIn(policy.LOWER_LAYER_DEPENDENCY, policy.BASELINE_CHECKS)
