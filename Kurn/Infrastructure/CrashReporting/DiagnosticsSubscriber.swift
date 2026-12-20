@@ -20,12 +20,12 @@ import Foundation
 import MetricKit
 
 final class DiagnosticsSubscriber: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
-    static let shared = DiagnosticsSubscriber()
+    private let isConsented: @Sendable () -> Bool // read at delivery time, from the app's defaults
 
-    private override init() {}
+    init(isConsented: @escaping @Sendable () -> Bool) { self.isConsented = isConsented }
 
     func didReceive(_ payloads: [MXDiagnosticPayload]) {
-        let consented = DiagnosticPayloadIntake.isConsented()
+        let consented = isConsented()
         guard consented else {
             AppLog.persistence.atNotice.notice(
                 "diagnostics: discarding \(payloads.count, privacy: .public) payload(s), not consented"

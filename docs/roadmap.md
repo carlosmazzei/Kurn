@@ -458,10 +458,11 @@ empty baseline. What the review found that a text check does not catch, in the o
   Infrastructure for the log, diagnostic and salvage exports, and salvage takes the meeting renderer as a closure.
   Recording recovery, trash, quarantine, the operation journal, `RecordingFileReferences`, `TranscriptionRecovery`
   and `CaptureReliability` are in `Services/Recovery/`; `RecordingProtection`'s legacy migration takes the quarantine
-  as a closure. Infrastructure still names `AppSettings` in `TranscriptionScheduler` and `DiagnosticPayloadIntake`; the
-  Infrastructure rule takes those along. `LibraryEraser` is in Application/ (a use case; the best-effort removal both it and the backup manager use is
-  `FileManager.removeIfPresent` in Infrastructure). Left, in order: `Infrastructure/` may name no Models/Services/Providers type and the check
-  says so. In `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`,
+  as a closure. `LibraryEraser` is in Application/ (a use case; the best-effort removal both it and the backup manager use is
+  `FileManager.removeIfPresent` in Infrastructure). `Infrastructure/` now names no Models/Services/Providers/Persistence/
+  Settings type and the check says so: `ResourceScheduler` and `ModelDownloadConsent` are in Services/,
+  `TranscriptionScheduler` in `Application/Background/`, `ModelSet` is split (enum in Models/, `isInstalled` in
+  `Services/ModelDownload/`) and `DiagnosticsSubscriber` takes its consent check as a closure. Left, in order: in `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`,
   `ModelDownloadController`) and the pure policies (`ChatProviderPolicy`, `ChatSessionSearch`, `MeetingBulkExport`,
   `DocumentExport`, `PlaybackScrubberLayout`) are not screen view models. Give the flat `Services/` (83 files) and
   `Views/` (105 files) folders feature subfolders (Capture, FluidAudio, Recording, Chat, Knowledge).

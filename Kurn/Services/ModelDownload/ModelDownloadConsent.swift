@@ -11,46 +11,6 @@
 import Foundation
 import KurnCore
 
-enum ModelSet: Sendable, Equatable {
-    case liveTranscriptionASR
-    case onDeviceASR
-    case diarization
-    case vad
-    case fluidAudioASR(FluidAudioASRModel)
-    case fluidAudioDiarization(FluidAudioDiarizationModel)
-    case fluidAudioUnifiedStreaming
-    /// whisper.cpp GGML weights. Carries the variant because, unlike the
-    /// FluidAudio sets, the user chooses which weight file to download.
-    case whisperCppASR(WhisperCppModel)
-    /// sherpa-onnx's diarization model pair (segmentation + speaker embedding
-    /// ONNX files). Brings its own downloader, unrelated to FluidAudio's —
-    /// same shape as `whisperCppASR`.
-    case sherpaOnnxDiarization
-
-    var isInstalled: Bool {
-        switch self {
-        case .whisperCppASR(let model):
-            WhisperCppModelDownloader.isInstalled(model)
-        case .sherpaOnnxDiarization:
-            SherpaOnnxModelDownloader.isInstalled
-        case .liveTranscriptionASR:
-            FluidAudioModelAvailability.automaticLive
-        case .onDeviceASR:
-            FluidAudioModelAvailability.isASRInstalled(.parakeetV3)
-        case .diarization:
-            FluidAudioModelAvailability.isDiarizationInstalled(.pyannote)
-        case .vad:
-            ModelStore.isInstalled(.vad)
-        case .fluidAudioASR(let model):
-            FluidAudioModelAvailability.isASRInstalled(model)
-        case .fluidAudioDiarization(let model):
-            FluidAudioModelAvailability.isDiarizationInstalled(model)
-        case .fluidAudioUnifiedStreaming:
-            FluidAudioModelAvailability.isUnifiedStreamingInstalled()
-        }
-    }
-}
-
 enum ModelDownloadPhase: Sendable, Equatable {
     case preparing
     case downloading

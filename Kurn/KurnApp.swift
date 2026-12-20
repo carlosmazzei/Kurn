@@ -50,6 +50,12 @@ final class KurnAppDelegate: NSObject, UIApplicationDelegate {
 
 @main
 struct KurnApp: App {
+    #if canImport(MetricKit)
+    /// Retained for the process; registered in `init`, consent read at delivery.
+    private static let diagnosticsSubscriber = DiagnosticsSubscriber(isConsented: {
+        DiagnosticPayloadIntake.isConsented(in: AppSettings.defaultDefaults)
+    })
+    #endif
     #if canImport(UIKit)
     @UIApplicationDelegateAdaptor(KurnAppDelegate.self) private var appDelegate
     #endif
@@ -177,7 +183,7 @@ struct KurnApp: App {
         // Registered unconditionally (consent is checked at delivery time in
         // DiagnosticsSubscriber.didReceive) so subscription doesn't depend on
         // AppSettings' construction order relative to this init.
-        MXMetricManager.shared.add(DiagnosticsSubscriber.shared)
+        MXMetricManager.shared.add(Self.diagnosticsSubscriber)
         #endif
         // Migrate keychain items to AfterFirstUnlock accessibility so background
         // transcription tasks (WhisperBackgroundUploader, BGProcessingTask resume)

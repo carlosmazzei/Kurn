@@ -124,6 +124,6 @@ extension TranscriptionCoordinator {
 
 #if canImport(BackgroundTasks)
 /// The background processing window drives this coordinator through the
-/// protocol its scheduler declares (Infrastructure/TranscriptionScheduler.swift).
+/// protocol its scheduler declares (Application/Background/TranscriptionScheduler.swift).
 extension TranscriptionCoordinator: BackgroundTranscriptionWork {}
 #endif

@@ -785,7 +785,7 @@ Useful files:
 - `Kurn/Services/SummaryService.swift`
 - `Kurn/Services/SpeakerDiarizer.swift`
 - `Kurn/Services/PhoneSessionController.swift`
-- `Kurn/Infrastructure/ModelDownloadConsent.swift`
+- `Kurn/Services/ModelDownload/ModelDownloadConsent.swift`
 - `Kurn/Views/SettingsView.swift`
 - `Kurn/Services/Export/MeetingExport.swift`
 
