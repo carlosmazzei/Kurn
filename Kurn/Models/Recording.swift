@@ -184,28 +184,6 @@ final class Recording {
         set { speakerVoiceprintsData = JSONStorage.encode(newValue) }
     }
 
-    /// Absolute URL of the backing audio file in the current container.
-    /// Resolves through `AudioFileStore` so the protected subdirectory is
-    /// preferred and any pre-migration leftover in Documents is still found.
-    var fileURL: URL {
-        AudioFileStore.resolveURL(fileName: fileName)
-    }
-
-    /// Re-read the backing file's size from disk. Cheap (one `stat`), so callers
-    /// that just wrote or replaced the file should always call it rather than
-    /// computing the expected size.
-    func refreshFileSize() {
-        fileSize = AudioFileStore.byteSize(fileName: fileName)
-    }
-
-    /// Whether a usable enhanced copy exists: rendered by the current tuning *and*
-    /// still on disk. The on-disk check matters because "Delete all data" and the
-    /// storage screen can remove the file without touching the row.
-    func hasEnhancedAudio(currentVersion: Int) -> Bool {
-        enhancedAudioVersion == currentVersion
-            && AudioFileStore.hasEnhancedAudio(fileName: fileName)
-    }
-
     /// Forget the enhanced copy, after deleting it or finding it stale.
     func clearEnhancedAudio() {
         enhancedAudioVersion = 0

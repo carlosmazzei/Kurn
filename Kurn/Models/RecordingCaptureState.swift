@@ -1,5 +1,15 @@
 import Foundation
 
+/// Why the recording sink stopped writing. Raised by `RecordingSink`
+/// (Services/) and stored as a `CaptureRecoveryReason`, so it lives with the
+/// capture state it maps to.
+enum AudioSinkFailure: String, Equatable, Error, Sendable {
+    case conversion = "conversion_failed"
+    case write = "write_failed"
+    case finalDrain = "final_drain_failed"
+    case stalled = "frame_progress_stalled"
+}
+
 enum RecordingCaptureState: String, Codable, Sendable {
     case preparing
     case recording

@@ -262,16 +262,16 @@ final class Meeting {
     func assembledTranscriptText() -> String {
         let groups = recordings
             .sorted { $0.recordedAt < $1.recordedAt }
-            .compactMap { recording -> SummaryService.TranscriptGroup? in
+            .compactMap { recording -> MeetingTranscriptGroup? in
                 guard let segments = recording.transcript?.segments, !segments.isEmpty else { return nil }
-                return SummaryService.TranscriptGroup(
+                return MeetingTranscriptGroup(
                     offset: startOffset(of: recording),
                     segments: segments,
                     highlights: recording.highlights,
                     photos: recording.photos
                 )
             }
-        return SummaryService.assembleTranscriptText(from: groups)
+        return MeetingTranscriptGroup.assembleText(from: groups)
     }
 
     /// Attachments in the order they were added.

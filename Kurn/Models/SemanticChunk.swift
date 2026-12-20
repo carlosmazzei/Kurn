@@ -79,8 +79,8 @@ final class SemanticChunk {
 
     /// A `Sendable` value snapshot for off-main ranking. Built on the main actor
     /// (it reads the model), then handed to `SemanticSearchService`.
-    var searchCandidate: SemanticSearchService.Candidate {
-        SemanticSearchService.Candidate(
+    var searchCandidate: SemanticSearchCandidate {
+        SemanticSearchCandidate(
             chunkID: id,
             meetingID: meeting?.id ?? UUID(),
             recordingID: recordingID,
@@ -93,4 +93,22 @@ final class SemanticChunk {
             meetingDate: meeting?.createdAt ?? .distantPast
         )
     }
+}
+
+/// A main-actor snapshot of one `SemanticChunk`, safe to rank off-main.
+struct SemanticSearchCandidate: Codable, Sendable {
+    var chunkID: UUID
+    var meetingID: UUID
+    var recordingID: UUID
+    var text: String
+    var start: TimeInterval
+    var end: TimeInterval
+    var speakerLabel: String
+    var vector: [Float]
+    /// Owning meeting's display title, read on the main actor when the
+    /// snapshot is built. Lets the library-wide chat attribute a passage to a
+    /// meeting and compare across meetings — the raw chunk carries none.
+    var meetingTitle: String = ""
+    /// Owning meeting's creation date, for the same attribution.
+    var meetingDate: Date = .distantPast
 }

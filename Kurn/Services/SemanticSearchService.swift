@@ -21,23 +21,8 @@ struct SemanticSearchService {
         self.embedder = embedder
     }
 
-    /// A main-actor snapshot of one `SemanticChunk`, safe to rank off-main.
-    struct Candidate: Codable, Sendable {
-        var chunkID: UUID
-        var meetingID: UUID
-        var recordingID: UUID
-        var text: String
-        var start: TimeInterval
-        var end: TimeInterval
-        var speakerLabel: String
-        var vector: [Float]
-        /// Owning meeting's display title, read on the main actor when the
-        /// snapshot is built. Lets the library-wide chat attribute a passage to a
-        /// meeting and compare across meetings — the raw chunk carries none.
-        var meetingTitle: String = ""
-        /// Owning meeting's creation date, for the same attribution.
-        var meetingDate: Date = .distantPast
-    }
+    /// A main-actor snapshot of one `SemanticChunk`, declared in Models/ beside it.
+    typealias Candidate = SemanticSearchCandidate
 
     /// A ranked passage, carrying enough to render a snippet and deep-link to
     /// the moment in the transcript.

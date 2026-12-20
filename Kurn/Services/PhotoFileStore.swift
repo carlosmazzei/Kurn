@@ -113,3 +113,12 @@ enum PhotoFileStore {
             }
     }
 }
+
+/// The file a `MeetingPhoto` row names, resolved here rather than in the model,
+/// so Models/ names no Services type (`lower-layer-dependency`).
+extension MeetingPhoto {
+    /// Absolute URL of the backing image file in the current container.
+    var fileURL: URL {
+        PhotoFileStore.resolveURL(fileName: fileName)
+    }
+}
