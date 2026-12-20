@@ -16,6 +16,8 @@ struct SegmentPlaybackScrubber: View {
     let onTogglePlay: () -> Void
     let onCycleRate: () -> Void
     let onToggleEnhancement: () -> Void
+    /// Closes the player: the owner stops playback and drops the card.
+    let onClose: () -> Void
 
     private var layout: PlaybackScrubberLayout {
         PlaybackScrubberLayout(currentTime: currentTime, duration: duration)
@@ -36,6 +38,16 @@ struct SegmentPlaybackScrubber: View {
                 Text(boundedCurrentTime.clockDisplay)
                 Spacer(minLength: 8)
                 Text("-\(remainingTime.clockDisplay)")
+                Button(action: onClose) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(.title3))
+                        .foregroundStyle(Theme.textTertiary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(NSLocalizedString("detail.close_player", comment: "Close player"))
+                .accessibilityIdentifier("detail.player.close")
             }
             .font(Theme.footnote)
             .monospacedDigit()
