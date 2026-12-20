@@ -68,14 +68,14 @@ final class RecorderViewModel {
     private let liveTranscriptionModelsConsented: Bool
     private let liveTranscriptionModel: FluidAudioLiveModel
     private let largeTransferPolicy: LargeTransferPolicy
-    private let hideLiveActivityMeetingTitle: Bool
     private let fileFinalizer: any RecordingFileFinalizing
     private let lifecycleSaver: any RecordingLifecycleSaving
     private var activeRecording: Recording?
     private var cancellationRequested = false
     private var micChoiceContinuation: CheckedContinuation<String?, Never>?
     private var finishAfterErrorDismissal = false
-    private let lockScreenController = LockScreenRecordingController()
+    /// The Live Activity and the Watch; built in `init`, which knows the title setting.
+    private let surfaces: RecordingSurfaceMirror
     /// Keeps the capture alive and honest once the app leaves the
     /// foreground; built last in `init`, as it calls back into this model.
     @ObservationIgnored private var continuity: CaptureContinuityGuard?
@@ -110,14 +110,13 @@ final class RecorderViewModel {
         self.liveTranscriptionModelsConsented = options.liveTranscriptionModelsConsented
         self.liveTranscriptionModel = options.liveTranscriptionModel
         self.largeTransferPolicy = options.largeTransferPolicy
-        self.hideLiveActivityMeetingTitle = options.hideLiveActivityMeetingTitle
+        self.surfaces = RecordingSurfaceMirror(hidesTitle: options.hideLiveActivityMeetingTitle) { [meeting] in meeting.title }
         self.onRecordingSaved = onRecordingSaved
         self.recorder.micPickup = options.micPickup
         self.recorder.audioBitRate = options.audioQuality.bitRate
         self.recorder.forceBuiltInMic = options.alwaysUseBuiltInMic
         self.recorder.onStateChanged = { [weak self] state, elapsed in
-            self?.lockScreenController.update(state: state, elapsed: elapsed, highlightCount: self?.recorder.highlights.count ?? 0)
-            self?.pushWatchState(state: state, elapsed: elapsed)
+            self?.surfaces.update(state: state, elapsed: elapsed, highlightCount: self?.recorder.highlights.count ?? 0)
             self?.continuity?.recorderStateChanged(state)
         }
         // Marking a highlight doesn't change `state`/`elapsed`, so
@@ -125,12 +124,11 @@ final class RecorderViewModel {
         // that re-pushes the updated count to the Lock Screen and the Watch.
         self.recorder.onHighlightAdded = { [weak self] _ in
             guard let self else { return }
-            self.lockScreenController.update(
+            self.surfaces.update(
                 state: self.recorder.state,
                 elapsed: self.recorder.elapsed,
                 highlightCount: self.recorder.highlights.count
             )
-            self.pushWatchState(state: self.recorder.state, elapsed: self.recorder.elapsed)
         }
         if options.liveTranscriptionEnabled {
             // Capture the service directly (not via `self`) so this closure,
@@ -149,7 +147,7 @@ final class RecorderViewModel {
             saveAndStop: { [weak self] in self?.stopAndSave() ?? false },
             refreshActivity: { [weak self] in
                 guard let self else { return }
-                self.lockScreenController.update(
+                self.surfaces.refreshLiveActivity(
                     state: self.recorder.state,
                     elapsed: self.recorder.elapsed,
                     highlightCount: self.recorder.highlights.count
@@ -166,26 +164,6 @@ final class RecorderViewModel {
     /// listening, or unavailable messages) even before models finish loading.
     var isLiveTranscriptionRequested: Bool { liveTranscriptionEnabled }
 
-    private func pushWatchState(state: AudioRecorderService.State, elapsed: TimeInterval) {
-        PhoneSessionController.shared.pushState(
-            state: state,
-            meetingTitle: displayTitle,
-            accumulatedElapsed: elapsed,
-            referenceDate: Date(),
-            isAvailable: state != .idle,
-            highlightCount: recorder.highlights.count
-        )
-    }
-
-    /// Meeting title shown on the Lock Screen Live Activity and the paired
-    /// Watch — both are glanceable surfaces, so both honor the same
-    /// redaction setting.
-    private var displayTitle: String {
-        hideLiveActivityMeetingTitle
-            ? NSLocalizedString("recording.live_activity.generic_title", comment: "Generic Live Activity title")
-            : meeting.title
-    }
-
     var state: AudioRecorderService.State { recorder.state }
     var level: Float { recorder.level }
     var elapsed: TimeInterval { recorder.elapsed }
@@ -193,36 +171,8 @@ final class RecorderViewModel {
     var highlightCount: Int { recorder.highlights.count }
 
     /// Name of the input the session is currently routed to, for the
-    /// recorder's "Recording · <mic>" status line. Read live from the audio
-    /// session — it changes with route switches the same way capture does.
-    var currentMicName: String? {
-        guard let input = AVAudioSession.sharedInstance().currentRoute.inputs.first else { return nil }
-        // `portName` is the user-facing route label, but some routes report
-        // the raw port-type id in it ("MicrophoneBuiltIn" on the simulator) —
-        // those get a localized name instead of echoing the id.
-        if !input.portName.isEmpty, input.portName != input.portType.rawValue {
-            return input.portName
-        }
-        return Self.localizedMicName(for: input.portType) ?? (input.portName.isEmpty ? nil : input.portName)
-    }
-
-    /// Localized stand-in for routes whose `portName` is just the type id.
-    /// `static` internal (not `private`) so `KurnTests` can drive the
-    /// per-port-type branches the simulator's single route can't produce.
-    static func localizedMicName(for portType: AVAudioSession.Port) -> String? {
-        switch portType {
-        case .builtInMic:
-            return NSLocalizedString("recorder.mic.builtin", comment: "Built-in microphone")
-        case .bluetoothHFP, .bluetoothLE:
-            return NSLocalizedString("recorder.mic.bluetooth", comment: "Bluetooth microphone")
-        case .headsetMic:
-            return NSLocalizedString("recorder.mic.headset", comment: "Headset microphone")
-        case .usbAudio:
-            return NSLocalizedString("recorder.mic.usb", comment: "USB microphone")
-        default:
-            return nil
-        }
-    }
+    /// recorder's "Recording · <mic>" status line (`MicrophoneRouteName`).
+    var currentMicName: String? { MicrophoneRouteName.current }
 
     /// When the meeting was created — the recorder's title placeholder is
     /// "Meeting at <time>" stamped with the moment capture began.
@@ -457,12 +407,7 @@ final class RecorderViewModel {
                 finalizeCapture(recording, result: result, forcedReason: .interruptedDuringCapture)
                 throw AppError.persistenceFailed(error.localizedDescription)
             }
-            lockScreenController.start(
-                title: displayTitle,
-                state: recorder.state,
-                elapsed: recorder.elapsed,
-                highlightCount: 0
-            )
+            surfaces.start(state: recorder.state, elapsed: recorder.elapsed)
             RecordingCommandRouter.shared.register(
                 onTogglePause: { [weak self] in self?.togglePause() },
                 onPause: { [weak self] in
@@ -524,43 +469,6 @@ final class RecorderViewModel {
                 "capturePhoto: write failed code=\(error.publicLogCode, privacy: .public)"
             )
             return false
-        }
-    }
-
-    /// On-device OCR (Vision) over a just-captured photo, best-effort and
-    /// off-main. Never fails the capture itself — a failure just leaves
-    /// `recognizedText` nil, same as a photo with no legible text.
-    private func recognizePhotoText(_ photo: MeetingPhoto) {
-        let photoID = photo.id
-        let url = photo.fileURL
-        Task {
-            let operationID = OperationID()
-            do {
-                let text = try await withResourceReservation(.photoTextRecognition) {
-                    await Task.detached(priority: .utility) {
-                        await PhotoTextRecognizer.recognizeText(at: url)
-                    }.value
-                }
-                let descriptor = FetchDescriptor<MeetingPhoto>(predicate: #Predicate { $0.id == photoID })
-                if let row = try? modelContext.fetch(descriptor).first {
-                    row.recognizedText = text
-                    if let saveFailure = modelContext.saveOrError() {
-                        throw saveFailure
-                    }
-                }
-                ReliabilityLog.record(ReliabilityEvent(
-                    operationID: operationID,
-                    operation: "photo_ocr",
-                    outcome: .succeeded
-                ))
-            } catch {
-                ReliabilityLog.record(ReliabilityEvent(
-                    operationID: operationID,
-                    operation: "photo_ocr",
-                    outcome: .failed,
-                    code: error.publicLogCode
-                ))
-            }
         }
     }
 
@@ -641,7 +549,7 @@ final class RecorderViewModel {
                     createdAt: capturedPhoto.createdAt
                 )
                 modelContext.insert(photo)
-                recognizePhotoText(photo)
+                PhotoTextRecognition.start(for: photo, in: modelContext)
             }
         } catch let finalizationError as RecordingFileFinalizationError {
             recording.captureState = .recoveryNeeded
@@ -716,9 +624,8 @@ final class RecorderViewModel {
 
     private func finishExternalRecordingState() {
         continuity?.end()
-        lockScreenController.end()
+        surfaces.end()
         RecordingCommandRouter.shared.unregister()
-        PhoneSessionController.shared.notifyEnded()
     }
 
     func dismissError() {
