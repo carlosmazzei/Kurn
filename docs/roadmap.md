@@ -444,11 +444,8 @@ registered in `Tools/operation_registry.json`. Open items:
 The layer check now covers the layers below the UI (`lower-layer-dependency`, see `CLAUDE.md`, "Architecture"). What it
 grandfathered, and what the review found that a text check does not catch, in the order to take them:
 
-- **Empty the `lower-layer-dependency` baseline (29 lines).** Move `ContextBudget` out of `Application/Generation` and
-  `RecordingControlAction` out of `AppIntents/` to a layer both sides may use; let `TranscriptionScheduler` and
-  `KnowledgeBackgroundScheduler` run a protocol the Application layer implements instead of naming
-  `TranscriptionCoordinator`/`KnowledgeJobQueue`; give `RecordingLauncher` a `MeetingLibrary` factory instead of a
-  `ModelContext`; take `SummaryService`'s transcript assembly, the file stores' URL resolution and
+- **Empty the `lower-layer-dependency` baseline (16 lines left).** Let `ChatDocumentEffectWriter` replay document
+  edits without naming `ChatDocumentTools`; take `SummaryService`'s transcript assembly, the file stores' URL resolution and
   `SemanticSearchService.Candidate` out of the `@Model` types (`Meeting`, `Recording`, `MeetingPhoto`,
   `MeetingAttachment`, `SemanticChunk`), and the provider types `ChatMessage`/`TokenUsage` out of `ChatSession`.
 - **Sort `Infrastructure/` and `ViewModels/` by role.** UI tokens (`Theme`, `Color+Hex`, `MotionSafeAnimation`) belong
