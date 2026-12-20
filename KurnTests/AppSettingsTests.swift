@@ -315,7 +315,7 @@ struct AppSettingsTests {
         withScopedDefaults { settings in
             #expect(settings.capture.hideLiveActivityMeetingTitle == true)
             settings.capture.hideLiveActivityMeetingTitle = false
-            #expect(AppSettings().hideLiveActivityMeetingTitle == false)
+            #expect(AppSettings().capture.hideLiveActivityMeetingTitle == false)
         }
     }
 
@@ -323,7 +323,7 @@ struct AppSettingsTests {
         withScopedDefaults { settings in
             #expect(settings.diagnostics.diagnosticReportsConsented == false)
             settings.diagnostics.diagnosticReportsConsented = true
-            #expect(AppSettings().diagnosticReportsConsented == true)
+            #expect(AppSettings().diagnostics.diagnosticReportsConsented == true)
         }
     }
 
