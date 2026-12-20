@@ -72,6 +72,9 @@ component_management:
     - component_id: views
       name: Views
       paths: [Kurn/Views/**]
+    - component_id: designsystem
+      name: DesignSystem
+      paths: [Kurn/DesignSystem/**]
     - component_id: kurncore
       name: KurnCore
       paths: [Packages/KurnCore/Sources/**]

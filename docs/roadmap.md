@@ -444,13 +444,19 @@ registered in `Tools/operation_registry.json`. Open items:
 The layer check now covers the layers below the UI (`lower-layer-dependency`, see `CLAUDE.md`, "Architecture"), with an
 empty baseline. What the review found that a text check does not catch, in the order to take them:
 
-- **Sort `Infrastructure/` and `ViewModels/` by role.** UI tokens (`Theme`, `Color+Hex`, `MotionSafeAnimation`) belong
-  with the Views; `MeetingExport`, `PDFExportRenderer` and `LibraryEraser` are features, not infrastructure. In
-  `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`, `ModelDownloadController`)
-  and the pure policies (`ChatProviderPolicy`, `ChatSessionSearch`, `MeetingBulkExport`, `DocumentExport`,
-  `PlaybackScrubberLayout`) are not screen view models. Once Infrastructure holds only utilities, extend the check to
-  edges into it. Give the flat `Services/` (83 files) and `Views/` (105 files) folders feature subfolders (Capture,
-  FluidAudio, Recording, Chat, Knowledge).
+- **Give `Infrastructure/` one role: utilities.** Measured 2026-12-20, it names Models/ types 876 times (the SwiftData
+  schemas, the chat session store, `AppSettings`), Services/ types 65 times (recording recovery and trash) and held the
+  UI tokens. Decided (owner, 2026-12-20): new layers rather than subfolders, one PR each, each with its checker
+  direction, codecov component and coverage floor. Done: `DesignSystem/` (`Theme`, colour/icon accessibility names,
+  `kurnAnimation`; only Views may name it). Left, in order: `Persistence/` (schemas V1–V7, store boot/backup/salvage,
+  the chat session store and its records); `Settings/` (`AppSettings`, `CredentialStore`, template sync; `AppSettings`
+  building `PipelineConfiguration` is the edge to invert); the export (`MeetingExport`, `MeetingExportFormat`,
+  `PDFExportRenderer`, `ExportLanguage`) and recording recovery/trash/quarantine/journal into Services/;
+  `LibraryEraser` into Application/. Then `Infrastructure/` may name no Models/Services/Providers type and the check
+  says so. In `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`,
+  `ModelDownloadController`) and the pure policies (`ChatProviderPolicy`, `ChatSessionSearch`, `MeetingBulkExport`,
+  `DocumentExport`, `PlaybackScrubberLayout`) are not screen view models. Give the flat `Services/` (83 files) and
+  `Views/` (105 files) folders feature subfolders (Capture, FluidAudio, Recording, Chat, Knowledge).
 - **Split `AppSettings`** (~1,440 lines in 12 extensions, `@MainActor`, read by six services) into stores per subject,
   handing services `Sendable` value slices as `PipelineConfiguration` already does.
 - **Inject the process-wide singletons** (`KeychainManager.shared`, `ProviderCircuitBreaker`, `ModelContextWindowStore`,
