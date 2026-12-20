@@ -8,14 +8,11 @@
 //  semantic index, wiki). Heavy work runs in the value-type services off the
 //  main actor; all model mutation happens here on the main actor.
 //
-//  It used to be `TranscriptionViewModel`, which also generated and translated
-//  summaries, and the `BGProcessingTask` runner depended on it — a lower layer
-//  reaching up into a view model to transcribe. Transcription has no screen of
-//  its own to serve: the scene and the background window drive the same runs,
-//  so it lives in Application/ and `TranscriptionScheduler` depends on it
-//  directly. Summary generation, which only the meeting screen starts, stayed
-//  behind as `SummaryViewModel`. Its state is still `@Observable` because the
-//  meeting screen renders per-recording progress straight from it.
+//  The scene and the background window drive the same runs, so it lives in
+//  Application/ (summary generation, which only the meeting screen starts, is
+//  `SummaryViewModel`); it is `@Observable` because the meeting screen renders
+//  per-recording progress from it. The enrichment after a saved transcript is
+//  `PostTranscriptionWork`.
 //
 
 import Foundation
@@ -465,7 +462,7 @@ final class TranscriptionCoordinator {
             finishCancelled(recording, id: recordingID)
         } catch let appError as AppError {
             await drainEvents()
-            if Self.isResumableCancellation(appError) {
+            if TranscriptionFailure.isResumableCancellation(appError) {
                 ReliabilityLog.record(ReliabilityEvent(
                     operationID: runID, operation: Self.transcriptionOperationName, outcome: .cancelled,
                     elapsedSeconds: Date().timeIntervalSince(startedAt),
@@ -478,7 +475,7 @@ final class TranscriptionCoordinator {
                 recording.transcriptionStatus = .failed
                 persist()
                 errorsByRecording[recordingID] = appError
-                let context = Self.logContext(for: appError)
+                let context = TranscriptionFailure.logContext(for: appError)
                 // H9 PR 22, item 5: log the content-free `logCode`, never
                 // `errorDescription` — several `AppError` cases interpolate a
                 // raw underlying error's own `localizedDescription` into
@@ -573,41 +570,6 @@ final class TranscriptionCoordinator {
         recording.speakerVoiceprints = output.speakerVoiceprints
         syncSpeakers(for: recording.meeting)
         persist()
-    }
-
-    /// Whether an `AppError` should pause transcription (→ `.pending`) rather
-    /// than fail it. Only explicit task cancellation is resumable; a timeout can
-    /// mean the provider processed a paid request whose response was lost.
-    static func isResumableCancellation(_ error: AppError) -> Bool {
-        if case .networkError(let urlError) = error {
-            return urlError.code == .cancelled
-        }
-        return false
-    }
-
-    /// A concise, log-friendly description of the failure category so logs and
-    /// bug reports can distinguish missing keys, API errors, network issues, etc.
-    private static func logContext(for error: AppError) -> String {
-        switch error {
-        case .noAPIKey(let provider):
-            return "missing API key for \(provider)"
-        case .apiError(let status, let message):
-            return "provider API error \(status): \(message)"
-        case .networkError(let urlError):
-            return "network error \(urlError.code.rawValue): \(urlError.localizedDescription)"
-        case .transcriptionFailed(let detail):
-            return "transcription engine failed: \(detail)"
-        case .audioError(let detail):
-            return "audio error: \(detail)"
-        case .decodingError(let detail):
-            return "decoding error: \(detail)"
-        case .resourceUnavailable(let detail):
-            return "resource unavailable: \(detail)"
-        case .transcriptIntegrityFailed(let reason):
-            return "integrity gate rejected output: \(reason)"
-        default:
-            return error.errorDescription ?? "unknown"
-        }
     }
 
     /// Re-transcribe every recording of a meeting, in chronological order. Each

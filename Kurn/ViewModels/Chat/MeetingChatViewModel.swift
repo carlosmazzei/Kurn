@@ -80,7 +80,7 @@ final class MeetingChatViewModel {
     /// Question turns of the loaded session whose runs were interrupted (`ChatRunRecovery`).
     private var interruptedQuestionIDs: Set<UUID> = []
     /// The session and `ChatRunRecord` of the current run, closed as `.ended` when it settles.
-    @ObservationIgnored private var runRecord: (session: ChatSession, record: ChatRunRecord)?
+    @ObservationIgnored private let runRecord = ChatRunRecordTracker()
     /// What the current run was asked, kept until it settles so a background wind-down can
     /// hand it to `pendingForegroundResume`.
     @ObservationIgnored private var currentRequest: ForegroundResume?
@@ -185,7 +185,9 @@ final class MeetingChatViewModel {
         currentRequest = ForegroundResume(question: trimmed, provider: provider, model: model)
         let token = UUID()
         runToken = token
-        beginRunRecord(token, questionTurnID: turns[turns.count - 1].id)
+        if let session, let modelContext {
+            runRecord.begin(runID: token, questionTurnID: turns[turns.count - 1].id, in: session, context: modelContext)
+        }
         // Suspension policy (NH05): a run outlives its view, so it can also outlive the
         // foreground. Hold a finite background window for it; when the system reclaims the
         // window, stop the run so it settles as an interruption (retryable question, committed
@@ -264,38 +266,7 @@ final class MeetingChatViewModel {
         runStartedAt = nil
         backgroundWindow?.end()
         backgroundWindow = nil
-        markRunRecord(.ended)
-    }
-
-    /// Writes the `.running` `ChatRunRecord` for this run into the saved session. Best effort: a
-    /// failure is reported, not fatal, since the question itself is already durable.
-    private func beginRunRecord(_ token: UUID, questionTurnID: UUID) {
-        guard let session, let modelContext else { return }
-        let record = ChatRunRecord(runID: token.uuidString, questionTurnID: questionTurnID)
-        runRecord = (session, record)
-        writeRunRecord(record, in: session, context: modelContext)
-    }
-
-    private func markRunRecord(_ state: ChatRunRecord.State) {
-        guard let current = runRecord else { return }
-        runRecord = nil
-        let target = current.session
-        guard let modelContext, !target.isDeleted, target.modelContext != nil else { return }
-        var updated = current.record
-        updated.state = state
-        writeRunRecord(updated, in: target, context: modelContext)
-    }
-
-    private func writeRunRecord(_ record: ChatRunRecord, in target: ChatSession, context: ModelContext) {
-        do {
-            try SwiftDataAgentSessionStore(context: context).put(record.record(), in: target,
-                                                                 expectedRevision: target.canonicalRevision)
-        } catch {
-            ReliabilityLog.record(ReliabilityEvent(
-                operationID: OperationID(String(record.runID.prefix(8))), operation: "meeting_chat",
-                stage: "run_record", outcome: .failed, code: "run_record_write_failed"
-            ))
-        }
+        runRecord.finish(.ended, context: modelContext)
     }
 
     /// The background window for run `token` is running out: cancel it like a user stop,
