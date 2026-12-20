@@ -74,7 +74,7 @@ struct PrivacyCloudSettingsView: View {
             title: NSLocalizedString("settings.diagnostic_reports.consent_title", comment: "Enable diagnostic reports"),
             message: NSLocalizedString("settings.diagnostic_reports.consent_message", comment: "Explains on-device diagnostic reports"),
             primaryTitle: NSLocalizedString("settings.diagnostic_reports.enable", comment: "Enable"),
-            primaryAction: { settings.diagnosticReportsConsented = true },
+            primaryAction: { settings.diagnostics.diagnosticReportsConsented = true },
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
         )
     }
@@ -176,8 +176,8 @@ struct PrivacyCloudSettingsView: View {
 
             Toggle(
                 isOn: Binding(
-                    get: { settings.hideLiveActivityMeetingTitle },
-                    set: { settings.hideLiveActivityMeetingTitle = $0 }
+                    get: { settings.capture.hideLiveActivityMeetingTitle },
+                    set: { settings.capture.hideLiveActivityMeetingTitle = $0 }
                 )
             ) {
                 SettingsRowLabel(
@@ -210,12 +210,12 @@ struct PrivacyCloudSettingsView: View {
 
             Toggle(
                 isOn: Binding(
-                    get: { settings.diagnosticReportsConsented },
+                    get: { settings.diagnostics.diagnosticReportsConsented },
                     set: { enabled in
                         if enabled {
                             showingDiagnosticReportsConsent = true
                         } else {
-                            settings.diagnosticReportsConsented = false
+                            settings.diagnostics.diagnosticReportsConsented = false
                         }
                     }
                 )
@@ -322,7 +322,7 @@ enum PrivacyCloudCopy {
     @MainActor
     static func features(using provider: AIProvider, settings: AppSettings) -> [String] {
         var names: [String] = []
-        if settings.transcriptionEngine == .whisperAPI, settings.transcriptionProvider.id == provider.id {
+        if settings.pipeline.transcriptionEngine == .whisperAPI, settings.transcriptionProvider.id == provider.id {
             names.append(text("feature.transcription"))
         }
         if settings.aiProvider.id == provider.id {

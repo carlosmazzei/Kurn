@@ -39,7 +39,7 @@ final class AudioRecorderService: NSObject {
     var audioBitRate: Int = AudioQuality.standard.bitRate
     /// When true, always select the iPhone's built-in microphone even if an
     /// external (e.g. Bluetooth) input is connected, and skip offering a
-    /// choice. Set before `start`. Mirrors `AppSettings.alwaysUseBuiltInMic`.
+    /// choice. Set before `start`. Mirrors `AppSettings.capture.alwaysUseBuiltInMic`.
     var forceBuiltInMic = false
     /// Explicit input chosen by the caller (e.g. via a microphone picker) for
     /// this recording, identified by `AVAudioSessionPortDescription.uid`. Set

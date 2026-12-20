@@ -116,7 +116,7 @@ struct ModelDownloadControllerTests {
     @Test func appleSpeechAppliesImmediately() async throws {
         try await withScopedDefaults { h in
             h.controller.selectTranscriptionEngine(.appleSpeech, settings: h.settings, transcriptionProviders: [])
-            #expect(h.settings.transcriptionEngine == .appleSpeech)
+            #expect(h.settings.pipeline.transcriptionEngine == .appleSpeech)
             #expect(!h.controller.showingBatchASRConsent)
             #expect(h.controller.pendingTranscriptionEngine == nil)
         }
@@ -124,29 +124,29 @@ struct ModelDownloadControllerTests {
 
     @Test func parakeetWithoutConsentDefersBehindTheBatchASRDialog() async throws {
         try await withScopedDefaults { h in
-            let before = h.settings.transcriptionEngine
+            let before = h.settings.pipeline.transcriptionEngine
             h.controller.selectTranscriptionEngine(.fluidAudioParakeet, settings: h.settings, transcriptionProviders: [])
             #expect(h.controller.showingBatchASRConsent)
             #expect(h.controller.pendingTranscriptionEngine == .fluidAudioParakeet)
-            #expect(h.settings.transcriptionEngine == before)
+            #expect(h.settings.pipeline.transcriptionEngine == before)
             #expect(h.downloader.calls.isEmpty)
         }
     }
 
     @Test func parakeetWithConsentAppliesWithoutADialog() async throws {
         try await withScopedDefaults { h in
-            h.settings.fluidAudioBatchASRModelsConsented = true
+            h.settings.pipeline.fluidAudioBatchASRModelsConsented = true
             h.controller.selectTranscriptionEngine(.fluidAudioParakeet, settings: h.settings, transcriptionProviders: [])
-            #expect(h.settings.transcriptionEngine == .fluidAudioParakeet)
+            #expect(h.settings.pipeline.transcriptionEngine == .fluidAudioParakeet)
             #expect(!h.controller.showingBatchASRConsent)
         }
     }
 
     @Test func whisperAPIWithoutAProviderIsIgnored() async throws {
         try await withScopedDefaults { h in
-            let before = h.settings.transcriptionEngine
+            let before = h.settings.pipeline.transcriptionEngine
             h.controller.selectTranscriptionEngine(.whisperAPI, settings: h.settings, transcriptionProviders: [])
-            #expect(h.settings.transcriptionEngine == before)
+            #expect(h.settings.pipeline.transcriptionEngine == before)
         }
     }
 
@@ -155,7 +155,7 @@ struct ModelDownloadControllerTests {
             let providers = AIProvider.defaultProviders.filter { $0.id != h.settings.transcriptionProviderID }
             let first = try #require(providers.first)
             h.controller.selectTranscriptionEngine(.whisperAPI, settings: h.settings, transcriptionProviders: providers)
-            #expect(h.settings.transcriptionEngine == .whisperAPI)
+            #expect(h.settings.pipeline.transcriptionEngine == .whisperAPI)
             #expect(h.settings.transcriptionProviderID == first.id)
         }
     }
@@ -165,15 +165,15 @@ struct ModelDownloadControllerTests {
             h.controller.selectTranscriptionEngine(.whisperCpp, settings: h.settings, transcriptionProviders: [])
             #expect(h.controller.showingWhisperCppModelChoice)
             #expect(h.controller.pendingTranscriptionEngine == .whisperCpp)
-            #expect(h.settings.transcriptionEngine != .whisperCpp)
+            #expect(h.settings.pipeline.transcriptionEngine != .whisperCpp)
         }
     }
 
     @Test func whisperCppWithInstalledWeightsAppliesImmediately() async throws {
         try await withScopedDefaults(installedWhisperCpp: [.small]) { h in
-            h.settings.whisperCppModel = .small
+            h.settings.pipeline.whisperCppModel = .small
             h.controller.selectTranscriptionEngine(.whisperCpp, settings: h.settings, transcriptionProviders: [])
-            #expect(h.settings.transcriptionEngine == .whisperCpp)
+            #expect(h.settings.pipeline.transcriptionEngine == .whisperCpp)
             #expect(!h.controller.showingWhisperCppModelChoice)
         }
     }
@@ -183,13 +183,13 @@ struct ModelDownloadControllerTests {
     @Test func selectingAnInstalledVariantAppliesAndAMissingOneAsksForConsent() async throws {
         try await withScopedDefaults(installedWhisperCpp: [.base]) { h in
             h.controller.selectWhisperCppModel(.base, settings: h.settings)
-            #expect(h.settings.whisperCppModel == .base)
+            #expect(h.settings.pipeline.whisperCppModel == .base)
             #expect(!h.controller.showingWhisperCppConsent)
 
             h.controller.selectWhisperCppModel(.largeTurbo, settings: h.settings)
             #expect(h.controller.showingWhisperCppConsent)
             #expect(h.controller.pendingWhisperCppModel == .largeTurbo)
-            #expect(h.settings.whisperCppModel == .base)
+            #expect(h.settings.pipeline.whisperCppModel == .base)
 
             h.controller.cancelWhisperCpp()
             #expect(h.controller.pendingWhisperCppModel == nil)
@@ -200,12 +200,12 @@ struct ModelDownloadControllerTests {
     @Test func choosingAnInstalledVariantFromTheChooserAppliesTheEngineToo() async throws {
         try await withScopedDefaults(installedWhisperCpp: [.small]) { h in
             h.controller.selectTranscriptionEngine(.whisperCpp, settings: h.settings, transcriptionProviders: [])
-            h.settings.whisperCppModel = .base
+            h.settings.pipeline.whisperCppModel = .base
 
             h.controller.chooseWhisperCppModel(.small, settings: h.settings)
 
-            #expect(h.settings.whisperCppModel == .small)
-            #expect(h.settings.transcriptionEngine == .whisperCpp)
+            #expect(h.settings.pipeline.whisperCppModel == .small)
+            #expect(h.settings.pipeline.transcriptionEngine == .whisperCpp)
             #expect(h.controller.pendingTranscriptionEngine == nil)
             #expect(h.downloader.calls.isEmpty)
         }
@@ -220,9 +220,9 @@ struct ModelDownloadControllerTests {
             await h.awaitDownloadSettled()
 
             #expect(h.downloader.calls == [.init(set: .whisperCppASR(.largeTurbo), policy: .wifiOnly)])
-            #expect(h.settings.whisperCppModelsConsented)
-            #expect(h.settings.whisperCppModel == .largeTurbo)
-            #expect(h.settings.transcriptionEngine == .whisperCpp)
+            #expect(h.settings.pipeline.whisperCppModelsConsented)
+            #expect(h.settings.pipeline.whisperCppModel == .largeTurbo)
+            #expect(h.settings.pipeline.transcriptionEngine == .whisperCpp)
             #expect(h.controller.pendingTranscriptionEngine == nil)
             #expect(h.controller.pendingWhisperCppModel == nil)
             #expect(h.controller.error == nil)
@@ -250,9 +250,9 @@ struct ModelDownloadControllerTests {
             #expect(h.controller.downloadProgress == ModelDownloadStatus(fractionCompleted: 0, phase: .preparing))
             await h.awaitDownloadSettled()
 
-            #expect(h.settings.fluidAudioBatchASRModelsConsented)
-            #expect(h.settings.transcriptionEngine == .fluidAudioParakeet)
-            #expect(h.settings.languageDetectionEngine == .fluidAudioLID)
+            #expect(h.settings.pipeline.fluidAudioBatchASRModelsConsented)
+            #expect(h.settings.pipeline.transcriptionEngine == .fluidAudioParakeet)
+            #expect(h.settings.pipeline.languageDetectionEngine == .fluidAudioLID)
             #expect(h.controller.pendingTranscriptionEngine == nil)
             #expect(h.controller.pendingLanguageDetectionEngine == nil)
             #expect(h.controller.downloadProgress == nil)
@@ -263,7 +263,7 @@ struct ModelDownloadControllerTests {
         try await withScopedDefaults { h in
             h.downloader.fail(with: AppError.networkPolicyRestricted)
             h.controller.selectTranscriptionEngine(.fluidAudioParakeet, settings: h.settings, transcriptionProviders: [])
-            let before = h.settings.transcriptionEngine
+            let before = h.settings.pipeline.transcriptionEngine
 
             h.controller.confirmBatchASR(settings: h.settings)
             await h.awaitDownloadSettled()
@@ -272,8 +272,8 @@ struct ModelDownloadControllerTests {
                 Issue.record("expected networkPolicyRestricted, got \(String(describing: h.controller.error))")
                 return
             }
-            #expect(!h.settings.fluidAudioBatchASRModelsConsented)
-            #expect(h.settings.transcriptionEngine == before)
+            #expect(!h.settings.pipeline.fluidAudioBatchASRModelsConsented)
+            #expect(h.settings.pipeline.transcriptionEngine == before)
             #expect(h.controller.pendingTranscriptionEngine == nil)
             #expect(!h.controller.isDownloading)
         }
@@ -291,8 +291,8 @@ struct ModelDownloadControllerTests {
                 Issue.record("expected modelDownloadFailed, got \(String(describing: h.controller.error))")
                 return
             }
-            #expect(!h.settings.fluidAudioVADModelsConsented)
-            #expect(h.settings.vadEngine == .none)
+            #expect(!h.settings.pipeline.fluidAudioVADModelsConsented)
+            #expect(h.settings.pipeline.vadEngine == .none)
         }
     }
 
@@ -312,7 +312,7 @@ struct ModelDownloadControllerTests {
     @Test func languageDetectionByTranscriberNeedsNoConsent() async throws {
         try await withScopedDefaults { h in
             h.controller.selectLanguageDetectionEngine(.byTranscriber, settings: h.settings)
-            #expect(h.settings.languageDetectionEngine == .byTranscriber)
+            #expect(h.settings.pipeline.languageDetectionEngine == .byTranscriber)
             #expect(!h.controller.showingBatchASRConsent)
         }
     }
@@ -324,7 +324,7 @@ struct ModelDownloadControllerTests {
             h.downloader.holdUntilCancelled()
             h.controller.setLiveTranscriptionEnabled(true, settings: h.settings)
             #expect(h.controller.showingASRConsent)
-            #expect(!h.settings.liveTranscriptionEnabled)
+            #expect(!h.settings.capture.liveTranscriptionEnabled)
 
             h.controller.confirmLiveTranscriptionASR(settings: h.settings)
             #expect(h.controller.downloadingModel == .liveTranscriptionASR)
@@ -335,8 +335,8 @@ struct ModelDownloadControllerTests {
             await h.awaitDownloadSettled()
 
             #expect(h.controller.error == nil)
-            #expect(!h.settings.fluidAudioASRModelsConsented)
-            #expect(!h.settings.liveTranscriptionEnabled)
+            #expect(!h.settings.pipeline.fluidAudioASRModelsConsented)
+            #expect(!h.settings.capture.liveTranscriptionEnabled)
             #expect(h.controller.downloadProgress == nil)
         }
     }
@@ -350,19 +350,19 @@ struct ModelDownloadControllerTests {
 
     @Test func liveTranscriptionWithConsentTogglesDirectly() async throws {
         try await withScopedDefaults { h in
-            h.settings.fluidAudioASRModelsConsented = true
+            h.settings.pipeline.fluidAudioASRModelsConsented = true
             h.controller.setLiveTranscriptionEnabled(true, settings: h.settings)
-            #expect(h.settings.liveTranscriptionEnabled)
+            #expect(h.settings.capture.liveTranscriptionEnabled)
             #expect(!h.controller.showingASRConsent)
             h.controller.setLiveTranscriptionEnabled(false, settings: h.settings)
-            #expect(!h.settings.liveTranscriptionEnabled)
+            #expect(!h.settings.capture.liveTranscriptionEnabled)
         }
     }
 
     @Test func expensiveNetworkPolicyIsForwardedToTheDownloader() async throws {
         try await withScopedDefaults { h in
-            h.settings.allowsExpensiveNetworkTransfers = true
-            h.settings.allowsConstrainedNetworkTransfers = false
+            h.settings.pipeline.allowsExpensiveNetworkTransfers = true
+            h.settings.pipeline.allowsConstrainedNetworkTransfers = false
             h.controller.selectVADEngine(.fluidAudio, settings: h.settings)
 
             h.controller.confirmVAD(settings: h.settings)
@@ -371,8 +371,8 @@ struct ModelDownloadControllerTests {
             let call = try #require(h.downloader.calls.first)
             #expect(call.set == .vad)
             #expect(call.policy == LargeTransferPolicy(allowsExpensiveAccess: true, allowsConstrainedAccess: false))
-            #expect(h.settings.fluidAudioVADModelsConsented)
-            #expect(h.settings.vadEngine == .fluidAudio)
+            #expect(h.settings.pipeline.fluidAudioVADModelsConsented)
+            #expect(h.settings.pipeline.vadEngine == .fluidAudio)
         }
     }
 
@@ -380,7 +380,7 @@ struct ModelDownloadControllerTests {
         try await withScopedDefaults { h in
             h.downloader.holdUntilCancelled()
             h.downloader.report([ModelDownloadStatus(fractionCompleted: 0.5, phase: .downloading)])
-            h.settings.diarizationEngine = .heuristic
+            h.settings.pipeline.diarizationEngine = .heuristic
             h.controller.selectDiarizationEngine(.fluidAudio, settings: h.settings)
             #expect(h.controller.showingDiarizationConsent)
 
@@ -392,7 +392,7 @@ struct ModelDownloadControllerTests {
 
             h.controller.cancelDownload()
             await h.awaitDownloadSettled()
-            #expect(h.settings.diarizationEngine == .heuristic)
+            #expect(h.settings.pipeline.diarizationEngine == .heuristic)
         }
     }
 
@@ -401,7 +401,7 @@ struct ModelDownloadControllerTests {
     @Test func diarizationGatesPerEngineAndCancelClearsThePendingChoice() async throws {
         try await withScopedDefaults { h in
             h.controller.selectDiarizationEngine(.heuristic, settings: h.settings)
-            #expect(h.settings.diarizationEngine == .heuristic)
+            #expect(h.settings.pipeline.diarizationEngine == .heuristic)
 
             h.controller.selectDiarizationEngine(.fluidAudio, settings: h.settings)
             #expect(h.controller.showingDiarizationConsent)
@@ -414,7 +414,7 @@ struct ModelDownloadControllerTests {
             #expect(h.controller.pendingDiarizationEngine == .sherpaOnnx)
             h.controller.cancelSherpaOnnx()
             #expect(h.controller.pendingDiarizationEngine == nil)
-            #expect(h.settings.diarizationEngine == .heuristic)
+            #expect(h.settings.pipeline.diarizationEngine == .heuristic)
 
             h.controller.confirmDiarization(settings: h.settings)
             h.controller.confirmSherpaOnnx(settings: h.settings)
@@ -424,13 +424,13 @@ struct ModelDownloadControllerTests {
 
     @Test func consentedDiarizationEnginesApplyDirectly() async throws {
         try await withScopedDefaults { h in
-            h.settings.fluidAudioDiarizationModelsConsented = true
+            h.settings.pipeline.fluidAudioDiarizationModelsConsented = true
             h.controller.selectDiarizationEngine(.fluidAudio, settings: h.settings)
-            #expect(h.settings.diarizationEngine == .fluidAudio)
+            #expect(h.settings.pipeline.diarizationEngine == .fluidAudio)
 
-            h.settings.sherpaOnnxModelsConsented = true
+            h.settings.pipeline.sherpaOnnxModelsConsented = true
             h.controller.selectDiarizationEngine(.sherpaOnnx, settings: h.settings)
-            #expect(h.settings.diarizationEngine == .sherpaOnnx)
+            #expect(h.settings.pipeline.diarizationEngine == .sherpaOnnx)
             #expect(!h.controller.showingSherpaOnnxConsent)
         }
     }
@@ -442,8 +442,8 @@ struct ModelDownloadControllerTests {
             #expect(h.controller.downloadingModel == .sherpaOnnxDiarization)
             await h.awaitDownloadSettled()
 
-            #expect(h.settings.sherpaOnnxModelsConsented)
-            #expect(h.settings.diarizationEngine == .sherpaOnnx)
+            #expect(h.settings.pipeline.sherpaOnnxModelsConsented)
+            #expect(h.settings.pipeline.diarizationEngine == .sherpaOnnx)
             #expect(h.controller.pendingDiarizationEngine == nil)
         }
     }
@@ -451,7 +451,7 @@ struct ModelDownloadControllerTests {
     @Test func vadGateAndCancel() async throws {
         try await withScopedDefaults { h in
             h.controller.selectVADEngine(.none, settings: h.settings)
-            #expect(h.settings.vadEngine == .none)
+            #expect(h.settings.pipeline.vadEngine == .none)
 
             h.controller.selectVADEngine(.fluidAudio, settings: h.settings)
             #expect(h.controller.showingVADConsent)
@@ -483,102 +483,102 @@ struct ModelDownloadControllerDeleteModelTests {
 
     @Test func deletingLiveTranscriptionModelsTurnsTheFeatureOff() async throws {
         try await withScopedDefaults { h in
-            h.settings.fluidAudioASRModelsConsented = true
-            h.settings.liveTranscriptionEnabled = true
+            h.settings.pipeline.fluidAudioASRModelsConsented = true
+            h.settings.capture.liveTranscriptionEnabled = true
             h.controller.pendingModelDeletion = installed(.liveTranscription)
 
             h.controller.deleteModel(installed(.liveTranscription), settings: h.settings)
 
-            #expect(!h.settings.liveTranscriptionEnabled)
-            #expect(!h.settings.fluidAudioASRModelsConsented)
+            #expect(!h.settings.capture.liveTranscriptionEnabled)
+            #expect(!h.settings.pipeline.fluidAudioASRModelsConsented)
             #expect(h.controller.pendingModelDeletion == nil)
         }
     }
 
     @Test func deletingOnDeviceLanguageModelsFallsBackOnlyTheDependentEngines() async throws {
         try await withScopedDefaults { h in
-            h.settings.fluidAudioBatchASRModelsConsented = true
-            h.settings.transcriptionEngine = .fluidAudioParakeet
-            h.settings.languageDetectionEngine = .fluidAudioLID
+            h.settings.pipeline.fluidAudioBatchASRModelsConsented = true
+            h.settings.pipeline.transcriptionEngine = .fluidAudioParakeet
+            h.settings.pipeline.languageDetectionEngine = .fluidAudioLID
 
             h.controller.deleteModel(installed(.onDeviceLanguage), settings: h.settings)
 
-            #expect(!h.settings.fluidAudioBatchASRModelsConsented)
-            #expect(h.settings.transcriptionEngine == .appleSpeech)
-            #expect(h.settings.languageDetectionEngine == .byTranscriber)
+            #expect(!h.settings.pipeline.fluidAudioBatchASRModelsConsented)
+            #expect(h.settings.pipeline.transcriptionEngine == .appleSpeech)
+            #expect(h.settings.pipeline.languageDetectionEngine == .byTranscriber)
 
-            h.settings.transcriptionEngine = .appleSpeech
+            h.settings.pipeline.transcriptionEngine = .appleSpeech
             h.controller.deleteModel(installed(.onDeviceLanguage), settings: h.settings)
-            #expect(h.settings.transcriptionEngine == .appleSpeech)
+            #expect(h.settings.pipeline.transcriptionEngine == .appleSpeech)
         }
     }
 
     @Test func deletingDiarizationAndSherpaModelsResetTheEngine() async throws {
         try await withScopedDefaults { h in
-            h.settings.fluidAudioDiarizationModelsConsented = true
-            h.settings.diarizationEngine = .fluidAudio
+            h.settings.pipeline.fluidAudioDiarizationModelsConsented = true
+            h.settings.pipeline.diarizationEngine = .fluidAudio
             h.controller.deleteModel(installed(.diarization), settings: h.settings)
-            #expect(!h.settings.fluidAudioDiarizationModelsConsented)
-            #expect(h.settings.diarizationEngine == .heuristic)
+            #expect(!h.settings.pipeline.fluidAudioDiarizationModelsConsented)
+            #expect(h.settings.pipeline.diarizationEngine == .heuristic)
 
-            h.settings.sherpaOnnxModelsConsented = true
-            h.settings.diarizationEngine = .sherpaOnnx
+            h.settings.pipeline.sherpaOnnxModelsConsented = true
+            h.settings.pipeline.diarizationEngine = .sherpaOnnx
             h.controller.deleteModel(installed(.sherpaOnnxDiarization), settings: h.settings)
-            #expect(!h.settings.sherpaOnnxModelsConsented)
-            #expect(h.settings.diarizationEngine == .heuristic)
+            #expect(!h.settings.pipeline.sherpaOnnxModelsConsented)
+            #expect(h.settings.pipeline.diarizationEngine == .heuristic)
 
-            h.settings.sherpaOnnxModelsConsented = true
-            h.settings.diarizationEngine = .heuristic
+            h.settings.pipeline.sherpaOnnxModelsConsented = true
+            h.settings.pipeline.diarizationEngine = .heuristic
             h.controller.deleteModel(installed(.sherpaOnnxDiarization), settings: h.settings)
-            #expect(h.settings.diarizationEngine == .heuristic)
+            #expect(h.settings.pipeline.diarizationEngine == .heuristic)
         }
     }
 
     @Test func deletingVADModelsResetsToNone() async throws {
         try await withScopedDefaults { h in
-            h.settings.fluidAudioVADModelsConsented = true
-            h.settings.vadEngine = .fluidAudio
+            h.settings.pipeline.fluidAudioVADModelsConsented = true
+            h.settings.pipeline.vadEngine = .fluidAudio
             h.controller.deleteModel(installed(.vad), settings: h.settings)
-            #expect(!h.settings.fluidAudioVADModelsConsented)
-            #expect(h.settings.vadEngine == .none)
+            #expect(!h.settings.pipeline.fluidAudioVADModelsConsented)
+            #expect(h.settings.pipeline.vadEngine == .none)
         }
     }
 
     @Test func deletingTheLastWhisperCppVariantTearsTheEngineDown() async throws {
         try await withScopedDefaults { h in
-            h.settings.whisperCppModelsConsented = true
-            h.settings.transcriptionEngine = .whisperCpp
+            h.settings.pipeline.whisperCppModelsConsented = true
+            h.settings.pipeline.transcriptionEngine = .whisperCpp
             h.controller.deleteModel(installed(.whisperCpp), settings: h.settings)
-            #expect(!h.settings.whisperCppModelsConsented)
-            #expect(h.settings.transcriptionEngine == .appleSpeech)
+            #expect(!h.settings.pipeline.whisperCppModelsConsented)
+            #expect(h.settings.pipeline.transcriptionEngine == .appleSpeech)
         }
     }
 
     @Test func deletingTheActiveWhisperCppVariantRepointsToARemainingOne() async throws {
         try await withScopedDefaults(installedWhisperCpp: [.base]) { h in
-            h.settings.whisperCppModelsConsented = true
-            h.settings.whisperCppModel = .largeTurbo
-            h.settings.transcriptionEngine = .whisperCpp
+            h.settings.pipeline.whisperCppModelsConsented = true
+            h.settings.pipeline.whisperCppModel = .largeTurbo
+            h.settings.pipeline.transcriptionEngine = .whisperCpp
 
             h.controller.deleteModel(installed(.whisperCpp), settings: h.settings)
 
-            #expect(h.settings.whisperCppModelsConsented)
-            #expect(h.settings.transcriptionEngine == .whisperCpp)
-            #expect(h.settings.whisperCppModel == .base)
+            #expect(h.settings.pipeline.whisperCppModelsConsented)
+            #expect(h.settings.pipeline.transcriptionEngine == .whisperCpp)
+            #expect(h.settings.pipeline.whisperCppModel == .base)
         }
     }
 
     @Test func deletingAnUnclaimedFolderOnlyClearsThePendingDeletion() async throws {
         try await withScopedDefaults { h in
-            let snapshot = (h.settings.transcriptionEngine, h.settings.diarizationEngine, h.settings.vadEngine)
+            let snapshot = (h.settings.pipeline.transcriptionEngine, h.settings.pipeline.diarizationEngine, h.settings.pipeline.vadEngine)
             h.controller.pendingModelDeletion = installed(nil)
 
             h.controller.deleteModel(installed(nil), settings: h.settings)
 
             #expect(h.controller.pendingModelDeletion == nil)
-            #expect(h.settings.transcriptionEngine == snapshot.0)
-            #expect(h.settings.diarizationEngine == snapshot.1)
-            #expect(h.settings.vadEngine == snapshot.2)
+            #expect(h.settings.pipeline.transcriptionEngine == snapshot.0)
+            #expect(h.settings.pipeline.diarizationEngine == snapshot.1)
+            #expect(h.settings.pipeline.vadEngine == snapshot.2)
         }
     }
 }

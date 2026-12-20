@@ -56,10 +56,10 @@ extension AppSettings {
             isRepointingSelection = false
         }
 
-        guard transcriptionEngine == .whisperAPI else { return }
+        guard pipeline.transcriptionEngine == .whisperAPI else { return }
         let transcriptionProviders = configuredTranscriptionProviders
         if transcriptionProviders.isEmpty {
-            transcriptionEngine = .appleSpeech
+            pipeline.transcriptionEngine = .appleSpeech
         } else if !transcriptionProviders.contains(where: { $0.id == transcriptionProviderID }) {
             transcriptionProviderID = transcriptionProviders[0].id
         }

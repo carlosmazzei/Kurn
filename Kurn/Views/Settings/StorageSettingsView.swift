@@ -121,7 +121,7 @@ struct StorageSettingsView: View {
             if compaction == nil {
                 compaction = RecordingCompactionViewModel(modelContext: modelContext)
             }
-            compaction?.refresh(targetBitRate: settings.audioQuality.bitRate)
+            compaction?.refresh(targetBitRate: settings.capture.audioQuality.bitRate)
             refreshStorage()
             cacheCleanupPreview = await loadCacheCleanupPreview()
             enhancedAudioBytes = await loadEnhancedAudioBytes()
@@ -179,7 +179,7 @@ struct StorageSettingsView: View {
             primaryTitle: NSLocalizedString("settings.compact", comment: "Compact recordings"),
             primaryRole: .destructive,
             primaryAction: {
-                compaction?.start(targetBitRate: settings.audioQuality.bitRate)
+                compaction?.start(targetBitRate: settings.capture.audioQuality.bitRate)
             },
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
         )

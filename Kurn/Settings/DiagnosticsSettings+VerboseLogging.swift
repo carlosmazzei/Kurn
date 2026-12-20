@@ -1,5 +1,5 @@
 //
-//  AppSettings+VerboseLogging.swift
+//  DiagnosticsSettings+VerboseLogging.swift
 //  Kurn
 //
 //  "Log everything for an hour": raises `logLevel` to debug and puts it back by
@@ -12,7 +12,7 @@
 import Foundation
 import KurnCore
 
-extension AppSettings {
+extension DiagnosticsSettings {
     /// Starts a window at `now`. Starting while one runs keeps the level the
     /// first one would restore, so extending never records "debug" as the
     /// level to return to.

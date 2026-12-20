@@ -40,8 +40,8 @@ struct RecordingSettingsView: View {
         Section {
             Picker(
                 selection: Binding(
-                    get: { settings.micPickup },
-                    set: { settings.micPickup = $0 }
+                    get: { settings.capture.micPickup },
+                    set: { settings.capture.micPickup = $0 }
                 )
             ) {
                 ForEach(MicPickup.allCases) { Text($0.displayName).tag($0) }
@@ -53,8 +53,8 @@ struct RecordingSettingsView: View {
             }
             Picker(
                 selection: Binding(
-                    get: { settings.audioQuality },
-                    set: { settings.audioQuality = $0 }
+                    get: { settings.capture.audioQuality },
+                    set: { settings.capture.audioQuality = $0 }
                 )
             ) {
                 ForEach(AudioQuality.allCases) { Text($0.displayName).tag($0) }
@@ -68,13 +68,13 @@ struct RecordingSettingsView: View {
                 NSLocalizedString("settings.audio_quality.usage", comment: "Storage per hour"),
                 value: String(
                     format: NSLocalizedString("settings.audio_quality.per_hour", comment: "Size per hour of recording"),
-                    AudioFileStore.formattedSize(settings.audioQuality.approximateBytesPerHour)
+                    AudioFileStore.formattedSize(settings.capture.audioQuality.approximateBytesPerHour)
                 )
             )
             Toggle(
                 isOn: Binding(
-                    get: { settings.alwaysUseBuiltInMic },
-                    set: { settings.alwaysUseBuiltInMic = $0 }
+                    get: { settings.capture.alwaysUseBuiltInMic },
+                    set: { settings.capture.alwaysUseBuiltInMic = $0 }
                 )
             ) {
                 SettingsRowLabel(
@@ -95,7 +95,7 @@ struct RecordingSettingsView: View {
             Toggle(
                 NSLocalizedString("settings.live_transcription", comment: "Live transcription"),
                 isOn: Binding(
-                    get: { settings.liveTranscriptionEnabled },
+                    get: { settings.capture.liveTranscriptionEnabled },
                     set: { downloads.setLiveTranscriptionEnabled($0, settings: settings) }
                 )
             )

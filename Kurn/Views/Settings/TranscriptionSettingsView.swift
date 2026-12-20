@@ -105,11 +105,11 @@ struct TranscriptionSettingsView: View {
         )
         .onAppear { cloudConsent.presentIfNeeded(settings: settings) }
         .onChange(of: settings.transcriptionProviderID) { _, _ in advancePending() }
-        .onChange(of: settings.transcriptionEngine) { _, _ in advancePending() }
-        .onChange(of: settings.fluidAudioASRModel) { _, _ in advancePending() }
-        .onChange(of: settings.fluidAudioDiarizationModel) { _, _ in advancePending() }
-        .onChange(of: settings.diarizationEngine) { _, _ in advancePending() }
-        .onChange(of: settings.vadEngine) { _, _ in advancePending() }
+        .onChange(of: settings.pipeline.transcriptionEngine) { _, _ in advancePending() }
+        .onChange(of: settings.pipeline.fluidAudioASRModel) { _, _ in advancePending() }
+        .onChange(of: settings.pipeline.fluidAudioDiarizationModel) { _, _ in advancePending() }
+        .onChange(of: settings.pipeline.diarizationEngine) { _, _ in advancePending() }
+        .onChange(of: settings.pipeline.vadEngine) { _, _ in advancePending() }
         // The gated fields change while `isDownloading` is still true (the
         // download applies them in its success block before clearing), so
         // the chain would stall without a resume once the download ends.
@@ -158,8 +158,8 @@ struct TranscriptionSettingsView: View {
                 ForEach(MeetingLanguage.allCases) { lang in
                     LanguagePickerRow(
                         language: lang,
-                        engine: settings.transcriptionEngine,
-                        fluidAudioASRModel: settings.fluidAudioASRModel
+                        engine: settings.pipeline.transcriptionEngine,
+                        fluidAudioASRModel: settings.pipeline.fluidAudioASRModel
                     ).tag(lang)
                 }
             } label: {
@@ -172,7 +172,7 @@ struct TranscriptionSettingsView: View {
             Picker(
                 NSLocalizedString("pipeline.transcription_engine", comment: "Transcription engine"),
                 selection: Binding(
-                    get: { settings.transcriptionEngine },
+                    get: { settings.pipeline.transcriptionEngine },
                     set: {
                         cloudConsent.selectEngine(
                             $0,
@@ -205,7 +205,7 @@ struct TranscriptionSettingsView: View {
 
             // Cloud transcription provider + model, chosen independently of the
             // summary provider. Only shown for the Whisper engine.
-            if settings.transcriptionEngine == .whisperAPI {
+            if settings.pipeline.transcriptionEngine == .whisperAPI {
                 Picker(
                     NSLocalizedString("settings.transcription_provider", comment: "Transcription provider"),
                     selection: Binding(
@@ -237,11 +237,11 @@ struct TranscriptionSettingsView: View {
 
             // Which GGML weight file the on-device Whisper engine loads. Each
             // variant is a separate download, so switching can trigger one.
-            if settings.transcriptionEngine == .whisperCpp {
+            if settings.pipeline.transcriptionEngine == .whisperCpp {
                 Picker(
                     NSLocalizedString("settings.whisper_cpp.model", comment: "Whisper model size"),
                     selection: Binding(
-                        get: { settings.whisperCppModel },
+                        get: { settings.pipeline.whisperCppModel },
                         set: { downloads.selectWhisperCppModel($0, settings: settings) }
                     )
                 ) {
@@ -255,7 +255,7 @@ struct TranscriptionSettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            if settings.transcriptionEngine == .fluidAudioParakeet {
+            if settings.pipeline.transcriptionEngine == .fluidAudioParakeet {
                 FluidAudioASRSettingsControls()
             }
 
@@ -278,15 +278,15 @@ struct TranscriptionSettingsView: View {
             Toggle(
                 NSLocalizedString("settings.network.allow_expensive", comment: "Allow cellular transfers"),
                 isOn: Binding(
-                    get: { settings.allowsExpensiveNetworkTransfers },
-                    set: { settings.allowsExpensiveNetworkTransfers = $0 }
+                    get: { settings.pipeline.allowsExpensiveNetworkTransfers },
+                    set: { settings.pipeline.allowsExpensiveNetworkTransfers = $0 }
                 )
             )
             Toggle(
                 NSLocalizedString("settings.network.allow_constrained", comment: "Allow Low Data Mode transfers"),
                 isOn: Binding(
-                    get: { settings.allowsConstrainedNetworkTransfers },
-                    set: { settings.allowsConstrainedNetworkTransfers = $0 }
+                    get: { settings.pipeline.allowsConstrainedNetworkTransfers },
+                    set: { settings.pipeline.allowsConstrainedNetworkTransfers = $0 }
                 )
             )
         } header: {
@@ -304,9 +304,9 @@ struct TranscriptionSettingsView: View {
             // Audio cleanup/normalization.
             Toggle(
                 isOn: Binding(
-                    get: { settings.preprocessingEngine == .standardDSP },
+                    get: { settings.pipeline.preprocessingEngine == .standardDSP },
                     set: { enabled in
-                        settings.preprocessingEngine = enabled ? .standardDSP : .none
+                        settings.pipeline.preprocessingEngine = enabled ? .standardDSP : .none
                     }
                 )
             ) {
@@ -319,7 +319,7 @@ struct TranscriptionSettingsView: View {
             // Voice-activity detection.
             Picker(
                 selection: Binding(
-                    get: { settings.vadEngine },
+                    get: { settings.pipeline.vadEngine },
                     set: { downloads.selectVADEngine($0, settings: settings) }
                 )
             ) {
@@ -335,7 +335,7 @@ struct TranscriptionSettingsView: View {
             // Language detection.
             Picker(
                 selection: Binding(
-                    get: { settings.languageDetectionEngine },
+                    get: { settings.pipeline.languageDetectionEngine },
                     set: { downloads.selectLanguageDetectionEngine($0, settings: settings) }
                 )
             ) {
@@ -361,7 +361,7 @@ struct TranscriptionSettingsView: View {
             // Speaker diarization.
             Picker(
                 selection: Binding(
-                    get: { settings.diarizationEngine },
+                    get: { settings.pipeline.diarizationEngine },
                     set: { downloads.selectDiarizationEngine($0, settings: settings) }
                 )
             ) {
@@ -374,7 +374,7 @@ struct TranscriptionSettingsView: View {
             }
             .disabled(downloads.isDownloading)
 
-            if settings.diarizationEngine == .fluidAudio {
+            if settings.pipeline.diarizationEngine == .fluidAudio {
                 FluidAudioDiarizationSettingsControls()
             }
 
@@ -384,8 +384,8 @@ struct TranscriptionSettingsView: View {
             Toggle(
                 NSLocalizedString("settings.diarization_preprocessing", comment: "Diarization audio cleanup"),
                 isOn: Binding(
-                    get: { settings.diarizationPreprocessingEnabled },
-                    set: { settings.diarizationPreprocessingEnabled = $0 }
+                    get: { settings.pipeline.diarizationPreprocessingEnabled },
+                    set: { settings.pipeline.diarizationPreprocessingEnabled = $0 }
                 )
             )
             .disabled(downloads.isDownloading)
@@ -396,11 +396,11 @@ struct TranscriptionSettingsView: View {
             // embeddings into exactly that many. Left at Auto, the engine
             // decides and the app re-clusters on its own if it collapsed.
             // Hidden for the heuristic engine, which auto-detects.
-            if settings.diarizationEngine == .fluidAudio && settings.fluidAudioDiarizationModel.supportsPinnedSpeakerCount {
+            if settings.pipeline.diarizationEngine == .fluidAudio && settings.pipeline.fluidAudioDiarizationModel.supportsPinnedSpeakerCount {
                 Stepper(
                     value: Binding(
-                        get: { settings.fluidAudioSpeakerCount },
-                        set: { settings.fluidAudioSpeakerCount = $0 }
+                        get: { settings.pipeline.fluidAudioSpeakerCount },
+                        set: { settings.pipeline.fluidAudioSpeakerCount = $0 }
                     ),
                     in: 0...10
                 ) {
@@ -408,9 +408,9 @@ struct TranscriptionSettingsView: View {
                         Text(NSLocalizedString("settings.diarization_speaker_count", comment: "Number of speakers"))
                         Spacer()
                         Text(
-                            settings.fluidAudioSpeakerCount == 0
+                            settings.pipeline.fluidAudioSpeakerCount == 0
                                 ? NSLocalizedString("settings.diarization_speaker_count_auto", comment: "Auto")
-                                : "\(settings.fluidAudioSpeakerCount)"
+                                : "\(settings.pipeline.fluidAudioSpeakerCount)"
                         )
                         .foregroundStyle(.secondary)
                     }
@@ -524,7 +524,7 @@ private extension TranscriptionSettingsView {
                let provider = settings.providers.first(where: { $0.id == providerID }) {
                 settings.setTranscriptionModel(model, for: provider)
             }
-            settings.preprocessingEngine = choice.preprocessing
+            settings.pipeline.preprocessingEngine = choice.preprocessing
             pendingPreset = nil
         }
     }

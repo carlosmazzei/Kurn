@@ -16,17 +16,17 @@ extension TranscriptionPipelineChoice {
     /// stop a preset that ignores the field from matching.
     @MainActor
     init(settings: AppSettings) {
-        engine = settings.transcriptionEngine
+        engine = settings.pipeline.transcriptionEngine
         // `asrModel` is only live while the Parakeet engine runs it; any
         // other engine leaves the stored pick inert, so it compares as `nil`.
-        asrModel = settings.transcriptionEngine == .fluidAudioParakeet
-            ? settings.fluidAudioASRModel : nil
-        diarization = settings.diarizationEngine
-        diarizationModel = settings.diarizationEngine == .fluidAudio
-            ? settings.fluidAudioDiarizationModel : nil
-        preprocessing = settings.preprocessingEngine
-        vad = settings.vadEngine
-        if settings.transcriptionEngine == .whisperAPI {
+        asrModel = settings.pipeline.transcriptionEngine == .fluidAudioParakeet
+            ? settings.pipeline.fluidAudioASRModel : nil
+        diarization = settings.pipeline.diarizationEngine
+        diarizationModel = settings.pipeline.diarizationEngine == .fluidAudio
+            ? settings.pipeline.fluidAudioDiarizationModel : nil
+        preprocessing = settings.pipeline.preprocessingEngine
+        vad = settings.pipeline.vadEngine
+        if settings.pipeline.transcriptionEngine == .whisperAPI {
             cloudProviderID = settings.transcriptionProviderID
             cloudModel = settings.transcriptionModel(for: settings.transcriptionProvider)
         } else {

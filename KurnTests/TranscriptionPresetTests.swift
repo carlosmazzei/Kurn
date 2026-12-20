@@ -85,13 +85,13 @@ struct TranscriptionPresetTests {
     @Test func basicPresetMatchesWithStaleFluidModelsStored() throws {
         let defaults = try #require(UserDefaults(suiteName: "preset-basic-\(UUID())"))
         let settings = AppSettings(defaults: defaults)
-        settings.transcriptionEngine = .appleSpeech
-        settings.diarizationEngine = .heuristic
-        settings.preprocessingEngine = .standardDSP
-        settings.vadEngine = .none
+        settings.pipeline.transcriptionEngine = .appleSpeech
+        settings.pipeline.diarizationEngine = .heuristic
+        settings.pipeline.preprocessingEngine = .standardDSP
+        settings.pipeline.vadEngine = .none
         // Stale picks from a previous FluidAudio configuration.
-        settings.fluidAudioASRModel = .parakeetV3
-        settings.fluidAudioDiarizationModel = .pyannote
+        settings.pipeline.fluidAudioASRModel = .parakeetV3
+        settings.pipeline.fluidAudioDiarizationModel = .pyannote
         #expect(TranscriptionPreset.current(settings: settings) == .basic)
     }
 
@@ -99,14 +99,14 @@ struct TranscriptionPresetTests {
     @Test func bestQualityPresetMatchesWithStaleFluidModelsStored() throws {
         let defaults = try #require(UserDefaults(suiteName: "preset-best-\(UUID())"))
         let settings = AppSettings(defaults: defaults)
-        settings.transcriptionEngine = .whisperAPI
+        settings.pipeline.transcriptionEngine = .whisperAPI
         settings.transcriptionProviderID = AIProvider.elevenLabs.id
         settings.setTranscriptionModel("scribe_v2", for: .elevenLabs)
-        settings.diarizationEngine = .transcriptionProviderNative
-        settings.preprocessingEngine = .none
-        settings.vadEngine = .fluidAudio
-        settings.fluidAudioASRModel = .parakeetV3
-        settings.fluidAudioDiarizationModel = .nemotron3
+        settings.pipeline.diarizationEngine = .transcriptionProviderNative
+        settings.pipeline.preprocessingEngine = .none
+        settings.pipeline.vadEngine = .fluidAudio
+        settings.pipeline.fluidAudioASRModel = .parakeetV3
+        settings.pipeline.fluidAudioDiarizationModel = .nemotron3
         #expect(TranscriptionPreset.current(settings: settings) == .bestQuality)
     }
 }

@@ -19,10 +19,10 @@ struct TranscriptionSchedulerPlanTests {
 
     private static func backgroundCapableSettings() -> AppSettings {
         let settings = MeetingFixtures.isolatedSettings()
-        settings.transcriptionEngine = .appleSpeech
-        settings.vadEngine = .none
-        settings.diarizationEngine = .heuristic
-        settings.languageDetectionEngine = .byTranscriber
+        settings.pipeline.transcriptionEngine = .appleSpeech
+        settings.pipeline.vadEngine = .none
+        settings.pipeline.diarizationEngine = .heuristic
+        settings.pipeline.languageDetectionEngine = .byTranscriber
         return settings
     }
 
@@ -80,7 +80,7 @@ struct TranscriptionSchedulerPlanTests {
         let busy = TestModelContainer.make()
         Self.recording(in: busy.mainContext)
         let settings = Self.backgroundCapableSettings()
-        settings.diarizationEngine = .fluidAudio
+        settings.pipeline.diarizationEngine = .fluidAudio
         #expect(TranscriptionScheduler.submissionPlan(context: busy.mainContext, settings: settings) == nil)
     }
 

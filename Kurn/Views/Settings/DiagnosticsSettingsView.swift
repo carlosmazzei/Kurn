@@ -37,7 +37,7 @@ struct DiagnosticsSettingsView: View {
             title: NSLocalizedString("settings.diagnostic_reports.consent_title", comment: "Enable diagnostic reports"),
             message: NSLocalizedString("settings.diagnostic_reports.consent_message", comment: "Explains on-device diagnostic reports"),
             primaryTitle: NSLocalizedString("settings.diagnostic_reports.enable", comment: "Enable"),
-            primaryAction: { settings.diagnosticReportsConsented = true },
+            primaryAction: { settings.diagnostics.diagnosticReportsConsented = true },
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
         )
     }
@@ -51,8 +51,8 @@ struct DiagnosticsSettingsView: View {
         Section {
             Picker(
                 selection: Binding(
-                    get: { settings.logLevel },
-                    set: { settings.logLevel = $0 }
+                    get: { settings.diagnostics.logLevel },
+                    set: { settings.diagnostics.logLevel = $0 }
                 )
             ) {
                 ForEach(LogLevel.allCases) { Text($0.displayName).tag($0) }
@@ -86,9 +86,9 @@ struct DiagnosticsSettingsView: View {
     /// "Log everything for an hour" (OF1): one row that starts the window or,
     /// while it runs, says how long is left and offers to stop it.
     @ViewBuilder private var verboseLoggingRow: some View {
-        if let window = settings.verboseLogWindow {
+        if let window = settings.diagnostics.verboseLogWindow {
             Button {
-                settings.stopVerboseLogging()
+                settings.diagnostics.stopVerboseLogging()
             } label: {
                 Label {
                     SettingsRowLabel(
@@ -104,7 +104,7 @@ struct DiagnosticsSettingsView: View {
             }
         } else {
             Button {
-                settings.startVerboseLogging()
+                settings.diagnostics.startVerboseLogging()
             } label: {
                 Label {
                     SettingsRowLabel(
@@ -122,12 +122,12 @@ struct DiagnosticsSettingsView: View {
         Section {
             Toggle(
                 isOn: Binding(
-                    get: { settings.diagnosticReportsConsented },
+                    get: { settings.diagnostics.diagnosticReportsConsented },
                     set: { enabled in
                         if enabled {
                             showingDiagnosticReportsConsent = true
                         } else {
-                            settings.diagnosticReportsConsented = false
+                            settings.diagnostics.diagnosticReportsConsented = false
                         }
                     }
                 )

@@ -13,84 +13,84 @@ extension FluidAudioModelIntegrationTests {
         installed: Bool, consented: Bool
     ) async throws {
         try await withFluidAudioDownloadHarness(installedASR: installed ? [.parakeetV3] : []) { harness in
-            harness.settings.fluidAudioBatchASRModelsConsented = consented
-            harness.settings.fluidAudioASRModel = .bark3
-            harness.settings.fluidAudioASRModelConsents = [FluidAudioASRModel.bark3.rawValue]
-            harness.settings.transcriptionEngine = .fluidAudioParakeet
+            harness.settings.pipeline.fluidAudioBatchASRModelsConsented = consented
+            harness.settings.pipeline.fluidAudioASRModel = .bark3
+            harness.settings.pipeline.fluidAudioASRModelConsents = [FluidAudioASRModel.bark3.rawValue]
+            harness.settings.pipeline.transcriptionEngine = .fluidAudioParakeet
             let entry = try harness.modelEntry(.fluidAudioASR, folders: [FluidAudioASRModel.bark3.folderName])
             harness.controller.deleteModel(entry, settings: harness.settings)
-            #expect(harness.settings.fluidAudioASRModel == .parakeetV3)
-            #expect(harness.settings.transcriptionEngine == (installed && consented ? .fluidAudioParakeet : .appleSpeech))
-            #expect(harness.settings.fluidAudioASRModelConsents.isEmpty)
-            #expect(harness.settings.fluidAudioBatchASRModelsConsented == consented)
-            #expect(harness.settings.selectedFluidAudioASRModelsConsented == consented)
+            #expect(harness.settings.pipeline.fluidAudioASRModel == .parakeetV3)
+            #expect(harness.settings.pipeline.transcriptionEngine == (installed && consented ? .fluidAudioParakeet : .appleSpeech))
+            #expect(harness.settings.pipeline.fluidAudioASRModelConsents.isEmpty)
+            #expect(harness.settings.pipeline.fluidAudioBatchASRModelsConsented == consented)
+            #expect(harness.settings.pipeline.selectedFluidAudioASRModelsConsented == consented)
             #expect(harness.script.calls.isEmpty)
         }
     }
 
     @Test func deletingAnotherASRVariantPreservesTheSelectedOneAndItsConsent() async throws {
         try await withFluidAudioDownloadHarness { harness in
-            harness.settings.fluidAudioASRModel = .phonon2
-            harness.settings.transcriptionEngine = .fluidAudioParakeet
-            harness.settings.fluidAudioASRModelConsents = [FluidAudioASRModel.bark3.rawValue, FluidAudioASRModel.phonon2.rawValue]
-            harness.settings.fluidAudioLiveModel = .nemotronUnified
-            harness.settings.fluidAudioUnifiedStreamingConsented = true
-            harness.settings.liveTranscriptionEnabled = true
+            harness.settings.pipeline.fluidAudioASRModel = .phonon2
+            harness.settings.pipeline.transcriptionEngine = .fluidAudioParakeet
+            harness.settings.pipeline.fluidAudioASRModelConsents = [FluidAudioASRModel.bark3.rawValue, FluidAudioASRModel.phonon2.rawValue]
+            harness.settings.pipeline.fluidAudioLiveModel = .nemotronUnified
+            harness.settings.pipeline.fluidAudioUnifiedStreamingConsented = true
+            harness.settings.capture.liveTranscriptionEnabled = true
             let entry = try harness.modelEntry(.fluidAudioASR, folders: [FluidAudioASRModel.bark3.folderName])
             harness.controller.deleteModel(entry, settings: harness.settings)
-            #expect(harness.settings.fluidAudioASRModel == .phonon2)
-            #expect(harness.settings.transcriptionEngine == .fluidAudioParakeet)
-            #expect(harness.settings.fluidAudioASRModelConsents == [FluidAudioASRModel.phonon2.rawValue])
-            #expect(harness.settings.fluidAudioUnifiedStreamingConsented)
-            #expect(harness.settings.liveTranscriptionEnabled)
+            #expect(harness.settings.pipeline.fluidAudioASRModel == .phonon2)
+            #expect(harness.settings.pipeline.transcriptionEngine == .fluidAudioParakeet)
+            #expect(harness.settings.pipeline.fluidAudioASRModelConsents == [FluidAudioASRModel.phonon2.rawValue])
+            #expect(harness.settings.pipeline.fluidAudioUnifiedStreamingConsented)
+            #expect(harness.settings.capture.liveTranscriptionEnabled)
         }
     }
 
     @Test func unifiedDeletionInvalidatesBothBatchAndStreamingChoices() async throws {
         try await withFluidAudioDownloadHarness { harness in
-            harness.settings.fluidAudioASRModel = .nemotronUnified
-            harness.settings.transcriptionEngine = .fluidAudioParakeet
-            harness.settings.fluidAudioASRModelConsents = [FluidAudioASRModel.nemotronUnified.rawValue]
-            harness.settings.fluidAudioLiveModel = .nemotronUnified
-            harness.settings.fluidAudioUnifiedStreamingConsented = true
-            harness.settings.liveTranscriptionEnabled = true
+            harness.settings.pipeline.fluidAudioASRModel = .nemotronUnified
+            harness.settings.pipeline.transcriptionEngine = .fluidAudioParakeet
+            harness.settings.pipeline.fluidAudioASRModelConsents = [FluidAudioASRModel.nemotronUnified.rawValue]
+            harness.settings.pipeline.fluidAudioLiveModel = .nemotronUnified
+            harness.settings.pipeline.fluidAudioUnifiedStreamingConsented = true
+            harness.settings.capture.liveTranscriptionEnabled = true
             let entry = try harness.modelEntry(.fluidAudioASR, folders: [FluidAudioASRModel.nemotronUnified.folderName])
             harness.controller.deleteModel(entry, settings: harness.settings)
-            #expect(harness.settings.fluidAudioASRModel == .parakeetV3)
-            #expect(harness.settings.transcriptionEngine == .appleSpeech)
-            #expect(harness.settings.fluidAudioASRModelConsents.isEmpty)
-            #expect(harness.settings.fluidAudioLiveModel == .automatic)
-            #expect(!harness.settings.liveTranscriptionEnabled)
-            #expect(!harness.settings.fluidAudioUnifiedStreamingConsented)
+            #expect(harness.settings.pipeline.fluidAudioASRModel == .parakeetV3)
+            #expect(harness.settings.pipeline.transcriptionEngine == .appleSpeech)
+            #expect(harness.settings.pipeline.fluidAudioASRModelConsents.isEmpty)
+            #expect(harness.settings.pipeline.fluidAudioLiveModel == .automatic)
+            #expect(!harness.settings.capture.liveTranscriptionEnabled)
+            #expect(!harness.settings.pipeline.fluidAudioUnifiedStreamingConsented)
         }
     }
 
     @Test func deletingLegacyGroupsDoesNotDisableSelectedNewVariants() async throws {
         try await withFluidAudioDownloadHarness { harness in
-            harness.settings.fluidAudioASRModel = .bark3
-            harness.settings.transcriptionEngine = .fluidAudioParakeet
-            harness.settings.fluidAudioASRModelConsents = [FluidAudioASRModel.bark3.rawValue]
-            harness.settings.languageDetectionEngine = .fluidAudioLID
-            harness.settings.fluidAudioLiveModel = .nemotronUnified
-            harness.settings.fluidAudioUnifiedStreamingConsented = true
-            harness.settings.liveTranscriptionEnabled = true
-            harness.settings.fluidAudioDiarizationModel = .nemotron3
-            harness.settings.fluidAudioNemotronModelsConsented = true
-            harness.settings.diarizationEngine = .fluidAudio
+            harness.settings.pipeline.fluidAudioASRModel = .bark3
+            harness.settings.pipeline.transcriptionEngine = .fluidAudioParakeet
+            harness.settings.pipeline.fluidAudioASRModelConsents = [FluidAudioASRModel.bark3.rawValue]
+            harness.settings.pipeline.languageDetectionEngine = .fluidAudioLID
+            harness.settings.pipeline.fluidAudioLiveModel = .nemotronUnified
+            harness.settings.pipeline.fluidAudioUnifiedStreamingConsented = true
+            harness.settings.capture.liveTranscriptionEnabled = true
+            harness.settings.pipeline.fluidAudioDiarizationModel = .nemotron3
+            harness.settings.pipeline.fluidAudioNemotronModelsConsented = true
+            harness.settings.pipeline.diarizationEngine = .fluidAudio
             for group in [ModelStore.ModelGroup.liveTranscription, .onDeviceLanguage, .diarization] {
                 let entry = try harness.modelEntry(group, folders: ["kurn-tests-missing-\(UUID().uuidString)"])
                 harness.controller.deleteModel(entry, settings: harness.settings)
             }
-            #expect(harness.settings.liveTranscriptionEnabled)
-            #expect(harness.settings.fluidAudioUnifiedStreamingConsented)
-            #expect(harness.settings.fluidAudioASRModel == .bark3)
-            #expect(harness.settings.transcriptionEngine == .fluidAudioParakeet)
-            #expect(harness.settings.languageDetectionEngine == .byTranscriber)
-            #expect(harness.settings.diarizationEngine == .fluidAudio)
-            #expect(harness.settings.fluidAudioNemotronModelsConsented)
-            #expect(harness.settings.selectedFluidAudioASRModelsConsented)
-            #expect(harness.settings.selectedFluidDiarizationConsented)
-            #expect(harness.settings.selectedFluidAudioLiveModelsConsented)
+            #expect(harness.settings.capture.liveTranscriptionEnabled)
+            #expect(harness.settings.pipeline.fluidAudioUnifiedStreamingConsented)
+            #expect(harness.settings.pipeline.fluidAudioASRModel == .bark3)
+            #expect(harness.settings.pipeline.transcriptionEngine == .fluidAudioParakeet)
+            #expect(harness.settings.pipeline.languageDetectionEngine == .byTranscriber)
+            #expect(harness.settings.pipeline.diarizationEngine == .fluidAudio)
+            #expect(harness.settings.pipeline.fluidAudioNemotronModelsConsented)
+            #expect(harness.settings.pipeline.selectedFluidAudioASRModelsConsented)
+            #expect(harness.settings.pipeline.selectedFluidDiarizationConsented)
+            #expect(harness.settings.pipeline.selectedFluidAudioLiveModelsConsented)
         }
     }
 
@@ -99,17 +99,17 @@ extension FluidAudioModelIntegrationTests {
         installed: Bool, consented: Bool
     ) async throws {
         try await withFluidAudioDownloadHarness(installedDiarization: installed ? [.pyannote] : []) { harness in
-            harness.settings.fluidAudioDiarizationModel = .nemotron3
-            harness.settings.fluidAudioNemotronModelsConsented = true
-            harness.settings.fluidAudioDiarizationModelsConsented = consented
-            harness.settings.diarizationEngine = .fluidAudio
+            harness.settings.pipeline.fluidAudioDiarizationModel = .nemotron3
+            harness.settings.pipeline.fluidAudioNemotronModelsConsented = true
+            harness.settings.pipeline.fluidAudioDiarizationModelsConsented = consented
+            harness.settings.pipeline.diarizationEngine = .fluidAudio
             let entry = try harness.modelEntry(.nemotronDiarization, folders: [FluidAudioDiarizationModel.nemotron3.folderName])
             harness.controller.deleteModel(entry, settings: harness.settings)
-            #expect(harness.settings.fluidAudioDiarizationModel == .pyannote)
-            #expect(!harness.settings.fluidAudioNemotronModelsConsented)
-            #expect(harness.settings.fluidAudioDiarizationModelsConsented == consented)
-            #expect(harness.settings.selectedFluidDiarizationConsented == consented)
-            #expect(harness.settings.diarizationEngine == (installed && consented ? .fluidAudio : .heuristic))
+            #expect(harness.settings.pipeline.fluidAudioDiarizationModel == .pyannote)
+            #expect(!harness.settings.pipeline.fluidAudioNemotronModelsConsented)
+            #expect(harness.settings.pipeline.fluidAudioDiarizationModelsConsented == consented)
+            #expect(harness.settings.pipeline.selectedFluidDiarizationConsented == consented)
+            #expect(harness.settings.pipeline.diarizationEngine == (installed && consented ? .fluidAudio : .heuristic))
         }
     }
 

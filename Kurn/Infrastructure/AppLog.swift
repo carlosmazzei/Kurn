@@ -9,7 +9,7 @@
 //  Logging is leveled. Every call site declares a severity (`debug`, `info`,
 //  `notice`, `error`, `fault`) and `AppLog.minimumLevel` gates which ones are
 //  actually emitted. The user controls the level from Settings (persisted via
-//  `AppSettings.logLevel`); `LogLevel.off` silences everything.
+//  `AppSettings.diagnostics.logLevel`); `LogLevel.off` silences everything.
 //
 //  At launch the level defaults to `.notice`, or to whatever `KURN_LOG_LEVEL`
 //  / `KURN_LOG` specify:

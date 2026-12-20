@@ -196,8 +196,8 @@ extension MeetingDetailView {
             // who never opens Settings would silently keep the fallback engine
             // forever — the new default would reach nobody. This is the one
             // moment they can see the difference it would make.
-            if settings.diarizationEngine == .fluidAudio,
-               !settings.fluidAudioDiarizationModelsConsented {
+            if settings.pipeline.diarizationEngine == .fluidAudio,
+               !settings.pipeline.fluidAudioDiarizationModelsConsented {
                 Button {
                     downloads.selectDiarizationEngine(.fluidAudio, settings: settings)
                 } label: {

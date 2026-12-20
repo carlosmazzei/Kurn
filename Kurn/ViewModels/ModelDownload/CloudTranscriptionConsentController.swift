@@ -55,7 +55,7 @@ final class CloudTranscriptionConsentController {
     func presentIfNeeded(settings: AppSettings) {
         let provider = settings.transcriptionProvider
         guard provider.isUsable else { return }
-        if settings.transcriptionEngine == .whisperAPI,
+        if settings.pipeline.transcriptionEngine == .whisperAPI,
            !settings.hasCloudTranscriptionConsent(for: provider) {
             requestConsent(for: provider, selectingEngine: .whisperAPI)
         }
@@ -66,7 +66,7 @@ final class CloudTranscriptionConsentController {
             ?? settings.transcriptionProvider
         let destination = URLComponents(string: provider.baseURLString)?.host ?? provider.displayName
         let hourlySize = ByteCountFormatter.string(
-            fromByteCount: settings.audioQuality.approximateBytesPerHour,
+            fromByteCount: settings.capture.audioQuality.approximateBytesPerHour,
             countStyle: .file
         )
         return String(

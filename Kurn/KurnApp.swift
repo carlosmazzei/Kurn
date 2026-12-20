@@ -204,7 +204,7 @@ struct KurnApp: App {
                 .onOpenURL { incomingFiles.receive($0) }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     OperationLogStore.recordScenePhase(phase)
-                    if phase == .active { settings.endVerboseLoggingIfExpired() }
+                    if phase == .active { settings.diagnostics.endVerboseLoggingIfExpired() }
                     // A background-only launch while locked, or a launch that
                     // failed to open, gets one retry attempt per activation —
                     // this is what lets an app that started in
@@ -346,8 +346,8 @@ struct KurnApp: App {
         // ("could not communicate with a helper application"), so doing it
         // here — gated to users who've selected and consented to the
         // on-device engine — keeps later transcriptions fast and reliable.
-        guard phase == .active, settings.usesFluidAudioModel else { return }
-        prewarmFluidAudioModel(policy: settings.largeTransferPolicy)
+        guard phase == .active, settings.pipeline.usesFluidAudioModel else { return }
+        prewarmFluidAudioModel(policy: settings.pipeline.largeTransferPolicy)
     }
 
     private func prewarmFluidAudioModel(policy: LargeTransferPolicy) {

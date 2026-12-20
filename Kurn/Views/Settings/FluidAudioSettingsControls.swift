@@ -26,7 +26,7 @@ struct FluidAudioASRSettingsControls: View {
         Picker(
             NSLocalizedString("settings.fluid_audio.asr_model", comment: ""),
             selection: Binding(
-                get: { settings.fluidAudioASRModel },
+                get: { settings.pipeline.fluidAudioASRModel },
                 set: { downloads.selectFluidAudioASRModel($0, settings: settings) }
             )
         ) {
@@ -43,13 +43,13 @@ struct FluidAudioASRSettingsControls: View {
         .accessibilityIdentifier("settings.fluid_audio.asr_model")
         .disabled(downloads.isDownloading)
         FluidAudioSelectedModelDownloadButton(
-            isInstalled: downloads.isFluidAudioASRInstalled(settings.fluidAudioASRModel),
+            isInstalled: downloads.isFluidAudioASRInstalled(settings.pipeline.fluidAudioASRModel),
             isSelectionEnabled: FluidAudioModelPresentation.canSelectASRModel(
-                settings.fluidAudioASRModel,
+                settings.pipeline.fluidAudioASRModel,
                 language: settings.defaultLanguage,
                 isDownloading: downloads.isDownloading
             ),
-            action: { downloads.selectFluidAudioASRModel(settings.fluidAudioASRModel, settings: settings) }
+            action: { downloads.selectFluidAudioASRModel(settings.pipeline.fluidAudioASRModel, settings: settings) }
         )
         Text(NSLocalizedString("settings.fluid_audio.asr_english_only", comment: ""))
             .font(.footnote)
@@ -57,7 +57,7 @@ struct FluidAudioASRSettingsControls: View {
         Text(NSLocalizedString("settings.fluid_audio.asr_language_footer", comment: ""))
             .font(.footnote)
             .foregroundStyle(.secondary)
-        if !settings.fluidAudioASRModel.supports(settings.defaultLanguage) {
+        if !settings.pipeline.fluidAudioASRModel.supports(settings.defaultLanguage) {
             Text(NSLocalizedString("settings.fluid_audio.asr_language_unavailable", comment: ""))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -73,7 +73,7 @@ struct FluidAudioDiarizationSettingsControls: View {
         Picker(
             NSLocalizedString("settings.fluid_audio.diarization_model", comment: ""),
             selection: Binding(
-                get: { settings.fluidAudioDiarizationModel },
+                get: { settings.pipeline.fluidAudioDiarizationModel },
                 set: { downloads.selectFluidAudioDiarizationModel($0, settings: settings) }
             )
         ) {
@@ -85,16 +85,16 @@ struct FluidAudioDiarizationSettingsControls: View {
         .accessibilityIdentifier("settings.fluid_audio.diarization_model")
         .disabled(downloads.isDownloading)
         FluidAudioSelectedModelDownloadButton(
-            isInstalled: downloads.isFluidAudioDiarizationInstalled(settings.fluidAudioDiarizationModel),
+            isInstalled: downloads.isFluidAudioDiarizationInstalled(settings.pipeline.fluidAudioDiarizationModel),
             isSelectionEnabled: !downloads.isDownloading,
-            action: { downloads.selectFluidAudioDiarizationModel(settings.fluidAudioDiarizationModel, settings: settings) }
+            action: { downloads.selectFluidAudioDiarizationModel(settings.pipeline.fluidAudioDiarizationModel, settings: settings) }
         )
-        if settings.fluidAudioDiarizationModel == .pyannote {
+        if settings.pipeline.fluidAudioDiarizationModel == .pyannote {
             Picker(
                 NSLocalizedString("settings.fluid_audio.segmentation_batch", comment: ""),
                 selection: Binding(
-                    get: { settings.fluidAudioSegmentationBatchSize },
-                    set: { settings.fluidAudioSegmentationBatchSize = $0 }
+                    get: { settings.pipeline.fluidAudioSegmentationBatchSize },
+                    set: { settings.pipeline.fluidAudioSegmentationBatchSize = $0 }
                 )
             ) {
                 ForEach(FluidAudioSegmentationBatchSize.allCases) { batchSize in
@@ -122,7 +122,7 @@ struct FluidAudioLiveSettingsControls: View {
         Picker(
             NSLocalizedString("settings.fluid_audio.live_model", comment: ""),
             selection: Binding(
-                get: { settings.fluidAudioLiveModel },
+                get: { settings.pipeline.fluidAudioLiveModel },
                 set: { downloads.selectFluidAudioLiveModel($0, settings: settings) }
             )
         ) {
@@ -140,16 +140,16 @@ struct FluidAudioLiveSettingsControls: View {
         .disabled(downloads.isDownloading)
         FluidAudioSelectedModelDownloadButton(
             isInstalled: FluidAudioModelPresentation.isLiveModelInstalled(
-                settings.fluidAudioLiveModel,
+                settings.pipeline.fluidAudioLiveModel,
                 automaticInstalled: downloads.isAutomaticFluidAudioLiveInstalled,
                 unifiedInstalled: downloads.isFluidAudioUnifiedStreamingInstalled
             ),
             isSelectionEnabled: FluidAudioModelPresentation.canSelectLiveModel(
-                settings.fluidAudioLiveModel,
+                settings.pipeline.fluidAudioLiveModel,
                 language: settings.defaultLanguage,
                 isDownloading: downloads.isDownloading
             ),
-            action: { downloads.selectFluidAudioLiveModel(settings.fluidAudioLiveModel, settings: settings) }
+            action: { downloads.selectFluidAudioLiveModel(settings.pipeline.fluidAudioLiveModel, settings: settings) }
         )
         if let guidance = FluidAudioModelPresentation.liveLanguageGuidance(.nemotronUnified, language: settings.defaultLanguage) {
             Text(verbatim: guidance)

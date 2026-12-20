@@ -42,8 +42,8 @@ extension AppSettings {
         removeCloudTranscriptionConsent(destination)
         // Fall back to on-device transcription rather than leave an engine
         // selected that can no longer upload.
-        if transcriptionEngine == .whisperAPI, cloudConsentDestination(for: transcriptionProvider) == destination {
-            transcriptionEngine = .appleSpeech
+        if pipeline.transcriptionEngine == .whisperAPI, cloudConsentDestination(for: transcriptionProvider) == destination {
+            pipeline.transcriptionEngine = .appleSpeech
         }
     }
 
