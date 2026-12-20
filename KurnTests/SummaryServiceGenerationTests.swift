@@ -321,11 +321,12 @@ struct SummaryServiceGenerationTests {
 
     @Test func translationRetriesOnceWhenTheSectionCountChanges() async throws {
         let counter = FallbackCounter()
+        let source = sections
         let llm = ScriptedLLMProvider { _, _ in
             counter.bump()
             return counter.value == 1
                 ? SummaryResult(sections: [SummarySection(title: "Uma só")])
-                : SummaryResult(sections: sections.map { SummarySection(title: "T \($0.title)") })
+                : SummaryResult(sections: source.map { SummarySection(title: "T \($0.title)") })
         }
         let result = try await service(llm).translate(sections: sections, to: .french, provider: .openAI, model: "m")
         #expect(result.sections.count == sections.count)
