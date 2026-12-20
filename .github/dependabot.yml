@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: "weekly"
     labels: ["dependencies"]
+    groups:
+      # init and analyze must run the same version, or analyze fails with
+      # "Loaded a configuration file for version ..." — update them together.
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
 
   - package-ecosystem: "bundler"
     directory: "/"
