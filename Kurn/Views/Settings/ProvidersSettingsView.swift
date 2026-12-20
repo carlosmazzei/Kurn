@@ -12,6 +12,7 @@ import SwiftUI
 
 struct ProvidersSettingsView: View {
     @Environment(AppSettings.self) private var settings
+    @Environment(\.providerCircuitBreaker) private var circuitBreaker
 
     @State private var showingAddProvider = false
     @State private var keychainError: AppError?
@@ -32,7 +33,7 @@ struct ProvidersSettingsView: View {
                                 // another chance instead of leaving them
                                 // blocked forever waiting for an explicit
                                 // retry that title generation never sends.
-                                Task { await ProviderCircuitBreaker.shared.reset(providerID: updated.id) }
+                                Task { await circuitBreaker.reset(providerID: updated.id) }
                             },
                             onDelete: { settings.removeProvider(provider) }
                         )

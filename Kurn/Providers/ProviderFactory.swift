@@ -61,7 +61,11 @@ enum ProviderFactory {
     /// on-device provider is selected but `SystemLanguageModel` can't run —
     /// both fail the same way a missing dependency fails today, so every
     /// existing call site's error handling covers this with no changes.
-    static func summaryProvider(for provider: AIProvider, model: String) throws -> LLMProvider {
+    static func summaryProvider(
+        for provider: AIProvider,
+        model: String,
+        keychain: any KeychainAccessing = KeychainManager.shared
+    ) throws -> LLMProvider {
         if provider.kind == .appleOnDevice {
             if let reason = OnDeviceModelAvailability.unavailableReason {
                 AppLog.transcription.atError.error("ProviderFactory: on-device model unavailable (\(reason, privacy: .public))")
@@ -73,7 +77,7 @@ enum ProviderFactory {
         guard LLMHTTP.isValidBaseURL(provider.baseURLString) else {
             throw AppError.invalidProviderURL
         }
-        let key = KeychainManager.shared.value(for: provider.keychainAccount) ?? ""
+        let key = keychain.value(for: provider.keychainAccount) ?? ""
         do {
             try LLMHTTP.requireAPIKey(key, provider: provider)
         } catch {
@@ -109,12 +113,13 @@ enum ProviderFactory {
     static func whisperProvider(
         for provider: AIProvider,
         model: String,
-        transferPolicy: LargeTransferPolicy = .wifiOnly
+        transferPolicy: LargeTransferPolicy = .wifiOnly,
+        keychain: any KeychainAccessing = KeychainManager.shared
     ) throws -> any TranscriptionProvider {
         guard LLMHTTP.isValidBaseURL(provider.baseURLString) else {
             throw AppError.invalidProviderURL
         }
-        let key = KeychainManager.shared.value(for: provider.keychainAccount) ?? ""
+        let key = keychain.value(for: provider.keychainAccount) ?? ""
         do {
             try LLMHTTP.requireAPIKey(key, provider: provider)
         } catch {

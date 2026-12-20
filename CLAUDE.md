@@ -4735,7 +4735,10 @@ UI key read and write now goes through the store: `hasKey(for:)`,
 failed, e.g. locked, read) until the next `saveKey`/`invalidate`, which bumps
 an observable `revision`. Views never call `KeychainManager` directly;
 non-UI code (`ProviderFactory`, services off the main actor) still does,
-through `AIProvider.isUsable`, because it needs the value at call time. Each
+through `AIProvider.isUsable`, because it needs the value at call time — each
+of those takes the keychain as a parameter or property defaulting to
+`KeychainManager.shared` (`keychain:`, `isUsable(in:)`), never a `.shared`
+inside its body. Each
 write also runs `AppSettings.ensureProviderSelectionsAreUsable()`
 (`AppSettings+ProviderSelection.swift`, alongside `configuredProviders` and
 its summary/transcription subsets): a key removed anywhere must never leave
