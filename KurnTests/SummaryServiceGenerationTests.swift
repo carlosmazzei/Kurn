@@ -319,6 +319,21 @@ struct SummaryServiceGenerationTests {
         }
     }
 
+    @Test func translationRetriesOnceWhenTheSectionCountChanges() async throws {
+        let counter = FallbackCounter()
+        let llm = ScriptedLLMProvider { _, _ in
+            counter.bump()
+            return counter.value == 1
+                ? SummaryResult(sections: [SummarySection(title: "Uma só")])
+                : SummaryResult(sections: sections.map { SummarySection(title: "T \($0.title)") })
+        }
+        let result = try await service(llm).translate(sections: sections, to: .french, provider: .openAI, model: "m")
+        #expect(result.sections.count == sections.count)
+        #expect(llm.summarizeCalls.count == 2)
+        let retry = try #require(llm.summarizeCalls.last)
+        #expect(retry.userPrompt.contains("exactly \(sections.count) sections"))
+    }
+
     @Test func translationThatChangesTheSectionCountFails() async {
         let llm = ScriptedLLMProvider { _, _ in SummaryResult(sections: [SummarySection(title: "Uma só")]) }
         do {

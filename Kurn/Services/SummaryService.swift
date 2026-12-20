@@ -364,12 +364,26 @@ struct SummaryService {
         around it.
         """
         let userPrompt = "Summary:\n\(Self.markdownText(from: sections, includingPhotoReferences: true))"
-        let result = try await llm.summarize(systemPrompt: system, userPrompt: userPrompt)
+        var result = try await llm.summarize(systemPrompt: system, userPrompt: userPrompt)
         guard !result.sections.isEmpty else {
             throw AppError.summaryTranslationFailed(NSLocalizedString(
                 "error.summary_translation_empty",
                 comment: "Translation returned no sections"
             ))
+        }
+        if result.sections.count != sections.count {
+            // Models sometimes merge, split or add a heading. Ask once more,
+            // naming the count, before giving up on the whole translation.
+            try Task.checkCancellation()
+            let correction = """
+            \(userPrompt)
+
+            Your previous translation had \(result.sections.count) sections, but the \
+            summary has exactly \(sections.count). Translate again with exactly \
+            \(sections.count) sections, each starting with its own "## " line, and \
+            never add a title or any other heading line.
+            """
+            result = try await llm.summarize(systemPrompt: system, userPrompt: correction)
         }
         guard result.sections.count == sections.count else {
             throw AppError.summaryTranslationFailed(NSLocalizedString(

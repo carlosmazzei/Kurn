@@ -272,16 +272,18 @@ struct SummaryTab: View {
                 )
             }
 
+            // Above the summary, not under it: a long summary pushed the line
+            // below the fold and the translation looked like it did nothing.
+            if isTranslatingSummary, let translationTargetLanguage {
+                translatingRow(to: translationTargetLanguage)
+            }
+
             if isSummarizing {
                 generatingState
             } else if let selectedSummary {
                 SummaryView(summary: selectedSummary, onShowPhoto: onShowPhoto)
             } else {
                 summaryEmptyState(canGenerate: hasAnyTranscript)
-            }
-
-            if isTranslatingSummary, let translationTargetLanguage {
-                translatingRow(to: translationTargetLanguage)
             }
         }
     }
@@ -355,26 +357,33 @@ struct SummaryTab: View {
     /// and starts from an already-visible summary, so it gets one line with a
     /// cancel glyph, nothing more.
     private func translatingRow(to language: MeetingLanguage) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             ProgressView()
-                .controlSize(.mini)
+                .controlSize(.small)
                 .accessibilityHidden(true)
             Text(String(
                 format: NSLocalizedString("detail.summary.translating_to", comment: "Translating to a language"),
                 language.displayName
             ))
-            .font(Theme.footnote)
-            .foregroundStyle(Theme.textSecondary)
+            .font(Theme.subheadline)
+            .foregroundStyle(Theme.textPrimary)
             Spacer(minLength: 0)
             Button {
                 onCancelTranslateSummary()
             } label: {
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(Theme.textTertiary)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NSLocalizedString("detail.summary.cancel_translate", comment: "Cancel translation"))
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 2)
+        .background(Theme.fill, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("summary.translating")
     }
 
     private func summaryEmptyState(canGenerate: Bool) -> some View {
