@@ -289,7 +289,7 @@ struct MeetingExportTests {
     }
 
     @Test func temporaryFileWithSuggestedNameSanitizesAndWritesText() throws {
-        let url = try MeetingExport.temporaryFile(markdown: "hello world", suggestedName: "Q&A: Sprint / Review?")
+        let url = try ExportTemporaryFile.write(markdown: "hello world", suggestedName: "Q&A: Sprint / Review?")
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
 
         #expect(url.pathExtension == "md")
@@ -301,11 +301,11 @@ struct MeetingExportTests {
     /// An export is meeting content, so its folder carries the prefix the
     /// temp-file sweep removes once the share sheet is long done with it.
     @Test func exportFoldersAreSweptByTheTempFileCleaner() throws {
-        let url = try MeetingExport.temporaryFile(markdown: "notes", suggestedName: "Notes")
+        let url = try ExportTemporaryFile.write(markdown: "notes", suggestedName: "Notes")
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
 
-        #expect(url.deletingLastPathComponent().lastPathComponent.hasPrefix(MeetingExport.exportDirectoryPrefix))
-        #expect(TempFileCleaner.prefixes.contains(MeetingExport.exportDirectoryPrefix))
+        #expect(url.deletingLastPathComponent().lastPathComponent.hasPrefix(ExportTemporaryFile.directoryPrefix))
+        #expect(TempFileCleaner.prefixes.contains(ExportTemporaryFile.directoryPrefix))
     }
 
     /// The Markdown export is rendered from `ExportDocument` now; this pins

@@ -16,7 +16,7 @@ struct ActivityView: UIViewControllerRepresentable {
         let fileURLs = items.compactMap { $0 as? URL }.filter { $0.isFileURL }
         controller.completionWithItemsHandler = { _, _, _, _ in
             // Each exported file lives in its own UUID-named temp
-            // subdirectory (see MeetingExport.temporaryFile), so removing
+            // subdirectory (see ExportTemporaryFile), so removing
             // that directory cleans up the file without touching any other
             // export's path.
             for url in fileURLs {

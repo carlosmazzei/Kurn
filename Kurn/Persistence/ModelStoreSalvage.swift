@@ -35,9 +35,13 @@ enum ModelStoreSalvage {
     /// Runs the salvage attempt and, on success, returns both the outcome
     /// and the exported Markdown so the caller can offer it for sharing.
     /// `exportMarkdown` is `nil` unless `result` is `.recovered`.
+    /// `renderMeeting` turns one recovered meeting into Markdown; the app
+    /// passes the meeting export's renderer (see
+    /// `ModelStoreSalvage+MeetingExport`), which lives in Services/.
     static func attempt(
         appSupportDirectory: URL,
-        fileManager: FileManager = .default
+        fileManager: FileManager = .default,
+        renderMeeting: (Meeting) -> String
     ) -> (result: ModelStoreSalvageResult, exportMarkdown: String?) {
         let liveFiles = ([""] + ModelStoreProtection.sidecarSuffixes)
             .map { appSupportDirectory.appendingPathComponent(ModelStoreProtection.baseName + $0) }
@@ -78,13 +82,15 @@ enum ModelStoreSalvage {
             return (.failed(.corruptOrUnknown), nil)
         }
         if let recovered = try? recoverReadOnly(
-            at: copyURL, schema: KurnModelGraph.schema, migrationPlan: KurnModelGraph.migrationPlan
+            at: copyURL, schema: KurnModelGraph.schema, migrationPlan: KurnModelGraph.migrationPlan,
+            renderMeeting: renderMeeting
         ) {
             return recovered
         }
         do {
             return try recoverReadOnly(
-                at: copyURL, schema: Schema(KurnModelGraph.currentModels), migrationPlan: nil
+                at: copyURL, schema: Schema(KurnModelGraph.currentModels), migrationPlan: nil,
+                renderMeeting: renderMeeting
             )
         } catch {
             return (.failed(ModelStoreOpenFailureClassifier.classify(error)), nil)
@@ -113,7 +119,8 @@ enum ModelStoreSalvage {
     private static func recoverReadOnly(
         at url: URL,
         schema: Schema,
-        migrationPlan: (any SchemaMigrationPlan.Type)?
+        migrationPlan: (any SchemaMigrationPlan.Type)?,
+        renderMeeting: (Meeting) -> String
     ) throws -> (result: ModelStoreSalvageResult, exportMarkdown: String?) {
         let configuration = ModelConfiguration(schema: schema, url: url, allowsSave: false)
         let container: ModelContainer
@@ -130,7 +137,7 @@ enum ModelStoreSalvage {
             let meetings = try container.mainContext.fetch(FetchDescriptor<Meeting>())
             let sessions = try container.mainContext.fetch(FetchDescriptor<ChatSession>())
             let documents = try container.mainContext.fetch(FetchDescriptor<GeneratedDocument>())
-            let markdown = Self.exportMarkdown(for: meetings) + HarnessStoreSalvage.markdown(sessions: sessions, documents: documents)
+            let markdown = Self.exportMarkdown(for: meetings, renderMeeting: renderMeeting) + HarnessStoreSalvage.markdown(sessions: sessions, documents: documents)
             return (.recovered(meetingCount: meetings.count), markdown)
         }
     }
@@ -146,11 +153,11 @@ enum ModelStoreSalvage {
         return header == Data("SQLite format 3\0".utf8)
     }
 
-    private static func exportMarkdown(for meetings: [Meeting]) -> String {
+    private static func exportMarkdown(for meetings: [Meeting], renderMeeting: (Meeting) -> String) -> String {
         var out = "# Kurn salvage export\n\n\(meetings.count) meeting(s) recovered.\n\n"
         for meeting in meetings.sorted(by: { $0.createdAt < $1.createdAt }) {
             out += "---\n\n"
-            out += MeetingExport.markdown(for: meeting, summary: meeting.latestSummary)
+            out += renderMeeting(meeting)
             out += "\n"
         }
         return out

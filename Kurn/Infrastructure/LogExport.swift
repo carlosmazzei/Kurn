@@ -128,6 +128,6 @@ enum LogExport {
         text += reliabilityText(ReliabilityEventStore.recentEvents())
         text += "\n# Harness trace (JSONL)\n"
         text += (try? HarnessTraceStore.shared.exportJSONL()) ?? "Harness trace unavailable.\n"
-        return try MeetingExport.temporaryFile(markdown: text, suggestedName: "kurn-logs-\(Date().timeIntervalSince1970)")
+        return try ExportTemporaryFile.write(markdown: text, suggestedName: "kurn-logs-\(Date().timeIntervalSince1970)")
     }
 }

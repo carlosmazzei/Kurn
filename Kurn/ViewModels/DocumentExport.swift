@@ -6,11 +6,11 @@ enum DocumentExport {
 
     static func file(title: String, markdown: String, format: MeetingExportFormat) throws -> URL {
         if format == .standard {
-            return try MeetingExport.temporaryFile(markdown: markdown, suggestedName: title)
+            return try ExportTemporaryFile.write(markdown: markdown, suggestedName: title)
         }
         let document = ExportDocument(title: title, dateLine: "", properties: .init(date: Date()), blocks: [.markdown(body(title: title, markdown: markdown))])
         let data = try format.data(for: document, pageSize: .a4)
-        return try MeetingExport.temporaryFile(data: data, suggestedName: title, fileExtension: format.fileExtension)
+        return try ExportTemporaryFile.write(data: data, suggestedName: title, fileExtension: format.fileExtension)
     }
 
     static func body(title: String, markdown: String) -> String {

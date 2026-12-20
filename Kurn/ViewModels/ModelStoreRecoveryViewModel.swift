@@ -88,7 +88,7 @@ final class ModelStoreRecoveryViewModel {
             let (result, markdown) = ModelStoreSalvage.attempt(appSupportDirectory: appSupportDirectory)
             salvageResult = result
             if let markdown {
-                let url = try MeetingExport.temporaryFile(
+                let url = try ExportTemporaryFile.write(
                     markdown: markdown, suggestedName: "kurn-salvage-\(Int(Date().timeIntervalSince1970))"
                 )
                 shareItem = ShareItem(urls: [url])
@@ -101,7 +101,7 @@ final class ModelStoreRecoveryViewModel {
     /// text, no meeting content — matches `AppError.logCode`'s privacy bar.
     func exportDiagnostics(failure: ModelStoreOpenFailure) {
         performAction {
-            let url = try MeetingExport.temporaryFile(
+            let url = try ExportTemporaryFile.write(
                 markdown: diagnosticsText(failure: failure),
                 suggestedName: "kurn-store-diagnostics-\(Int(Date().timeIntervalSince1970))"
             )

@@ -29,7 +29,7 @@ struct MeetingExportItem: Equatable, Sendable {
     /// Renders the file and writes it to a protected temporary location.
     /// Nonisolated so the share sheet can do it off the main actor.
     func writeTemporaryFile(pageSize: ExportPageSize) throws -> URL {
-        try MeetingExport.temporaryFile(
+        try ExportTemporaryFile.write(
             data: format.data(for: document, pageSize: pageSize),
             suggestedName: suggestedName,
             fileExtension: format.fileExtension

@@ -51,7 +51,7 @@ struct MeetingExportFormatTests {
     }
 
     @Test func fileNamesAreSanitizedPerExtension() {
-        #expect(MeetingExport.fileName(for: "Q&A: Review?", fileExtension: "pdf") == "Q-A-Review.pdf")
-        #expect(MeetingExport.fileName(for: "###", fileExtension: "docx") == "meeting.docx")
+        #expect(ExportTemporaryFile.fileName(for: "Q&A: Review?", fileExtension: "pdf") == "Q-A-Review.pdf")
+        #expect(ExportTemporaryFile.fileName(for: "###", fileExtension: "docx") == "meeting.docx")
     }
 }

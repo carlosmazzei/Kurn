@@ -3,9 +3,9 @@
 //  Kurn
 //
 //  Turns a meeting (or one of its summaries or transcripts) into a
-//  format-neutral `ExportDocument`, renders it as Markdown, and writes
-//  exports to protected temporary files for the share sheet. The other
-//  formats render the same document; see `MeetingExportFormat`.
+//  format-neutral `ExportDocument` and renders it as Markdown. The other
+//  formats render the same document; see `MeetingExportFormat`. Files for
+//  the share sheet are written by `ExportTemporaryFile`.
 //
 
 import Foundation
@@ -235,55 +235,10 @@ enum MeetingExport {
 
     // MARK: - Files
 
-    /// Write the Markdown to a temporary `.md` file and return its URL.
-    ///
-    /// Each call gets its own UUID-named subdirectory under the temp
-    /// directory (rather than writing `<title>.md` straight into the shared
-    /// temp root) so two exports with the same or empty title — sharing
-    /// twice in quick succession, or two meetings that both fall back to
-    /// "meeting.md" — never collide on the same path while one share sheet
-    /// is still open and the other's `.atomic` write or later cleanup runs.
-    /// Prefix of every export folder in the temp directory; see `TempFileCleaner`.
-    static let exportDirectoryPrefix = "kurn_export_"
-
+    /// Write the meeting's Markdown to a protected temporary `.md` file for
+    /// the share sheet; see `ExportTemporaryFile`.
     @MainActor
     static func temporaryFile(for meeting: Meeting, summary: Summary?) throws -> URL {
-        try temporaryFile(markdown: markdown(for: meeting, summary: summary), suggestedName: meeting.title)
-    }
-
-    /// Write arbitrary Markdown to a temporary `.md` file, named after
-    /// `suggestedName` (sanitized), and return its URL.
-    static func temporaryFile(markdown text: String, suggestedName: String) throws -> URL {
-        try temporaryFile(data: Data(text.utf8), suggestedName: suggestedName, fileExtension: "md")
-    }
-
-    /// Write an export of any format to a temporary file named after
-    /// `suggestedName` (sanitized) with `fileExtension`, and return its URL.
-    /// See `temporaryFile(for:summary:)` for why each call gets its own
-    /// UUID-named subdirectory.
-    ///
-    /// The file is written protected (`.completeFileProtectionUnlessOpen`)
-    /// rather than stamped after the fact, and the folder carries
-    /// `exportDirectoryPrefix` so `TempFileCleaner` removes it once it is an
-    /// hour old: an export is meeting content, and the share sheet only needs
-    /// it for as long as it is open.
-    static func temporaryFile(data: Data, suggestedName: String, fileExtension: String) throws -> URL {
-        let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent(exportDirectoryPrefix + UUID().uuidString, isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let url = directory.appendingPathComponent(fileName(for: suggestedName, fileExtension: fileExtension))
-        try data.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
-        RecordingProtection.apply(to: url)
-        return url
-    }
-
-    /// `suggestedName` reduced to alphanumeric words joined by dashes, with
-    /// `meeting` standing in when nothing survives.
-    static func fileName(for suggestedName: String, fileExtension: String) -> String {
-        let safeName = suggestedName
-            .components(separatedBy: CharacterSet.alphanumerics.inverted)
-            .filter { !$0.isEmpty }
-            .joined(separator: "-")
-        return (safeName.isEmpty ? "meeting" : safeName) + "." + fileExtension
+        try ExportTemporaryFile.write(markdown: markdown(for: meeting, summary: summary), suggestedName: meeting.title)
     }
 }

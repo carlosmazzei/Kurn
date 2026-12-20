@@ -1153,7 +1153,8 @@ chat's document tools, is in Application/Agent/; `ChatSession.harnessSnapshot()`
 which reads the session store, is an extension in Persistence/Agent/; a lower
 layer that needs a preference takes the value (`ReadAloudController.start(_:provider:preferences:)`)
 or a closure (`ModelCatalogUpdater(usesCloud:)`), and shares a key constant by declaring
-it itself (`ChatReasoningPreference.storageKey`). Edges into Infrastructure/ are not checked yet, because that
+it itself (`ChatReasoningPreference.storageKey`); Persistence's salvage takes the meeting export's
+renderer as a closure (`ModelStoreSalvage+MeetingExport` in Services/). Edges into Infrastructure/ are not checked yet, because that
 directory still mixes low-level utilities with feature code.
 
 ### Change discipline
@@ -2526,7 +2527,9 @@ PDF, Word (.docx), HTML or plain text. **There is one document and many
 renderers**: `MeetingExport` turns SwiftData into a format-neutral
 `ExportDocument` (KurnCore, `Export/`), and every format renders that value —
 so a section added to the export shows up everywhere, not just in whichever
-renderer remembered it.
+renderer remembered it. The app side lives in `Services/Export/`; the protected
+temporary file every export (meeting, document, logs, salvage) is written to is
+`ExportTemporaryFile` (Infrastructure/), which knows nothing about meetings.
 
 - `ExportDocument.blocks` is semantic and keeps LLM Markdown as written, which
   is what lets `MarkdownExportRenderer` emit it verbatim (its output is pinned
