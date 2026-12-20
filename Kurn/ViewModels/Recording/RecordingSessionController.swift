@@ -181,16 +181,16 @@ final class RecordingSessionController {
         RecorderViewModel(
             meeting: meeting,
             modelContext: modelContext,
-            defaultMode: settings.transcriptionEngine.storageMode,
+            defaultMode: settings.pipeline.transcriptionEngine.storageMode,
             options: RecorderOptions(
                 micPickup: settings.micPickup,
                 audioQuality: settings.audioQuality,
                 alwaysUseBuiltInMic: settings.alwaysUseBuiltInMic,
                 liveTranscriptionEnabled: settings.liveTranscriptionEnabled,
-                liveTranscriptionModelsConsented: settings.selectedFluidAudioLiveModelsConsented,
-                largeTransferPolicy: settings.largeTransferPolicy,
+                liveTranscriptionModelsConsented: settings.pipeline.selectedFluidAudioLiveModelsConsented,
+                largeTransferPolicy: settings.pipeline.largeTransferPolicy,
                 hideLiveActivityMeetingTitle: settings.hideLiveActivityMeetingTitle,
-                liveTranscriptionModel: settings.fluidAudioLiveModel
+                liveTranscriptionModel: settings.pipeline.fluidAudioLiveModel
             ),
             onRecordingSaved: { [weak settings] in settings?.recordRecordingCompleted() }
         )

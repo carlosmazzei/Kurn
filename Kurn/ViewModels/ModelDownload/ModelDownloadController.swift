@@ -144,8 +144,8 @@ final class ModelDownloadController {
             }
         }
         let required = engine.requiredModelSet(
-            whisperCppModel: settings.whisperCppModel,
-            fluidAudioASRModel: settings.fluidAudioASRModel
+            whisperCppModel: settings.pipeline.whisperCppModel,
+            fluidAudioASRModel: settings.pipeline.fluidAudioASRModel
         )
         switch required {
         case .whisperCppASR(let model) where needsWhisperCppDownload(model):
@@ -153,7 +153,7 @@ final class ModelDownloadController {
             pendingTranscriptionEngine = engine
             showingWhisperCppModelChoice = true
         default:
-            settings.transcriptionEngine = engine
+            settings.pipeline.transcriptionEngine = engine
         }
     }
 
@@ -164,7 +164,7 @@ final class ModelDownloadController {
             pendingWhisperCppModel = model
             showingWhisperCppConsent = true
         } else {
-            settings.whisperCppModel = model
+            settings.pipeline.whisperCppModel = model
         }
     }
 
@@ -172,9 +172,9 @@ final class ModelDownloadController {
     /// an already-installed variant is applied immediately with no second prompt.
     func chooseWhisperCppModel(_ model: WhisperCppModel, settings: AppSettings) {
         guard needsWhisperCppDownload(model) else {
-            settings.whisperCppModel = model
+            settings.pipeline.whisperCppModel = model
             if let engine = pendingTranscriptionEngine {
-                settings.transcriptionEngine = engine
+                settings.pipeline.transcriptionEngine = engine
             }
             pendingTranscriptionEngine = nil
             return
@@ -195,33 +195,33 @@ final class ModelDownloadController {
     func selectLanguageDetectionEngine(_ engine: LanguageDetectionEngine, settings: AppSettings) {
         guard !isDownloading else { return }
         if engine.requiredModelSet == .onDeviceASR &&
-            (!settings.fluidAudioBatchASRModelsConsented || !isFluidAudioASRInstalled(.parakeetV3)) {
+            (!settings.pipeline.fluidAudioBatchASRModelsConsented || !isFluidAudioASRInstalled(.parakeetV3)) {
             pendingLanguageDetectionEngine = engine
             showingBatchASRConsent = true
         } else {
-            settings.languageDetectionEngine = engine
+            settings.pipeline.languageDetectionEngine = engine
         }
     }
 
     func selectDiarizationEngine(_ engine: DiarizationEngine, settings: AppSettings) {
         guard !isDownloading else { return }
         if interceptFluidAudioDiarization(engine, settings: settings) { return }
-        if engine == .sherpaOnnx && !settings.sherpaOnnxModelsConsented {
+        if engine == .sherpaOnnx && !settings.pipeline.sherpaOnnxModelsConsented {
             pendingDiarizationEngine = engine
             showingSherpaOnnxConsent = true
         } else {
-            settings.diarizationEngine = engine
+            settings.pipeline.diarizationEngine = engine
         }
     }
 
     /// Apply a VAD choice, intercepting the FluidAudio engine to trigger the
     /// one-time Silero VAD model download.
     func selectVADEngine(_ engine: VADEngine, settings: AppSettings) {
-        if engine.requiredModelSet == .vad && !settings.fluidAudioVADModelsConsented {
+        if engine.requiredModelSet == .vad && !settings.pipeline.fluidAudioVADModelsConsented {
             pendingVADEngine = engine
             showingVADConsent = true
         } else {
-            settings.vadEngine = engine
+            settings.pipeline.vadEngine = engine
         }
     }
 
@@ -234,8 +234,8 @@ final class ModelDownloadController {
     // MARK: - Confirmed downloads
 
     func confirmLiveTranscriptionASR(settings: AppSettings) {
-        download(.liveTranscriptionASR, recordingAs: .liveTranscription, policy: settings.largeTransferPolicy) { [self] in
-            settings.fluidAudioASRModelsConsented = true
+        download(.liveTranscriptionASR, recordingAs: .liveTranscription, policy: settings.pipeline.largeTransferPolicy) { [self] in
+            settings.pipeline.fluidAudioASRModelsConsented = true
             if !applyPendingDefaultFluidAudioSelection(for: .liveTranscriptionASR, settings: settings) {
                 settings.liveTranscriptionEnabled = true
             }
@@ -245,16 +245,16 @@ final class ModelDownloadController {
     }
 
     func confirmBatchASR(settings: AppSettings) {
-        download(.onDeviceASR, recordingAs: .onDeviceLanguage, policy: settings.largeTransferPolicy) { [self] in
+        download(.onDeviceASR, recordingAs: .onDeviceLanguage, policy: settings.pipeline.largeTransferPolicy) { [self] in
             guard validatePendingFluidAudioSelection(for: .onDeviceASR, settings: settings) else { return }
-            settings.fluidAudioBatchASRModelsConsented = true
+            settings.pipeline.fluidAudioBatchASRModelsConsented = true
             _ = applyPendingDefaultFluidAudioSelection(for: .onDeviceASR, settings: settings)
             // Apply whichever picker requested the download.
             if let engine = pendingTranscriptionEngine {
-                settings.transcriptionEngine = engine
+                settings.pipeline.transcriptionEngine = engine
             }
             if let engine = pendingLanguageDetectionEngine {
-                settings.languageDetectionEngine = engine
+                settings.pipeline.languageDetectionEngine = engine
             }
         } cleanup: { [self] in
             pendingTranscriptionEngine = nil
@@ -272,10 +272,10 @@ final class ModelDownloadController {
     func confirmDiarization(settings: AppSettings) {
         guard let engine = pendingDiarizationEngine else { return }
         pendingDiarizationEngine = nil
-        download(.diarization, recordingAs: .diarization, policy: settings.largeTransferPolicy) { [self] in
-            settings.fluidAudioDiarizationModelsConsented = true
+        download(.diarization, recordingAs: .diarization, policy: settings.pipeline.largeTransferPolicy) { [self] in
+            settings.pipeline.fluidAudioDiarizationModelsConsented = true
             _ = applyPendingDefaultFluidAudioSelection(for: .diarization, settings: settings)
-            settings.diarizationEngine = engine
+            settings.pipeline.diarizationEngine = engine
         } cleanup: { [self] in
             clearPendingFluidAudioSelection(for: .diarization)
         }
@@ -289,9 +289,9 @@ final class ModelDownloadController {
     func confirmSherpaOnnx(settings: AppSettings) {
         guard let engine = pendingDiarizationEngine else { return }
         pendingDiarizationEngine = nil
-        download(.sherpaOnnxDiarization, recordingAs: .sherpaOnnxDiarization, policy: settings.largeTransferPolicy) {
-            settings.sherpaOnnxModelsConsented = true
-            settings.diarizationEngine = engine
+        download(.sherpaOnnxDiarization, recordingAs: .sherpaOnnxDiarization, policy: settings.pipeline.largeTransferPolicy) {
+            settings.pipeline.sherpaOnnxModelsConsented = true
+            settings.pipeline.diarizationEngine = engine
         }
     }
 
@@ -302,9 +302,9 @@ final class ModelDownloadController {
     func confirmVAD(settings: AppSettings) {
         guard let engine = pendingVADEngine else { return }
         pendingVADEngine = nil
-        download(.vad, recordingAs: .vad, policy: settings.largeTransferPolicy) {
-            settings.fluidAudioVADModelsConsented = true
-            settings.vadEngine = engine
+        download(.vad, recordingAs: .vad, policy: settings.pipeline.largeTransferPolicy) {
+            settings.pipeline.fluidAudioVADModelsConsented = true
+            settings.pipeline.vadEngine = engine
         }
     }
 
@@ -314,13 +314,13 @@ final class ModelDownloadController {
 
     func confirmWhisperCpp(settings: AppSettings) {
         guard let model = pendingWhisperCppModel else { return }
-        download(.whisperCppASR(model), recordingAs: .whisperCpp, policy: settings.largeTransferPolicy) { [self] in
-            settings.whisperCppModelsConsented = true
-            settings.whisperCppModel = model
+        download(.whisperCppASR(model), recordingAs: .whisperCpp, policy: settings.pipeline.largeTransferPolicy) { [self] in
+            settings.pipeline.whisperCppModelsConsented = true
+            settings.pipeline.whisperCppModel = model
             // Set only when the engine picker (rather than the variant picker)
             // started this download.
             if let engine = pendingTranscriptionEngine {
-                settings.transcriptionEngine = engine
+                settings.pipeline.transcriptionEngine = engine
             }
         } cleanup: { [self] in
             pendingTranscriptionEngine = nil
@@ -424,43 +424,43 @@ final class ModelDownloadController {
         switch group {
         case .liveTranscription:
             disableDeletedLegacyFluidAudioLive(settings: settings)
-            settings.fluidAudioASRModelsConsented = false
+            settings.pipeline.fluidAudioASRModelsConsented = false
         case .onDeviceLanguage:
-            settings.fluidAudioBatchASRModelsConsented = false
+            settings.pipeline.fluidAudioBatchASRModelsConsented = false
             // Turn off the engines that depend on the multilingual on-device
             // model so the UI doesn't point at a now-missing model.
-            if settings.transcriptionEngine == .fluidAudioParakeet && settings.fluidAudioASRModel == .parakeetV3 {
-                settings.transcriptionEngine = .appleSpeech
+            if settings.pipeline.transcriptionEngine == .fluidAudioParakeet && settings.pipeline.fluidAudioASRModel == .parakeetV3 {
+                settings.pipeline.transcriptionEngine = .appleSpeech
             }
-            if settings.languageDetectionEngine == .fluidAudioLID {
-                settings.languageDetectionEngine = .byTranscriber
+            if settings.pipeline.languageDetectionEngine == .fluidAudioLID {
+                settings.pipeline.languageDetectionEngine = .byTranscriber
             }
         case .diarization:
-            settings.fluidAudioDiarizationModelsConsented = false
+            settings.pipeline.fluidAudioDiarizationModelsConsented = false
             disableDeletedLegacyFluidAudioDiarization(settings: settings)
         case .fluidAudioASR, .nemotronDiarization:
             handleDeletedFluidAudioVariant(model, settings: settings)
         case .sherpaOnnxDiarization:
-            settings.sherpaOnnxModelsConsented = false
-            if settings.diarizationEngine == .sherpaOnnx {
-                settings.diarizationEngine = .heuristic
+            settings.pipeline.sherpaOnnxModelsConsented = false
+            if settings.pipeline.diarizationEngine == .sherpaOnnx {
+                settings.pipeline.diarizationEngine = .heuristic
             }
         case .vad:
-            settings.fluidAudioVADModelsConsented = false
-            settings.vadEngine = .none
+            settings.pipeline.fluidAudioVADModelsConsented = false
+            settings.pipeline.vadEngine = .none
         case .whisperCpp:
             // Variants are listed and deleted one at a time, so only tear the
             // engine down once the last set of weights is gone.
             let remaining = WhisperCppModel.allCases.filter(isWhisperCppInstalled)
             if remaining.isEmpty {
-                settings.whisperCppModelsConsented = false
-                if settings.transcriptionEngine == .whisperCpp {
-                    settings.transcriptionEngine = .appleSpeech
+                settings.pipeline.whisperCppModelsConsented = false
+                if settings.pipeline.transcriptionEngine == .whisperCpp {
+                    settings.pipeline.transcriptionEngine = .appleSpeech
                 }
-            } else if !remaining.contains(settings.whisperCppModel) {
+            } else if !remaining.contains(settings.pipeline.whisperCppModel) {
                 // The active variant was the one deleted; point at one that is
                 // still installed rather than leaving the engine with no weights.
-                settings.whisperCppModel = remaining[0]
+                settings.pipeline.whisperCppModel = remaining[0]
             }
         }
         pendingModelDeletion = nil

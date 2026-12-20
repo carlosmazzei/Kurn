@@ -70,12 +70,12 @@ struct AppSettingsTests {
 
     @Test func pipelineConfigurationReflectsIndividualEngineChoices() {
         withScopedDefaults { settings in
-            settings.preprocessingEngine = .none
-            settings.vadEngine = .fluidAudio
-            settings.languageDetectionEngine = .fluidAudioLID
-            settings.diarizationEngine = .fluidAudio
-            settings.transcriptionEngine = .whisperAPI
-            settings.diarizationPreprocessingEnabled = false
+            settings.pipeline.preprocessingEngine = .none
+            settings.pipeline.vadEngine = .fluidAudio
+            settings.pipeline.languageDetectionEngine = .fluidAudioLID
+            settings.pipeline.diarizationEngine = .fluidAudio
+            settings.pipeline.transcriptionEngine = .whisperAPI
+            settings.pipeline.diarizationPreprocessingEnabled = false
 
             let config = settings.pipelineConfiguration
             #expect(config.preprocessing == .none)
@@ -91,8 +91,8 @@ struct AppSettingsTests {
         withScopedDefaults { settings in
             let provider = settings.transcriptionProvider
             settings.recordCloudTranscriptionConsent(for: provider)
-            settings.allowsExpensiveNetworkTransfers = true
-            settings.allowsConstrainedNetworkTransfers = true
+            settings.pipeline.allowsExpensiveNetworkTransfers = true
+            settings.pipeline.allowsConstrainedNetworkTransfers = true
 
             let config = settings.pipelineConfiguration
             #expect(config.cloudTranscriptionConsented)
@@ -134,7 +134,7 @@ struct AppSettingsTests {
                 downloads: downloads
             )
             #expect(controller.isPresented)
-            #expect(settings.transcriptionEngine != .whisperAPI)
+            #expect(settings.pipeline.transcriptionEngine != .whisperAPI)
 
             controller.confirm(
                 settings: settings,
@@ -142,7 +142,7 @@ struct AppSettingsTests {
                 downloads: downloads
             )
             #expect(settings.hasCloudTranscriptionConsent(for: .openAI))
-            #expect(settings.transcriptionEngine == .whisperAPI)
+            #expect(settings.pipeline.transcriptionEngine == .whisperAPI)
         }
     }
 
@@ -154,9 +154,9 @@ struct AppSettingsTests {
 
     @Test func pipelineConfigurationCarriesTheSelectedWhisperCppModel() {
         withScopedDefaults { settings in
-            #expect(settings.whisperCppModel == .small)
-            settings.transcriptionEngine = .whisperCpp
-            settings.whisperCppModel = .largeTurbo
+            #expect(settings.pipeline.whisperCppModel == .small)
+            settings.pipeline.transcriptionEngine = .whisperCpp
+            settings.pipeline.whisperCppModel = .largeTurbo
 
             let config = settings.pipelineConfiguration
             #expect(config.transcription == .whisperCpp)
@@ -168,9 +168,9 @@ struct AppSettingsTests {
     /// batch ASR model — the two have separate consent flags and downloads.
     @Test func whisperCppDoesNotRequestTheFluidAudioModel() {
         withScopedDefaults { settings in
-            settings.transcriptionEngine = .whisperCpp
-            settings.fluidAudioBatchASRModelsConsented = true
-            #expect(settings.usesFluidAudioModel == false)
+            settings.pipeline.transcriptionEngine = .whisperCpp
+            settings.pipeline.fluidAudioBatchASRModelsConsented = true
+            #expect(settings.pipeline.usesFluidAudioModel == false)
         }
     }
 
@@ -293,7 +293,7 @@ struct AppSettingsTests {
 
     @Test func pipelineConfigurationCarriesTranscriptionProviderAndModel() {
         withScopedDefaults { settings in
-            settings.transcriptionEngine = .whisperAPI
+            settings.pipeline.transcriptionEngine = .whisperAPI
             settings.transcriptionProviderID = AIProvider.groq.id
             settings.setTranscriptionModel("whisper-large-v3-turbo", for: .groq)
 

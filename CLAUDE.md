@@ -1101,7 +1101,10 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   `ChatReplayHistory`, …). It sits on Models/ and names no Services/ or
   Providers/ type; Models/ and Providers/ never name it.
 - **Settings/** — `AppSettings` (the observable preferences and their
-  `UserDefaults` keys, split into `AppSettings+*.swift` by subject), the
+  `UserDefaults` keys, split into `AppSettings+*.swift` by subject, with
+  cohesive subjects in stores of their own that it owns: `PipelineSettings`,
+  `settings.pipeline`, holds every stage's engine, model variant and download
+  consent and the large-transfer network policy), the
   observable key status `CredentialStore`, template sync (`CloudSettingsSync`,
   `TemplateSyncMerger`), and the small extensions that read settings on behalf
   of a lower layer (`TranscriptionPreset+Settings`,
@@ -1621,7 +1624,7 @@ diarization falls back to the heuristic so a fresh install works offline.
 FluidAudio ASR managers and weights have per-chunk lifetimes. The concrete choices per
 stage (enums in `Models/PipelineEngines.swift`; `TranscriptionEngine` in KurnCore) are:
 
-| Stage              | `AppSettings` property    | Default preference                                                                                                                                                            | Alternative (model download)                                                                                                                                                                             |
+| Stage              | `AppSettings.pipeline`    | Default preference                                                                                                                                                            | Alternative (model download)                                                                                                                                                                             |
 | ------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Preprocessing      | `preprocessingEngine`     | `.standardDSP` (`AudioPreprocessor`)                                                                                                                                             | `.none` (passthrough — not FluidAudio, just skips cleanup)                                                                                                                                               |
 | VAD                | `vadEngine`               | `.none` (`Pipeline/WholeClipVAD.swift`, the whole clip)                                                                                                                          | `.fluidAudio` (`Pipeline/FluidAudioVAD.swift`, Silero VAD)                                                                                                                                               |
@@ -2208,7 +2211,7 @@ loading resource reservation also gate downloads. Whisper/sherpa sets remain
 handled outside the FluidAudio import branch.
 
 The model-to-consent mapping is explicit (`Models/FluidAudioModels+ModelSet.swift`,
-`AppSettings+FluidAudio.swift`):
+`PipelineSettings+Selection.swift`):
 
 | Choice | `ModelSet` | Persisted consent |
 | --- | --- | --- |
@@ -2231,7 +2234,7 @@ shared folder does not mean the other encoder has been installed or consented.
 
 `Services/FluidAudio/FluidAudioModelStore.swift` (`actor`, `.shared`) still caches **only
 Parakeet v3** so `FluidAudioTranscriber` and `FluidAudioLanguageDetector` share
-one loaded manager. `AppSettings.usesFluidAudioModel` prewarms it in the
+one loaded manager. `AppSettings.pipeline.usesFluidAudioModel` prewarms it in the
 foreground only for v3 ASR or LID with batch-v3 consent. Other ASR managers and
 weights are loaded locally and released per chunk; do not add them to this
 process-wide cache and defeat the long-recording memory bound. The v3 decoding

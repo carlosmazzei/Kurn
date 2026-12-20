@@ -346,8 +346,8 @@ struct KurnApp: App {
         // ("could not communicate with a helper application"), so doing it
         // here — gated to users who've selected and consented to the
         // on-device engine — keeps later transcriptions fast and reliable.
-        guard phase == .active, settings.usesFluidAudioModel else { return }
-        prewarmFluidAudioModel(policy: settings.largeTransferPolicy)
+        guard phase == .active, settings.pipeline.usesFluidAudioModel else { return }
+        prewarmFluidAudioModel(policy: settings.pipeline.largeTransferPolicy)
     }
 
     private func prewarmFluidAudioModel(policy: LargeTransferPolicy) {

@@ -14,55 +14,55 @@ struct FluidAudioSettingsTests {
 
     @Test func freshInstallPreservesModelsAndDoesNotGrantNewConsent() throws {
         try withSettings { settings, _ in
-            #expect(settings.fluidAudioASRModel == .parakeetV3)
-            #expect(settings.fluidAudioLiveModel == .automatic)
-            #expect(settings.fluidAudioDiarizationModel == .pyannote)
-            #expect(settings.fluidAudioSegmentationBatchSize == .maximum)
-            #expect(settings.transcriptionEngine == .appleSpeech)
-            #expect(!settings.selectedFluidAudioASRModelsConsented)
-            #expect(!settings.selectedFluidAudioLiveModelsConsented)
-            #expect(!settings.selectedFluidDiarizationConsented)
-            #expect(settings.fluidAudioASRModelConsents.isEmpty)
+            #expect(settings.pipeline.fluidAudioASRModel == .parakeetV3)
+            #expect(settings.pipeline.fluidAudioLiveModel == .automatic)
+            #expect(settings.pipeline.fluidAudioDiarizationModel == .pyannote)
+            #expect(settings.pipeline.fluidAudioSegmentationBatchSize == .maximum)
+            #expect(settings.pipeline.transcriptionEngine == .appleSpeech)
+            #expect(!settings.pipeline.selectedFluidAudioASRModelsConsented)
+            #expect(!settings.pipeline.selectedFluidAudioLiveModelsConsented)
+            #expect(!settings.pipeline.selectedFluidDiarizationConsented)
+            #expect(settings.pipeline.fluidAudioASRModelConsents.isEmpty)
         }
     }
 
     @Test func modelChoicesAndConsentPersistIndependently() throws {
         try withSettings { settings, defaults in
-            settings.fluidAudioASRModel = .nemotronUnified
-            settings.fluidAudioLiveModel = .nemotronUnified
-            settings.fluidAudioDiarizationModel = .nemotron3
-            settings.fluidAudioSegmentationBatchSize = .balanced
-            settings.fluidAudioASRModelConsents = [FluidAudioASRModel.nemotronUnified.rawValue]
-            settings.fluidAudioUnifiedStreamingConsented = true
-            settings.fluidAudioNemotronModelsConsented = true
+            settings.pipeline.fluidAudioASRModel = .nemotronUnified
+            settings.pipeline.fluidAudioLiveModel = .nemotronUnified
+            settings.pipeline.fluidAudioDiarizationModel = .nemotron3
+            settings.pipeline.fluidAudioSegmentationBatchSize = .balanced
+            settings.pipeline.fluidAudioASRModelConsents = [FluidAudioASRModel.nemotronUnified.rawValue]
+            settings.pipeline.fluidAudioUnifiedStreamingConsented = true
+            settings.pipeline.fluidAudioNemotronModelsConsented = true
             let restored = AppSettings(cloudStore: InMemoryCloudKeyValueStore(), defaults: defaults)
-            #expect(restored.fluidAudioASRModel == .nemotronUnified)
-            #expect(restored.fluidAudioLiveModel == .nemotronUnified)
-            #expect(restored.fluidAudioDiarizationModel == .nemotron3)
-            #expect(restored.fluidAudioSegmentationBatchSize == .balanced)
-            #expect(restored.selectedFluidAudioASRModelsConsented)
-            #expect(restored.selectedFluidAudioLiveModelsConsented)
-            #expect(restored.selectedFluidDiarizationConsented)
-            #expect(!restored.fluidAudioBatchASRModelsConsented)
-            #expect(!restored.fluidAudioASRModelsConsented)
-            #expect(!restored.fluidAudioDiarizationModelsConsented)
+            #expect(restored.pipeline.fluidAudioASRModel == .nemotronUnified)
+            #expect(restored.pipeline.fluidAudioLiveModel == .nemotronUnified)
+            #expect(restored.pipeline.fluidAudioDiarizationModel == .nemotron3)
+            #expect(restored.pipeline.fluidAudioSegmentationBatchSize == .balanced)
+            #expect(restored.pipeline.selectedFluidAudioASRModelsConsented)
+            #expect(restored.pipeline.selectedFluidAudioLiveModelsConsented)
+            #expect(restored.pipeline.selectedFluidDiarizationConsented)
+            #expect(!restored.pipeline.fluidAudioBatchASRModelsConsented)
+            #expect(!restored.pipeline.fluidAudioASRModelsConsented)
+            #expect(!restored.pipeline.fluidAudioDiarizationModelsConsented)
         }
     }
 
     @Test func legacyConsentDoesNotAuthorizeADifferentModel() throws {
         try withSettings { settings, _ in
-            settings.fluidAudioBatchASRModelsConsented = true
-            settings.fluidAudioASRModelsConsented = true
-            settings.fluidAudioDiarizationModelsConsented = true
-            #expect(settings.selectedFluidAudioASRModelsConsented)
-            #expect(settings.selectedFluidAudioLiveModelsConsented)
-            #expect(settings.selectedFluidDiarizationConsented)
-            settings.fluidAudioASRModel = .bark3
-            settings.fluidAudioLiveModel = .nemotronUnified
-            settings.fluidAudioDiarizationModel = .nemotron3
-            #expect(!settings.selectedFluidAudioASRModelsConsented)
-            #expect(!settings.selectedFluidAudioLiveModelsConsented)
-            #expect(!settings.selectedFluidDiarizationConsented)
+            settings.pipeline.fluidAudioBatchASRModelsConsented = true
+            settings.pipeline.fluidAudioASRModelsConsented = true
+            settings.pipeline.fluidAudioDiarizationModelsConsented = true
+            #expect(settings.pipeline.selectedFluidAudioASRModelsConsented)
+            #expect(settings.pipeline.selectedFluidAudioLiveModelsConsented)
+            #expect(settings.pipeline.selectedFluidDiarizationConsented)
+            settings.pipeline.fluidAudioASRModel = .bark3
+            settings.pipeline.fluidAudioLiveModel = .nemotronUnified
+            settings.pipeline.fluidAudioDiarizationModel = .nemotron3
+            #expect(!settings.pipeline.selectedFluidAudioASRModelsConsented)
+            #expect(!settings.pipeline.selectedFluidAudioLiveModelsConsented)
+            #expect(!settings.pipeline.selectedFluidDiarizationConsented)
         }
     }
 
@@ -73,21 +73,21 @@ struct FluidAudioSettingsTests {
             }
             defaults.set(999, forKey: "settings.fluidAudioSegmentationBatchSize")
             let restored = AppSettings(cloudStore: InMemoryCloudKeyValueStore(), defaults: defaults)
-            #expect(restored.fluidAudioASRModel == .parakeetV3)
-            #expect(restored.fluidAudioLiveModel == .automatic)
-            #expect(restored.fluidAudioDiarizationModel == .pyannote)
-            #expect(restored.fluidAudioSegmentationBatchSize == .maximum)
+            #expect(restored.pipeline.fluidAudioASRModel == .parakeetV3)
+            #expect(restored.pipeline.fluidAudioLiveModel == .automatic)
+            #expect(restored.pipeline.fluidAudioDiarizationModel == .pyannote)
+            #expect(restored.pipeline.fluidAudioSegmentationBatchSize == .maximum)
         }
     }
 
     @Test func pipelineUsesTheSelectedModelsAndTheirOwnConsent() throws {
         try withSettings { settings, _ in
-            settings.transcriptionEngine = .fluidAudioParakeet
-            settings.fluidAudioASRModel = .nemotronUnified
-            settings.fluidAudioASRModelConsents.insert(FluidAudioASRModel.nemotronUnified.rawValue)
-            settings.fluidAudioDiarizationModel = .nemotron3
-            settings.fluidAudioNemotronModelsConsented = true
-            settings.fluidAudioSegmentationBatchSize = .lowMemory
+            settings.pipeline.transcriptionEngine = .fluidAudioParakeet
+            settings.pipeline.fluidAudioASRModel = .nemotronUnified
+            settings.pipeline.fluidAudioASRModelConsents.insert(FluidAudioASRModel.nemotronUnified.rawValue)
+            settings.pipeline.fluidAudioDiarizationModel = .nemotron3
+            settings.pipeline.fluidAudioNemotronModelsConsented = true
+            settings.pipeline.fluidAudioSegmentationBatchSize = .lowMemory
             let config = settings.pipelineConfiguration
             #expect(config.fluidAudioASRModel == .nemotronUnified)
             #expect(config.fluidAudioASRConsented)
@@ -99,14 +99,14 @@ struct FluidAudioSettingsTests {
 
     @Test func anotherASRModelDoesNotPrewarmParakeetUnlessLanguageDetectionNeedsIt() throws {
         try withSettings { settings, _ in
-            settings.transcriptionEngine = .fluidAudioParakeet
-            settings.fluidAudioBatchASRModelsConsented = true
-            settings.fluidAudioASRModel = .nemotronUnified
-            #expect(!settings.usesFluidAudioModel)
-            settings.languageDetectionEngine = .fluidAudioLID
-            #expect(settings.usesFluidAudioModel)
-            settings.fluidAudioBatchASRModelsConsented = false
-            #expect(!settings.usesFluidAudioModel)
+            settings.pipeline.transcriptionEngine = .fluidAudioParakeet
+            settings.pipeline.fluidAudioBatchASRModelsConsented = true
+            settings.pipeline.fluidAudioASRModel = .nemotronUnified
+            #expect(!settings.pipeline.usesFluidAudioModel)
+            settings.pipeline.languageDetectionEngine = .fluidAudioLID
+            #expect(settings.pipeline.usesFluidAudioModel)
+            settings.pipeline.fluidAudioBatchASRModelsConsented = false
+            #expect(!settings.pipeline.usesFluidAudioModel)
         }
     }
 }

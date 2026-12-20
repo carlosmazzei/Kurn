@@ -25,7 +25,7 @@ extension ModelDownloadController {
             return
         }
         showingFluidAudioModelConsent = false
-        download(selection.modelSet, recordingAs: selection.group, policy: settings.largeTransferPolicy) { [self] in
+        download(selection.modelSet, recordingAs: selection.group, policy: settings.pipeline.largeTransferPolicy) { [self] in
             guard validateFluidAudioSelection(selection, settings: settings) else { return }
             selection.apply(settings: settings)
         } cleanup: { [self] in
@@ -55,19 +55,19 @@ extension ModelDownloadController {
 
     func interceptFluidAudioTranscription(_ engine: TranscriptionEngine, settings: AppSettings) -> Bool {
         guard engine == .fluidAudioParakeet else { return false }
-        requestFluidAudioSelection(.asr(settings.fluidAudioASRModel, selectEngine: true), settings: settings)
+        requestFluidAudioSelection(.asr(settings.pipeline.fluidAudioASRModel, selectEngine: true), settings: settings)
         return true
     }
 
     func interceptFluidAudioDiarization(_ engine: DiarizationEngine, settings: AppSettings) -> Bool {
         guard engine == .fluidAudio else { return false }
-        requestFluidAudioSelection(.diarization(settings.fluidAudioDiarizationModel, selectEngine: true), settings: settings)
+        requestFluidAudioSelection(.diarization(settings.pipeline.fluidAudioDiarizationModel, selectEngine: true), settings: settings)
         return true
     }
 
     func interceptFluidAudioLive(_ enabled: Bool, settings: AppSettings) -> Bool {
         guard enabled else { return false }
-        requestFluidAudioSelection(.live(settings.fluidAudioLiveModel, enable: true), settings: settings)
+        requestFluidAudioSelection(.live(settings.pipeline.fluidAudioLiveModel, enable: true), settings: settings)
         return true
     }
 
@@ -109,7 +109,7 @@ extension ModelDownloadController {
             if case .diarization(_, true) = selection {
                 pendingDiarizationEngine = .fluidAudio
             } else {
-                pendingDiarizationEngine = settings.diarizationEngine
+                pendingDiarizationEngine = settings.pipeline.diarizationEngine
             }
             showingDiarizationConsent = true
         case .liveTranscriptionASR:

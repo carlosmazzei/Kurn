@@ -86,12 +86,12 @@ struct CredentialStoreTests {
     @Test func removingTheLastTranscriptionKeyFallsBackToOnDeviceTranscription() throws {
         let (settings, _) = try makeSettings()
         settings.credentials.saveKey("sk-openai", for: .openAI)
-        settings.transcriptionEngine = .whisperAPI
+        settings.pipeline.transcriptionEngine = .whisperAPI
         settings.transcriptionProviderID = AIProvider.openAI.id
 
         settings.credentials.saveKey("", for: .openAI)
 
-        #expect(settings.transcriptionEngine == .appleSpeech)
+        #expect(settings.pipeline.transcriptionEngine == .appleSpeech)
     }
 
     @Test func removingAProviderRemovesItsKey() throws {

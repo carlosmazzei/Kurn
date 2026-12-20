@@ -7,19 +7,19 @@ extension ModelDownloadController {
             let removed = FluidAudioASRModel.allCases.filter {
                 $0 != .parakeetV3 && model.folderNames.contains($0.folderName)
             }
-            settings.fluidAudioASRModelConsents.subtract(removed.map(\.rawValue))
-            if removed.contains(settings.fluidAudioASRModel) {
-                settings.fluidAudioASRModel = .parakeetV3
-                if settings.transcriptionEngine == .fluidAudioParakeet &&
-                    !(settings.fluidAudioBatchASRModelsConsented && isFluidAudioASRInstalled(.parakeetV3)) {
-                    settings.transcriptionEngine = .appleSpeech
+            settings.pipeline.fluidAudioASRModelConsents.subtract(removed.map(\.rawValue))
+            if removed.contains(settings.pipeline.fluidAudioASRModel) {
+                settings.pipeline.fluidAudioASRModel = .parakeetV3
+                if settings.pipeline.transcriptionEngine == .fluidAudioParakeet &&
+                    !(settings.pipeline.fluidAudioBatchASRModelsConsented && isFluidAudioASRInstalled(.parakeetV3)) {
+                    settings.pipeline.transcriptionEngine = .appleSpeech
                 }
             }
             if removed.contains(.nemotronUnified) {
-                settings.fluidAudioUnifiedStreamingConsented = false
-                if settings.fluidAudioLiveModel == .nemotronUnified {
+                settings.pipeline.fluidAudioUnifiedStreamingConsented = false
+                if settings.pipeline.fluidAudioLiveModel == .nemotronUnified {
                     settings.liveTranscriptionEnabled = false
-                    settings.fluidAudioLiveModel = .automatic
+                    settings.pipeline.fluidAudioLiveModel = .automatic
                 }
             }
         case .nemotronDiarization:
@@ -30,22 +30,22 @@ extension ModelDownloadController {
     }
 
     func disableDeletedLegacyFluidAudioLive(settings: AppSettings) {
-        if settings.fluidAudioLiveModel == .automatic { settings.liveTranscriptionEnabled = false }
+        if settings.pipeline.fluidAudioLiveModel == .automatic { settings.liveTranscriptionEnabled = false }
     }
 
     func disableDeletedLegacyFluidAudioDiarization(settings: AppSettings) {
-        if settings.diarizationEngine == .fluidAudio && settings.fluidAudioDiarizationModel == .pyannote {
-            settings.diarizationEngine = .heuristic
+        if settings.pipeline.diarizationEngine == .fluidAudio && settings.pipeline.fluidAudioDiarizationModel == .pyannote {
+            settings.pipeline.diarizationEngine = .heuristic
         }
     }
 
     private func handleDeletedNemotronDiarization(settings: AppSettings) {
-        settings.fluidAudioNemotronModelsConsented = false
-        if settings.fluidAudioDiarizationModel == .nemotron3 {
-            settings.fluidAudioDiarizationModel = .pyannote
-            if settings.diarizationEngine == .fluidAudio &&
-                !(settings.fluidAudioDiarizationModelsConsented && isFluidAudioDiarizationInstalled(.pyannote)) {
-                settings.diarizationEngine = .heuristic
+        settings.pipeline.fluidAudioNemotronModelsConsented = false
+        if settings.pipeline.fluidAudioDiarizationModel == .nemotron3 {
+            settings.pipeline.fluidAudioDiarizationModel = .pyannote
+            if settings.pipeline.diarizationEngine == .fluidAudio &&
+                !(settings.pipeline.fluidAudioDiarizationModelsConsented && isFluidAudioDiarizationInstalled(.pyannote)) {
+                settings.pipeline.diarizationEngine = .heuristic
             }
         }
     }

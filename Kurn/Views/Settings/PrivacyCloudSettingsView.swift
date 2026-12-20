@@ -322,7 +322,7 @@ enum PrivacyCloudCopy {
     @MainActor
     static func features(using provider: AIProvider, settings: AppSettings) -> [String] {
         var names: [String] = []
-        if settings.transcriptionEngine == .whisperAPI, settings.transcriptionProvider.id == provider.id {
+        if settings.pipeline.transcriptionEngine == .whisperAPI, settings.transcriptionProvider.id == provider.id {
             names.append(text("feature.transcription"))
         }
         if settings.aiProvider.id == provider.id {

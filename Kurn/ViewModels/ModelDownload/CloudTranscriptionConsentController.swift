@@ -55,7 +55,7 @@ final class CloudTranscriptionConsentController {
     func presentIfNeeded(settings: AppSettings) {
         let provider = settings.transcriptionProvider
         guard provider.isUsable else { return }
-        if settings.transcriptionEngine == .whisperAPI,
+        if settings.pipeline.transcriptionEngine == .whisperAPI,
            !settings.hasCloudTranscriptionConsent(for: provider) {
             requestConsent(for: provider, selectingEngine: .whisperAPI)
         }

@@ -51,9 +51,9 @@ enum FluidAudioModelSelection {
     @MainActor
     func hasLegacyConsent(settings: AppSettings) -> Bool {
         switch modelSet {
-        case .onDeviceASR: return settings.fluidAudioBatchASRModelsConsented
-        case .diarization: return settings.fluidAudioDiarizationModelsConsented
-        case .liveTranscriptionASR: return settings.fluidAudioASRModelsConsented
+        case .onDeviceASR: return settings.pipeline.fluidAudioBatchASRModelsConsented
+        case .diarization: return settings.pipeline.fluidAudioDiarizationModelsConsented
+        case .liveTranscriptionASR: return settings.pipeline.fluidAudioASRModelsConsented
         default: return false
         }
     }
@@ -62,27 +62,27 @@ enum FluidAudioModelSelection {
     func apply(settings: AppSettings) {
         switch self {
         case .asr(let model, let selectEngine):
-            settings.fluidAudioASRModel = model
+            settings.pipeline.fluidAudioASRModel = model
             if model == .parakeetV3 {
-                settings.fluidAudioBatchASRModelsConsented = true
+                settings.pipeline.fluidAudioBatchASRModelsConsented = true
             } else {
-                settings.fluidAudioASRModelConsents.insert(model.rawValue)
+                settings.pipeline.fluidAudioASRModelConsents.insert(model.rawValue)
             }
-            if selectEngine { settings.transcriptionEngine = .fluidAudioParakeet }
+            if selectEngine { settings.pipeline.transcriptionEngine = .fluidAudioParakeet }
         case .diarization(let model, let selectEngine):
-            settings.fluidAudioDiarizationModel = model
+            settings.pipeline.fluidAudioDiarizationModel = model
             if model == .pyannote {
-                settings.fluidAudioDiarizationModelsConsented = true
+                settings.pipeline.fluidAudioDiarizationModelsConsented = true
             } else {
-                settings.fluidAudioNemotronModelsConsented = true
+                settings.pipeline.fluidAudioNemotronModelsConsented = true
             }
-            if selectEngine { settings.diarizationEngine = .fluidAudio }
+            if selectEngine { settings.pipeline.diarizationEngine = .fluidAudio }
         case .live(let model, let enable):
-            settings.fluidAudioLiveModel = model
+            settings.pipeline.fluidAudioLiveModel = model
             if model == .automatic {
-                settings.fluidAudioASRModelsConsented = true
+                settings.pipeline.fluidAudioASRModelsConsented = true
             } else {
-                settings.fluidAudioUnifiedStreamingConsented = true
+                settings.pipeline.fluidAudioUnifiedStreamingConsented = true
             }
             if enable { settings.liveTranscriptionEnabled = true }
         }

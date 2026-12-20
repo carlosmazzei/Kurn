@@ -103,7 +103,7 @@ struct AppSettingsCloudConsentTests {
         settings.aiTitleCloudEnabled = true
         settings.recordCloudTranscriptionConsent(for: .openAI)
         settings.transcriptionProviderID = AIProvider.openAI.id
-        settings.transcriptionEngine = .whisperAPI
+        settings.pipeline.transcriptionEngine = .whisperAPI
 
         settings.revokeAutomaticCloudConsent(settings.cloudConsentDestination(for: .openAI))
 
@@ -111,7 +111,7 @@ struct AppSettingsCloudConsentTests {
         #expect(!settings.correctionEnabled)
         #expect(!settings.aiTitleCloudEnabled)
         #expect(!settings.hasCloudTranscriptionConsent(for: .openAI))
-        #expect(settings.transcriptionEngine == .appleSpeech)
+        #expect(settings.pipeline.transcriptionEngine == .appleSpeech)
         #expect(settings.allowsCloud(.openAI, for: .onRequest))
         #expect(!settings.allowsCloud(.openAI, for: .automatic))
     }
@@ -121,13 +121,13 @@ struct AppSettingsCloudConsentTests {
         settings.wikiEnabled = true
         settings.recordCloudTranscriptionConsent(for: .openAI)
         settings.transcriptionProviderID = AIProvider.openAI.id
-        settings.transcriptionEngine = .whisperAPI
+        settings.pipeline.transcriptionEngine = .whisperAPI
         let destination = settings.cloudConsentDestination(for: .openAI)
 
         settings.revokeCloudTranscriptionConsent(destination)
 
         #expect(!settings.hasCloudTranscriptionConsent(for: .openAI))
-        #expect(settings.transcriptionEngine == .appleSpeech)
+        #expect(settings.pipeline.transcriptionEngine == .appleSpeech)
         #expect(settings.wikiEnabled)
         #expect(settings.allowsCloud(.openAI, for: .automatic))
     }

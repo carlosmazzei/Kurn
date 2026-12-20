@@ -41,7 +41,7 @@ struct MeetingFormView: View {
                 ) {
                     ForEach(MeetingLanguage.allCases) { lang in
                         LanguagePickerRow(
-                            language: lang, engine: settings.transcriptionEngine, fluidAudioASRModel: settings.fluidAudioASRModel
+                            language: lang, engine: settings.pipeline.transcriptionEngine, fluidAudioASRModel: settings.pipeline.fluidAudioASRModel
                         ).tag(lang)
                     }
                 }
