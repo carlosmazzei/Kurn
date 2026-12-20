@@ -54,6 +54,9 @@ component_management:
     - component_id: infrastructure
       name: Infrastructure
       paths: [Kurn/Infrastructure/**]
+    - component_id: persistence
+      name: Persistence
+      paths: [Kurn/Persistence/**]
     - component_id: providers
       name: Providers
       paths: [Kurn/Providers/**]

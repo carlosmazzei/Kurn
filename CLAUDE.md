@@ -1081,10 +1081,17 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   reads (`ColorAccessibility.swift`) and `kurnAnimation`
   (`MotionSafeAnimation.swift`). It sits below the screens and, unlike Views/,
   is measured by the coverage gate (`ThemeContrastTests`).
+- **Persistence/** — the SwiftData store itself: the versioned schemas and
+  their frozen copies (`KurnSchema*.swift`), the store's boot, protection,
+  backup and salvage (`ModelStore*.swift`, `ModelContainerBootstrap`), and the
+  chat's session store and recovery records (`Persistence/Agent/`:
+  `SwiftDataAgentSessionStore`, `ChatRunRecord`, `ChatRunRecovery`,
+  `ChatReplayHistory`, …). It sits on Models/ and names no Services/ or
+  Providers/ type; Models/ and Providers/ never name it.
 - **Infrastructure/** — settings, errors, logging, keychain, export, extensions,
   the durable provider circuit used only by automatic cloud enrichment, the
   large-transfer policy shared by cloud audio and model downloads, and the
-  durability layer (store boot/backup/salvage, trash, operation journal,
+  rest of the durability layer (trash, operation journal,
   quarantine/recovery, reliability events, resource scheduler — see
   "Durability & recovery" below).
 - **AppIntents/** — `StartRecordingIntent`/`KurnShortcuts` (Siri, Shortcuts);
@@ -1106,7 +1113,7 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   backing both the fastlane screenshot run and `AccessibilityAuditUITests`. It
   never seeds a real recording or transcript.
 
-Dependencies point down: Models/Providers/Services/Infrastructure/Application/
+Dependencies point down: Models/Providers/Services/Persistence/Infrastructure/Application/
 AppIntents never name a type declared in ViewModels/, Views/ or DesignSystem/,
 ViewModels/ never name one declared in Views/ or DesignSystem/, and
 DesignSystem/ names no view model or View. `Tools/check_static_policy.py` enforces this
@@ -1116,10 +1123,11 @@ grandfathered exceptions; keep it that way by moving a shared type down or
 inverting the dependency, not by adding a baseline entry.
 
 Below the UI the same check (`lower-layer-dependency`, table
-`LOWER_LAYER_FORBIDDEN`) keeps Models/, Providers/, Services/ and
+`LOWER_LAYER_FORBIDDEN`) keeps Models/, Providers/, Services/, Persistence/ and
 Infrastructure/ from naming a type declared in Application/ or AppIntents/,
-Models/ from naming one in Services/ or Providers/, and Providers/ from naming
-one in Services/. It reads top-level declarations only, since nested names such
+Models/ from naming one in Services/, Providers/ or Persistence/, Providers/ from
+naming one in Services/ or Persistence/, and Persistence/ from naming one in
+Services/ or Providers/. It reads top-level declarations only, since nested names such
 as `Result` repeat across layers. Its baseline is empty: the edges that
 predated it (2026-12-20) were fixed, and show the shapes to use.
 `ContextBudget` moved down to Providers/, `RecordingControlAction` into the Live
@@ -1131,7 +1139,8 @@ Application/ supplies, the value types a model stores or returns
 `MeetingTranscriptGroup`) live in Models/, a model's file URL is an extension
 beside its file store in Services/ (`Recording.fileURL`, `MeetingPhoto.fileURL`,
 `MeetingAttachment.fileURL`), and `ChatDocumentEffectWriter`, which replays the
-chat's document tools, is in Application/Agent/. Edges into Infrastructure/ are not checked yet, because that
+chat's document tools, is in Application/Agent/; `ChatSession.harnessSnapshot()`,
+which reads the session store, is an extension in Persistence/Agent/. Edges into Infrastructure/ are not checked yet, because that
 directory still mixes low-level utilities with feature code.
 
 ### Change discipline
@@ -1547,7 +1556,7 @@ it are load bearing:
   one; using the diarization path's analysis-only Hann would amplitude-modulate
   the enhanced stream.
 
-`ModelStoreProtection` (`Infrastructure/ModelStoreProtection.swift`) applies
+`ModelStoreProtection` (`Persistence/ModelStoreProtection.swift`) applies
 the same `.completeUnlessOpen` file protection to the SwiftData store itself
 (`default.store` plus its `-shm`/`-wal` sidecars in Application Support),
 since transcripts and summaries live there as JSON `Data`. It must run before
@@ -2837,11 +2846,11 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   itself: a per-meeting conversation's `ChatSession.meeting` cascade-deletes
   with the meeting, same as `summaries`/`semanticChunks`; a library-wide one
   has `meeting == nil` and its own history list. `KurnSchemaV2`
-  (`Infrastructure/KurnSchema.swift`) is the first real use of
+  (`Persistence/KurnSchema.swift`) is the first real use of
   `KurnSchemaMigrationPlan` — a lightweight stage, since adding `ChatSession`
   and its relationship is purely additive. **Only the current version lists
   the live `@Model` classes.** `KurnSchemaV1.models` resolves to the frozen
-  copies in `Infrastructure/KurnSchemaV1Models.swift` (`KurnSchemaV1.Meeting`,
+  copies in `Persistence/KurnSchemaV1Models.swift` (`KurnSchemaV1.Meeting`,
   …, nested types with just the stored properties), because a `VersionedSchema`
   built from the live classes is redefined by every edit to them: the first
   cut of V2 did exactly that, so "V1" already contained `chatSessions`, no
@@ -5308,7 +5317,7 @@ being evicted. A draft that cannot be saved is never dropped: it stays in the co
 
 **The question is a barrier, and every run leaves a record.** `send` saves the conversation
 with the new question before any request; if that save fails nothing is sent and the question
-stays retryable. A `ChatRunRecord` (`Infrastructure/Agent/`, an `AgentRecoveryRecord` of kind
+stays retryable. A `ChatRunRecord` (`Persistence/Agent/`, an `AgentRecoveryRecord` of kind
 `.run` in the session) is written `.running` right after, and `.ended` when the run settles.
 `ChatRunRecovery.sweep`, one of `AppComposition`'s launch sweeps, marks every record still
 `.running` as `.interrupted` (reliability code `run_interrupted`): no run is live when a store
@@ -5339,7 +5348,7 @@ the user's Retry. Both resumes live in `MeetingChatViewModel+Resume.swift`.
 
 **A run's model history is durable, on its own branch, written by `AgentSession`.** Each chat run
 is started through a per-run `AgentSession` owner in `.branch` mode (`ChatRunBranch`,
-`Infrastructure/Agent/`; `HarnessChatService.start(owner:runID:)`), with the run's `ChatRunRecord`
+`Persistence/Agent/`; `HarnessChatService.start(owner:runID:)`), with the run's `ChatRunRecord`
 ID as its `runID`. The owner is installed as the harness's message and usage sinks, so the question,
 each assistant turn with its tool calls, each tool result and each request's usage are committed to
 the session before the work that depends on them. The branch opens with `agent.run-start.v1`

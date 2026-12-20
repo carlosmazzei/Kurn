@@ -448,8 +448,11 @@ empty baseline. What the review found that a text check does not catch, in the o
   schemas, the chat session store, `AppSettings`), Services/ types 65 times (recording recovery and trash) and held the
   UI tokens. Decided (owner, 2026-12-20): new layers rather than subfolders, one PR each, each with its checker
   direction, codecov component and coverage floor. Done: `DesignSystem/` (`Theme`, colour/icon accessibility names,
-  `kurnAnimation`; only Views may name it). Left, in order: `Persistence/` (schemas V1–V7, store boot/backup/salvage,
-  the chat session store and its records); `Settings/` (`AppSettings`, `CredentialStore`, template sync; `AppSettings`
+  `kurnAnimation`; only Views may name it) and `Persistence/` (schemas V1–V7, store boot/backup/salvage, the chat
+  session store and its records; it names no Services/Providers type and Models/Providers never name it). Its coverage
+  floor is set from the first runs that measure it apart. Persistence still names two Infrastructure types that are
+  leaving (`LibraryEraser.removeIfPresent` in the backup manager, `MeetingExport.markdown` in salvage), so those moves
+  take them along. Left, in order: `Settings/` (`AppSettings`, `CredentialStore`, template sync; `AppSettings`
   building `PipelineConfiguration` is the edge to invert); the export (`MeetingExport`, `MeetingExportFormat`,
   `PDFExportRenderer`, `ExportLanguage`) and recording recovery/trash/quarantine/journal into Services/;
   `LibraryEraser` into Application/. Then `Infrastructure/` may name no Models/Services/Providers type and the check

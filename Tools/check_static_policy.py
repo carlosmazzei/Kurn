@@ -26,7 +26,7 @@
 # found `RecordingLauncher` building a view model, a view model building a
 # View-declared type, and eight Views mutating the store directly):
 #
-# - upward-dependency: code in Models/, Providers/, Services/,
+# - upward-dependency: code in Models/, Providers/, Services/, Persistence/,
 #   Infrastructure/, Application/ or AppIntents/ must not name a type
 #   declared in ViewModels/, Views/ or DesignSystem/; code in ViewModels/
 #   must not name a type declared in Views/ or DesignSystem/; and the design
@@ -42,8 +42,10 @@
 # - lower-layer-dependency: the same rule inside the layers below the UI
 #   (`LOWER_LAYER_FORBIDDEN`): nothing under Application/ names a type
 #   declared in Application/ or AppIntents/, Models/ names nothing declared
-#   in Services/ or Providers/, and Providers/ names nothing declared in
-#   Services/. Only top-level declarations count here, because nested names
+#   in Services/, Providers/ or Persistence/, Providers/ names nothing
+#   declared in Services/ or Persistence/, and Persistence/ (the SwiftData
+#   schemas, the store's boot/backup/salvage and the chat session store)
+#   names nothing declared in Services/ or Providers/. Only top-level declarations count here, because nested names
 #   (`Result`, `Reason`, `Request`) repeat across layers and would be read as
 #   dependencies; a top-level name declared in two layers is ignored for the
 #   same reason. Edges into Infrastructure/ are not constrained yet: that
@@ -121,6 +123,7 @@ LOWER_LAYER_DIRS = (
     "Kurn/Models/",
     "Kurn/Providers/",
     "Kurn/Services/",
+    "Kurn/Persistence/",
     "Kurn/Infrastructure/",
     "Kurn/Application/",
     "Kurn/AppIntents/",
@@ -146,9 +149,12 @@ TOP_LEVEL_DECLARATION_RE = re.compile(
 # Below the UI, which layer may not name which (scanned layer -> forbidden
 # layers). Directions not listed are not checked yet; see the header.
 LOWER_LAYER_FORBIDDEN: dict[str, tuple[str, ...]] = {
-    "Kurn/Models/": ("Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Providers/"),
-    "Kurn/Providers/": ("Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/"),
+    "Kurn/Models/": (
+        "Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Providers/", "Kurn/Persistence/",
+    ),
+    "Kurn/Providers/": ("Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Persistence/"),
     "Kurn/Services/": ("Kurn/Application/", "Kurn/AppIntents/"),
+    "Kurn/Persistence/": ("Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Providers/"),
     "Kurn/Infrastructure/": ("Kurn/Application/", "Kurn/AppIntents/"),
 }
 
@@ -279,8 +285,10 @@ LOWER_LAYER_DEPENDENCY = "lower-layer-dependency"
 LOWER_LAYER_DEPENDENCY_DESCRIPTION = (
     "a layer below the UI naming a type declared in a layer above it ({name}, "
     "declared in {declared_in}). Nothing below Application/ depends on "
-    "Application/ or AppIntents/, Models/ does not depend on Services/ or "
-    "Providers/, and Providers/ does not depend on Services/. Move the shared "
+    "Application/ or AppIntents/, Models/ does not depend on Services/, "
+    "Providers/ or Persistence/, Providers/ does not depend on Services/ or "
+    "Persistence/, and Persistence/ does not depend on Services/ or Providers/. "
+    "Move the shared "
     "type down, or invert the dependency (a protocol or closure passed in "
     "from above)."
 )
