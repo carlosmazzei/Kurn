@@ -57,11 +57,6 @@ final class MeetingAttachment {
         self.createdAt = createdAt
     }
 
-    /// Absolute URL of the backing file in the current container.
-    var fileURL: URL {
-        AttachmentFileStore.resolveURL(fileName: fileName)
-    }
-
     /// Whether any text could be read from the document — without it the
     /// attachment is kept but adds nothing to prompts.
     var hasExtractedText: Bool {

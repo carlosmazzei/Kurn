@@ -1114,15 +1114,18 @@ Below the UI the same check (`lower-layer-dependency`, table
 Infrastructure/ from naming a type declared in Application/ or AppIntents/,
 Models/ from naming one in Services/ or Providers/, and Providers/ from naming
 one in Services/. It reads top-level declarations only, since nested names such
-as `Result` repeat across layers. The edges that predate it (2026-12-20:
-`@Model` types calling file stores and `SummaryService`, chat turns storing
-provider types, the document effect writer replaying the chat's document tools)
-are in the baseline as fixes to make; the baseline only shrinks. The ones already
-fixed show the shapes to use: `ContextBudget` moved down to Providers/,
-`RecordingControlAction` into the Live Activity contract file both targets
-compile, the background schedulers drive `BackgroundTranscriptionWork` /
-`BackgroundKnowledgeWork` protocols that Application/ adopts, and
-`RecordingLauncher` takes a meeting factory that Application/ supplies. Edges into Infrastructure/ are not checked yet, because that
+as `Result` repeat across layers. Its baseline is empty: the edges that
+predated it (2026-12-20) were fixed, and show the shapes to use.
+`ContextBudget` moved down to Providers/, `RecordingControlAction` into the Live
+Activity contract file both targets compile, the background schedulers drive
+`BackgroundTranscriptionWork` / `BackgroundKnowledgeWork` protocols that
+Application/ adopts, `RecordingLauncher` takes a meeting factory that
+Application/ supplies, the value types a model stores or returns
+(`ChatMessage`, `TokenUsage`, `AudioSinkFailure`, `SemanticSearchCandidate`,
+`MeetingTranscriptGroup`) live in Models/, a model's file URL is an extension
+beside its file store in Services/ (`Recording.fileURL`, `MeetingPhoto.fileURL`,
+`MeetingAttachment.fileURL`), and `ChatDocumentEffectWriter`, which replays the
+chat's document tools, is in Application/Agent/. Edges into Infrastructure/ are not checked yet, because that
 directory still mixes low-level utilities with feature code.
 
 ### Change discipline

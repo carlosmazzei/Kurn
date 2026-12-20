@@ -78,15 +78,15 @@ final class AITitleCoordinator {
 
         let groups = meeting.recordings
             .sorted { $0.recordedAt < $1.recordedAt }
-            .compactMap { recording -> SummaryService.TranscriptGroup? in
+            .compactMap { recording -> MeetingTranscriptGroup? in
                 guard let segments = recording.transcript?.segments else { return nil }
-                return SummaryService.TranscriptGroup(
+                return MeetingTranscriptGroup(
                     offset: meeting.startOffset(of: recording),
                     segments: segments,
                     highlights: recording.highlights
                 )
             }
-        let transcriptText = SummaryService.assembleTranscriptText(from: groups)
+        let transcriptText = MeetingTranscriptGroup.assembleText(from: groups)
         guard !transcriptText.isEmpty else { return nil }
 
         generatingMeetingIDs.insert(meetingID)

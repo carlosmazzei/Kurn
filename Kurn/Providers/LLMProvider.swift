@@ -27,19 +27,6 @@ struct SummaryResult: Sendable {
     var sections: [SummarySection]
 }
 
-/// One turn in a chat conversation. `system` is passed separately to
-/// `LLMProvider.chat`, so message lists normally hold only `user`/`assistant`.
-struct ChatMessage: Sendable, Equatable {
-    enum Role: String, Sendable, Codable { case system, user, assistant }
-    let role: Role
-    let content: String
-
-    init(role: Role, content: String) {
-        self.role = role
-        self.content = content
-    }
-}
-
 /// Request budget for free-form text generation. Interactive chat stays
 /// responsive, while document generation gets the same room and timeout as a
 /// full meeting summary.
@@ -88,18 +75,6 @@ struct TextGenerationOptions: Sendable, Equatable {
         timeout: LLMHTTP.summaryTimeout,
         scalesWithModel: true
     )
-}
-
-/// Token counts a provider reported for one call, when the vendor's API
-/// exposes them. Never estimated or inferred locally — only what the
-/// provider itself returned in-band with the response, so a cost
-/// estimate built on it (`ModelPricing`) inherits the same accuracy the
-/// vendor's own billing does. `nil` at the call site (rather than this type)
-/// is how "this vendor/response didn't report usage" is expressed.
-struct TokenUsage: Sendable, Equatable, Codable {
-    let promptTokens: Int
-    let completionTokens: Int
-    var totalTokens: Int { promptTokens + completionTokens }
 }
 
 /// A vendor's speech-to-text route, used by cloud (`.whisperAPI`)

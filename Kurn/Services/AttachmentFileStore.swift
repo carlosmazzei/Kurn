@@ -101,3 +101,12 @@ enum AttachmentFileStore {
         return residual
     }
 }
+
+/// The file a `MeetingAttachment` row names, resolved here rather than in the
+/// model, so Models/ names no Services type (`lower-layer-dependency`).
+extension MeetingAttachment {
+    /// Absolute URL of the backing file in the current container.
+    var fileURL: URL {
+        AttachmentFileStore.resolveURL(fileName: fileName)
+    }
+}

@@ -13,13 +13,6 @@ import Foundation
 import KurnCore
 import os
 
-enum AudioSinkFailure: String, Equatable, Error, Sendable {
-    case conversion = "conversion_failed"
-    case write = "write_failed"
-    case finalDrain = "final_drain_failed"
-    case stalled = "frame_progress_stalled"
-}
-
 struct AudioSinkSnapshot: Equatable, Sendable {
     var firstFailure: AudioSinkFailure?
     var attemptedInputFrames: Int64

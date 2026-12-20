@@ -441,13 +441,9 @@ registered in `Tools/operation_registry.json`. Open items:
 
 ## Architecture boundaries (review of 2026-12-20)
 
-The layer check now covers the layers below the UI (`lower-layer-dependency`, see `CLAUDE.md`, "Architecture"). What it
-grandfathered, and what the review found that a text check does not catch, in the order to take them:
+The layer check now covers the layers below the UI (`lower-layer-dependency`, see `CLAUDE.md`, "Architecture"), with an
+empty baseline. What the review found that a text check does not catch, in the order to take them:
 
-- **Empty the `lower-layer-dependency` baseline (16 lines left).** Let `ChatDocumentEffectWriter` replay document
-  edits without naming `ChatDocumentTools`; take `SummaryService`'s transcript assembly, the file stores' URL resolution and
-  `SemanticSearchService.Candidate` out of the `@Model` types (`Meeting`, `Recording`, `MeetingPhoto`,
-  `MeetingAttachment`, `SemanticChunk`), and the provider types `ChatMessage`/`TokenUsage` out of `ChatSession`.
 - **Sort `Infrastructure/` and `ViewModels/` by role.** UI tokens (`Theme`, `Color+Hex`, `MotionSafeAnimation`) belong
   with the Views; `MeetingExport`, `PDFExportRenderer` and `LibraryEraser` are features, not infrastructure. In
   `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`, `ModelDownloadController`)

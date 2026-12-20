@@ -64,11 +64,6 @@ final class MeetingPhoto {
         self.descriptionProviderID = descriptionProviderID
     }
 
-    /// Absolute URL of the backing image file in the current container.
-    var fileURL: URL {
-        PhotoFileStore.resolveURL(fileName: fileName)
-    }
-
     /// Whether this photo carries any usable context text for prompts
     /// (resume/wiki/chat) — either the on-device OCR result or a cloud
     /// caption, whichever is present.
