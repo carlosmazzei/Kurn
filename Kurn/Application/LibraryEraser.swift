@@ -135,9 +135,8 @@ enum LibraryEraser {
             RecordingProtection.quarantineDirectoryName,
             RecordingProtection.journalDirectoryName
         ] {
-            residual += removeIfPresent(
-                recordingsDirectory.appendingPathComponent(name, isDirectory: true),
-                fileManager: fileManager
+            residual += fileManager.removeIfPresent(
+                recordingsDirectory.appendingPathComponent(name, isDirectory: true)
             )
         }
         if let appSupportDirectory {
@@ -149,14 +148,6 @@ enum LibraryEraser {
                 .eraseAllRecoveryCopies()
         }
         return residual
-    }
-
-    /// Removes `url` (a file or a whole directory). Returns 1 when it is still
-    /// there afterwards, 0 when it is gone or never existed.
-    nonisolated static func removeIfPresent(_ url: URL, fileManager: FileManager) -> Int {
-        guard fileManager.fileExists(atPath: url.path) else { return 0 }
-        try? fileManager.removeItem(at: url)
-        return fileManager.fileExists(atPath: url.path) ? 1 : 0
     }
 
     private static func deleteAll<Model: PersistentModel>(_ type: Model.Type, in context: ModelContext) throws {

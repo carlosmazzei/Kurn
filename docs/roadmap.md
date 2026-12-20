@@ -450,8 +450,7 @@ empty baseline. What the review found that a text check does not catch, in the o
   direction, codecov component and coverage floor. Done: `DesignSystem/` (`Theme`, colour/icon accessibility names,
   `kurnAnimation`; only Views may name it) and `Persistence/` (schemas V1–V7, store boot/backup/salvage, the chat
   session store and its records; it names no Services/Providers type and Models/Providers never name it). Their floors are
-  set (DesignSystem 81.9, Persistence 93.1, each the lower of the runs that measured it apart). Persistence still names
-  `LibraryEraser.removeIfPresent` in the backup manager, which leaves with `LibraryEraser`. `Settings/` is done too (`AppSettings`, `CredentialStore`, template sync; it sits above
+  set (DesignSystem 81.9, Persistence 93.1, each the lower of the runs that measured it apart). `Settings/` is done too (`AppSettings`, `CredentialStore`, template sync; it sits above
   Services/Providers and below Application, so building `PipelineConfiguration` is a downward edge, and Models,
   Providers, Services and Persistence take values or closures instead of naming it; floor 91.8, measured twice). The
   meeting export (`MeetingExport`, `MeetingExportFormat`, `PDFExportRenderer`, `ExportLanguage`) is in
@@ -460,7 +459,8 @@ empty baseline. What the review found that a text check does not catch, in the o
   Recording recovery, trash, quarantine, the operation journal, `RecordingFileReferences`, `TranscriptionRecovery`
   and `CaptureReliability` are in `Services/Recovery/`; `RecordingProtection`'s legacy migration takes the quarantine
   as a closure. Infrastructure still names `AppSettings` in `TranscriptionScheduler` and `DiagnosticPayloadIntake`; the
-  Infrastructure rule takes those along. Left, in order: `LibraryEraser` into Application/. Then `Infrastructure/` may name no Models/Services/Providers type and the check
+  Infrastructure rule takes those along. `LibraryEraser` is in Application/ (a use case; the best-effort removal both it and the backup manager use is
+  `FileManager.removeIfPresent` in Infrastructure). Left, in order: `Infrastructure/` may name no Models/Services/Providers type and the check
   says so. In `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`,
   `ModelDownloadController`) and the pure policies (`ChatProviderPolicy`, `ChatSessionSearch`, `MeetingBulkExport`,
   `DocumentExport`, `PlaybackScrubberLayout`) are not screen view models. Give the flat `Services/` (83 files) and

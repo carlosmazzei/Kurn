@@ -166,7 +166,7 @@ struct ModelStoreBackupManager {
     @discardableResult
     func eraseAllRecoveryCopies() -> Int {
         [backupsDirectory, quarantineDirectory].reduce(0) { residual, directory in
-            residual + LibraryEraser.removeIfPresent(directory, fileManager: fileManager)
+            residual + fileManager.removeIfPresent(directory)
         }
     }
 
