@@ -13,6 +13,7 @@
 import CryptoKit
 import Foundation
 import KurnCore
+import KurnProviders
 
 struct SummaryService {
     /// Resolves the LLM that backs a run; see `ProviderFactory.LLMResolver`.

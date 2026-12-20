@@ -1,6 +1,7 @@
 import Foundation
 import KurnCore
 import KurnKnowledge
+import KurnProviders
 import Observation
 
 /// Host producer for canonical extraction. No navigation, implicit backfill or

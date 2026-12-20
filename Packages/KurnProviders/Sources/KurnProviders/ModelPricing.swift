@@ -1,10 +1,10 @@
 //
 //  ModelPricing.swift
-//  Kurn
+//  KurnProviders
 //
 //  Approximate USD cost per token for chat models this app's cloud providers
 //  commonly serve, so the chat UI can show a rough per-answer cost alongside
-//  the token counts a provider's own API reports (`TokenUsage`). Deliberately
+//  the token counts a provider's own API reports (`AgentUsage`). Deliberately
 //  narrow and best-effort: vendor pricing changes over time and varies by
 //  tier/region, and the catalog cannot track that — a model it doesn't
 //  recognize (a custom endpoint, a brand-new release) shows token counts
@@ -15,7 +15,7 @@
 import AgentHarness
 import Foundation
 
-enum ModelPricing {
+public enum ModelPricing {
     /// The list price for `model`, from the model catalog (`catalog/model-catalog-v1.json`): an
     /// installed remote catalog's exact entry, else the bundled one, else the family whose ID
     /// prefix matches longest (so "gpt-4o-mini-2024-07-18" is priced as "gpt-4o-mini", not as the
@@ -25,16 +25,10 @@ enum ModelPricing {
         ModelCatalog.pricing(for: model)
     }
 
-    /// Estimated USD cost of `usage` under `model`, or `nil` when the model
-    /// isn't recognized.
-    static func estimatedCostUSD(model: String, usage: TokenUsage) -> Double? {
-        estimatedCostUSD(model: model, usage: AgentUsage(inputTokens: usage.promptTokens, outputTokens: usage.completionTokens))
-    }
-
     /// Estimated USD cost of an agent request's `usage`: the input it read from or wrote to the
     /// provider's prompt cache at the cache's own rate, the rest of the input and the output at the
     /// model's. Cached counts are part of `inputTokens`, never added to it.
-    static func estimatedCostUSD(model: String, usage: AgentUsage) -> Double? {
+    public static func estimatedCostUSD(model: String, usage: AgentUsage) -> Double? {
         guard let rate = rate(for: model) else { return nil }
         let read = min(usage.cacheReadTokens ?? 0, usage.inputTokens)
         let written = min(usage.cacheWriteTokens ?? 0, usage.inputTokens - read)

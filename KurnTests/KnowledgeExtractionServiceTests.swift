@@ -2,6 +2,7 @@ import AgentHarness
 import Foundation
 import KurnCore
 import KurnKnowledge
+import KurnProviders
 import Testing
 @testable import Kurn
 

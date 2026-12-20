@@ -23,6 +23,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnProviders
 import Observation
 import SwiftData
 

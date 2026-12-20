@@ -1,7 +1,7 @@
 import AgentHarness
 import Foundation
 import Testing
-@testable import Kurn
+@testable import KurnProviders
 
 struct ProviderModelResponsesTests {
     @Test func routerLimitsUseTheSmallerRoutedWindowAndPreserveOutputIndependently() throws {

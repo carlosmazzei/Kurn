@@ -507,6 +507,8 @@ jobs:
             coverage: kurncore
           - package: KurnKnowledge
             coverage: kurnknowledge
+          - package: KurnProviders
+            coverage: kurnproviders
           - package: AgentHarness
             coverage: agentharness
 
@@ -628,6 +630,7 @@ jobs:
             "$RUNNER_TEMP/coverage/coverage-ui-tests.lcov" \
             "$RUNNER_TEMP/coverage/kurncore-coverage.lcov" \
             "$RUNNER_TEMP/coverage/kurnknowledge-coverage.lcov" \
+            "$RUNNER_TEMP/coverage/kurnproviders-coverage.lcov" \
             "$RUNNER_TEMP/coverage/agentharness-coverage.lcov" \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -642,6 +645,7 @@ jobs:
             "$RUNNER_TEMP/coverage/coverage-ui-tests.lcov" \
             "$RUNNER_TEMP/coverage/kurncore-coverage.lcov" \
             "$RUNNER_TEMP/coverage/kurnknowledge-coverage.lcov" \
+            "$RUNNER_TEMP/coverage/kurnproviders-coverage.lcov" \
             "$RUNNER_TEMP/coverage/agentharness-coverage.lcov" \
             | tee -a "$GITHUB_STEP_SUMMARY"
 

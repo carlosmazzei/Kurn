@@ -1,6 +1,6 @@
 //
 //  ModelPricingTests.swift
-//  KurnTests
+//  KurnProvidersTests
 //
 //  Pure logic, no network: prefix matching (including the "longest prefix
 //  wins" rule that keeps a specific model from being shadowed by a shorter
@@ -8,25 +8,25 @@
 //
 
 import AgentHarness
+import KurnProviders
 import Testing
-@testable import Kurn
 
 struct ModelPricingTests {
 
     @Test func knownModelReturnsAPositiveEstimate() {
-        let usage = TokenUsage(promptTokens: 1_000_000, completionTokens: 1_000_000)
+        let usage = AgentUsage(inputTokens: 1_000_000, outputTokens: 1_000_000)
         let cost = ModelPricing.estimatedCostUSD(model: "gpt-4o", usage: usage)
         #expect(cost != nil)
         #expect(cost! > 0)
     }
 
     @Test func unrecognizedModelReturnsNilRatherThanAGuess() {
-        let usage = TokenUsage(promptTokens: 100, completionTokens: 100)
+        let usage = AgentUsage(inputTokens: 100, outputTokens: 100)
         #expect(ModelPricing.estimatedCostUSD(model: "some-future-model-xyz", usage: usage) == nil)
     }
 
     @Test func matchIsCaseInsensitiveAndPrefixBased() {
-        let usage = TokenUsage(promptTokens: 1_000, completionTokens: 1_000)
+        let usage = AgentUsage(inputTokens: 1_000, outputTokens: 1_000)
         let lower = ModelPricing.estimatedCostUSD(model: "gpt-4o-mini-2024-07-18", usage: usage)
         let upper = ModelPricing.estimatedCostUSD(model: "GPT-4O-MINI-2024-07-18", usage: usage)
         #expect(lower != nil)
@@ -36,7 +36,7 @@ struct ModelPricingTests {
     /// "gpt-4o-mini" must not be priced as the shorter "gpt-4o" entry — the
     /// longest matching prefix has to win, not table order.
     @Test func longestPrefixWinsOverAShorterFamilyEntry() {
-        let usage = TokenUsage(promptTokens: 1_000_000, completionTokens: 1_000_000)
+        let usage = AgentUsage(inputTokens: 1_000_000, outputTokens: 1_000_000)
         let miniCost = ModelPricing.estimatedCostUSD(model: "gpt-4o-mini", usage: usage)
         let fullCost = ModelPricing.estimatedCostUSD(model: "gpt-4o", usage: usage)
         #expect(miniCost != nil)
@@ -45,8 +45,8 @@ struct ModelPricingTests {
     }
 
     @Test func costScalesWithTokenCount() {
-        let single = TokenUsage(promptTokens: 1_000, completionTokens: 0)
-        let double = TokenUsage(promptTokens: 2_000, completionTokens: 0)
+        let single = AgentUsage(inputTokens: 1_000, outputTokens: 0)
+        let double = AgentUsage(inputTokens: 2_000, outputTokens: 0)
         let singleCost = ModelPricing.estimatedCostUSD(model: "claude-3-5-sonnet", usage: single)
         let doubleCost = ModelPricing.estimatedCostUSD(model: "claude-3-5-sonnet", usage: double)
         #expect(singleCost != nil)
@@ -72,14 +72,12 @@ struct ModelPricingTests {
         let llama = try #require(ModelPricing.estimatedCostUSD(model: "llama-3.3-70b", usage: AgentUsage(
             inputTokens: 1_000_000, outputTokens: 0, cacheReadTokens: 2_000_000)))
         #expect(abs(llama - 0.59) < 1e-9)
-        // The summary's plain token count is the same price as an uncached agent request.
-        #expect(ModelPricing.estimatedCostUSD(model: "claude-3-5-sonnet", usage: TokenUsage(promptTokens: 1_000_000, completionTokens: 0)) == plain)
     }
 
     @Test func gpt61TerraUsesItsPublishedRates() throws {
         // The extraction log's run: 27,234 prompt + 5,716 completion tokens.
         let cost = try #require(ModelPricing.estimatedCostUSD(
-            model: "gpt-6.1-terra", usage: TokenUsage(promptTokens: 27_234, completionTokens: 5_716)))
+            model: "gpt-6.1-terra", usage: AgentUsage(inputTokens: 27_234, outputTokens: 5_716)))
         #expect(abs(cost - (27_234 * 1e-6 + 5_716 * 5e-6)) < 1e-9)
     }
 }

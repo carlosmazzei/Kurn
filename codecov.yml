@@ -32,6 +32,9 @@ flags:
   kurnknowledge:
     paths:
       - Packages/KurnKnowledge/
+  kurnproviders:
+    paths:
+      - Packages/KurnProviders/
   agentharness:
     paths:
       - Packages/AgentHarness/
@@ -87,6 +90,9 @@ component_management:
     - component_id: kurnknowledge
       name: KurnKnowledge
       paths: [Packages/KurnKnowledge/Sources/**]
+    - component_id: kurnproviders
+      name: KurnProviders
+      paths: [Packages/KurnProviders/Sources/**]
     - component_id: agentharness
       name: AgentHarness
       paths: [Packages/AgentHarness/Sources/**]

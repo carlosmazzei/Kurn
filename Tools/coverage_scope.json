@@ -4,6 +4,7 @@
     "Kurn/",
     "Packages/KurnCore/Sources/",
     "Packages/KurnKnowledge/Sources/",
+    "Packages/KurnProviders/Sources/",
     "Packages/AgentHarness/Sources/"
   ],
   "exclude": [

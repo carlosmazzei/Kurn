@@ -142,7 +142,8 @@ User-facing strings are localized through `NSLocalizedString`, with per-locale
 - App unit tests live in `KurnTests` and the process-isolated
   `KurnSwiftDataTests` target and use **Swift Testing** (`@Test`, `#expect`).
   Foundation-only tests live in `Packages/KurnCore/Tests`,
-  `Packages/KurnKnowledge/Tests` and `Packages/AgentHarness/Tests` and run with `swift test` on Linux.
+  `Packages/KurnKnowledge/Tests`, `Packages/KurnProviders/Tests` and `Packages/AgentHarness/Tests` and run with
+  `swift test` on Linux.
   UI tests in `KurnUITests` and `KurnWatchUITests` use XCTest.
 - Use `TestModelContainer.make()` for an in-memory `ModelContainer` when
   exercising real SwiftData relationship behavior.

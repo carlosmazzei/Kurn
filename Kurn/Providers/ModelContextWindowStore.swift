@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnProviders
 
 /// Non-content provider metadata. V1 values lacked endpoint identity and timestamps,
 /// so they are deliberately not promoted to evidence of an API response.

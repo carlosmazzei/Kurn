@@ -479,9 +479,13 @@ empty baseline. What the review found that a text check does not catch, in the o
   default.
 - **Extract types from the files over the 600-line warning** (`TranscriptionCoordinator`, `RecorderViewModel`,
   `MeetingChatViewModel`, `WikiCoordinator`, `AppSettings`) rather than adding further `+Extension` files.
-- **A `KurnProviders` package** once `AIProvider` and `ContextBudget` are out of the way (Providers no longer names
-  `AppSettings`), so
-  the vendor clients build and test on Linux.
+- **`KurnProviders` holds the provider layer's pure logic** (`ContextBudget`, model-list decoding, `ModelPricing`,
+  transcription and speech response decoding, `Retry-After`), tested on Linux. Decided (owner, 2026-12-20): the vendor
+  clients stay in the app, because they need URLSession delegate streaming, `os.Logger`, the Network framework and
+  FoundationModels, none of which Linux Foundation has. What is still pure and could follow: the request bodies the
+  vendor clients assemble (`OpenAIProvider.jsonResponseFormat`, `AnthropicProvider.systemField`,
+  `GoogleProvider.generationConfig`), once `TextGenerationOptions` and the provider identity they read are value types
+  in a package.
 
 ## Follow-ups on shipped work
 

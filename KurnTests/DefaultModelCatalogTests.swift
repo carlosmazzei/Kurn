@@ -9,6 +9,7 @@
 //
 
 import AgentHarness
+import KurnProviders
 import Testing
 @testable import Kurn
 

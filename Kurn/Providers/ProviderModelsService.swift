@@ -9,6 +9,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnProviders
 
 struct ProviderModelsService: Sendable {
     private let session: URLSession

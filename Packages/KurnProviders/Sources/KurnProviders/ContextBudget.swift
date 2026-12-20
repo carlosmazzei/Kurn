@@ -1,6 +1,6 @@
 //
 //  ContextBudget.swift
-//  Kurn providers
+//  KurnProviders
 //
 //  How much text one LLM request may carry, decided per model instead of
 //  assumed for every model at once. Summaries, per-meeting chat, the library
