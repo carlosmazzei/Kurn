@@ -1071,9 +1071,14 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
     `WikiCoordinator`. It is `@Observable` because the meeting screen renders
     per-recording progress from it, but it serves the `BGProcessingTask`
     runner as much as the UI, which is why it is not a view model.
-- **ViewModels/** — `@MainActor @Observable` state for one kind of screen:
-  `SummaryViewModel` (generate/translate summaries), `RecorderViewModel`,
-  `MeetingChatViewModel`, …
+- **ViewModels/** — `@MainActor @Observable` state for one kind of screen, in feature
+  subfolders (`Chat/`, `Knowledge/`, `Recording/`, `ModelDownload/`, `Export/`, `Meeting/`,
+  `Recovery/`): `SummaryViewModel` (generate/translate summaries), `RecorderViewModel`,
+  `MeetingChatViewModel`, …, the presentation policies beside them, and the two owners that
+  keep a view model alive past its screen (`ChatConversationHost`, `RecordingSessionController`,
+  which stay here because Application/ may not name a view model). A type that is not screen
+  state belongs in the layer that owns its subject (`ChatArtifactStore` in `Application/Agent/`,
+  `DocumentExport` and `MeetingExportItem` in `Services/Export/`).
 - **Views/** — SwiftUI screens, plus the UIKit glue that hosts them
   (`SecurityCoverWindow`).
 - **DesignSystem/** — the UI tokens the Views read: `Theme` (colour roles,
@@ -2629,7 +2634,7 @@ is, by contrast, a single file compiled into both the `Kurn` and
 `KurnLiveActivityExtension` targets — unlike `WatchCommand`, there was no reason
 for it to drift, so it's shared rather than duplicated.
 
-### Minimizable recorder (`ViewModels/RecordingSessionController.swift`)
+### Minimizable recorder (`ViewModels/Recording/RecordingSessionController.swift`)
 
 The live recording is an app-wide session, not a property of the screen that
 shows it. `RecordingSessionController` (built by `AppComposition`, one per
