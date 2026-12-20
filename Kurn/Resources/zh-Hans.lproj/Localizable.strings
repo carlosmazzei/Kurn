@@ -1814,6 +1814,7 @@
 "read_aloud.progress_named" = "第 %1$d 段，共 %2$d 段";
 "read_aloud.voice.device" = "设备语音";
 "detail.voice" = "语音";
+"detail.close_player" = "关闭播放器";
 "detail.compare.against" = "对比对象";
 "detail.compare.mode" = "对比模式";
 "detail.compare.only_differences" = "仅差异";

@@ -451,6 +451,14 @@ struct MeetingDetailView: View {
                 .swipeableCardRow(position: .init(index: rowCount - 1, count: rowCount))
 
             if let loaded = loadedRecording {
+                // A gap, so the player reads as its own card and not as a
+                // continuation of the Recordings group.
+                Color.clear
+                    .frame(height: 12)
+                    .accessibilityHidden(true)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets())
                 playerCard(loaded)
                     .swipeableCardRow(position: .only)
             }
@@ -564,7 +572,8 @@ private struct MeetingPlayerCard: View {
             onSkip: { player.skip(by: $0) },
             onTogglePlay: onTogglePlay,
             onCycleRate: { player.cycleRate() },
-            onToggleEnhancement: onToggleEnhancement
+            onToggleEnhancement: onToggleEnhancement,
+            onClose: { player.stop() }
         )
     }
 }

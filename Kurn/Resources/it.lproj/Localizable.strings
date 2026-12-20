@@ -1814,6 +1814,7 @@
 "read_aloud.progress_named" = "Paragrafo %1$d di %2$d";
 "read_aloud.voice.device" = "Voce del dispositivo";
 "detail.voice" = "Voce";
+"detail.close_player" = "Chiudi lettore";
 "detail.compare.against" = "Confronta con";
 "detail.compare.mode" = "Modalità di confronto";
 "detail.compare.only_differences" = "Solo differenze";
