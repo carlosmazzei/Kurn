@@ -457,9 +457,10 @@ empty baseline. What the review found that a text check does not catch, in the o
   meeting export (`MeetingExport`, `MeetingExportFormat`, `PDFExportRenderer`, `ExportLanguage`) is in
   `Services/Export/`; the temporary file it writes is the content-neutral `ExportTemporaryFile`, which stays in
   Infrastructure for the log, diagnostic and salvage exports, and salvage takes the meeting renderer as a closure.
-  Infrastructure still names `AppSettings` in `TranscriptionScheduler` and `DiagnosticPayloadIntake`; the
-  Infrastructure rule takes those along. Left, in order: recording recovery/trash/quarantine/journal into Services/;
-  `LibraryEraser` into Application/. Then `Infrastructure/` may name no Models/Services/Providers type and the check
+  Recording recovery, trash, quarantine, the operation journal, `RecordingFileReferences`, `TranscriptionRecovery`
+  and `CaptureReliability` are in `Services/Recovery/`; `RecordingProtection`'s legacy migration takes the quarantine
+  as a closure. Infrastructure still names `AppSettings` in `TranscriptionScheduler` and `DiagnosticPayloadIntake`; the
+  Infrastructure rule takes those along. Left, in order: `LibraryEraser` into Application/. Then `Infrastructure/` may name no Models/Services/Providers type and the check
   says so. In `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`,
   `ModelDownloadController`) and the pure policies (`ChatProviderPolicy`, `ChatSessionSearch`, `MeetingBulkExport`,
   `DocumentExport`, `PlaybackScrubberLayout`) are not screen view models. Give the flat `Services/` (83 files) and
