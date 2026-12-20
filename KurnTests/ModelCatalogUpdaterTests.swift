@@ -1,5 +1,6 @@
 import AgentHarness
 import Foundation
+import KurnProviders
 import Testing
 @testable import Kurn
 

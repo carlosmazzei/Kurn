@@ -1,5 +1,5 @@
 import Testing
-@testable import Kurn
+@testable import KurnProviders
 
 struct ContextBudgetTests {
     @Test func fitsComparesTheEstimateAgainstTheInputAllowance() {

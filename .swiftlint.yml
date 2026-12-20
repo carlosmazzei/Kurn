@@ -7,6 +7,8 @@ included:
   - Packages/KurnCore/Tests
   - Packages/KurnKnowledge/Sources
   - Packages/KurnKnowledge/Tests
+  - Packages/KurnProviders/Sources
+  - Packages/KurnProviders/Tests
   - Packages/AgentHarness/Sources
   - Packages/AgentHarness/Tests
 

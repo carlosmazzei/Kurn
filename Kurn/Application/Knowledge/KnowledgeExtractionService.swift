@@ -2,6 +2,7 @@ import AgentHarness
 import Foundation
 import KurnCore
 import KurnKnowledge
+import KurnProviders
 
 struct KnowledgeExtractionAuthorization: Sendable {
     var featureEnabled: Bool

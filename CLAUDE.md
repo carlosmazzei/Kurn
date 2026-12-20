@@ -30,7 +30,7 @@ The project is an Xcode project (`Kurn.xcodeproj`) with three app targets: `Kurn
 `KurnSwiftDataTests` (SwiftData store boot/salvage and concurrency-sensitive
 suites, split into their own target for process isolation), `KurnUITests`
 (accessibility audit and fastlane screenshots) and `KurnWatchUITests`.
-There is no root `Package.swift`; four local packages live under `Packages/`:
+There is no root `Package.swift`; five local packages live under `Packages/`:
 `Packages/KurnCore` (pure-Foundation logic — `AppError`, `ReliabilityEvent`,
 the filesystem/clock seams, the transcript pipeline value types — compiled and
 tested with `swift test` on Linux, no Xcode needed; see
@@ -42,6 +42,13 @@ policy — split out of KurnCore; it depends only on KurnCore, KurnCore never on
 `Fixtures/knowledge*` golden sets live in `Packages/KurnKnowledge/Tests`; `Tools/check_static_policy.py`
 enforces the direction), `Packages/AgentHarness` (standalone Foundation-only
 agent loop, context compaction and vendor wire formats, with no dependencies),
+`Packages/KurnProviders` (the provider layer's pure logic — per-model `ContextBudget`, `/models` listing
+decoding, `ModelPricing`, the decoding of cloud transcription (`WhisperVerboseTranscript`, `ScribeTranscript`) and
+Gemini speech (`GeminiSpeechAudio`) responses, and `Retry-After`/error-body reading (`ProviderHTTPHeaders`); it
+depends on KurnCore and AgentHarness, none of the other packages depends on it, and `Tools/check_static_policy.py`
+keeps it free of Kurn, Apple UI/audio/network frameworks and `os` so it builds on Linux. The vendor clients stay in
+`Kurn/Providers/`: they need URLSession delegate streaming, `AppLog`, the Network framework and FoundationModels,
+and they wrap these decoders with logging and `AppError` mapping),
 and `Packages/WhisperCpp`, whose only target
 is a `.binaryTarget` pointing at whisper.cpp's official prebuilt XCFramework
 release asset (see "On-device Whisper (whisper.cpp)" below). The remote
@@ -144,7 +151,7 @@ prices (`models`), the capabilities and prices a name prefix shares (`families`,
 and each built-in provider's default and picker fallback names (`providers`). `Tools/generate_model_catalog.py`
 embeds it as `BundledModelCatalog.swift` (a source literal, not a bundle resource, so AgentHarness stays
 Foundation-only and builds the same everywhere) and `ModelCatalogDocument.bundled` decodes it once.
-`ModelContextCatalog`, `ModelCapabilityCatalog`, the app's `ModelPricing` and `AIProvider.defaultModel`/`fallbackModels`
+`ModelContextCatalog`, `ModelCapabilityCatalog`, KurnProviders' `ModelPricing` and `AIProvider.defaultModel`/`fallbackModels`
 are readers of that document, with no table of their own: a new model is a JSON edit plus rerunning the script
 (`Tools/tests/test_model_catalog.py` fails CI on a stale copy). The facts were reviewed against the vendors' model and
 pricing pages on 2026-12-13; a default is only the fallback for an empty selection, never a rewrite of a saved one.
@@ -598,6 +605,7 @@ swiftlint lint --config .swiftlint.yml
 python3 Tools/check_static_policy.py
 (cd Packages/KurnCore && swift test)
 (cd Packages/KurnKnowledge && swift test)
+(cd Packages/KurnProviders && swift test)
 (cd Packages/AgentHarness && swift test)
 ```
 
@@ -678,7 +686,7 @@ store-metadata checks; Linux, so it never waits for a macOS runner), `static-pol
 `ui-accessibility-tests` (`KurnUITests` minus the screenshot suite, run by the one
 `ui-tests` job — a single macOS runner, since the queue for those is what hurts — and reported as
 this one check) and `kurncore-linux` (a matrix running `swift test` and exporting
-coverage separately for `Packages/KurnCore`, `Packages/KurnKnowledge` and `Packages/AgentHarness`). `unit-tests` and `ui-tests` compile nothing: they `needs:` the
+coverage separately for `Packages/KurnCore`, `Packages/KurnKnowledge`, `Packages/KurnProviders` and `Packages/AgentHarness`). `unit-tests` and `ui-tests` compile nothing: they `needs:` the
 `build-for-testing` job, which builds once and uploads the products and
 `.xctestrun` (artifact `test-products`), and run `test-without-building`, so a
 compile error shows up in `build-for-testing`. A cancelled or timed-out `ui-tests` still fails
@@ -699,7 +707,7 @@ Sanitizer run over the concurrency-sensitive suites, a Release-configuration
 test run and a UI-test flake measurement. `codeql.yml` (`CodeQL`) replaces CodeQL's default
 setup, which must stay off in the repository settings: it cancels the run of a superseded commit and, on a
 pull request, runs only the fast Linux languages. Swift is not analysed: its 55-minute build ran on a macOS runner and competed with `iOS CI` for it. The test jobs also upload
-lcov coverage to Codecov (flags `unittests`/`uitests`/`kurncore`/`agentharness`, via
+lcov coverage to Codecov (flags `unittests`/`uitests`/`kurncore`/`kurnknowledge`/`kurnproviders`/`agentharness`, via
 `.github/actions/upload-xcode-coverage`, which converts the `.xcresult`
 coverage archive with `Tools/xccov_to_lcov.py`, and `llvm-cov export` on
 Linux; the README
@@ -758,7 +766,8 @@ How coverage was raised to target, and how to keep it there:
   model or the microphone.
 - **A test that only touches KurnCore types lives in `Packages/KurnCore/Tests`**,
   not `KurnTests`, so it runs on Linux next to the code it tests.
-  Harness-only tests similarly live in `Packages/AgentHarness/Tests`.
+  Harness-only tests similarly live in `Packages/AgentHarness/Tests`, and tests of the provider layer's
+  pure logic in `Packages/KurnProviders/Tests`.
 - **Never construct `AVSpeechSynthesizer` or `AVAudioPlayer` in a test**: on the
   CI simulator they hang and take the whole test process down
   (`ReadAloudEngineTests` records why).
@@ -2494,7 +2503,8 @@ raises the output budget/timeout (8192 tokens, 300s) so long transcripts don't
 truncate mid-JSON or time out; a truncated response surfaces as
 `AppError.summaryTruncated` instead of a confusing decode error.
 
-**The single-pass budget is per model, in tokens** (`ContextBudget`, Providers/).
+**The single-pass budget is per model, in tokens** (`ContextBudget`, KurnProviders; its per-provider
+`resolve` lives beside `ModelContextWindowStore` in Providers/).
 It used to be a fixed 80k characters for every cloud model — sized for the
 smallest window any vendor had, so a two-hour meeting always went through lossy
 staged notes, and wrong by a factor of four for Chinese, where a character is

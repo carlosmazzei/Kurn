@@ -503,6 +503,8 @@ test targets and two Foundation-only packages:
   Xcode: `(cd Packages/KurnCore && swift test)`.
 - `Packages/KurnKnowledge/Tests` — the Knowledge Engine's pure logic and its golden fixtures:
   `(cd Packages/KurnKnowledge && swift test)`.
+- `Packages/KurnProviders/Tests` — the provider layer's pure logic (context budgets, model listings, pricing,
+  response decoding): `(cd Packages/KurnProviders && swift test)`.
 - `Packages/AgentHarness/Tests` — the agent runtime and vendor wire formats:
   `(cd Packages/AgentHarness && swift test)`.
 - `KurnWatchUITests` — Watch accessibility and screenshots, run through the
@@ -696,6 +698,8 @@ Kurn/
 Packages/
 ├── KurnCore/                    # Pure-Foundation logic (AppError, ReliabilityEvent,
 │                                 # filesystem/clock seams); `swift test` on Linux
+├── KurnKnowledge/               # Knowledge Engine logic; `swift test` on Linux
+├── KurnProviders/               # Provider layer's pure logic; `swift test` on Linux
 ├── AgentHarness/                # Foundation-only agent runtime; `swift test` on Linux
 └── WhisperCpp/                  # Binary target wrapping whisper.cpp's XCFramework
 

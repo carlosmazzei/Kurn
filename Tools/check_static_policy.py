@@ -86,6 +86,7 @@ EXCLUDED_DIR_PARTS = {
     "KurnWatchUITests",
     "KurnCoreTests",
     "KurnKnowledgeTests",
+    "KurnProvidersTests",
     "AgentHarnessTests",
     "DebugSupport",
     ".build",
@@ -98,6 +99,7 @@ SOURCE_ROOTS = [
     ROOT / "KurnLiveActivityExtension",
     ROOT / "Packages" / "KurnCore" / "Sources",
     ROOT / "Packages" / "KurnKnowledge" / "Sources",
+    ROOT / "Packages" / "KurnProviders" / "Sources",
     ROOT / "Packages" / "AgentHarness" / "Sources",
 ]
 
@@ -194,8 +196,23 @@ RULES = [
         scope=("Packages/KurnCore/Sources/",),
     ),
     Rule(
+        name="providers-package-dependency",
+        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?KurnProviders\b"),
+        description="KurnProviders builds on KurnCore and AgentHarness; neither of them, nor KurnKnowledge, may depend on it.",
+        scope=("Packages/KurnCore/Sources/", "Packages/KurnKnowledge/Sources/", "Packages/AgentHarness/Sources/"),
+    ),
+    Rule(
+        name="providers-package-independence",
+        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(?:KurnKnowledge|Kurn|SwiftData|SwiftUI|UIKit|AVFoundation|Network|FoundationModels|os)\b"),
+        description=(
+            "KurnProviders holds the provider layer's pure logic and builds on Linux: it may import Foundation, "
+            "KurnCore and AgentHarness only. Vendor clients, logging and platform frameworks stay in Kurn/Providers/."
+        ),
+        scope=("Packages/KurnProviders/Sources/",),
+    ),
+    Rule(
         name="agent-domain-dependency",
-        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(?:KurnCore|KurnKnowledge|Kurn|SwiftData|SwiftUI)\b"),
+        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(?:KurnCore|KurnKnowledge|KurnProviders|Kurn|SwiftData|SwiftUI)\b"),
         description="AgentHarness must remain independent of Kurn domain and platform adapters.",
         scope=("Packages/AgentHarness/Sources/",),
     ),
@@ -204,11 +221,11 @@ RULES = [
         pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?KurnEvaluation\b"),
         description="KurnEvaluation holds test-only measuring instruments (TextNormalizer must never touch a stored transcript); only test targets import it.",
         scope=("Kurn/", "KurnWatch/", "KurnLiveActivityExtension/", "Packages/KurnCore/Sources/KurnCore/",
-               "Packages/KurnKnowledge/Sources/", "Packages/AgentHarness/Sources/"),
+               "Packages/KurnKnowledge/Sources/", "Packages/KurnProviders/Sources/", "Packages/AgentHarness/Sources/"),
     ),
     Rule(
         name="evaluation-independence",
-        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(?:KurnCore|KurnKnowledge|AgentHarness|Kurn|SwiftData|SwiftUI)\b"),
+        pattern=re.compile(r"\bimport\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?(?:KurnCore|KurnKnowledge|KurnProviders|AgentHarness|Kurn|SwiftData|SwiftUI)\b"),
         description="KurnEvaluation must stay a Foundation-only leaf: it measures the pipeline from outside and depends on none of it.",
         scope=("Packages/KurnCore/Sources/KurnEvaluation/",),
     ),

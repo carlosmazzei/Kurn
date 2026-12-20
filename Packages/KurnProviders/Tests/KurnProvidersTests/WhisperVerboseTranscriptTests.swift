@@ -1,9 +1,11 @@
 import Foundation
 import KurnCore
+import KurnProviders
 import Testing
-@testable import Kurn
 
-struct GroqTranscriptTimingTests {
+/// Groq and other OpenAI-compatible `verbose_json` responses: word placement on
+/// segment boundaries, zero-length and reordered words, and a response with no word timings.
+struct WhisperVerboseTranscriptTests {
     @Test func wordOnASharedSegmentBoundaryIsEmittedOnlyOnce() throws {
         let json = """
         {
@@ -19,7 +21,7 @@ struct GroqTranscriptTimingTests {
           ]
         }
         """
-        let raw = try OpenAIProvider.transcript(from: Data(json.utf8), provider: .groq)
+        let raw = try WhisperVerboseTranscript.decode(Data(json.utf8))
         #expect(raw.spans.map(\.text) == ["first", "shared", "last"])
     }
 
@@ -35,7 +37,7 @@ struct GroqTranscriptTimingTests {
           ]
         }
         """
-        let raw = try OpenAIProvider.transcript(from: Data(json.utf8), provider: .groq)
+        let raw = try WhisperVerboseTranscript.decode(Data(json.utf8))
         #expect(raw.spans.map(\.text) == ["first", "instant", "last"])
         #expect(raw.spans.map(\.start) == [0, 1, 1])
         #expect(raw.spans.map(\.end) == [1, 1, 2])
@@ -55,7 +57,7 @@ struct GroqTranscriptTimingTests {
           ]
         }
         """
-        let raw = try OpenAIProvider.transcript(from: Data(json.utf8), provider: .groq)
+        let raw = try WhisperVerboseTranscript.decode(Data(json.utf8))
         #expect(raw.language == "Portuguese")
         #expect(raw.spans.map(\.text) == ["primeira", "segunda"])
         let result = TranscriptFusion.segments(
@@ -79,7 +81,7 @@ struct GroqTranscriptTimingTests {
           ]
         }
         """
-        let raw = try OpenAIProvider.transcript(from: Data(json.utf8), provider: .groq)
+        let raw = try WhisperVerboseTranscript.decode(Data(json.utf8))
         let result = TranscriptFusion.segments(
             spans: raw.spans,
             turns: [SpeakerTurn(speakerLabel: "Speaker 2", start: 0, end: 20)]
@@ -89,5 +91,15 @@ struct GroqTranscriptTimingTests {
         #expect(result.first?.speakerLabel == "Speaker 2")
         #expect(result.first?.startTime == 10)
         #expect(result.first?.endTime == 12)
+    }
+
+    @Test func aResponseWithoutSegmentsBecomesOneWholeBlobSpan() throws {
+        let raw = try WhisperVerboseTranscript.decode(Data(#"{"text":"hello there"}"#.utf8))
+        #expect(raw.spans.map(\.text) == ["hello there"])
+        #expect(raw.language == "")
+    }
+
+    @Test func aBodyThatIsNotATranscriptionThrows() {
+        #expect(throws: (any Error).self) { try WhisperVerboseTranscript.decode(Data("{ not json".utf8)) }
     }
 }

@@ -626,7 +626,7 @@
           "symbol": "restoredUsageKeepsItsCacheCounts"
         },
         {
-          "path": "KurnTests/ModelPricingTests.swift",
+          "path": "Packages/KurnProviders/Tests/KurnProvidersTests/ModelPricingTests.swift",
           "symbol": "cacheReadsAndWritesArePricedAtTheirOwnRates"
         },
         {

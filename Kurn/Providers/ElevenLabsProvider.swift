@@ -15,6 +15,7 @@
 
 import Foundation
 import KurnCore
+import KurnProviders
 
 struct ElevenLabsProvider: TranscriptionProvider {
     let provider: AIProvider
@@ -98,54 +99,18 @@ struct ElevenLabsProvider: TranscriptionProvider {
         return try Self.transcript(from: data, provider: provider)
     }
 
-    /// Decode one Scribe response into a `RawTranscript`. `static` so it is
-    /// reachable from tests with a captured response and no network.
+    /// Decode one Scribe response into a `RawTranscript` (KurnProviders'
+    /// `ScribeTranscript`, which also groups `speaker_id` into turns). `static`
+    /// so it is reachable from tests with a captured response and no network.
     static func transcript(from data: Data, provider: AIProvider) throws -> RawTranscript {
         do {
-            let decoded = try JSONDecoder().decode(ScribeResponse.self, from: data)
-            let duration = decoded.audioDurationSecs ?? 0
-            let wordEntries = (decoded.words ?? []).filter { $0.type == "word" }
-            let words: [TimedWord] = wordEntries.map { TimedWord(text: $0.text, start: $0.start, end: $0.end) }
-            let spans = TimedWordSpanBuilder.spans(
-                from: words,
-                fallbackText: decoded.text,
-                duration: duration
-            )
-            let speakerTurns = Self.speakerTurns(from: wordEntries)
-            AppLog.transcription.atInfo.info("ElevenLabsProvider: transcription succeeded for \(provider.displayName, privacy: .public), spans=\(spans.count, privacy: .public), speakerTurns=\(speakerTurns?.count ?? 0, privacy: .public)")
-            return RawTranscript(spans: spans, language: decoded.languageCode ?? "", speakerTurns: speakerTurns)
+            let transcript = try ScribeTranscript.decode(data)
+            AppLog.transcription.atInfo.info("ElevenLabsProvider: transcription succeeded for \(provider.displayName, privacy: .public), spans=\(transcript.spans.count, privacy: .public), speakerTurns=\(transcript.speakerTurns?.count ?? 0, privacy: .public)")
+            return transcript
         } catch {
             AppLog.transcription.atError.error("ElevenLabsProvider: failed to decode transcription response from \(provider.displayName, privacy: .public) code=decode_failed")
             throw AppError.decodingError(error.localizedDescription)
         }
-    }
-
-    /// Group consecutive same-speaker words into `SpeakerTurn`s, mapping
-    /// Scribe's raw `speaker_id` values (e.g. `"speaker_0"`) to the app's own
-    /// `"Speaker N"` label convention, numbered by order of first appearance
-    /// — the same convention the local diarizers use. Returns `nil` (not an
-    /// empty array) when no word carries a `speaker_id`, so callers can tell
-    /// "diarization wasn't returned" apart from a genuine zero-turn result.
-    private static func speakerTurns(from words: [ScribeResponse.Word]) -> [SpeakerTurn]? {
-        guard words.contains(where: { $0.speakerId != nil }) else { return nil }
-
-        var labelsByRawID: [String: String] = [:]
-        var turns: [SpeakerTurn] = []
-        for word in words {
-            let rawID = word.speakerId ?? "unknown"
-            let label = labelsByRawID[rawID] ?? {
-                let assigned = "Speaker \(labelsByRawID.count + 1)"
-                labelsByRawID[rawID] = assigned
-                return assigned
-            }()
-            if var last = turns.last, last.speakerLabel == label {
-                last.end = word.end
-                turns[turns.count - 1] = last
-            } else {
-                turns.append(SpeakerTurn(speakerLabel: label, start: word.start, end: word.end))
-            }
-        }
-        return turns
     }
 
     private func multipartBody(
@@ -174,36 +139,4 @@ private struct MultipartFile {
     let name: String
     let data: Data
     let mimeType: String
-}
-
-struct ScribeResponse: Decodable {
-    struct Word: Decodable {
-        let text: String
-        let start: TimeInterval
-        let end: TimeInterval
-        /// "word", "spacing", or "audio_event" — only "word" entries are kept
-        /// for span-building; spacing/event tokens carry no transcript text
-        /// worth timestamping on their own.
-        let type: String
-        /// Present only when diarization was requested and Scribe could
-        /// separate speakers (e.g. `"speaker_0"`). `nil` otherwise.
-        let speakerId: String?
-
-        enum CodingKeys: String, CodingKey {
-            case text, start, end, type
-            case speakerId = "speaker_id"
-        }
-    }
-
-    let text: String
-    let languageCode: String?
-    let audioDurationSecs: TimeInterval?
-    let words: [Word]?
-
-    enum CodingKeys: String, CodingKey {
-        case text
-        case languageCode = "language_code"
-        case audioDurationSecs = "audio_duration_secs"
-        case words
-    }
 }

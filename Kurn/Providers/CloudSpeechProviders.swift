@@ -12,6 +12,7 @@
 
 import Foundation
 import KurnCore
+import KurnProviders
 
 // MARK: - OpenAI-compatible (`/audio/speech`)
 
@@ -110,9 +111,6 @@ struct GeminiSpeechProvider: SpeechSynthesisProvider {
     let voice: String
     var session: URLSession = .shared
 
-    /// What Gemini's TTS models emit when the MIME type names no rate.
-    static let defaultSampleRate = 24_000
-
     var maxCharactersPerRequest: Int { provider.maxSpeechCharacters }
 
     func synthesize(_ text: String, languageCode: String?) async throws -> Data {
@@ -141,35 +139,19 @@ struct GeminiSpeechProvider: SpeechSynthesisProvider {
     }
 
     /// Decode the base64 PCM from the first audio part and wrap it in a WAVE
-    /// header so `AVAudioPlayer` can open it.
+    /// header so `AVAudioPlayer` can open it (KurnProviders' `GeminiSpeechAudio`).
     static func audio(from data: Data) throws -> Data {
-        let response: GeminiSpeechResponse
+        let wave: Data?
         do {
-            response = try JSONDecoder().decode(GeminiSpeechResponse.self, from: data)
+            wave = try GeminiSpeechAudio.wave(from: data)
         } catch {
             throw AppError.decodingError(error.localizedDescription)
         }
-        let parts = response.candidates?.first?.content?.parts ?? []
-        guard let inline = parts.lazy.compactMap(\.inlineData).first,
-              let pcm = Data(base64Encoded: inline.data),
-              !pcm.isEmpty else {
+        guard let wave else {
             throw AppError.speechSynthesisFailed(
                 NSLocalizedString("read_aloud.error.no_audio", comment: "Provider returned no audio")
             )
         }
-        let rate = PCMWaveFile.sampleRate(fromMimeType: inline.mimeType ?? "") ?? defaultSampleRate
-        return PCMWaveFile.wrap(pcm: pcm, sampleRate: rate)
+        return wave
     }
-}
-
-private struct GeminiSpeechResponse: Decodable {
-    struct Candidate: Decodable { let content: Content? }
-    struct Content: Decodable { let parts: [Part]? }
-    struct Part: Decodable { let inlineData: InlineData? }
-    struct InlineData: Decodable {
-        let mimeType: String?
-        let data: String
-    }
-
-    let candidates: [Candidate]?
 }

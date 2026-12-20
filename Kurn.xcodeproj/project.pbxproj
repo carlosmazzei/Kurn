@@ -14,14 +14,17 @@
 		2AD0000000000000000000A1 /* sherpa-onnx in Frameworks */ = {isa = PBXBuildFile; productRef = 2AD0000000000000000000A2 /* sherpa-onnx */; };
 		2AE0000000000000000000A1 /* KurnCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2AE0000000000000000000A2 /* KurnCore */; };
 		2A10000000000000000000A1 /* KurnKnowledge in Frameworks */ = {isa = PBXBuildFile; productRef = 2A10000000000000000000A2 /* KurnKnowledge */; };
+		2A20000000000000000000A1 /* KurnProviders in Frameworks */ = {isa = PBXBuildFile; productRef = 2A20000000000000000000A2 /* KurnProviders */; };
 		2AF0000000000000000000A1 /* AgentHarness in Frameworks */ = {isa = PBXBuildFile; productRef = 2AF0000000000000000000A2 /* AgentHarness */; };
 		2AF0000000000000000000B1 /* AgentHarness in Frameworks */ = {isa = PBXBuildFile; productRef = 2AF0000000000000000000B2 /* AgentHarness */; };
 		2AF0000000000000000000C1 /* AgentHarness in Frameworks */ = {isa = PBXBuildFile; productRef = 2AF0000000000000000000C2 /* AgentHarness */; };
 		2AE0000000000000000000B1 /* KurnCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2AE0000000000000000000B2 /* KurnCore */; };
 		2AE0000000000000000000B3 /* KurnEvaluation in Frameworks */ = {isa = PBXBuildFile; productRef = 2AE0000000000000000000B4 /* KurnEvaluation */; };
 		2A10000000000000000000B1 /* KurnKnowledge in Frameworks */ = {isa = PBXBuildFile; productRef = 2A10000000000000000000B2 /* KurnKnowledge */; };
+		2A20000000000000000000B1 /* KurnProviders in Frameworks */ = {isa = PBXBuildFile; productRef = 2A20000000000000000000B2 /* KurnProviders */; };
 		2AE0000000000000000000C1 /* KurnCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2AE0000000000000000000C2 /* KurnCore */; };
 		2A10000000000000000000C1 /* KurnKnowledge in Frameworks */ = {isa = PBXBuildFile; productRef = 2A10000000000000000000C2 /* KurnKnowledge */; };
+		2A20000000000000000000C1 /* KurnProviders in Frameworks */ = {isa = PBXBuildFile; productRef = 2A20000000000000000000C2 /* KurnProviders */; };
 		AA1000000000000000000131 /* KurnLiveActivityExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA10000000000000000000A1 /* KurnLiveActivityExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AA1000000000000000000162 /* Kurn/Infrastructure/RecordingActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000161 /* Kurn/Infrastructure/RecordingActivityAttributes.swift */; };
 		AA1000000000000000000172 /* Kurn/AppIntents/StartRecordingIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000171 /* Kurn/AppIntents/StartRecordingIntent.swift */; };
@@ -176,6 +179,7 @@
 				2AD0000000000000000000A1 /* sherpa-onnx in Frameworks */,
 				2AE0000000000000000000A1 /* KurnCore in Frameworks */,
 				2A10000000000000000000A1 /* KurnKnowledge in Frameworks */,
+				2A20000000000000000000A1 /* KurnProviders in Frameworks */,
 				2AF0000000000000000000A1 /* AgentHarness in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -194,6 +198,7 @@
 				2AE0000000000000000000B1 /* KurnCore in Frameworks */,
 				2AE0000000000000000000B3 /* KurnEvaluation in Frameworks */,
 				2A10000000000000000000B1 /* KurnKnowledge in Frameworks */,
+				2A20000000000000000000B1 /* KurnProviders in Frameworks */,
 				2AF0000000000000000000B1 /* AgentHarness in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -211,6 +216,7 @@
 			files = (
 				2AE0000000000000000000C1 /* KurnCore in Frameworks */,
 				2A10000000000000000000C1 /* KurnKnowledge in Frameworks */,
+				2A20000000000000000000C1 /* KurnProviders in Frameworks */,
 				2AF0000000000000000000C1 /* AgentHarness in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -317,6 +323,7 @@
 			packageProductDependencies = (
 				2AE0000000000000000000A2 /* KurnCore */,
 				2A10000000000000000000A2 /* KurnKnowledge */,
+				2A20000000000000000000A2 /* KurnProviders */,
 				2AF0000000000000000000A2 /* AgentHarness */,
 			);
 			productName = Kurn;
@@ -364,6 +371,7 @@
 				2AE0000000000000000000B2 /* KurnCore */,
 				2AE0000000000000000000B4 /* KurnEvaluation */,
 				2A10000000000000000000B2 /* KurnKnowledge */,
+				2A20000000000000000000B2 /* KurnProviders */,
 				2AF0000000000000000000B2 /* AgentHarness */,
 			);
 			productName = KurnTests;
@@ -410,6 +418,7 @@
 			packageProductDependencies = (
 				2AE0000000000000000000C2 /* KurnCore */,
 				2A10000000000000000000C2 /* KurnKnowledge */,
+				2A20000000000000000000C2 /* KurnProviders */,
 				2AF0000000000000000000C2 /* AgentHarness */,
 			);
 			productName = KurnSwiftDataTests;
@@ -497,6 +506,7 @@
 				2AD0000000000000000000A3 /* XCRemoteSwiftPackageReference "sherpa-onnx" */,
 				2AE0000000000000000000A3 /* XCLocalSwiftPackageReference "Packages/KurnCore" */,
 				2A10000000000000000000A3 /* XCLocalSwiftPackageReference "Packages/KurnKnowledge" */,
+				2A20000000000000000000A3 /* XCLocalSwiftPackageReference "Packages/KurnProviders" */,
 				2AF0000000000000000000A3 /* XCLocalSwiftPackageReference "Packages/AgentHarness" */,
 			);
 			productRefGroup = AA0000000000000000000002 /* Products */;
@@ -1195,6 +1205,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/KurnKnowledge;
 		};
+		2A20000000000000000000A3 /* XCLocalSwiftPackageReference "Packages/KurnProviders" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/KurnProviders;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -1256,6 +1270,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = KurnKnowledge;
 		};
+		2A20000000000000000000A2 /* KurnProviders */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KurnProviders;
+		};
 		2AE0000000000000000000B2 /* KurnCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = KurnCore;
@@ -1268,6 +1286,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = KurnKnowledge;
 		};
+		2A20000000000000000000B2 /* KurnProviders */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KurnProviders;
+		};
 		2AE0000000000000000000C2 /* KurnCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = KurnCore;
@@ -1275,6 +1297,10 @@
 		2A10000000000000000000C2 /* KurnKnowledge */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = KurnKnowledge;
+		};
+		2A20000000000000000000C2 /* KurnProviders */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = KurnProviders;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

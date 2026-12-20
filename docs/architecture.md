@@ -32,6 +32,7 @@ flowchart TB
     subgraph Packages["Local packages (Packages/)"]
         CORE["KurnCore<br/>Foundation-only domain logic"]
         KNOW["KurnKnowledge<br/>Foundation-only Knowledge Engine logic"]
+        PROV["KurnProviders<br/>Foundation-only provider logic"]
         AH["AgentHarness<br/>Foundation-only agent runtime"]
         WCPP["WhisperCpp<br/>binary XCFramework"]
     end
@@ -40,6 +41,9 @@ flowchart TB
     APP --> CORE
     APP --> KNOW
     KNOW --> CORE
+    APP --> PROV
+    PROV --> CORE
+    PROV --> AH
     APP --> AH
     APP --> WCPP
     APP --> FA
@@ -53,12 +57,13 @@ flowchart TB
 | `Kurn` | The iOS app: capture, pipeline, providers, SwiftData, UI | Xcode, `KurnTests`, `KurnSwiftDataTests`, `KurnUITests` |
 | `KurnCore` | Pure Foundation logic: errors, reliability events, transcript pipeline value types, export documents, chat domain types, policies | `swift test` on Linux |
 | `KurnKnowledge` | The Knowledge Engine's pure logic: vocabularies, extraction and evidence validation, temporal reducer, lifecycle, wiki/timeline/graph/community projections, search ranking, inference, processing policy; depends on `KurnCore` only | `swift test` on Linux |
+| `KurnProviders` | The provider layer's pure logic: per-model context budgets, model-list decoding, list-price estimates, cloud transcription and speech response decoding, `Retry-After`; depends on `KurnCore` and `AgentHarness`. The vendor clients stay in the app | `swift test` on Linux |
 | `AgentHarness` | The agent loop, context management, sessions and vendor wire formats ([module guide](../Packages/AgentHarness/README.md)) | `swift test` on Linux |
 | `WhisperCpp` | A `.binaryTarget` pointing at whisper.cpp's official XCFramework | Linked by the app only |
 | `KurnWatch` | Watch remote for pause/resume/stop, sharing no source with the app | Xcode |
 | `KurnLiveActivityExtension` | Lock Screen Live Activity, Control Center control, start-recording widget | Xcode |
 
-`KurnCore` and `AgentHarness` are independent: neither imports the other. `KurnKnowledge` builds on `KurnCore`, never the reverse. The app composes all three.
+`KurnCore` and `AgentHarness` are independent: neither imports the other. `KurnKnowledge` builds on `KurnCore`, never the reverse, and `KurnProviders` on `KurnCore` and `AgentHarness`, which never depend on it. The app composes all four.
 
 ## Layers of the app target
 
@@ -90,7 +95,7 @@ Dependencies point down. `Tools/check_static_policy.py` rejects:
 - an upward dependency;
 - a store mutation inside a view;
 - Keychain access from a view;
-- an import that crosses the `KurnCore`/`AgentHarness` boundary, or a `KurnCore` import of `KurnKnowledge`;
+- an import that crosses the `KurnCore`/`AgentHarness` boundary, a `KurnCore` import of `KurnKnowledge`, a package below `KurnProviders` importing it, or `KurnProviders` importing the app or a framework that does not build on Linux;
 - an unredacted log of error text.
 
 `AppComposition` builds every store-dependent coordinator once per container. The scene and the

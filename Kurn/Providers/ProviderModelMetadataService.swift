@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnProviders
 
 /// Selected-model metadata uses the existing origin-locked transport, never the LLM endpoint.
 struct ProviderModelMetadataService: Sendable {

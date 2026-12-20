@@ -10,6 +10,7 @@
 
 import Foundation
 import KurnCore
+import KurnProviders
 import Testing
 @testable import Kurn
 

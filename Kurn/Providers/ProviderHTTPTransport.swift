@@ -5,6 +5,7 @@
 
 import Foundation
 import KurnCore
+import KurnProviders
 
 extension LLMHTTP {
     /// Send the request and validate its response, retrying transient transport
@@ -218,38 +219,14 @@ extension LLMHTTP {
         from response: URLResponse,
         now: Date = Date()
     ) -> TimeInterval? {
-        guard let http = response as? HTTPURLResponse,
-              let raw = http.value(forHTTPHeaderField: "Retry-After")?
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-              !raw.isEmpty else { return nil }
-        if raw.utf8.allSatisfy({ (48...57).contains($0) }),
-           let seconds = TimeInterval(raw), seconds.isFinite {
-            return seconds
-        }
-        let formats = [
-            "EEE',' dd MMM yyyy HH':'mm':'ss zzz",
-            "EEEE',' dd-MMM-yy HH':'mm':'ss zzz",
-            "EEE MMM d HH':'mm':'ss yyyy"
-        ]
-        for format in formats {
-            let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "en_US_POSIX")
-            formatter.calendar = Calendar(identifier: .gregorian)
-            formatter.timeZone = TimeZone(secondsFromGMT: 0)
-            formatter.isLenient = false
-            formatter.dateFormat = format
-            if let date = formatter.date(from: raw) {
-                return max(0, date.timeIntervalSince(now))
-            }
-        }
-        return nil
+        let value = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Retry-After")
+        return ProviderHTTPHeaders.retryAfterSeconds(value, now: now)
     }
 
     /// Not `private`: `ProviderHTTPStreaming.swift`'s SSE delegate decodes a
     /// non-2xx response's buffered error body the same way.
     static func decodeErrorMessage(_ data: Data) -> String? {
-        struct Envelope: Decodable { struct E: Decodable { let message: String }; let error: E }
-        return try? JSONDecoder().decode(Envelope.self, from: data).error.message
+        ProviderHTTPHeaders.errorMessage(in: data)
     }
 }
 
