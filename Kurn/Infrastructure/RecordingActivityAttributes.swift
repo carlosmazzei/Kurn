@@ -32,3 +32,13 @@ extension RecordingActivityAttributes.ContentState {
         return Self(isPaused: !isPaused, elapsed: elapsedNow, referenceDate: now, highlightCount: highlightCount)
     }
 }
+
+/// What a Live Activity button asks the recorder to do. Part of the Live
+/// Activity contract this file shares with the widget extension, so the
+/// recorder's command router (Services/) can take it without naming a type
+/// declared in AppIntents/.
+enum RecordingControlAction: String, Sendable, CaseIterable {
+    case togglePause
+    case stop
+    case highlight
+}

@@ -31,13 +31,6 @@ import ActivityKit
 import AppIntents
 import Foundation
 
-/// What a Live Activity button asks the recorder to do.
-enum RecordingControlAction: String, Sendable, CaseIterable {
-    case togglePause
-    case stop
-    case highlight
-}
-
 /// The app-side receiver for `RecordingControlIntent`. `nil` in the widget
 /// extension's process, where there is no recorder to reach. Returns whether
 /// a live recorder handled the action.

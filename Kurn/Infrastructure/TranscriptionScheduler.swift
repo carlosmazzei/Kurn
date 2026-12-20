@@ -26,6 +26,16 @@ import SwiftData
 
 #if canImport(BackgroundTasks)
 
+/// The part of the app's transcription coordinator a background window drives.
+/// Declared here and adopted in Application/ (`TranscriptionCoordinator`), so
+/// this scheduler names no type of a layer above it.
+@MainActor
+protocol BackgroundTranscriptionWork: AnyObject {
+    func resumePendingTranscriptions(settings: AppSettings)
+    func awaitActiveTranscriptions() async
+    func cancelAllTranscriptions()
+}
+
 /// What a background processing window needs from the running app: the open
 /// store and the app's own transcription coordinator and settings — the same
 /// instances the scene uses (`AppComposition`), so a run finished here gets the
@@ -34,7 +44,7 @@ import SwiftData
 @MainActor
 struct BackgroundTranscriptionContext {
     let container: ModelContainer
-    let transcription: TranscriptionCoordinator
+    let transcription: any BackgroundTranscriptionWork
     let settings: AppSettings
 }
 
@@ -139,7 +149,7 @@ enum TranscriptionScheduler {
 @MainActor
 final class BackgroundTranscriptionRunner {
     static let shared = BackgroundTranscriptionRunner()
-    private var transcription: TranscriptionCoordinator?
+    private var transcription: (any BackgroundTranscriptionWork)?
     /// Re-arms the scheduler while a backlog remains — the `BGTaskScheduler`
     /// submission in production, injected at construction like every other
     /// dependency so the pass is tested without one.

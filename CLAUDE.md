@@ -61,7 +61,7 @@ tool bindings and translates generic steps into localized presentation. HTTP,
 SwiftData and trace-file persistence remain host adapters. `Tools/check_static_policy.py`
 rejects imports that cross these boundaries. Do not add runtime convenience
 extensions or tool schemas back to KurnCore. Generation's bounded map/reduce
-`ContextBudget` lives in `Application/Generation/`; it uses the harness estimator
+`ContextBudget` lives in `Providers/`; it uses the harness estimator
 without imposing its 100k practical cap on agent conversations.
 Compaction prompts are injectable through `AgentContextPolicy.summaryPrompts`: the
 runtime defaults are domain-neutral; `ChatCompactionPrompts.profile` in the app
@@ -1114,11 +1114,15 @@ Below the UI the same check (`lower-layer-dependency`, table
 Infrastructure/ from naming a type declared in Application/ or AppIntents/,
 Models/ from naming one in Services/ or Providers/, and Providers/ from naming
 one in Services/. It reads top-level declarations only, since nested names such
-as `Result` repeat across layers. The edges that predate it (2026-12-20: the
-background schedulers calling coordinators, `@Model` types calling file stores
-and `SummaryService`, `ContextBudget` living in Application/, `RecordingLauncher`
-building a `MeetingLibrary`) are in the baseline as fixes to make; the baseline
-only shrinks. Edges into Infrastructure/ are not checked yet, because that
+as `Result` repeat across layers. The edges that predate it (2026-12-20:
+`@Model` types calling file stores and `SummaryService`, chat turns storing
+provider types, the document effect writer replaying the chat's document tools)
+are in the baseline as fixes to make; the baseline only shrinks. The ones already
+fixed show the shapes to use: `ContextBudget` moved down to Providers/,
+`RecordingControlAction` into the Live Activity contract file both targets
+compile, the background schedulers drive `BackgroundTranscriptionWork` /
+`BackgroundKnowledgeWork` protocols that Application/ adopts, and
+`RecordingLauncher` takes a meeting factory that Application/ supplies. Edges into Infrastructure/ are not checked yet, because that
 directory still mixes low-level utilities with feature code.
 
 ### Change discipline
@@ -2432,7 +2436,7 @@ raises the output budget/timeout (8192 tokens, 300s) so long transcripts don't
 truncate mid-JSON or time out; a truncated response surfaces as
 `AppError.summaryTruncated` instead of a confusing decode error.
 
-**The single-pass budget is per model, in tokens** (`ContextBudget`, Application/Generation).
+**The single-pass budget is per model, in tokens** (`ContextBudget`, Providers/).
 It used to be a fixed 80k characters for every cloud model — sized for the
 smallest window any vendor had, so a two-hour meeting always went through lossy
 staged notes, and wrong by a factor of four for Chinese, where a character is

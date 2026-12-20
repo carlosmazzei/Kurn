@@ -345,3 +345,9 @@ final class KnowledgeJobQueue {
     }
 
 }
+
+#if canImport(BackgroundTasks)
+/// The background processing window drives this queue through the protocol
+/// its scheduler declares (Infrastructure/KnowledgeBackgroundScheduler.swift).
+extension KnowledgeJobQueue: BackgroundKnowledgeWork {}
+#endif
