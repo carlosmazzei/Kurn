@@ -51,9 +51,8 @@
 #   Services/ and Persistence/ name nothing declared in it. Only top-level declarations count here, because nested names
 #   (`Result`, `Reason`, `Request`) repeat across layers and would be read as
 #   dependencies; a top-level name declared in two layers is ignored for the
-#   same reason. Edges into Infrastructure/ are not constrained yet: that
-#   directory still mixes low-level utilities with feature code, so a rule
-#   there would be mostly baseline.
+#   same reason. Infrastructure/ holds utilities only, so it names nothing
+#   declared in Models/, Services/, Providers/, Persistence/ or Settings/.
 #
 # Every finding must be either fixed or added to the baseline file
 # (grandfathered, keyed by exact line content so it survives unrelated line
@@ -165,7 +164,10 @@ LOWER_LAYER_FORBIDDEN: dict[str, tuple[str, ...]] = {
         "Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Providers/", "Kurn/Settings/",
     ),
     "Kurn/Settings/": ("Kurn/Application/", "Kurn/AppIntents/"),
-    "Kurn/Infrastructure/": ("Kurn/Application/", "Kurn/AppIntents/"),
+    "Kurn/Infrastructure/": (
+        "Kurn/Application/", "Kurn/AppIntents/", "Kurn/Models/", "Kurn/Services/", "Kurn/Providers/",
+        "Kurn/Persistence/", "Kurn/Settings/",
+    ),
 }
 
 
@@ -299,7 +301,9 @@ LOWER_LAYER_DEPENDENCY_DESCRIPTION = (
     "Providers/ or Persistence/, Providers/ does not depend on Services/ or "
     "Persistence/, Persistence/ does not depend on Services/ or Providers/, "
     "and none of Models/, Providers/, Services/ or Persistence/ depends on "
-    "Settings/ (AppSettings and the credential store). "
+    "Settings/ (AppSettings and the credential store), and Infrastructure/ "
+    "(utilities) depends on none of Models/, Services/, Providers/, "
+    "Persistence/ or Settings/. "
     "Move the shared "
     "type down, or invert the dependency (a protocol or closure passed in "
     "from above)."

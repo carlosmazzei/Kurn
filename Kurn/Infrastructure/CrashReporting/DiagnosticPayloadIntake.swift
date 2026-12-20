@@ -29,10 +29,14 @@ enum DiagnosticPayloadIntake {
 
     typealias Save = (String, DiagnosticReportFormatter.Kind, Date) throws -> Void
 
+    /// The `UserDefaults` key of the consent. Declared here, below Settings/,
+    /// which reads it as `AppSettingsKeys.diagnosticReportsConsented`.
+    static let consentKey = "settings.diagnosticReportsConsented"
+
     /// Consent is read at delivery time, straight from `UserDefaults`, so a
     /// delivery that races `AppSettings`' construction still honours it.
-    static func isConsented(in defaults: UserDefaults = AppSettings.defaultDefaults) -> Bool {
-        defaults.bool(forKey: AppSettingsKeys.diagnosticReportsConsented)
+    static func isConsented(in defaults: UserDefaults) -> Bool {
+        defaults.bool(forKey: consentKey)
     }
 
     static func appVersion(in bundle: Bundle = .main) -> String {

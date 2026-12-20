@@ -124,12 +124,12 @@
       "maxLines": 55
     },
     {
-      "pattern": "Kurn/Infrastructure/ModelDownloadConsent+FluidAudio.swift",
+      "pattern": "Kurn/Services/ModelDownload/ModelDownloadConsent+FluidAudio.swift",
       "reason": "Adapter: fetches and loads FluidAudio's CoreML bundles, which needs a real download and the Neural Engine. Which set downloads, the network policy, progress scaling (ModelDownloadStatus.scaled) and failure mapping (ModelDownloadConsent.downloadFailure) live in ModelDownloadConsent.swift (tested).",
       "maxLines": 97
     },
     {
-      "pattern": "Kurn/Infrastructure/TranscriptionScheduler+BGTask.swift",
+      "pattern": "Kurn/Application/Background/TranscriptionScheduler+BGTask.swift",
       "reason": "Adapter: registers, submits and completes BGProcessingTasks, which BGTaskScheduler only accepts in a real app launch. What to submit (submissionPlan), whether an opened window may run (windowStart) and the resume pass (BackgroundTranscriptionRunner) live in TranscriptionScheduler.swift (tested).",
       "maxLines": 118
     },

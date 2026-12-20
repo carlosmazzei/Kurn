@@ -8,8 +8,8 @@
 //  back-compat; map via `storageMode`.
 //
 //  `requiredModelSet(whisperCppModel:)` is NOT here: it returns `ModelSet`,
-//  which lives in `Kurn/Infrastructure/ModelDownloadConsent.swift` and
-//  orchestrates actual FluidAudio/whisper.cpp downloads — not portable, and
+//  which lives in `Kurn/Models/ModelSet.swift` and names the FluidAudio /
+//  whisper.cpp model sets the app downloads — not portable, and
 //  out of scope for this package. The app adds it back as an extension
 //  (`Kurn/Models/TranscriptionEngine+ModelSet.swift`), which is possible
 //  because Swift extensions can add methods to a type from another module.

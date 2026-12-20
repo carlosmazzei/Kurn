@@ -1100,8 +1100,10 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
 - **Infrastructure/** — errors, logging, keychain, the protected export
   temporary file, extensions, the durable provider circuit used only by
   automatic cloud enrichment, the large-transfer policy shared by cloud audio
-  and model downloads, file protection, reliability events and the resource
-  scheduler. The recording durability layer (trash, operation journal,
+  and model downloads, file protection and reliability events: utilities that
+  name no type of Models/, Services/, Providers/, Persistence/ or Settings/.
+  The resource scheduler and model-download consent are in Services/, the
+  background transcription scheduler in `Application/Background/`. The recording durability layer (trash, operation journal,
   quarantine, recording and transcription recovery, capture reliability events)
   is feature code in `Services/Recovery/` — see "Durability & recovery" below.
 - **AppIntents/** — `StartRecordingIntent`/`KurnShortcuts` (Siri, Shortcuts);
@@ -1138,7 +1140,8 @@ Settings/ and Infrastructure/ from naming a type declared in Application/ or
 AppIntents/, Models/ from naming one in Services/, Providers/ or Persistence/,
 Providers/ from naming one in Services/ or Persistence/, Persistence/ from naming
 one in Services/ or Providers/, and Models/, Providers/, Services/ and
-Persistence/ from naming one in Settings/. It reads top-level declarations only, since nested names such
+Persistence/ from naming one in Settings/, and Infrastructure/ from naming one in
+Models/, Services/, Providers/, Persistence/ or Settings/. It reads top-level declarations only, since nested names such
 as `Result` repeat across layers. Its baseline is empty: the edges that
 predated it (2026-12-20) were fixed, and show the shapes to use.
 `ContextBudget` moved down to Providers/, `RecordingControlAction` into the Live
@@ -1156,8 +1159,11 @@ layer that needs a preference takes the value (`ReadAloudController.start(_:prov
 or a closure (`ModelCatalogUpdater(usesCloud:)`), and shares a key constant by declaring
 it itself (`ChatReasoningPreference.storageKey`); Persistence's salvage takes the meeting export's
 renderer as a closure (`ModelStoreSalvage+MeetingExport` in Services/), and `RecordingProtection`'s
-legacy migration takes the quarantine as one (`RecordingProtection+Quarantine`). Edges into Infrastructure/ are not checked yet, because that
-directory still mixes low-level utilities with feature code.
+legacy migration takes the quarantine as one (`RecordingProtection+Quarantine`). For Infrastructure/,
+`ResourceScheduler` and `ModelDownloadConsent` moved to Services/, `TranscriptionScheduler` to
+`Application/Background/`, `ModelSet` is a bare enum in Models/ whose `isInstalled` is an extension in
+`Services/ModelDownload/`, and `DiagnosticsSubscriber` takes its consent check as a closure from `KurnApp`
+(`DiagnosticPayloadIntake.consentKey` is the key `AppSettingsKeys` reuses).
 
 ### Change discipline
 
@@ -2272,7 +2278,7 @@ instead of restarting from scratch:
 - `Services/WhisperBackgroundUploader.swift` uploads Whisper chunks over a
   background `URLSession` (file-based request bodies) so an in-flight upload
   survives the app suspending or the device locking.
-- `Infrastructure/TranscriptionScheduler.swift` registers the
+- `Application/Background/TranscriptionScheduler.swift` registers the
   `ai.kurn.transcription.processing` `BGProcessingTask` and submits a request
   on backgrounding whenever pending/in-progress work remains (skipped for
   FluidAudio engines, which can't compile CoreML models in the background).
@@ -5162,7 +5168,7 @@ enforced by lint and by a CI audit test, not just convention:
   view models and anything touching SwiftData/UI are `@MainActor`. Preserve these
   boundaries when adding code. Heavy pipeline work (preprocessing, ASR, diarization,
   enhancement, model loading) reserves its `ResourceWorkKind` weight through
-  `withResourceReservation(_:on:_:)` (`Infrastructure/ResourceScheduler.swift`),
+  `withResourceReservation(_:on:_:)` (`Services/ResourceScheduler.swift`),
   which releases in the same async flow on return, throw and cancellation — do not
   pair `acquire` with a `defer { Task { release } }`.
 - **Tests:** Swift Testing (`@Test`, `#expect`). Use

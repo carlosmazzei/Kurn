@@ -14,9 +14,10 @@ import Observation
 
 /// UserDefaults key for diagnostic-reports consent, hoisted out of `AppSettings.Keys`
 /// so `DiagnosticsSubscriber` can read it directly without
-/// holding an `AppSettings` reference — see that type for why.
+/// holding an `AppSettings` reference — see that type for why. The key itself is
+/// declared by `DiagnosticPayloadIntake`, which sits below Settings/.
 enum AppSettingsKeys {
-    static let diagnosticReportsConsented = "settings.diagnosticReportsConsented"
+    static let diagnosticReportsConsented = DiagnosticPayloadIntake.consentKey
 }
 
 @MainActor
