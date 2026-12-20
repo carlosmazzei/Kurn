@@ -28,10 +28,12 @@
 #
 # - upward-dependency: code in Models/, Providers/, Services/,
 #   Infrastructure/, Application/ or AppIntents/ must not name a type
-#   declared in ViewModels/ or Views/, and code in ViewModels/ must not name
-#   a type declared in Views/. The set of names is derived from the
-#   declarations themselves on every run, so a new view model or View is
-#   covered without editing this file.
+#   declared in ViewModels/, Views/ or DesignSystem/; code in ViewModels/
+#   must not name a type declared in Views/ or DesignSystem/; and the design
+#   system (UI tokens: colours, fonts, motion) must not name a view model or
+#   a View. The set of names is derived from the declarations themselves on
+#   every run, so a new view model or View is covered without editing this
+#   file.
 # - view-store-mutation: a View must not insert into or delete from a
 #   `ModelContext`; library mutations go through `MeetingLibrary`
 #   (Application/), and pipeline output through its coordinator.
@@ -112,6 +114,8 @@ class Rule:
 
 VIEWS_DIR = "Kurn/Views/"
 VIEW_MODELS_DIR = "Kurn/ViewModels/"
+# UI tokens only the Views read; measured by coverage, unlike Views/.
+DESIGN_SYSTEM_DIR = "Kurn/DesignSystem/"
 # Layers that must not depend on view models or Views.
 LOWER_LAYER_DIRS = (
     "Kurn/Models/",
@@ -285,8 +289,9 @@ UPWARD_DEPENDENCY = "upward-dependency"
 UPWARD_DEPENDENCY_DESCRIPTION = (
     "a lower layer naming a type declared in a higher one ({name}, declared "
     "in {declared_in}). Models/Providers/Services/Infrastructure/Application/"
-    "AppIntents must not depend on ViewModels/ or Views/, and ViewModels/ "
-    "must not depend on Views/. Move the shared type down, or invert the "
+    "AppIntents must not depend on ViewModels/, Views/ or DesignSystem/, "
+    "ViewModels/ must not depend on Views/ or DesignSystem/, and DesignSystem/ "
+    "must not depend on ViewModels/ or Views/. Move the shared type down, or invert the "
     "dependency (pass a closure or a protocol in from the higher layer)."
 )
 
@@ -320,10 +325,15 @@ def names_pattern(names: dict[str, str]) -> re.Pattern[str] | None:
 def upward_dependency_targets() -> list[tuple[tuple[str, ...], dict[str, str], re.Pattern[str] | None]]:
     """(scanned directories, forbidden names, pattern) pairs."""
     view_types = declared_types(VIEWS_DIR)
-    upper_types = {**declared_types(VIEW_MODELS_DIR), **view_types}
+    view_model_types = declared_types(VIEW_MODELS_DIR)
+    design_types = declared_types(DESIGN_SYSTEM_DIR)
+    upper_types = {**design_types, **view_model_types, **view_types}
+    presentation_types = {**design_types, **view_types}
+    screen_types = {**view_model_types, **view_types}
     return [
         (LOWER_LAYER_DIRS, upper_types, names_pattern(upper_types)),
-        ((VIEW_MODELS_DIR,), view_types, names_pattern(view_types)),
+        ((VIEW_MODELS_DIR,), presentation_types, names_pattern(presentation_types)),
+        ((DESIGN_SYSTEM_DIR,), screen_types, names_pattern(screen_types)),
     ]
 
 

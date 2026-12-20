@@ -1076,6 +1076,11 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   `MeetingChatViewModel`, …
 - **Views/** — SwiftUI screens, plus the UIKit glue that hosts them
   (`SecurityCoverWindow`).
+- **DesignSystem/** — the UI tokens the Views read: `Theme` (colour roles,
+  typography, spacing, radii), the localized colour and icon names VoiceOver
+  reads (`ColorAccessibility.swift`) and `kurnAnimation`
+  (`MotionSafeAnimation.swift`). It sits below the screens and, unlike Views/,
+  is measured by the coverage gate (`ThemeContrastTests`).
 - **Infrastructure/** — settings, errors, logging, keychain, export, extensions,
   the durable provider circuit used only by automatic cloud enrichment, the
   large-transfer policy shared by cloud audio and model downloads, and the
@@ -1102,8 +1107,9 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   never seeds a real recording or transcript.
 
 Dependencies point down: Models/Providers/Services/Infrastructure/Application/
-AppIntents never name a type declared in ViewModels/ or Views/, and ViewModels/
-never name one declared in Views/. `Tools/check_static_policy.py` enforces this
+AppIntents never name a type declared in ViewModels/, Views/ or DesignSystem/,
+ViewModels/ never name one declared in Views/ or DesignSystem/, and
+DesignSystem/ names no view model or View. `Tools/check_static_policy.py` enforces this
 (`upward-dependency`), together with no store mutations (`view-store-mutation`)
 and no `KeychainManager` (`view-keychain`) in Views. There are no
 grandfathered exceptions; keep it that way by moving a shared type down or
@@ -4923,7 +4929,7 @@ VoiceOver, Dynamic Type, and Reduce Motion are supported throughout the app,
 the Watch companion, and the Lock Screen/Dynamic Island Live Activity —
 enforced by lint and by a CI audit test, not just convention:
 
-- **`Kurn/Infrastructure/Accessibility/`** — `ColorAccessibility.swift` gives
+- **`Kurn/DesignSystem/`** — `ColorAccessibility.swift` gives
   `FolderColorPalette`/`TagColorPalette` (closed, curated hex sets) a static
   `accessibleName(for hex:)` lookup into localized names, so a color swatch
   reads as "Red"/"Blue" rather than a hex string or nothing at all.

@@ -54,5 +54,20 @@ class LowerLayerBoundaryTests(unittest.TestCase):
         self.assertEqual(targets, [(("Kurn/Models/",), {}, None)])
 
 
+class DesignSystemBoundaryTests(unittest.TestCase):
+    def test_only_views_may_name_design_tokens(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "Kurn/DesignSystem/Theme.swift", "enum Theme {}\n")
+            write(root, "Kurn/ViewModels/Screen.swift", "@MainActor final class ScreenViewModel {}\n")
+            write(root, "Kurn/Views/Screen.swift", "struct ScreenView {}\n")
+            with mock.patch.object(policy, "ROOT", root):
+                targets = {scanned: set(names) for scanned, names, _ in policy.upward_dependency_targets()}
+        self.assertIn("Theme", targets[policy.LOWER_LAYER_DIRS])
+        self.assertEqual(targets[(policy.VIEW_MODELS_DIR,)], {"Theme", "ScreenView"})
+        # The design system sits below the screens: it may name neither.
+        self.assertEqual(targets[(policy.DESIGN_SYSTEM_DIR,)], {"ScreenViewModel", "ScreenView"})
+
+
 if __name__ == "__main__":
     unittest.main()
