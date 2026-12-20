@@ -37,6 +37,16 @@
 #   (Application/), and pipeline output through its coordinator.
 # - view-keychain: a View must not reach `KeychainManager`; key status and
 #   writes go through the observable `CredentialStore`.
+# - lower-layer-dependency: the same rule inside the layers below the UI
+#   (`LOWER_LAYER_FORBIDDEN`): nothing under Application/ names a type
+#   declared in Application/ or AppIntents/, Models/ names nothing declared
+#   in Services/ or Providers/, and Providers/ names nothing declared in
+#   Services/. Only top-level declarations count here, because nested names
+#   (`Result`, `Reason`, `Request`) repeat across layers and would be read as
+#   dependencies; a top-level name declared in two layers is ignored for the
+#   same reason. Edges into Infrastructure/ are not constrained yet: that
+#   directory still mixes low-level utilities with feature code, so a rule
+#   there would be mostly baseline.
 #
 # Every finding must be either fixed or added to the baseline file
 # (grandfathered, keyed by exact line content so it survives unrelated line
@@ -121,6 +131,22 @@ TYPE_DECLARATION_RE = re.compile(
     r"(?:class|struct|enum|actor|protocol)\s+([A-Z]\w*)"
 )
 STRING_LITERAL_RE = re.compile(r'"(?:[^"\\]|\\.)*"')
+# A declaration at column zero: what another file can name without a
+# qualifier. Type aliases count, since they are named like types.
+TOP_LEVEL_DECLARATION_RE = re.compile(
+    r"^(?:@\w+(?:\([^)]*\))?\s+)*"
+    r"((?:(?:public|internal|private|fileprivate|final|nonisolated)\s+)*)"
+    r"(?:class|struct|enum|actor|protocol|typealias)\s+([A-Z]\w*)"
+)
+
+# Below the UI, which layer may not name which (scanned layer -> forbidden
+# layers). Directions not listed are not checked yet; see the header.
+LOWER_LAYER_FORBIDDEN: dict[str, tuple[str, ...]] = {
+    "Kurn/Models/": ("Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Providers/"),
+    "Kurn/Providers/": ("Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/"),
+    "Kurn/Services/": ("Kurn/Application/", "Kurn/AppIntents/"),
+    "Kurn/Infrastructure/": ("Kurn/Application/", "Kurn/AppIntents/"),
+}
 
 
 # Knowledge code (K6.1 egress audit): the store, compiler, projections, readers and Ask tools.
@@ -245,6 +271,16 @@ RULES = [
     ),
 ]
 
+LOWER_LAYER_DEPENDENCY = "lower-layer-dependency"
+LOWER_LAYER_DEPENDENCY_DESCRIPTION = (
+    "a layer below the UI naming a type declared in a layer above it ({name}, "
+    "declared in {declared_in}). Nothing below Application/ depends on "
+    "Application/ or AppIntents/, Models/ does not depend on Services/ or "
+    "Providers/, and Providers/ does not depend on Services/. Move the shared "
+    "type down, or invert the dependency (a protocol or closure passed in "
+    "from above)."
+)
+
 UPWARD_DEPENDENCY = "upward-dependency"
 UPWARD_DEPENDENCY_DESCRIPTION = (
     "a lower layer naming a type declared in a higher one ({name}, declared "
@@ -255,7 +291,7 @@ UPWARD_DEPENDENCY_DESCRIPTION = (
 )
 
 RULES_BY_NAME = {rule.name: rule for rule in RULES}
-BASELINE_CHECKS = [rule.name for rule in RULES] + [UPWARD_DEPENDENCY]
+BASELINE_CHECKS = [rule.name for rule in RULES] + [UPWARD_DEPENDENCY, LOWER_LAYER_DEPENDENCY]
 
 
 def declared_types(directory: str) -> dict[str, str]:
@@ -291,6 +327,39 @@ def upward_dependency_targets() -> list[tuple[tuple[str, ...], dict[str, str], r
     ]
 
 
+def top_level_layer_types(directories: list[str]) -> dict[str, str]:
+    """Type name -> repo-relative file, for every non-private top-level type
+    declared under exactly one of `directories`. A name declared in two of
+    them says nothing about which one a use means, so it is left out."""
+    owners: dict[str, set[str]] = {}
+    files: dict[str, str] = {}
+    for directory in directories:
+        root = ROOT / directory
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob("*.swift")):
+            for line in path.read_text(encoding="utf-8").splitlines():
+                match = TOP_LEVEL_DECLARATION_RE.match(line)
+                if not match or "private" in match.group(1):
+                    continue
+                owners.setdefault(match.group(2), set()).add(directory)
+                files.setdefault(match.group(2), str(path.relative_to(ROOT)))
+    return {name: files[name] for name, layers in owners.items() if len(layers) == 1}
+
+
+def lower_layer_targets(
+    forbidden: dict[str, tuple[str, ...]] = LOWER_LAYER_FORBIDDEN,
+) -> list[tuple[tuple[str, ...], dict[str, str], re.Pattern[str] | None]]:
+    """(scanned directory, forbidden names, pattern) for each lower layer."""
+    layers = sorted({*forbidden, *(layer for targets in forbidden.values() for layer in targets)})
+    types = top_level_layer_types(layers)
+    targets = []
+    for scanned, upper in forbidden.items():
+        names = {name: path for name, path in types.items() if path.startswith(upper)}
+        targets.append(((scanned,), names, names_pattern(names)))
+    return targets
+
+
 def iter_source_files() -> list[Path]:
     files: list[Path] = []
     for root in SOURCE_ROOTS:
@@ -324,7 +393,10 @@ def main() -> int:
     baseline = load_baseline()
     violations: list[str] = []
     matched_baseline: set[tuple[str, str, str]] = set()
-    layer_targets = upward_dependency_targets()
+    layer_targets = [
+        (UPWARD_DEPENDENCY, UPWARD_DEPENDENCY_DESCRIPTION, upward_dependency_targets()),
+        (LOWER_LAYER_DEPENDENCY, LOWER_LAYER_DEPENDENCY_DESCRIPTION, lower_layer_targets()),
+    ]
 
     for path in iter_source_files():
         rel_path = str(path.relative_to(ROOT))
@@ -372,14 +444,15 @@ def main() -> int:
             # Names inside string literals (log text, identifiers) are not
             # dependencies, so they are blanked before this match only.
             code_without_strings = STRING_LITERAL_RE.sub('""', code_part)
-            for directories, names, pattern in layer_targets:
-                if pattern is None or not rel_path.startswith(directories):
-                    continue
-                match = pattern.search(code_without_strings)
-                if match:
-                    report(UPWARD_DEPENDENCY, UPWARD_DEPENDENCY_DESCRIPTION.format(
-                        name=match.group(1), declared_in=names[match.group(1)]
-                    ))
+            for check, description, targets in layer_targets:
+                for directories, names, pattern in targets:
+                    if pattern is None or not rel_path.startswith(directories):
+                        continue
+                    match = pattern.search(code_without_strings)
+                    if match:
+                        report(check, description.format(
+                            name=match.group(1), declared_in=names[match.group(1)]
+                        ))
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from check_operation_registry import check as check_operation_registry

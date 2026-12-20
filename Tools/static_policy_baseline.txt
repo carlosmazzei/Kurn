@@ -28,3 +28,50 @@ fatal-error|Kurn/Services/Pipeline/STFT.swift|preconditionFailure("vDSP.Discrete
 custom-url-session|Kurn/Providers/ProviderHTTPTransport.swift|let controlledSession = URLSession(
 custom-url-session|Kurn/Services/ModelFileDownloader.swift|let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
 custom-url-session|Kurn/Services/WhisperBackgroundUploader.swift|let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
+
+# lower-layer-dependency: the edges below the UI that predate the rule
+# (architecture review, 2026-12-20). Each entry is a fix to make, not a
+# sanctioned exception; remove it with the change that fixes it.
+
+# Infrastructure -> Application: the background schedulers and the document effect
+# writer call coordinators and tools above them. Fix: invert through a protocol
+# the Application layer implements.
+lower-layer-dependency|Kurn/Infrastructure/Agent/ChatDocumentEffectWriter.swift|guard ChatDocumentTools.mutationOutput(name, artifact: artifact) == receipt.output else { throw AgentSessionStoreError.corruptPayload }
+lower-layer-dependency|Kurn/Infrastructure/Agent/ChatDocumentEffectWriter.swift|let change = try ChatDocumentTools.edit(name, arguments: arguments).applying(to: snapshot.artifacts)
+lower-layer-dependency|Kurn/Infrastructure/Agent/ChatDocumentEffectWriter.swift|let output = ChatDocumentTools.mutationOutput(name, artifact: change.artifact)
+lower-layer-dependency|Kurn/Infrastructure/KnowledgeBackgroundScheduler.swift|static func register(queue: @escaping @MainActor @Sendable () -> KnowledgeJobQueue?) {
+lower-layer-dependency|Kurn/Infrastructure/KnowledgeBackgroundScheduler.swift|static func scheduleIfWorkRemains(queue: KnowledgeJobQueue) async {
+lower-layer-dependency|Kurn/Infrastructure/TranscriptionScheduler.swift|let transcription: TranscriptionCoordinator
+lower-layer-dependency|Kurn/Infrastructure/TranscriptionScheduler.swift|private var transcription: TranscriptionCoordinator?
+
+# Models -> Services/Providers: @Model types that call file stores, the summary
+# service's transcript assembly and the search service, and chat turns that
+# store provider types. Fix: move the shared value types and helpers into
+# Models (or KurnCore) and keep services out of the models.
+lower-layer-dependency|Kurn/Models/ChatSession.swift|var role: ChatMessage.Role
+lower-layer-dependency|Kurn/Models/ChatSession.swift|var usage: TokenUsage?
+lower-layer-dependency|Kurn/Models/Meeting.swift|.compactMap { recording -> SummaryService.TranscriptGroup? in
+lower-layer-dependency|Kurn/Models/Meeting.swift|return SummaryService.TranscriptGroup(
+lower-layer-dependency|Kurn/Models/Meeting.swift|return SummaryService.assembleTranscriptText(from: groups)
+lower-layer-dependency|Kurn/Models/MeetingAttachment.swift|AttachmentFileStore.resolveURL(fileName: fileName)
+lower-layer-dependency|Kurn/Models/MeetingPhoto.swift|PhotoFileStore.resolveURL(fileName: fileName)
+lower-layer-dependency|Kurn/Models/Recording.swift|&& AudioFileStore.hasEnhancedAudio(fileName: fileName)
+lower-layer-dependency|Kurn/Models/Recording.swift|AudioFileStore.resolveURL(fileName: fileName)
+lower-layer-dependency|Kurn/Models/Recording.swift|fileSize = AudioFileStore.byteSize(fileName: fileName)
+lower-layer-dependency|Kurn/Models/RecordingCaptureState.swift|init(_ failure: AudioSinkFailure) {
+lower-layer-dependency|Kurn/Models/SemanticChunk.swift|SemanticSearchService.Candidate(
+lower-layer-dependency|Kurn/Models/SemanticChunk.swift|var searchCandidate: SemanticSearchService.Candidate {
+
+# Providers/Services -> Application/AppIntents: `ContextBudget` lives in
+# Application/Generation but providers and SummaryService need it;
+# `RecordingControlAction` lives in AppIntents; `RecordingLauncher` builds a
+# `MeetingLibrary`. Fix: move the first two down and inject the third.
+lower-layer-dependency|Kurn/Providers/ModelContextWindowStore.swift|extension ContextBudget {
+lower-layer-dependency|Kurn/Providers/ModelContextWindowStore.swift|typealias Resolver = @Sendable (AIProvider, String) -> ContextBudget
+lower-layer-dependency|Kurn/Providers/ModelContextWindowStore.swift|windows: ModelContextWindowStore = .shared) -> ContextBudget {
+lower-layer-dependency|Kurn/Services/RecordingCommandRouter.swift|func handle(_ action: RecordingControlAction) -> Bool {
+lower-layer-dependency|Kurn/Services/RecordingLauncher.swift|pendingAutoStartMeeting = try MeetingLibrary(context: modelContext)
+lower-layer-dependency|Kurn/Services/SummaryService.swift|budget: ContextBudget,
+lower-layer-dependency|Kurn/Services/SummaryService.swift|guard !ContextBudget.conservative.fits(trimmed) else { throw error }
+lower-layer-dependency|Kurn/Services/SummaryService.swift|private let resolveBudget: ContextBudget.Resolver
+lower-layer-dependency|Kurn/Services/SummaryService.swift|resolveBudget: @escaping ContextBudget.Resolver = ContextBudget.live

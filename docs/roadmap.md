@@ -439,6 +439,35 @@ registered in `Tools/operation_registry.json`. Open items:
 - **Transcription coordinator run IDs.** Its events carry the recording's `subject` reference but keep their own run
   IDs; moving them onto `OperationScope` is open.
 
+## Architecture boundaries (review of 2026-12-20)
+
+The layer check now covers the layers below the UI (`lower-layer-dependency`, see `CLAUDE.md`, "Architecture"). What it
+grandfathered, and what the review found that a text check does not catch, in the order to take them:
+
+- **Empty the `lower-layer-dependency` baseline (29 lines).** Move `ContextBudget` out of `Application/Generation` and
+  `RecordingControlAction` out of `AppIntents/` to a layer both sides may use; let `TranscriptionScheduler` and
+  `KnowledgeBackgroundScheduler` run a protocol the Application layer implements instead of naming
+  `TranscriptionCoordinator`/`KnowledgeJobQueue`; give `RecordingLauncher` a `MeetingLibrary` factory instead of a
+  `ModelContext`; take `SummaryService`'s transcript assembly, the file stores' URL resolution and
+  `SemanticSearchService.Candidate` out of the `@Model` types (`Meeting`, `Recording`, `MeetingPhoto`,
+  `MeetingAttachment`, `SemanticChunk`), and the provider types `ChatMessage`/`TokenUsage` out of `ChatSession`.
+- **Sort `Infrastructure/` and `ViewModels/` by role.** UI tokens (`Theme`, `Color+Hex`, `MotionSafeAnimation`) belong
+  with the Views; `MeetingExport`, `PDFExportRenderer` and `LibraryEraser` are features, not infrastructure. In
+  `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`, `ModelDownloadController`)
+  and the pure policies (`ChatProviderPolicy`, `ChatSessionSearch`, `MeetingBulkExport`, `DocumentExport`,
+  `PlaybackScrubberLayout`) are not screen view models. Once Infrastructure holds only utilities, extend the check to
+  edges into it. Give the flat `Services/` (83 files) and `Views/` (105 files) folders feature subfolders (Capture,
+  FluidAudio, Recording, Chat, Knowledge).
+- **Split `AppSettings`** (~1,440 lines in 12 extensions, `@MainActor`, read by six services) into stores per subject,
+  handing services `Sendable` value slices as `PipelineConfiguration` already does.
+- **Inject the process-wide singletons** (`KeychainManager.shared`, `ProviderCircuitBreaker`, `ModelContextWindowStore`,
+  `ResourceScheduler`, `RecordingLauncher.shared.configure`) from `AppComposition`, keeping `.shared` only as a parameter
+  default.
+- **Extract types from the files over the 600-line warning** (`TranscriptionCoordinator`, `RecorderViewModel`,
+  `MeetingChatViewModel`, `WikiCoordinator`, `AppSettings`) rather than adding further `+Extension` files.
+- **A `KurnProviders` package** once `AIProvider`, `ContextBudget` and the two `AppSettings` reads are out of the way, so
+  the vendor clients build and test on Linux.
+
 ## Follow-ups on shipped work
 
 Gaps each shipped track recorded about itself. None blocks feature work; each is listed so it is not rediscovered.

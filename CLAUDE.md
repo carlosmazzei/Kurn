@@ -1109,6 +1109,18 @@ and no `KeychainManager` (`view-keychain`) in Views. There are no
 grandfathered exceptions; keep it that way by moving a shared type down or
 inverting the dependency, not by adding a baseline entry.
 
+Below the UI the same check (`lower-layer-dependency`, table
+`LOWER_LAYER_FORBIDDEN`) keeps Models/, Providers/, Services/ and
+Infrastructure/ from naming a type declared in Application/ or AppIntents/,
+Models/ from naming one in Services/ or Providers/, and Providers/ from naming
+one in Services/. It reads top-level declarations only, since nested names such
+as `Result` repeat across layers. The edges that predate it (2026-12-20: the
+background schedulers calling coordinators, `@Model` types calling file stores
+and `SummaryService`, `ContextBudget` living in Application/, `RecordingLauncher`
+building a `MeetingLibrary`) are in the baseline as fixes to make; the baseline
+only shrinks. Edges into Infrastructure/ are not checked yet, because that
+directory still mixes low-level utilities with feature code.
+
 ### Change discipline
 
 Prefer coherent architectural boundaries over incremental patches. Before extending
