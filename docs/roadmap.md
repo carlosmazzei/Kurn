@@ -449,12 +449,13 @@ empty baseline. What the review found that a text check does not catch, in the o
   UI tokens. Decided (owner, 2026-12-20): new layers rather than subfolders, one PR each, each with its checker
   direction, codecov component and coverage floor. Done: `DesignSystem/` (`Theme`, colour/icon accessibility names,
   `kurnAnimation`; only Views may name it) and `Persistence/` (schemas V1–V7, store boot/backup/salvage, the chat
-  session store and its records; it names no Services/Providers type and Models/Providers never name it). Its coverage
-  floor is set from the first runs that measure it apart. Persistence still names two Infrastructure types that are
+  session store and its records; it names no Services/Providers type and Models/Providers never name it). Their floors are
+  set (DesignSystem 81.9, Persistence 93.1, each the lower of the runs that measured it apart). Persistence still names two Infrastructure types that are
   leaving (`LibraryEraser.removeIfPresent` in the backup manager, `MeetingExport.markdown` in salvage), so those moves
   take them along. `Settings/` is done too (`AppSettings`, `CredentialStore`, template sync; it sits above
   Services/Providers and below Application, so building `PipelineConfiguration` is a downward edge, and Models,
-  Providers, Services and Persistence take values or closures instead of naming it). Its floor is set the same way.
+  Providers, Services and Persistence take values or closures instead of naming it). Its floor waits for a second
+  measured run (the first, 2026-12-20, read 91.8).
   Infrastructure still names `AppSettings` in `TranscriptionScheduler` and `DiagnosticPayloadIntake`; the
   Infrastructure rule takes those along. Left, in order: the export (`MeetingExport`, `MeetingExportFormat`,
   `PDFExportRenderer`, `ExportLanguage`) and recording recovery/trash/quarantine/journal into Services/;
