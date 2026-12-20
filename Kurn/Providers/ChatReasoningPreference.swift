@@ -12,9 +12,13 @@ import Foundation
 import KurnCore
 
 enum ChatReasoningPreference {
+    /// The `UserDefaults` key `AppSettings.chatReasoningLevel` persists under
+    /// (`AppSettings.Keys.chatReasoningLevel` names this constant).
+    static let storageKey = "settings.chatReasoningLevel"
+
     /// The level the person picked; nil (or anything unreadable) is the vendor's default.
     static func stored(_ defaults: UserDefaults = .standard) -> AgentReasoningLevel? {
-        defaults.string(forKey: AppSettings.Keys.chatReasoningLevel).flatMap(AgentReasoningLevel.init(rawValue:))
+        defaults.string(forKey: storageKey).flatMap(AgentReasoningLevel.init(rawValue:))
     }
 
     /// The API shape the provider's agent model speaks, as `AgentModelDescriptor.api` names it.

@@ -47,12 +47,6 @@ final class ModelCatalogUpdater {
         self.now = now
     }
 
-    /// The selected summary/chat provider is a cloud vendor the person has given a key to.
-    static func usesCloud(_ settings: AppSettings) -> Bool {
-        let provider = settings.aiProvider
-        return provider.kind != .appleOnDevice && settings.credentials.isUsable(provider)
-    }
-
     /// Applies the document an earlier check saved, if it still validates. Launch only, no network.
     @discardableResult
     func loadStored() -> Bool {

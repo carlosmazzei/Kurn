@@ -452,8 +452,11 @@ empty baseline. What the review found that a text check does not catch, in the o
   session store and its records; it names no Services/Providers type and Models/Providers never name it). Its coverage
   floor is set from the first runs that measure it apart. Persistence still names two Infrastructure types that are
   leaving (`LibraryEraser.removeIfPresent` in the backup manager, `MeetingExport.markdown` in salvage), so those moves
-  take them along. Left, in order: `Settings/` (`AppSettings`, `CredentialStore`, template sync; `AppSettings`
-  building `PipelineConfiguration` is the edge to invert); the export (`MeetingExport`, `MeetingExportFormat`,
+  take them along. `Settings/` is done too (`AppSettings`, `CredentialStore`, template sync; it sits above
+  Services/Providers and below Application, so building `PipelineConfiguration` is a downward edge, and Models,
+  Providers, Services and Persistence take values or closures instead of naming it). Its floor is set the same way.
+  Infrastructure still names `AppSettings` in `TranscriptionScheduler` and `DiagnosticPayloadIntake`; the
+  Infrastructure rule takes those along. Left, in order: the export (`MeetingExport`, `MeetingExportFormat`,
   `PDFExportRenderer`, `ExportLanguage`) and recording recovery/trash/quarantine/journal into Services/;
   `LibraryEraser` into Application/. Then `Infrastructure/` may name no Models/Services/Providers type and the check
   says so. In `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`,
@@ -467,7 +470,8 @@ empty baseline. What the review found that a text check does not catch, in the o
   default.
 - **Extract types from the files over the 600-line warning** (`TranscriptionCoordinator`, `RecorderViewModel`,
   `MeetingChatViewModel`, `WikiCoordinator`, `AppSettings`) rather than adding further `+Extension` files.
-- **A `KurnProviders` package** once `AIProvider`, `ContextBudget` and the two `AppSettings` reads are out of the way, so
+- **A `KurnProviders` package** once `AIProvider` and `ContextBudget` are out of the way (Providers no longer names
+  `AppSettings`), so
   the vendor clients build and test on Linux.
 
 ## Follow-ups on shipped work

@@ -16,7 +16,8 @@ class LowerLayerBoundaryTests(unittest.TestCase):
     def test_forbidden_directions(self):
         forbidden = policy.LOWER_LAYER_FORBIDDEN
         for layer in (
-            "Kurn/Models/", "Kurn/Providers/", "Kurn/Services/", "Kurn/Persistence/", "Kurn/Infrastructure/",
+            "Kurn/Models/", "Kurn/Providers/", "Kurn/Services/", "Kurn/Persistence/", "Kurn/Settings/",
+            "Kurn/Infrastructure/",
         ):
             with self.subTest(layer=layer):
                 self.assertIn("Kurn/Application/", forbidden[layer])
@@ -31,6 +32,13 @@ class LowerLayerBoundaryTests(unittest.TestCase):
         self.assertIn("Kurn/Services/", forbidden["Kurn/Persistence/"])
         self.assertIn("Kurn/Providers/", forbidden["Kurn/Persistence/"])
         self.assertIn("Kurn/Persistence/", policy.LOWER_LAYER_DIRS)
+        # Settings (AppSettings, credentials) sits above the feature layers
+        # and below Application: they take values or closures from it.
+        for layer in ("Kurn/Models/", "Kurn/Providers/", "Kurn/Services/", "Kurn/Persistence/"):
+            with self.subTest(settings_reader=layer):
+                self.assertIn("Kurn/Settings/", forbidden[layer])
+        self.assertNotIn("Kurn/Services/", forbidden["Kurn/Settings/"])
+        self.assertIn("Kurn/Settings/", policy.LOWER_LAYER_DIRS)
         # Application may use every layer below it, so it is never scanned here.
         self.assertNotIn("Kurn/Application/", forbidden)
         self.assertIn(policy.LOWER_LAYER_DEPENDENCY, policy.BASELINE_CHECKS)

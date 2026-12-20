@@ -57,6 +57,9 @@ component_management:
     - component_id: persistence
       name: Persistence
       paths: [Kurn/Persistence/**]
+    - component_id: settings
+      name: Settings
+      paths: [Kurn/Settings/**]
     - component_id: providers
       name: Providers
       paths: [Kurn/Providers/**]
