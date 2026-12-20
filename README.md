@@ -371,7 +371,7 @@ Cloud features require user-provided API keys.
 
 Default preferences are managed in:
 
-`Kurn/Infrastructure/AppSettings.swift`
+`Kurn/Settings/AppSettings.swift`
 
 Provider setup is handled through:
 

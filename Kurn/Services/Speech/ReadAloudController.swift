@@ -104,16 +104,17 @@ final class ReadAloudController: NSObject {
     // MARK: - Transport
 
     /// Start `item`, or pause/resume it when it is already the one reading.
-    func toggle(_ item: ReadAloudItem, settings: AppSettings) {
+    func toggle(_ item: ReadAloudItem, provider: AIProvider, preferences: ReadAloudPreferences) {
         if self.item?.id == item.id, isActive {
             if phase == .paused { resume() } else { pause() }
         } else {
-            start(item, settings: settings)
+            start(item, provider: provider, preferences: preferences)
         }
     }
 
-    func start(_ item: ReadAloudItem, settings: AppSettings) {
-        let provider = settings.speechProvider
+    /// Start reading `item` with `provider`'s voice and `preferences`
+    /// (`AppSettings.speechProvider`/`readAloud`, through `+Settings`).
+    func start(_ item: ReadAloudItem, provider: AIProvider, preferences: ReadAloudPreferences) {
         let chunks = SpokenText.chunks(item.spokenText, maxCharacters: provider.maxSpeechCharacters)
         guard !chunks.isEmpty else {
             stop()
@@ -130,7 +131,7 @@ final class ReadAloudController: NSObject {
         let language = SystemSpeechEngine.dominantLanguage(of: item.spokenText)
         let engine: ReadAloudEngine
         do {
-            engine = try Self.makeEngine(provider: provider, preferences: settings.readAloud, languageCode: language)
+            engine = try Self.makeEngine(provider: provider, preferences: preferences, languageCode: language)
         } catch {
             if hadAudioSession { releaseAudioSession() }
             fail(item.id, error)

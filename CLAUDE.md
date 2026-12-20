@@ -707,7 +707,7 @@ badge reads the `main` total). Codecov itself stays informational
 (`codecov.yml`) and excludes SwiftPM checkouts and test sources; do not make
 the Codecov upload fatal — the gate below is ours, so a Codecov outage never
 blocks a merge. `codecov.yml` declares one component per
-layer (`Kurn/Infrastructure`, `Providers`, `Models`, `Services`, `Application`, `ViewModels`,
+layer (`Kurn/Infrastructure`, `Persistence`, `Settings`, `DesignSystem`, `Providers`, `Models`, `Services`, `Application`, `ViewModels`,
 `Views`, KurnCore, AgentHarness) and ignores `KurnWatch`, `KurnLiveActivityExtension`,
 `Kurn/AppIntents` and `Kurn/DebugSupport` until a job executes them;
 `Tools/coverage_report.py` renders the per-layer table into the job summary.
@@ -1088,7 +1088,16 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   `SwiftDataAgentSessionStore`, `ChatRunRecord`, `ChatRunRecovery`,
   `ChatReplayHistory`, …). It sits on Models/ and names no Services/ or
   Providers/ type; Models/ and Providers/ never name it.
-- **Infrastructure/** — settings, errors, logging, keychain, export, extensions,
+- **Settings/** — `AppSettings` (the observable preferences and their
+  `UserDefaults` keys, split into `AppSettings+*.swift` by subject), the
+  observable key status `CredentialStore`, template sync (`CloudSettingsSync`,
+  `TemplateSyncMerger`), and the small extensions that read settings on behalf
+  of a lower layer (`TranscriptionPreset+Settings`,
+  `ModelCatalogUpdater+Settings`, `ReadAloudController+Settings`). It sits
+  above Services/ and Providers/ (it builds `PipelineConfiguration`) and below
+  Application/; Models/, Providers/, Services/ and Persistence/ never name it —
+  they take values or closures from above.
+- **Infrastructure/** — errors, logging, keychain, export, extensions,
   the durable provider circuit used only by automatic cloud enrichment, the
   large-transfer policy shared by cloud audio and model downloads, and the
   rest of the durability layer (trash, operation journal,
@@ -1123,11 +1132,12 @@ grandfathered exceptions; keep it that way by moving a shared type down or
 inverting the dependency, not by adding a baseline entry.
 
 Below the UI the same check (`lower-layer-dependency`, table
-`LOWER_LAYER_FORBIDDEN`) keeps Models/, Providers/, Services/, Persistence/ and
-Infrastructure/ from naming a type declared in Application/ or AppIntents/,
-Models/ from naming one in Services/, Providers/ or Persistence/, Providers/ from
-naming one in Services/ or Persistence/, and Persistence/ from naming one in
-Services/ or Providers/. It reads top-level declarations only, since nested names such
+`LOWER_LAYER_FORBIDDEN`) keeps Models/, Providers/, Services/, Persistence/,
+Settings/ and Infrastructure/ from naming a type declared in Application/ or
+AppIntents/, Models/ from naming one in Services/, Providers/ or Persistence/,
+Providers/ from naming one in Services/ or Persistence/, Persistence/ from naming
+one in Services/ or Providers/, and Models/, Providers/, Services/ and
+Persistence/ from naming one in Settings/. It reads top-level declarations only, since nested names such
 as `Result` repeat across layers. Its baseline is empty: the edges that
 predated it (2026-12-20) were fixed, and show the shapes to use.
 `ContextBudget` moved down to Providers/, `RecordingControlAction` into the Live
@@ -1140,7 +1150,10 @@ Application/ supplies, the value types a model stores or returns
 beside its file store in Services/ (`Recording.fileURL`, `MeetingPhoto.fileURL`,
 `MeetingAttachment.fileURL`), and `ChatDocumentEffectWriter`, which replays the
 chat's document tools, is in Application/Agent/; `ChatSession.harnessSnapshot()`,
-which reads the session store, is an extension in Persistence/Agent/. Edges into Infrastructure/ are not checked yet, because that
+which reads the session store, is an extension in Persistence/Agent/; a lower
+layer that needs a preference takes the value (`ReadAloudController.start(_:provider:preferences:)`)
+or a closure (`ModelCatalogUpdater(usesCloud:)`), and shares a key constant by declaring
+it itself (`ChatReasoningPreference.storageKey`). Edges into Infrastructure/ are not checked yet, because that
 directory still mixes low-level utilities with feature code.
 
 ### Change discipline
@@ -4684,7 +4697,7 @@ one Wiki screen; the former `WikiSettingsView` merged into it),
 the destructive "Delete all data" reset stays on the root.
 
 **Key status is observable through `AppSettings.credentials`**
-(`Infrastructure/CredentialStore.swift`). The Keychain is not observable, so
+(`Settings/CredentialStore.swift`). The Keychain is not observable, so
 the screens used to pass a `keyRevision` counter down by hand and read
 `SecItemCopyMatching` on every render — and the transcription settings opened
 from Recording or from a meeting got a constant `0` and never refreshed. Every
@@ -4720,7 +4733,7 @@ transcription and involves no LLM at all, but it is the first setting that
 sends anything off the device — which is reason enough here.
 
 **Template sync is iCloud key-value, deliberately not CloudKit.**
-`CloudSettingsSync` (`Infrastructure/`) is a thin wrapper over
+`CloudSettingsSync` (`Settings/`) is a thin wrapper over
 `NSUbiquitousKeyValueStore`, in the same spirit as `KeychainManager`: no
 business logic, just get/set/observe. Adopting SwiftData+CloudKit instead would
 pull the app's whole model container — meetings, transcripts, summaries —

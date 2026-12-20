@@ -20,7 +20,7 @@ extension AppSettings {
         /// Per-provider chosen Wiki model (rawValue → model id).
         static let wikiModels = "settings.wikiModels"
         /// The chat's reasoning level (`ChatReasoningPreference`); absent means the vendor's default.
-        static let chatReasoningLevel = "settings.chatReasoningLevel"
+        static let chatReasoningLevel = ChatReasoningPreference.storageKey
         static let summaryTemplates = "settings.summaryTemplates"
         static let lastSummaryTemplate = "settings.lastSummaryTemplate"
         static let liveTranscriptionEnabled = "settings.liveTranscriptionEnabled"

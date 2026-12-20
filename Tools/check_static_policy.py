@@ -27,7 +27,7 @@
 # View-declared type, and eight Views mutating the store directly):
 #
 # - upward-dependency: code in Models/, Providers/, Services/, Persistence/,
-#   Infrastructure/, Application/ or AppIntents/ must not name a type
+#   Settings/, Infrastructure/, Application/ or AppIntents/ must not name a type
 #   declared in ViewModels/, Views/ or DesignSystem/; code in ViewModels/
 #   must not name a type declared in Views/ or DesignSystem/; and the design
 #   system (UI tokens: colours, fonts, motion) must not name a view model or
@@ -45,7 +45,10 @@
 #   in Services/, Providers/ or Persistence/, Providers/ names nothing
 #   declared in Services/ or Persistence/, and Persistence/ (the SwiftData
 #   schemas, the store's boot/backup/salvage and the chat session store)
-#   names nothing declared in Services/ or Providers/. Only top-level declarations count here, because nested names
+#   names nothing declared in Services/ or Providers/. Settings/
+#   (`AppSettings`, the credential store, template sync) sits above
+#   Services/ and Providers/ and below Application/: Models/, Providers/,
+#   Services/ and Persistence/ name nothing declared in it. Only top-level declarations count here, because nested names
 #   (`Result`, `Reason`, `Request`) repeat across layers and would be read as
 #   dependencies; a top-level name declared in two layers is ignored for the
 #   same reason. Edges into Infrastructure/ are not constrained yet: that
@@ -124,6 +127,7 @@ LOWER_LAYER_DIRS = (
     "Kurn/Providers/",
     "Kurn/Services/",
     "Kurn/Persistence/",
+    "Kurn/Settings/",
     "Kurn/Infrastructure/",
     "Kurn/Application/",
     "Kurn/AppIntents/",
@@ -151,10 +155,16 @@ TOP_LEVEL_DECLARATION_RE = re.compile(
 LOWER_LAYER_FORBIDDEN: dict[str, tuple[str, ...]] = {
     "Kurn/Models/": (
         "Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Providers/", "Kurn/Persistence/",
+        "Kurn/Settings/",
     ),
-    "Kurn/Providers/": ("Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Persistence/"),
-    "Kurn/Services/": ("Kurn/Application/", "Kurn/AppIntents/"),
-    "Kurn/Persistence/": ("Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Providers/"),
+    "Kurn/Providers/": (
+        "Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Persistence/", "Kurn/Settings/",
+    ),
+    "Kurn/Services/": ("Kurn/Application/", "Kurn/AppIntents/", "Kurn/Settings/"),
+    "Kurn/Persistence/": (
+        "Kurn/Application/", "Kurn/AppIntents/", "Kurn/Services/", "Kurn/Providers/", "Kurn/Settings/",
+    ),
+    "Kurn/Settings/": ("Kurn/Application/", "Kurn/AppIntents/"),
     "Kurn/Infrastructure/": ("Kurn/Application/", "Kurn/AppIntents/"),
 }
 
@@ -287,7 +297,9 @@ LOWER_LAYER_DEPENDENCY_DESCRIPTION = (
     "declared in {declared_in}). Nothing below Application/ depends on "
     "Application/ or AppIntents/, Models/ does not depend on Services/, "
     "Providers/ or Persistence/, Providers/ does not depend on Services/ or "
-    "Persistence/, and Persistence/ does not depend on Services/ or Providers/. "
+    "Persistence/, Persistence/ does not depend on Services/ or Providers/, "
+    "and none of Models/, Providers/, Services/ or Persistence/ depends on "
+    "Settings/ (AppSettings and the credential store). "
     "Move the shared "
     "type down, or invert the dependency (a protocol or closure passed in "
     "from above)."
