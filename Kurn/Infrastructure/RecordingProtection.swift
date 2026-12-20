@@ -165,10 +165,14 @@ enum RecordingProtection {
     /// Move every legacy `.m4a` left in the Documents root into the protected
     /// subdirectory, and re-apply the protection class to every file already in
     /// it. Idempotent: a second invocation is a cheap no-op. Called from
-    /// `RecordingRecovery.recoverOrphans` at launch.
+    /// `RecordingRecovery.recoverOrphans` at launch. A legacy file whose name
+    /// is taken by a different protected file goes to `preserveCollision`
+    /// (the app passes `RecordingQuarantine`, in Services/; see
+    /// `RecordingProtection+Quarantine`), never deleted.
     static func migrateLegacyRecordings(
         documentsURL: URL,
-        recordingsURL: URL
+        recordingsURL: URL,
+        preserveCollision: (URL) -> Void
     ) {
         let fm = FileManager.default
         if let items = try? fm.contentsOfDirectory(
@@ -182,7 +186,7 @@ enum RecordingProtection {
                     if fm.contentsEqual(atPath: legacy.path, andPath: destination.path) {
                         try? fm.removeItem(at: legacy)
                     } else {
-                        RecordingQuarantine.quarantine(fileAt: legacy, reason: .legacyCollision)
+                        preserveCollision(legacy)
                     }
                     continue
                 }

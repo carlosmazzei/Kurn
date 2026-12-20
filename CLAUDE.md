@@ -1097,12 +1097,13 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   above Services/ and Providers/ (it builds `PipelineConfiguration`) and below
   Application/; Models/, Providers/, Services/ and Persistence/ never name it —
   they take values or closures from above.
-- **Infrastructure/** — errors, logging, keychain, export, extensions,
-  the durable provider circuit used only by automatic cloud enrichment, the
-  large-transfer policy shared by cloud audio and model downloads, and the
-  rest of the durability layer (trash, operation journal,
-  quarantine/recovery, reliability events, resource scheduler — see
-  "Durability & recovery" below).
+- **Infrastructure/** — errors, logging, keychain, the protected export
+  temporary file, extensions, the durable provider circuit used only by
+  automatic cloud enrichment, the large-transfer policy shared by cloud audio
+  and model downloads, file protection, reliability events and the resource
+  scheduler. The recording durability layer (trash, operation journal,
+  quarantine, recording and transcription recovery, capture reliability events)
+  is feature code in `Services/Recovery/` — see "Durability & recovery" below.
 - **AppIntents/** — `StartRecordingIntent`/`KurnShortcuts` (Siri, Shortcuts);
   the matching Control Center control lives in `KurnLiveActivityExtension`.
 - **Composition root** — `Kurn/AppComposition.swift` builds every
@@ -1154,7 +1155,8 @@ which reads the session store, is an extension in Persistence/Agent/; a lower
 layer that needs a preference takes the value (`ReadAloudController.start(_:provider:preferences:)`)
 or a closure (`ModelCatalogUpdater(usesCloud:)`), and shares a key constant by declaring
 it itself (`ChatReasoningPreference.storageKey`); Persistence's salvage takes the meeting export's
-renderer as a closure (`ModelStoreSalvage+MeetingExport` in Services/). Edges into Infrastructure/ are not checked yet, because that
+renderer as a closure (`ModelStoreSalvage+MeetingExport` in Services/), and `RecordingProtection`'s
+legacy migration takes the quarantine as one (`RecordingProtection+Quarantine`). Edges into Infrastructure/ are not checked yet, because that
 directory still mixes low-level utilities with feature code.
 
 ### Change discipline
@@ -2278,7 +2280,7 @@ instead of restarting from scratch:
   time window expires, on the app's own `TranscriptionCoordinator` (from
   `AppComposition`), so a run finished there gets the same indexing and wiki
   post-processing as a foreground one.
-- `Infrastructure/TranscriptionRecovery.swift` sweeps recordings stuck at
+- `Services/Recovery/TranscriptionRecovery.swift` sweeps recordings stuck at
   `.inProgress` on launch and every foreground activation: recordings with a
   checkpoint reset to `.pending` (resumable), others to `.failed`.
 - `Infrastructure/BackgroundActivity.swift` wraps
@@ -2711,7 +2713,7 @@ live in KurnCore's pure `CaptureContinuityPolicy` (tested on Linux); the guard a
 `CaptureContinuityGuardTests` and `AudioRecorderContinuityTests` drive it with a fake window, poster and clock; a
 suspension on a physical device (lock, background, a call, another app taking the microphone) remains a release check.
 
-### Durability & recovery (`Infrastructure/`)
+### Durability & recovery (`Services/Recovery/`, `Infrastructure/`)
 
 The H1–H10 resilience track (closed; its remaining gaps are in
 `docs/roadmap.md`) came out of a repository-wide failure-path audit and turned
