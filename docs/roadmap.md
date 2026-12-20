@@ -450,15 +450,15 @@ empty baseline. What the review found that a text check does not catch, in the o
   direction, codecov component and coverage floor. Done: `DesignSystem/` (`Theme`, colour/icon accessibility names,
   `kurnAnimation`; only Views may name it) and `Persistence/` (schemas V1–V7, store boot/backup/salvage, the chat
   session store and its records; it names no Services/Providers type and Models/Providers never name it). Their floors are
-  set (DesignSystem 81.9, Persistence 93.1, each the lower of the runs that measured it apart). Persistence still names two Infrastructure types that are
-  leaving (`LibraryEraser.removeIfPresent` in the backup manager, `MeetingExport.markdown` in salvage), so those moves
-  take them along. `Settings/` is done too (`AppSettings`, `CredentialStore`, template sync; it sits above
+  set (DesignSystem 81.9, Persistence 93.1, each the lower of the runs that measured it apart). Persistence still names
+  `LibraryEraser.removeIfPresent` in the backup manager, which leaves with `LibraryEraser`. `Settings/` is done too (`AppSettings`, `CredentialStore`, template sync; it sits above
   Services/Providers and below Application, so building `PipelineConfiguration` is a downward edge, and Models,
-  Providers, Services and Persistence take values or closures instead of naming it). Its floor waits for a second
-  measured run (the first, 2026-12-20, read 91.8).
+  Providers, Services and Persistence take values or closures instead of naming it; floor 91.8, measured twice). The
+  meeting export (`MeetingExport`, `MeetingExportFormat`, `PDFExportRenderer`, `ExportLanguage`) is in
+  `Services/Export/`; the temporary file it writes is the content-neutral `ExportTemporaryFile`, which stays in
+  Infrastructure for the log, diagnostic and salvage exports, and salvage takes the meeting renderer as a closure.
   Infrastructure still names `AppSettings` in `TranscriptionScheduler` and `DiagnosticPayloadIntake`; the
-  Infrastructure rule takes those along. Left, in order: the export (`MeetingExport`, `MeetingExportFormat`,
-  `PDFExportRenderer`, `ExportLanguage`) and recording recovery/trash/quarantine/journal into Services/;
+  Infrastructure rule takes those along. Left, in order: recording recovery/trash/quarantine/journal into Services/;
   `LibraryEraser` into Application/. Then `Infrastructure/` may name no Models/Services/Providers type and the check
   says so. In `ViewModels/`, the app-wide owners (`ChatConversationHost`, `RecordingSessionController`,
   `ModelDownloadController`) and the pure policies (`ChatProviderPolicy`, `ChatSessionSearch`, `MeetingBulkExport`,

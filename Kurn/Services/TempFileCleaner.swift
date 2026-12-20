@@ -27,7 +27,7 @@ enum TempFileCleaner {
         CaptureJournalRepair.tempFilePrefix,
         // Markdown exports handed to the share sheet (`MeetingExport`): a
         // folder per export, holding meeting content.
-        MeetingExport.exportDirectoryPrefix,
+        ExportTemporaryFile.directoryPrefix,
         // A completed-but-not-yet-installed model download, staged here by
         // `Downloader` before `ModelFileDownloader` verifies and atomically
         // installs it (H7 PR 15) — swept the same way every other pipeline

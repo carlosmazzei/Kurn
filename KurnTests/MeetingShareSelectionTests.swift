@@ -260,7 +260,7 @@ struct MeetingShareSelectionTests {
                 #expect(url.pathExtension == format.fileExtension)
                 let data = try Data(contentsOf: url)
                 #expect(!data.isEmpty)
-                #expect(url.deletingLastPathComponent().lastPathComponent.hasPrefix(MeetingExport.exportDirectoryPrefix))
+                #expect(url.deletingLastPathComponent().lastPathComponent.hasPrefix(ExportTemporaryFile.directoryPrefix))
             }
         }
     }

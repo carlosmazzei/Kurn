@@ -662,8 +662,9 @@ meeting grouped under its own heading, e.g. one PDF of a whole project.
 
 Export generation is implemented in:
 
-- `Kurn/Infrastructure/MeetingExport.swift` (meeting → `ExportDocument`, temp files)
-- `Kurn/Infrastructure/MeetingExportFormat.swift` and `PDFExportRenderer.swift`
+- `Kurn/Services/Export/MeetingExport.swift` (meeting → `ExportDocument`) and
+  `Kurn/Infrastructure/ExportTemporaryFile.swift` (protected temp files)
+- `Kurn/Services/Export/MeetingExportFormat.swift` and `PDFExportRenderer.swift`
 - `Packages/KurnCore/Sources/KurnCore/Export/` (document model, inline Markdown,
   Markdown/plain-text/HTML/Word renderers, stored-ZIP writer)
 
@@ -786,7 +787,7 @@ Useful files:
 - `Kurn/Services/PhoneSessionController.swift`
 - `Kurn/Infrastructure/ModelDownloadConsent.swift`
 - `Kurn/Views/SettingsView.swift`
-- `Kurn/Infrastructure/MeetingExport.swift`
+- `Kurn/Services/Export/MeetingExport.swift`
 
 Before shipping:
 

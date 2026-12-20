@@ -76,7 +76,7 @@ struct DiagnosticReportsListView: View {
     private func share(_ entry: DiagnosticReportEntry) {
         do {
             let text = try String(contentsOf: entry.url, encoding: .utf8)
-            let url = try MeetingExport.temporaryFile(
+            let url = try ExportTemporaryFile.write(
                 markdown: text,
                 suggestedName: "kurn-diagnostic-\(entry.kind.rawValue)-\(entry.id)"
             )

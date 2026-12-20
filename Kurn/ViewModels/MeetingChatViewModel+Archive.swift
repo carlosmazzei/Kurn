@@ -13,7 +13,7 @@ extension MeetingChatViewModel {
         guard !isResponding, let session = artifactSession, let context = session.modelContext else { return nil }
         do {
             let data = try SwiftDataAgentSessionStore(context: context).archive(session)
-            return try MeetingExport.temporaryFile(data: data, suggestedName: session.title, fileExtension: "jsonl")
+            return try ExportTemporaryFile.write(data: data, suggestedName: session.title, fileExtension: "jsonl")
         } catch {
             archiveFailed("chat.archive.export_failed")
             return nil

@@ -12,6 +12,7 @@
     "Kurn/Persistence": 93.1,
     "Kurn/Providers": 88.4,
     "Kurn/Services": 80.6,
+    "Kurn/Settings": 91.8,
     "Kurn/ViewModels": 85.8,
     "Packages/KurnCore": 97.4
   }
