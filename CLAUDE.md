@@ -1047,7 +1047,12 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   on-device FluidAudio engines, diarization, live transcription preview,
   summaries, wiki and document generation, folder analytics, auto-tagging. These
   are mostly `struct`/`actor` types operating on plain values so they stay
-  decoupled from SwiftData and safe off the main actor.
+  decoupled from SwiftData and safe off the main actor. Grouped by feature
+  (`Capture/`, `Storage/`, `RecordingControl/`, `Transcription/`, `Pipeline/`,
+  `FluidAudio/`, `SherpaOnnx/`, `ModelDownload/`, `Generation/`, `Search/`,
+  `Embedding/`, `Enhancement/`, `Playback/`, `Speech/`, `Media/`, `Security/`,
+  `Export/`, `Recovery/`, `Library/`); a new file goes in the folder of its
+  feature, not the root.
 - **Providers/** — vendor clients behind one protocol per capability:
   `LLMProvider` (text generation — Apple's on-device `FoundationModelsProvider`
   plus the cloud vendors), `TranscriptionProvider` (cloud speech-to-text) and
@@ -1080,7 +1085,9 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   state belongs in the layer that owns its subject (`ChatArtifactStore` in `Application/Agent/`,
   `DocumentExport` and `MeetingExportItem` in `Services/Export/`).
 - **Views/** — SwiftUI screens, plus the UIKit glue that hosts them
-  (`SecurityCoverWindow`).
+  (`SecurityCoverWindow`), grouped by feature (`Chat/`, `Knowledge/`,
+  `MeetingDetail/`, `MeetingsList/`, `Library/`, `Recording/`, `Security/`,
+  `Settings/`, `Shared/` for components several screens use).
 - **DesignSystem/** — the UI tokens the Views read: `Theme` (colour roles,
   typography, spacing, radii), the localized colour and icon names VoiceOver
   reads (`ColorAccessibility.swift`) and `kurnAnimation`
@@ -1225,10 +1232,10 @@ root:
 - `Folder` (`Models/Folder.swift`) — one folder per meeting (`Meeting.folder`,
   `.nullify`, so deleting a folder detaches rather than deletes its meetings).
   Self-referential `parent`/`children` support subfolders, with breadcrumb
-  drill-down navigation (`Views/FolderSidebarView.swift`, driven by a
+  drill-down navigation (`Views/Library/FolderSidebarView.swift`, driven by a
   `NavigationStack(path:)` of drilled-into folders). Icon/color are picked from
   the curated lists in `FolderCatalog.swift` (`FolderIconCatalog`,
-  `FolderColorPalette`) via `Views/FolderFormView.swift`, so free-form
+  `FolderColorPalette`) via `Views/Library/FolderFormView.swift`, so free-form
   icon/hex entry can't produce an invalid symbol or color. `FolderPickerView`
   mirrors the same drill-down to move a meeting into a folder.
   `FolderSidebarView` itself is host-agnostic — it only depends on a
@@ -1241,7 +1248,7 @@ root:
   library button is hidden on regular width since the sidebar column already
   shows the same picker persistently.
 - `Tag` (`Models/Tag.swift`) — many-to-many via `Meeting.tags` (`.nullify`).
-  `AutoTaggingService` (`Services/AutoTaggingService.swift`) can suggest
+  `AutoTaggingService` (`Services/Generation/AutoTaggingService.swift`) can suggest
   existing/new tags from a transcript excerpt through the configured summary
   LLM provider; it's off by default and gated in Settings. Suggestions are
   reviewed in `AutoTagConfirmView` before `MeetingDetailAutoTagging` (a
@@ -1253,9 +1260,9 @@ root:
 - `SmartFolder` (`Models/SmartFolder.swift`) — stores a JSON-encoded
   `MeetingFilter` and does not own meetings; `meetings(matching:)` filters an
   in-memory list dynamically, like a saved search rather than a folder.
-- `FolderAnalytics` (`Services/FolderAnalytics.swift`) — pure value type
+- `FolderAnalytics` (`Services/Library/FolderAnalytics.swift`) — pure value type
   computing counts/durations/status/tag/speaker breakdowns for a folder or any
-  `[Meeting]`, rendered by `Views/FolderAnalyticsView.swift`.
+  `[Meeting]`, rendered by `Views/Library/FolderAnalyticsView.swift`.
 
 ### Audio storage format
 
@@ -1272,7 +1279,7 @@ produces documents only (see "Export formats").
 
 Three things follow from the fixed format:
 
-- **`RecordingSink`** (`Services/RecordingSink.swift`, split out of the recorder)
+- **`RecordingSink`** (`Services/Capture/RecordingSink.swift`, split out of the recorder)
   owns an `AVAudioConverter` and resamples every tap buffer on its way to the
   file. `AVAudioFile.write(from:)` requires buffers in the file's
   `processingFormat`, so this is not optional — the sample-rate conversion needs
@@ -1290,7 +1297,7 @@ Three things follow from the fixed format:
   `recorder.engine_stalled` banner is now only the fallback when that fails.
 
 The capture session's category follows the input, in
-`Services/CaptureAudioSession.swift`: the built-in mic records under `.record`,
+`Services/Capture/CaptureAudioSession.swift`: the built-in mic records under `.record`,
 never `.playAndRecord`. An output route is what makes iOS stream to connected
 hearing aids or earbuds and switch them into their streaming program for the
 whole meeting, even when the iPhone mic is capturing and nothing is played.
@@ -1315,7 +1322,7 @@ protection, so enforcement is covered by the release device matrix while tests
 inject protection failure through the finalizer seam.
 
 **A killed capture keeps its audio through `CaptureJournal`**
-(`Services/CaptureJournal.swift`). An `.m4a`'s sample table (`moov`) is only
+(`Services/Capture/CaptureJournal.swift`). An `.m4a`'s sample table (`moov`) is only
 written when `AVAudioFile` closes, so a process killed mid-recording — swiped
 away from the app switcher, jetsammed — used to leave a file full of audio
 that nothing could decode, and "recover" could only fail. So the capture file
@@ -1349,7 +1356,7 @@ recording on `UIApplication.willTerminateNotification`, which iOS posts to a
 background-audio app swiped away from the app switcher; when it does, the
 recording finalizes normally and needs no recovery at all.
 
-`RecordingCompactor` (`Services/RecordingCompactor.swift`) re-encodes
+`RecordingCompactor` (`Services/Storage/RecordingCompactor.swift`) re-encodes
 already-transcribed recordings down to the current quality, for libraries
 recorded before the fixed format. It is user-triggered from Settings → Storage
 via `RecordingCompactionViewModel`, never automatic, and is the app's only
@@ -1414,7 +1421,7 @@ fallback (one speaker or degraded), it reruns diarization up to three attempts b
 the WAV cannot be reopened while the device is locked.
 
 A separate access layer, `RecordingAccessGate`
-(`Services/RecordingAccessGate.swift`), guards the app behind
+(`Services/Security/RecordingAccessGate.swift`), guards the app behind
 `LAContext.evaluatePolicy(.deviceOwnerAuthentication, ...)` (Face ID /
 Touch ID / passcode) once per foreground session, re-locking on every
 `scenePhase == .background` transition. Disabling
@@ -1442,12 +1449,12 @@ So the cover now lives above everything, in its own `UIWindow`:
   shows the neutral privacy cover mid-transition, which is what the
   app-switcher photographs. Only `.locked` takes key window status, because
   only it has controls and a keyboard to feed.
-- `SecurityCoverWindow` (`Views/SecurityCoverWindow.swift`) owns the
+- `SecurityCoverWindow` (`Views/Security/SecurityCoverWindow.swift`) owns the
   window at `UIWindow.Level.alert + 1` and the `securityCover(…)` modifier
   `KurnApp` attaches. It hides rather than tears down, and learns its
   `UIWindowScene` from a `didMoveToWindow` probe rather than guessing through
   `connectedScenes`.
-- `SecurityCoverView` (`Views/SecurityCoverView.swift`) renders
+- `SecurityCoverView` (`Views/Security/SecurityCoverView.swift`) renders
   `PrivacyCoverView` or `LockedRecordingsView` and hosts the Settings escape
   hatch — required because a device with no passcode configured can never
   authenticate, and nothing below the cover window is reachable. The hatch is
@@ -1601,7 +1608,7 @@ store. Embedding vectors are stored in-store as raw `Float32` `Data`
 (`Infrastructure/Extensions/VectorData.swift`), deliberately not in a separate
 on-disk vector file, precisely so no unprotected sidecar is introduced.
 
-### Transcription pipeline (`Services/TranscriptionService.swift`)
+### Transcription pipeline (`Services/Transcription/TranscriptionService.swift`)
 
 Each stage is a protocol seam (`Services/Pipeline/PipelineStages.swift`:
 `AudioPreprocessing`, `VoiceActivityDetecting`, `LanguageDetecting`,
@@ -1810,7 +1817,7 @@ transcript.
 #### Word timestamps
 
 Three engines report per-word timings and used to discard them; all four now
-feed `TimedWordSpanBuilder` (`Services/TranscriptionTypes.swift`), which
+feed `TimedWordSpanBuilder` (KurnCore's `TranscriptionTypes.swift`), which
 FluidAudio already used. This is what lets `TranscriptFusion` place a speaker
 handover *inside* a sentence instead of estimating the split from turn
 durations (`splitCoarseSpan`, now the fallback).
@@ -1870,7 +1877,7 @@ unusable checkpoint is declined with a logged reason and the run starts fresh,
 rather than failing on the same cached data on every retry. These policies run
 in KurnCore tests without audio models or the network.
 
-`ChunkBoundary` (bottom of `Services/AudioChunker.swift`) moves each nominal
+`ChunkBoundary` (bottom of `Services/Transcription/AudioChunker.swift`) moves each nominal
 boundary to the nearest silence within 30 s, subject to a minimum chunk length,
 and leaves it alone when there is none. A fixed grid cut wherever 5 or 10
 minutes landed — mid-word far more often than not, and a boundary is also a
@@ -2106,7 +2113,7 @@ doesn't link the package.
 Three things are deliberately *not* parallel to the FluidAudio stack:
 
 - **Its own downloader.** GGML weights come straight from HuggingFace
-  (`Services/WhisperCppModelDownloader.swift`), because whisper.cpp ships no
+  (`Services/ModelDownload/WhisperCppModelDownloader.swift`), because whisper.cpp ships no
   downloader of its own. It and `SherpaOnnxModelDownloader` are the app's two
   direct model downloads, both delegating fetch → verify → atomic install to
   the shared `ModelFileDownloader`. The files land in
@@ -2222,7 +2229,7 @@ missing-model download button even when the selected case has not changed.
 Batch Unified and live Unified have separate consent/installation checks: a
 shared folder does not mean the other encoder has been installed or consented.
 
-`Services/FluidAudioModelStore.swift` (`actor`, `.shared`) still caches **only
+`Services/FluidAudio/FluidAudioModelStore.swift` (`actor`, `.shared`) still caches **only
 Parakeet v3** so `FluidAudioTranscriber` and `FluidAudioLanguageDetector` share
 one loaded manager. `AppSettings.usesFluidAudioModel` prewarms it in the
 foreground only for v3 ASR or LID with batch-v3 consent. Other ASR managers and
@@ -2230,7 +2237,7 @@ weights are loaded locally and released per chunk; do not add them to this
 process-wide cache and defeat the long-recording memory bound. The v3 decoding
 path otherwise stays unchanged.
 
-`Services/ModelStore.swift` is the distinct on-disk manager under
+`Services/ModelDownload/ModelStore.swift` is the distinct on-disk manager under
 `Application Support/FluidAudio/Models`. Storage shows one grouped row per
 variant, not one per weight component. Non-default ASR folders are listed
 separately in `.fluidAudioASR`; Nemotron diarization uses
@@ -2280,7 +2287,7 @@ instead of restarting from scratch:
   `.fluidAudioParakeet` engine ID for non-default ASR (v3 retains `nil`).
   Switching FluidAudio models must invalidate a checkpoint, never splice two
   models' output; an incompatible/malformed checkpoint starts fresh.
-- `Services/WhisperBackgroundUploader.swift` uploads Whisper chunks over a
+- `Services/Transcription/WhisperBackgroundUploader.swift` uploads Whisper chunks over a
   background `URLSession` (file-based request bodies) so an in-flight upload
   survives the app suspending or the device locking.
 - `Application/Background/TranscriptionScheduler.swift` registers the
@@ -2301,7 +2308,7 @@ instead of restarting from scratch:
   cleanly instead of being frozen mid-chunk when the system reclaims the
   window.
 
-### Live transcription preview (`Services/LiveTranscriptionService.swift`)
+### Live transcription preview (`Services/Transcription/LiveTranscriptionService.swift`)
 
 An opt-in (`AppSettings.liveTranscriptionEnabled`, off by default),
 preview-only transcript shown while recording — nothing it produces is
@@ -2439,7 +2446,7 @@ template. The line under a template's name in the picker and in Settings is
 `summaryDescription`: the one-line `details` the user wrote, else a built-in's
 localized purpose (`template.<id>.desc`), else the first sentence of the
 instructions — never a list of sections. Templates
-(built-in presets + user-defined, created/edited via `Views/TemplateEditorView.swift`
+(built-in presets + user-defined, created/edited via `Views/Settings/TemplateEditorView.swift`
 — built-ins can't be renamed or deleted) live in `AppSettings.summaryTemplates`; the user
 picks one per summarization via `SummaryTemplatePicker`. `Summary.sections` holds the
 template-driven body that the views and export render. `SummaryView` renders inline
@@ -2516,7 +2523,7 @@ connection by `sendValidated`'s rules (Retry-After honoured, ambiguous
 timeouts not replayed) but never after the first payload; chat does not opt
 in. While it streams, the Summary tab shows a live, unformatted draft the way
 the chat shows its reply: a "thinking for Ns" row (`ThinkingRow`, shared with
-the chat in `Views/StreamingIndicators.swift`) until the first fragment, then
+the chat in `Views/Shared/StreamingIndicators.swift`) until the first fragment, then
 the text growing in a bounded window with a trailing cursor, replaced by the
 formatted summary when generation finishes. The raw stream is Markdown, and
 KurnCore's `SummaryDraftPreview` passes it through character by character with
@@ -2600,7 +2607,7 @@ the Watch: the recorder screen used to animate a decorative, already
 every audio buffer, which cost real battery/radio on both devices for a purely
 cosmetic element — the title and ticking timer already communicate that
 recording is active, which is what watchOS HIG glanceability calls for on a
-single-screen remote control. `Services/LockScreenRecordingController.swift` owns the
+single-screen remote control. `Services/RecordingControl/LockScreenRecordingController.swift` owns the
 ActivityKit (`Activity<RecordingActivityAttributes>`) lifecycle — `start`/
 `update`/`end` mirror `AudioRecorderService.State` into the activity's
 `ContentState`; the actual Live Activity UI is rendered separately by the
@@ -2668,7 +2675,7 @@ Rules that keep it safe:
   in that state; "Delete all data" is refused while
   `RecordingCommandRouter.hasActiveSession`.
 
-### Frictionless capture (`AppIntents/`, `Services/RecordingLauncher.swift`)
+### Frictionless capture (`AppIntents/`, `Services/RecordingControl/RecordingLauncher.swift`)
 
 `StartRecordingIntent` (Siri / Shortcuts via `KurnShortcuts`) and
 `StartRecordingControl` in `KurnLiveActivityExtension` (Control Center, Lock
@@ -2689,7 +2696,7 @@ visible on a locked device and in StandBy, so it must never show a meeting
 title, count or last recording — the same reasoning as
 `hideLiveActivityMeetingTitle`.
 
-### Capture continuity (`Services/CaptureContinuityGuard.swift`)
+### Capture continuity (`Services/Capture/CaptureContinuityGuard.swift`)
 
 A capture must not die silently once the app leaves the foreground. `RecorderViewModel` builds one
 `CaptureContinuityGuard` per recorder: `begin()` when capture starts, `end()` on every way it ends. The decisions
@@ -2828,7 +2835,7 @@ rules statically, alongside the layer rules described under "Architecture"
 the check), and `DebugSupport/` holds the debug-only fault
 injection hooks the recovery tests use.
 
-### Semantic search & chat (`Services/Embedding/`, `Services/SemanticSearchService.swift`, `Services/HarnessChatService.swift`)
+### Semantic search & chat (`Services/Embedding/`, `Services/Search/SemanticSearchService.swift`, `Application/Agent/HarnessChatService.swift`)
 
 On-device semantic search over transcripts plus "chat with your meetings", built
 with **no new external dependency**: embeddings come from Apple's `NaturalLanguage`
@@ -2863,7 +2870,7 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   tappable and seek the transcript (the sheet closes first). Conversations are saved as `ChatSession`
   (`Models/ChatSession.swift`) — the same "reopen a past chat, start a new one,
   delete one" affordances Claude's own mobile app offers, via the history/new
-  toolbar buttons on `MeetingChatView` and `Views/ChatSessionListView.swift`'s
+  toolbar buttons on `MeetingChatView` and `Views/Chat/ChatSessionListView.swift`'s
   history sheet. A session is created when the conversation's first question is
   sent: the question is saved before any request (the NH05 persistence barrier),
   so a crash or suspension mid-reply never loses it. A cancelled/failed reply is
@@ -4545,7 +4552,7 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   never said; the transcript wins a disagreement. K7.6 adds routing by question kind to the same section: local → `resolve_entity` + `get_context_pack`; temporal → `get_context_pack` with `at`, `compare_state`, `get_timeline`, `trace_influence`, `as_of`; open work → `list_open_actions`; links → `get_graph`; global → communities; verbatim wording or gaps → transcript tools. Automatic redirects for non-person kinds stay off: nothing enables them before the K0.4 holdout meets the auto-merge precision target, so every link is still a human review decision.
 - **Knowledge egress (K6.1)**: the `knowledge-network` rule in `Tools/check_static_policy.py` rejects `URLSession`,
   `URLRequest`, `LLMHTTP`, `ProviderHTTPTransport`, `NWConnection` and CloudKit/iCloud key-value stores in Knowledge
-  code (`Application/Knowledge/`, `ChatKnowledgeTools*`, `Views/Knowledge*`, `Views/MeetingKnowledge*`, KurnCore
+  code (`Application/Knowledge/`, `ChatKnowledgeTools*`, `Views/Knowledge/`, KurnCore
   `Knowledge/`); its only egress is the provider call admitted by the policy and the consent ledger.
 - **Knowledge export (K6.2)**: `KnowledgeCompilationCoordinator.exportKnowledge` authorizes `.export` before the
   browser read and again with the read's classifications, then encodes KurnKnowledge `KnowledgeExportBundle` (format
@@ -4603,7 +4610,7 @@ it has no moment on a timeline.
 ### Read aloud (text-to-speech)
 
 Summaries, wiki articles and generated documents can be read aloud from an
-inline `ReadAloudControl` above each (`Views/ReadAloudControl.swift`: play/pause,
+inline `ReadAloudControl` above each (`Views/MeetingDetail/ReadAloudControl.swift`: play/pause,
 previous/next paragraph, stop, progress, and the failure shown inline under the
 control whose text failed — an alert could land behind the wiki sheet).
 
@@ -4641,7 +4648,7 @@ control whose text failed — an alert could land behind the wiki sheet).
   security cover window) owns the `.playback`/`.spokenAudio` session, Now
   Playing (skip = paragraph) and interruption/route-change pauses. It shares
   the route with `AudioPlayerService` through `readAloudCoordination`
-  (`Views/MeetingDetailReadAloud.swift`): starting to read calls
+  (`Views/MeetingDetail/MeetingDetailReadAloud.swift`): starting to read calls
   `player.yieldToOtherAudio()` (pause, keep position, release Lock Screen
   controls), playing a recording stops reading *without* deactivating the
   session under the player, and leaving a meeting or document stops what it
@@ -4861,7 +4868,7 @@ toolbar would be the wrong control**:
 
 - `MeetingsListView` uses `.navigationTitle` + `.searchable` and a single
   `.toolbar { listToolbar }`. The toolbar content lives in
-  `Views/MeetingsListToolbar.swift` as an extension, which is why several of
+  `Views/MeetingsList/MeetingsListToolbar.swift` as an extension, which is why several of
   `MeetingsListView`'s members are non-private — a `private` member is invisible
   to an extension in another file.
 - **`ToolbarSpacer` is how glass groups are split.** In `listToolbar`, the
@@ -4931,7 +4938,7 @@ toolbar would be the wrong control**:
   `.subheadline` because white
   on `Theme.accent`/`Theme.info` measures ~3.55:1 / ~3.65:1 — under AA for
   normal text, above the 3:1 large-text floor that ≥14 pt bold qualifies for.
-- **Knowledge screens share one look** (`Views/KnowledgeStyle.swift`), taken from the screens before
+- **Knowledge screens share one look** (`Views/Knowledge/KnowledgeStyle.swift`), taken from the screens before
   them: content on `Theme.background` with 20-point insets; section titles as
   `KnowledgeSectionLabel` (the meeting tabs' uppercase, tracked `caption2Emphasized` label in the
   tertiary colour); content in `knowledgeCard()` (`kurnCard` with 16-point corners); tappable rows

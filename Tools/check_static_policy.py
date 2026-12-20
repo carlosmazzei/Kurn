@@ -175,8 +175,7 @@ LOWER_LAYER_FORBIDDEN: dict[str, tuple[str, ...]] = {
 KNOWLEDGE_DIRS = (
     "Kurn/Application/Knowledge/",
     "Kurn/Application/Agent/Tools/ChatKnowledge",
-    "Kurn/Views/Knowledge",
-    "Kurn/Views/MeetingKnowledge",
+    "Kurn/Views/Knowledge/",
     "Packages/KurnKnowledge/Sources/KurnKnowledge/",
 )
 
