@@ -43,9 +43,14 @@ final class RecordingCommandRouter {
     private let recentCommandCapacity = 20
 
     /// Test seams for the `.start` path: production reads the real app
-    /// state and asks `RecordingLauncher` to queue a meeting.
+    /// state and asks the attached `RecordingLauncher` to queue a meeting
+    /// (`requestStart` nil).
     var isForeground: () -> Bool = { UIApplication.shared.applicationState == .active }
-    var requestStart: () -> Bool = { RecordingLauncher.shared.requestAutoStart() }
+    var requestStart: (() -> Bool)?
+
+    /// The current store's launcher, attached by `RecordingLauncher.startListening()`.
+    /// Weak: `AppEnvironment` owns it.
+    private weak var launcher: RecordingLauncher?
 
     private var terminationObserver: NSObjectProtocol?
 
@@ -70,6 +75,16 @@ final class RecordingCommandRouter {
     /// foreground orphan sweep, which would otherwise treat the in-progress
     /// audio file — no `Recording` row yet — as an orphan).
     var hasActiveSession: Bool { onStop != nil }
+
+    /// Makes `launcher` the one a Watch `.start` asks to queue a meeting.
+    func attach(_ launcher: RecordingLauncher) {
+        self.launcher = launcher
+    }
+
+    /// Forgets `launcher`, unless another one was attached since.
+    func detach(_ launcher: RecordingLauncher) {
+        if self.launcher === launcher { self.launcher = nil }
+    }
 
     func register(
         onTogglePause: @escaping () -> Void,
@@ -109,7 +124,7 @@ final class RecordingCommandRouter {
         // Test seams back to production — a test that swapped them and tore
         // down its session can't leak the fake into the next test.
         isForeground = { UIApplication.shared.applicationState == .active }
-        requestStart = { RecordingLauncher.shared.requestAutoStart() }
+        requestStart = nil
         if let terminationObserver {
             NotificationCenter.default.removeObserver(terminationObserver)
             self.terminationObserver = nil
@@ -171,7 +186,7 @@ final class RecordingCommandRouter {
             guard !hasActiveSession else {
                 return WatchCommandResult(handled: false, phase: .received, error: WatchSessionReplyError.recordingAlreadyActive)
             }
-            guard requestStart() else {
+            guard requestStart?() ?? launcher?.requestAutoStart() ?? false else {
                 return WatchCommandResult(handled: false, phase: .received, error: WatchSessionReplyError.noActiveRecording)
             }
             return WatchCommandResult(handled: true, phase: isForeground() ? .stateChanged : .queued, error: nil)

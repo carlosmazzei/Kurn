@@ -39,6 +39,10 @@ struct AppEnvironment {
     /// The live recording session, app-wide so the recorder can be minimized
     /// while the rest of the app stays usable.
     let recordingSession: RecordingSessionController
+    /// Queues a meeting for a recording started from outside the UI (Siri,
+    /// Shortcuts, Control Center, the Action Button, the Watch); listens only
+    /// while this environment is the current one.
+    let recordingLauncher: RecordingLauncher
     /// Times the App Store rating request after finished transcripts and
     /// summaries; presented by `reviewPromptPresenter()`.
     let reviewPrompt: ReviewPromptCoordinator
@@ -73,7 +77,13 @@ final class AppComposition {
             return environment
         }
         environment?.knowledgeJobs.setForeground(false)
+        environment?.recordingLauncher.stopListening()
         let built = Self.makeEnvironment(container: container, settings: settings)
+        // Lets `StartRecordingIntent` (Siri/Shortcuts/Control Center/Action
+        // Button) and a Watch `.start` create a meeting and queue it for
+        // `RecordingSessionPresenter` to start, without any View having to hand
+        // it a `ModelContext`.
+        built.recordingLauncher.startListening()
         Self.runLaunchSweeps(container: container, settings: settings)
         // A tombstone left by a process that died before its purge resumes now.
         built.knowledgeDeletion.observeStoreSaves()
@@ -113,6 +123,7 @@ final class AppComposition {
             knowledgeSettings: knowledgeSettings,
             knowledgeDeletion: KnowledgeDeletionCoordinator(queue: jobs),
             recordingSession: RecordingSessionController(modelContext: context, settings: settings, onActivityChanged: { jobs.setRecording($0) }),
+            recordingLauncher: RecordingLauncher(modelContext: context, settings: settings),
             reviewPrompt: reviewPrompt,
             chatConversations: ChatConversationHost(makeConversation: {
                 MeetingChatViewModel(harnessService: HarnessChatService(knowledge: ChatKnowledgeSource(coordinator: knowledge)))
@@ -125,10 +136,6 @@ final class AppComposition {
     private static func runLaunchSweeps(container: ModelContainer, settings: AppSettings) {
         let context = container.mainContext
 
-        // Lets `StartRecordingIntent` (Siri/Shortcuts/Control Center/Action
-        // Button) create a meeting and queue it for `RecordingSessionPresenter`
-        // to start, without any View having to hand it a `ModelContext`.
-        RecordingLauncher.shared.configure(modelContext: context, settings: settings)
         // Clean up after a process that died mid-recording (orphaned Live
         // Activity + an unsaved audio file with no matching `Recording` row).
         RecordingRecovery.recoverOrphans(modelContainer: container)

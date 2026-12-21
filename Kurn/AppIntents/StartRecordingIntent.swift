@@ -23,18 +23,6 @@
 import AppIntents
 import Foundation
 
-extension Notification.Name {
-    static let kurnStartRecordingRequested = Notification.Name("ai.kurn.app.startRecordingRequested")
-    /// H8 PR 20, item 8: posted by `RecordingLauncher` once it has decided
-    /// whether the request could actually be queued —
-    /// `userInfo["accepted"]` is a `Bool`. `perform()` awaits this (bounded
-    /// by a timeout) instead of claiming success the instant the request
-    /// notification goes out, so a cold-launch race (the app not finished
-    /// configuring `RecordingLauncher` yet) is reported truthfully to
-    /// Siri/Shortcuts rather than assumed.
-    static let kurnStartRecordingRequestHandled = Notification.Name("ai.kurn.app.startRecordingRequestHandled")
-}
-
 struct StartRecordingIntent: AppIntent {
     static let title: LocalizedStringResource = "intent.startRecording.title"
     static let description = IntentDescription("intent.startRecording.description")

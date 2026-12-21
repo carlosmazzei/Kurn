@@ -88,3 +88,46 @@ class DesignSystemBoundaryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExtensionMemberBoundaryTests(unittest.TestCase):
+    def test_directions_cover_both_type_rules(self):
+        forbidden = policy.extension_member_forbidden()
+        self.assertIn("Kurn/Application/", forbidden["Kurn/Providers/"])
+        self.assertIn("Kurn/Views/", forbidden["Kurn/Application/"])
+        self.assertIn("Kurn/Views/", forbidden["Kurn/ViewModels/"])
+        self.assertIn("Kurn/ViewModels/", forbidden["Kurn/DesignSystem/"])
+        self.assertIn(policy.EXTENSION_MEMBER_DEPENDENCY, policy.BASELINE_CHECKS)
+
+    def test_only_unique_non_private_members_of_top_level_extensions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "Kurn/Application/AIProvider+Agent.swift",
+                  "extension AIProvider {\n"
+                  "    var supportsAgentChat: Bool { true }\n"
+                  "    static func makeAgent() -> Int { 1 }\n"
+                  "    private var hidden: Int { 0 }\n"
+                  "    var title: String { \"\" }\n"
+                  "    struct Nested {\n        var deepMember: Int { 0 }\n    }\n"
+                  "}\n"
+                  "struct Plain {\n    var notAnExtension: Int { 0 }\n}\n")
+            # `title` is declared again elsewhere, so a use could mean either.
+            write(root, "Kurn/Models/Meeting.swift", "final class Meeting {\n    var title = \"\"\n}\n")
+            with mock.patch.object(policy, "ROOT", root):
+                targets = policy.extension_member_targets({"Kurn/Providers/": ("Kurn/Application/",)})
+        (scanned, names, pattern), = targets
+        self.assertEqual(scanned, ("Kurn/Providers/",))
+        self.assertEqual(set(names), {"supportsAgentChat", "makeAgent"})
+        self.assertTrue(pattern.search("guard provider.supportsAgentChat else"))
+        self.assertTrue(pattern.search("let agent = AIProvider.makeAgent()"))
+        # A local of the same name is not a member access.
+        self.assertIsNone(pattern.search("let supportsAgentChat = true"))
+
+    def test_no_forbidden_members_means_no_pattern(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write(root, "Kurn/Application/Empty.swift", "struct Empty {}\n")
+            with mock.patch.object(policy, "ROOT", root):
+                (_, names, pattern), = policy.extension_member_targets({"Kurn/Providers/": ("Kurn/Application/",)})
+        self.assertEqual(names, {})
+        self.assertIsNone(pattern)

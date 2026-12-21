@@ -1171,6 +1171,13 @@ Persistence/ from naming one in Settings/, and Infrastructure/ from naming one i
 Models/, Services/, Providers/, Persistence/ or Settings/. It reads top-level declarations only, since nested names such
 as `Result` repeat across layers. Its baseline is empty: the edges that
 predated it (2026-12-20) were fixed, and show the shapes to use.
+`extension-member-dependency` applies both rules' directions to members an
+extension adds (`.supportsAgentChat` declared in Application/ on a Providers/
+type): a `.name` use of a non-private member of a top-level extension in a layer
+above, counted only for member names declared once in the app, watch, widget and
+package sources, since a shared name says nothing about which one a use means. Its
+baseline is empty too; its first finding moved the start-request notification
+names into the Live Activity contract file.
 `ContextBudget` moved down to Providers/, `RecordingControlAction` into the Live
 Activity contract file both targets compile, the background schedulers drive
 `BackgroundTranscriptionWork` / `BackgroundKnowledgeWork` protocols that
@@ -2699,7 +2706,10 @@ Screen, Action Button) and that target's `StartRecordingWidget` (Home Screen,
 Lock Screen accessory and StandBy on iPhone and iPad) all open the app and post a process-local start request;
 `RecordingLauncher` creates and queues the meeting, which
 `RecordingSessionPresenter` starts through the same session a tap uses, and the existing pause/resume/stop commands still
-converge on `RecordingCommandRouter`. Capture deliberately starts **without**
+converge on `RecordingCommandRouter`. The launcher is not a singleton: `AppComposition` builds one per store (in
+`AppEnvironment`, with its meeting factory) and `startListening()` connects it to the intent's notification and to the
+router, which keeps a weak reference for a Watch `.start`; a replaced store's launcher stops listening. A request posted
+before any launcher listens gets no reply and the intent reports it as not accepted after its timeout. Capture deliberately starts **without**
 waiting for `RecordingAccessGate` — a control that first demanded Face ID would
 miss the moment it exists for — while `SecurityCoverWindow` keeps meeting content
 hidden. External commands are idempotent (a duplicate start/stop is a no-op, not

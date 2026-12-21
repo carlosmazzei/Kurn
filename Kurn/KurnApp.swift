@@ -239,6 +239,7 @@ struct KurnApp: App {
                 .environment(appEnvironment.knowledgeSettings)
                 .environment(appEnvironment.knowledgeDeletion)
                 .environment(appEnvironment.recordingSession)
+                .environment(appEnvironment.recordingLauncher)
                 .environment(appEnvironment.reviewPrompt)
                 .environment(appEnvironment.chatConversations)
                 .environment(incomingFiles)
