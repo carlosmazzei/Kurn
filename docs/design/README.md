@@ -1,5 +1,7 @@
 # Design prototypes
 
+The [UI/UX review plan](ui-ux-review-plan.md) proposes the next review of the shipped interface and defines how to validate it.
+
 The interface the app follows is specified by a navigable HTML prototype, one
 file per revision. It is the source the decisions in `CLAUDE.md` → "Visual
 system" and `docs/roadmap.md` → "Design review implementation" refer to; when a
