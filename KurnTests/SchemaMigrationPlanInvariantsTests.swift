@@ -108,12 +108,17 @@ struct SchemaMigrationPlanInvariantsTests {
             let olderNames = Set(Schema(versionedSchema: older).entities.map(\.name))
             let newerNames = Set(Schema(versionedSchema: newer).entities.map(\.name))
             let dropped = olderNames.subtracting(newerNames)
+                .subtracting(Self.deliberateRemovals["\(newer.versionIdentifier)"] ?? [])
             #expect(
                 dropped.isEmpty,
                 "\(older.versionIdentifier) → \(newer.versionIdentifier) drops entities \(dropped.sorted()); a removal needs a .custom stage and a deliberate decision"
             )
         }
     }
+
+    /// Entities a version removes on purpose, each through a `.custom` stage that
+    /// deletes their rows first: V9 (1.8.0) drops the per-meeting article.
+    private static let deliberateRemovals: [String: Set<String>] = ["1.8.0": ["WikiArticle"]]
 
     private func endpoints(of stage: MigrationStage) -> (from: Schema.Version, to: Schema.Version) {
         switch stage {

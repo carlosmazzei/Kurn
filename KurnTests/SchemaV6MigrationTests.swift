@@ -95,7 +95,7 @@ struct SchemaV6MigrationTests {
     }
 
     @Test func frozenV6KeepsHarnessStorageAndOnlyV7HasKnowledge() throws {
-        #expect(KurnModelGraph.currentSchemaVersion == Schema.Version(1, 7, 0))
+        #expect(KurnSchemaV7.versionIdentifier == Schema.Version(1, 6, 0))
         let v6 = Schema(versionedSchema: KurnSchemaV6.self)
         let v6Names = Set(v6.entities.map(\.name))
         #expect(v6Names.contains("HarnessSessionEntry") && v6Names.contains("ChatSession"))
