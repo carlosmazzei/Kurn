@@ -49,9 +49,12 @@ extension AIProvider {
     /// Whether this provider can read aloud *right now*. Unlike `isUsable`,
     /// the on-device case does not depend on Apple Intelligence: the system
     /// speech synthesizer exists on every device.
-    var isUsableForSpeech: Bool {
+    var isUsableForSpeech: Bool { isUsableForSpeech(in: KeychainManager.shared) }
+
+    /// `isUsableForSpeech` against a given keychain, for callers that inject one.
+    func isUsableForSpeech(in keychain: any KeychainAccessing) -> Bool {
         guard let api = speechSynthesisAPI else { return false }
-        return api == .system || KeychainManager.shared.hasValue(for: keychainAccount)
+        return api == .system || keychain.hasValue(for: keychainAccount)
     }
 
     private var isGroq: Bool { id == AIProvider.groq.id }

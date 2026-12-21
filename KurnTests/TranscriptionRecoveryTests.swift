@@ -133,12 +133,12 @@ struct TranscriptionRecoveryTests {
     }
 
     @Test func onlyExplicitCancellationCanResumeAutomatically() {
-        #expect(TranscriptionCoordinator.isResumableCancellation(
+        #expect(TranscriptionFailure.isResumableCancellation(
             .networkError(URLError(.cancelled))
         ))
-        #expect(!TranscriptionCoordinator.isResumableCancellation(
+        #expect(!TranscriptionFailure.isResumableCancellation(
             .networkError(URLError(.timedOut))
         ))
-        #expect(!TranscriptionCoordinator.isResumableCancellation(.ambiguousProviderResult))
+        #expect(!TranscriptionFailure.isResumableCancellation(.ambiguousProviderResult))
     }
 }

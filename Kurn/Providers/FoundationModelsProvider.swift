@@ -58,10 +58,13 @@ extension AIProvider {
     /// used to gate on "does this provider have a key" (title generation, wiki
     /// generation, the correction/wiki toggles) should read this instead, so
     /// the on-device provider isn't treated as permanently unconfigured.
-    var isUsable: Bool {
+    var isUsable: Bool { isUsable(in: KeychainManager.shared) }
+
+    /// `isUsable` against a given keychain, for callers that inject one.
+    func isUsable(in keychain: any KeychainAccessing) -> Bool {
         kind == .appleOnDevice
             ? OnDeviceModelAvailability.unavailableReason == nil
-            : KeychainManager.shared.hasValue(for: keychainAccount)
+            : keychain.hasValue(for: keychainAccount)
     }
 }
 

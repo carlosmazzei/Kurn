@@ -26,6 +26,7 @@ struct HealthRecoveryView: View {
     @Environment(AppSettings.self) var settings
     @Environment(TranscriptionCoordinator.self) private var sharedTranscription
     @Environment(ModelDownloadController.self) var downloads
+    @Environment(\.providerCircuitBreaker) var circuitBreaker
 
     var transcription: TranscriptionCoordinator? { sharedTranscription }
 
@@ -202,7 +203,7 @@ struct HealthRecoveryView: View {
     /// actually fixed — this only lifts the block guarding against retrying.
     func retryProvider(_ providerID: String) {
         Task {
-            await ProviderCircuitBreaker.shared.reset(providerID: providerID)
+            await circuitBreaker.reset(providerID: providerID)
             await refresh()
         }
     }
@@ -230,7 +231,7 @@ struct HealthRecoveryView: View {
 
         corruptModels = HealthRecoveryAggregation.corruptModels(in: downloads.installedModels)
 
-        blockedProviders = await ProviderCircuitBreaker.shared.blockedProviderIDs()
+        blockedProviders = await circuitBreaker.blockedProviderIDs()
 
         recentFailures = HealthRecoveryAggregation.recentFailures(
             in: ReliabilityEventStore.recentEvents(limit: HealthRecoveryAggregation.recentFailureWindow)

@@ -15,6 +15,7 @@ struct ProviderModelsService: Sendable {
     private let requestTimeout: TimeInterval
     private let apiKey: String?
     private let contextWindows: ModelContextWindowStore
+    private let keychain: any KeychainAccessing
     private let anthropicVersion = "2023-06-01"
 
     /// - Parameters:
@@ -28,8 +29,10 @@ struct ProviderModelsService: Sendable {
         session: URLSession = .shared,
         apiKey: String? = nil,
         contextWindows: ModelContextWindowStore = .shared,
-        requestTimeout: TimeInterval = 60
+        requestTimeout: TimeInterval = 60,
+        keychain: any KeychainAccessing = KeychainManager.shared
     ) {
+        self.keychain = keychain
         self.session = session
         self.apiKey = apiKey
         self.contextWindows = contextWindows
@@ -44,7 +47,7 @@ struct ProviderModelsService: Sendable {
         // whole answer.
         guard provider.kind != .elevenLabs else { return provider.fallbackModels }
 
-        let apiKey = apiKey ?? KeychainManager.shared.value(for: provider.keychainAccount) ?? ""
+        let apiKey = apiKey ?? keychain.value(for: provider.keychainAccount) ?? ""
         do {
             try LLMHTTP.requireAPIKey(apiKey, provider: provider)
         } catch {
@@ -121,7 +124,7 @@ struct ProviderModelsService: Sendable {
     func speechModels(for provider: AIProvider) async -> [String] {
         let suggested = provider.suggestedSpeechModels
         guard provider.speechSynthesisAPI == .elevenLabs else { return suggested }
-        let apiKey = apiKey ?? KeychainManager.shared.value(for: provider.keychainAccount) ?? ""
+        let apiKey = apiKey ?? keychain.value(for: provider.keychainAccount) ?? ""
         do {
             try LLMHTTP.requireAPIKey(apiKey, provider: provider)
             var request = URLRequest(url: try LLMHTTP.requireEndpoint(provider: provider, path: "models"))

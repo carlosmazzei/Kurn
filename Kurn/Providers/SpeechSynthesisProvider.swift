@@ -35,12 +35,13 @@ extension ProviderFactory {
     static func speechProvider(
         for provider: AIProvider,
         model: String,
-        voice: String
+        voice: String,
+        keychain: any KeychainAccessing = KeychainManager.shared
     ) throws -> any SpeechSynthesisProvider {
         guard LLMHTTP.isValidBaseURL(provider.baseURLString) else {
             throw AppError.invalidProviderURL
         }
-        let key = KeychainManager.shared.value(for: provider.keychainAccount) ?? ""
+        let key = keychain.value(for: provider.keychainAccount) ?? ""
         do {
             try LLMHTTP.requireAPIKey(key, provider: provider)
         } catch {

@@ -62,7 +62,7 @@ extension TranscriptionCoordinator {
     /// time the app launches or foregrounds (H4).
     static let maxAutomaticResumeAttemptsWithoutProgress = 3
 
-    /// Pure bound, exposed like `isResumableCancellation` so it's unit
+    /// Pure bound, exposed like `TranscriptionFailure.isResumableCancellation` so it's unit
     /// testable without a `Recording`/`ModelContext`: whether a recording
     /// that has already made `priorAttempts` automatic resume attempts with
     /// no forward progress may make one more.

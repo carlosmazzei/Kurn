@@ -165,12 +165,12 @@ struct RecorderMicChoiceTests {
     }
 
     @Test func localizedMicNameCoversEachPortType() {
-        #expect(RecorderViewModel.localizedMicName(for: .builtInMic)?.isEmpty == false)
-        #expect(RecorderViewModel.localizedMicName(for: .bluetoothHFP)?.isEmpty == false)
-        #expect(RecorderViewModel.localizedMicName(for: .bluetoothLE)?.isEmpty == false)
-        #expect(RecorderViewModel.localizedMicName(for: .headsetMic)?.isEmpty == false)
-        #expect(RecorderViewModel.localizedMicName(for: .usbAudio)?.isEmpty == false)
-        #expect(RecorderViewModel.localizedMicName(for: .lineIn) == nil)
+        #expect(MicrophoneRouteName.localizedName(for: .builtInMic)?.isEmpty == false)
+        #expect(MicrophoneRouteName.localizedName(for: .bluetoothHFP)?.isEmpty == false)
+        #expect(MicrophoneRouteName.localizedName(for: .bluetoothLE)?.isEmpty == false)
+        #expect(MicrophoneRouteName.localizedName(for: .headsetMic)?.isEmpty == false)
+        #expect(MicrophoneRouteName.localizedName(for: .usbAudio)?.isEmpty == false)
+        #expect(MicrophoneRouteName.localizedName(for: .lineIn) == nil)
     }
 
     /// Reads the routed input name off the shared session — on the simulator

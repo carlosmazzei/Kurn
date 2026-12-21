@@ -8,6 +8,7 @@ struct ProviderModelMetadataService: Sendable {
     var apiKey: String?
     var windows: ModelContextWindowStore = .shared
     var coordinator: ProviderMetadataCoordinator = .shared
+    var keychain: any KeychainAccessing = KeychainManager.shared
 
     func refresh(provider: AIProvider, model: String, force: Bool = false) async throws -> AgentMetadataRefresh {
         try Task.checkCancellation()
@@ -18,7 +19,7 @@ struct ProviderModelMetadataService: Sendable {
         if !force && windows.hasFreshCompleteLimits(for: provider, model: model)
             && (!reportsCapabilities || windows.capabilitiesAreFresh(for: provider, model: model)) { return .cacheFresh }
         guard !(provider.kind == .openAICompatible && host == "api.openai.com") else { return .unsupported }
-        let key = apiKey ?? KeychainManager.shared.value(for: provider.keychainAccount) ?? ""
+        let key = apiKey ?? keychain.value(for: provider.keychainAccount) ?? ""
         guard !key.isEmpty else { return .unavailable }
         let identity = ProviderMetadataCoordinator.Identity(store: ObjectIdentifier(windows), provider: provider.id, kind: provider.kind,
             endpoint: provider.baseURLString, model: model, credential: key)

@@ -4735,7 +4735,10 @@ UI key read and write now goes through the store: `hasKey(for:)`,
 failed, e.g. locked, read) until the next `saveKey`/`invalidate`, which bumps
 an observable `revision`. Views never call `KeychainManager` directly;
 non-UI code (`ProviderFactory`, services off the main actor) still does,
-through `AIProvider.isUsable`, because it needs the value at call time. Each
+through `AIProvider.isUsable`, because it needs the value at call time — each
+of those takes the keychain as a parameter or property defaulting to
+`KeychainManager.shared` (`keychain:`, `isUsable(in:)`), never a `.shared`
+inside its body. Each
 write also runs `AppSettings.ensureProviderSelectionsAreUsable()`
 (`AppSettings+ProviderSelection.swift`, alongside `configuredProviders` and
 its summary/transcription subsets): a key removed anywhere must never leave
@@ -5164,7 +5167,7 @@ enforced by lint and by a CI audit test, not just convention:
   A wiki batch (`WikiCoordinator.lastBulkRun`, `WikiBulkResultSection`) and the Knowledge backfill (`OperationBatchReport`)
   keep a per-item result on screen until dismissed ("Stopped after n of m — reason", the first failures, "Retry the
   ones not done"). After a transcription, KurnCore's `PostTranscriptionReport` (title, index, wiki, Knowledge) is kept
-  per recording by `TranscriptionCoordinator.postTranscriptionReports` and shown by `PostTranscriptionResultLine`
+  per recording by `PostTranscriptionWork` (`TranscriptionCoordinator.postTranscription`) and shown by `PostTranscriptionResultLine`
   ("Title ✓ · Index ✓ · Wiki ✗", reasons on tap, kept until seen); a new failure is announced once
   (`claimPostTranscriptionAnnouncement`), and the run is the registered `post_transcription` operation. The
   recording row's transcription line is decided by `RecordingStatusLine` (reason plus the `AppError.recoveryAction`

@@ -17,7 +17,7 @@
     },
     {
       "operation": "post_transcription",
-      "coordinator": "Kurn/Application/TranscriptionCoordinator.swift"
+      "coordinator": "Kurn/Application/PostTranscriptionWork.swift"
     }
   ]
 }
