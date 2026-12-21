@@ -7,6 +7,9 @@
 //  row of every V8 entity, must open through the migration plan with every
 //  article and article job gone and everything else intact.
 //
+//  Not on the main actor: a disk migration is slow, and holding the main
+//  actor for it starves the time-bound main-actor suites running beside it.
+//
 
 import Foundation
 import KurnCore
@@ -15,7 +18,6 @@ import SwiftData
 import Testing
 @testable import Kurn
 
-@MainActor
 struct SchemaV8MigrationTests {
     @Test func realV8DiskUpgradeDeletesMeetingArticlesAndKeepsEverythingElse() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("KurnV9-\(UUID())")
@@ -30,7 +32,7 @@ struct SchemaV8MigrationTests {
             configurations: [ModelConfiguration(schema: KurnModelGraph.schema, url: url)]
         )
         try withExtendedLifetime(container) {
-            let context = container.mainContext
+            let context = ModelContext(container)
             let meeting = try #require(try context.fetch(FetchDescriptor<Meeting>()).first)
             #expect(meeting.id == meetingID && meeting.title == "Before the article was retired")
             #expect(meeting.summaries.count == 1 && meeting.recordings.count == 1 && meeting.attachments.count == 1)
@@ -39,9 +41,16 @@ struct SchemaV8MigrationTests {
             #expect(try context.fetchCount(FetchDescriptor<SmartFolder>()) == 1)
             #expect(try context.fetchCount(FetchDescriptor<HarnessSessionEntry>()) == 1)
             #expect(try context.fetchCount(FetchDescriptor<KnowledgePageProjection>()) == 1)
-            for type in KnowledgeTestRows.modelTypes {
-                #expect(try KnowledgeTestRows.count(type, in: context) == KnowledgeTestRows.insertedCount(of: type), "\(type) changed in the upgrade")
-            }
+            // `seedKnowledge` writes two entities and one row of every other knowledge model.
+            #expect(try context.fetchCount(FetchDescriptor<KnowledgeEntity>()) == 2)
+            #expect(try context.fetchCount(FetchDescriptor<KnowledgeAssertion>()) == 1)
+            #expect(try context.fetchCount(FetchDescriptor<KnowledgeEvidence>()) == 1)
+            #expect(try context.fetchCount(FetchDescriptor<KnowledgeEvent>()) == 1)
+            #expect(try context.fetchCount(FetchDescriptor<KnowledgeRelation>()) == 1)
+            #expect(try context.fetchCount(FetchDescriptor<KnowledgeRevision>()) == 1)
+            #expect(try context.fetchCount(FetchDescriptor<KnowledgeReview>()) == 1)
+            #expect(try context.fetchCount(FetchDescriptor<KnowledgeContext>()) == 1)
+            #expect(try context.fetchCount(FetchDescriptor<SourceContextLink>()) == 1)
             let jobs = try context.fetch(FetchDescriptor<KnowledgeJob>())
             #expect(jobs.map(\.kindRaw) == [KnowledgeJobKind.extraction.rawValue])
             let entity = try #require(try context.fetch(FetchDescriptor<KnowledgeEntity>(predicate: #Predicate { $0.id == entityID })).first)
@@ -63,7 +72,7 @@ struct SchemaV8MigrationTests {
         let schema = Schema(versionedSchema: KurnSchemaV8.self)
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
         return try withExtendedLifetime(container) {
-            let context = container.mainContext
+            let context = ModelContext(container)
             let meeting = seedMeeting(context)
             _ = seedHarness(context)
             seedKnowledge(meetingID: meeting.id, entityID: entityID, in: context)
