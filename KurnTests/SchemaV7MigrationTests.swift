@@ -59,11 +59,10 @@ struct SchemaV7MigrationTests {
     }
 
     @Test func frozenV7KeepsKnowledgeAndOnlyV8HasPageRows() {
-        #expect(KurnModelGraph.currentSchemaVersion == Schema.Version(1, 7, 0))
         let v7Names = Set(Schema(versionedSchema: KurnSchemaV7.self).entities.map(\.name))
         #expect(v7Names.contains("KnowledgeEntity") && v7Names.contains("SourceContextLink"))
         #expect(!v7Names.contains("KnowledgePageProjection"))
-        let added = Set(KurnModelGraph.schema.entities.map(\.name)).subtracting(v7Names)
+        let added = Set(Schema(versionedSchema: KurnSchemaV8.self).entities.map(\.name)).subtracting(v7Names)
         #expect(added == ["KnowledgePageProjection"])
     }
 

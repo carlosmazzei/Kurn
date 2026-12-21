@@ -163,7 +163,7 @@ struct SchemaV4MigrationTests {
         #expect(meeting.speakers.count == 1)
         #expect(meeting.summaries.count == 1)
         #expect(meeting.semanticChunks.count == 1)
-        #expect(meeting.wikiArticle != nil)
+        // The V9 stage deletes the retired per-meeting article; the meeting stays.
         #expect(meeting.recordings.first?.photos.count == 1)
         #expect(meeting.attachments.map(\.displayName) == ["Agenda"])
         let session = try #require(meeting.chatSessions.first)

@@ -15,10 +15,9 @@ extension AppSettings {
         static let audioQuality = "settings.audioQuality"
         static let alwaysUseBuiltInMic = "settings.alwaysUseBuiltInMic"
         static let summaryModels = "settings.summaryModels"
-        /// The picked Wiki writer provider; absent means "Same as summaries".
-        static let wikiProvider = "settings.wikiProviderID"
-        /// Per-provider chosen Wiki model (rawValue → model id).
-        static let wikiModels = "settings.wikiModels"
+        /// The removed per-meeting article's preferences (its switch, writer and models),
+        /// deleted at launch.
+        static let retiredMeetingArticleKeys = ["settings.wikiEnabled", "settings.wikiProviderID", "settings.wikiModels"]
         /// The chat's reasoning level (`ChatReasoningPreference`); absent means the vendor's default.
         static let chatReasoningLevel = ChatReasoningPreference.storageKey
         static let summaryTemplates = "settings.summaryTemplates"
@@ -59,7 +58,6 @@ extension AppSettings {
         static let autoTaggingEnabled = "settings.autoTaggingEnabled"
         static let usageStats = "settings.usageStats"
         static let semanticSearchEnabled = "settings.semanticSearchEnabled"
-        static let wikiEnabled = "settings.wikiEnabled"
         static let knowledgeEnabled = "settings.knowledgeEnabled"
         static let knowledgeExportEnabled = "settings.knowledgeExportEnabled"
         static let knowledgeAutomaticExactLinks = "settings.knowledgeAutomaticExactLinks"

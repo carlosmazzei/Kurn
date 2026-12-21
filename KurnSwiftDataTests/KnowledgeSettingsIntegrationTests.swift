@@ -185,12 +185,14 @@ struct KnowledgeSettingsIntegrationTests {
         #expect(try ModelContext(f.container).fetchCount(FetchDescriptor<KnowledgeRevision>()) == 0)
     }
 
-    @Test func canonicalPauseDoesNotCancelAnActiveMeetingArticle() async throws {
+    /// Refresh is producer-scoped: pausing canonical extraction leaves another kind's running job alone.
+    @Test func canonicalPauseDoesNotCancelAnotherKindsActiveJob() async throws {
         let f = try fixture()
         let gate = Gate()
-        f.queue.register(kind: .meetingArticle) { _ in await gate.wait() }
-        let work = try KnowledgeQueuedWork.article(meetingID: f.meeting.id, generator: "synthetic", provider: .appleOnDevice,
-            model: "on-device", fingerprint: "synthetic", force: false)
+        f.queue.register(kind: .projection) { _ in await gate.wait() }
+        let work = KnowledgeQueuedWork(key: "test.queue:synthetic", kind: .projection, meetingID: f.meeting.id,
+            pipelineVersion: "synthetic", provider: .appleOnDevice, model: "on-device", sourceFingerprint: "synthetic",
+            force: false, explicitlyRequested: false, generation: "")
         let operation = Task { try await f.queue.submit(work, explicit: true) }
         try await wait(gate)
         var controls = try #require(f.settings.knowledgeControls)
@@ -205,7 +207,7 @@ struct KnowledgeSettingsIntegrationTests {
         let f = try fixture(gate: providerGate, erase: { _, _, _ in await eraseGate.wait() })
         let operation = Task { await f.compiler.compile(meetingID: f.meeting.id, trigger: .explicit) }
         try await wait(providerGate)
-        f.queue.cancel(kind: .meetingArticle)
+        f.queue.cancel(kind: .projection)
         try await wait(eraseGate)
         var controls = try #require(f.settings.knowledgeControls)
         controls.isPaused = true

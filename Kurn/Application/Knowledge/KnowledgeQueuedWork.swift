@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import KurnCore
 import KurnKnowledge
@@ -15,23 +14,8 @@ struct KnowledgeQueuedWork: Codable, Sendable, Equatable {
     let sourceFingerprint: String
     let force: Bool
     let explicitlyRequested: Bool
-    /// Distinguishes a rebuilt output from the matching article that predated it.
-    let priorArticleVersion: String?
     let generation: String
     var compilation: KnowledgeCompilationWork?
-
-    // swiftlint:disable:next function_parameter_count
-    static func article(meetingID: UUID, generator: String, provider: AIProvider, model: String,
-                        fingerprint: String, force: Bool, explicit: Bool = false, generation: String = "", priorArticleVersion: String? = nil) throws -> Self {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        let providerDigest = SHA256.hash(data: try encoder.encode(provider)).map { String(format: "%02x", $0) }.joined()
-        let fields = [meetingID.uuidString.lowercased(), generator, providerDigest, model, fingerprint, explicit ? "explicit" : "automatic", generation]
-        let digest = SHA256.hash(data: try encoder.encode(fields)).map { String(format: "%02x", $0) }.joined()
-        return Self(key: "knowledge.article.v1:\(digest)\(force ? ":\(UUID().uuidString)" : "")", kind: .meetingArticle,
-            meetingID: meetingID, pipelineVersion: generator, provider: provider, model: model,
-            sourceFingerprint: fingerprint, force: force, explicitlyRequested: explicit, priorArticleVersion: priorArticleVersion, generation: generation)
-    }
 
     static func extraction(snapshot: KnowledgeStoreSnapshot, provider: AIProvider, model: String,
                            rebuildGeneration: String? = nil) throws -> Self {
@@ -46,14 +30,8 @@ struct KnowledgeQueuedWork: Codable, Sendable, Equatable {
             generation: generation)
         return Self(key: try identity.idempotencyKey(), kind: .extraction, meetingID: snapshot.meetingID,
             pipelineVersion: identity.extractorVersion, provider: provider, model: model, sourceFingerprint: snapshot.transcriptFingerprint,
-            force: rebuildGeneration != nil, explicitlyRequested: false, priorArticleVersion: nil, generation: generation,
+            force: rebuildGeneration != nil, explicitlyRequested: false, generation: generation,
             compilation: KnowledgeCompilationWork(scope: snapshot.scope, policyRevisionKey: snapshot.policyRevisionKey, timeZone: "UTC"))
-    }
-
-    func regenerated() -> Self {
-        Self(key: key + ":\(UUID().uuidString)", kind: kind, meetingID: meetingID, pipelineVersion: pipelineVersion,
-            provider: provider, model: model, sourceFingerprint: sourceFingerprint, force: force, explicitlyRequested: explicitlyRequested,
-            priorArticleVersion: priorArticleVersion, generation: generation, compilation: compilation)
     }
 }
 

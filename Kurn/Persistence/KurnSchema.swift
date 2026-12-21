@@ -180,16 +180,34 @@ enum KurnSchemaV7: VersionedSchema {
     }
 }
 
-/// Version 1.7.0: adds the per-entity page projection rows (K8.3): one rebuildable
-/// `KnowledgePageProjection` per entity page, keyed by its claim digest. Purely additive
-/// (a new entity related to nothing by relationship), so a lightweight stage covers it,
-/// and nothing is written on upgrade: no row means "project from the canonical store".
+/// Frozen 1.7.0 graph: V7 plus the per-entity page projection rows (K8.3) and the
+/// revision's dirty-entity set. Purely additive, so a lightweight stage covered it.
+/// Frozen in `KurnSchemaV8Models.swift`, `KurnSchemaV8LibraryModels.swift`,
+/// `KurnSchemaV8HarnessModels.swift` and `KurnSchemaV8KnowledgeModels.swift`;
+/// never replace its types with live classes.
 enum KurnSchemaV8: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(1, 7, 0) }
     static var models: [any PersistentModel.Type] {
+        [Meeting.self, Recording.self, Transcript.self, Speaker.self, Summary.self, Folder.self,
+         Tag.self, SmartFolder.self, SemanticChunk.self, WikiArticle.self, GeneratedDocument.self,
+         ChatSession.self, MeetingPhoto.self, MeetingAttachment.self,
+         HarnessSessionEntry.self, HarnessArtifactRevision.self, HarnessSessionRecord.self,
+         KnowledgeEntity.self, KnowledgeAssertion.self, KnowledgeEvidence.self,
+         KnowledgeEvent.self, KnowledgeRelation.self, KnowledgeJob.self,
+         KnowledgeRevision.self, KnowledgeReview.self, KnowledgeContext.self,
+         SourceContextLink.self, KnowledgePageProjection.self]
+    }
+}
+
+/// Version 1.8.0: removes the per-meeting article (`WikiArticle` and `Meeting.wikiArticle`). Its
+/// stage deletes every article and every queued or finished article job before SwiftData drops
+/// the entity, so nothing of the feature is left in the store.
+enum KurnSchemaV9: VersionedSchema {
+    static var versionIdentifier: Schema.Version { Schema.Version(1, 8, 0) }
+    static var models: [any PersistentModel.Type] {
         [Kurn.Meeting.self, Kurn.Recording.self, Kurn.Transcript.self, Kurn.Speaker.self,
          Kurn.Summary.self, Kurn.Folder.self, Kurn.Tag.self, Kurn.SmartFolder.self,
-         Kurn.SemanticChunk.self, Kurn.WikiArticle.self, Kurn.GeneratedDocument.self,
+         Kurn.SemanticChunk.self, Kurn.GeneratedDocument.self,
          Kurn.ChatSession.self, Kurn.MeetingPhoto.self, Kurn.MeetingAttachment.self,
          Kurn.HarnessSessionEntry.self, Kurn.HarnessArtifactRevision.self, Kurn.HarnessSessionRecord.self,
          Kurn.KnowledgeEntity.self, Kurn.KnowledgeAssertion.self, Kurn.KnowledgeEvidence.self,
@@ -199,11 +217,12 @@ enum KurnSchemaV8: VersionedSchema {
     }
 }
 
-/// All changes through V8 are additive and use lightweight migration.
+/// Every change through V8 is additive and uses lightweight migration; V8 → V9 removes the
+/// per-meeting article and deletes its rows first (`KurnSchemaV9Removal`).
 enum KurnSchemaMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
         [KurnSchemaV1.self, KurnSchemaV2.self, KurnSchemaV3.self, KurnSchemaV4.self, KurnSchemaV5.self,
-         KurnSchemaV6.self, KurnSchemaV7.self, KurnSchemaV8.self]
+         KurnSchemaV6.self, KurnSchemaV7.self, KurnSchemaV8.self, KurnSchemaV9.self]
     }
 
     static var stages: [MigrationStage] {
@@ -214,8 +233,28 @@ enum KurnSchemaMigrationPlan: SchemaMigrationPlan {
             .lightweight(fromVersion: KurnSchemaV4.self, toVersion: KurnSchemaV5.self),
             .lightweight(fromVersion: KurnSchemaV5.self, toVersion: KurnSchemaV6.self),
             .lightweight(fromVersion: KurnSchemaV6.self, toVersion: KurnSchemaV7.self),
-            .lightweight(fromVersion: KurnSchemaV7.self, toVersion: KurnSchemaV8.self)
+            .lightweight(fromVersion: KurnSchemaV7.self, toVersion: KurnSchemaV8.self),
+            .custom(fromVersion: KurnSchemaV8.self, toVersion: KurnSchemaV9.self,
+                    willMigrate: { context in try KurnSchemaV9Removal.deleteMeetingArticles(in: context) },
+                    didMigrate: nil)
         ]
+    }
+}
+
+/// What the V8 → V9 stage removes before the entity goes: every per-meeting article and
+/// every article job (job kind `meetingArticle`), queued or finished. Runs on the
+/// V8 store through its frozen types.
+enum KurnSchemaV9Removal {
+    static func deleteMeetingArticles(in context: ModelContext) throws {
+        for article in try context.fetch(FetchDescriptor<KurnSchemaV8.WikiArticle>()) {
+            context.delete(article)
+        }
+        // The retired `KnowledgeJobKind` raw value of the article producer.
+        let kind = "meetingArticle"
+        for job in try context.fetch(FetchDescriptor<KurnSchemaV8.KnowledgeJob>(predicate: #Predicate { $0.kindRaw == kind })) {
+            context.delete(job)
+        }
+        try context.save()
     }
 }
 
@@ -226,12 +265,12 @@ enum KurnModelGraph {
     /// The current model graph, for call sites that need the bare type list
     /// (e.g. an in-memory test container with no migration concerns).
     static var currentModels: [any PersistentModel.Type] {
-        KurnSchemaV8.models
+        KurnSchemaV9.models
     }
 
     /// The versioned schema production and screenshot containers should use.
     static var schema: Schema {
-        Schema(versionedSchema: KurnSchemaV8.self)
+        Schema(versionedSchema: KurnSchemaV9.self)
     }
 
     /// The version a store written by the current graph is at — what backup
@@ -239,7 +278,7 @@ enum KurnModelGraph {
     /// rather than being pinned to whichever version happened to be current
     /// when the call site was written.
     static var currentSchemaVersion: Schema.Version {
-        KurnSchemaV8.versionIdentifier
+        KurnSchemaV9.versionIdentifier
     }
 
     /// The migration plan production and screenshot containers should use.

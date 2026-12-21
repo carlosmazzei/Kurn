@@ -68,21 +68,13 @@ extension AppSettings {
             correctionEnabled = false
             aiTitleCloudEnabled = false
         }
-        // The Wiki writer can be a provider other than the summary one.
-        if cloudConsentDestination(for: wikiGenerationProvider) == destination {
-            wikiEnabled = false
-        }
     }
 
     /// Withdrawing every grant also moves the summary and Knowledge providers
-    /// that use this destination to on-device, and the Wiki writer back to
-    /// "Same as summaries", since choosing a provider is
+    /// that use this destination to on-device, since choosing a provider is
     /// what grants on-request use.
     func revokeAllCloudConsent(_ destination: String) {
         revokeAutomaticCloudConsent(destination)
-        if wikiProviderID != nil, cloudConsentDestination(for: wikiGenerationProvider) == destination {
-            wikiProviderID = nil
-        }
         if cloudConsentDestination(for: aiProvider) == destination {
             aiProviderID = AIProvider.appleOnDevice.id
         }
@@ -135,7 +127,7 @@ extension AppSettings {
         if summary.kind != .appleOnDevice, credentials.hasKey(for: summary) {
             let destination = cloudConsentDestination(for: summary)
             ledger.grant(destination, for: .onRequest, at: now)
-            if wikiEnabled || correctionEnabled || aiTitleCloudEnabled {
+            if correctionEnabled || aiTitleCloudEnabled {
                 ledger.grant(destination, for: .automatic, at: now)
             }
         }

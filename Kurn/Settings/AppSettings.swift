@@ -66,11 +66,10 @@ final class AppSettings {
             if !isRepointingSelection || !cloudConsents.isWithdrawn(cloudConsentDestination(for: aiProvider)) {
                 grantCloudConsent(aiProvider, for: .onRequest)
             }
-            guard wikiEnabled || correctionEnabled || aiTitleCloudEnabled else { return }
+            guard correctionEnabled || aiTitleCloudEnabled else { return }
             if !isRepointingSelection {
                 grantCloudConsent(aiProvider, for: .automatic)
             } else if !allowsCloud(aiProvider, for: .automatic) {
-                wikiEnabled = false
                 correctionEnabled = false
                 aiTitleCloudEnabled = false
             }
@@ -116,22 +115,10 @@ final class AppSettings {
         didSet { defaults.set(semanticSearchEnabled, forKey: Keys.semanticSearchEnabled) }
     }
 
-    /// Whether the LLM-generated per-meeting "wiki" is built and used by the
-    /// library-wide chat's synthesis path. Unlike `semanticSearchEnabled`, this
-    /// is **off by default**: generating articles makes cloud LLM calls (one per
-    /// meeting), so it must be an explicit opt-in. When on, articles are generated
-    /// after each transcription and backfilled in small batches, and cross-meeting
-    /// "synthesis" questions are answered over the articles instead of raw
-    /// passages.
-    var wikiEnabled: Bool {
-        didSet { defaults.set(wikiEnabled, forKey: Keys.wikiEnabled); if wikiEnabled { grantCloudConsent(wikiGenerationProvider, for: .automatic) } }
-    }
-
     /// Whether the opt-in LLM transcription-correction stage runs after fusion,
     /// fixing spelling, punctuation, and misheard words on low- (or unknown-)
-    /// confidence segments using the summary AI provider. Off by default — like
-    /// `wikiEnabled`, it makes cloud LLM calls per transcription and needs
-    /// explicit opt-in. See `LLMTranscriptCorrector`.
+    /// confidence segments using the summary AI provider. Off by default: it
+    /// makes cloud LLM calls per transcription and needs explicit opt-in. See `LLMTranscriptCorrector`.
     var correctionEnabled: Bool {
         didSet { defaults.set(correctionEnabled, forKey: Keys.correctionEnabled); if correctionEnabled { grantCloudConsent(aiProvider, for: .automatic) } }
     }
@@ -148,7 +135,7 @@ final class AppSettings {
 
     /// Whether custom summary templates sync via iCloud key-value storage, so
     /// they survive a device switch. Off by default: it's the first setting
-    /// that leaves the device, even though — unlike `wikiEnabled`/
+    /// that leaves the device, even though — unlike
     /// `correctionEnabled` — no cloud LLM call or network request is involved.
     /// Toggling it on reconciles immediately in both directions; toggling it
     /// off clears the iCloud copy rather than leaving it to go stale.
@@ -254,30 +241,6 @@ final class AppSettings {
         usageStats = UsageStats()
     }
 
-    /// The picked Wiki writer provider; `nil` means "Same as summaries" —
-    /// `wikiGenerationProvider` then follows `aiProvider`. Persisting only:
-    /// the cloud consent is granted by the settings row that sets this, never
-    /// silently here.
-    var wikiProviderID: String? {
-        didSet {
-            if let wikiProviderID {
-                defaults.set(wikiProviderID, forKey: Keys.wikiProvider)
-            } else {
-                defaults.removeObject(forKey: Keys.wikiProvider)
-            }
-        }
-    }
-
-    /// Per-provider chosen Wiki model (rawValue → model id); absent entries
-    /// fall back through `wikiGenerationModel`'s rules.
-    var wikiModels: [String: String] {
-        didSet {
-            if let data = try? JSONEncoder().encode(wikiModels) {
-                defaults.set(data, forKey: Keys.wikiModels)
-            }
-        }
-    }
-
     /// Per-provider chosen summary model (rawValue → model id).
     var summaryModels: [String: String] {
         didSet {
@@ -358,11 +321,10 @@ final class AppSettings {
         meetingsSortOrder = defaults.enumValue(forKey: Keys.meetingsSortOrder, default: .dateNewest)
         autoTaggingEnabled = defaults.bool(forKey: Keys.autoTaggingEnabled, default: false)
         semanticSearchEnabled = defaults.bool(forKey: Keys.semanticSearchEnabled, default: true)
-        // Off by default: wiki generation makes paid cloud LLM calls, so it is an
-        // explicit opt-in.
-        wikiEnabled = defaults.bool(forKey: Keys.wikiEnabled, default: false)
+        // The per-meeting article was removed; forget its preferences.
+        for key in Keys.retiredMeetingArticleKeys { defaults.removeObject(forKey: key) }
         // Off by default: transcription correction makes paid cloud LLM calls,
-        // so it is an explicit opt-in, same as wiki generation.
+        // so it is an explicit opt-in.
         correctionEnabled = defaults.bool(forKey: Keys.correctionEnabled, default: false)
         aiTitleCloudEnabled = defaults.bool(forKey: Keys.aiTitleCloudEnabled, default: false)
         // Screenshot automation (fastlane `snapshot`) always forces this off so
@@ -390,8 +352,6 @@ final class AppSettings {
         )
         diagnostics = DiagnosticsSettings(defaults: defaults)
         summaryModels = defaults.decoded([String: String].self, forKey: Keys.summaryModels) ?? [:]
-        wikiProviderID = defaults.string(forKey: Keys.wikiProvider)
-        wikiModels = defaults.decoded([String: String].self, forKey: Keys.wikiModels) ?? [:]
         chatReasoningLevel = ChatReasoningPreference.stored(defaults)
         transcriptionModels = defaults.decoded([String: String].self, forKey: Keys.transcriptionModels) ?? [:]
         usageStats = defaults.decoded(UsageStats.self, forKey: Keys.usageStats) ?? UsageStats()

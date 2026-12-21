@@ -50,8 +50,6 @@ struct AppErrorCatalogTests {
         .logExportFailed(detail),
         .embeddingUnavailable(detail),
         .semanticIndexFailed(detail),
-        .wikiGenerationFailed(detail),
-        .wikiUnavailable,
         .titleGenerationFailed(detail),
         .summaryTranslationFailed(detail),
         .onDeviceModelUnavailable(detail),
@@ -109,7 +107,6 @@ struct AppErrorCatalogTests {
         #expect(AppError.authenticationNotAvailable.recoveryAction == .openSettings)
         #expect(AppError.summarizationUnsupported(provider: "x").recoveryAction == .changeProviderOrModel)
         #expect(AppError.transcriptionLanguageUnsupported(.english, .whisperCpp).recoveryAction == .changeProviderOrModel)
-        #expect(AppError.wikiUnavailable.recoveryAction == nil)
         #expect(AppError.summaryTruncated.recoveryAction == nil)
     }
 

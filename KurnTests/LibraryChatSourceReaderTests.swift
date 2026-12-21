@@ -55,8 +55,6 @@ struct LibraryChatSourceReaderTests {
         let other = meeting(context, title: "Other")
         context.insert(Summary(meeting: selected, sections: [SummarySection(title: "Facts", body: "Body", items: ["Item"])],
                                provider: .openAI))
-        context.insert(WikiArticle(meeting: selected, bodyMarkdown: "Wiki", meetingTitleSnapshot: "Meeting",
-                                   meetingDate: .now, sourceContentHash: "hash", generatorModelIdentifier: "test"))
         let attachment = MeetingAttachment(meeting: selected, fileName: "unused.pdf", displayName: "Reference",
                                            extractedText: "Attachment text")
         context.insert(attachment)
@@ -66,7 +64,6 @@ struct LibraryChatSourceReaderTests {
         let sources = try await reader.listSources()
         #expect(sources.count == 1)
         #expect(sources.first?.hasSummary == true)
-        #expect(sources.first?.hasWiki == true)
         #expect(sources.first?.hasAttachments == true)
         let page = try await reader.readTranscript(meetingID: selected.id, offset: 0, limit: 1)
         #expect(page.total == 1)
@@ -74,8 +71,6 @@ struct LibraryChatSourceReaderTests {
         #expect(page.passages.first?.text == "Decision")
         let summary = try await reader.readSummary(meetingID: selected.id)
         #expect(summary?.contains("Body") == true)
-        let wiki = try await reader.readWiki(meetingID: selected.id)
-        #expect(wiki == "Wiki")
         let attachments = try await reader.listAttachments(meetingID: selected.id)
         #expect(attachments.first?.id == attachment.id)
         let text = try await reader.readAttachment(meetingID: selected.id, attachmentID: attachment.id)
@@ -83,18 +78,14 @@ struct LibraryChatSourceReaderTests {
         for id in [other.id, UUID()] {
             let transcript = try await reader.readTranscript(meetingID: id, offset: 0, limit: 10)
             let summary = try await reader.readSummary(meetingID: id)
-            let wiki = try await reader.readWiki(meetingID: id)
             let attachments = try await reader.listAttachments(meetingID: id)
             let text = try await reader.readAttachment(meetingID: id, attachmentID: attachment.id)
             #expect(transcript.total == 0)
             #expect(summary == nil)
-            #expect(wiki == nil)
             #expect(attachments.isEmpty)
             #expect(text == nil)
         }
         let disabled = LibraryChatSourceReader(context: context, scope: ChatSourceScope(kind: .library))
-        let disabledWiki = try await disabled.readWiki(meetingID: selected.id)
-        #expect(disabledWiki == nil)
         let missingSummary = try await disabled.readSummary(meetingID: other.id)
         #expect(missingSummary == nil)
         let emptySearch = try await reader.search(query: "Decision", meetingIDs: [selected.id], limit: 10)
@@ -142,8 +133,6 @@ struct LibraryChatSourceReaderTests {
         let allowed = meeting(context)
         for source in [denied, allowed] {
             context.insert(Summary(meeting: source, sections: [], provider: .openAI))
-            context.insert(WikiArticle(meeting: source, bodyMarkdown: "Wiki", meetingTitleSnapshot: "Meeting",
-                                       meetingDate: .now, sourceContentHash: "hash", generatorModelIdentifier: "test"))
             context.insert(MeetingAttachment(meeting: source, fileName: "unused.pdf", displayName: "Reference", extractedText: "Text"))
             context.insert(SemanticChunk(meeting: source, recordingID: UUID(), text: "Decision", startTime: 2,
                                          endTime: 3, speakerLabel: "Pat", vector: [1], modelIdentifier: "test"))
@@ -157,15 +146,11 @@ struct LibraryChatSourceReaderTests {
         })
         let sources = try await reader.listSources()
         #expect(sources.first { $0.id == denied.id }?.hasSummary == false)
-        #expect(sources.first { $0.id == denied.id }?.hasWiki == false)
         #expect(sources.first { $0.id == denied.id }?.hasAttachments == false)
-        #expect(sources.first { $0.id == allowedID }?.hasWiki == true)
         let transcript = try await reader.readTranscript(meetingID: denied.id, offset: 0, limit: 10)
         #expect(transcript.total == 0)
         let summary = try await reader.readSummary(meetingID: denied.id)
         #expect(summary == nil)
-        let wiki = try await reader.readWiki(meetingID: denied.id)
-        #expect(wiki == nil)
         let attachments = try await reader.listAttachments(meetingID: denied.id)
         #expect(attachments.isEmpty)
         let text = try await reader.readAttachment(meetingID: denied.id, attachmentID: UUID())

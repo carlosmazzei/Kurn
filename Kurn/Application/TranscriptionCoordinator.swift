@@ -105,14 +105,11 @@ final class TranscriptionCoordinator {
     /// App-wide semantic-index coordinator. A finished transcription updates
     /// the meeting's on-device index through it. `nil` only in tests.
     let semanticIndexCoordinator: SemanticIndexCoordinator?
-    /// App-wide wiki coordinator. A finished transcription refreshes the
-    /// meeting's condensed wiki article through it (opt-in). `nil` only in tests.
-    let wikiCoordinator: WikiCoordinator?
     let knowledgeCoordinator: KnowledgeCompilationCoordinator?
     /// Told about each finished transcript, to time the App Store rating
     /// request. `nil` only in tests.
     let reviewPrompt: ReviewPromptCoordinator?
-    /// The enrichment that follows a saved transcript (title, index, wiki,
+    /// The enrichment that follows a saved transcript (title, index,
     /// Knowledge) and the per-step report its recording row shows.
     let postTranscription: PostTranscriptionWork
 
@@ -120,7 +117,6 @@ final class TranscriptionCoordinator {
         modelContext: ModelContext,
         appSettings: AppSettings? = nil,
         semanticIndexCoordinator: SemanticIndexCoordinator? = nil,
-        wikiCoordinator: WikiCoordinator? = nil,
         knowledgeCoordinator: KnowledgeCompilationCoordinator? = nil,
         reviewPrompt: ReviewPromptCoordinator? = nil,
         aiTitleCoordinator: AITitleCoordinator = AITitleCoordinator(),
@@ -129,12 +125,10 @@ final class TranscriptionCoordinator {
         self.modelContext = modelContext
         self.appSettings = appSettings
         self.semanticIndexCoordinator = semanticIndexCoordinator
-        self.wikiCoordinator = wikiCoordinator
         self.knowledgeCoordinator = knowledgeCoordinator
         self.reviewPrompt = reviewPrompt
         self.postTranscription = PostTranscriptionWork(
             semanticIndex: semanticIndexCoordinator,
-            wiki: wikiCoordinator,
             knowledge: knowledgeCoordinator
         )
         self.aiTitleCoordinator = aiTitleCoordinator

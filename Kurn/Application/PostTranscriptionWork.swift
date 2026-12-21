@@ -3,7 +3,7 @@
 //  Kurn
 //
 //  The best-effort enrichment that follows a saved transcript (AI title,
-//  semantic index, wiki page, Knowledge), split out of
+//  semantic index, Knowledge), split out of
 //  `TranscriptionCoordinator`: its tasks, the step each recording is on and
 //  the per-step report the recording row shows (OF2.3). The transcript is
 //  already durable when this starts, so nothing here changes a recording's
@@ -41,7 +41,6 @@ final class PostTranscriptionWork {
     @ObservationIgnored private var meetingIDs: [UUID: UUID] = [:]
 
     @ObservationIgnored let semanticIndex: SemanticIndexCoordinator?
-    @ObservationIgnored let wiki: WikiCoordinator?
     @ObservationIgnored let knowledge: KnowledgeCompilationCoordinator?
     /// Whether a provider can run now: the Keychain and the on-device model in
     /// production, a fixed answer in tests.
@@ -49,12 +48,10 @@ final class PostTranscriptionWork {
 
     init(
         semanticIndex: SemanticIndexCoordinator?,
-        wiki: WikiCoordinator?,
         knowledge: KnowledgeCompilationCoordinator?,
         isProviderUsable: @escaping @MainActor (AIProvider) -> Bool = { $0.isUsable }
     ) {
         self.semanticIndex = semanticIndex
-        self.wiki = wiki
         self.knowledge = knowledge
         self.isProviderUsable = isProviderUsable
     }
@@ -162,14 +159,6 @@ final class PostTranscriptionWork {
         }
         guard !Task.isCancelled else { return }
 
-        if Self.shouldGenerateWiki(settings: settings, isUsable: isProviderUsable), let wiki {
-            phases[recordingID] = .generatingWiki
-            record(.running, .page, for: recordingID)
-            let outcome = await wiki.generate(meeting)
-            record(Task.isCancelled ? .cancelled : outcome.postTranscriptionResult, .page, for: recordingID)
-        }
-        guard !Task.isCancelled else { return }
-
         if settings.knowledgeEnabled, let knowledge {
             record(.running, .knowledge, for: recordingID)
             let outcome = await knowledge.compile(meetingID: meeting.id)
@@ -193,14 +182,6 @@ final class PostTranscriptionWork {
     ) -> Bool {
         meeting.aiTitle == nil
             && meeting.hasAnyTranscript
-            && isUsable(settings.aiProvider)
-    }
-
-    static func shouldGenerateWiki(
-        settings: AppSettings,
-        isUsable: @MainActor (AIProvider) -> Bool = { $0.isUsable }
-    ) -> Bool {
-        settings.wikiEnabled
             && isUsable(settings.aiProvider)
     }
 }

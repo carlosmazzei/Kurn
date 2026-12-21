@@ -156,7 +156,7 @@ struct SchemaV3MigrationTests {
         #expect(meeting.speakers.map(\.name) == ["Ana"])
         #expect(meeting.summaries.map(\.templateName) == ["General"])
         #expect(meeting.semanticChunks.count == 1)
-        #expect(meeting.wikiArticle?.sourceContentHash == "v3-hash")
+        // The V9 stage deletes the retired per-meeting article; the meeting stays.
         #expect(meeting.chatSessions.map(\.title) == ["Questions"])
         let recording = try #require(meeting.recordings.first)
         #expect(recording.transcript?.segments.map(\.text) == ["Olá a todos."])

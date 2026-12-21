@@ -108,7 +108,6 @@ struct KurnModelGraphTests {
             ObjectIdentifier(Kurn.Tag.self),
             ObjectIdentifier(SmartFolder.self),
             ObjectIdentifier(SemanticChunk.self),
-            ObjectIdentifier(WikiArticle.self),
             ObjectIdentifier(GeneratedDocument.self),
             ObjectIdentifier(ChatSession.self),
             ObjectIdentifier(MeetingPhoto.self),

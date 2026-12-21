@@ -6,14 +6,14 @@ import Testing
     @Test func globalSelectionAndOverridesRoundTrip() throws {
         let first = UUID(), second = UUID(), other = UUID()
         let scope = ChatSourceScope(kind: .meetings, selectedIDs: [first, second], parts: [.summary],
-                                    partOverrides: [first: [.wiki, .attachments], second: []])
-        #expect(scope.parts(for: first) == [.wiki, .attachments])
+                                    partOverrides: [first: [.transcript, .attachments], second: []])
+        #expect(scope.parts(for: first) == [.transcript, .attachments])
         #expect(scope.parts(for: second).isEmpty)
         #expect(scope.parts(for: other) == [.summary])
         let data = try JSONEncoder().encode(scope)
         #expect(try JSONDecoder().decode(ChatSourceScope.self, from: data) == scope)
         #expect(!String(decoding: data, as: UTF8.self).contains("includeWikis"))
-        #expect(Set(ChatSourcePart.allCases) == [.transcript, .summary, .wiki, .attachments, .knowledge])
+        #expect(Set(ChatSourcePart.allCases) == [.transcript, .summary, .attachments, .knowledge])
     }
 
     @Test func knowledgeIsAPartAndLegacyScopesKeepOfferingIt() throws {
@@ -28,7 +28,7 @@ import Testing
         #expect(decoded.parts == [.transcript, .knowledge])
         #expect(decoded.parts(for: kept) == [.summary, .knowledge])
         #expect(decoded.parts(for: excluded).isEmpty)
-        let hidden = ChatSourcePresentation.effectiveScope(decoded, wikiEnabled: true, knowledgeEnabled: false)
+        let hidden = ChatSourcePresentation.effectiveScope(decoded, knowledgeEnabled: false)
         #expect(hidden.parts == [.transcript] && hidden.parts(for: kept) == [.summary])
     }
 
@@ -38,7 +38,8 @@ import Testing
         let scope = try JSONDecoder().decode(ChatSourceScope.self, from: Data(payload.utf8))
         #expect(scope.kind == .folders)
         #expect(scope.selectedIDs == [id])
-        #expect(scope.parts == (wiki ? Set(ChatSourcePart.allCases) : ChatSourceScope.defaultParts))
+        // The per-meeting article was removed, so a legacy wiki selection reads as the defaults.
+        #expect(scope.parts == ChatSourceScope.defaultParts)
         #expect(scope.partOverrides.isEmpty)
     }
 
@@ -52,17 +53,20 @@ import Testing
         #expect(explicit.parts.isEmpty)
     }
 
-    @Test func legacyAPIOnlyChangesGlobalSelection() {
-        let id = UUID()
-        var scope = ChatSourceScope(kind: .tags, includeWikis: true)
-        #expect(scope.includeWikis)
-        scope.partOverrides[id] = [.wiki]
-        scope.includeWikis = false
-        #expect(!scope.parts.contains(.wiki))
-        #expect(scope.parts(for: id) == [.wiki])
-        scope.includeWikis = true
-        #expect(scope.parts == Set(ChatSourcePart.allCases))
-        #expect(ChatSourceScope(kind: .library, includeWikis: false).parts == ChatSourceScope.defaultParts)
+    @Test func savedWikiPartsAreDroppedWithoutEmptyingTheSelection() throws {
+        let kept = UUID(), wikiOnly = UUID(), excluded = UUID()
+        let payload = """
+        {"kind":"meetings","selectedIDs":[],"parts":["wiki"],"knowledgeSelectable":true,
+         "partOverrides":["\(kept)",["wiki","summary"],"\(wikiOnly)",["wiki"],"\(excluded)",[]]}
+        """
+        let scope = try JSONDecoder().decode(ChatSourceScope.self, from: Data(payload.utf8))
+        #expect(scope.parts == ChatSourceScope.defaultParts)
+        #expect(scope.parts(for: kept) == [.summary])
+        #expect(scope.partOverrides[wikiOnly] == nil)
+        #expect(scope.parts(for: excluded).isEmpty)
+        let mixed = try JSONDecoder().decode(ChatSourceScope.self,
+            from: Data("{\"kind\":\"library\",\"parts\":[\"wiki\",\"transcript\"],\"knowledgeSelectable\":true}".utf8))
+        #expect(mixed.parts == [.transcript])
     }
 
     @Test(arguments: ["{}", "{\"kind\":\"bad\"}", "{\"kind\":\"library\",\"parts\":[\"secret\"]}",

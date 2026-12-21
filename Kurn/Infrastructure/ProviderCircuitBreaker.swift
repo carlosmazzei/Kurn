@@ -171,8 +171,7 @@ actor ProviderCircuitBreaker {
     /// Clears any open circuit for `providerID`. A `.configuration` (or
     /// `.ambiguous`) failure sets `requiresExplicitRetry`, which `allows`
     /// honors forever regardless of `blockedUntil` — the only way out is an
-    /// explicit trigger that happens to succeed, and until now the only one
-    /// wired up was `WikiCoordinator.rebuildWiki()`. Automatic AI title
+    /// explicit trigger that happens to succeed. Automatic AI title
     /// generation has no explicit path at all, so fixing the underlying
     /// problem (a bad key, a wrong base URL) left it silently blocked
     /// forever. Called when the user edits that provider's config, since

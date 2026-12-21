@@ -2,8 +2,7 @@
 //  LLMBackedServiceTests.swift
 //  KurnTests
 //
-//  The round trips `AutoTaggingService` and
-//  `WikiService` make through a scripted LLM: which path a request takes,
+//  The round trips `AutoTaggingService` makes through a scripted LLM: which path a request takes,
 //  what each prompt carries, and how an empty, failed or cancelled reply
 //  surfaces. The deterministic helpers have their own suites.
 //
@@ -57,22 +56,5 @@ struct AutoTaggingRoundTripTests {
         let excerpt = try #require(prompt.components(separatedBy: "Transcript excerpt:\n").last)
         #expect(excerpt.count <= 3_000)
         #expect(excerpt.hasSuffix("palavra ") || excerpt.hasSuffix("palavra"))
-    }
-}
-
-struct WikiServiceRoundTripTests {
-
-    @Test func wikiUsesTheNotesTemplateAndRendersMarkdown() async throws {
-        let llm = ScriptedLLMProvider(summarize: { _, _ in
-            SummaryResult(sections: [SummarySection(title: "Decisions", items: ["Ship on Monday [00:42]"])])
-        })
-        let wiki = WikiService(summaryService: SummaryService(resolveProvider: { _, _ in llm }))
-        let markdown = try await wiki.generate(
-            transcriptText: "[00:42] Ana: ship on Monday", meetingTitle: "Sync", provider: .openAI, model: "m"
-        )
-        #expect(markdown == SummaryService.markdownText(from: [
-            SummarySection(title: "Decisions", items: ["Ship on Monday [00:42]"])
-        ]))
-        #expect(llm.summarizeCalls.first?.systemPrompt == SummaryPrompt.system(for: SummaryService.notesTemplate))
     }
 }

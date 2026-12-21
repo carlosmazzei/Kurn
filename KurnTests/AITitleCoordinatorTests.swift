@@ -3,8 +3,7 @@
 //  KurnTests
 //
 //  Exercises the deterministic, network-free guards in `AITitleCoordinator
-//  .generateTitle` — the same style `WikiArticleTests` uses for
-//  `WikiCoordinator`, since an actual generation needs a real provider.
+//  .generateTitle`, since an actual generation needs a real provider.
 //
 
 import Foundation

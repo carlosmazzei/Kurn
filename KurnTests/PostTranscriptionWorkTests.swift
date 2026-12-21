@@ -26,7 +26,7 @@ struct PostTranscriptionWorkTests {
     }
 
     private static func work(usable: Bool = true) -> PostTranscriptionWork {
-        PostTranscriptionWork(semanticIndex: nil, wiki: nil, knowledge: nil, isProviderUsable: { _ in usable })
+        PostTranscriptionWork(semanticIndex: nil, knowledge: nil, isProviderUsable: { _ in usable })
     }
 
     @Test func aGeneratedTitleIsReportedDoneAndLeavesNoLine() async throws {
@@ -113,22 +113,15 @@ struct PostTranscriptionWorkTests {
         #expect(work.report(for: recording.id)?.failures.isEmpty ?? true)
     }
 
-    @Test func theDecisionsFollowTheSettingsAndTheProvider() throws {
+    @Test func theTitleDecisionFollowsTheProvider() throws {
         let context = ModelContext(TestModelContainer.make())
         let meeting = MeetingFixtures.transcribed("Planning", in: context)
         let settings = MeetingFixtures.isolatedSettings()
 
         let titleWhenUsable = PostTranscriptionWork.shouldGenerateTitle(for: meeting, settings: settings, isUsable: { _ in true })
         let titleWhenUnusable = PostTranscriptionWork.shouldGenerateTitle(for: meeting, settings: settings, isUsable: { _ in false })
-        let wikiWhenOff = PostTranscriptionWork.shouldGenerateWiki(settings: settings, isUsable: { _ in true })
-        settings.wikiEnabled = true
-        let wikiWhenOn = PostTranscriptionWork.shouldGenerateWiki(settings: settings, isUsable: { _ in true })
-        let wikiWhenUnusable = PostTranscriptionWork.shouldGenerateWiki(settings: settings, isUsable: { _ in false })
 
         #expect(titleWhenUsable)
         #expect(!titleWhenUnusable)
-        #expect(!wikiWhenOff)
-        #expect(wikiWhenOn)
-        #expect(!wikiWhenUnusable)
     }
 }

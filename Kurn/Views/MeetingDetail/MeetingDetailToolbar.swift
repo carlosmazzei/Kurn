@@ -94,16 +94,6 @@ extension MeetingDetailView {
                     .disabled(attachments.isImporting)
                 }
                 Section {
-                    // The Knowledge tab lists facts; the page itself is a link
-                    // row there — View/Generate stay reachable from the menu.
-                    if meeting.wikiArticle != nil {
-                        Button { showingWiki = true } label: {
-                            Label(
-                                NSLocalizedString("detail.wiki.view", comment: "View meeting wiki"),
-                                systemImage: "book"
-                            )
-                        }
-                    }
                     if settings.knowledgeEnabled {
                         Button { updateKnowledge() } label: {
                             if knowledgeCompilation.progress(for: meeting.id) != nil {
@@ -120,23 +110,6 @@ extension MeetingDetailView {
                             }
                         }
                         .disabled(knowledgeCompilation.progress(for: meeting.id) != nil)
-                    }
-                    if canGenerateWiki {
-                        Button { regenerateWiki() } label: {
-                            if isGeneratingWiki {
-                                Label {
-                                    Text(NSLocalizedString("detail.wiki.generating", comment: "Generating wiki"))
-                                } icon: {
-                                    ProgressView().controlSize(.mini)
-                                }
-                            } else if meeting.wikiArticle != nil {
-                                Label(NSLocalizedString("detail.wiki.regenerate", comment: "Regenerate wiki"), systemImage: "arrow.clockwise")
-                            } else {
-                                Label(NSLocalizedString("detail.wiki.generate", comment: "Generate wiki"), systemImage: "book")
-                            }
-                        }
-                        .disabled(isGeneratingWiki)
-                        .accessibilityIdentifier("knowledge.generateNotes")
                     }
                     if hasAnyTranscript {
                         Button { pendingRetranscribeAll = true } label: {

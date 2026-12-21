@@ -129,12 +129,6 @@ struct KnowledgeCompilationQueueTests {
         let store = await f.queue.writer()
         #expect(try await store.pendingProjection()?.number == 1)
         #expect(try ModelContext(f.container).fetchCount(FetchDescriptor<KnowledgeJob>()) == 1)
-        let wiki = WikiCoordinator(modelContext: f.container.mainContext, appSettings: f.settings, jobQueue: f.queue)
-        let notes = await f.coordinator.generateLocalMeetingNotes(f.meeting, wiki: wiki)
-        var notEligible = false
-        if case .notEligible = notes { notEligible = true }
-        #expect(notEligible)
-        #expect(try ModelContext(f.container).fetchCount(FetchDescriptor<KnowledgeJob>()) == 1)
         f.policy.enabled = false
         await #expect(throws: KnowledgeWikiStoreError.scopeDenied) { try await f.coordinator.readMeetingKnowledge(meetingID: f.meeting.id) }
         f.policy.enabled = true
@@ -274,7 +268,6 @@ struct KnowledgeCompilationQueueTests {
         #expect(f.coordinator.lastFailureCode == "cloud_review_required")
         #expect(await provider.calls == 1)
         f.settings.knowledgeEnabled = false
-        f.settings.wikiEnabled = true
         #expect(await f.coordinator.compile(meetingID: UUID()) == .deferred)
         #expect(f.coordinator.lastFailureCode == "feature_disabled")
     }
@@ -452,8 +445,8 @@ struct KnowledgeCompilationQueueTests {
             transcriptFingerprint: token.transcriptFingerprint, extractorVersion: "knowledge-extractor-v1", generation: current.generation)
         let old = KnowledgeQueuedWork(key: try identity.idempotencyKey(), kind: .extraction, meetingID: current.meetingID,
             pipelineVersion: identity.extractorVersion, provider: current.provider, model: current.model, sourceFingerprint: current.sourceFingerprint,
-            force: false, explicitlyRequested: false, priorArticleVersion: nil, generation: current.generation, compilation: current.compilation)
-        let row = try await store.enqueue(old, explicitRetry: false, restartCompleted: false)
+            force: false, explicitlyRequested: false, generation: current.generation, compilation: current.compilation)
+        let row = try await store.enqueue(old, explicitRetry: false)
         f.queue.setForeground(true)
         await f.queue.waitUntilIdle()
         #expect(try await store.jobState(id: row.id) == .cancelled)

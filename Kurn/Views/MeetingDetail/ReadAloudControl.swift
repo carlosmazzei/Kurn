@@ -2,7 +2,7 @@
 //  ReadAloudControl.swift
 //  Kurn
 //
-//  The inline "Read aloud" control shown above a summary, a wiki article and a
+//  The inline "Read aloud" control shown above a summary and a
 //  generated document. It owns no playback state — everything lives in
 //  `ReadAloudController.shared` — so two screens showing the same content
 //  agree on whether it is playing, and a failure shows under the control whose
@@ -167,16 +167,6 @@ extension ReadAloudItem {
             title: meeting.title,
             subtitle: NSLocalizedString("read_aloud.kind.summary", comment: "Summary (Now Playing subtitle)"),
             spokenText: SpokenText.fromSections(summary.sections)
-        )
-    }
-
-    static func wiki(_ article: WikiArticle) -> ReadAloudItem {
-        ReadAloudItem(
-            id: "wiki:\(article.id.uuidString)",
-            ownerID: article.meeting?.id ?? article.id,
-            title: article.meeting?.title ?? article.meetingTitleSnapshot,
-            subtitle: NSLocalizedString("read_aloud.kind.wiki", comment: "Meeting wiki (Now Playing subtitle)"),
-            spokenText: SpokenText.fromMarkdown(article.bodyMarkdown)
         )
     }
 

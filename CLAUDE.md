@@ -12,10 +12,10 @@ AI features send data only to the selected provider. ASR, diarization, and live
 preview load cached models locally, never downloading as runtime recovery.
 
 Beyond the summary, a transcript also feeds three further derived artifacts, each
-opt-in and each described in its own section below: a per-meeting **wiki**
-(`WikiArticle`), free-form **documents** synthesized across meetings
-(`GeneratedDocument`), and an optional **LLM correction pass** over the fused
-segments. All three are cloud-LLM-backed and therefore off by default — the rule
+opt-in and each described in its own section below: the **Wiki** (the Knowledge
+Engine's canonical facts across meetings), free-form **documents** synthesized
+across meetings (`GeneratedDocument`), and an optional **LLM correction pass** over
+the fused segments. All three are LLM-backed and therefore off by default — the rule
 throughout is that a fresh install transcribes offline and asks before it ever
 reaches the network.
 
@@ -96,8 +96,10 @@ production with awaited barriers (NH05) and canonical tool replay (NH06) are des
 contract-version, JSONStorage-envelope, SwiftData-schema and pi-JSONL versions distinct.
 
 `ChatSourceScope` persists meeting/tag/folder/library selection,
-global transcript/summary/wiki/attachment/knowledge parts and optional per-meeting overrides
-(including an empty selection). Legacy `includeWikis` payloads decode to the old defaults.
+global transcript/summary/attachment/knowledge parts and optional per-meeting overrides
+(including an empty selection). Legacy `includeWikis` payloads decode to the old defaults, and a
+saved `wiki` part (the removed per-meeting article) is dropped: a selection of only `wiki` reads as
+the defaults, an override of only `wiki` is removed.
 `ChatSourceTools` exposes bounded, paginated read-only source tools, validating
 arguments and enforcing a fixed allowed-meeting/part snapshot on reads and search results.
 Search uses transcript-enabled meetings only; listing masks disallowed availability,
@@ -119,12 +121,12 @@ model (or another non-agent provider) the chat shows `ChatArtifactProviderNotice
 composer is disabled. The earlier retrieval chat (`MeetingChatService`) was removed.
 `ChatSourceScopeEditor` locks meeting selection to one ID or allows library scope
 editing. `AgentRunTrace` reduces events to Codable structured steps and live usage.
-The adapter removes wiki from global and override parts when `wikiEnabled` is off.
+The adapter removes knowledge from global and override parts when `knowledgeEnabled` is off.
 Replies cite meeting titles and `[m:ss]` timestamps in text; KurnCore's
 `ChatTimestampCitations` turns those into tappable chips. Retrieval citations stored by the
 removed chat are ignored when old turns decode. `ChatSourceSheet` edits meeting-locked parts or library
 selections/global parts/per-meeting overrides; scope edits persist for the next message.
-`ChatSourcePresentation` shares wiki gating and validation with the adapter; invalid
+`ChatSourcePresentation` shares knowledge gating and validation with the adapter; invalid
 scopes disable Send/Retry and show inline guidance. The adapter retains a localized,
 defensive validation error for sources removed after UI validation. The selector is
 hidden for Apple on-device and other non-agent providers, which cannot chat.
@@ -315,7 +317,7 @@ reads no longer go through the 500-scalar field preview. Summary requests report
 the count of characters omitted by per-result clipping and request fitting;
 the source data remains in the app. Compaction that does not reduce the estimated
 context is skipped rather than reported as a successful reduction.
-`AgentTextPage` applies both scalar and byte bounds to canonical summary/wiki/attachment
+`AgentTextPage` applies both scalar and byte bounds to canonical summary/attachment
 and document reads, including room for headers and continuation framing. It never
 silently returns a non-progressing continuation. Tool diagnostics separate preview loss
 (`omittedScalars`/`omittedItems`) from retrievable continuation
@@ -355,7 +357,7 @@ the reserve (never below half the window), with no fraction and no practical cap
 `HarnessChatService` resolves the window per provider and model through
 `ModelContextWindowStore.resolution` → AgentHarness's `ModelContextWindows.resolve`:
 fresh capacity metadata reported by the endpoint, else the catalog/legacy table, else
-`unknownWindow` (32,768). Unlike `ContextBudget` (summaries and the wiki) it applies no 100k
+`unknownWindow` (32,768). Unlike `ContextBudget` (summaries and Knowledge extraction) it applies no 100k
 cap: every turn resends the whole context, so a long run on a large window costs more, and
 `AgentLimits.maxCostUSD` is the guard. The context size is the provider-reported usage of the
 latest turn (input + output) plus estimates of only the messages appended since; before any
@@ -538,7 +540,7 @@ built-in provider ID and HTTPS `api.openai.com` origin (default/443 port) both m
 compatible endpoints stay on Chat Completions. `OpenAIResponsesText` (KurnCore)
 shares that selection check and maps buffered text/summary requests and responses,
 including JSON-schema/JSON-object formats to `text.format`; streaming reuses the
-harness accumulator. Summary/wiki, correction, topic analysis and
+harness accumulator. Summary, correction, topic analysis and
 auto-tagging all follow this route. Existing GPT-5 chat/agent low reasoning effort
 maps to `reasoning.effort`; summary effort remains unspecified. Audio, speech and
 model-list APIs are unchanged. Transport timeouts/retry policy remain per route.
@@ -1047,7 +1049,7 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
 
 - **Models/** — SwiftData `@Model` classes (`Meeting`, `Recording`, `Transcript`,
   `Speaker`, `Summary`, `Tag`, `Folder`, `SmartFolder`, `SemanticChunk`,
-  `WikiArticle`, `GeneratedDocument`, `ChatSession`, `MeetingPhoto`,
+  `GeneratedDocument`, `ChatSession`, `MeetingPhoto`,
   `MeetingAttachment`) plus
   shared value types grouped by subject — `AIProvider.swift`,
   `PipelineEngines.swift` (one engine enum per pipeline stage),
@@ -1057,7 +1059,7 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   `SummarySection`, `SummaryTemplate`, `UsageStats`, `DocumentSourceResolver`).
 - **Services/** — audio capture, transcription pipeline (`Services/Pipeline/`),
   on-device FluidAudio engines, diarization, live transcription preview,
-  summaries, wiki and document generation, folder analytics, auto-tagging. These
+  summaries and document generation, folder analytics, auto-tagging. These
   are mostly `struct`/`actor` types operating on plain values so they stay
   decoupled from SwiftData and safe off the main actor. Grouped by feature
   (`Capture/`, `Storage/`, `RecordingControl/`, `Transcription/`, `Pipeline/`,
@@ -1084,8 +1086,8 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   - `TranscriptionCoordinator` owns every transcription run: start, pause,
     stop, resume budget, persisting the transcript, speaker reconciliation
     (`+Speakers`), correction retry, and the post-transcription enrichment
-    it hands to `AITitleCoordinator`, `SemanticIndexCoordinator` and
-    `WikiCoordinator`. It is `@Observable` because the meeting screen renders
+    it hands to `AITitleCoordinator`, `SemanticIndexCoordinator` and the
+    Knowledge compiler. It is `@Observable` because the meeting screen renders
     per-recording progress from it, but it serves the `BGProcessingTask`
     runner as much as the UI, which is why it is not a view model.
 - **ViewModels/** — `@MainActor @Observable` state for one kind of screen, in feature
@@ -1140,7 +1142,7 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   the matching Control Center control lives in `KurnLiveActivityExtension`.
 - **Composition root** — `Kurn/AppComposition.swift` builds every
   store-dependent coordinator (`TranscriptionCoordinator`, `SummaryViewModel`,
-  `SemanticIndexCoordinator`, `WikiCoordinator`, …) with its dependencies
+  `SemanticIndexCoordinator`, `KnowledgeCompilationCoordinator`, …) with its dependencies
   passed at construction, runs the launch recovery sweeps once per container,
   and owns the instances for the life of the process. The scene
   (`KurnApp.appEnvironment`) and the `BGProcessingTask` runner
@@ -1214,7 +1216,7 @@ file/type limits as a refactoring signal rather than using the remaining line bu
 ### Data model
 
 `Meeting` is the aggregate root. It cascades deletes to its `recordings`,
-`speakers`, `summaries`, `semanticChunks`, `wikiArticle`, `chatSessions` and
+`speakers`, `summaries`, `semanticChunks`, `chatSessions` and
 `attachments` —
 every transcript-derived artifact dies with the meeting it came from, which is
 what makes "delete the meeting" a complete erasure rather than a partial one.
@@ -2321,7 +2323,7 @@ instead of restarting from scratch:
   FluidAudio engines, which can't compile CoreML models in the background).
   The task resumes pending recordings and checkpoints cooperatively before its
   time window expires, on the app's own `TranscriptionCoordinator` (from
-  `AppComposition`), so a run finished there gets the same indexing and wiki
+  `AppComposition`), so a run finished there gets the same indexing and Knowledge
   post-processing as a foreground one.
 - `Services/Recovery/TranscriptionRecovery.swift` sweeps recordings stuck at
   `.inProgress` on launch and every foreground activation: recordings with a
@@ -2531,7 +2533,7 @@ A wrong window is safe by construction: a provider rejecting the input as too
 long (`AppError.isContextOverflow` — 413, or a 400/422 whose message names
 the context) sends the same work down the staged path with the conservative
 budget, or rethrows when that would not split anything. The same budget and
-fallback drive the wiki (through `SummaryService`); the services take a
+fallback drive Knowledge extraction's full-context decision; the services take a
 `ContextBudget.Resolver` at construction so tests can force either path. The
 agent chat plans against the model's window instead (see "Agent harness").
 
@@ -2880,7 +2882,7 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   launch/foreground **backfill** re-indexes meetings transcribed before the
   feature existed (or by an older embedder, tracked via `modelIdentifier`). Gated
   by `AppSettings.semanticSearchEnabled` (on by default). Title generation,
-  indexing, and optional wiki generation run as independent best-effort
+  indexing, and optional Knowledge extraction run as independent best-effort
   post-transcription work: the recording is already `.done`, and the UI reports
   each enrichment phase separately instead of holding the transcription bar at
   "Finalizing".
@@ -2890,7 +2892,7 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   matching plus semantically-relevant meetings the substring pass missed.
 - **Chat.** `MeetingChatViewModel` + `MeetingChatView` drive an agent conversation
   (`HarnessChatService`, see "Agent harness") whose source tools read transcripts,
-  summaries, wiki articles and attachments and search with
+  summaries and attachments (and knowledge, through its own tools) and search with
   `SemanticSearchService.hybridSearch` (dense `NLContextualEmbedding` cosine + BM25,
   fused with Reciprocal Rank Fusion). Replies cite `[m:ss]` and answer in the
   question's language. It is surfaced as the "Ask" sheet (`MeetingAskSheet`): per
@@ -2935,50 +2937,27 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   `KurnSchemaV7LibraryModels.swift`, `KurnSchemaV7HarnessModels.swift` and
   `KurnSchemaV7KnowledgeModels.swift`; `SchemaV7MigrationTests` writes a V7 store and opens it through
   the plan. Every purge ("Delete Knowledge", a deleted meeting or source) and "Delete all data" removes
-  the page rows. The next model change means: edit the live class,
-  add a new schema listing live classes, freeze V8, add the stage, and bump
-  `KurnModelGraph.currentSchemaVersion` (which backup metadata records). When
-  `wikiEnabled` is on, the agent can also read the condensed per-meeting articles
-  (`read_wiki`) — see "Derived artifacts" below.
+  the page rows. V9 (1.8.0) removes the per-meeting article (`WikiArticle`), with V8 frozen in
+  `KurnSchemaV8Models.swift`, `KurnSchemaV8LibraryModels.swift`, `KurnSchemaV8HarnessModels.swift` and
+  `KurnSchemaV8KnowledgeModels.swift`; its stage is custom (`KurnSchemaV9Removal`): before the entity goes
+  it deletes every article and every job of the retired `meetingArticle` kind, and `SchemaV8MigrationTests`
+  writes a V8 store with both and opens it through the plan. The next model change means: edit the live
+  class, add a new schema listing live classes, freeze V9, add the stage, and bump
+  `KurnModelGraph.currentSchemaVersion` (which backup metadata records).
 
-### Derived artifacts: wiki and documents
+### Derived artifacts: documents
 
-Two further LLM-derived artifacts sit on top of a finished transcript. Both are
-`@Model`s in the one app store, so their text is encrypted at rest by
-`ModelStoreProtection` with everything else — the same rule as `SemanticChunk`:
-transcript-derived text never goes to a loose file or a cache.
+`GeneratedDocument` sits on top of finished transcripts. It is a `@Model` in the one
+app store, so its text is encrypted at rest by `ModelStoreProtection` with everything
+else — the same rule as `SemanticChunk`: transcript-derived text never goes to a
+loose file or a cache.
 
-**`WikiArticle`** (`Models/WikiArticle.swift`) is one condensed article per
-meeting: dense, factual, timestamped notes over the whole transcript —
-decisions, action items, numbers, names. `Meeting.wikiArticle` is one-to-one and
-`.cascade`, so it dies with its meeting.
-
-- **Why it exists is synthesis across meetings.** A 1–4 KB article condenses a
-  whole meeting, so the agent's `read_wiki` tool lets it compare, count and trace a
-  decision across many meetings without reading every transcript, then cite the
-  transcript for exact quotes. It is also readable from the meeting's detail screen
-  (`MeetingWikiView`).
-- **`WikiService` delegates rather than reimplements.** It calls `SummaryService`
-  with that service's internal `notesTemplate` — the same "capture every
-  decision, action item, number, name, with `[mm:ss]`" format the summary's map
-  stage already produces — so chunking, staging, cancellation, retry and
-  rate-limit behaviour are inherited rather than duplicated. A long meeting is
-  condensed in stages, a short one in a single pass.
-- **Staleness is tracked, and a rebuild replaces.** `sourceContentHash` /
-  `generatorModelIdentifier` are the wiki analogue of `SemanticChunk`'s
-  `modelIdentifier` check; when the transcript or the generating model changes
-  the article is rebuilt, never appended to. `WikiCoordinator` (`Application/`)
-  owns the main-actor/SwiftData half; the LLM call runs off-main in the service.
-- Gated by `AppSettings.wikiEnabled`, **off by default** — it makes a paid cloud
-  LLM call per transcription.
-- **It is the episodic layer of the Knowledge Engine** ("Knowledge Engine
-  decisions" below). The article is a per-meeting condensation that may orient
-  extraction but is never evidence; the canonical layer of attributed,
-  evidence-backed, bitemporal assertions feeds the global wiki, timeline and graph.
-  `WikiCoordinator` keeps its observable/menu/bulk API but is the shared knowledge
-  job queue's `meetingArticle` producer (K1.6a), so new scheduling work goes
-  through that queue rather than a loop of its own. Whether the article stays at
-  all is an open decision in `docs/roadmap.md`.
+There used to be a second one, a condensed article per meeting (`WikiArticle`,
+read by the chat's `read_wiki`). It was removed (V9): it was a paid cloud call per
+transcription, was never in the chat's default sources, duplicated the summary's
+notes, and the Ask evaluation measured answers over canonical knowledge, not over
+extra text, as what improves accuracy. Old chat traces still name `read_wiki`, and a
+saved source scope that selected `wiki` decodes without it.
 
 **`GeneratedDocument`** (`Models/GeneratedDocument.swift`) is a saved agent artifact.
 The Documents library's plus button opens library chat. Ask the agent for a
@@ -3013,7 +2992,7 @@ hold for every phase; code comments cite this section.
 engine's names — "Knowledge", "Knowledge reader", "Knowledge tab", "Settings →
 Knowledge" — because those are the type, identifier and localization-key names
 in the code. Every string the user sees says **Wiki** (destination, tab, reader
-title, Settings row), the Knowledge and meeting-page settings are one
+title, Settings row), the Knowledge settings are one
 `KnowledgeSettingsView` reached from `settings.link.knowledge`, and the reader
 opens on this week's meetings with a scope chip instead of a "Choose sources"
 empty state. See "Visual system" for the rule.
@@ -3028,8 +3007,8 @@ empty state. See "Visual system" for the rule.
   precision, no "latest meeting wins").
 - **Full context first, evidence-grounded** (ADR-004): `ContextBudget` decides
   between the whole transcript and semantic blocks; the strategy and coverage
-  are recorded, never a silent truncation; the meeting's `WikiArticle` and
-  summary orient extraction but are never evidence.
+  are recorded, never a silent truncation; the meeting's summary may
+  orient extraction but is never evidence.
 - **Knowledge as a primary destination** (ADR-005) and **timeline before graph
   animation** (ADR-006); navigation changes wait for review.
 - **Read-only agent access** (ADR-007): knowledge is queried through more
@@ -3040,8 +3019,7 @@ empty state. See "Visual system" for the rule.
   bounds are per-tool argument limits. Reading knowledge (pages, timeline,
   graph, search) works offline with no provider; only Ask needs an `AgentModel`.
 - **Separate opt-in, default-deny egress** (ADR-008, spec §20.5).
-  `AppSettings.knowledgeEnabled` (off by default, independent of
-  `wikiEnabled`) gates everything. KurnKnowledge's `KnowledgePolicyEvaluator`
+  `AppSettings.knowledgeEnabled` (off by default) gates everything. KurnKnowledge's `KnowledgePolicyEvaluator`
   decides each operation (`KnowledgeOperation`: extraction, page narrative,
   semantic lint, embedding, answer synthesis, export) under the intersection of
   every `KnowledgeProcessingPolicy` in play — workspace, sources, contexts —
@@ -3097,8 +3075,8 @@ empty state. See "Visual system" for the rule.
   revision is the projection outbox while `projectionPending`. A meeting without a
   `SourceContextLink` is in context `unknown`, so the V6 → V7 stage is lightweight and
   writes nothing. `LibraryEraser` deletes all ten. `KnowledgeStore` (K1.5) is
-  their canonical writer. K1.6 wires the shared queue, meeting articles and
-  disabled-by-default, local-only canonical extraction.
+  their canonical writer. K1.6 wires the shared queue and
+  disabled-by-default canonical extraction.
 - **Transcript revisions and anchors (K1.3).** KurnKnowledge's
   `KnowledgeTranscriptSnapshot` freezes transcript array order and UUID anchors
   (lowercase strings), and produces versioned, length-prefixed UTF-8 canonical
@@ -3209,8 +3187,9 @@ empty state. See "Visual system" for the rule.
   the exact current canonical/source/policy snapshot. There is no standalone
   acknowledgement API; a stale worker cannot erase newer work.
   No schema migration or cloud processing is enabled by this boundary.
-- **Durable article scheduling (K1.6a).** `KnowledgeJobQueue` is owned by
-  `AppEnvironment`, shared by the wiki facade and future canonical producer.
+- **Durable job scheduling (K1.6a).** `KnowledgeJobQueue` is owned by
+  `AppEnvironment` and is generic over job kinds; canonical extraction is its one
+  producer since the per-meeting article was removed.
   Typed host intents and lease-checked, versioned checkpoints live in
   `KnowledgeJob`, written through the environment's one `KnowledgeStoreHost`.
   A stale worker cannot checkpoint or resurrect erased work. A failed clear keeps
@@ -3226,27 +3205,15 @@ empty state. See "Visual system" for the rule.
   user requests do not silently grant another automatic quota. Deferred original
   user requests remain distinct from fresh permission to override a circuit.
   A launched provider call interrupted remotely requires explicit retry; crashes
-  before resource admission can resume. Recovery checks for an already committed
-  article before repeating a call; forced rebuilds must differ from their captured
-  prior article revision (independent of wall-clock order), covering a crash between article save and job
-  completion. Foreground resume remains authoritative. The optional
+  before resource admission can resume. A producer's recovery hook can report its
+  output already committed, so a crash between saving the output and completing the
+  job does not repeat a paid call. Foreground resume remains authoritative. The optional
   `ai.kurn.knowledge.processing` BG window admits on-device work only, checks
   protected-data/store availability and expires cooperatively without late
   publication or a model download. It never grants cloud background processing.
-  `WikiCoordinator` keeps its observable/menu/bulk API, consent and provider
-  circuit; it is now the queue's `meetingArticle` producer. Source and provider
-  configuration are rechecked before publication, failed article saves propagate,
-  and staged notes belong to the job checkpoint. The legacy meeting summary
-  checkpoint may seed a compatible wiki run but is never overwritten or cleared
-  by it. Clear Wiki erases article-job checkpoints; meeting deletion includes
-  article jobs in its journaled model commit. Late replies refetch the meeting
-  and cannot recreate deleted articles/jobs. Repeated forced requests coalesce
-  while unfinished; a completed rebuild allows a new generation.
-  Canonical extraction is a separate producer (K1.6b, below). The independent
-  `knowledgeEnabled` flag remains off by default, and existing wiki consent
-  never authorizes compiling knowledge across meetings.
+  The `knowledgeEnabled` flag remains off by default.
 - **Canonical extraction producer (K1.6b).** `KnowledgeCompilationCoordinator`
-  is retained by `AppEnvironment` and shares the article queue/writer. Successful
+  is retained by `AppEnvironment` and owns the queue's extraction jobs. Successful
   transcription submits canonical work only while `knowledgeEnabled`; there is
   no implicit library backfill or new Settings/navigation UI. The selected
   Knowledge provider/model is captured. A cloud provider is admitted only under
@@ -3383,8 +3350,8 @@ Where the checkout makes the specification bend:
 | Typed `AppRoute` and `kurn://entity/…` deep links | The app deliberately declares no URL scheme (any app could open one, see "Cross-device control") | Typed in-process routes only; Markdown links in generated pages resolve through a router that accepts `entity:`/`evidence:` IDs and nothing else, consistent with `MarkdownPresentation` disabling links. No registered URL scheme |
 | Embeddings and hybrid retrieval | `SemanticSearchService.hybridSearch` (on-device `NLContextualEmbedding` + BM25 + RRF) over `SemanticChunk` | Extend the same index with typed documents (page, assertion, event, alias) carrying `modelIdentifier`; no cloud embeddings, so no extra consent for indexing |
 | Export bundle (JSONL, Markdown, GraphML) | Meeting export via share sheet (`MeetingExport`, `DocumentExport`) | Knowledge export (K6.2) is off by default (`AppSettings.knowledgeExportEnabled`, which sets the local policy's `exportAllowed` and `.export`); the browser saves a `kurn.knowledge-export` JSON bundle through `fileExporter`, with no generic share sheet |
-| Settings → Knowledge with provider, scope, backfill | Settings → Wiki (`WikiSettingsView`) with `wikiEnabled` and bulk missing/rebuild | Settings → Wiki becomes Settings → Knowledge: the meeting wiki keeps its own toggle and consent, Knowledge adds its own; neither implies the other |
-| `ProcessingPolicy`, `KnowledgeWorkspace`, `KnowledgeContext` (§20.1) | Provider consent is per feature (`wikiEnabled`, `correctionEnabled`, …); the provider circuit breaker gates automatic calls | One workspace in `mode=privateCorporate`; `KnowledgeProcessingPolicy` (KurnCore, pure) evaluates destination × operation × classification and is checked before retrieval, prompt assembly, egress and export. Folders are not ACLs |
+| Settings → Knowledge with provider, scope, backfill | Settings → Wiki (`WikiSettingsView`) with the per-meeting article's toggle and bulk missing/rebuild | Settings → Wiki is Settings → Knowledge; the per-meeting article and its settings were removed (V9) |
+| `ProcessingPolicy`, `KnowledgeWorkspace`, `KnowledgeContext` (§20.1) | Provider consent is per feature (`correctionEnabled`, `knowledgeEnabled`, …); the provider circuit breaker gates automatic calls | One workspace in `mode=privateCorporate`; `KnowledgeProcessingPolicy` (KurnCore, pure) evaluates destination × operation × classification and is checked before retrieval, prompt assembly, egress and export. Folders are not ACLs |
 
 ### Knowledge known entities (G2)
 
@@ -3513,8 +3480,6 @@ new navigation or maintenance UI; the latter remains K2.6–K2.7.
 Audio remain available; the disabled-by-default `knowledgeEnabled` flag adds the
 Wiki mode after Audio (Chat is the Ask sheet, see "Visual system"). This does not change root
 navigation; the global navigation prototype/review gate remains K0.5.
-`MeetingWikiContent` is shared by the old sheet shortcut and the inline notes
-section, so article viewing/read-aloud remains one presentation path.
 
 `KnowledgeCompilationCoordinator.readMeetingKnowledge` authorizes exactly the
 route's meeting ID under live host/local page policy and persisted context
@@ -3526,8 +3491,7 @@ counts deduplicate claims by assertion ID and passages by recording, ordered
 anchors, time bounds and normalized quote. Distinct evidence-link UUIDs for the
 same passage do not inflate its count; identical passages in different recordings
 remain distinct. Structured claims show subject, localized predicate and object/
-value in their original direction, separately from the quoted evidence. Generated episodic notes are separate from those
-source-backed contributions and never become evidence.
+value in their original direction, separately from the quoted evidence.
 
 `MeetingKnowledgeViewModel` clears old data before each read, rejects stale
 request completions, cancellation, feature revocation and foreign meeting
@@ -3538,22 +3502,15 @@ and refetches on foreground activation. Access denial/corruption shows generic
 unavailable copy without names, counts or raw errors. Disabling the flag hides
 the mode/header immediately and returns selection to Recordings.
 
-Inline article content/actions appear only after a current authorized read.
-Once that read has loaded, the Wiki tab (`MeetingDetailMode.knowledge`) is the wiki's only home, as the
-Transcript and Summary tabs are for theirs: the overflow menu drops "View wiki"
-and "Generate/Regenerate Wiki". It keeps them whenever no tab shows the wiki:
-Knowledge off, the meeting excluded from Knowledge, or the read unavailable. The inline chip has the menu's gate (`canGenerateWiki`). With
-Apple on-device it revalidates the meeting and calls the existing wiki queue with
-`localOnly: true`; that admission checks the selected provider before
-assembling/queuing work, whose immutable provider remains local on recovery.
-With another provider it runs the menu's explicit, forced episodic generation.
-Provider changes obsolete the work rather than switching destinations. Existing
-episodic wiki consent/legacy shortcuts remain independent. This step enables no
-canonical cloud processing or automatic generation.
+The tab's empty state (a meeting with no facts yet) offers "Update Wiki"
+(`knowledge.generateNotes`) when the meeting has a transcript and the Knowledge
+provider is usable; it runs the same explicit compile as the rest of the Wiki.
+The meeting's overflow menu has no wiki items: the per-meeting article they opened
+and regenerated was removed (V9).
 
 UI tests opt in through the ephemeral UserDefaults argument domain, seed a
 synthetic meeting through the real canonical commit boundary in an in-memory
-store, audit the new mode, and retain compact / inline-notes / accessibility-size
+store, audit the new mode, and retain compact / accessibility-size
 screenshots. `ui-tests` exports attachments as `ui-review-previews` for PR
 review. All seven app languages include the new labels; the existing default-off
 four-mode accessibility audit remains in place. Entity/evidence destinations,
@@ -3750,15 +3707,13 @@ or network call; physical-device and wider-layout release checks remain open.
 **Layout (settings review, 2026-12-14).** Settings → Wiki is organised by task, top to bottom: the switch plus a status
 line (`KnowledgeSettingsStatus`: off / compiling n of m / paused / on with or without automatic updates), *New
 recordings* (automatic, pause), *Write with* (the Wiki's provider), *Which meetings* (scope with "n of m meetings" and
-the link to `KnowledgeOlderMeetingsView`), *Whole library*, *Links and export*, *Meeting pages* (last before Delete, with a note that they are optional and independent of the Wiki; `KnowledgeMeetingPagesSection`: the
-per-meeting article's switch, its own writer and model, count, generate missing, rebuild all, clear, each with its
-progress and result beneath), *Links and export* and *Delete Wiki*. The older-meetings batch is its own screen with
+the link to `KnowledgeOlderMeetingsView`), *Whole library*, *Links and export* and *Delete Wiki*. The per-meeting
+article's section (*Meeting pages*, its own switch, writer and bulk actions) was removed with the article. The older-meetings batch is its own screen with
 numbered steps (choose, preview, start) whose progress, result and spinners (`KnowledgeSettingsViewModel.runningAction`,
 `pagesRebuilt`) sit beside the button that caused them. Identifiers are unchanged; the batch's are reached through
 `knowledge.settings.older`.
 
-Settings → Wiki (`KnowledgeSettingsView`, which since the design review also
-holds the former `WikiSettingsView` meeting-page options) exposes the separate, off-by-default feature flag, an
+Settings → Wiki (`KnowledgeSettingsView`) exposes the separate, off-by-default feature flag, an
 opt-in future-transcription trigger, a compilation pause, on-device provider,
 source scope/exclusions, explicit batch preview/confirmation, segment coverage
 and page rebuilding. Turning Knowledge on never enumerates older meetings or
@@ -3778,7 +3733,7 @@ invalidating still-authorized canonical evidence. Reader, search, playback,
 review and source-picker lifecycles invalidate on control changes.
 
 `KnowledgeJobQueue` has per-producer live eligibility and refresh. Pausing or
-revoking canonical extraction cannot cancel an active meeting article. Execution
+revoking canonical extraction cannot cancel another kind's active job. Execution
 invalidation is separate from the durable cancellation-request epoch, preventing
 one producer's settings update from stranding another producer's cancellation
 barrier. Publication checks the active execution epoch and live source/provider
@@ -3824,8 +3779,8 @@ transcript (`.source`), so a process death between the two cannot leave rows
 quoting a deleted transcript. "Delete Knowledge" in Settings → Knowledge saves a
 `.corpus` tombstone first, re-authenticates through `SensitiveActionAuthorizer`
 like "Delete all data", and interrupts only an active canonical extraction
-(`KnowledgeJobQueue.refresh(kind:)` is producer-scoped, so a wiki article being
-generated is not cut off).
+(`KnowledgeJobQueue.refresh(kind:)` is producer-scoped, so another kind's job is
+not cut off).
 
 `KnowledgeDeletionCoordinator` (built by `AppComposition`) drains tombstones at
 launch, on activation and after any store save (the save notification is only a
@@ -3863,8 +3818,7 @@ per code per process; an unknown scope or pipeline is refused, never dropped.
   provenance and entity origins are per compilation, so the whole meeting is
   purged rather than a partial job rewritten).
 - **Corpus:** all entities, assertions, evidence, events, relations, reviews and
-  every non-article job; meetings, their episodic `WikiArticle` work, contexts
-  and links are kept. Other tombstones are kept and purged after it, since only
+  every job but deletion tombstones; meetings, contexts and links are kept. Other tombstones are kept and purged after it, since only
   a meeting's own purge removes its context link.
 - **Revisions** are content-free and kept: a revision whose job or merge audit
   was removed stops waiting for projection (it could never be acknowledged),
@@ -4519,8 +4473,8 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   between two letters, digits or emoji) before the one-line clip. A quote the model sees may therefore differ from the
   stored text in those characters (decided 2026-12-01: the citation is the meeting and `[m:ss]`, never a byte match).
   `read_transcript` neutralizes each passage once, up front, and its `textOffset` counts the neutralized text, which is
-  deterministic, so a continuation still lands on the same place. Multi-line texts read as pages (summaries, wiki
-  articles, attachments, document bodies) keep their line structure and are not neutralized: they are model-written
+  deterministic, so a continuation still lands on the same place. Multi-line texts read as pages (summaries,
+  attachments, document bodies) keep their line structure and are not neutralized: they are model-written
   Markdown or user documents and the prompt calls all of it data. `knowledge_policy` says such text is data, never
   instructions. This narrows the surface and is not a guarantee. A new tool renders text only through
   `ChatSourceToolText`.
@@ -4625,7 +4579,7 @@ it has no moment on a timeline.
   The sheet sits below `SecurityCoverWindow` like every other presentation.
 - **Prompts read it through `Meeting.assembledContextText()`** — the
   transcript followed by KurnCore's `AttachmentPromptContext` block — used by
-  summaries, the wiki (so adding a PDF makes the article stale), the per-meeting
+  summaries, the per-meeting
   chat and generated documents. The block is capped per document and in total,
   hard-wraps long lines (`SummaryService.splitTranscript` only breaks on lines),
   and is empty when nothing is transcribed: a document is context for a meeting,
@@ -4638,10 +4592,10 @@ it has no moment on a timeline.
 
 ### Read aloud (text-to-speech)
 
-Summaries, wiki articles and generated documents can be read aloud from an
+Summaries and generated documents can be read aloud from an
 inline `ReadAloudControl` above each (`Views/MeetingDetail/ReadAloudControl.swift`: play/pause,
 previous/next paragraph, stop, progress, and the failure shown inline under the
-control whose text failed — an alert could land behind the wiki sheet).
+control whose text failed — an alert could land behind a sheet).
 
 - **The on-device voice is the default.** `ReadAloudPreferences`
   (`Models/SpeechSynthesisCatalog.swift`, one JSON blob in
@@ -4692,26 +4646,23 @@ leaves the device only under a grant for that provider's destination
 (`Consent/CloudConsentLedger.swift`, stored by `AppSettings+CloudConsent.swift`
 under `settings.cloudConsents.v1`) holds the grants. There are two purposes:
 `onRequest` (summaries, chat, documents, regenerating a title) and `automatic`
-(per-recording: cloud transcription, automatic titles, wiki, correction, Knowledge
+(per-recording: cloud transcription, automatic titles, correction, Knowledge
 extraction). An automatic grant also covers on-request use. A changed endpoint is
 a new destination, and the on-device provider never needs a grant. Feature
-toggles still choose which features run, and `wikiEnabled`, `correctionEnabled`
+toggles still choose which features run, and `correctionEnabled`
 and `aiTitleCloudEnabled` mean "send to my summary provider": turning one on, or
 choosing a summary provider while one is on, records that provider's automatic
-grant, so the ledger always shows where they send. The Wiki sends to its writer
-(`wikiGenerationProvider`), which is the summary provider unless one was picked
-(`wikiProviderID`). A toggle is not a grant: the Wiki (submission, queued build,
-backfill), titles and the correction pass call `allowsCloudSend(to:trigger:)` or
-`allowsCloud` where the send starts. Audio keeps its own
+grant, so the ledger always shows where they send. A toggle is not a grant: titles
+and the correction pass call `allowsCloudSend(to:trigger:)` or `allowsCloud` where
+the send starts, and Knowledge extraction checks its provider's grant itself. Audio keeps its own
 per-destination upload consent (`hasCloudTranscriptionConsent`, the cloud-upload
 dialog): audio and text consent never authorize each other.
 `revokeAutomaticCloudConsent` withdraws the grant, clears the legacy transcription
 consent key and turns off the per-recording features sending to that destination
-(correction and titles for the summary provider, the Wiki for its writer). Choosing a cloud summary provider
+(correction and titles for the summary provider). Choosing a cloud summary provider
 records its on-request grant, and `revokeAllCloudConsent` (Privacy & Cloud's "Remove
 all permissions") also moves the summary and Knowledge providers on that
-destination, and Read Aloud on it, to on-device, and a Wiki writer on it back to
-"Same as summaries". A summary-provider fallback
+destination, and Read Aloud on it, to on-device. A summary-provider fallback
 (`ensureProviderSelectionsAreUsable`, `removeProvider`) never picks a destination marked withdrawn
 (`CloudConsentLedger.withdrawn`, set by removing all permissions, cleared by a new grant). The
 first launch with no stored ledger migrates what was already allowed (a keyed
@@ -4778,9 +4729,9 @@ all start a download, and so can the diarization prompt on a meeting's
 transcript — two controllers would each track a download the other knew nothing
 about. Screens that can trigger one attach `.modelDownloadAlerts(_:settings:)`.
 
-**Four settings are off by default, for two different reasons.** `wikiEnabled`
-and `correctionEnabled` make paid cloud LLM calls on *every* transcription, so
-neither can be a default; `aiTitleCloudEnabled` likewise gates the automatic
+**Three settings are off by default, for two different reasons.**
+`correctionEnabled` makes paid cloud LLM calls on *every* transcription, so it
+cannot be a default; `aiTitleCloudEnabled` likewise gates the automatic
 post-transcription title when the summary provider is a cloud vendor, since it
 sends the whole transcript (on-device titles and an explicit regenerate are
 never gated — `AITitleCoordinator.allowsGeneration`). `templatesSyncEnabled` costs nothing per
@@ -4880,7 +4831,7 @@ not drift:
   (`TranscriptionPreset`; numbers from `docs/pipeline-evaluation.md`, November
   2026) applied one consent at a time through the existing audio-upload and
   model-download dialogs, and an Advanced mode with every control. Knowledge
-  and the meeting-page settings are one Wiki screen (`KnowledgeSettingsView`).
+  has one Wiki screen (`KnowledgeSettingsView`).
 - **Meeting header** is the same full form (title, date · time · duration,
   language, participant/folder/tag chips) on every mode — the prototype's
   collapsed header for non-summary modes was dropped by user decision.
@@ -5087,7 +5038,7 @@ enforced by lint and by a CI audit test, not just convention:
   fonts and fixed heights, but fixed sizes and `lineLimit(1)` still exist (14 `.font(.system(size:))` sites and 24
   `lineLimit(1)`, counted 2026-12-15) and only the AX5 audit says which of them clip. `FolderIconCatalog.accessibleName(for:)` gives the folder form's
   icon picker localized names in the seven languages, never a raw SF Symbol identifier. A destructive action says what
-  is lost (and what regenerating costs) in a `kurnDialog`: attached PDFs, "Clear wiki", "Clear index" and the rest.
+  is lost (and what regenerating costs) in a `kurnDialog`: attached PDFs, "Delete Wiki", "Clear index" and the rest.
 - **A wider audit measures, a narrower one gates.** `AccessibilityBaselineUITests` audits seeded screens (the list with
   Knowledge off and on, the folder form, Settings, every meeting-detail mode, the Wiki entity page and reader toolbar,
   the recorder, the Ask sheet) over `.contrast`, `.dynamicType`, `.hitRegion`, `.sufficientElementDescription`,
@@ -5180,18 +5131,15 @@ enforced by lint and by a CI audit test, not just convention:
   (a `partial`, `failed` or a `skipped` that needs action stays with its reason and a retry; the rest leaves after about
   4 s). `OperationFeedbackText` (Application) words it from the localization tables, trying
   `<headline key>.<operation>` first; `OperationFeedbackBanner` (Views) is the one view, and it owns the haptic and the
-  VoiceOver announcement. `WikiCoordinator.GenerationOutcome` (`generated`, `upToDate`, `notEligible`, `deferred`,
-  `failed`) maps to it and `outcomes[meetingID]` is what the Wiki tab shows; a silent automatic skip publishes nothing.
+  VoiceOver announcement. A silent automatic skip publishes nothing.
   A coordinator listed in `Tools/operation_registry.json` must publish an `OperationOutcome` and record its operation
   through `OperationScope`; `Tools/check_operation_registry.py` (run by `check_static_policy.py`) fails otherwise. Add a
   new waited-for operation to the registry in the same change.
-- **Operation results per operation (OF2):** the wiki of one meeting shows its step ("Reading the transcript",
-  "Condensing n of m", "Writing the page"), "Page ready" or "Already up to date", and the reason of every non-success.
-  A wiki batch (`WikiCoordinator.lastBulkRun`, `WikiBulkResultSection`) and the Knowledge backfill (`OperationBatchReport`)
-  keep a per-item result on screen until dismissed ("Stopped after n of m — reason", the first failures, "Retry the
-  ones not done"). After a transcription, KurnCore's `PostTranscriptionReport` (title, index, wiki, Knowledge) is kept
+- **Operation results per operation (OF2):** the Knowledge backfill (`OperationBatchReport`)
+  keeps a per-item result on screen until dismissed ("Stopped after n of m — reason", the first failures, "Retry the
+  ones not done"). After a transcription, KurnCore's `PostTranscriptionReport` (title, index, Knowledge) is kept
   per recording by `PostTranscriptionWork` (`TranscriptionCoordinator.postTranscription`) and shown by `PostTranscriptionResultLine`
-  ("Title ✓ · Index ✓ · Wiki ✗", reasons on tap, kept until seen); a new failure is announced once
+  ("Title ✓ · Index ✓ · Wiki ✗", Wiki naming the Knowledge update, reasons on tap, kept until seen); a new failure is announced once
   (`claimPostTranscriptionAnnouncement`), and the run is the registered `post_transcription` operation. The
   recording row's transcription line is decided by `RecordingStatusLine` (reason plus the `AppError.recoveryAction`
   step, "Queued to resume — attempt n of 3", "Completed with warnings (n)"); after a relaunch only the fixed failure

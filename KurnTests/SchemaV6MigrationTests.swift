@@ -35,7 +35,7 @@ struct SchemaV6MigrationTests {
             #expect(meeting.id == seeded.meetingID && meeting.title == "Before knowledge" && meeting.isFavorite)
             #expect(meeting.recordings.first?.transcript != nil)
             #expect(meeting.speakers.first?.name == "Ana" && meeting.summaries.count == 1)
-            #expect(meeting.semanticChunks.count == 1 && meeting.wikiArticle?.bodyMarkdown == "# Notes")
+            #expect(meeting.semanticChunks.count == 1)
             #expect(meeting.attachments.first?.displayName == "Agenda")
             #expect(meeting.recordings.first?.photos.count == 1)
             #expect(meeting.folder?.name == "Clients" && meeting.tags.map(\.name) == ["Q3"])

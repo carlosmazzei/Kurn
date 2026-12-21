@@ -12,9 +12,9 @@ struct PostTranscriptionReportTests {
 
     @Test func entriesFollowRunningOrderNotInsertionOrder() {
         var report = PostTranscriptionReport()
-        report.record(.done, for: .page)
+        report.record(.done, for: .knowledge)
         report.record(.done, for: .title)
-        #expect(report.entries.map(\.step) == [.title, .page])
+        #expect(report.entries.map(\.step) == [.title, .knowledge])
     }
 
     @Test func runningLineIsVisibleAndReportsProgress() {
@@ -44,18 +44,18 @@ struct PostTranscriptionReportTests {
     @Test func failureStaysUntilSeenThenHides() {
         var report = PostTranscriptionReport()
         report.record(.done, for: .title)
-        report.record(.failed(code: "provider_rejected"), for: .page)
+        report.record(.failed(code: "provider_rejected"), for: .knowledge)
         #expect(report.needsAttention)
         #expect(report.isVisible)
         #expect(report.failures.count == 1)
-        #expect(report.failures.first?.step == .page)
+        #expect(report.failures.first?.step == .knowledge)
         report.markSeen()
         #expect(!report.isVisible)
     }
 
     @Test func newFailureAfterSeenIsNewsAgain() {
         var report = PostTranscriptionReport()
-        report.record(.failed(code: "x"), for: .page)
+        report.record(.failed(code: "x"), for: .knowledge)
         report.markSeen()
         report.record(.failed(code: "y"), for: .knowledge)
         #expect(report.isVisible)
@@ -64,7 +64,7 @@ struct PostTranscriptionReportTests {
     @Test func mixedResultIsPartialWithReasons() {
         var report = PostTranscriptionReport()
         report.record(.done, for: .title)
-        report.record(.failed(code: "provider_rejected"), for: .page)
+        report.record(.failed(code: "provider_rejected"), for: .knowledge)
         guard case .partial(let tally)? = report.outcome()?.state else {
             Issue.record("expected partial")
             return
@@ -76,7 +76,7 @@ struct PostTranscriptionReportTests {
 
     @Test func onlyFailuresReadAsFailed() {
         var report = PostTranscriptionReport()
-        report.record(.failed(code: "provider_rejected"), for: .page)
+        report.record(.failed(code: "provider_rejected"), for: .knowledge)
         #expect(report.outcome()?.state == .failed(code: "provider_rejected"))
     }
 
@@ -84,16 +84,16 @@ struct PostTranscriptionReportTests {
         var report = PostTranscriptionReport()
         report.record(.skipped(code: "up_to_date"), for: .index)
         #expect(!report.needsAttention)
-        report.record(.skipped(code: "cloud_review_required"), for: .page)
+        report.record(.skipped(code: "cloud_review_required"), for: .knowledge)
         #expect(report.needsAttention)
         #expect(report.failures.map(\.code) == ["cloud_review_required"])
     }
 
     @Test func failureReachesTheCapsuleExactlyOnce() {
         var report = PostTranscriptionReport()
-        report.record(.running, for: .page)
+        report.record(.running, for: .knowledge)
         #expect(!report.hasUnannouncedFailure)
-        report.record(.failed(code: "x"), for: .page)
+        report.record(.failed(code: "x"), for: .knowledge)
         let first = report.claimAnnouncement()
         let second = report.claimAnnouncement()
         #expect(first)

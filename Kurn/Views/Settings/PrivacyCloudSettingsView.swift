@@ -329,7 +329,6 @@ enum PrivacyCloudCopy {
             if settings.aiTitleCloudEnabled { names.append(text("feature.title")) }
             if settings.correctionEnabled { names.append(text("feature.correction")) }
         }
-        if settings.wikiEnabled, settings.wikiGenerationProvider.id == provider.id { names.append(text("feature.wiki")) }
         if settings.knowledgeEnabled, settings.knowledgeProvider?.id == provider.id {
             names.append(text("feature.knowledge"))
         }

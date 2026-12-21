@@ -12,8 +12,8 @@
 import Foundation
 
 /// Why an operation did not run (or did not need to), as a closed vocabulary.
-/// `WikiCoordinator.GenerationOutcome.skipped` used to cover all of these, so a
-/// caller could not tell "nothing to do" from "you have to act".
+/// A single "skipped" used to cover all of these, so a caller could not tell
+/// "nothing to do" from "you have to act".
 public enum OperationSkipReason: Equatable, Sendable {
     /// The result already matches its source; nothing was sent anywhere.
     case upToDate

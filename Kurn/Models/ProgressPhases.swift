@@ -116,7 +116,6 @@ enum TranscriptionPhase: Sendable, Equatable {
 enum PostTranscriptionPhase: Sendable, Equatable {
     case generatingTitle
     case indexing
-    case generatingWiki
 
     var displayName: String {
         switch self {
@@ -124,8 +123,6 @@ enum PostTranscriptionPhase: Sendable, Equatable {
             return NSLocalizedString("post_phase.generating_title", comment: "Generating meeting title")
         case .indexing:
             return NSLocalizedString("post_phase.indexing", comment: "Indexing transcript")
-        case .generatingWiki:
-            return NSLocalizedString("post_phase.generating_wiki", comment: "Generating meeting wiki")
         }
     }
 }

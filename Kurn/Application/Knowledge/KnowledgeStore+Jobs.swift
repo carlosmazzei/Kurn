@@ -4,8 +4,8 @@ import KurnKnowledge
 import SwiftData
 
 extension KnowledgeStore {
-    func enqueue(_ work: KnowledgeQueuedWork, explicitRetry: Bool, restartCompleted: Bool) throws -> KnowledgeQueuedRecord {
-        try KnowledgeQueueRows.enqueue(work, explicitRetry: explicitRetry, restartCompleted: restartCompleted, container: modelContainer)
+    func enqueue(_ work: KnowledgeQueuedWork, explicitRetry: Bool) throws -> KnowledgeQueuedRecord {
+        try KnowledgeQueueRows.enqueue(work, explicitRetry: explicitRetry, container: modelContainer)
     }
 
     func jobState(id: UUID) throws -> KnowledgeJobState? {

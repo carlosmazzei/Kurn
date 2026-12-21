@@ -30,7 +30,7 @@ smoothed over.
 
 Two further rules follow from I1 that are easy to violate by accident: a feature
 that makes a paid cloud call *per transcription* cannot ship enabled (this is
-why `wikiEnabled` and `correctionEnabled` default off), and a feature that
+why `correctionEnabled` defaults off), and a feature that
 merely moves data off-device still needs consent even when no LLM is involved
 (why `templatesSyncEnabled` defaults off).
 
@@ -133,13 +133,6 @@ The pure logic of `Kurn/Application/Knowledge` (about 28 of its 71 files: graph 
 presentation, the browser read types) names only Foundation and a few app types. Once those app types are inverted or moved
 down, these files can join `Packages/KurnKnowledge`, so they compile and test on Linux and count in the package's coverage.
 The first extraction (the engine's logic, now `Packages/KurnKnowledge`) is done.
-
-### Decide whether per-meeting articles stay
-
-The meeting article (`WikiArticle`, `read_wiki`) is a paid cloud call per transcription and is not read by canonical
-extraction. Run `knowledge-ask-eval` (variants `sources` and `knowledge`, with and without the wiki part) and keep the
-article only if it lowers cost or raises correct answers; otherwise remove the producer, the Settings section and the
-tool. Until then it sits last in Settings → Wiki, labelled optional.
 
 ## Product capabilities
 
@@ -535,7 +528,7 @@ Open items the owner decided are to be done, each with the step that carries it:
 - **Measure the on-device budgets.** `ContextBudget.onDevice` and `FoundationModelsProvider`'s output-token ceiling are
   conservative first-cut estimates against Apple's documented ~4096-token session window, commented as such in the code
   — not measured against real on-device runs the way the transcription pipeline is.
-- **Exercise the untested paths.** `LLMTranscriptCorrector` and `WikiService` can select the on-device provider through
+- **Exercise the untested paths.** `LLMTranscriptCorrector` can select the on-device provider through
   the generic factory path, but that has not been exercised or validated the way tagging, chat and summaries were.
 - **Measure availability.** `SystemLanguageModel.default.availability` depends on Apple Intelligence hardware and the
   user's setting; how often a fresh install actually gets a usable on-device provider is unknown, and is what F7 should

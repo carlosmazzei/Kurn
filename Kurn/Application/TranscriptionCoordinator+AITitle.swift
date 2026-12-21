@@ -32,15 +32,13 @@ extension TranscriptionCoordinator {
     }
 
     /// Whether `meeting`'s AI title is currently being (re)generated, so the
-    /// overflow menu can show progress the same way `WikiCoordinator
-    /// .generatingMeetingIDs` does for the wiki.
+    /// overflow menu can show progress.
     func isGeneratingTitle(for meeting: Meeting) -> Bool {
         aiTitleCoordinator.generatingMeetingIDs.contains(meeting.id)
     }
 
     /// Build (or rebuild) this meeting's AI title from its own overflow
-    /// menu — explicit and forced, the title analogue of
-    /// `WikiCoordinator.generate`'s per-meeting action. Unlike the automatic
+    /// menu — explicit and forced. Unlike the automatic
     /// post-transcription pass above, this always regenerates even when a
     /// title already exists, and a failure surfaces through `error` (this
     /// property's original, if previously unwired, purpose) instead of

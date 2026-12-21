@@ -190,28 +190,12 @@ extension MeetingDetailView {
         }
     }
 
-    /// Whether the overflow menu should offer a wiki action at all — needs a
-    /// transcript to condense and a usable provider, same gate
-    /// `PostTranscriptionWork.shouldGenerateWiki` uses for the automatic
-    /// post-transcription pass. Deliberately not also gated on
-    /// `settings.wikiEnabled`: a meeting missing its wiki because generation
-    /// was off (or blocked) when it transcribed should still be one tap away
-    /// from getting one, without the user first hunting down the toggle.
-    var canGenerateWiki: Bool {
-        hasAnyTranscript && settings.aiProvider.isUsable
+    /// Whether this meeting can be compiled into the Wiki now: a transcript to
+    /// read and a Knowledge provider that can run.
+    var canUpdateKnowledge: Bool {
+        hasAnyTranscript && (settings.knowledgeProvider?.isUsable ?? false)
     }
 
-    var isGeneratingWiki: Bool {
-        wiki.generatingMeetingIDs.contains(meeting.id)
-    }
-
-    /// Build (or rebuild) this meeting's wiki article from its own overflow
-    /// menu, so getting one back doesn't require a trip to Settings → Wiki
-    /// and a full "Rebuild All" over every other meeting too. Always
-    /// explicit and forced: a deliberate per-meeting tap should run
-    /// regardless of the provider circuit breaker or a matching content
-    /// hash, the same way `WikiCoordinator.rebuildWiki()` treats every
-    /// meeting it touches.
     /// "Update knowledge": a forced explicit recompile of this meeting's
     /// facts — the same request the Wiki tab's Update button issues, with
     /// the coordinator's progress/result/failure state driving the tab's rows.
@@ -232,24 +216,7 @@ extension MeetingDetailView {
         actionError = .wikiGenerationDeferred(reason: failure.code)
     }
 
-    /// Regenerate rebuilds the extracted facts first, then rewrites the
-    /// article — the same compile + generate sequence the Wiki tab's
-    /// Generate runs, so a stale compilation can't back a "new" page.
-    func regenerateWiki() {
-        Task {
-            let outcome = await knowledgeCompilation.compile(meetingID: meeting.id, trigger: .explicit, force: true)
-            meetingKnowledge.invalidate()
-            knowledgeRefresh += 1
-            presentKnowledgeFailure(after: outcome)
-            if settings.wikiGenerationProvider.kind == .appleOnDevice {
-                _ = await knowledgeCompilation.generateLocalMeetingNotes(meeting, wiki: wiki)
-            } else {
-                await wiki.generate(meeting, trigger: .explicit, force: true)
-            }
-        }
-    }
-
-    /// Same gate as `canGenerateWiki`, for the AI title action.
+    /// A transcript and a usable summary provider, for the AI title action.
     var canGenerateTitle: Bool {
         hasAnyTranscript && settings.aiProvider.isUsable
     }
@@ -259,8 +226,7 @@ extension MeetingDetailView {
     }
 
     /// Build (or rebuild) this meeting's AI title from its own overflow
-    /// menu — the title analogue of `regenerateWiki()` above, and for the
-    /// same reason: an automatic title that never ran (off, blocked, or the
+    /// menu, so that an automatic title that never ran (off, blocked, or the
     /// meeting predates the feature) shouldn't need a trip anywhere else to
     /// get one.
     func regenerateTitle() {

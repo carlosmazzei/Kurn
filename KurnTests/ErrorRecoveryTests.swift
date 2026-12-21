@@ -34,7 +34,6 @@ struct ErrorRecoveryTests {
 
     @Test func errorsWithoutAnActionOfferOnlyOK() {
         #expect(ErrorRecovery(error: .networkPolicyRestricted, canRetry: true) == nil)
-        #expect(ErrorRecovery(error: .wikiUnavailable, canRetry: true) == nil)
         #expect(ErrorRecovery(error: .summaryTruncated, canRetry: true) == nil)
     }
 

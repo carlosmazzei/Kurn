@@ -137,7 +137,6 @@ erDiagram
     Meeting ||--o{ Speaker : has
     Meeting ||--o{ Summary : accumulates
     Meeting ||--o{ SemanticChunk : indexed-as
-    Meeting ||--o| WikiArticle : condensed-as
     Meeting ||--o{ ChatSession : "per-meeting chat"
     Meeting ||--o{ MeetingAttachment : references
     Recording ||--o| Transcript : produces
@@ -206,13 +205,9 @@ flowchart LR
     ONE --> MD["Markdown → SummaryMarkdown<br/>→ [SummarySection]"]
     MR --> MD
     MD --> SUM["Summary (one per run)"]
-    T --> WIKI["WikiService → WikiArticle"]
 ```
 
 - **Templates** shape each summary. A meeting accumulates summaries rather than holding one.
-- **The per-meeting wiki article** reuses the summary service's notes stage. It is the episodic layer
-  of the Knowledge Engine: it may orient extraction but is never evidence, and whether it stays is
-  open in `docs/roadmap.md`.
 - **The Knowledge Engine** (the "Wiki" in the interface; off by default) compiles attributed,
   evidence-backed, bitemporal assertions from transcripts into canonical rows. Pages, the timeline,
   comparison, graph, communities and search are projections of that one layer and are read offline;

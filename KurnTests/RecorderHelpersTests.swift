@@ -5,8 +5,7 @@
 //  The pieces split out of `RecorderViewModel` that run without a microphone:
 //  storing a photo's recognized text (`PhotoTextRecognition`, with the OCR
 //  replaced) and naming a microphone route from its port type
-//  (`MicrophoneRouteName`). Also `WikiGenerationOutcome`'s mappings, split out
-//  of `WikiCoordinator` in the same change.
+//  (`MicrophoneRouteName`).
 //
 
 import AVFoundation
@@ -70,22 +69,4 @@ struct RecorderHelpersTests {
         #expect(MicrophoneRouteName.localizedName(for: .lineIn) == nil)
     }
 
-    @Test func wikiOutcomesMapToTheLineAndTheBanner() {
-        let date = Date(timeIntervalSince1970: 1_000)
-        let cases: [(WikiGenerationOutcome, PostTranscriptionResult, OperationOutcome.State)] = [
-            (.generated, .done, .succeeded),
-            (.upToDate, .upToDate, .upToDate),
-            (.notEligible(.featureOff), .skipped(code: OperationSkipReason.featureOff.code),
-             .skipped(code: OperationSkipReason.featureOff.code)),
-            (.deferred(code: "recording"), .skipped(code: "recording"), .skipped(code: "recording")),
-            (.failed(code: "timeout"), .failed(code: "timeout"), .failed(code: "timeout")),
-        ]
-        for (outcome, line, state) in cases {
-            #expect(outcome.postTranscriptionResult == line)
-            #expect(outcome.isFailure == (line == .failed(code: "timeout")))
-            let banner = outcome.operationOutcome(operation: "wiki", at: date)
-            #expect(banner.operation == "wiki")
-            #expect(banner.state == state)
-        }
-    }
 }

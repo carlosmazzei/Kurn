@@ -13,7 +13,7 @@ private actor PartSourceReader: ChatSourceReader {
     init(ids: [UUID]) { self.ids = ids }
     func listSources() -> [ChatSource] {
         ids.map { ChatSource(id: $0, title: "Source", date: .distantPast, duration: 10,
-                            availability: ChatSourceAvailability(summary: true, wiki: true, attachments: true)) }
+                            availability: ChatSourceAvailability(summary: true, attachments: true)) }
     }
     func search(query: String, meetingIDs: Set<UUID>, limit: Int) -> [ChatSourcePassage] {
         searched = meetingIDs
@@ -24,7 +24,6 @@ private actor PartSourceReader: ChatSourceReader {
         return ChatTranscriptPage(passages: [], total: 0)
     }
     func readSummary(meetingID: UUID) -> String? { reads.append(meetingID); return "Summary" }
-    func readWiki(meetingID: UUID) -> String? { reads.append(meetingID); return "Wiki" }
     func listAttachments(meetingID: UUID) -> [ChatSourceAttachment] {
         reads.append(meetingID)
         return [ChatSourceAttachment(id: attachmentID, name: "Attachment")]
@@ -33,7 +32,7 @@ private actor PartSourceReader: ChatSourceReader {
 }
 
 @Suite struct ChatSourcePartTests {
-    @Test(arguments: ["read_transcript", "read_summary", "read_wiki", "read_attachment"])
+    @Test(arguments: ["read_transcript", "read_summary", "read_attachment"])
     func readsRejectDisabledPartsBeforeReading(name: String) async throws {
         let first = UUID(), second = UUID()
         let reader = PartSourceReader(ids: [first, second])
@@ -62,7 +61,6 @@ private actor PartSourceReader: ChatSourceReader {
         switch part {
         case .transcript: expected = ["list_sources", "search", "read_transcript"]
         case .summary: expected = ["list_sources", "read_summary"]
-        case .wiki: expected = ["list_sources", "read_wiki"]
         case .attachments: expected = ["list_sources", "read_attachment"]
         case .knowledge: expected = ["list_sources"]
         }
@@ -86,13 +84,13 @@ private actor PartSourceReader: ChatSourceReader {
         let first = UUID(), second = UUID(), outsider = UUID()
         let reader = PartSourceReader(ids: [first, second, outsider])
         let tools = ChatSourceTools.make(reader: reader, allowedMeetingIDs: [first, second],
-            scope: ChatSourceScope(kind: .library, parts: [.summary], partOverrides: [second: [.wiki, .attachments]]))
+            scope: ChatSourceScope(kind: .library, parts: [.summary], partOverrides: [second: [.transcript, .attachments]]))
         let output = try await tools[0].execute(.object([:]))
         let lines = output.content.split(separator: "\n").map(String.init)
         let firstLine = try #require(lines.first { $0.contains(first.uuidString) })
         let secondLine = try #require(lines.first { $0.contains(second.uuidString) })
         #expect(firstLine.hasSuffix(" | readable: summary"))
-        #expect(secondLine.hasSuffix(" | readable: wiki, attachments"))
+        #expect(secondLine.hasSuffix(" | readable: transcript, attachments"))
         #expect(lines.count == 4)
         #expect(lines.last == "page: items 1–2 of 2; end")
         #expect(!output.content.contains(outsider.uuidString))

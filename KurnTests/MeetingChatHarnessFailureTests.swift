@@ -75,14 +75,14 @@ struct MeetingChatHarnessFailureTests {
         #expect(vm.turns.last?.text == "Should not run")
     }
 
-    @Test func wikiSettingGatesGlobalAndOverridePartsWithoutMutatingSavedSelection() {
+    @Test func knowledgeSettingGatesGlobalAndOverridePartsWithoutMutatingSavedSelection() {
         let id = UUID()
-        let scope = ChatSourceScope(kind: .library, parts: [.wiki, .summary], partOverrides: [id: [.wiki]])
-        let off = HarnessChatService(isWikiEnabled: { false }).effectiveScope(scope)
+        let scope = ChatSourceScope(kind: .library, parts: [.knowledge, .summary], partOverrides: [id: [.knowledge]])
+        let off = HarnessChatService(isKnowledgeEnabled: { false }).effectiveScope(scope)
         #expect(off.parts == [.summary])
         #expect(off.parts(for: id).isEmpty)
-        #expect(scope.parts(for: id) == [.wiki])
-        #expect(HarnessChatService(isWikiEnabled: { true }).effectiveScope(scope) == scope)
+        #expect(scope.parts(for: id) == [.knowledge])
+        #expect(HarnessChatService(isKnowledgeEnabled: { true }).effectiveScope(scope) == scope)
     }
 
     @Test func invalidSavedStateIsNotSilentlyReplacedAndCrossMeetingLoadsAreRejected() throws {

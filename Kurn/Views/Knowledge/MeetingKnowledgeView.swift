@@ -3,22 +3,16 @@ import KurnKnowledge
 import SwiftUI
 
 /// The meeting Wiki tab: the extracted knowledge is the content — each fact
-/// once, grouped by section kind, with its quote and a seek chip — and the
-/// generated meeting page is a link row at the bottom that opens as a sheet.
+/// once, grouped by section kind, with its quote and a seek chip.
 struct MeetingKnowledgeView: View {
     let meeting: Meeting
     let state: MeetingKnowledgeState
-    let isGeneratingArticle: Bool
-    let canGenerateArticle: Bool
-    /// Apple on-device generation revalidates the canonical read first; another provider uses the
-    /// same explicit wiki generation the summary and transcript tabs' siblings use.
-    let generatesLocally: Bool
+    /// Whether the meeting can be compiled now (a transcript and a Knowledge provider).
+    let canUpdate: Bool
     let onRefresh: () -> Void
-    let onOpenPage: () -> Void
     /// Seek the recording a piece of evidence came from (recording-relative seconds).
     let onSeek: (UUID, TimeInterval) -> Void
     @Environment(KnowledgeCompilationCoordinator.self) private var coordinator
-    @Environment(WikiCoordinator.self) private var wiki
     @Environment(AppSettings.self) private var settings
     @State private var selectedEntityID: UUID?
     /// The last loaded read, kept while a refresh re-reads the store so the
@@ -42,23 +36,19 @@ struct MeetingKnowledgeView: View {
                     statusRow
                     factsSections(read)
                     pagesChips(read)
-                    pageLinkRow
                 } else {
                     knowledgeProgressRow(hasFacts: false)
                     compileResultNote
                     statusRow
                     if case let .loaded(read) = shownState {
-                        if read.contributions.isEmpty, meeting.wikiArticle != nil {
-                            pageLinkRow
-                        } else if read.contributions.isEmpty, !isUpdateRunning {
+                        if read.contributions.isEmpty, !isUpdateRunning {
                             // While facts are being extracted the progress state above is the
-                            // whole screen: "No wiki yet" and Generate beneath it contradict it
+                            // whole screen: "No wiki yet" and its action beneath it contradict it
                             // and push the button under the Ask bar.
                             emptyState
                         }
                     } else {
                         statePlaceholder
-                        if meeting.wikiArticle != nil { pageLinkRow }
                     }
                 }
             }
@@ -192,87 +182,14 @@ struct MeetingKnowledgeView: View {
         }
     }
 
-    /// What the row shows, decided in plain code: the type checker gave up on one `@ViewBuilder` holding every
-    /// condition at once.
-    private enum StatusKind {
-        case writing
-        case compileFailure(String)
-        case outcome(OperationOutcome)
-        case attemptFailure(String)
-        case idle
-    }
-
-    private var statusKind: StatusKind {
-        let outcome = wiki.outcomes[meeting.id]
-        let outcomeRunning = outcome?.isRunning ?? false
-        if isGeneratingArticle, !outcomeRunning { return .writing }
-        if !outcomeRunning, let compileError = lastCompileErrorText { return .compileFailure(compileError) }
-        if let outcome { return .outcome(outcome) }
-        if let attemptError = lastAttemptErrorText { return .attemptFailure(attemptError) }
-        return .idle
-    }
-
-    /// Generation in flight or the last explicit failure — a row that joins and
-    /// leaves without moving the facts underneath.
+    /// The last explicit update's refusal, in the Audio tab's failed-row shape, with a retry.
     @ViewBuilder
     private var statusRow: some View {
-        switch statusKind {
-        case .writing:
-            writingRow
-        case .compileFailure(let reason):
+        if let reason = lastCompileErrorText {
             KnowledgeFailureRow(
                 title: NSLocalizedString("knowledge.update.failed_title", comment: "Failure title"),
                 reason: reason, retry: updateKnowledge)
-        case .outcome(let outcome):
-            wikiOutcomeBanner(outcome)
-        case .attemptFailure(let reason):
-            // The Audio tab's failed-row shape: the reason on its own line in a grouped card and an icon-only retry.
-            KnowledgeFailureRow(
-                title: NSLocalizedString("detail.wiki.failed_title", comment: "Failure title"),
-                reason: reason,
-                retry: wikiRetryAction
-            )
-        case .idle:
-            EmptyView()
         }
-    }
-
-    private var writingRow: some View {
-        HStack(spacing: 8) {
-            ProgressView().controlSize(.small)
-            Text(String(format: NSLocalizedString("detail.wiki.writing", comment: "Page being written"),
-                        writerLabel))
-                .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-        }
-    }
-
-    /// The shared outcome presentation: the step while it runs, then the result, which leaves by itself when
-    /// all is well and stays, with its reason and a retry, when the person may need to act.
-    private func wikiOutcomeBanner(_ outcome: OperationOutcome) -> some View {
-        let meetingID = meeting.id
-        return OperationFeedbackBanner(
-            outcome: outcome,
-            onDismiss: { wiki.dismissOutcome(for: meetingID) },
-            onRetry: wikiRetryAction
-        )
-    }
-
-    /// The banner's retry, spelled out as a closure: a ternary between a method reference and nil made the
-    /// type checker give up on `statusRow`.
-    private var wikiRetryAction: (() -> Void)? {
-        guard canGenerateArticle else { return nil }
-        return { generate() }
-    }
-
-    /// "Writing the meeting page · <provider/model>" — the same resolution the
-    /// empty state's footnote uses, without the "Will use" framing.
-    private var writerLabel: String {
-        let provider = settings.wikiGenerationProvider
-        let model = settings.wikiGenerationModel
-        if provider.kind == .appleOnDevice {
-            return NSLocalizedString("detail.generate.on_device", comment: "On-device generation")
-        }
-        return model.isEmpty ? provider.displayName : provider.displayName + " · " + model
     }
 
     /// Each fact once (the projector lists a claim on both its subject's and its
@@ -328,55 +245,19 @@ struct MeetingKnowledgeView: View {
         }
     }
 
-    /// The generated meeting page, secondary to the facts: a link row into the
-    /// sheet, or "No page yet" plus the small Generate chip.
-    @ViewBuilder
-    private var pageLinkRow: some View {
-        if let article = meeting.wikiArticle {
-            Button(action: onOpenPage) {
-                HStack(spacing: 12) {
-                    KnowledgeIconWell(systemImage: "book")
-                    Text(verbatim: String(format: NSLocalizedString("detail.knowledge.page_written", comment: "Meeting page written"),
-                                          article.updatedAt.shortTime))
-                        .font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    KnowledgeChevron()
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("knowledge.meetingPage")
-        } else {
-            HStack {
-                Text(NSLocalizedString("detail.knowledge.no_page", comment: "No page yet"))
-                    .font(Theme.subheadline).foregroundStyle(Theme.textSecondary)
-                Spacer()
-                if canGenerateArticle {
-                    KnowledgeChipButton(title: NSLocalizedString("detail.wiki.generate", comment: "Generate page"),
-                                        systemImage: "sparkles", action: generate)
-                        .accessibilityIdentifier("knowledge.generateNotes")
-                }
-            }
-        }
-    }
-
-    /// Only a meeting with neither a page nor contributions gets the shared
-    /// "No page yet" empty state.
+    /// A meeting with no facts yet: what the Wiki tab holds and the action that extracts it.
     private var emptyState: some View {
         MeetingGenerateEmptyState(
             systemImage: "book",
-            title: NSLocalizedString("detail.knowledge.no_page", comment: "No page yet"),
+            title: NSLocalizedString("detail.knowledge.no_page", comment: "No wiki yet"),
             // `knowledge.header` rides on the description while the
             // counters line is hidden — the identifier stays findable.
-            description: NSLocalizedString("detail.knowledge.no_page_detail", comment: "Generate a page"),
+            description: NSLocalizedString("detail.knowledge.no_page_detail", comment: "What the Wiki holds"),
             descriptionIdentifier: "knowledge.header",
-            actionTitle: canGenerateArticle
-                ? NSLocalizedString("detail.wiki.generate", comment: "Generate page")
-                : nil,
+            actionTitle: canUpdate ? NSLocalizedString("detail.knowledge.update", comment: "Update knowledge") : nil,
             actionIdentifier: "knowledge.generateNotes",
-            footnote: wikiModelNudge,
-            errorText: lastAttemptErrorText,
-            action: generate
+            footnote: knowledgeModelNudge,
+            action: updateKnowledge
         )
     }
 
@@ -414,14 +295,6 @@ struct MeetingKnowledgeView: View {
         return String(format: NSLocalizedString("knowledge.last_attempt_failed", comment: "Inline failure reason"), description)
     }
 
-    /// The most recent explicit failure's reason, only when it belongs to
-    /// this meeting — automatic runs stay silent (logs only).
-    private var lastAttemptErrorText: String? {
-        guard wiki.lastErrorMeetingID == meeting.id, let error = wiki.lastError else { return nil }
-        return String(format: NSLocalizedString("knowledge.last_attempt_failed", comment: "Inline wiki failure reason"),
-                      error.errorDescription ?? error.localizedDescription)
-    }
-
     /// "Update knowledge" — a forced explicit recompile with real progress.
     private var refreshButton: some View {
         KnowledgeChipButton(title: NSLocalizedString("detail.knowledge.update", comment: "Update knowledge"),
@@ -430,14 +303,10 @@ struct MeetingKnowledgeView: View {
             .disabled(updateInFlight || coordinator.progress(for: meeting.id) != nil)
     }
 
-    /// Same provider·model nudge the Summary empty state shows — the Wiki
-    /// writer resolves through `wikiGenerationProvider`/`wikiGenerationModel`
-    /// (explicit pick, else "Same as summaries").
-    private var wikiModelNudge: String {
-        MeetingGenerateEmptyState.modelNudge(
-            provider: settings.wikiGenerationProvider,
-            model: settings.wikiGenerationModel
-        )
+    /// Same provider·model nudge the Summary empty state shows, for the Knowledge provider.
+    private var knowledgeModelNudge: String? {
+        guard let provider = settings.knowledgeProvider else { return nil }
+        return MeetingGenerateEmptyState.modelNudge(provider: provider, model: settings.summaryModel(for: provider))
     }
 
     /// True while a tab-initiated compile is anywhere before the worker —
@@ -465,20 +334,6 @@ struct MeetingKnowledgeView: View {
         defer { updateInFlight = false }
         let outcome = await coordinator.compile(meetingID: meeting.id, trigger: .explicit, force: true)
         if outcome != .deferred { onRefresh() }
-    }
-
-    private func generate() {
-        Task {
-            // Regenerate rebuilds the facts first (knowledge progress row),
-            // then the article (the wiki "Writing…" row) — sequential, the
-            // facts underneath never move.
-            await updateKnowledgeRun()
-            if generatesLocally {
-                _ = await coordinator.generateLocalMeetingNotes(meeting, wiki: wiki)
-            } else {
-                await wiki.generate(meeting, trigger: .explicit, force: true)
-            }
-        }
     }
 }
 
@@ -544,7 +399,7 @@ private struct MeetingFactRow: View {
     }
 }
 
-/// A failed knowledge update or wiki write: title, the reason in the
+/// A failed knowledge update: title, the reason in the
 /// destructive colour and an icon-only retry, in a grouped card — the Audio
 /// tab's failed-row shape.
 private struct KnowledgeFailureRow: View {

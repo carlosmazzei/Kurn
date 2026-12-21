@@ -12,13 +12,11 @@ import Testing
 @testable import Kurn
 
 struct OperationFeedbackTextTests {
-    private func outcome(_ state: OperationOutcome.State, operation: String = WikiCoordinator.operationName) -> OperationOutcome {
+    private func outcome(_ state: OperationOutcome.State, operation: String = KnowledgeSettingsCoordinator.operationName) -> OperationOutcome {
         OperationOutcome(operation: operation, state: state)
     }
 
-    @Test func aWikiResultUsesItsOwnHeadline() {
-        #expect(OperationFeedbackText.title(for: outcome(.succeeded))
-            == NSLocalizedString("operation.outcome.succeeded.wiki_generation", comment: ""))
+    @Test func anUpToDateResultUsesTheSharedHeadline() {
         #expect(OperationFeedbackText.title(for: outcome(.upToDate))
             == NSLocalizedString("operation.outcome.up_to_date", comment: ""))
     }
@@ -42,7 +40,7 @@ struct OperationFeedbackTextTests {
         #expect(OperationFeedbackText.progressText(for: outcome(.running(step: "x", completed: nil, total: nil))) == nil)
     }
 
-    @Test func aWikiDeferralReadsAsTheSentenceTheTabAlreadyShows() {
+    @Test func aKnowledgeDeferralReadsAsTheSentenceTheTabAlreadyShows() {
         let expected = AppError.wikiGenerationDeferred(reason: "recording").errorDescription
         #expect(OperationFeedbackText.detail(for: outcome(.skipped(code: "recording"))) == expected)
         #expect(OperationFeedbackText.detail(for: outcome(.skipped(code: "no_transcript")))

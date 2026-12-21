@@ -59,16 +59,6 @@ struct MeetingKnowledgeRead: Sendable, Equatable {
 }
 
 extension KnowledgeCompilationCoordinator {
-    func generateLocalMeetingNotes(_ meeting: Meeting, wiki: WikiCoordinator) async -> WikiCoordinator.GenerationOutcome {
-        do {
-            _ = try await readMeetingKnowledge(meetingID: meeting.id)
-            try meetingReadAuthorization(meetingID: meeting.id).authorize(classifications: [])
-            return await wiki.generate(meeting, trigger: .explicit, force: true, localOnly: true)
-        } catch {
-            return .notEligible(.other(code: "knowledge_unauthorized"))
-        }
-    }
-
     /// Reading never requires a usable provider and never queues extraction or
     /// publication. The detail route authorizes this meeting alone, not a scope
     /// label or every meeting in the library.
