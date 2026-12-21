@@ -242,5 +242,5 @@ struct SettingsView: View {
 // The section screens live in `Views/Settings/`; the shared provider helpers and
 // the destructive reset live in an `extension SettingsView` in
 // `SettingsSections.swift`. `ProviderRow`, `ProviderEditor`, `AddProviderView`,
-// `SummaryModelPicker`, `ModelDownloadAlerts` and `ModelDownloadProgressRow` are
-// in `SettingsProviderViews.swift`.
+// `SummaryModelPicker` are in `SettingsProviderViews.swift`; `ModelDownloadAlerts`
+// and `ModelDownloadProgressRow` in `ModelDownloadAlerts.swift`.

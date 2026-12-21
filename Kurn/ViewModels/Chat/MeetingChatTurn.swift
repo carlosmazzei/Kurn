@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnProviders
 
 extension MeetingChatViewModel {
     /// One rendered turn in the conversation.
@@ -32,6 +33,23 @@ extension MeetingChatViewModel {
         mutating func inheritArtifacts(from other: Self) {
             artifacts = ChatArtifactReference.merging(artifacts, with: other.artifacts)
             artifactOrigins.merge(other.artifactOrigins) { _, new in new }
+        }
+
+        /// Takes over what a dropped reply recorded — its artifacts, steps, usage and cost — so a
+        /// question left unanswered keeps the trace of the run that tried to answer it.
+        mutating func absorb(reply: Self) {
+            inheritArtifacts(from: reply)
+            steps = reply.steps
+            usage = reply.usage
+            costUSD = reply.costUSD
+        }
+
+        /// The live reply's steps, usage and estimated cost from the run's trace so far.
+        mutating func show(_ trace: AgentRunTrace, model: String) {
+            steps = trace.steps
+            usage = trace.hasUsage
+                ? TokenUsage(promptTokens: trace.usage.inputTokens, completionTokens: trace.usage.outputTokens) : nil
+            costUSD = trace.hasUsage ? ModelPricing.estimatedCostUSD(model: model, usage: trace.usage) : nil
         }
 
         /// `id` defaults to a fresh `UUID` for a brand-new turn; restoring a

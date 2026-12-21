@@ -14,28 +14,6 @@ import os
 import SwiftData
 import UIKit
 
-/// Recording-preference bundle for `RecorderViewModel.init`, grouping
-/// settings-derived options so the initializer doesn't accumulate a
-/// parameter per preference.
-struct RecorderOptions {
-    var micPickup: MicPickup = .wholeRoom
-    var audioQuality: AudioQuality = .high
-    var alwaysUseBuiltInMic: Bool = false
-    var liveTranscriptionEnabled: Bool = false
-    var liveTranscriptionModelsConsented: Bool = false
-    var largeTransferPolicy: LargeTransferPolicy = .wifiOnly
-    var hideLiveActivityMeetingTitle: Bool = true
-    var liveTranscriptionModel: FluidAudioLiveModel = .default
-}
-
-/// One entry in the microphone picker shown before recording starts when more
-/// than one input is available and `alwaysUseBuiltInMic` is off.
-struct MicInputOption: Identifiable, Equatable, Sendable {
-    let id: String
-    let name: String
-    let isBuiltIn: Bool
-}
-
 @MainActor
 @Observable
 final class RecorderViewModel {
@@ -178,32 +156,16 @@ final class RecorderViewModel {
     /// "Meeting at <time>" stamped with the moment capture began.
     var recordingStartDate: Date { meeting.createdAt }
 
-    /// The title line the mini bar shows before the user names the meeting:
-    /// its real title once set, else the provisional "Meeting at <time>".
-    var titleOrProvisional: String {
-        meetingTitle.isEmpty ? provisionalTitle : meetingTitle
-    }
+    /// The title line the mini bar shows before the user names the meeting (`RecordingTitle.shown`).
+    var titleOrProvisional: String { RecordingTitle.shown(for: meeting) }
 
-    /// The "Meeting at <time>" placeholder, shared between the title field's
-    /// prompt and the mini bar's provisional title line.
-    var provisionalTitle: String {
-        String(
-            format: NSLocalizedString("recorder.provisional_title", comment: "Provisional meeting title with start time"),
-            recordingStartDate.formatted(date: .omitted, time: .shortened)
-        )
-    }
+    /// The "Meeting at <time>" placeholder of the title field and the mini bar.
+    var provisionalTitle: String { RecordingTitle.provisional(startedAt: recordingStartDate) }
 
-    /// Editable meeting title, surfaced as the recorder's title field. Reads
-    /// empty while the meeting still carries the library's generated
-    /// placeholder, so the field shows the "Meeting at <time>" prompt instead
-    /// of pre-filling generated text; writing back an empty value restores
-    /// the placeholder rather than leaving a blank title.
+    /// Editable meeting title, surfaced as the recorder's title field (`RecordingTitle.editable`).
     var meetingTitle: String {
-        get { meeting.isDefaultTitle ? "" : meeting.title }
-        set {
-            let trimmed = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            meeting.title = trimmed.isEmpty ? Meeting.generatedTitle(for: meeting.createdAt) : newValue
-        }
+        get { RecordingTitle.editable(of: meeting) }
+        set { RecordingTitle.setEditable(newValue, on: meeting) }
     }
 
     /// True when Settings forces the built-in microphone — the recorder's mic
@@ -535,22 +497,7 @@ final class RecorderViewModel {
             if metadata.duration < 0.5, recoveryReason == nil {
                 return discardShortRecording(recording, result: result)
             }
-            recording.duration = metadata.duration
-            recording.fileSize = metadata.fileSize
-            recording.highlights = result?.highlights ?? recording.highlights
-            recording.captureState = recoveryReason == nil ? .ready : .recoveryNeeded
-            recording.captureRecoveryReason = recoveryReason
-            for capturedPhoto in result?.photos ?? [] {
-                let photo = MeetingPhoto(
-                    id: capturedPhoto.id,
-                    recording: recording,
-                    fileName: capturedPhoto.fileName,
-                    capturedAt: capturedPhoto.capturedAt,
-                    createdAt: capturedPhoto.createdAt
-                )
-                modelContext.insert(photo)
-                PhotoTextRecognition.start(for: photo, in: modelContext)
-            }
+            recording.applyFinalized(metadata, result: result, recoveryReason: recoveryReason, in: modelContext)
         } catch let finalizationError as RecordingFileFinalizationError {
             recording.captureState = .recoveryNeeded
             recording.captureRecoveryReason = finalizationError.recoveryReason

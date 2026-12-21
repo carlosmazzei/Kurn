@@ -222,17 +222,10 @@ final class MeetingChatViewModel {
                 try Task.checkCancellation()
                 guard self.generation == generation else { throw CancellationError() }
                 self.persist()
-                ReliabilityLog.record(ReliabilityEvent(
-                    operationID: runID, operation: "meeting_chat", stage: "view_model",
-                    outcome: answered ? .succeeded : .failed, elapsedSeconds: Date().timeIntervalSince(startedAt),
-                    code: answered ? nil : "agent_limit"
-                ))
+                Self.recordRun(runID, answered ? .succeeded : .failed, since: startedAt, code: answered ? nil : "agent_limit")
             } catch is CancellationError {
                 if self.generation == generation { self.dropPartialReply(keeping: turnCountBeforeReply) }
-                ReliabilityLog.record(ReliabilityEvent(
-                    operationID: runID, operation: "meeting_chat", stage: "view_model",
-                    outcome: .cancelled, elapsedSeconds: Date().timeIntervalSince(startedAt)
-                ))
+                Self.recordRun(runID, .cancelled, since: startedAt)
             } catch {
                 let appError = Self.presentedError(error)
                 if self.generation == generation {
@@ -244,14 +237,20 @@ final class MeetingChatViewModel {
                     }
                     self.error = appError
                 }
-                ReliabilityLog.record(ReliabilityEvent(
-                    operationID: runID, operation: "meeting_chat", stage: "view_model",
-                    outcome: .failed, elapsedSeconds: Date().timeIntervalSince(startedAt),
-                    code: ChatRunBranch.isWriteFailure(error) ? "run_transcript_write_failed"
-                        : error is AppError ? appError.logCode : "unexpected"
-                ))
+                Self.recordRun(runID, .failed, since: startedAt,
+                               code: ChatRunBranch.isWriteFailure(error) ? "run_transcript_write_failed"
+                                   : error is AppError ? appError.logCode : "unexpected")
             }
         }
+    }
+
+    /// Records how the run `runID` ended for this view model (`meeting_chat` reliability events).
+    private static func recordRun(_ runID: OperationID, _ outcome: ReliabilityEvent.Outcome, since startedAt: Date,
+                                  code: String? = nil) {
+        ReliabilityLog.record(ReliabilityEvent(
+            operationID: runID, operation: "meeting_chat", stage: "view_model",
+            outcome: outcome, elapsedSeconds: Date().timeIntervalSince(startedAt), code: code
+        ))
     }
 
     /// Ends the run `token` started, whichever conversation is on screen by now: a fenced old
@@ -312,19 +311,12 @@ final class MeetingChatViewModel {
         // a run settles must not write into (or resurrect) a deleted row.
         if let meeting, meeting.isDeleted || meeting.modelContext == nil { throw CancellationError() }
         if let session, session.isDeleted || session.modelContext == nil { throw CancellationError() }
-        let target: ChatSession
-        if let session {
-            target = session
-        } else {
-            let firstQuestion = turns.first(where: { $0.role == .user })?.text ?? ""
-            target = ChatSession(meeting: meeting, title: ChatSession.title(from: firstQuestion))
-            target.id = conversationID
-            modelContext.insert(target)
-            session = target
-        }
-        try SwiftDataAgentSessionStore(context: modelContext).writePresentation(target,
-            turns: (savedTurns ?? turns).map(PersistedChatTurn.init), scope: scope, artifacts: artifacts, preserveCommittedArtifacts: true)
-        artifacts = try target.harnessSnapshot().artifacts
+        let target = session ?? ChatConversationLibrary.newSession(
+            id: conversationID, meeting: meeting,
+            firstQuestion: turns.first(where: { $0.role == .user })?.text ?? "", in: modelContext)
+        session = target
+        artifacts = try ChatConversationLibrary.write((savedTurns ?? turns).map(PersistedChatTurn.init), into: target,
+                                                      scope: scope, artifacts: artifacts, context: modelContext)
         refreshBranches()
     }
 
@@ -334,12 +326,7 @@ final class MeetingChatViewModel {
     /// sitting next to an error. Leaves the question turn itself untouched.
     private func dropPartialReply(keeping count: Int) {
         guard turns.count > count else { return }
-        for turn in turns.dropFirst(count) {
-            turns[count - 1].inheritArtifacts(from: turn)
-            turns[count - 1].steps = turn.steps
-            turns[count - 1].usage = turn.usage
-            turns[count - 1].costUSD = turn.costUSD
-        }
+        for turn in turns.dropFirst(count) { turns[count - 1].absorb(reply: turn) }
         turns.removeLast(turns.count - count)
         persist()
     }
@@ -354,9 +341,6 @@ final class MeetingChatViewModel {
         return last.text
     }
 
-    /// Removes the trailing unanswered user turn so a retry can re-send it
-    /// without leaving a duplicate question bubble behind. No-op unless
-    /// `retryableQuestion` is non-nil.
     /// Whether the retryable question is one whose run the app was closed during (a crash, or a
     /// suspension the background wind-down could not outrun), found by `ChatRunRecovery`.
     var retryableQuestionWasInterrupted: Bool {
@@ -364,6 +348,9 @@ final class MeetingChatViewModel {
         return interruptedQuestionIDs.contains(last.id)
     }
 
+    /// Removes the trailing unanswered user turn so a retry can re-send it
+    /// without leaving a duplicate question bubble behind. No-op unless
+    /// `retryableQuestion` is non-nil.
     func dropRetryableQuestion() {
         guard retryableQuestion != nil else { return }
         let pending = turns.removeLast()
@@ -433,19 +420,6 @@ final class MeetingChatViewModel {
         self.modelContext = modelContext
     }
 
-    /// Saved conversations in the current scope, most-recently-active first.
-    /// Fetches every `ChatSession` and filters in memory rather than a
-    /// predicate over the optional `meeting` relationship, the same
-    /// resolve-scope-in-Swift shape, which is cheap for a fetch this infrequent.
-    func pastSessions() -> [ChatSession] {
-        guard let modelContext else { return [] }
-        let all = (try? modelContext.fetch(FetchDescriptor<ChatSession>())) ?? []
-        let meetingID = meeting?.id
-        return all
-            .filter { $0.meeting?.id == meetingID }
-            .sorted { $0.updatedAt > $1.updatedAt }
-    }
-
     /// Documents saved outside a run (an undo): shown, and what the next run starts from.
     func adoptDocuments(_ values: [ChatDocumentArtifact]) throws {
         workspace = try ChatDocumentWorkspace(artifacts: values)
@@ -463,26 +437,18 @@ final class MeetingChatViewModel {
         cancel()
         generation = UUID()
         do {
-            if let modelContext { try SwiftDataAgentSessionStore(context: modelContext).migrate(session) }
-            let restored = try session.harnessSnapshot()
-            let workspace = try ChatDocumentWorkspace(artifacts: restored.artifacts)
+            let restored = try ChatConversationLibrary.restore(session, context: modelContext)
             self.session = session
             conversationID = session.id
-            self.workspace = workspace
+            workspace = restored.workspace
             artifacts = restored.artifacts
             scopeEditor = ChatSourceScopeEditor(meetingID: meeting?.id, scope: restored.scope)
-            // An interrupted run's recorded steps show under the question it left unanswered.
-            let recovered = modelContext.map {
-                ChatRunRecovery.restoringInterruptedRun(in: restored.turns, session: session, context: $0)
-            } ?? (turns: restored.turns, interrupted: [])
-            turns = recovered.turns.map(Turn.init)
-            interruptedQuestionIDs = recovered.interrupted
+            turns = restored.turns.map(Turn.init)
+            interruptedQuestionIDs = restored.interrupted
             replyWasStopped = false
             runProgress = AgentRunProgress()
             lastContextTokens = nil
-            interruptedResume = modelContext.flatMap { context in
-                ChatRunRecovery.resumableInterruptedRun(in: recovered.turns, session: session, context: context)
-            }.flatMap { runID in recovered.turns.last.map { InterruptedResume(question: $0.text, runID: runID) } }
+            interruptedResume = restored.resume
             retryArtifacts = []
             retryOrigins = [:]
             error = nil
@@ -571,11 +537,8 @@ final class MeetingChatViewModel {
                     if let tokens = runProgress.contextTokens { lastContextTokens = tokens }
                 }
                 timeline = view.trace
-                turns[index].steps = timeline.steps
+                turns[index].show(timeline, model: model)
                 if self.generation == generation { writingSteps = view.streamingToolCalls.map(\.step) }
-                turns[index].usage = timeline.hasUsage
-                    ? TokenUsage(promptTokens: timeline.usage.inputTokens, completionTokens: timeline.usage.outputTokens) : nil
-                turns[index].costUSD = timeline.hasUsage ? ModelPricing.estimatedCostUSD(model: model, usage: timeline.usage) : nil
                 // Queued input the run took in shows as its own question and reply (NH08).
                 exchanges = view.exchanges
                 turns = Self.presenting(exchanges, fallback: view.text, in: turns, from: index)
@@ -625,31 +588,10 @@ final class MeetingChatViewModel {
         await restoreUnansweredInput([])
         if exchanges.count <= 1, ChatRunNotice.needsRetry(steps: timeline.steps, answer: turns[index].text) {
             let stopped = turns.removeLast()
-            turns[index - 1].steps = stopped.steps
-            turns[index - 1].inheritArtifacts(from: stopped)
-            turns[index - 1].usage = stopped.usage
-            turns[index - 1].costUSD = stopped.costUSD
+            turns[index - 1].absorb(reply: stopped)
             turns[index - 1].elapsedSeconds = stopped.elapsedSeconds
             return false
         }
-        return true
-    }
-
-    /// Permanently deletes `target`. If it was the open conversation, starts
-    /// a fresh one in its place so the view doesn't keep showing turns that
-    /// no longer exist on disk.
-    /// Returns whether `target` was deleted, so a list can keep a refused row.
-    @discardableResult
-    func delete(_ target: ChatSession) -> Bool {
-        guard let modelContext else { return false }
-        let wasCurrent = target.id == session?.id
-        // The open conversation's run writes into its session until it settles.
-        guard !(wasCurrent && isResponding) else { return false }
-        modelContext.delete(target)
-        if let saveError = modelContext.saveOrError() {
-            self.error = saveError
-        }
-        if wasCurrent { reset() }
         return true
     }
 }
