@@ -67,7 +67,7 @@ struct KnowledgeBackfillBatchTests {
         }
     }
 
-    private struct Fixture {
+    @MainActor private struct Fixture {
         let container: ModelContainer
         let meetings: [Meeting]
         let settings: AppSettings
