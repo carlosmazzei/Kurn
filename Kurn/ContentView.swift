@@ -78,6 +78,7 @@ struct ContentView: View {
             .environment(RecordingAccessGate())
             .environment(IncomingFileInbox())
             .environment(RecordingSessionController(modelContext: container.mainContext, settings: settings))
+            .environment(RecordingLauncher(modelContext: container.mainContext, settings: settings))
             .environment(ReviewPromptCoordinator())
             .modelContainer(container)
     }

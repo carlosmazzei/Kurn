@@ -2699,7 +2699,10 @@ Screen, Action Button) and that target's `StartRecordingWidget` (Home Screen,
 Lock Screen accessory and StandBy on iPhone and iPad) all open the app and post a process-local start request;
 `RecordingLauncher` creates and queues the meeting, which
 `RecordingSessionPresenter` starts through the same session a tap uses, and the existing pause/resume/stop commands still
-converge on `RecordingCommandRouter`. Capture deliberately starts **without**
+converge on `RecordingCommandRouter`. The launcher is not a singleton: `AppComposition` builds one per store (in
+`AppEnvironment`, with its meeting factory) and `startListening()` connects it to the intent's notification and to the
+router, which keeps a weak reference for a Watch `.start`; a replaced store's launcher stops listening. A request posted
+before any launcher listens gets no reply and the intent reports it as not accepted after its timeout. Capture deliberately starts **without**
 waiting for `RecordingAccessGate` — a control that first demanded Face ID would
 miss the moment it exists for — while `SecurityCoverWindow` keeps meeting content
 hidden. External commands are idempotent (a duplicate start/stop is a no-op, not

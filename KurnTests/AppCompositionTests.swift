@@ -37,6 +37,8 @@ struct AppCompositionTests {
         #expect(environment.summaries.reviewPrompt === environment.reviewPrompt)
         #expect(environment.transcription.reviewPrompt === environment.reviewPrompt)
         #expect(environment.chatConversations.retainedScopes.isEmpty)
+        // Pure wiring: the launcher answers requests only once `environment(for:)` starts it.
+        #expect(!environment.recordingLauncher.isListening)
     }
 
     @Test func eachCallBuildsIndependentCoordinators() throws {

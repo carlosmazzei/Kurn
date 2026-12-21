@@ -112,6 +112,7 @@ private struct HostedRecordingMiniBar: ViewModifier {
 
 private struct RecordingSessionPresenter: ViewModifier {
     @Environment(RecordingSessionController.self) private var session
+    @Environment(RecordingLauncher.self) private var launcher
     @Environment(\.scenePhase) private var scenePhase
     /// Owned here and handed down so a screen can host the bar itself. The
     /// bar steps aside while the keyboard is up, so it never sits between a
@@ -148,7 +149,7 @@ private struct RecordingSessionPresenter: ViewModifier {
             // consumed by a view that cannot present it. `initial: true`
             // covers an intent that ran (e.g. a cold launch through
             // `openAppWhenRun`) before this view first appeared.
-            .onChange(of: RecordingLauncher.shared.pendingAutoStartMeeting, initial: true) { _, _ in
+            .onChange(of: launcher.pendingAutoStartMeeting, initial: true) { _, _ in
                 consumePendingAutoStart()
             }
             .onChange(of: scenePhase) { _, phase in
@@ -166,7 +167,7 @@ private struct RecordingSessionPresenter: ViewModifier {
     /// `.start` answered `.queued` stays pending until activation.
     private func consumePendingAutoStart() {
         guard scenePhase == .active,
-              let next = RecordingLauncher.shared.consumePendingAutoStart() else { return }
+              let next = launcher.consumePendingAutoStart() else { return }
         session.begin(meeting: next)
     }
 

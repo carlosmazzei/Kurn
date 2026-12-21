@@ -472,11 +472,11 @@ empty baseline. What the review found that a text check does not catch, in the o
   Library, beside the existing Pipeline, Enhancement, Embedding, Export, Recovery and Speech; Views: Chat, Knowledge,
   MeetingDetail, MeetingsList, Library, Recording, Security, Settings, Shared). `ResourceScheduler` and the Watch wire
   contract (`WatchSessionProtocol`, a file the watch target names by path) stay at the root of `Services/`.
-- **`RecordingLauncher` is still configured after construction** (`AppComposition` calls
-  `RecordingLauncher.shared.configure`), because Siri, the widget and Control Center reach it before any scene exists;
-  removing it means injecting the launcher into `RecordingCommandRouter`. The other singletons (`KeychainManager`,
-  `ProviderCircuitBreaker`, `ModelContextWindowStore`, `ResourceScheduler`) are parameters with `.shared` as the
-  default, and no app file passes the 600-line warning since the extractions of 2026-12-21.
+- **The singletons that remain are parameters with `.shared` as the default** (`KeychainManager`,
+  `ProviderCircuitBreaker`, `ModelContextWindowStore`, `ResourceScheduler`), and no app file passes the 600-line
+  warning since the extractions of 2026-12-21. `RecordingLauncher` is no longer one: `AppComposition` builds one per
+  store and starts it listening for Siri, Control Center and Watch requests; `RecordingCommandRouter` (a process-wide
+  registry by design) only holds a weak reference to the current one.
 - **`KurnProviders` holds the provider layer's pure logic** (`ContextBudget`, model-list decoding, `ModelPricing`,
   transcription and speech response decoding, `Retry-After`), tested on Linux. Decided (owner, 2026-12-20): the vendor
   clients stay in the app, because they need URLSession delegate streaming, `os.Logger`, the Network framework and

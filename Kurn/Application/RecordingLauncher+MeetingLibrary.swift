@@ -12,12 +12,12 @@ import KurnCore
 import SwiftData
 
 extension RecordingLauncher {
-    /// Creates each requested meeting with `MeetingLibrary` in `modelContext`,
-    /// in the language `settings` names when the request arrives.
-    func configure(modelContext: ModelContext, settings: AppSettings) {
-        configure { () throws(AppError) -> Meeting in
+    /// A launcher that creates each requested meeting with `MeetingLibrary` in
+    /// `modelContext`, in the language `settings` names when the request arrives.
+    convenience init(modelContext: ModelContext, settings: AppSettings, router: RecordingCommandRouter = .shared) {
+        self.init(createMeeting: { () throws(AppError) -> Meeting in
             try MeetingLibrary(context: modelContext)
                 .createMeeting(title: "", language: settings.defaultLanguage)
-        }
+        }, router: router)
     }
 }

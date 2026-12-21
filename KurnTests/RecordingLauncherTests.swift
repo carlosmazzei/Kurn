@@ -2,13 +2,14 @@
 //  RecordingLauncherTests.swift
 //  KurnTests
 //
-//  `RecordingLauncher` is a singleton reached by `StartRecordingIntent` and
-//  observed by `MeetingsListView`, so these tests share process-wide state
-//  (`.shared`, and `RecordingCommandRouter.shared`) with each other — hence
-//  `.serialized`, the same pattern `ProviderFactoryTests` uses for its own
-//  shared Keychain/singleton state.
+//  `RecordingLauncher` is built per store, so each test makes its own. They
+//  still share `RecordingCommandRouter.shared` (and a launcher attaches itself
+//  to it while listening), hence `.serialized`, and each test stops what it
+//  started. A launcher that listens uses a private `NotificationCenter`, so a
+//  test never reaches the app's own launcher in the test host.
 //
 
+import Foundation
 import KurnCore
 import SwiftData
 import Testing
@@ -18,24 +19,25 @@ import Testing
 @Suite(.serialized)
 struct RecordingLauncherTests {
 
-    private func makeLauncher(defaultLanguage: MeetingLanguage = .autoDetect) -> (RecordingLauncher, ModelContext) {
+    private func makeLauncher(
+        defaultLanguage: MeetingLanguage = .autoDetect,
+        notifications: NotificationCenter = NotificationCenter()
+    ) -> (RecordingLauncher, ModelContext) {
         let context = ModelContext(TestModelContainer.make())
         let settings = AppSettings()
         settings.defaultLanguage = defaultLanguage
-        let launcher = RecordingLauncher.shared
-        launcher.configure(modelContext: context, settings: settings)
-        // Leave no state behind from a previous test in this suite.
-        _ = launcher.consumePendingAutoStart()
         RecordingCommandRouter.shared.unregister()
+        let launcher = RecordingLauncher(
+            createMeeting: { () throws(AppError) -> Meeting in
+                try MeetingLibrary(context: context).createMeeting(title: "", language: settings.defaultLanguage)
+            },
+            notifications: notifications
+        )
         return (launcher, context)
     }
 
     @Test func requestAutoStartCreatesMeetingWithDefaultLanguage() throws {
         let (launcher, context) = makeLauncher(defaultLanguage: .portuguese)
-        // Never leave the request pending: the test host's
-        // `RecordingSessionPresenter` would start a real capture from it,
-        // holding the microphone while every other suite runs.
-        defer { _ = launcher.consumePendingAutoStart() }
         #expect(launcher.requestAutoStart())
 
         let meeting = try #require(launcher.pendingAutoStartMeeting)
@@ -73,18 +75,28 @@ struct RecordingLauncherTests {
         #expect(all.isEmpty)
     }
 
+    @Test func aMeetingThatCannotBeSavedIsNotAccepted() {
+        let launcher = RecordingLauncher(createMeeting: { () throws(AppError) -> Meeting in
+            throw AppError.persistenceFailed("test")
+        }, notifications: NotificationCenter())
+        #expect(!launcher.requestAutoStart())
+        #expect(launcher.pendingAutoStartMeeting == nil)
+    }
+
     /// Two `.start` commands that arrive before the presenter consumes the
     /// first queued meeting (e.g. the app is still backgrounded) must reuse
     /// that meeting — each reply is `.queued`, and no second empty meeting
     /// is created.
     @Test func repeatedStartsBeforeConsumptionReuseThePendingMeeting() throws {
         let (launcher, context) = makeLauncher()
-        defer { _ = launcher.consumePendingAutoStart() }
+        launcher.startListening()
+        defer { launcher.stopListening() }
         let router = RecordingCommandRouter.shared
         router.isForeground = { false }
+        defer { router.unregister() }
 
-        let first = router.handleWatchCommand(.start, commandID: "start-1")
-        let second = router.handleWatchCommand(.start, commandID: "start-2")
+        let first = router.handleWatchCommand(.start, commandID: "launcher-start-1")
+        let second = router.handleWatchCommand(.start, commandID: "launcher-start-2")
 
         #expect(first.phase == .queued)
         #expect(second.phase == .queued)
@@ -92,13 +104,60 @@ struct RecordingLauncherTests {
         #expect(all.count == 1)
     }
 
-    // The "not configured yet" `requestAutoStart() == false` path (H8 PR 20,
-    // item 8's cold-launch race) isn't covered here: `RecordingLauncher` is a
-    // real process-wide singleton with no reset hook for `configure()`'s
-    // state, and every test in this suite calls `configure()` through
-    // `makeLauncher()` — Swift Testing gives `.serialized` no ordering
-    // guarantee, so a test asserting the pre-`configure()` state would pass
-    // or fail depending on which other test happened to run first. Adding a
-    // reset hook to a singleton solely to make that one branch testable
-    // wasn't judged worth widening its API for.
+    /// A launcher that stopped listening (its store was replaced) no longer
+    /// answers the Watch: the router has no launcher to ask.
+    @Test func aStoppedLauncherNoLongerAnswersTheWatch() throws {
+        let (launcher, context) = makeLauncher()
+        launcher.startListening()
+        #expect(launcher.isListening)
+        launcher.stopListening()
+        #expect(!launcher.isListening)
+        defer { RecordingCommandRouter.shared.unregister() }
+
+        let result = RecordingCommandRouter.shared.handleWatchCommand(.start, commandID: "launcher-stopped")
+
+        #expect(!result.handled)
+        #expect(try context.fetch(FetchDescriptor<Meeting>()).isEmpty)
+    }
+
+    /// Stopping an earlier launcher never detaches the one that replaced it.
+    @Test func stoppingAnOlderLauncherKeepsTheNewerOneAttached() throws {
+        let (older, _) = makeLauncher()
+        let (newer, context) = makeLauncher()
+        older.startListening()
+        newer.startListening()
+        older.stopListening()
+        defer { newer.stopListening(); RecordingCommandRouter.shared.unregister() }
+        RecordingCommandRouter.shared.isForeground = { false }
+
+        let result = RecordingCommandRouter.shared.handleWatchCommand(.start, commandID: "launcher-newer")
+
+        #expect(result.phase == .queued)
+        #expect(try context.fetch(FetchDescriptor<Meeting>()).count == 1)
+        _ = newer.consumePendingAutoStart()
+    }
+
+    /// The intent's request is answered with whether it was accepted.
+    @Test func aRequestIsAnsweredWithItsOutcome() async throws {
+        let notifications = NotificationCenter()
+        let (launcher, _) = makeLauncher(notifications: notifications)
+        let replies = ReplyBox()
+        let observer = notifications.addObserver(forName: .kurnStartRecordingRequestHandled, object: nil, queue: nil) { note in
+            replies.append((note.userInfo?["accepted"] as? Bool) ?? false)
+        }
+        defer { notifications.removeObserver(observer) }
+
+        launcher.handleAutoStartRequest()
+
+        #expect(replies.values == [true])
+        #expect(launcher.consumePendingAutoStart() != nil)
+    }
+}
+
+/// Collects the replies a synchronous observer receives on the posting thread.
+private final class ReplyBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stored: [Bool] = []
+    var values: [Bool] { lock.withLock { stored } }
+    func append(_ value: Bool) { lock.withLock { stored.append(value) } }
 }
