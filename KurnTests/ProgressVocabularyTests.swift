@@ -70,7 +70,7 @@ struct ProgressVocabularyTests {
     }
 
     @Test func everyPostTranscriptionPhaseHasADistinctLabel() {
-        let post: [PostTranscriptionPhase] = [.generatingTitle, .indexing, .generatingWiki]
+        let post: [PostTranscriptionPhase] = [.generatingTitle, .indexing]
         #expect(Set(post.map(\.displayName)).count == post.count)
     }
 

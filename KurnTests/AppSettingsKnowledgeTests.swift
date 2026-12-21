@@ -17,12 +17,6 @@ struct AppSettingsKnowledgeTests {
         #expect(!MeetingFixtures.isolatedSettings().knowledgeEnabled)
     }
 
-    @Test func enablingTheWikiDoesNotEnableKnowledge() {
-        let settings = MeetingFixtures.isolatedSettings()
-        settings.wikiEnabled = true
-        #expect(!settings.knowledgeEnabled)
-    }
-
     @Test func persistsInItsOwnDefaultsSuite() throws {
         let suite = "kurn-knowledge-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))

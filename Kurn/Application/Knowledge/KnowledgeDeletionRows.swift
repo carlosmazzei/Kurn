@@ -168,13 +168,12 @@ enum KnowledgeDeletionRows {
             for row in try context.fetch(FetchDescriptor<KnowledgeRelation>()) { context.delete(row) }
             for row in try context.fetch(FetchDescriptor<KnowledgeReview>()) { context.delete(row) }
             try pageRows()
-            // The episodic article queue and the context configuration are not
-            // canonical knowledge; every other job is. Other tombstones stay:
-            // a deleted meeting's context link is removed only by its own purge.
-            let article = KnowledgeJobKind.meetingArticle.rawValue
+            // The context configuration is not canonical knowledge; every job but
+            // the tombstones is. Other tombstones stay: a deleted meeting's
+            // context link is removed only by its own purge.
             let deletion = KnowledgeJobKind.deletion.rawValue
             let jobs = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate {
-                $0.kindRaw != article && $0.kindRaw != deletion
+                $0.kindRaw != deletion
             }))
             for job in jobs {
                 deletedJobIDs.insert(job.id)

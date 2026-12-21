@@ -50,8 +50,6 @@ struct AppErrorCatalogTests {
         .logExportFailed(detail),
         .embeddingUnavailable(detail),
         .semanticIndexFailed(detail),
-        .wikiGenerationFailed(detail),
-        .wikiUnavailable,
         .titleGenerationFailed(detail),
         .summaryTranslationFailed(detail),
         .onDeviceModelUnavailable(detail),
@@ -65,7 +63,7 @@ struct AppErrorCatalogTests {
     @Test func catalogCoversEveryLogCode() {
         let codes = Self.allCases.map(\.logCode)
         #expect(Set(codes).count == codes.count, "every case has its own log code")
-        #expect(codes.count == 38)
+        #expect(codes.count == 36)
     }
 
     @Test func logCodesAreClosedVocabularyAndNeverCarryDetail() {
@@ -109,7 +107,6 @@ struct AppErrorCatalogTests {
         #expect(AppError.authenticationNotAvailable.recoveryAction == .openSettings)
         #expect(AppError.summarizationUnsupported(provider: "x").recoveryAction == .changeProviderOrModel)
         #expect(AppError.transcriptionLanguageUnsupported(.english, .whisperCpp).recoveryAction == .changeProviderOrModel)
-        #expect(AppError.wikiUnavailable.recoveryAction == nil)
         #expect(AppError.summaryTruncated.recoveryAction == nil)
     }
 

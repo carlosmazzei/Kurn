@@ -19,7 +19,7 @@ private struct FakeSourceReader: ChatSourceReader {
         return [id, outsider].map {
             ChatSource(id: $0, title: String(repeating: "title", count: 200), date: .distantPast, duration: 10,
                        tags: Array(repeating: String(repeating: "tag", count: 200), count: 30),
-                       folder: "Folder", availability: ChatSourceAvailability(summary: true, wiki: true, attachments: true))
+                       folder: "Folder", availability: ChatSourceAvailability(summary: true, attachments: true))
         }
     }
     func search(query: String, meetingIDs: Set<UUID>, limit: Int) async throws -> [ChatSourcePassage] {
@@ -31,8 +31,7 @@ private struct FakeSourceReader: ChatSourceReader {
         ChatTranscriptPage(passages: Array(try await search(query: "", meetingIDs: [], limit: limit).dropFirst().prefix(limit)),
                            total: 25)
     }
-    func readSummary(meetingID: UUID) async throws -> String? { String(repeating: "s", count: 9000) }
-    func readWiki(meetingID: UUID) async throws -> String? { missingText ? nil : "Wiki" }
+    func readSummary(meetingID: UUID) async throws -> String? { missingText ? nil : String(repeating: "s", count: 9000) }
     func listAttachments(meetingID: UUID) async throws -> [ChatSourceAttachment] {
         [ChatSourceAttachment(id: attachmentID, name: "Notes")]
     }
@@ -48,15 +47,15 @@ private struct FakeSourceReader: ChatSourceReader {
         return try await #require(tools.first { $0.spec.name == name }).execute(arguments)
     }
 
-    @Test func scopeRoundTripAndWikiSwitch() throws {
+    @Test func scopeRoundTripAndNoArticleTool() throws {
         let scope = ChatSourceScope(kind: .folders, selectedIDs: [id], parts: Set(ChatSourcePart.allCases))
         #expect(try JSONDecoder().decode(ChatSourceScope.self, from: JSONEncoder().encode(scope)) == scope)
-        let tools = ChatSourceTools.make(reader: FakeSourceReader(id: id), allowedMeetingIDs: [], includeWikis: false)
+        let tools = ChatSourceTools.make(reader: FakeSourceReader(id: id), allowedMeetingIDs: [id], scope: scope)
         #expect(!tools.contains { $0.spec.name == "read_wiki" })
         #expect(tools.allSatisfy { !$0.requiresConfirmation })
     }
 
-    @Test(arguments: ["list_sources", "search", "read_transcript", "read_summary", "read_wiki", "read_attachment"])
+    @Test(arguments: ["list_sources", "search", "read_transcript", "read_summary", "read_attachment"])
     func happyPathsAndPagination(name: String) async throws {
         var args: [String: JSONValue] = [:]
         if name == "search" { args["query"] = .string("decision") }
@@ -74,7 +73,7 @@ private struct FakeSourceReader: ChatSourceReader {
         if name == "read_summary" { #expect(result.content.contains("8000")) }
     }
 
-    @Test(arguments: ["read_transcript", "read_summary", "read_wiki", "read_attachment"])
+    @Test(arguments: ["read_transcript", "read_summary", "read_attachment"])
     func rejectsScopeAndUnknownMeeting(name: String) async throws {
         let result = try await run(name, .object(["meetingID": .string(UUID().uuidString)]))
         #expect(result.isError)
@@ -105,7 +104,7 @@ private struct FakeSourceReader: ChatSourceReader {
 
     @Test func harnessRecoversFromScopeViolation() async throws {
         let calls = [agentCall("1", name: "read_summary", raw: "{\"meetingID\":\"\(UUID())\"}"),
-                     agentCall("2", name: "read_wiki", raw: "{\"meetingID\":\"\(id)\"}")]
+                     agentCall("2", name: "read_summary", raw: "{\"meetingID\":\"\(id)\"}")]
         let model = ScriptedAgentModel([AgentTurnResponse(text: "", toolCalls: calls), AgentTurnResponse(text: "Grounded")])
         let tools = ChatSourceTools.make(reader: FakeSourceReader(id: id), allowedMeetingIDs: [id],
                                         scope: ChatSourceScope(kind: .library, parts: Set(ChatSourcePart.allCases)))
@@ -118,7 +117,7 @@ private struct FakeSourceReader: ChatSourceReader {
 
     @Test func missingTextAndCancellation() async throws {
         let args = JSONValue.object(["meetingID": .string(id.uuidString)])
-        #expect(try await run("read_wiki", args, reader: FakeSourceReader(id: id, missingText: true)).isError)
+        #expect(try await run("read_summary", args, reader: FakeSourceReader(id: id, missingText: true)).isError)
         await #expect(throws: CancellationError.self) {
             try await run("list_sources", .object([:]), reader: FakeSourceReader(id: id, cancelled: true))
         }

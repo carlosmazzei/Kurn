@@ -9,15 +9,7 @@
 //  app or losing the network mid-run meant redoing — and for a cloud provider,
 //  re-paying for — every block from the start (H4).
 //
-//  Summary generation keeps this checkpoint per meeting. Wiki now writes its
-//  own durable KnowledgeJob checkpoint (K1.6a), but may seed from this legacy
-//  field when compatible: `WikiService.generate` delegates to
-//  `SummaryService.generate` with the same `notesTemplate` the summary map
-//  stage already uses, so for a given meeting the map stage produces
-//  byte-identical notes regardless of which artifact triggered it. A summary
-//  run can therefore seed a compatible wiki run without splicing or
-//  incorrect notes. New wiki progress never overwrites this field.
-//  `GeneratedDocument` generation is deliberately not wired
+//  Summary generation keeps this checkpoint per meeting. `GeneratedDocument` generation is deliberately not wired
 //  to this: it can combine multiple meetings' text into one map-reduce run,
 //  which has no single `Meeting` to persist a checkpoint on.
 //

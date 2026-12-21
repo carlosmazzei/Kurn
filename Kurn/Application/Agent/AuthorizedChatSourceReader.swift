@@ -13,7 +13,6 @@ final class AuthorizedChatSourceReader: ChatSourceReader {
         let parts: [ChatSourcePart]
         let passages: [ChatSourcePassage]
         let summary: String?
-        let wiki: String?
         let attachments: [ChatSourceAttachment]
         let attachmentText: [String: String]
         let candidates: [SemanticSearchService.Candidate]
@@ -38,7 +37,6 @@ final class AuthorizedChatSourceReader: ChatSourceReader {
         for meeting in meetings {
             let parts = scope.parts(for: meeting.id)
             let summary = parts.contains(.summary) ? meeting.latestSummary.map { SummaryService.markdownText(from: $0.sections) } : nil
-            let wiki = parts.contains(.wiki) ? meeting.wikiArticle?.bodyMarkdown : nil
             let attachments = parts.contains(.attachments) ? meeting.sortedAttachments : []
             let passages = parts.contains(.transcript) ? meeting.recordings.sorted { $0.recordedAt < $1.recordedAt }.flatMap { recording in
                 (recording.transcript?.segments ?? []).map {
@@ -48,8 +46,8 @@ final class AuthorizedChatSourceReader: ChatSourceReader {
             } : []
             let source = Source(metadata: ChatSource(id: meeting.id, title: meeting.title, date: meeting.createdAt, duration: meeting.totalDuration,
                 tags: meeting.tags.map(\.name).sorted(), folder: meeting.folder?.name,
-                availability: ChatSourceAvailability(summary: summary != nil, wiki: wiki != nil, attachments: !attachments.isEmpty)),
-                parts: ChatSourcePart.allCases.filter { parts.contains($0) }, passages: passages, summary: summary, wiki: wiki,
+                availability: ChatSourceAvailability(summary: summary != nil, attachments: !attachments.isEmpty)),
+                parts: ChatSourcePart.allCases.filter { parts.contains($0) }, passages: passages, summary: summary,
                 attachments: attachments.map { ChatSourceAttachment(id: $0.id, name: $0.displayName) },
                 attachmentText: Dictionary(uniqueKeysWithValues: attachments.compactMap { attachment in attachment.extractedText.map { (attachment.id.uuidString, $0) } }),
                 candidates: parts.contains(.transcript) ? meeting.semanticChunks.map(\.searchCandidate).sorted { $0.chunkID.uuidString < $1.chunkID.uuidString } : [])
@@ -85,7 +83,6 @@ final class AuthorizedChatSourceReader: ChatSourceReader {
         return ChatTranscriptPage(passages: Array(passages.dropFirst(max(0, offset)).prefix(min(max(limit, 0), 50))), total: passages.count)
     }
     func readSummary(meetingID: UUID) async throws -> String? { try require(meetingID).summary }
-    func readWiki(meetingID: UUID) async throws -> String? { try require(meetingID).wiki }
     func listAttachments(meetingID: UUID) async throws -> [ChatSourceAttachment] { try require(meetingID).attachments }
     func readAttachment(meetingID: UUID, attachmentID: UUID) async throws -> String? {
         let source = try require(meetingID)

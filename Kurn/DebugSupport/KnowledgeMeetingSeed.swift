@@ -34,11 +34,6 @@ enum KnowledgeMeetingSeed {
         let transcript = Transcript(recording: recording, segments: segments, language: "en")
         context.insert(transcript)
         recording.transcript = transcript
-        let article = WikiArticle(meeting: meeting, bodyMarkdown: "## Example portal\n\nThe team reported that the portal remains open for review.",
-            meetingTitleSnapshot: meeting.title, meetingDate: meeting.createdAt, sourceContentHash: "synthetic",
-            generatorModelIdentifier: "synthetic-local")
-        context.insert(article)
-        meeting.wikiArticle = article
         context.insert(GeneratedDocument(title: "Example portal notes",
             bodyMarkdown: "Example portal artifact retained from the library chat.", userPrompt: "Create synthetic notes",
             sourceKind: .transcripts, sourceNames: [meeting.title], sourceMeetingIDs: [meeting.id], generatorModelIdentifier: "synthetic-local"))
@@ -99,9 +94,8 @@ enum KnowledgeMeetingSeed {
         }
     }
 
-    /// A second meeting with compiled contributions but no wiki page: its
-    /// Wiki tab reaches `.loaded` with `wikiArticle == nil`, which is what
-    /// the "No page yet" empty state (and its Generate button) needs.
+    /// A second, older meeting with its own compiled contributions, so the
+    /// library holds more than one source of knowledge.
     private static func seedPagelessMeeting(auth: KnowledgeExtractionAuthorization,
                                             sourceContext: ModelContext, container: ModelContainer) throws {
         let context = ModelContext(container)
@@ -110,7 +104,7 @@ enum KnowledgeMeetingSeed {
         // screenshots use this card to show both states identically.
         let meeting = Meeting(title: "")
         // Keep the portal review the newest card: the knowledge UI tests open
-        // the first card and expect its article and "Example portal" quote.
+        // the first card and expect its "Example portal" quote.
         meeting.createdAt = Date(timeIntervalSinceNow: -60)
         meeting.title = Meeting.generatedTitle(for: meeting.createdAt)
         context.insert(meeting)
@@ -144,7 +138,7 @@ enum KnowledgeMeetingSeed {
     }
 
     /// A third meeting with a transcript but nothing derived — no compiled
-    /// contributions, no Wiki page, no summary — so its Summary and Wiki
+    /// contributions, no summary — so its Summary and Wiki
     /// tabs both reach the bare generate-empty-state (screenshots compare
     /// them for identical layout).
     private static func seedEmptyMeeting(container: ModelContainer) throws {

@@ -64,7 +64,6 @@ struct PostTranscriptionResultLine: View {
         switch step {
         case .title: NSLocalizedString("post_result.title", comment: "Title step")
         case .index: NSLocalizedString("post_result.index", comment: "Index step")
-        case .page: NSLocalizedString("post_result.page", comment: "Wiki step")
         case .knowledge: NSLocalizedString("post_result.knowledge", comment: "Knowledge step")
         }
     }

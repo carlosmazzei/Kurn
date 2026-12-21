@@ -20,7 +20,7 @@
 //  `RecordingOperationJournal.performDelete` (trash → commit → purge), so a
 //  failed save or a process death never loses audio the store still points at.
 //
-//  Transcription, recording, chat and wiki persistence stay with their own
+//  Transcription, recording, and chat persistence stay with their own
 //  coordinators: those are pipeline outputs, not library management.
 //
 
@@ -130,12 +130,11 @@ struct MeetingLibrary {
     /// the tombstone below. Fetch before moving any files; deletion shares the
     /// journal's model commit.
     private func derivedJobs(for meetingIDs: Set<UUID>) throws(AppError) -> [KnowledgeJob] {
-        let article = KnowledgeJobKind.meetingArticle.rawValue
         let extraction = KnowledgeJobKind.extraction.rawValue
         let succeeded = KnowledgeJobState.succeeded.rawValue
         do {
             return try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate {
-                $0.kindRaw == article || ($0.kindRaw == extraction && $0.stateRaw != succeeded)
+                $0.kindRaw == extraction && $0.stateRaw != succeeded
             }))
                 .filter { $0.meetingID.map(meetingIDs.contains) ?? false }
         } catch { throw .persistenceFailed(error.localizedDescription) }

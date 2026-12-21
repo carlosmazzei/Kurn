@@ -10,9 +10,9 @@
 //  them through `KurnApp.appEnvironment`; a `BGProcessingTask` window
 //  (`TranscriptionScheduler`) can fire in a background launch where no scene
 //  has observed anything yet. The background runner used to build its own
-//  `AppSettings` and transcription view model, whose semantic-index and wiki
-//  coordinators were never set — so a transcription finished in the background
-//  was silently left unindexed and without its wiki article — and the two
+//  `AppSettings` and transcription view model, whose semantic-index
+//  coordinator was never set — so a transcription finished in the background
+//  was silently left unindexed — and the two
 //  view models could only keep a recording from transcribing twice through a
 //  process-global static. Dependencies are now passed at construction, never
 //  assigned later, so no coordinator can run before it is wired.
@@ -30,7 +30,6 @@ struct AppEnvironment {
     let summaries: SummaryViewModel
     let playbackEnhancement: PlaybackEnhancementViewModel
     let semanticIndex: SemanticIndexCoordinator
-    let wiki: WikiCoordinator
     let knowledgeJobs: KnowledgeJobQueue
     let knowledge: KnowledgeCompilationCoordinator
     let knowledgeSettings: KnowledgeSettingsCoordinator
@@ -99,7 +98,6 @@ final class AppComposition {
         let context = container.mainContext
         let semanticIndex = SemanticIndexCoordinator(modelContext: context, appSettings: settings)
         let jobs = KnowledgeJobQueue(container: container, foreground: false)
-        let wiki = WikiCoordinator(modelContext: context, appSettings: settings, jobQueue: jobs)
         let knowledge = KnowledgeCompilationCoordinator(queue: jobs, settings: settings)
         let knowledgeSettings = KnowledgeSettingsCoordinator(compilation: knowledge)
         let reviewPrompt = ReviewPromptCoordinator()
@@ -107,7 +105,6 @@ final class AppComposition {
             modelContext: context,
             appSettings: settings,
             semanticIndexCoordinator: semanticIndex,
-            wikiCoordinator: wiki,
             knowledgeCoordinator: knowledge,
             reviewPrompt: reviewPrompt
         )
@@ -117,7 +114,6 @@ final class AppComposition {
             summaries: SummaryViewModel(modelContext: context, appSettings: settings, reviewPrompt: reviewPrompt),
             playbackEnhancement: PlaybackEnhancementViewModel(modelContext: context),
             semanticIndex: semanticIndex,
-            wiki: wiki,
             knowledgeJobs: jobs,
             knowledge: knowledge,
             knowledgeSettings: knowledgeSettings,

@@ -21,14 +21,14 @@ struct ChatToolTelemetryTests {
             ChatTranscriptPage(passages: [], total: 0)
         }
         func readSummary(meetingID: UUID) async throws -> String? { text }
-        func readWiki(meetingID: UUID) async throws -> String? { nil }
         func listAttachments(meetingID: UUID) async throws -> [ChatSourceAttachment] { [] }
         func readAttachment(meetingID: UUID, attachmentID: UUID) async throws -> String? { nil }
     }
 
     @Test func listingAndSearchReportExactPreviewLoss() async throws {
         let reader = Reader()
-        let tools = ChatSourceTools.make(reader: reader, allowedMeetingIDs: [reader.id], includeWikis: false)
+        let tools = ChatSourceTools.make(reader: reader, allowedMeetingIDs: [reader.id],
+                                         scope: ChatSourceScope(kind: .library))
         let listing = try #require(tools.first { $0.spec.name == "list_sources" })
         let metadata = try await listing.execute(.object([:]))
         #expect(metadata.metrics[.omittedScalars] == 1_300)
@@ -43,7 +43,8 @@ struct ChatToolTelemetryTests {
 
     @Test func sourceTextPagesRespectBytesAndRecoverAllContent() async throws {
         let reader = Reader()
-        let tools = ChatSourceTools.make(reader: reader, allowedMeetingIDs: [reader.id], includeWikis: false)
+        let tools = ChatSourceTools.make(reader: reader, allowedMeetingIDs: [reader.id],
+                                         scope: ChatSourceScope(kind: .library))
         let tool = try #require(tools.first { $0.spec.name == "read_summary" })
         var recovered = ""
         var offset = 0

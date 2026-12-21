@@ -31,7 +31,8 @@ struct ChatContractFixtureTests {
         #expect(scope.parts == [.summary, .attachments, .knowledge])
         #expect(scope.parts(for: selected) == [.transcript, .knowledge])
         #expect(scope.parts(for: excluded).isEmpty)
-        #expect(fixture.legacyWikiScope.parts == ChatSourceScope.defaultParts.union([.wiki]))
+        // The legacy wiki selection reads as the defaults: the per-meeting article was removed.
+        #expect(fixture.legacyWikiScope.parts == ChatSourceScope.defaultParts)
         #expect(try JSONDecoder().decode([ChatSourceScope].self, from: JSONEncoder().encode(fixture.scopes)) == fixture.scopes)
     }
 

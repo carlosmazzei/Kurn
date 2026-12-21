@@ -20,7 +20,7 @@ struct AppSettingsKnowledgeControlsTests {
         #expect(restored.knowledgeControls?.excludedMeetingIDs == controls.excludedMeetingIDs)
         #expect(restored.knowledgeControls?.automaticCompilation == true)
         #expect(restored.knowledgeProvider == .appleOnDevice && restored.aiProvider == .openAI)
-        #expect(!restored.knowledgeEnabled && !restored.wikiEnabled)
+        #expect(!restored.knowledgeEnabled)
     }
 
     @Test func corruptedWrongTypeAndFutureControlsRemainUnreadableUntilExplicitReset() throws {

@@ -44,8 +44,7 @@ struct WhisperProgressTests {
     @Test func postTranscriptionWorkHasDistinctUserFacingPhases() {
         let phases: [PostTranscriptionPhase] = [
             .generatingTitle,
-            .indexing,
-            .generatingWiki
+            .indexing
         ]
         let names = phases.map(\.displayName)
 

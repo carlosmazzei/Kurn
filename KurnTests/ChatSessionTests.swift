@@ -5,7 +5,7 @@
 //  Exercises `ChatSession` against a real in-memory `ModelContainer`: the
 //  per-meeting vs. library-wide scope, cascade delete with its meeting, the
 //  JSON `turns` round trip (usage included), and the title
-//  derivation helper — the same shape `WikiArticleTests` uses for its model.
+//  derivation helper.
 //
 
 import Foundation

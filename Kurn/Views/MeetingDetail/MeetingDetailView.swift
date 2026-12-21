@@ -35,10 +35,6 @@ struct MeetingDetailView: View {
     /// Shared by all detail screens so a long enhancement remains observable
     /// across back-navigation instead of being orphaned with the old view.
     @Environment(PlaybackEnhancementViewModel.self) var enhancement
-    /// Shared, app-wide wiki coordinator (injected from `KurnApp`), so the
-    /// overflow menu's "Generate/Regenerate Wiki" reuses the same instance
-    /// the post-transcription pipeline and Settings → Wiki already drive.
-    @Environment(WikiCoordinator.self) var wiki
     /// Explicit per-meeting knowledge compiles ("Update knowledge"); the tab's
     /// progress row reads `progress(for:)` off the same coordinator.
     @Environment(KnowledgeCompilationCoordinator.self) var knowledgeCompilation
@@ -103,9 +99,6 @@ struct MeetingDetailView: View {
     @State var attachments = MeetingAttachmentsViewModel()
     /// Not `private` — `MeetingDetailToolbar.swift` needs it.
     @State var showingEdit = false
-    /// Retains the article sheet shortcut alongside the opt-in inline content. Not `private` —
-    /// `MeetingDetailToolbar.swift` needs it.
-    @State var showingWiki = false
     /// Opened from a transcription failure the large-transfer policy caused,
     /// so the cellular / Low Data Mode switches are one tap from the error.
     /// Also the Transcript tab's "Transcription settings" link, so it is not
@@ -250,11 +243,6 @@ struct MeetingDetailView: View {
             .sheet(isPresented: $showingEdit) {
                 NavigationStack { MeetingFormView(meeting: meeting) }
             }
-            .sheet(isPresented: $showingWiki) {
-                if let article = meeting.wikiArticle {
-                    NavigationStack { MeetingWikiView(article: article) }
-                }
-            }
             .sheet(item: $shareItem) { item in ActivityView(items: item.urls) }
             .sheet(item: $presentedPhoto) { photo in
                 PhotoViewerView(photo: photo, onDelete: { deletePhoto(photo) })
@@ -302,10 +290,6 @@ struct MeetingDetailView: View {
                 }
             }
             .errorAlert($autoTagError)
-            .errorAlert(Binding(get: { wiki.lastError }, set: { wiki.lastError = $0 }),
-                onRetry: wiki.lastErrorMeetingID == meeting.id ? {
-                    Task { await wiki.generate(meeting, trigger: .explicit, force: true) }
-                } : nil)
             .errorAlert($actionError)
             .errorAlert(Binding(get: { summaries?.error }, set: { summaries?.error = $0 }))
             .errorAlert(Binding(get: { transcription?.error }, set: { transcription?.error = $0 }))
@@ -394,11 +378,10 @@ struct MeetingDetailView: View {
         case .knowledge:
             if settings.knowledgeEnabled {
                 MeetingKnowledgeView(meeting: meeting, state: meetingKnowledge.presentation(for: meeting.id),
-                    isGeneratingArticle: isGeneratingWiki,
-                    canGenerateArticle: canGenerateWiki, generatesLocally: settings.wikiGenerationProvider.kind == .appleOnDevice, onRefresh: {
+                    canUpdate: canUpdateKnowledge, onRefresh: {
                         meetingKnowledge.invalidate()
                         knowledgeRefresh += 1
-                    }, onOpenPage: { showingWiki = true }, onSeek: seekEvidence)
+                    }, onSeek: seekEvidence)
             }
         }
     }

@@ -41,7 +41,6 @@ final class LibraryChatSourceReader: ChatSourceReader {
             return ChatSource(id: meeting.id, title: meeting.title, date: meeting.createdAt, duration: meeting.totalDuration,
                               tags: meeting.tags.map(\.name), folder: meeting.folder?.name,
                               availability: ChatSourceAvailability(summary: parts.contains(.summary) && meeting.latestSummary != nil,
-                                                                   wiki: parts.contains(.wiki) && meeting.wikiArticle != nil,
                                                                    attachments: parts.contains(.attachments) && !meeting.attachments.isEmpty))
         }
     }
@@ -74,11 +73,6 @@ final class LibraryChatSourceReader: ChatSourceReader {
     func readSummary(meetingID: UUID) async throws -> String? {
         guard scope.parts(for: meetingID).contains(.summary), let summary = try meeting(meetingID)?.latestSummary else { return nil }
         return SummaryService.markdownText(from: summary.sections)
-    }
-
-    func readWiki(meetingID: UUID) async throws -> String? {
-        guard scope.parts(for: meetingID).contains(.wiki) else { return nil }
-        return try meeting(meetingID)?.wikiArticle?.bodyMarkdown
     }
 
     func listAttachments(meetingID: UUID) async throws -> [ChatSourceAttachment] {

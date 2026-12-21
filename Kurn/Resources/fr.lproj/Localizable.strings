@@ -418,7 +418,6 @@
 "phase.correcting_progress" = "Correction de la transcription… %d %%";
 "post_phase.generating_title" = "Génération du titre…";
 "post_phase.indexing" = "Indexation de la transcription…";
-"post_phase.generating_wiki" = "Génération du wiki…";
 "phase.knowledge.reading" = "Lecture de la transcription";
 "phase.knowledge.extracting" = "Extraction des faits · enregistrement %1$d sur %2$d";
 "phase.knowledge.checking" = "Vérification des faits";
@@ -800,7 +799,6 @@
 /* Semantic search & chat */
 "error.embedding_unavailable" = "La recherche sémantique sur l'appareil est indisponible : %@";
 "error.semantic_index" = "Impossible de créer l'index sémantique : %@";
-"error.wiki_generation" = "Impossible de créer le wiki de la réunion : %@";
 "error.wiki_deferred.feature_disabled" = "La génération du wiki est désactivée.";
 "error.wiki_deferred.provider_unavailable" = "Le fournisseur de wiki choisi n'est pas disponible. Configurez-le dans Fournisseurs.";
 "error.wiki_deferred.provider_blocked" = "Le fournisseur est temporairement indisponible après des échecs répétés. Réessayez.";
@@ -813,7 +811,6 @@
 "error.wiki_deferred.no_transcript" = "Il n'y a pas encore de transcription à partir de laquelle créer une page.";
 "error.wiki_deferred.last_attempt_failed" = "La dernière tentative a échoué.";
 "knowledge.last_attempt_failed" = "Dernière tentative échouée : %@";
-"error.wiki_unavailable" = "Le wiki de la réunion n'est pas encore prêt. Réessayez une fois sa génération terminée.";
 "error.title_generation" = "Impossible de générer le titre de la réunion : %@";
 "error.embedding_no_model" = "Aucun modèle d'embedding sur l'appareil n'est disponible pour cet appareil.";
 "error.embedding_no_assets" = "Impossible de télécharger le modèle de langue sur l'appareil.";
@@ -862,31 +859,13 @@
 "settings.group.system" = "Système";
 "settings.pipeline_advanced" = "Pipeline avancé";
 "settings.version" = "Version";
-"settings.wiki_title" = "Wiki des réunions";
-"settings.wiki" = "Créer le wiki des réunions";
-"settings.wiki_articles" = "Articles du wiki";
-"settings.wiki_generate_missing" = "Générer les Manquants";
-"settings.wiki_generating_missing" = "Génération des Manquants…";
-"settings.wiki_rebuild" = "Tout Recréer";
-"settings.wiki_rebuilding" = "Recréation de Tout…";
-"settings.wiki_bulk_progress" = "%1$d sur %2$d réunions";
-"settings.wiki_clear" = "Effacer le wiki";
-"settings.wiki_footer" = "Crée un article condensé par réunion, à l’aide de votre fournisseur d’IA. Désactivé par défaut.";
-"settings.wiki_section_footer" = "« Générer les Manquants » ne crée que les articles qui n'existent pas encore ; « Tout Recréer » régénère tous les articles, y compris ceux déjà à jour.";
-"settings.wiki_needs_key" = "Ajoutez une clé d'API pour votre fournisseur de résumé afin de créer le wiki des réunions.";
 "settings.correction_title" = "Correction par IA";
 "settings.correction" = "Corriger les erreurs de transcription";
 "settings.correction_footer" = "Utilise votre fournisseur d'IA de résumé après la transcription. Il relit d'abord la transcription pour identifier le sujet de la réunion et les mots qui n'y correspondent pas, puis corrige l'orthographe, la ponctuation et les mots mal compris dans les passages incertains ou signalés, en ne gardant que les modifications qui ressemblent à ce qui a été dit. Désactivé par défaut — cela effectue des appels dans le cloud et peut prendre plus de temps.";
 "settings.correction_needs_key" = "Ajoutez une clé d'API pour votre fournisseur de résumé afin d'activer la correction par IA.";
-"detail.wiki.view" = "Voir le wiki";
-"detail.wiki.generate" = "Générer le wiki";
-"detail.wiki.regenerate" = "Régénérer le wiki";
-"detail.wiki.generating" = "Génération du wiki…";
 "detail.title.generate" = "Générer le Titre";
 "detail.title.regenerate" = "Régénérer le Titre";
 "detail.title.generating" = "Génération du Titre…";
-"detail.wiki.title" = "Wiki de la réunion";
-"detail.wiki.updated" = "Mis à jour le %@";
 
 /* Documents générés */
 "documents.title" = "Documents";
@@ -993,7 +972,6 @@
 "read_aloud.pause" = "Pause";
 "read_aloud.resume" = "Reprendre";
 "read_aloud.kind.summary" = "Résumé";
-"read_aloud.kind.wiki" = "Wiki de la réunion";
 "read_aloud.kind.document" = "Document";
 "settings.read_aloud.title" = "Lecture à voix haute";
 "settings.read_aloud.voice_section" = "Voix";
@@ -1005,8 +983,8 @@
 "settings.read_aloud.cloud_footer" = "Le texte lu est envoyé à %@ pour générer la voix. L'audio est lu depuis la mémoire et n'est jamais enregistré.";
 "settings.read_aloud.speed" = "Vitesse";
 "settings.read_aloud.preview" = "Aperçu";
-"settings.read_aloud.preview_footer" = "La lecture à voix haute est disponible pour les résumés, les articles du wiki des réunions et les documents générés.";
-"settings.read_aloud.sample" = "Voici comment vos résumés, articles du wiki et documents sonneront lorsqu'ils seront lus à voix haute.";
+"settings.read_aloud.preview_footer" = "La lecture à voix haute est disponible pour les résumés et les documents générés.";
+"settings.read_aloud.sample" = "Voici comment vos résumés et documents sonneront lorsqu'ils seront lus à voix haute.";
 
 /* Security-sensitive change re-authentication and automatic cloud titles */
 "auth.sensitive_change_reason" = "Confirmez votre identité pour modifier ce réglage de sécurité.";
@@ -1049,12 +1027,10 @@
 "chat.sources.custom" = "Éléments personnalisés";
 "chat.sources.search" = "Rechercher des réunions";
 "chat.sources.library.detail" = "Toutes les réunions transcrites";
-"chat.sources.wiki_disabled" = "Activez le Wiki dans les réglages pour l’inclure dans Demander.";
 "chat.sources.validation.meetings" = "Sélectionnez au moins une réunion transcrite.";
 "chat.sources.validation.parts" = "Sélectionnez au moins un élément de source activé.";
 "chat.sources.part.transcript" = "Transcription";
 "chat.sources.part.summary" = "Résumé";
-"chat.sources.part.wiki" = "Wiki";
 "chat.sources.part.knowledge" = "Wiki";
 "chat.sources.part.attachments" = "Pièces jointes";
 "chat.sources.parts.none" = "Aucun élément";
@@ -1663,9 +1639,7 @@
 "knowledge.settings.cloud_cost" = "Le traitement envoie ces transcriptions à %@ ; des frais du fournisseur s’appliquent.";
 "knowledge.settings.scope" = "Périmètre et exclusions";
 "knowledge.settings.automatic_detail" = "La compilation automatique concerne les futures transcriptions. Activer Wiki ne traite pas les anciennes réunions. Les travaux autorisés en attente peuvent reprendre ; utilisez Suspendre pour les arrêter.";
-"knowledge.settings.wiki_writer" = "Rédaction du Wiki";
 "knowledge.settings.same_as_summaries" = "Identique aux résumés (%@)";
-"knowledge.settings.wiki_writer_detail" = "Les mises à jour automatiques du Wiki envoient chaque nouvelle transcription à ce fournisseur ; l’autorisation Automatique est requise dans Confidentialité et cloud.";
 "knowledge.settings.choose" = "Choisir les réunions";
 "knowledge.settings.recompile" = "Recompiler les wiki existantes";
 "knowledge.settings.preview" = "Aperçu de la compilation";
@@ -1685,7 +1659,7 @@
 "knowledge.settings.coverage_counts" = "Segments examinés : %d sur %d";
 "knowledge.settings.coverage_detail" = "La couverture mesure les segments de transcription examinés, pas la précision sémantique ni le rappel.";
 "knowledge.settings.delete" = "Supprimer Wiki";
-"knowledge.settings.delete_detail" = "Toutes les entités, affirmations, citations, révisions et pages enregistrées compilées à partir de vos réunions seront supprimées de cet appareil. Les réunions, transcriptions, articles wiki des réunions et vos réglages Wiki sont conservés, et vous pourrez recompiler plus tard.";
+"knowledge.settings.delete_detail" = "Toutes les entités, affirmations, citations, révisions et pages enregistrées compilées à partir de vos réunions seront supprimées de cet appareil. Les réunions, transcriptions, résumés et vos réglages Wiki sont conservés, et vous pourrez recompiler plus tard.";
 "knowledge.settings.delete_footer" = "Supprime uniquement le Wiki compilé. Supprimer une réunion ou un enregistrement supprime aussi tout ce que Wiki en a compilé.";
 "knowledge.settings.deleted" = "Wiki a été supprimé.";
 "knowledge.settings.delete_failed" = "Wiki n’a pas pu être entièrement supprimé. La suppression se terminera automatiquement à la prochaine ouverture de l’app.";
@@ -1709,7 +1683,6 @@
 "privacy.cloud.revoke_text_detail" = "Les titres automatiques, le Wiki et la correction sont désactivés pour ce fournisseur. L’envoi audio pour la transcription cloud ne change pas ; désactivez-le séparément. Demander un résumé ou une réponse dans Demander fonctionne toujours.";
 "privacy.cloud.feature.transcription" = "Transcription cloud";
 "privacy.cloud.feature.title" = "Titres automatiques";
-"privacy.cloud.feature.wiki" = "Wiki des réunions";
 "privacy.cloud.feature.correction" = "Correction de la transcription";
 "privacy.cloud.feature.knowledge" = "Wiki";
 "privacy.cloud.revoke_all" = "Retirer toutes les autorisations";
@@ -1720,8 +1693,6 @@
 /* G1 destructive action confirmations */
 "detail.attachments.delete_confirm.title" = "Supprimer le document ?";
 "detail.attachments.delete_confirm.message" = "« %@ » sera définitivement supprimé de cette réunion.";
-"settings.wiki_clear_confirm.title" = "Effacer tous les articles du wiki ?";
-"settings.wiki_clear_confirm.message" = "Tous les articles wiki des réunions générés seront supprimés de cet appareil. Les régénérer appelle votre fournisseur d’IA configuré et peut entraîner des frais.";
 "settings.semantic_clear_confirm.title" = "Effacer l’index de recherche sémantique ?";
 "settings.semantic_clear_confirm.message" = "L’index local de recherche sémantique sera supprimé. Vous pouvez le reconstruire sur cet appareil à tout moment sans supprimer vos réunions.";
 /* Folder icon accessibility labels */
@@ -1747,7 +1718,7 @@
 "meetings.empty.filtered.title" = "Aucune réunion ne correspond";
 "meetings.empty.filtered.subtitle" = "Modifiez les filtres ou les options ci-dessus.";
 "meetings.delete.confirm_titled" = "Supprimer « %@ » ?";
-"meetings.delete.message" = "L'enregistrement, la transcription, les résumés et la page wiki de cette réunion seront effacés de cet appareil.";
+"meetings.delete.message" = "L'enregistrement, la transcription et les résumés de cette réunion seront effacés de cet appareil.";
 "meetings.bulk_delete.action" = "Supprimer %d";
 "meetings.quick.all" = "Toutes";
 "meetings.quick.favorites" = "Favorites";
@@ -1810,7 +1781,6 @@
 "detail.recording.add" = "Ajouter un enregistrement";
 "detail.attachments.reading" = "Lecture de « %@ »…";
 "detail.read_aloud.title" = "Lecture du résumé";
-"detail.read_aloud.wiki_title" = "Lecture du wiki";
 "read_aloud.progress_named" = "Paragraphe %1$d sur %2$d";
 "read_aloud.voice.device" = "Voix de l'appareil";
 "detail.voice" = "Voix";
@@ -1865,8 +1835,6 @@
 "detail.knowledge.no_page_detail" = "Générez un wiki à partir de la transcription de cette réunion.";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
 "detail.knowledge.facts_title" = "Wiki de cette réunion";
-"detail.knowledge.page_written" = "Wiki · rédigé %@";
-"detail.wiki.writing" = "Rédaction du wiki de la réunion · %@";
 "knowledge.entity_kind.topic" = "Sujet";
 "knowledge.entity_kind.project" = "Projet";
 "knowledge.entity_kind.initiative" = "Initiative";
@@ -1937,7 +1905,6 @@
 "knowledge.settings.wiki_about" = "L'IA lit les transcriptions et tient des pages sur les personnes, projets et décisions, chaque fait avec la ligne d'où il vient.";
 "knowledge.settings.section_write" = "Rédiger avec";
 "knowledge.settings.section_meetings" = "Quelles réunions";
-"knowledge.settings.section_meeting_pages" = "Pages des réunions";
 "settings.provider_status.on_device" = "Sur l'appareil · sans clé";
 "settings.provider_status.key_saved" = "Clé enregistrée";
 "settings.provider_status.no_key" = "Pas de clé";
@@ -2009,7 +1976,6 @@
 "recorder.mic.builtin_forced_hint" = "L’option Toujours utiliser le micro de l’iPhone est activée dans Réglages";
 "knowledge.update.title" = "Mise à jour du Wiki";
 "knowledge.update.failed_title" = "La mise à jour du Wiki a échoué";
-"detail.wiki.failed_title" = "La génération du wiki a échoué";
 "knowledge.updated.discarded.one" = "%d écarté";
 "knowledge.updated.discarded.other" = "%d écartés";
 
@@ -2032,7 +1998,6 @@
 "operation.step.writing_page" = "Rédaction de la page";
 "operation.progress.count" = "%1$d sur %2$d";
 "operation.outcome.succeeded" = "Terminé";
-"operation.outcome.succeeded.wiki_generation" = "Page prête";
 "operation.outcome.up_to_date" = "Déjà à jour";
 "operation.outcome.partial" = "Partiellement terminé (%@)";
 "operation.outcome.failed" = "Non terminé";
@@ -2046,11 +2011,9 @@
 "operation.batch.not_done" = "%d non terminé(s)";
 "operation.batch.stopped" = "Arrêté après %1$d sur %2$d";
 "operation.batch.untitled" = "Réunion sans titre";
-"operation.batch.retry" = "Réessayer celles non terminées";
 "operation.batch.more" = "et %d de plus";
 "post_result.title" = "Titre";
 "post_result.index" = "Index";
-"post_result.page" = "Wiki";
 "post_result.knowledge" = "Connaissances";
 "post_result.ok" = "✓";
 "post_result.failed" = "✗";
@@ -2098,7 +2061,6 @@
 "knowledge.settings.pages_detail" = "Reconstruire les pages enregistrées refait les pages de ces réunions à partir de ce qui est déjà compilé. La couverture indique la part de chaque transcription lue.";
 "knowledge.settings.section_more" = "Liens et export";
 "knowledge.settings.export_footer" = "Permet d’enregistrer le Wiki en fichier JSON. Désactivé, il ne quitte pas l’app.";
-"knowledge.settings.meeting_pages_note" = "Facultatif. Ce sont de courts résumés écrits de chaque réunion que Ask peut lire. Ils sont distincts du Wiki ci-dessus, construit directement à partir des transcriptions, qui n'en a pas besoin.";
 
 "recorder.alert.paused.title" = "Enregistrement en pause";
 "recorder.alert.paused.body" = "Le système a arrêté le microphone. Ouvrez Kurn pour continuer l’enregistrement.";

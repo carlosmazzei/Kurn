@@ -96,7 +96,7 @@ struct MeetingAskSheet: View {
 
     private var subtitle: String {
         if let meeting {
-            let key = settings.knowledgeEnabled && settings.wikiEnabled
+            let key = settings.knowledgeEnabled
                 ? "chat.ask.subtitle.meeting"
                 : "chat.ask.subtitle.meeting.no_wiki"
             return String(format: NSLocalizedString(key, comment: "Ask subtitle"), meeting.title)

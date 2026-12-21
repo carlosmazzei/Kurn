@@ -5,15 +5,9 @@ import KurnCore
 /// Read-only tools with a fixed authorization snapshot and bounded JSON responses.
 public enum ChatSourceTools {
     public static func make(reader: any ChatSourceReader, allowedMeetingIDs: Set<UUID>,
-                            includeWikis: Bool) -> [AgentTool] {
-        make(reader: reader, allowedMeetingIDs: allowedMeetingIDs,
-             scope: ChatSourceScope(kind: .library, includeWikis: includeWikis))
-    }
-
-    public static func make(reader: any ChatSourceReader, allowedMeetingIDs: Set<UUID>,
                             scope: ChatSourceScope) -> [AgentTool] {
         let parts = Dictionary(uniqueKeysWithValues: allowedMeetingIDs.map { ($0, scope.parts(for: $0)) })
-        let names = ["list_sources", "search", "read_transcript", "read_summary", "read_attachment", "read_wiki"]
+        let names = ["list_sources", "search", "read_transcript", "read_summary", "read_attachment"]
             .filter { name in
                 guard let part = part(for: name) else { return true }
                 return parts.values.contains { $0.contains(part) }
@@ -39,7 +33,6 @@ public enum ChatSourceTools {
         switch name {
         case "search", "read_transcript": .transcript
         case "read_summary": .summary
-        case "read_wiki": .wiki
         case "read_attachment": .attachments
         default: nil
         }
@@ -160,8 +153,6 @@ public enum ChatSourceTools {
                                                       offset: params.offset, textOffset: textOffset)
         case "read_summary":
             return try textPage(await reader.readSummary(meetingID: id), params: params)
-        case "read_wiki":
-            return try textPage(await reader.readWiki(meetingID: id), params: params)
         default:
             let attachments = try await reader.listAttachments(meetingID: id)
             guard params.values["attachmentID"] != nil else {
@@ -186,7 +177,6 @@ public enum ChatSourceTools {
             switch part {
             case .transcript: return true
             case .summary: return source.hasSummary
-            case .wiki: return source.hasWiki
             case .attachments: return source.hasAttachments
             case .knowledge: return false
             }

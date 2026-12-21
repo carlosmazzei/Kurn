@@ -4,9 +4,7 @@ import KurnKnowledge
 
 extension AppSettings {
     /// The Knowledge Engine's feature flag (CLAUDE.md, "Knowledge Engine
-    /// decisions"). **Off by default and separate from `wikiEnabled`**:
-    /// consenting to a per-meeting wiki never authorizes compiling knowledge
-    /// across meetings. While it is off, `KnowledgePolicyEvaluator` refuses
+    /// decisions"). **Off by default**: while it is off, `KnowledgePolicyEvaluator` refuses
     /// every Knowledge operation, local or remote.
     ///
     /// Stored in `UserDefaults` like the other toggles, and made observable by

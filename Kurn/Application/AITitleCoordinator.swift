@@ -14,15 +14,13 @@ final class AITitleCoordinator {
     private let providerCircuitBreaker: ProviderCircuitBreaker
     private let isProviderUsable: ProviderFactory.UsabilityCheck
 
-    /// Meetings whose title is being (re)generated, mirroring
-    /// `WikiCoordinator.generatingMeetingIDs` — lets a view show progress and
+    /// Meetings whose title is being (re)generated — lets a view show progress and
     /// coalesces a repeat request for the same meeting instead of racing it.
     private(set) var generatingMeetingIDs: Set<UUID> = []
 
     /// Most recent failure from an *explicit* run, for a view to surface via
     /// `.errorAlert`. Never set by an automatic background failure — see
-    /// `generateTitle`'s catch block — the same contract
-    /// `WikiCoordinator.lastError` has.
+    /// `generateTitle`'s catch block.
     var lastError: AppError?
 
     /// `isProviderUsable` is the Keychain/on-device check; tests replace it

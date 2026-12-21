@@ -418,7 +418,6 @@
 "phase.correcting_progress" = "Corrigiendo transcripción… %d%%";
 "post_phase.generating_title" = "Generando título…";
 "post_phase.indexing" = "Indexando transcripción…";
-"post_phase.generating_wiki" = "Generando wiki…";
 "phase.knowledge.reading" = "Leyendo la transcripción";
 "phase.knowledge.extracting" = "Extrayendo hechos · grabación %1$d de %2$d";
 "phase.knowledge.checking" = "Comprobando los hechos";
@@ -800,7 +799,6 @@
 /* Semantic search & chat */
 "error.embedding_unavailable" = "La búsqueda semántica en el dispositivo no está disponible: %@";
 "error.semantic_index" = "No se pudo crear el índice semántico: %@";
-"error.wiki_generation" = "No se pudo crear la wiki de la reunión: %@";
 "error.wiki_deferred.feature_disabled" = "La generación de wiki está desactivada.";
 "error.wiki_deferred.provider_unavailable" = "El proveedor de wiki seleccionado no está disponible. Configúralo en Proveedores.";
 "error.wiki_deferred.provider_blocked" = "El proveedor no está disponible temporalmente tras varios fallos. Inténtalo de nuevo.";
@@ -813,7 +811,6 @@
 "error.wiki_deferred.no_transcript" = "Todavía no hay una transcripción con la que crear una página.";
 "error.wiki_deferred.last_attempt_failed" = "El último intento falló.";
 "knowledge.last_attempt_failed" = "El último intento falló: %@";
-"error.wiki_unavailable" = "La wiki de la reunión aún no está lista. Inténtalo de nuevo cuando termine de generarse.";
 "error.title_generation" = "No se pudo generar el título de la reunión: %@";
 "error.embedding_no_model" = "No hay ningún modelo de embeddings disponible en este dispositivo.";
 "error.embedding_no_assets" = "No se pudo descargar el modelo de lenguaje en el dispositivo.";
@@ -862,31 +859,13 @@
 "settings.group.system" = "Sistema";
 "settings.pipeline_advanced" = "Pipeline avanzado";
 "settings.version" = "Versión";
-"settings.wiki_title" = "Wiki de reuniones";
-"settings.wiki" = "Crear wiki de reuniones";
-"settings.wiki_articles" = "Artículos de la wiki";
-"settings.wiki_generate_missing" = "Generar Faltantes";
-"settings.wiki_generating_missing" = "Generando Faltantes…";
-"settings.wiki_rebuild" = "Recrear Todo";
-"settings.wiki_rebuilding" = "Recreando Todo…";
-"settings.wiki_bulk_progress" = "%1$d de %2$d reuniones";
-"settings.wiki_clear" = "Borrar wiki";
-"settings.wiki_footer" = "Crea un artículo condensado por reunión, usando tu proveedor de IA. Desactivado por defecto.";
-"settings.wiki_section_footer" = "\"Generar Faltantes\" solo crea los artículos que aún no existen; \"Recrear Todo\" regenera todos los artículos, incluidos los ya actualizados.";
-"settings.wiki_needs_key" = "Añade una clave de API para tu proveedor de resúmenes para crear la wiki de reuniones.";
 "settings.correction_title" = "Corrección con IA";
 "settings.correction" = "Corregir errores de transcripción";
 "settings.correction_footer" = "Usa tu proveedor de IA de resúmenes después de transcribir. Primero revisa la transcripción para identificar el tema de la reunión y las palabras que no encajan con él; luego corrige ortografía, puntuación y palabras mal entendidas en los pasajes inciertos o señalados, conservando solo los cambios que suenan como lo que se dijo. Desactivado de forma predeterminada: realiza llamadas en la nube y puede tardar más en finalizar.";
 "settings.correction_needs_key" = "Añade una clave de API para tu proveedor de resúmenes para activar la corrección con IA.";
-"detail.wiki.view" = "Ver wiki";
-"detail.wiki.generate" = "Generar wiki";
-"detail.wiki.regenerate" = "Regenerar wiki";
-"detail.wiki.generating" = "Generando wiki…";
 "detail.title.generate" = "Generar Título";
 "detail.title.regenerate" = "Regenerar Título";
 "detail.title.generating" = "Generando Título…";
-"detail.wiki.title" = "Wiki de la reunión";
-"detail.wiki.updated" = "Actualizada el %@";
 
 /* Documentos generados */
 "documents.title" = "Documentos";
@@ -993,7 +972,6 @@
 "read_aloud.pause" = "Pausar";
 "read_aloud.resume" = "Reanudar";
 "read_aloud.kind.summary" = "Resumen";
-"read_aloud.kind.wiki" = "Wiki de la reunión";
 "read_aloud.kind.document" = "Documento";
 "settings.read_aloud.title" = "Lectura en voz alta";
 "settings.read_aloud.voice_section" = "Voz";
@@ -1005,8 +983,8 @@
 "settings.read_aloud.cloud_footer" = "El texto que se lee se envía a %@ para generar la voz. El audio se reproduce desde la memoria y nunca se guarda.";
 "settings.read_aloud.speed" = "Velocidad";
 "settings.read_aloud.preview" = "Vista previa";
-"settings.read_aloud.preview_footer" = "La lectura en voz alta está disponible en resúmenes, artículos de la wiki de reuniones y documentos generados.";
-"settings.read_aloud.sample" = "Así sonarán tus resúmenes, artículos de la wiki y documentos cuando se lean en voz alta.";
+"settings.read_aloud.preview_footer" = "La lectura en voz alta está disponible en resúmenes y documentos generados.";
+"settings.read_aloud.sample" = "Así sonarán tus resúmenes y documentos cuando se lean en voz alta.";
 
 /* Security-sensitive change re-authentication and automatic cloud titles */
 "auth.sensitive_change_reason" = "Confirma tu identidad para cambiar este ajuste de seguridad.";
@@ -1049,12 +1027,10 @@
 "chat.sources.custom" = "Partes personalizadas";
 "chat.sources.search" = "Buscar reuniones";
 "chat.sources.library.detail" = "Todas las reuniones transcritas";
-"chat.sources.wiki_disabled" = "Activa la Wiki en Ajustes para incluirla en Preguntar.";
 "chat.sources.validation.meetings" = "Selecciona al menos una reunión transcrita.";
 "chat.sources.validation.parts" = "Selecciona al menos una parte de fuente habilitada.";
 "chat.sources.part.transcript" = "Transcripción";
 "chat.sources.part.summary" = "Resumen";
-"chat.sources.part.wiki" = "Wiki";
 "chat.sources.part.knowledge" = "Wiki";
 "chat.sources.part.attachments" = "Adjuntos";
 "chat.sources.parts.none" = "Ninguna parte";
@@ -1663,9 +1639,7 @@
 "knowledge.settings.cloud_cost" = "El procesamiento envía estas transcripciones a %@; se aplican tarifas del proveedor.";
 "knowledge.settings.scope" = "Ámbito y exclusiones";
 "knowledge.settings.automatic_detail" = "La compilación automática se aplica a futuras transcripciones. Activar Wiki no procesa reuniones antiguas. El trabajo pendiente autorizado puede continuar; usa Pausar para detenerlo.";
-"knowledge.settings.wiki_writer" = "Redactor del Wiki";
 "knowledge.settings.same_as_summaries" = "Igual que los resúmenes (%@)";
-"knowledge.settings.wiki_writer_detail" = "Las actualizaciones automáticas del Wiki envían cada nueva transcripción a este proveedor; necesita el permiso Automático en Privacidad y nube.";
 "knowledge.settings.choose" = "Elegir reuniones";
 "knowledge.settings.recompile" = "Recompilar Wiki existente";
 "knowledge.settings.preview" = "Vista previa de compilación";
@@ -1685,7 +1659,7 @@
 "knowledge.settings.coverage_counts" = "Segmentos examinados: %d de %d";
 "knowledge.settings.coverage_detail" = "La cobertura mide segmentos de transcripción examinados, no precisión semántica ni exhaustividad.";
 "knowledge.settings.delete" = "Eliminar Wiki";
-"knowledge.settings.delete_detail" = "Se eliminarán de este dispositivo todas las entidades, afirmaciones, citas, revisiones y páginas guardadas compiladas a partir de tus reuniones. Se conservan las reuniones, las transcripciones, los artículos wiki de las reuniones y tus ajustes de Wiki, y podrás volver a compilar más adelante.";
+"knowledge.settings.delete_detail" = "Se eliminarán de este dispositivo todas las entidades, afirmaciones, citas, revisiones y páginas guardadas compiladas a partir de tus reuniones. Se conservan las reuniones, las transcripciones, los resúmenes y tus ajustes de Wiki, y podrás volver a compilar más adelante.";
 "knowledge.settings.delete_footer" = "Solo elimina la Wiki compilado. Al eliminar una reunión o una grabación también se elimina todo lo que Wiki compiló a partir de ella.";
 "knowledge.settings.deleted" = "Se eliminó Wiki.";
 "knowledge.settings.delete_failed" = "No se pudo eliminar todo la Wiki. Terminará automáticamente la próxima vez que se abra la app.";
@@ -1709,7 +1683,6 @@
 "privacy.cloud.revoke_text_detail" = "Los títulos automáticos, la Wiki y la corrección se desactivan para este proveedor. El envío de audio para la transcripción en la nube no cambia; desactívalo por separado. Pedir un resumen o una respuesta en Preguntar sigue funcionando.";
 "privacy.cloud.feature.transcription" = "Transcripción en la nube";
 "privacy.cloud.feature.title" = "Títulos automáticos";
-"privacy.cloud.feature.wiki" = "Wiki de reuniones";
 "privacy.cloud.feature.correction" = "Corrección de la transcripción";
 "privacy.cloud.feature.knowledge" = "Wiki";
 "privacy.cloud.revoke_all" = "Quitar todos los permisos";
@@ -1720,8 +1693,6 @@
 /* G1 destructive action confirmations */
 "detail.attachments.delete_confirm.title" = "¿Eliminar documento?";
 "detail.attachments.delete_confirm.message" = "«%@» se eliminará permanentemente de esta reunión.";
-"settings.wiki_clear_confirm.title" = "¿Borrar todos los artículos de la wiki?";
-"settings.wiki_clear_confirm.message" = "Todos los artículos de la wiki de reuniones generados se eliminarán de este dispositivo. Regenerarlos llama a tu proveedor de IA configurado y puede generar cargos.";
 "settings.semantic_clear_confirm.title" = "¿Borrar el índice de búsqueda semántica?";
 "settings.semantic_clear_confirm.message" = "El índice local de búsqueda semántica se eliminará. Puedes reconstruirlo en este dispositivo en cualquier momento sin eliminar tus reuniones.";
 /* Folder icon accessibility labels */
@@ -1747,7 +1718,7 @@
 "meetings.empty.filtered.title" = "Ninguna reunión coincide";
 "meetings.empty.filtered.subtitle" = "Cambia los filtros o las opciones de arriba.";
 "meetings.delete.confirm_titled" = "¿Eliminar \"%@\"?";
-"meetings.delete.message" = "La grabación, la transcripción, los resúmenes y la página wiki de esta reunión se borrarán de este dispositivo.";
+"meetings.delete.message" = "La grabación, la transcripción y los resúmenes de esta reunión se borrarán de este dispositivo.";
 "meetings.bulk_delete.action" = "Eliminar %d";
 "meetings.quick.all" = "Todas";
 "meetings.quick.favorites" = "Favoritas";
@@ -1810,7 +1781,6 @@
 "detail.recording.add" = "Añadir grabación";
 "detail.attachments.reading" = "Leyendo «%@»…";
 "detail.read_aloud.title" = "Leyendo el resumen";
-"detail.read_aloud.wiki_title" = "Leyendo el wiki";
 "read_aloud.progress_named" = "Párrafo %1$d de %2$d";
 "read_aloud.voice.device" = "Voz del dispositivo";
 "detail.voice" = "Voz";
@@ -1865,8 +1835,6 @@
 "detail.knowledge.no_page_detail" = "Genera una wiki a partir de la transcripción de esta reunión.";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
 "detail.knowledge.facts_title" = "Wiki de esta reunión";
-"detail.knowledge.page_written" = "Wiki · escrita %@";
-"detail.wiki.writing" = "Escribiendo la wiki de la reunión · %@";
 "knowledge.entity_kind.topic" = "Tema";
 "knowledge.entity_kind.project" = "Proyecto";
 "knowledge.entity_kind.initiative" = "Iniciativa";
@@ -1937,7 +1905,6 @@
 "knowledge.settings.wiki_about" = "La IA lee las transcripciones y mantiene páginas sobre personas, proyectos y decisiones, cada hecho con la línea de donde vino.";
 "knowledge.settings.section_write" = "Escribir con";
 "knowledge.settings.section_meetings" = "Qué reuniones";
-"knowledge.settings.section_meeting_pages" = "Páginas de reuniones";
 "settings.provider_status.on_device" = "En el dispositivo · sin clave";
 "settings.provider_status.key_saved" = "Clave guardada";
 "settings.provider_status.no_key" = "Sin clave";
@@ -2009,7 +1976,6 @@
 "recorder.mic.builtin_forced_hint" = "La opción Usar siempre el micrófono del iPhone está activada en Ajustes";
 "knowledge.update.title" = "Actualizando Wiki";
 "knowledge.update.failed_title" = "La actualización de la Wiki falló";
-"detail.wiki.failed_title" = "La generación de la wiki falló";
 "knowledge.updated.discarded.one" = "%d descartado";
 "knowledge.updated.discarded.other" = "%d descartados";
 
@@ -2032,7 +1998,6 @@
 "operation.step.writing_page" = "Escribiendo la página";
 "operation.progress.count" = "%1$d de %2$d";
 "operation.outcome.succeeded" = "Listo";
-"operation.outcome.succeeded.wiki_generation" = "Página lista";
 "operation.outcome.up_to_date" = "Ya está actualizado";
 "operation.outcome.partial" = "Parcialmente completado (%@)";
 "operation.outcome.failed" = "No se completó";
@@ -2046,11 +2011,9 @@
 "operation.batch.not_done" = "%d no completado(s)";
 "operation.batch.stopped" = "Detenido tras %1$d de %2$d";
 "operation.batch.untitled" = "Reunión sin título";
-"operation.batch.retry" = "Reintentar las no completadas";
 "operation.batch.more" = "y %d más";
 "post_result.title" = "Título";
 "post_result.index" = "Índice";
-"post_result.page" = "Wiki";
 "post_result.knowledge" = "Conocimiento";
 "post_result.ok" = "✓";
 "post_result.failed" = "✗";
@@ -2098,7 +2061,6 @@
 "knowledge.settings.pages_detail" = "Reconstruir páginas guardadas rehace las páginas de estas reuniones con lo ya compilado. Cobertura muestra cuánto de cada transcripción se leyó.";
 "knowledge.settings.section_more" = "Vínculos y exportación";
 "knowledge.settings.export_footer" = "Permite guardar el Wiki como archivo JSON. Desactivado, no sale de la app.";
-"knowledge.settings.meeting_pages_note" = "Opcional. Son resúmenes escritos de cada reunión que Ask puede leer. Son independientes de la Wiki de arriba, que se crea directamente de las transcripciones, y esta no los necesita.";
 
 "recorder.alert.paused.title" = "Grabación en pausa";
 "recorder.alert.paused.body" = "El sistema detuvo el micrófono. Abre Kurn para seguir grabando.";

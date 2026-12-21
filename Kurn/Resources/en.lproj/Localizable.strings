@@ -418,7 +418,6 @@
 "phase.correcting_progress" = "Correcting transcript… %d%%";
 "post_phase.generating_title" = "Generating title…";
 "post_phase.indexing" = "Indexing transcript…";
-"post_phase.generating_wiki" = "Generating wiki…";
 "phase.knowledge.reading" = "Reading transcript";
 "phase.knowledge.extracting" = "Extracting facts · recording %1$d of %2$d";
 "phase.knowledge.checking" = "Checking facts";
@@ -800,7 +799,6 @@
 /* Semantic search & chat */
 "error.embedding_unavailable" = "On-device semantic search is unavailable: %@";
 "error.semantic_index" = "Could not build the semantic index: %@";
-"error.wiki_generation" = "Could not build the meeting wiki: %@";
 "error.wiki_deferred.feature_disabled" = "Wiki generation is off.";
 "error.wiki_deferred.provider_unavailable" = "The selected Wiki provider is not available. Configure it in Providers.";
 "error.wiki_deferred.provider_blocked" = "The provider is temporarily unavailable after repeated failures. Try again.";
@@ -813,7 +811,6 @@
 "error.wiki_deferred.no_transcript" = "There is no transcript to build a page from yet.";
 "error.wiki_deferred.last_attempt_failed" = "The last attempt failed.";
 "knowledge.last_attempt_failed" = "Last attempt failed: %@";
-"error.wiki_unavailable" = "The meeting wiki isn't ready yet. Try again after it finishes generating.";
 "error.title_generation" = "Could not generate the meeting title: %@";
 "error.embedding_no_model" = "No on-device embedding model is available for this device.";
 "error.embedding_no_assets" = "The on-device language model could not be downloaded.";
@@ -862,31 +859,13 @@
 "settings.group.system" = "System";
 "settings.pipeline_advanced" = "Advanced pipeline";
 "settings.version" = "Version";
-"settings.wiki_title" = "Meeting Wiki";
-"settings.wiki" = "Build meeting wiki";
-"settings.wiki_articles" = "Wiki articles";
-"settings.wiki_generate_missing" = "Generate Missing";
-"settings.wiki_generating_missing" = "Generating Missing…";
-"settings.wiki_rebuild" = "Rebuild All";
-"settings.wiki_rebuilding" = "Rebuilding All…";
-"settings.wiki_bulk_progress" = "%1$d of %2$d meetings";
-"settings.wiki_clear" = "Clear wiki";
-"settings.wiki_footer" = "Builds a condensed article per meeting, using your AI provider. Off by default.";
-"settings.wiki_section_footer" = "\"Generate Missing\" only builds articles that don't exist yet; \"Rebuild All\" regenerates every article, including ones already up to date.";
-"settings.wiki_needs_key" = "Add an API key for your summary provider to build the meeting wiki.";
 "settings.correction_title" = "AI Correction";
 "settings.correction" = "Correct transcription errors";
 "settings.correction_footer" = "Uses your summary AI provider after transcription. It first reviews the transcript to identify the meeting's topic and the words that don't fit it, then fixes spelling, punctuation and misheard words in uncertain or flagged passages, keeping only changes that sound like what was said. Off by default — it makes cloud calls and can take longer to finish.";
 "settings.correction_needs_key" = "Add an API key for your summary provider to enable AI correction.";
-"detail.wiki.view" = "View wiki";
-"detail.wiki.generate" = "Generate wiki";
-"detail.wiki.regenerate" = "Regenerate wiki";
-"detail.wiki.generating" = "Generating wiki…";
 "detail.title.generate" = "Generate Title";
 "detail.title.regenerate" = "Regenerate Title";
 "detail.title.generating" = "Generating Title…";
-"detail.wiki.title" = "Meeting wiki";
-"detail.wiki.updated" = "Updated %@";
 
 /* Generated documents */
 "documents.title" = "Documents";
@@ -993,7 +972,6 @@
 "read_aloud.pause" = "Pause";
 "read_aloud.resume" = "Resume";
 "read_aloud.kind.summary" = "Summary";
-"read_aloud.kind.wiki" = "Meeting wiki";
 "read_aloud.kind.document" = "Document";
 "settings.read_aloud.title" = "Read Aloud";
 "settings.read_aloud.voice_section" = "Voice";
@@ -1005,8 +983,8 @@
 "settings.read_aloud.cloud_footer" = "The text being read is sent to %@ to generate speech. The audio is played from memory and never saved.";
 "settings.read_aloud.speed" = "Speed";
 "settings.read_aloud.preview" = "Preview";
-"settings.read_aloud.preview_footer" = "Read aloud is available on summaries, meeting wiki articles and generated documents.";
-"settings.read_aloud.sample" = "This is how your summaries, wiki articles and documents will sound when read aloud.";
+"settings.read_aloud.preview_footer" = "Read aloud is available on summaries and generated documents.";
+"settings.read_aloud.sample" = "This is how your summaries and documents will sound when read aloud.";
 
 /* Security-sensitive change re-authentication and automatic cloud titles */
 "auth.sensitive_change_reason" = "Confirm it's you to change this security setting.";
@@ -1049,12 +1027,10 @@
 "chat.sources.custom" = "Custom parts";
 "chat.sources.search" = "Search meetings";
 "chat.sources.library.detail" = "All transcribed meetings";
-"chat.sources.wiki_disabled" = "Enable Wiki in Settings to include it in Ask.";
 "chat.sources.validation.meetings" = "Choose at least one transcribed meeting.";
 "chat.sources.validation.parts" = "Choose at least one enabled source part.";
 "chat.sources.part.transcript" = "Transcript";
 "chat.sources.part.summary" = "Summary";
-"chat.sources.part.wiki" = "Wiki";
 "chat.sources.part.knowledge" = "Wiki";
 "chat.sources.part.attachments" = "Attachments";
 "chat.sources.parts.none" = "No parts";
@@ -1663,9 +1639,7 @@
 "knowledge.settings.cloud_cost" = "Processing sends these transcripts to %@; provider fees apply.";
 "knowledge.settings.scope" = "Scope and exclusions";
 "knowledge.settings.automatic_detail" = "Automatic compilation applies to future transcriptions. Enabling Wiki does not process older meetings. Approved pending work may resume; use Pause to stop compilation.";
-"knowledge.settings.wiki_writer" = "Wiki writer";
 "knowledge.settings.same_as_summaries" = "Same as summaries (%@)";
-"knowledge.settings.wiki_writer_detail" = "Automatic Wiki updates send each new transcript to this provider; it needs the Automatic permission in Privacy & Cloud.";
 "knowledge.settings.choose" = "Choose meetings";
 "knowledge.settings.recompile" = "Recompile existing Wiki";
 "knowledge.settings.preview" = "Preview compilation";
@@ -1685,7 +1659,7 @@
 "knowledge.settings.coverage_counts" = "Examined segments: %d of %d";
 "knowledge.settings.coverage_detail" = "Coverage measures inspected transcript segments, not semantic accuracy or recall.";
 "knowledge.settings.delete" = "Delete Wiki";
-"knowledge.settings.delete_detail" = "Every entity, claim, quote, review and saved page compiled from your meetings will be removed from this device. Meetings, transcripts, meeting wiki articles and your Wiki settings are kept, and you can compile again later.";
+"knowledge.settings.delete_detail" = "Every entity, claim, quote, review and saved page compiled from your meetings will be removed from this device. Meetings, transcripts, summaries and your Wiki settings are kept, and you can compile again later.";
 "knowledge.settings.delete_footer" = "Removes the compiled Wiki only. Deleting a meeting or a recording also removes everything Wiki compiled from it.";
 "knowledge.settings.deleted" = "Wiki was deleted.";
 "knowledge.settings.delete_failed" = "Wiki could not be fully deleted. It will finish automatically the next time the app opens.";
@@ -1709,7 +1683,6 @@
 "privacy.cloud.revoke_text_detail" = "Automatic titles, Wiki, and correction are turned off for this provider. Audio upload for cloud transcription is not changed; turn it off separately. Asking for a summary or an Ask answer still works.";
 "privacy.cloud.feature.transcription" = "Cloud transcription";
 "privacy.cloud.feature.title" = "Automatic titles";
-"privacy.cloud.feature.wiki" = "Meeting wiki";
 "privacy.cloud.feature.correction" = "Transcript correction";
 "privacy.cloud.feature.knowledge" = "Wiki";
 "privacy.cloud.revoke_all" = "Remove all permissions";
@@ -1720,8 +1693,6 @@
 /* G1 destructive action confirmations */
 "detail.attachments.delete_confirm.title" = "Delete Document?";
 "detail.attachments.delete_confirm.message" = "“%@” will be permanently removed from this meeting.";
-"settings.wiki_clear_confirm.title" = "Clear All Wiki Articles?";
-"settings.wiki_clear_confirm.message" = "All generated meeting wiki articles will be removed from this device. Regenerating them calls your configured AI provider and may incur provider fees.";
 "settings.semantic_clear_confirm.title" = "Clear Semantic Search Index?";
 "settings.semantic_clear_confirm.message" = "The local semantic search index will be removed. You can rebuild it on this device at any time without deleting your meetings.";
 /* Folder icon accessibility labels */
@@ -1747,7 +1718,7 @@
 "meetings.empty.filtered.title" = "No meetings match";
 "meetings.empty.filtered.subtitle" = "Change the filters or the chips above.";
 "meetings.delete.confirm_titled" = "Delete \"%@\"?";
-"meetings.delete.message" = "The recording, transcript, summaries and wiki page of this meeting will be erased from this device.";
+"meetings.delete.message" = "The recording, transcript and summaries of this meeting will be erased from this device.";
 "meetings.bulk_delete.action" = "Delete %d";
 "meetings.quick.all" = "All";
 "meetings.quick.favorites" = "Favorites";
@@ -1810,7 +1781,6 @@
 "detail.recording.add" = "Add recording";
 "detail.attachments.reading" = "Reading “%@”…";
 "detail.read_aloud.title" = "Reading the summary";
-"detail.read_aloud.wiki_title" = "Reading the wiki";
 "read_aloud.progress_named" = "Paragraph %1$d of %2$d";
 "read_aloud.voice.device" = "Device voice";
 "detail.voice" = "Voice";
@@ -1865,8 +1835,6 @@
 "detail.knowledge.no_page_detail" = "Generate a wiki from this meeting’s transcript.";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
 "detail.knowledge.facts_title" = "Wiki from this meeting";
-"detail.knowledge.page_written" = "Wiki · written %@";
-"detail.wiki.writing" = "Writing the meeting wiki · %@";
 "knowledge.entity_kind.topic" = "Topic";
 "knowledge.entity_kind.project" = "Project";
 "knowledge.entity_kind.initiative" = "Initiative";
@@ -1937,7 +1905,6 @@
 "knowledge.settings.wiki_about" = "The AI reads the transcripts and keeps pages about people, projects and decisions, each fact with the line it came from.";
 "knowledge.settings.section_write" = "Write with";
 "knowledge.settings.section_meetings" = "Which meetings";
-"knowledge.settings.section_meeting_pages" = "Meeting pages";
 "settings.provider_status.on_device" = "On device · no key";
 "settings.provider_status.key_saved" = "Key saved";
 "settings.provider_status.no_key" = "No key";
@@ -2009,7 +1976,6 @@
 "recorder.mic.builtin_forced_hint" = "Always Use iPhone Microphone is on in Settings";
 "knowledge.update.title" = "Updating Wiki";
 "knowledge.update.failed_title" = "Wiki update failed";
-"detail.wiki.failed_title" = "Wiki generation failed";
 "knowledge.updated.discarded.one" = "%d discarded";
 "knowledge.updated.discarded.other" = "%d discarded";
 
@@ -2032,7 +1998,6 @@
 "operation.step.writing_page" = "Writing the page";
 "operation.progress.count" = "%1$d of %2$d";
 "operation.outcome.succeeded" = "Done";
-"operation.outcome.succeeded.wiki_generation" = "Page ready";
 "operation.outcome.up_to_date" = "Already up to date";
 "operation.outcome.partial" = "Partly done (%@)";
 "operation.outcome.failed" = "Didn't finish";
@@ -2046,11 +2011,9 @@
 "operation.batch.not_done" = "%d not done";
 "operation.batch.stopped" = "Stopped after %1$d of %2$d";
 "operation.batch.untitled" = "Untitled meeting";
-"operation.batch.retry" = "Retry the ones not done";
 "operation.batch.more" = "and %d more";
 "post_result.title" = "Title";
 "post_result.index" = "Indexing";
-"post_result.page" = "Wiki";
 "post_result.knowledge" = "Knowledge";
 "post_result.ok" = "✓";
 "post_result.failed" = "✗";
@@ -2098,7 +2061,6 @@
 "knowledge.settings.pages_detail" = "Rebuild saved pages redraws the pages of these meetings from what is already compiled. Coverage shows how much of each transcript was read.";
 "knowledge.settings.section_more" = "Links and export";
 "knowledge.settings.export_footer" = "Lets you save the Wiki as a JSON file. Off keeps it from leaving the app.";
-"knowledge.settings.meeting_pages_note" = "Optional. These are short written summaries of each meeting that Ask can read. They are separate from the Wiki above, which is built straight from the transcripts, and they are not needed for it.";
 
 "recorder.alert.paused.title" = "Recording paused";
 "recorder.alert.paused.body" = "The system stopped the microphone. Open Kurn to continue recording.";

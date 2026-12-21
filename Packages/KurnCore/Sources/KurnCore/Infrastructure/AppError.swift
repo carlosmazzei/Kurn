@@ -41,13 +41,11 @@ public enum AppError: LocalizedError, Identifiable {
     case logExportFailed(String)
     case embeddingUnavailable(String)
     case semanticIndexFailed(String)
-    case wikiGenerationFailed(String)
     /// An explicit wiki generation request was deferred or short-circuited
     /// before reaching the provider. The associated string is a
     /// closed-vocabulary reason code (`KnowledgeJobDeferred.Reason` raw value,
     /// or "no_transcript"/"last_attempt_failed"), never free text.
     case wikiGenerationDeferred(reason: String)
-    case wikiUnavailable
     case titleGenerationFailed(String)
     case summaryTranslationFailed(String)
     case onDeviceModelUnavailable(String)
@@ -112,9 +110,7 @@ public enum AppError: LocalizedError, Identifiable {
         case .logExportFailed: return "log_export"
         case .embeddingUnavailable: return "embedding"
         case .semanticIndexFailed: return "semantic_index"
-        case .wikiGenerationFailed: return "wiki_generation"
         case .wikiGenerationDeferred: return "wiki_generation_deferred"
-        case .wikiUnavailable: return "wiki_unavailable"
         case .titleGenerationFailed: return "title_generation"
         case .summaryTranslationFailed: return "summary_translation"
         case .onDeviceModelUnavailable: return "on_device_model_unavailable"
@@ -263,16 +259,6 @@ public enum AppError: LocalizedError, Identifiable {
             return String(
                 format: NSLocalizedString("error.semantic_index", comment: "Semantic indexing failed"),
                 detail
-            )
-        case .wikiGenerationFailed(let detail):
-            return String(
-                format: NSLocalizedString("error.wiki_generation", comment: "Wiki generation failed"),
-                detail
-            )
-        case .wikiUnavailable:
-            return NSLocalizedString(
-                "error.wiki_unavailable",
-                comment: "Meeting wiki is not ready yet"
             )
         case .wikiGenerationDeferred(let reason):
             let key: String

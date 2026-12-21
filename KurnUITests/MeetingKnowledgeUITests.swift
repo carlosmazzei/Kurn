@@ -36,7 +36,7 @@ final class MeetingKnowledgeUITests: XCTestCase {
         XCTAssertTrue(quote.waitForExistence(timeout: 5))
     }
 
-    func testKnowledgeContributionsAndInlineNotes() throws {
+    func testKnowledgeContributions() throws {
         continueAfterFailure = false
         let app = launch()
         openKnowledge(app)
@@ -45,20 +45,12 @@ final class MeetingKnowledgeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["knowledge.quote"].firstMatch.label.contains("Example portal"))
         try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
         capture(app, named: "knowledge-meeting-compact")
-        let pageRow = app.descendants(matching: .any)["knowledge.meetingPage"].firstMatch
-        let content = app.descendants(matching: .any)["knowledge.content"].firstMatch
-        for _ in 0..<4 where !pageRow.isHittable { content.swipeUp() }
-        XCTAssertTrue(pageRow.exists)
-        pageRow.tap()
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "The team reported")).firstMatch.waitForExistence(timeout: 5))
-        capture(app, named: "knowledge-meeting-notes")
-        app.buttons["Done"].firstMatch.tap()
+        // The per-meeting article was removed: no page row in the tab, no wiki items in the menu.
+        XCTAssertFalse(app.descendants(matching: .any)["knowledge.meetingPage"].firstMatch.exists)
         app.buttons["detail.more"].tap()
         XCTAssertTrue(app.buttons["Archive"].firstMatch.waitForExistence(timeout: 5))
-        // The page is a link row in the tab; View/Regenerate live in the menu.
-        XCTAssertTrue(app.buttons["knowledge.generateNotes"].exists)
-        XCTAssertTrue(app.buttons["View wiki"].firstMatch.exists)
-        XCTAssertTrue(app.buttons["Regenerate wiki"].firstMatch.exists)
+        XCTAssertFalse(app.buttons["View wiki"].firstMatch.exists)
+        XCTAssertFalse(app.buttons["Regenerate wiki"].firstMatch.exists)
     }
 
     func testKnowledgeAtAccessibilityTextSize() throws {

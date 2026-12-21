@@ -33,7 +33,6 @@ struct LibraryEraserTests {
         #expect(try context.fetchCount(FetchDescriptor<Speaker>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<Summary>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<SemanticChunk>()) == 0)
-        #expect(try context.fetchCount(FetchDescriptor<WikiArticle>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<MeetingPhoto>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<MeetingAttachment>()) == 0)
         #expect(try context.fetchCount(FetchDescriptor<ChatSession>()) == 0)
@@ -149,10 +148,6 @@ struct LibraryEraserTests {
         context.insert(SemanticChunk(
             meeting: meeting, recordingID: recording.id, text: "Salary discussion",
             startTime: 0, endTime: 5, speakerLabel: "Speaker 1", vector: [0.1, 0.2], modelIdentifier: "test"
-        ))
-        context.insert(WikiArticle(
-            meeting: meeting, bodyMarkdown: "Notes", meetingTitleSnapshot: meeting.title,
-            meetingDate: meeting.createdAt, sourceContentHash: "hash", generatorModelIdentifier: "test"
         ))
         context.insert(ChatSession(meeting: meeting, title: "Meeting chat"))
 

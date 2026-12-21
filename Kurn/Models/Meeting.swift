@@ -60,14 +60,6 @@ final class Meeting {
     @Relationship(deleteRule: .cascade, inverse: \SemanticChunk.meeting)
     var semanticChunks: [SemanticChunk]
 
-    /// LLM-generated condensed "wiki" of this meeting, used by the library-wide
-    /// chat's synthesis path. One per meeting; regenerated when the transcript or
-    /// generating model changes. Cascade-deleted with the meeting. Optional and
-    /// defaulted to `nil` so it's a lightweight-additive migration for meetings
-    /// created before this field existed.
-    @Relationship(deleteRule: .cascade, inverse: \WikiArticle.meeting)
-    var wikiArticle: WikiArticle?
-
     /// Saved "chat with your meetings" conversations scoped to this meeting.
     /// A meeting can accumulate several, like `summaries`; cascade-deleted
     /// with the meeting, same as every other transcript-derived artifact.
@@ -82,14 +74,11 @@ final class Meeting {
     var attachments: [MeetingAttachment] = []
 
     /// JSON-encoded `SummaryMapCheckpoint` while a staged (map-reduce) summary
-    /// or wiki generation is in flight for this meeting (SwiftData can't store
-    /// arbitrary `Codable` values directly). Cleared on success; kept on
-    /// failure/interruption so the next attempt resumes from the last
-    /// completed map block instead of re-condensing — for a cloud provider,
-    /// re-paying for — every block from the start. Summary and wiki
-    /// generation share this one field: `WikiService` delegates to
-    /// `SummaryService`'s own `notesTemplate` for the map stage, so the two
-    /// produce identical notes for the same meeting content (H4).
+    /// is in flight for this meeting (SwiftData can't store arbitrary `Codable`
+    /// values directly). Cleared on success; kept on failure/interruption so the
+    /// next attempt resumes from the last completed map block instead of
+    /// re-condensing — for a cloud provider, re-paying for — every block from
+    /// the start (H4).
     var summaryMapCheckpointData: Data?
 
     init(
@@ -114,7 +103,6 @@ final class Meeting {
         self.speakers = []
         self.summaries = []
         self.semanticChunks = []
-        self.wikiArticle = nil
         self.chatSessions = []
     }
 
@@ -256,7 +244,7 @@ final class Meeting {
     /// `[mm:ss] Speaker: text` lines across every recording, in chronological
     /// order with each recording's offset applied so timestamps read as one
     /// continuous timeline. Empty when nothing is transcribed. Shared by the
-    /// summary/wiki generation and full-context chat so the assembly lives in one
+    /// summary generation and full-context chat so the assembly lives in one
     /// place; the semantic indexer needs per-recording structure and keeps its
     /// own variant.
     func assembledTranscriptText() -> String {
@@ -281,7 +269,7 @@ final class Meeting {
 
     /// `assembledTranscriptText()` followed by the text of the meeting's
     /// attached documents (`AttachmentPromptContext`) — what every prompt
-    /// that grounds on this one meeting reads: its summaries, wiki, chat and
+    /// that grounds on this one meeting reads: its summaries, chat and
     /// generated documents. Still empty when nothing is transcribed, so an
     /// attachment alone never stands in for a transcript.
     func assembledContextText() -> String {

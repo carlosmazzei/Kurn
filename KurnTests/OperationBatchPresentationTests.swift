@@ -15,10 +15,10 @@ struct OperationBatchPresentationTests {
 
     private func presentation(_ results: [OperationBatchReport.Result], stop: OperationBatchReport.Stop? = nil,
                               titles: [UUID: String] = [:]) -> OperationBatchPresentation {
-        var report = OperationBatchReport(operation: WikiCoordinator.operationName, planned: ids)
+        var report = OperationBatchReport(operation: KnowledgeSettingsCoordinator.operationName, planned: ids)
         for (index, result) in results.enumerated() { report.record(result, for: ids[index]) }
         if let stop { report.stop(stop) }
-        return OperationBatchPresentation(report: report, titles: titles, operation: WikiCoordinator.operationName)
+        return OperationBatchPresentation(report: report, titles: titles, operation: KnowledgeSettingsCoordinator.operationName)
     }
 
     @Test func theSummaryListsOnlyWhatHappened() {
@@ -37,7 +37,7 @@ struct OperationBatchPresentationTests {
 
     @Test func aStoppedRunSaysHowFarItGotAndWhy() {
         let run = presentation([.done, .failed(code: "recording")], stop: .failure(code: "recording"))
-        let reason = OperationFeedbackText.reason(forCode: "recording", operation: WikiCoordinator.operationName)
+        let reason = OperationFeedbackText.reason(forCode: "recording", operation: KnowledgeSettingsCoordinator.operationName)
         let line = String(format: NSLocalizedString("operation.batch.stopped", comment: ""), 2, 8) + " — " + reason
         #expect(run.stoppedLine == line)
         #expect(presentation([.done, .done, .done, .done, .done, .done, .done, .done]).stoppedLine == nil)

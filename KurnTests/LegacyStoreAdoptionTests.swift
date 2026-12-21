@@ -311,7 +311,9 @@ struct LegacyStoreAdoptionTests {
         #expect(semanticChunks.count == 1)
         #expect(semanticChunks.first?.vector == [0.5, 0.25, 0.125])
 
-        #expect(meeting.wikiArticle?.sourceContentHash == "legacy-hash-abc123")
+        // The per-meeting article was retired in V9: its migration deletes the
+        // legacy article and keeps the meeting it belonged to.
+        #expect(meetings.count == 1)
 
         let generatedDocuments = try context.fetch(FetchDescriptor<GeneratedDocument>())
         #expect(generatedDocuments.count == 1)

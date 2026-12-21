@@ -44,7 +44,7 @@ struct AppSettingsCloudConsentTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         _ = AppSettings(defaults: defaults)
         let stored = try #require(defaults.data(forKey: AppSettings.cloudConsentsKey))
-        defaults.set(true, forKey: AppSettings.Keys.wikiEnabled)
+        defaults.set(true, forKey: AppSettings.Keys.correctionEnabled)
         _ = AppSettings(defaults: defaults)
         #expect(defaults.data(forKey: AppSettings.cloudConsentsKey) == stored)
     }
@@ -64,9 +64,9 @@ struct AppSettingsCloudConsentTests {
         #expect(!settings.allowsCloud(.openAI, for: .automatic))
     }
 
-    @Test func enablingTheWikiGrantsAutomaticSendingToTheSummaryProvider() {
+    @Test func enablingCorrectionGrantsAutomaticSendingToTheSummaryProvider() {
         let settings = cloudSettings()
-        settings.wikiEnabled = true
+        settings.correctionEnabled = true
         #expect(settings.allowsCloud(.openAI, for: .automatic))
     }
 
@@ -86,19 +86,18 @@ struct AppSettingsCloudConsentTests {
 
     @Test func switchingSummaryProvidersWithAFeatureOnGrantsTheNewOne() {
         let settings = cloudSettings()
-        settings.wikiEnabled = true
+        settings.correctionEnabled = true
         let other = AIProvider(id: "other-test", displayName: "Other", kind: .openAICompatible,
                                baseURLString: "https://other.example.com/v1")
         settings.addProvider(other)
         #expect(settings.aiProvider.id == other.id)
         // The toggle means "send to my summary provider"; the grant is recorded and revocable.
-        #expect(settings.wikiEnabled)
+        #expect(settings.correctionEnabled)
         #expect(settings.allowsCloud(other, for: .automatic))
     }
 
     @Test func revokingAutomaticTurnsItsFeaturesOffAndFallsBackToOnDeviceTranscription() {
         let settings = cloudSettings()
-        settings.wikiEnabled = true
         settings.correctionEnabled = true
         settings.aiTitleCloudEnabled = true
         settings.recordCloudTranscriptionConsent(for: .openAI)
@@ -107,7 +106,6 @@ struct AppSettingsCloudConsentTests {
 
         settings.revokeAutomaticCloudConsent(settings.cloudConsentDestination(for: .openAI))
 
-        #expect(!settings.wikiEnabled)
         #expect(!settings.correctionEnabled)
         #expect(!settings.aiTitleCloudEnabled)
         #expect(!settings.hasCloudTranscriptionConsent(for: .openAI))
@@ -118,7 +116,7 @@ struct AppSettingsCloudConsentTests {
 
     @Test func revokingAudioUploadAloneKeepsAutomaticTextGrantsAndFallsBackToOnDeviceTranscription() {
         let settings = cloudSettings()
-        settings.wikiEnabled = true
+        settings.correctionEnabled = true
         settings.recordCloudTranscriptionConsent(for: .openAI)
         settings.transcriptionProviderID = AIProvider.openAI.id
         settings.pipeline.transcriptionEngine = .whisperAPI
@@ -128,7 +126,7 @@ struct AppSettingsCloudConsentTests {
 
         #expect(!settings.hasCloudTranscriptionConsent(for: .openAI))
         #expect(settings.pipeline.transcriptionEngine == .appleSpeech)
-        #expect(settings.wikiEnabled)
+        #expect(settings.correctionEnabled)
         #expect(settings.allowsCloud(.openAI, for: .automatic))
     }
 
@@ -220,13 +218,13 @@ struct AppSettingsCloudConsentTests {
         settings.credentials.saveKey("sk-openai", for: .openAI)
         settings.credentials.saveKey("sk-anthropic", for: .anthropic)
         settings.aiProviderID = AIProvider.anthropic.id
-        settings.wikiEnabled = true
+        settings.correctionEnabled = true
 
         settings.credentials.saveKey("", for: .anthropic)
 
         #expect(settings.aiProviderID != AIProvider.anthropic.id)
         #expect(!settings.allowsCloud(.openAI, for: .automatic))
-        if settings.aiProvider.kind != .appleOnDevice { #expect(!settings.wikiEnabled) }
+        if settings.aiProvider.kind != .appleOnDevice { #expect(!settings.correctionEnabled) }
     }
 
     @Test func aFallbackPrefersAProviderThatKeepsAutomationRunning() throws {
@@ -236,14 +234,14 @@ struct AppSettingsCloudConsentTests {
                                    credentials: CredentialStore(keychain: ConsentTestKeychain()))
         settings.credentials.saveKey("sk-openai", for: .openAI)
         settings.aiProviderID = AIProvider.openAI.id
-        settings.wikiEnabled = true
+        settings.correctionEnabled = true
         settings.addProvider(AIProvider(id: "keyless-test", displayName: "Keyless", kind: .openAICompatible,
                                         baseURLString: "https://keyless.example.com/v1"))
 
         settings.ensureProviderSelectionsAreUsable()
 
         #expect(settings.aiProviderID != "keyless-test")
-        #expect(settings.wikiEnabled)
+        #expect(settings.correctionEnabled)
     }
 
     @Test func aFallbackNeverReselectsAWithdrawnProvider() throws {
@@ -256,52 +254,6 @@ struct AppSettingsCloudConsentTests {
         settings.revokeAllCloudConsent(settings.cloudConsentDestination(for: .openAI))
         settings.ensureProviderSelectionsAreUsable()
         #expect(settings.aiProviderID != AIProvider.openAI.id)
-    }
-
-    // MARK: - A Wiki writer other than the summary provider
-
-    private func separateWikiWriterSettings() -> AppSettings {
-        let settings = cloudSettings()
-        settings.grantCloudConsent(.anthropic, for: .automatic)
-        settings.wikiProviderID = AIProvider.anthropic.id
-        settings.wikiEnabled = true
-        return settings
-    }
-
-    @Test func enablingTheWikiGrantsAutomaticSendingToItsWriter() {
-        let settings = cloudSettings()
-        settings.wikiProviderID = AIProvider.anthropic.id
-        settings.wikiEnabled = true
-        #expect(settings.allowsCloud(.anthropic, for: .automatic))
-        #expect(!settings.allowsCloud(.openAI, for: .automatic))
-    }
-
-    @Test func revokingAutomaticForTheWikiWriterTurnsTheWikiOff() {
-        let settings = separateWikiWriterSettings()
-        settings.correctionEnabled = true
-        settings.revokeAutomaticCloudConsent(settings.cloudConsentDestination(for: .anthropic))
-        #expect(!settings.wikiEnabled)
-        #expect(settings.correctionEnabled)
-        #expect(!settings.allowsCloudSend(to: settings.wikiGenerationProvider, trigger: .automatic))
-        #expect(settings.allowsCloudSend(to: settings.wikiGenerationProvider, trigger: .explicit))
-    }
-
-    @Test func revokingAutomaticForTheSummaryProviderKeepsASeparateWikiWriterRunning() {
-        let settings = separateWikiWriterSettings()
-        settings.correctionEnabled = true
-        settings.revokeAutomaticCloudConsent(settings.cloudConsentDestination(for: .openAI))
-        #expect(settings.wikiEnabled)
-        #expect(!settings.correctionEnabled)
-        #expect(settings.allowsCloudSend(to: settings.wikiGenerationProvider, trigger: .automatic))
-    }
-
-    @Test func removingAllPermissionsResetsTheWikiWriter() {
-        let settings = separateWikiWriterSettings()
-        settings.revokeAllCloudConsent(settings.cloudConsentDestination(for: .anthropic))
-        #expect(settings.wikiProviderID == nil)
-        #expect(!settings.wikiEnabled)
-        #expect(!settings.allowsCloudSend(to: .anthropic, trigger: .explicit))
-        #expect(settings.aiProviderID == AIProvider.openAI.id)
     }
 
     // MARK: - The check where a send starts

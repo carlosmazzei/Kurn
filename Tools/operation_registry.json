@@ -4,14 +4,6 @@
   "comment": "OF0: every coordinator listed here both publishes an OperationOutcome the person can see and records its operation through OperationScope (the reliability event). Add an operation here in the same change that adds it.",
   "operations": [
     {
-      "operation": "wiki_generation",
-      "coordinator": "Kurn/Application/WikiCoordinator.swift"
-    },
-    {
-      "operation": "wiki_bulk",
-      "coordinator": "Kurn/Application/WikiCoordinator.swift"
-    },
-    {
       "operation": "knowledge_backfill",
       "coordinator": "Kurn/Application/Knowledge/KnowledgeSettingsCoordinator.swift"
     },

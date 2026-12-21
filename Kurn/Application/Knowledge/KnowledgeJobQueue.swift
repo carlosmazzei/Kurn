@@ -128,8 +128,8 @@ final class KnowledgeJobQueue {
         try await storeHost.writer().storeJobProgress(data, handle: handle)
     }
 
-    func submit(_ work: KnowledgeQueuedWork, explicit: Bool, restartCompleted: Bool = false) async throws -> (outcome: Outcome, code: String?) {
-        let record = try await storeHost.writer().enqueue(work, explicitRetry: explicit, restartCompleted: restartCompleted)
+    func submit(_ work: KnowledgeQueuedWork, explicit: Bool) async throws -> (outcome: Outcome, code: String?) {
+        let record = try await storeHost.writer().enqueue(work, explicitRetry: explicit)
         if record.state == .succeeded { return (.completed, record.code) }
         if record.state == .failed { return (.failed, record.code) }
         if record.state == .cancelled { return (.deferred, record.code) }
@@ -196,19 +196,6 @@ final class KnowledgeJobQueue {
 
     func mayPublish(_ handle: KnowledgeJobHandle) -> Bool {
         activeJobID == handle.id && activeEpoch == executionEpoch && canRun(handle.work) && !Task.isCancelled
-    }
-
-    /// Meeting articles the queue holds at `explicit_retry_required` for this configuration and generation:
-    /// a cloud call was interrupted after it started, so only the person's own request may send it again.
-    /// Read from the persisted rows, so it survives a restart and ends with a provider change or Clear.
-    func heldArticles(provider: AIProvider, model: String, generation: String) async -> [UUID: Set<String>] {
-        guard let records = try? await storeHost.writer().queuedJobs(kinds: [KnowledgeJobKind.meetingArticle.rawValue]) else { return [:] }
-        var held: [UUID: Set<String>] = [:]
-        for work in records.filter({ $0.code == "explicit_retry_required" }).compactMap(\.envelope?.work)
-        where work.provider == provider && work.model == model && work.generation == generation {
-            held[work.meetingID, default: []].insert(work.sourceFingerprint)
-        }
-        return held
     }
 
     func hasLocalWork() async -> Bool {

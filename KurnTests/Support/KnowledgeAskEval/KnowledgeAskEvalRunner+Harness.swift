@@ -26,7 +26,7 @@ extension KnowledgeAskEvalRunner {
         // The day the fixture's questions are asked on, as the other variants are told, not the real clock.
         let today = fixture.today
         return HarnessChatService(
-            isWikiEnabled: { false }, isKnowledgeEnabled: { true },
+            isKnowledgeEnabled: { true },
             contextWindows: ModelContextWindowStore(defaults: UserDefaults(suiteName: "ask-eval-\(UUID().uuidString)") ?? .standard),
             knowledge: Self.knowledgeSource(fixture: fixture, provider: target.provider),
             now: { today }, timeZone: .gmt,

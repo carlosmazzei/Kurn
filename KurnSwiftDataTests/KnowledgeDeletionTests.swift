@@ -211,14 +211,10 @@ struct KnowledgeDeletionTests {
         cache.stateRaw = KnowledgeJobState.succeeded.rawValue
         cache.checkpointData = Data("not a projection".utf8)
         context.insert(cache)
-        let article = KnowledgeJob(idempotencyKey: "knowledge.article.v1:kept", kind: .meetingArticle, meetingID: UUID(), pipelineVersion: "wiki-v1")
-        context.insert(article)
         try context.save()
         try delete(f.meetings[0], in: f)
         f.deletion.drain(); await f.deletion.waitUntilIdle()
         #expect(try count(KnowledgeJob.self, f.container, where: #Predicate { $0.kindRaw == "projection" }) == 0)
-        // Another meeting's episodic article work is not canonical knowledge.
-        #expect(try count(KnowledgeJob.self, f.container, where: #Predicate { $0.kindRaw == "meetingArticle" }) == 1)
     }
 
     /// K8.3: a stored page names no source set, so it cannot prove it excludes a deleted source; every one goes and the
@@ -241,15 +237,13 @@ struct KnowledgeDeletionTests {
         #expect(try count(KnowledgeAssertion.self, f.container) > 0)
     }
 
-    @Test func deletingTheCorpusKeepsMeetingsArticlesAndContextsAndCanCompileAgain() async throws {
+    @Test func deletingTheCorpusKeepsMeetingsAndContextsAndCanCompileAgain() async throws {
         let f = try fixture(meetings: 2)
         try await compiled(f)
         let context = f.container.mainContext
         let occasion = KnowledgeContext(kind: .internalMeeting, name: "Synthetic occasion")
         context.insert(occasion)
         context.insert(SourceContextLink(meetingID: f.meetings[0].id, contextID: occasion.id))
-        context.insert(KnowledgeJob(idempotencyKey: "knowledge.article.v1:kept", kind: .meetingArticle,
-            meetingID: f.meetings[1].id, pipelineVersion: "wiki-v1"))
         context.insert(KnowledgeReview(kind: .conflict, subjectIDsData: try JSONEncoder().encode([UUID()])))
         try context.save()
         let before = try KnowledgeStoreRows.latestRevision(in: ModelContext(f.container))
@@ -261,7 +255,6 @@ struct KnowledgeDeletionTests {
                       try count(KnowledgeRelation.self, f.container), try count(KnowledgeReview.self, f.container),
                       try deletionCount(f.container)] { #expect(count == 0) }
         #expect(try count(KnowledgeJob.self, f.container, where: #Predicate { $0.kindRaw == "extraction" || $0.kindRaw == "projection" }) == 0)
-        #expect(try count(KnowledgeJob.self, f.container, where: #Predicate { $0.kindRaw == "meetingArticle" }) == 1)
         #expect(try count(Meeting.self, f.container) == 2)
         #expect(try count(KnowledgeContext.self, f.container) == 1 && count(SourceContextLink.self, f.container) == 1)
         #expect(try KnowledgeStoreRows.latestRevision(in: ModelContext(f.container)) == before + 1)

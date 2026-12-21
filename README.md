@@ -92,8 +92,8 @@ send data only to the configured provider.
   Apple's `NaturalLanguage` framework. Chat with your meetings through an agent
   that reads the sources you select and cites them; chat needs a cloud AI provider
   (Apple's on-device model can't run the agent).
-- Optional, off-by-default derived artifacts: a per-meeting wiki article,
-  free-form documents created as agent artifacts in chat, and an LLM correction pass
+- Optional, off-by-default derived artifacts: free-form documents created as
+  agent artifacts in chat, and an LLM correction pass
   over the transcript with a change-magnitude guardrail.
 - **Wiki** (off by default, its own switch in Settings): a global layer of
   attributed, dated facts compiled from your transcripts. Every fact quotes the

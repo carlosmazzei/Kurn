@@ -12,7 +12,7 @@ import Testing
 
 struct KnowledgeStoreVocabularyTests {
     @Test func rawValuesAreThePersistedVocabulary() {
-        #expect(KnowledgeJobKind.allCases.map(\.rawValue) == ["extraction", "meetingArticle", "projection", "deletion"])
+        #expect(KnowledgeJobKind.allCases.map(\.rawValue) == ["extraction", "projection", "deletion"])
         #expect(KnowledgeJobState.allCases.map(\.rawValue) == ["pending", "running", "deferred", "succeeded", "failed", "cancelled"])
         #expect(KnowledgeReviewItemKind.allCases.map(\.rawValue) == [
             "ambiguousIdentity", "conflict", "invalidCitation", "uncertainDate", "mergeCandidate", "unknownTerm"

@@ -73,8 +73,7 @@ extension AppError {
         case .modelDownloadRequired, .modelDownloadFailed, .embeddingUnavailable, .onDeviceModelUnavailable:
             return .model
         case .autoTaggingFailed, .summaryTruncated, .generationTruncated, .semanticIndexFailed,
-             .wikiGenerationFailed, .wikiGenerationDeferred, .wikiUnavailable,
-             .titleGenerationFailed, .summaryTranslationFailed:
+             .wikiGenerationDeferred, .titleGenerationFailed, .summaryTranslationFailed:
             return .generation
         case .transcriptIntegrityFailed:
             return .integrity
@@ -87,7 +86,7 @@ extension AppError {
         switch self {
         case .decodingError, .resourceUnavailable, .resourcePressure, .autoTaggingFailed, .summaryTruncated,
              .generationTruncated, .logExportFailed, .embeddingUnavailable, .semanticIndexFailed,
-             .wikiGenerationFailed, .wikiGenerationDeferred, .wikiUnavailable, .titleGenerationFailed:
+             .wikiGenerationDeferred, .titleGenerationFailed:
             return .warning
         default:
             return .blocking
@@ -104,7 +103,7 @@ extension AppError {
         switch self {
         case .networkError, .apiError, .ambiguousProviderResult, .transcriptionFailed,
              .persistenceFailed, .modelDownloadFailed, .resourceUnavailable, .resourcePressure, .authenticationFailed,
-             .autoTaggingFailed, .logExportFailed, .semanticIndexFailed, .wikiGenerationFailed,
+             .autoTaggingFailed, .logExportFailed, .semanticIndexFailed,
              .titleGenerationFailed, .transcriptIntegrityFailed,
              .keychainAccessFailed, .speechSynthesisFailed:
             return true
@@ -120,7 +119,7 @@ extension AppError {
         switch self {
         case .networkError, .apiError, .ambiguousProviderResult, .transcriptionFailed,
              .persistenceFailed, .modelDownloadFailed, .resourcePressure, .authenticationFailed, .autoTaggingFailed,
-             .logExportFailed, .semanticIndexFailed, .wikiGenerationFailed, .titleGenerationFailed,
+             .logExportFailed, .semanticIndexFailed, .titleGenerationFailed,
              .transcriptIntegrityFailed, .keychainAccessFailed,
              .speechSynthesisFailed:
             return .retry
@@ -172,7 +171,6 @@ extension AppError {
              .logExportFailed(let detail),
              .embeddingUnavailable(let detail),
              .semanticIndexFailed(let detail),
-             .wikiGenerationFailed(let detail),
              .wikiGenerationDeferred(let detail),
              .titleGenerationFailed(let detail),
              .onDeviceModelUnavailable(let detail),

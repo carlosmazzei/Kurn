@@ -47,7 +47,7 @@ enum OperationFeedbackText {
     }
 
     static func reason(forCode code: String, operation: String) -> String {
-        if operation == WikiCoordinator.operationName, isWikiDeferralCode(code) {
+        if operation == KnowledgeSettingsCoordinator.operationName, isKnowledgeDeferralCode(code) {
             let error = AppError.wikiGenerationDeferred(reason: code)
             return error.errorDescription ?? error.localizedDescription
         }
@@ -61,7 +61,7 @@ enum OperationFeedbackText {
         return KnowledgeFailureReason.message(forCode: code)
     }
 
-    private static func isWikiDeferralCode(_ code: String) -> Bool {
+    private static func isKnowledgeDeferralCode(_ code: String) -> Bool {
         KnowledgeJobDeferred.Reason(rawValue: code) != nil
             || [OperationSkipReason.noTranscript, .cloudReviewRequired, .featureOff].map(\.code).contains(code)
             || code == "last_attempt_failed"

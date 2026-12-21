@@ -47,9 +47,9 @@ struct MeetingChatHarnessTests {
             AgentTurnResponse(text: "", toolCalls: [try chatAgentCall("list_sources"), create], usage: AgentUsage(inputTokens: 10, outputTokens: 2)),
             AgentTurnResponse(text: "Created the minutes.", usage: AgentUsage(inputTokens: 20, outputTokens: 5))
         ])
-        let vm = MeetingChatViewModel(agentModelFactory: { _, _ in model }, harnessService: HarnessChatService(isWikiEnabled: { false }))
+        let vm = MeetingChatViewModel(agentModelFactory: { _, _ in model }, harnessService: HarnessChatService())
         vm.configure(meeting: meeting, modelContext: context)
-        vm.updateScope(ChatSourceScope(kind: .library, selectedIDs: [UUID()], parts: [.transcript, .wiki]))
+        vm.updateScope(ChatSourceScope(kind: .library, selectedIDs: [UUID()], parts: [.transcript, .attachments]))
         #expect(vm.scope.kind == .meetings)
         #expect(vm.scope.selectedIDs == [meeting.id])
         var editor = vm.scopeEditor

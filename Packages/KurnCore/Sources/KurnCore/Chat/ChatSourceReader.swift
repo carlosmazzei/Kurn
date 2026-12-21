@@ -2,12 +2,10 @@ import Foundation
 
 public struct ChatSourceAvailability: Codable, Sendable, Equatable {
     public let summary: Bool
-    public let wiki: Bool
     public let attachments: Bool
 
-    public init(summary: Bool = false, wiki: Bool = false, attachments: Bool = false) {
+    public init(summary: Bool = false, attachments: Bool = false) {
         self.summary = summary
-        self.wiki = wiki
         self.attachments = attachments
     }
 }
@@ -20,7 +18,6 @@ public struct ChatSource: Codable, Sendable, Equatable {
     public let tags: [String]
     public let folder: String?
     public let hasSummary: Bool
-    public let hasWiki: Bool
     public let hasAttachments: Bool
 
     public init(id: UUID, title: String, date: Date, duration: Double, tags: [String] = [],
@@ -32,7 +29,6 @@ public struct ChatSource: Codable, Sendable, Equatable {
         self.tags = tags
         self.folder = folder
         self.hasSummary = availability.summary
-        self.hasWiki = availability.wiki
         self.hasAttachments = availability.attachments
     }
 }
@@ -73,7 +69,6 @@ public protocol ChatSourceReader: Sendable {
     func search(query: String, meetingIDs: Set<UUID>, limit: Int) async throws -> [ChatSourcePassage]
     func readTranscript(meetingID: UUID, offset: Int, limit: Int) async throws -> ChatTranscriptPage
     func readSummary(meetingID: UUID) async throws -> String?
-    func readWiki(meetingID: UUID) async throws -> String?
     func listAttachments(meetingID: UUID) async throws -> [ChatSourceAttachment]
     func readAttachment(meetingID: UUID, attachmentID: UUID) async throws -> String?
 }

@@ -66,43 +66,15 @@ enum KnowledgeQueueRows {
         return try rows.filter { kinds.contains($0.kindRaw) }.map(record)
     }
 
-    static func enqueue(_ requested: KnowledgeQueuedWork, explicitRetry: Bool, restartCompleted: Bool,
+    static func enqueue(_ requested: KnowledgeQueuedWork, explicitRetry: Bool,
                         container: ModelContainer) throws -> KnowledgeQueuedRecord {
-        guard requested.kind != .extraction || !restartCompleted else { throw KnowledgeStoreError.invalidJob }
         let context = context(container)
-        var requested = requested
-        // Repeated requests while paused/waiting join the same unfinished
-        // article, including a fresh generation of an obsolete identity.
-        if requested.kind == .meetingArticle {
-            let meetingID = requested.meetingID
-            let kind = KnowledgeJobKind.meetingArticle.rawValue
-            let candidates = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate {
-                $0.meetingID == meetingID && $0.kindRaw == kind
-            }))
-            for candidate in candidates where ["pending", "running", "deferred"].contains(candidate.stateRaw) {
-                let old = try envelope(candidate).work
-                if old.force == requested.force, old.generation == requested.generation,
-                   old.provider == requested.provider, old.model == requested.model,
-                   old.pipelineVersion == requested.pipelineVersion, old.sourceFingerprint == requested.sourceFingerprint,
-                   old.explicitlyRequested == requested.explicitlyRequested
-                    || (!requested.explicitlyRequested && candidate.lastErrorCode == "explicit_retry_required") {
-                    requested = old
-                    break
-                }
-            }
-        }
         let key = requested.key
         let existing = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.idempotencyKey == key })).first
         if let existing {
             guard KnowledgeJobState(rawValue: existing.stateRaw) != nil else { throw KnowledgeQueueError.unsupportedCheckpoint }
             guard existing.kindRaw == requested.kind.rawValue, existing.meetingID == requested.meetingID,
                   existing.pipelineVersion == requested.pipelineVersion else { throw KnowledgeQueueError.unreadableCheckpoint }
-            let obsoleteArticle = requested.kind == .meetingArticle
-                && existing.stateRaw == KnowledgeJobState.cancelled.rawValue
-                && ["source_changed", "provider_changed"].contains(existing.lastErrorCode ?? "")
-            if restartCompleted, existing.stateRaw == KnowledgeJobState.succeeded.rawValue || obsoleteArticle {
-                return try enqueue(requested.regenerated(), explicitRetry: explicitRetry, restartCompleted: false, container: container)
-            }
             if explicitRetry, existing.stateRaw != KnowledgeJobState.running.rawValue,
                existing.stateRaw != KnowledgeJobState.succeeded.rawValue, existing.stateRaw != KnowledgeJobState.cancelled.rawValue {
                 var payload = try envelope(existing)

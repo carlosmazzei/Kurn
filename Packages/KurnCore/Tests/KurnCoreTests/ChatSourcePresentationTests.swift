@@ -11,39 +11,39 @@ struct ChatSourcePresentationTests {
     private func localize(_ key: String) -> String {
         ["chat.sources.summary": "%d meetings · %@", "chat.sources.summary.one": "1 meeting · %@",
          "chat.sources.part.transcript": "Transcript", "chat.sources.part.summary": "Summary",
-         "chat.sources.part.wiki": "Wiki", "chat.sources.part.attachments": "Attachments",
+         "chat.sources.part.attachments": "Attachments",
          "chat.sources.parts.none": "No parts", "chat.sources.custom": "Custom parts"][key] ?? key
     }
 
-    @Test func wikiPolicyGatesOverridesAndMatchesValidationWithoutChangingStoredScope() {
+    @Test func knowledgePolicyGatesOverridesAndMatchesValidationWithoutChangingStoredScope() {
         let id = UUID()
-        let scope = ChatSourceScope(kind: .meetings, selectedIDs: [id], parts: [.wiki, .summary], partOverrides: [id: [.wiki]])
-        let effective = ChatSourcePresentation.effectiveScope(scope, wikiEnabled: false)
+        let scope = ChatSourceScope(kind: .meetings, selectedIDs: [id], parts: [.knowledge, .summary], partOverrides: [id: [.knowledge]])
+        let effective = ChatSourcePresentation.effectiveScope(scope, knowledgeEnabled: false)
         #expect(effective.parts == [.summary])
         #expect(effective.parts(for: id).isEmpty)
-        #expect(scope.parts(for: id) == [.wiki])
-        #expect(ChatSourcePresentation.effectiveScope(scope, wikiEnabled: true) == scope)
-        #expect(ChatSourcePresentation.validation(scope, resolvedMeetingIDs: [id], wikiEnabled: false) == .noParts)
-        #expect(ChatSourcePresentation.validation(scope, resolvedMeetingIDs: [id], wikiEnabled: true) == nil)
-        #expect(ChatSourcePresentation.validation(scope, resolvedMeetingIDs: [], wikiEnabled: true) == .noMeetings)
+        #expect(scope.parts(for: id) == [.knowledge])
+        #expect(ChatSourcePresentation.effectiveScope(scope, knowledgeEnabled: true) == scope)
+        #expect(ChatSourcePresentation.validation(scope, resolvedMeetingIDs: [id], knowledgeEnabled: false) == .noParts)
+        #expect(ChatSourcePresentation.validation(scope, resolvedMeetingIDs: [id], knowledgeEnabled: true) == nil)
+        #expect(ChatSourcePresentation.validation(scope, resolvedMeetingIDs: []) == .noMeetings)
         #expect(ChatSourcePresentation.validationKey(.noMeetings) == "chat.sources.validation.meetings")
         #expect(ChatSourcePresentation.validationKey(.noParts) == "chat.sources.validation.parts")
     }
 
     @Test func summariesUseResolvedIDsEffectivePartsAndOverrideIndicators() {
         let first = UUID(), second = UUID(), other = UUID()
-        let single = ChatSourceScope(kind: .meetings, selectedIDs: [first], parts: [.summary, .wiki])
-        #expect(ChatSourcePresentation.summary(single, resolvedMeetingIDs: [first, other], wikiEnabled: false,
+        let single = ChatSourceScope(kind: .meetings, selectedIDs: [first], parts: [.summary, .knowledge])
+        #expect(ChatSourcePresentation.summary(single, resolvedMeetingIDs: [first, other], knowledgeEnabled: false,
                                                 localize: localize) == "1 meeting · Summary")
-        let library = ChatSourceScope(kind: .library, parts: [.transcript], partOverrides: [second: [.summary], other: [.wiki]])
-        #expect(ChatSourcePresentation.summary(library, resolvedMeetingIDs: [first, second], wikiEnabled: false,
+        let library = ChatSourceScope(kind: .library, parts: [.transcript], partOverrides: [second: [.summary], other: [.knowledge]])
+        #expect(ChatSourcePresentation.summary(library, resolvedMeetingIDs: [first, second], knowledgeEnabled: false,
                                                 localize: localize) == "2 meetings · Transcript, Summary · Custom parts")
-        #expect(ChatSourcePresentation.summary(single, resolvedMeetingIDs: [], wikiEnabled: false,
+        #expect(ChatSourcePresentation.summary(single, resolvedMeetingIDs: [], knowledgeEnabled: false,
                                                 localize: localize) == "0 meetings · No parts")
         let all = ChatSourceScope(kind: .library, parts: Set(ChatSourcePart.allCases))
-        #expect(ChatSourcePresentation.summary(all, resolvedMeetingIDs: [first], wikiEnabled: true, knowledgeEnabled: false,
-                                                localize: localize) == "1 meeting · Transcript, Summary, Wiki, Attachments")
-        #expect(ChatSourcePresentation.summary(all, resolvedMeetingIDs: [first], wikiEnabled: true,
+        #expect(ChatSourcePresentation.summary(all, resolvedMeetingIDs: [first], knowledgeEnabled: false,
+                                                localize: localize) == "1 meeting · Transcript, Summary, Attachments")
+        #expect(ChatSourcePresentation.summary(all, resolvedMeetingIDs: [first],
                                                 localize: localize).hasSuffix("Attachments, chat.sources.part.knowledge"))
     }
 

@@ -68,7 +68,7 @@ enum LibraryEraser {
     /// Deletes every content model, keeping `Tag`, `Folder` and `SmartFolder`.
     ///
     /// Meetings go first and are saved on their own, so their cascade (
-    /// recordings, transcripts, speakers, summaries, chunks, wiki, chats,
+    /// recordings, transcripts, speakers, summaries, chunks, chats,
     /// photos, attachments) is resolved by SwiftData before the sweep below looks for
     /// leftovers. Fetch-and-delete rather than batch `delete(model:)`, so the
     /// in-context delete rules are guaranteed to run. Safe to call again after
@@ -89,7 +89,6 @@ enum LibraryEraser {
         try deleteAll(Speaker.self, in: context)
         try deleteAll(Summary.self, in: context)
         try deleteAll(SemanticChunk.self, in: context)
-        try deleteAll(WikiArticle.self, in: context)
         try deleteAll(MeetingPhoto.self, in: context)
         try deleteAll(MeetingAttachment.self, in: context)
         // Knowledge relates to meetings by ID, so no cascade reaches it, and

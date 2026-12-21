@@ -234,7 +234,6 @@ struct KurnApp: App {
                 .environment(appEnvironment.summaries)
                 .environment(appEnvironment.playbackEnhancement)
                 .environment(appEnvironment.semanticIndex)
-                .environment(appEnvironment.wiki)
                 .environment(appEnvironment.knowledge)
                 .environment(appEnvironment.knowledgeSettings)
                 .environment(appEnvironment.knowledgeDeletion)
@@ -335,11 +334,6 @@ struct KurnApp: App {
             // cancellable, and a no-op when the feature is off or everything
             // is already indexed.
             Task(priority: .utility) { await environment.semanticIndex.backfill() }
-            // Backfill the LLM-generated wiki for meetings without an
-            // up-to-date article. Opt-in, key/circuit-gated, and
-            // batch-limited inside the coordinator, so this is a no-op
-            // unless the user turned the feature on.
-            Task(priority: .utility) { await environment.wiki.backfill() }
         }
         // Pre-warm the FluidAudio ASR model while the app is in the
         // foreground. The one-time CoreML/ANE compilation costs tens of

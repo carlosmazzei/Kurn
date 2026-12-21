@@ -12,11 +12,6 @@ struct KnowledgeSettingsView: View {
     @State private var resetting = false
     @State private var deleting = false
     @State private var pendingCloudProvider: AIProvider?
-    /// Which row the cloud-consent dialog is asking for — the compilation
-    /// provider or the Wiki writer pick.
-    @State private var pendingProviderTarget: PendingProviderTarget = .compilation
-
-    private enum PendingProviderTarget { case compilation, wikiWriter, wikiSameAsSummaries }
 
     var body: some View {
         @Bindable var presentation = model
@@ -151,7 +146,6 @@ struct KnowledgeSettingsView: View {
                     Text(KnowledgeSettingsCopy.text("export_footer"))
                 }
             }
-            KnowledgeMeetingPagesSection(writers: knowledgeProviders, chooseWriter: chooseWikiWriter)
             Section {
                 Button(KnowledgeSettingsCopy.text("delete"), role: .destructive) { deleting = true }
                     .disabled(deletion == nil || model.isDeletingCorpus || deletion?.isDeletingCorpus == true
@@ -201,15 +195,8 @@ struct KnowledgeSettingsView: View {
         switch await SensitiveActionAuthorizer().authorize(requireAuth: settings.requireAuthForRecordings) {
         case .authorized:
             settings.grantCloudConsent(provider, for: .automatic)
-            switch pendingProviderTarget {
-            case .compilation:
-                guard let controls = settings.knowledgeControls else { return }
-                choose(provider.id, controls: controls)
-            case .wikiWriter:
-                settings.wikiProviderID = provider.id
-            case .wikiSameAsSummaries:
-                settings.wikiProviderID = nil
-            }
+            guard let controls = settings.knowledgeControls else { return }
+            choose(provider.id, controls: controls)
         case .cancelled: return
         case .denied(let error): model.error = error
         }
@@ -219,38 +206,12 @@ struct KnowledgeSettingsView: View {
     private func choose(_ id: String, controls: KnowledgeControls) {
         guard let provider = settings.providers.first(where: { $0.id == id }) else { return }
         guard settings.allowsCloud(provider, for: .automatic) else {
-            pendingProviderTarget = .compilation
             pendingCloudProvider = provider
             return
         }
         var next = controls
         next.providerID = id
         save(next)
-    }
-
-    /// Picking a cloud Wiki writer goes through the same automatic-consent
-    /// dialog as the compilation provider — automatic Wiki updates send every
-    /// new transcript to it. `nil` restores "Same as summaries".
-    private func chooseWikiWriter(_ id: String?) {
-        guard let id else {
-            // With the Wiki on, "Same as summaries" starts sending every new
-            // transcript to the summary provider, so it asks like any other writer.
-            let summary = settings.aiProvider
-            guard !settings.wikiEnabled || settings.allowsCloud(summary, for: .automatic) else {
-                pendingProviderTarget = .wikiSameAsSummaries
-                pendingCloudProvider = summary
-                return
-            }
-            settings.wikiProviderID = nil
-            return
-        }
-        guard let provider = settings.providers.first(where: { $0.id == id }) else { return }
-        guard settings.allowsCloud(provider, for: .automatic) else {
-            pendingProviderTarget = .wikiWriter
-            pendingCloudProvider = provider
-            return
-        }
-        settings.wikiProviderID = id
     }
 
     private func save(_ controls: KnowledgeControls) { do { try settings.saveKnowledgeControls(controls) } catch { model.reportError() } }

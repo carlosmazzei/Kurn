@@ -16,8 +16,8 @@ import Foundation
 public enum KnowledgeJobKind: String, Codable, Sendable, CaseIterable {
     /// Assertions, entities and evidence compiled from one transcript revision.
     case extraction
-    /// The per-meeting article (`WikiArticle`), the episodic layer.
-    case meetingArticle
+    // `meetingArticle` (the removed per-meeting article) is retired: `KurnSchemaV9`'s
+    // migration deletes its rows, so the raw value is never read again or reused.
     /// Pages, timeline and graph rebuilt from a canonical revision.
     case projection
     /// Removing what a deleted source supported.

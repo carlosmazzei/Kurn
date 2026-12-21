@@ -39,7 +39,7 @@ struct AppErrorMetadataTests {
         // never block the operation they're attached to.
         #expect(AppError.autoTaggingFailed("x").severity == .warning)
         #expect(AppError.semanticIndexFailed("x").severity == .warning)
-        #expect(AppError.wikiGenerationFailed("x").severity == .warning)
+        #expect(AppError.titleGenerationFailed("x").severity == .warning)
         #expect(AppError.titleGenerationFailed("x").severity == .warning)
         #expect(AppError.summaryTruncated.severity == .warning)
     }
@@ -83,7 +83,6 @@ struct AppErrorMetadataTests {
 
     @Test func terminalBestEffortOutcomesHaveNoRecoveryAction() {
         #expect(AppError.summaryTruncated.recoveryAction == nil)
-        #expect(AppError.wikiUnavailable.recoveryAction == nil)
     }
 
     // MARK: - Private context
@@ -97,7 +96,6 @@ struct AppErrorMetadataTests {
     }
 
     @Test func casesWithNoUnderlyingDetailHaveNoPrivateContext() {
-        #expect(AppError.wikiUnavailable.privateContext == nil)
         #expect(AppError.authenticationRequired.privateContext == nil)
         #expect(AppError.summaryTruncated.privateContext == nil)
     }

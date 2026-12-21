@@ -23,10 +23,6 @@ enum ChatWorkloadEstimator {
                 units += 1
                 pages += textPages(SummaryService.markdownText(from: summary.sections))
             }
-            if parts.contains(.wiki), let wiki = meeting.wikiArticle {
-                units += 1
-                pages += textPages(wiki.bodyMarkdown)
-            }
             if parts.contains(.attachments), !meeting.attachments.isEmpty {
                 units += 1
                 pages += (meeting.attachments.count + 49) / 50

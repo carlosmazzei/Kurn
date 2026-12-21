@@ -9,7 +9,7 @@
 //  like every other transcript-derived artifact), or `meeting == nil` for a
 //  library-wide "Ask" conversation. Lives in the one app SwiftData store, so
 //  its text is encrypted at rest by `ModelStoreProtection` with everything
-//  else — the same rule `SemanticChunk`/`WikiArticle` follow.
+//  else — the same rule `SemanticChunk` follows.
 //
 //  `MeetingChatViewModel` owns reading and writing it: a conversation is
 //  created lazily, on its first completed exchange, document mutation or interrupted-run trace, so a chat the
