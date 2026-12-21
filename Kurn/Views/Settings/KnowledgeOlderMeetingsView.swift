@@ -3,7 +3,7 @@ import KurnKnowledge
 import SwiftData
 import SwiftUI
 
-/// Settings → Wiki → "Process older meetings": the explicit, previewed batch (K2.7) on its own screen, so each step —
+/// Settings → Knowledge → "Process older meetings": the explicit, previewed batch (K2.7) on its own screen, so each step —
 /// choose, preview, start, follow progress — reads top to bottom with its result beside the button that caused it.
 struct KnowledgeOlderMeetingsView: View {
     @Environment(AppSettings.self) private var settings

@@ -3,7 +3,7 @@ import KurnKnowledge
 import SwiftData
 import SwiftUI
 
-/// Settings → Wiki, "Whole library" (K8.5): how many entity pages are stored for the newest meetings, how many updates
+/// Settings → Knowledge, "Whole library" (K8.5): how many entity pages are stored for the newest meetings, how many updates
 /// wait for projection, and a button that brings the pages up to date. Reads counts only, never a claim.
 struct KnowledgeLibraryStatusSection: View {
     private enum Phase: Equatable {

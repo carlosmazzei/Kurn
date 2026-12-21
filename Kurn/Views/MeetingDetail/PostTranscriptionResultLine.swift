@@ -2,7 +2,7 @@
 //  PostTranscriptionResultLine.swift
 //  Kurn
 //
-//  OF2.3: "Title ✓ · Indexed ✓ · Wiki ✗" under a recording once its
+//  OF2.3: "Title ✓ · Indexed ✓ · Knowledge ✗" under a recording once its
 //  best-effort enrichment has finished with something to read. Tapping it
 //  reads the reasons and marks the line seen. Words only; the mark never
 //  carries the meaning alone.

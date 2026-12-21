@@ -12,7 +12,7 @@ AI features send data only to the selected provider. ASR, diarization, and live
 preview load cached models locally, never downloading as runtime recovery.
 
 Beyond the summary, a transcript also feeds three further derived artifacts, each
-opt-in and each described in its own section below: the **Wiki** (the Knowledge
+opt-in and each described in its own section below: **Knowledge** (the Knowledge
 Engine's canonical facts across meetings), free-form **documents** synthesized
 across meetings (`GeneratedDocument`), and an optional **LLM correction pass** over
 the fused segments. All three are LLM-backed and therefore off by default — the rule
@@ -2988,14 +2988,19 @@ The Knowledge Engine (the wiki refactor; what is still open is in `docs/roadmap.
 extension) that is deliberately not kept in the repository. These decisions
 hold for every phase; code comments cite this section.
 
-**Naming note (design review, 2026-11-22):** the K-sections below use the
-engine's names — "Knowledge", "Knowledge reader", "Knowledge tab", "Settings →
-Knowledge" — because those are the type, identifier and localization-key names
-in the code. Every string the user sees says **Wiki** (destination, tab, reader
-title, Settings row), the Knowledge settings are one
-`KnowledgeSettingsView` reached from `settings.link.knowledge`, and the reader
-opens on this week's meetings with a scope chip instead of a "Choose sources"
-empty state. See "Visual system" for the rule.
+**Naming note (2026-12-21, replacing the 2026-11-22 "Wiki" naming):** the
+engine's name is the name the person sees. Every visible string says
+**Knowledge** — *Conhecimento*, *Conocimiento*, *Connaissances*, *Conoscenza*,
+*Wissen*, 知识 — for the destination, the meeting tab, the reader, the Settings
+row and the update action ("Update Knowledge"), so a button that reprocesses
+the layer says what it updates. "Wiki" was the name while a per-meeting
+article existed beside the layer; with it removed (V9) the word described
+nothing. Identifiers and localization keys already used `knowledge` and did not
+change (a few keys keep a historical `wiki` in their name, e.g.
+`error.wiki_deferred.*`). The Knowledge settings are one `KnowledgeSettingsView`
+reached from `settings.link.knowledge`, and the reader opens on this week's
+meetings with a scope chip instead of a "Choose sources" empty state. See
+"Visual system" for the rule.
 
 - **Canonical facts, projected views** (ADR-001). Attributed, evidence-backed
   assertions and events are the source of truth; the global wiki, the timeline,
@@ -3350,7 +3355,7 @@ Where the checkout makes the specification bend:
 | Typed `AppRoute` and `kurn://entity/…` deep links | The app deliberately declares no URL scheme (any app could open one, see "Cross-device control") | Typed in-process routes only; Markdown links in generated pages resolve through a router that accepts `entity:`/`evidence:` IDs and nothing else, consistent with `MarkdownPresentation` disabling links. No registered URL scheme |
 | Embeddings and hybrid retrieval | `SemanticSearchService.hybridSearch` (on-device `NLContextualEmbedding` + BM25 + RRF) over `SemanticChunk` | Extend the same index with typed documents (page, assertion, event, alias) carrying `modelIdentifier`; no cloud embeddings, so no extra consent for indexing |
 | Export bundle (JSONL, Markdown, GraphML) | Meeting export via share sheet (`MeetingExport`, `DocumentExport`) | Knowledge export (K6.2) is off by default (`AppSettings.knowledgeExportEnabled`, which sets the local policy's `exportAllowed` and `.export`); the browser saves a `kurn.knowledge-export` JSON bundle through `fileExporter`, with no generic share sheet |
-| Settings → Knowledge with provider, scope, backfill | Settings → Wiki (`WikiSettingsView`) with the per-meeting article's toggle and bulk missing/rebuild | Settings → Wiki is Settings → Knowledge; the per-meeting article and its settings were removed (V9) |
+| Settings → Knowledge with provider, scope, backfill | Settings → Wiki (`WikiSettingsView`) with the per-meeting article's toggle and bulk missing/rebuild | Settings → Knowledge (shown as Wiki until 2026-12-21); the per-meeting article and its settings were removed (V9) |
 | `ProcessingPolicy`, `KnowledgeWorkspace`, `KnowledgeContext` (§20.1) | Provider consent is per feature (`correctionEnabled`, `knowledgeEnabled`, …); the provider circuit breaker gates automatic calls | One workspace in `mode=privateCorporate`; `KnowledgeProcessingPolicy` (KurnCore, pure) evaluates destination × operation × classification and is checked before retrieval, prompt assembly, egress and export. Folders are not ACLs |
 
 ### Knowledge known entities (G2)
@@ -3359,7 +3364,7 @@ Each meeting used to mint its own "Portal". An extraction pass now also sees a b
 already compiled (`context.knownEntities`, under per-pass IDs `k1`…`kN` mapped back like segment aliases), and an entity
 may answer `knownEntity` with one of them. Sending those names is egress of material derived from other meetings, so
 (user decision, 2026-12-06) it is allowed under the same consent as the extraction itself: a cloud provider only with its
-automatic grant (the Wiki/Knowledge permission in Privacy & Cloud), on-device always.
+automatic grant (the Knowledge permission in Privacy & Cloud), on-device always.
 
 - **Which meetings.** `KnowledgeStore.knownEntities` (`KnowledgeKnownEntityRows`) takes other meetings of the scope with a
   succeeded extraction, newest first, at most `KnowledgeSourceSet.maximumMeetings`, each allowed by the Knowledge
@@ -3478,7 +3483,7 @@ new navigation or maintenance UI; the latter remains K2.6–K2.7.
 
 `MeetingDetailMode` is the meeting-local mode catalog. Summary / Transcript /
 Audio remain available; the disabled-by-default `knowledgeEnabled` flag adds the
-Wiki mode after Audio (Chat is the Ask sheet, see "Visual system"). This does not change root
+Knowledge mode after Audio (Chat is the Ask sheet, see "Visual system"). This does not change root
 navigation; the global navigation prototype/review gate remains K0.5.
 
 `KnowledgeCompilationCoordinator.readMeetingKnowledge` authorizes exactly the
@@ -3502,9 +3507,9 @@ and refetches on foreground activation. Access denial/corruption shows generic
 unavailable copy without names, counts or raw errors. Disabling the flag hides
 the mode/header immediately and returns selection to Recordings.
 
-The tab's empty state (a meeting with no facts yet) offers "Update Wiki"
+The tab's empty state (a meeting with no facts yet) offers "Update Knowledge"
 (`knowledge.generateNotes`) when the meeting has a transcript and the Knowledge
-provider is usable; it runs the same explicit compile as the rest of the Wiki.
+provider is usable; it runs the same explicit compile as the rest of Knowledge.
 The meeting's overflow menu has no wiki items: the per-meeting article they opened
 and regenerated was removed (V9).
 
@@ -3704,16 +3709,16 @@ or network call; physical-device and wider-layout release checks remain open.
 
 ### Knowledge settings and explicit backfill (K2.7)
 
-**Layout (settings review, 2026-12-14).** Settings → Wiki is organised by task, top to bottom: the switch plus a status
+**Layout (settings review, 2026-12-14).** Settings → Knowledge is organised by task, top to bottom: the switch plus a status
 line (`KnowledgeSettingsStatus`: off / compiling n of m / paused / on with or without automatic updates), *New
-recordings* (automatic, pause), *Write with* (the Wiki's provider), *Which meetings* (scope with "n of m meetings" and
-the link to `KnowledgeOlderMeetingsView`), *Whole library*, *Links and export* and *Delete Wiki*. The per-meeting
+recordings* (automatic, pause), *Write with* (the Knowledge provider), *Which meetings* (scope with "n of m meetings" and
+the link to `KnowledgeOlderMeetingsView`), *Whole library*, *Links and export* and *Delete Knowledge*. The per-meeting
 article's section (*Meeting pages*, its own switch, writer and bulk actions) was removed with the article. The older-meetings batch is its own screen with
 numbered steps (choose, preview, start) whose progress, result and spinners (`KnowledgeSettingsViewModel.runningAction`,
 `pagesRebuilt`) sit beside the button that caused them. Identifiers are unchanged; the batch's are reached through
 `knowledge.settings.older`.
 
-Settings → Wiki (`KnowledgeSettingsView`) exposes the separate, off-by-default feature flag, an
+Settings → Knowledge (`KnowledgeSettingsView`) exposes the separate, off-by-default feature flag, an
 opt-in future-transcription trigger, a compilation pause, on-device provider,
 source scope/exclusions, explicit batch preview/confirmation, segment coverage
 and page rebuilding. Turning Knowledge on never enumerates older meetings or
@@ -4215,7 +4220,7 @@ notes and sources as text and no inline timeline, graph, comparison or evidence 
 chosen set of up to 16 meetings; its "Explore relations" button opens the scoped `KnowledgeBrowserView` on the
 A stored page is bounded (`KnowledgeWikiPage.bounded`, `KnowledgePageRows.storedForm`): it keeps its first 400 claims (fewer only while its bytes pass the 8 MiB row limit), says how many it left out (`omittedClaims`, shown by the page view, `get_library_entity` and the Markdown) and the library list still counts every claim; one huge entity never blocks the other pages. page's own meetings instead (`KnowledgeLibraryExplore.scope`: the newest 16 by each meeting's latest claim time, the
 omitted count named in the scope chip), straight on the entity page, so every scoped route works from there under
-the reader's own authorization; the sheet closes when the feature is turned off or the page becomes unavailable. Settings → Wiki's "Whole library" section (`KnowledgeLibraryStatusSection`,
+the reader's own authorization; the sheet closes when the feature is turned off or the page becomes unavailable. Settings → Knowledge's "Whole library" section (`KnowledgeLibraryStatusSection`,
 `KnowledgePageRows.status`) shows pages stored, revisions waiting (and whether the next publication rebuilds every
 page) and an "Update library pages" button; counts only, no model.
 
@@ -4226,7 +4231,7 @@ newest by date, `ChatKnowledgeGate.newest`) takes the same `answerSynthesis` dec
 first passage), plus a `knowledge_brief` read from the stored rows (`ChatKnowledgeLibraryBrief`, no claim loaded), under
 `HarnessChatService.knowledgeLibraryPolicy`. Relationships, timeline, comparison, communities, `get_evidence` and
 `get_coverage` stay scoped to 16 meetings, and open actions and latest changes are not in the library brief. No stored
-page means no answer: pages are published from Settings → Wiki → Whole library, never by a chat tool. Every knowledge
+page means no answer: pages are published from Settings → Knowledge → Whole library, never by a chat tool. Every knowledge
 tool's footer reads `revision: R; meetings: N; with knowledge: M` (`KnowledgeBrowserRead.meetingsWithKnowledge`, the
 selected meetings holding a visible claim; omitted for an entity read, which cannot say), so "absent" is never read as
 "never said" at library scale. Measured timings are in `docs/knowledge-evaluation.md`.
@@ -4695,7 +4700,7 @@ Settings is a **hub, not one long form**. `SettingsView` is a short list of
 each pushing a focused screen in `Views/Settings/` (`ProvidersSettingsView`,
 `SummarySettingsView`, `SemanticSearchSettingsView`, `RecordingSettingsView`,
 `TranscriptionSettingsView`, `TagsSettingsView`, `KnowledgeSettingsView` (the
-one Wiki screen; the former `WikiSettingsView` merged into it),
+one Knowledge screen; the former `WikiSettingsView` merged into it),
 `StorageSettingsView`, `DiagnosticsSettingsView`, `AboutSettingsView`). Only
 the destructive "Delete all data" reset stays on the root.
 
@@ -4815,23 +4820,24 @@ not drift:
   the right; status appears in words only when it needs attention. Quick chips
   are All / Favorites / No summary; the period moved into Filters
   (`MeetingDateFilter` gained last 7/30 days).
-- **One word per idea.** *Wiki* for every knowledge surface (destination, tab,
-  settings, reader; never "Knowledge", "Notes" or "Conhecimento" in a visible
-  string — code identifiers and localization keys keep `knowledge`); *Ask* for
+- **One word per idea.** *Knowledge* for every knowledge surface (destination,
+  tab, settings, reader, update action; in each language the one term of the
+  naming note — *Conhecimento* in Portuguese — and never "Wiki" in a visible
+  string); *Ask* for
   every conversation (never "Chat"); *Summary* and *summary template*; *AI
   model* for a provider's model; *Attachments* for a meeting's PDFs,
   *Documents* only for generated documents. One glyph per concept: `sparkles`
-  summary, `text.alignleft` transcript, `waveform` audio, `book` wiki,
+  summary, `text.alignleft` transcript, `waveform` audio, `book` knowledge,
   `books.vertical` library, `bubble.left.and.bubble.right` ask, `doc.text`
-  document. Menus are named by their content ("Meeting actions", "Wiki
+  document. Menus are named by their content ("Meeting actions", "Knowledge
   actions"), never "More"; destructive items last, in red.
 - **Settings** hub rows carry a grey icon well and the current value
-  (providers configured, transcription preset, Wiki on/off, storage used).
+  (providers configured, transcription preset, Knowledge on/off, storage used).
   Transcription has a Simple mode of four measured presets
   (`TranscriptionPreset`; numbers from `docs/pipeline-evaluation.md`, November
   2026) applied one consent at a time through the existing audio-upload and
   model-download dialogs, and an Advanced mode with every control. Knowledge
-  has one Wiki screen (`KnowledgeSettingsView`).
+  has one settings screen (`KnowledgeSettingsView`).
 - **Meeting header** is the same full form (title, date · time · duration,
   language, participant/folder/tag chips) on every mode — the prototype's
   collapsed header for non-summary modes was dropped by user decision.
@@ -4873,7 +4879,7 @@ toolbar would be the wrong control**:
   `.safeAreaBar`, so the conversation keeps scrolling beneath both the card
   and the keyboard instead of stopping above them).
 - `MeetingDetailView` uses three sections — Summary, Transcript, Audio
-  (`MeetingDetailMode`, in that order) — plus Wiki when the independent
+  (`MeetingDetailMode`, in that order) — plus Knowledge when the independent
   `knowledgeEnabled` flag is on, in an icon-only segmented `Picker`, not a
   bottom bar: they're view modes of one meeting rather than top-level
   destinations. Chat is not a mode any more: a floating "Ask about this
@@ -4910,7 +4916,7 @@ toolbar would be the wrong control**:
   at `.medium` / `[.medium, .large]`, and every sheet has an explicit
   Cancel/Done independent of the swipe. One rule per destination type: a *place* you
   go deeper into (a meeting, a document, folder analytics) is pushed; a *task* that
-  returns you to where you were (Library, Filters, the Wiki reader, Ask, Settings, the
+  returns you to where you were (Library, Filters, the Knowledge reader, Ask, Settings, the
   recorder, every picker) is a sheet. Ask is the one full-height sheet.
 - **`kurnDialog` is the app's alert component, deliberately.** The shared
   `errorAlert(_:)` modifier wraps it and the UI flows drive it through
@@ -5038,9 +5044,9 @@ enforced by lint and by a CI audit test, not just convention:
   fonts and fixed heights, but fixed sizes and `lineLimit(1)` still exist (14 `.font(.system(size:))` sites and 24
   `lineLimit(1)`, counted 2026-12-15) and only the AX5 audit says which of them clip. `FolderIconCatalog.accessibleName(for:)` gives the folder form's
   icon picker localized names in the seven languages, never a raw SF Symbol identifier. A destructive action says what
-  is lost (and what regenerating costs) in a `kurnDialog`: attached PDFs, "Delete Wiki", "Clear index" and the rest.
+  is lost (and what regenerating costs) in a `kurnDialog`: attached PDFs, "Delete Knowledge", "Clear index" and the rest.
 - **A wider audit measures, a narrower one gates.** `AccessibilityBaselineUITests` audits seeded screens (the list with
-  Knowledge off and on, the folder form, Settings, every meeting-detail mode, the Wiki entity page and reader toolbar,
+  Knowledge off and on, the folder form, Settings, every meeting-detail mode, the Knowledge entity page and reader toolbar,
   the recorder, the Ask sheet) over `.contrast`, `.dynamicType`, `.hitRegion`, `.sufficientElementDescription`,
   `.textClipped` and `.trait` at the default size and at AX5 (the DEBUG launch argument `UI-Testing-AX5`,
   `UITestLaunchOptions`). It continues after a failure so one run lists every finding, is skipped in `swift.yml` and in
@@ -5106,7 +5112,7 @@ enforced by lint and by a CI audit test, not just convention:
   disabled and until when). A cancellation is not an error and is logged as a
   notice with its reason. A code shown to the person goes through a pure table
   rather than a catch-all sentence: `KnowledgeFailureReason` (KurnCore) maps every
-  Wiki/Knowledge stop code to a localized explanation and keeps the code itself
+  Knowledge stop code to a localized explanation and keeps the code itself
   when it does not know it, so no stop reads as a bare "deferred" or "failed".
 - **Operation log (OF1):** `OperationLogStore` (`Infrastructure/`) writes one protected JSON Lines file per
   launch under Application Support (`OperationLog/`), the last 7 launches within 2 MiB
@@ -5118,7 +5124,7 @@ enforced by lint and by a CI audit test, not just convention:
   them). Operations run under KurnCore's `OperationScope` (`begin`, `step`, `succeed`/`fail`/`cancel`/`skip`), which gives every sink of `ReliabilityLog` the same `OperationID`, the elapsed time and an opaque `subject` reference. Log a meeting as `OperationLogStore.reference(for:)` at `.public` instead of its ID at
   `.private`, which an export shows as `<private>`; the salt lives in the log directory and "Delete all
   data" removes both. `LogExport` writes the operation log, the reliability events and the harness trace.
-  Wiki, Knowledge compilation and backfill, summary, translation, auto-tagging, the semantic index, playback enhancement, storage compaction and the post-transcription work run under that scope; no `.private` interpolation hides an ID any more (what stays `.private` is `detail=` error text). Model downloads and the transcription coordinator keep their own events and run IDs (the coordinator's carry the recording's `subject` reference); moving them onto the scope is open in the roadmap.
+  Knowledge compilation and backfill, summary, translation, auto-tagging, the semantic index, playback enhancement, storage compaction and the post-transcription work run under that scope; no `.private` interpolation hides an ID any more (what stays `.private` is `detail=` error text). Model downloads and the transcription coordinator keep their own events and run IDs (the coordinator's carry the recording's `subject` reference); moving them onto the scope is open in the roadmap.
   The export opens with an environment header (`LogExport.environmentHeader`: build, system, log level, low
   power mode, free disk, never a provider, title or path). Settings → Diagnostics offers "Log everything for 1
   hour" (`AppSettings.diagnostics.startVerboseLogging`): it raises the level to debug and stores the level to return to in
@@ -5139,7 +5145,7 @@ enforced by lint and by a CI audit test, not just convention:
   keeps a per-item result on screen until dismissed ("Stopped after n of m — reason", the first failures, "Retry the
   ones not done"). After a transcription, KurnCore's `PostTranscriptionReport` (title, index, Knowledge) is kept
   per recording by `PostTranscriptionWork` (`TranscriptionCoordinator.postTranscription`) and shown by `PostTranscriptionResultLine`
-  ("Title ✓ · Index ✓ · Wiki ✗", Wiki naming the Knowledge update, reasons on tap, kept until seen); a new failure is announced once
+  ("Title ✓ · Index ✓ · Knowledge ✗", reasons on tap, kept until seen); a new failure is announced once
   (`claimPostTranscriptionAnnouncement`), and the run is the registered `post_transcription` operation. The
   recording row's transcription line is decided by `RecordingStatusLine` (reason plus the `AppError.recoveryAction`
   step, "Queued to resume — attempt n of 3", "Completed with warnings (n)"); after a relaunch only the fixed failure

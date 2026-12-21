@@ -1,6 +1,6 @@
 import Foundation
 
-/// Turns the closed code a Wiki / Knowledge job stopped with into a sentence a
+/// Turns the closed code a Knowledge job stopped with into a sentence a
 /// person can act on. The codes come from the queue, the canonical writer and
 /// the extraction pipeline (`KnowledgeJobDeferred.Reason`, `KnowledgeStoreError`,
 /// `KnowledgeExtractionError`, …); every one of them is a fixed snake-case
@@ -83,7 +83,7 @@ public enum KnowledgeFailureReason: Equatable, Sendable {
 
     public var message: String {
         let (key, argument) = localization
-        let format = NSLocalizedString(key, comment: "Why a Wiki or Knowledge update stopped")
+        let format = NSLocalizedString(key, comment: "Why a Knowledge update stopped")
         guard let argument else { return format }
         return String(format: format, argument)
     }

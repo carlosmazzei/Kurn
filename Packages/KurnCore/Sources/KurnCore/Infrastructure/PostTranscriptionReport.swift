@@ -3,7 +3,7 @@
 //  KurnCore
 //
 //  OF2.3: what the best-effort work after a transcription did, one result per
-//  step, so the recording can show "Title ✓ Indexed ✓ Wiki ✗" and keep it until
+//  step, so the recording can show "Title ✓ Indexed ✓ Knowledge ✗" and keep it until
 //  the person has seen it, instead of a spinner that disappears. Pure and
 //  content-free: steps are a closed vocabulary and reasons are fixed codes.
 //

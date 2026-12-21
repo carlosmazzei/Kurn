@@ -107,7 +107,7 @@ enum ChatKnowledgeLibraryTools {
         }
         let id = try ChatKnowledgeTools.Parameters.uuid(values["entityID"], key: "entityID")
         guard let page = try await library.page(meetings, id) else {
-            throw ChatKnowledgeTools.Invalid("Unknown entityID, or no page is stored for it yet (Settings, Wiki, Whole library).")
+            throw ChatKnowledgeTools.Invalid("Unknown entityID, or no page is stored for it yet (Settings, Knowledge, Whole library).")
         }
         try Task.checkCancellation()
         _ = try await authorize(meetings, source: source, provider: provider)

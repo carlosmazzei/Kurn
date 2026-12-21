@@ -422,8 +422,8 @@
 "phase.knowledge.extracting" = "正在提取事实 · 录音 %1$d/%2$d";
 "phase.knowledge.checking" = "正在检查事实";
 "phase.knowledge.publishing" = "正在发布";
-"detail.knowledge.update" = "更新 Wiki";
-"detail.knowledge.updating" = "Wiki · 正在更新…";
+"detail.knowledge.update" = "更新知识";
+"detail.knowledge.updating" = "知识 · 正在更新…";
 "knowledge.updated.fact.one" = "%d 条新事实";
 "knowledge.updated.fact.other" = "%d 条新事实";
 "knowledge.updated_empty" = "没有新事实——模型未找到任何陈述";
@@ -799,16 +799,16 @@
 /* Semantic search & chat */
 "error.embedding_unavailable" = "设备端语义搜索不可用：%@";
 "error.semantic_index" = "无法构建语义索引：%@";
-"error.wiki_deferred.feature_disabled" = "Wiki 生成已关闭。";
-"error.wiki_deferred.provider_unavailable" = "所选的 Wiki 提供商不可用。请在“提供商”中配置。";
+"error.wiki_deferred.feature_disabled" = "知识已关闭。";
+"error.wiki_deferred.provider_unavailable" = "所选的知识提供商不可用。请在“提供商”中配置。";
 "error.wiki_deferred.provider_blocked" = "提供商在多次失败后暂时不可用。请重试。";
 "error.wiki_deferred.policy_denied" = "此提供商需要在“隐私与云端”中获得“自动”权限。";
 "error.wiki_deferred.cloud_review_required" = "此提供商需要先在“隐私与云端”中获批才能使用。";
-"error.wiki_deferred.knowledge_paused" = "Wiki 更新已暂停。请在 Wiki 设置中恢复。";
-"error.wiki_deferred.automatic_disabled" = "自动 Wiki 更新已关闭。请在 Wiki 设置中开启，或手动生成。";
-"error.wiki_deferred.background" = "Wiki 生成会等待 App 回到前台。";
-"error.wiki_deferred.recording" = "Wiki 生成会等待录音结束。";
-"error.wiki_deferred.no_transcript" = "还没有可用于生成页面的转录内容。";
+"error.wiki_deferred.knowledge_paused" = "知识更新已暂停。请在知识设置中恢复。";
+"error.wiki_deferred.automatic_disabled" = "自动知识更新已关闭。请在知识设置中开启，或手动更新。";
+"error.wiki_deferred.background" = "知识更新会等待 App 回到前台。";
+"error.wiki_deferred.recording" = "知识更新会等待录音结束。";
+"error.wiki_deferred.no_transcript" = "还没有可从中提取知识的转录内容。";
 "error.wiki_deferred.last_attempt_failed" = "上次尝试失败。";
 "knowledge.last_attempt_failed" = "上次尝试失败：%@";
 "error.title_generation" = "无法生成会议标题：%@";
@@ -901,7 +901,7 @@
 "health.model_verification_footer" = "验证失败的设备端模型。移除后，Kurn 会在下次使用该功能时重新下载模型。";
 "health.blocked_providers" = "已阻止的 AI 提供方";
 "health.blocked_provider_subtitle" = "因反复失败，自动生成已暂停";
-"health.blocked_providers_footer" = "由于反复失败（例如 API 密钥无效），自动生成维基和 AI 标题已停止的提供方。点击重试可解除阻止；如果原始问题尚未解决，请先在设置中修正该提供方的配置。";
+"health.blocked_providers_footer" = "由于反复失败（例如 API 密钥无效），自动更新知识和生成 AI 标题已停止的提供方。点击重试可解除阻止；如果原始问题尚未解决，请先在设置中修正该提供方的配置。";
 "health.recent_failures" = "最近的失败代码";
 "health.view_all_events" = "查看所有可靠性事件";
 
@@ -1031,7 +1031,7 @@
 "chat.sources.validation.parts" = "请至少选择一个已启用的来源内容部分。";
 "chat.sources.part.transcript" = "转录";
 "chat.sources.part.summary" = "摘要";
-"chat.sources.part.knowledge" = "维基";
+"chat.sources.part.knowledge" = "知识";
 "chat.sources.part.attachments" = "附件";
 "chat.sources.parts.none" = "未选择内容";
 "chat.sources.summary.one" = "1 场会议 · %@";
@@ -1311,10 +1311,10 @@
 "chat.draft.save_failed" = "未能保存未发送的文本，它仍在消息框中。";
 
 /* Meeting knowledge contributions (K2.3). */
-"tab.knowledge" = "Wiki";
+"tab.knowledge" = "知识";
 "detail.knowledge.counts" = "实体：%ld · 陈述：%ld · 片段：%ld";
 "detail.knowledge.loading" = "正在加载贡献…";
-"detail.knowledge.unavailable" = "维基暂不可用";
+"detail.knowledge.unavailable" = "知识暂不可用";
 "detail.knowledge.unavailable_detail" = "访问权限或源数据可能已更改。请刷新后重试。";
 "detail.knowledge.empty" = "暂无贡献";
 "detail.knowledge.negated" = "否定陈述";
@@ -1381,11 +1381,11 @@
 "knowledge.value.false" = "假";
 
 // Scoped knowledge reader
-"knowledge.browser.title" = "维基";
+"knowledge.browser.title" = "知识";
 "knowledge.browser.refresh" = "刷新";
-"knowledge.browser.export" = "导出 维基";
-"knowledge.browser.export_failed" = "无法导出 维基";
-"knowledge.browser.narrative" = "Wiki";
+"knowledge.browser.export" = "导出知识";
+"knowledge.browser.export_failed" = "无法导出知识";
+"knowledge.browser.narrative" = "笔记";
 "knowledge.browser.narrative_note" = "由下列事实生成；依赖前请先核对。";
 "knowledge.browser.narrative_sources" = "基于 %d 条事实";
 "knowledge.browser.ask_entity" = "询问此页面";
@@ -1431,7 +1431,7 @@
 "knowledge.compare.from" = "从";
 "knowledge.compare.to" = "到";
 "knowledge.compare.as_known_then" = "按每个日期当时所知";
-"knowledge.compare.basis" = "Wiki";
+"knowledge.compare.basis" = "知识";
 "knowledge.compare.basis.recordedNow" = "截至目前记录的全部内容";
 "knowledge.compare.basis.recordedThen" = "按各日期当时的记录";
 "knowledge.compare.basis.saidThen" = "按各日期之前所说的内容";
@@ -1444,7 +1444,7 @@
 "knowledge.compare.mode" = "比较";
 "knowledge.compare.mode.days" = "两天";
 "knowledge.compare.mode.recordings" = "两次记录";
-"knowledge.compare.mode.recordings.footer" = "针对某一天，显示 Wiki 在下面两个日期各自已知的内容：期间记录的会议带来了哪些变化。";
+"knowledge.compare.mode.recordings.footer" = "针对某一天，显示知识在下面两个日期各自已知的内容：期间记录的会议带来了哪些变化。";
 "knowledge.compare.stated_day" = "查询的日期";
 "knowledge.compare.recorded_from" = "截至";
 "knowledge.compare.recorded_to" = "截至（较晚）";
@@ -1561,7 +1561,7 @@
 "knowledge.library.open" = "阅读整个资料库";
 "knowledge.library.open_detail" = "列出最近会议（最多 %d 场）中的所有实体，并分别打开每个页面。时间线、关系图、对比和来源需要选定最多 %d 场会议。";
 "knowledge.library.empty" = "还没有页面";
-"knowledge.library.empty_detail" = "会议编入 Wiki 后，页面就会出现。您也可以在设置中重建它们。";
+"knowledge.library.empty_detail" = "会议编入知识后，页面就会出现。您也可以在设置中重建它们。";
 "knowledge.library.search_empty" = "没有与搜索匹配的页面。";
 "knowledge.library.explore" = "探索关系";
 "knowledge.library.omitted" = "此页面未保存另外 %d 条陈述。使用“探索关系”可在会议中阅读其余内容。";
@@ -1570,7 +1570,7 @@
 "knowledge.library.more" = "显示更多";
 "knowledge.library.page_unavailable" = "此页面已不可用。";
 "knowledge.browser.choose_sources_detail" = "每次最多 16 场会议。";
-"knowledge.browser.disabled_title" = "你的会议维基";
+"knowledge.browser.disabled_title" = "来自会议的知识";
 "knowledge.browser.disabled_detail" = "AI 会阅读转录并维护关于人物、项目和决策的页面，每个事实都注明来源行。所有处理均在本机完成。";
 
 /* Local, source-authorized Knowledge search. */
@@ -1616,32 +1616,32 @@
 "knowledge.review.confirm_detail" = "两者的事实将显示在同一页面上。你可以在历史记录中撤销。";
 
 // Knowledge settings and explicit backfill
-"knowledge.settings.title" = "维基";
-"knowledge.settings.unreadable" = "无法读取 维基 偏好设置";
+"knowledge.settings.title" = "知识";
+"knowledge.settings.unreadable" = "无法读取知识偏好设置";
 "knowledge.settings.reset" = "恢复安全默认值";
-"knowledge.settings.unlock" = "请解锁资料库以管理 维基";
+"knowledge.settings.unlock" = "请解锁资料库以管理知识";
 "knowledge.settings.confirm" = "编译这些会议？";
 "knowledge.settings.start" = "开始编译";
 "knowledge.settings.local_cost" = "预计提供商费用：0.00 美元。处理保留在此设备上，耗时可能不同。";
-"knowledge.settings.reset_detail" = "维基 将关闭，其偏好设置将重置。会议内容和已保存的 维基 将保留。";
-"knowledge.settings.enable" = "启用 维基";
+"knowledge.settings.reset_detail" = "知识将关闭，其偏好设置将重置。会议内容和已保存的知识将保留。";
+"knowledge.settings.enable" = "启用知识";
 "knowledge.settings.automatic" = "自动编译未来的转录";
-"knowledge.settings.pause" = "暂停 维基 编译";
-"knowledge.settings.export" = "允许将 维基 导出为 JSON";
+"knowledge.settings.pause" = "暂停知识编译";
+"knowledge.settings.export" = "允许将知识导出为 JSON";
 "knowledge.settings.auto_links" = "自动关联同名条目";
 "knowledge.settings.auto_links_footer" = "在你的会议中，名称和类型完全相同的条目——或其中一方已有的别名——将不经审核直接关联；人物永远不会被自动关联。每个自动关联都会列在“审核”中，并且可以撤销。";
 "knowledge.settings.provider" = "处理提供商";
 "knowledge.settings.unavailable" = "设备端处理不可用";
 "knowledge.settings.use_local" = "使用设备端处理";
-"knowledge.settings.cloud_title" = "在云端编译 维基？";
+"knowledge.settings.cloud_title" = "在云端编译知识？";
 "knowledge.settings.cloud_message" = "每次编译（包括新录音的自动编译）都会将范围内会议的转写发送到 %2$@ 上的 %1$@。将产生提供商费用。你可以在“隐私与云端”中停止。";
 "knowledge.settings.cloud_allow" = "允许自动发送";
 "knowledge.settings.cloud_cost" = "处理会将这些转写发送到 %@，并产生提供商费用。";
 "knowledge.settings.scope" = "范围和排除项";
-"knowledge.settings.automatic_detail" = "自动编译适用于未来的转录。启用 维基 不会处理旧会议。已获授权的待处理任务可能继续；请使用暂停来停止编译。";
+"knowledge.settings.automatic_detail" = "自动编译适用于未来的转录。启用知识不会处理旧会议。已获授权的待处理任务可能继续；请使用暂停来停止编译。";
 "knowledge.settings.same_as_summaries" = "与摘要相同（%@）";
 "knowledge.settings.choose" = "选择会议";
-"knowledge.settings.recompile" = "重新编译现有 维基";
+"knowledge.settings.recompile" = "重新编译现有知识";
 "knowledge.settings.preview" = "编译预览";
 "knowledge.settings.coverage" = "覆盖率";
 "knowledge.settings.pages" = "重建已保存页面";
@@ -1650,23 +1650,23 @@
 "knowledge.settings.current" = "编译已更新";
 "knowledge.settings.needs_work" = "需要编译或检查";
 "knowledge.settings.planned" = "要处理的会议：%d";
-"knowledge.settings.recompile_required" = "部分来源需要重新编译。请启用重新编译现有 维基，然后再次预览。";
+"knowledge.settings.recompile_required" = "部分来源需要重新编译。请启用“重新编译现有知识”，然后再次预览。";
 "knowledge.settings.progress" = "编译进度";
 "knowledge.settings.progress_counts" = "已完成：%d · 已延后：%d · 失败：%d";
 "knowledge.settings.failed" = "操作已停止或未能完成。请检查当前范围并刷新预览后重试。";
 "knowledge.settings.all" = "包含所有会议";
-"knowledge.settings.scope_detail" = "范围适用于 维基 读取和编译。排除的会议仍保留在会议资料库中。";
+"knowledge.settings.scope_detail" = "范围适用于知识读取和编译。排除的会议仍保留在会议资料库中。";
 "knowledge.settings.coverage_counts" = "已检查片段：%d / %d";
 "knowledge.settings.coverage_detail" = "覆盖率衡量已检查的转录片段，而非语义准确率或召回率。";
-"knowledge.settings.delete" = "删除 维基";
-"knowledge.settings.delete_detail" = "从你的会议编译出的所有实体、陈述、引文、审阅项和已保存页面都将从此设备中删除。会议、转写文本、摘要以及你的 维基 设置会保留，之后你可以重新编译。";
-"knowledge.settings.delete_footer" = "仅删除已编译的 维基。删除会议或录音时，也会删除 维基 由其编译出的全部内容。";
-"knowledge.settings.deleted" = "维基 已删除。";
-"knowledge.settings.delete_failed" = "无法完全删除 维基。下次打开应用时将自动完成删除。";
+"knowledge.settings.delete" = "删除知识";
+"knowledge.settings.delete_detail" = "从你的会议编译出的所有实体、陈述、引文、审阅项和已保存页面都将从此设备中删除。会议、转写文本、摘要以及你的知识设置会保留，之后你可以重新编译。";
+"knowledge.settings.delete_footer" = "仅删除已编译的知识。删除会议或录音时，也会删除由其编译出的全部知识。";
+"knowledge.settings.deleted" = "知识已删除。";
+"knowledge.settings.delete_failed" = "无法完全删除知识。下次打开应用时将自动完成删除。";
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "隐私与云端";
-"privacy.cloud.rule" = "内容只会发送到你允许的提供商。按需：仅在你请求时（摘要、提问、文档）。自动：每次录音时（自动标题、Wiki、校正）。音频上传：云端转写，需单独授权。";
+"privacy.cloud.rule" = "内容只会发送到你允许的提供商。按需：仅在你请求时（摘要、提问、文档）。自动：每次录音时（自动标题、知识、校正）。音频上传：云端转写，需单独授权。";
 "privacy.cloud.none" = "未允许任何云端提供商。所有内容都保留在此设备上。";
 "privacy.cloud.other" = "其他共享";
 "privacy.cloud.downloads" = "设备端模型下载只获取模型文件，不会发送你的任何内容。可在“存储”中管理。";
@@ -1679,15 +1679,15 @@
 "privacy.cloud.revoke_title" = "停止自动发送？";
 "privacy.cloud.revoke_text_title" = "停止自动发送文本？";
 "privacy.cloud.revoke_automatic" = "停止自动发送";
-"privacy.cloud.revoke_detail" = "云端转写、自动标题、Wiki 和校正将停止向此提供商发送并对其关闭。按需请求摘要或提问回答仍可使用。";
-"privacy.cloud.revoke_text_detail" = "自动标题、Wiki 和校正将对此提供商关闭。云端转写的音频上传不受影响，请单独关闭。按需请求摘要或提问回答仍可使用。";
+"privacy.cloud.revoke_detail" = "云端转写、自动标题、知识和校正将停止向此提供商发送并对其关闭。按需请求摘要或提问回答仍可使用。";
+"privacy.cloud.revoke_text_detail" = "自动标题、知识 和校正将对此提供商关闭。云端转写的音频上传不受影响，请单独关闭。按需请求摘要或提问回答仍可使用。";
 "privacy.cloud.feature.transcription" = "云端转写";
 "privacy.cloud.feature.title" = "自动标题";
 "privacy.cloud.feature.correction" = "转写校正";
-"privacy.cloud.feature.knowledge" = "维基";
+"privacy.cloud.feature.knowledge" = "知识";
 "privacy.cloud.revoke_all" = "移除所有权限";
 "privacy.cloud.revoke_all_title" = "移除此提供商的所有权限？";
-"privacy.cloud.revoke_all_detail" = "将不再向此提供商发送任何内容，无论按需还是自动。使用它的摘要和 维基 将改为在设备端处理。";
+"privacy.cloud.revoke_all_detail" = "将不再向此提供商发送任何内容，无论按需还是自动。使用它的摘要和知识将改为在设备端处理。";
 "privacy.cloud.audio" = "音频上传";
 
 /* G1 destructive action confirmations */
@@ -1742,7 +1742,7 @@
 "detail.more" = "更多";
 "meetings.delete" = "删除会议";
 "detail.ask.placeholder" = "询问此会议";
-"chat.ask.subtitle.meeting" = "关于“%1$@” · 转录、摘要和 Wiki";
+"chat.ask.subtitle.meeting" = "关于“%1$@” · 转录、摘要和知识";
 "chat.ask.subtitle.meeting.no_wiki" = "关于“%1$@” · 转录和摘要";
 "chat.ask.subtitle.library" = "全部会议 · %1$d 场会议";
 "chat.suggest.decisions" = "决定了什么？";
@@ -1794,7 +1794,7 @@
 "detail.compare.local_note" = "在本设备上对比；不调用 AI。";
 
 // P3 — wiki surfaces
-"knowledge.browser.enable" = "开启维基";
+"knowledge.browser.enable" = "开启知识";
 "knowledge.browser.explore" = "探索";
 "knowledge.browser.relations" = "关系";
 "knowledge.browser.communities" = "社区";
@@ -1815,8 +1815,8 @@
 "knowledge.browser.scope_week" = "本周";
 "knowledge.browser.scope_today" = "今天";
 "knowledge.browser.scope_meetings" = "%ld 场会议";
-"knowledge.browser.actions" = "维基操作";
-"knowledge.browser.settings" = "维基设置";
+"knowledge.browser.actions" = "知识操作";
+"knowledge.browser.settings" = "知识设置";
 "knowledge.sources.choose" = "自选";
 "knowledge.sources.use" = "使用 %ld";
 "knowledge.entity.page_actions" = "页面操作";
@@ -1831,10 +1831,10 @@
 "knowledge.review.kept" = "已保留";
 "knowledge.search.aliases" = "别名";
 "detail.knowledge.changed_summary" = "%1$@ · %2$@";
-"detail.knowledge.no_page" = "暂无 Wiki";
-"detail.knowledge.no_page_detail" = "根据本次会议的转录生成 Wiki。";
+"detail.knowledge.no_page" = "暂无知识";
+"detail.knowledge.no_page_detail" = "从本次会议的转录中提取知识。";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
-"detail.knowledge.facts_title" = "本次会议的 Wiki";
+"detail.knowledge.facts_title" = "本次会议的知识";
 "knowledge.entity_kind.topic" = "主题";
 "knowledge.entity_kind.project" = "项目";
 "knowledge.entity_kind.initiative" = "计划";
@@ -1974,8 +1974,8 @@
 "recorder.discard.confirm.message" = "到目前为止的音频将从此设备删除。改为停止则会保留它。";
 "recorder.discard.confirm.keep" = "继续录音";
 "recorder.mic.builtin_forced_hint" = "设置中已开启“始终使用 iPhone 麦克风”";
-"knowledge.update.title" = "正在更新 Wiki";
-"knowledge.update.failed_title" = "Wiki 更新失败";
+"knowledge.update.title" = "正在更新知识";
+"knowledge.update.failed_title" = "知识更新失败";
 "knowledge.updated.discarded.one" = "已丢弃 %d 条";
 "knowledge.updated.discarded.other" = "已丢弃 %d 条";
 
@@ -2039,7 +2039,7 @@
 "operation.reason.attachment.no_text" = "已附加，但没有可读文本，摘要无法使用。";
 "operation.reason.attachment.text_truncated" = "已附加，但只使用文本的前一部分。";
 "meetings.status.failed_code" = "原因代码：%@";
-"knowledge.settings.status_off" = "Wiki 已关闭";
+"knowledge.settings.status_off" = "知识已关闭";
 "knowledge.settings.status_running" = "正在编译:已完成 %1$d / %2$d 场会议";
 "knowledge.settings.status_paused" = "已暂停:恢复前不会编译任何内容";
 "knowledge.settings.status_automatic" = "已开启:新转录会自动加入";
@@ -2047,7 +2047,7 @@
 "knowledge.settings.section_new" = "新录音";
 "knowledge.settings.scope_value" = "%1$d / %2$d 场会议";
 "knowledge.settings.older_link" = "处理较早的会议";
-"knowledge.settings.older_detail" = "开启 Wiki 不会处理已有的会议。请在此处理较早的会议:最多选择 16 场,先预览,再开始。";
+"knowledge.settings.older_detail" = "开启知识不会处理已有的会议。请在此处理较早的会议：最多选择 16 场，先预览，再开始。";
 "knowledge.settings.selected_label" = "已选择";
 "knowledge.settings.step_choose" = "1 · 选择会议";
 "knowledge.settings.step_preview" = "2 · 预览";
@@ -2055,12 +2055,12 @@
 "knowledge.settings.step_other" = "对这些会议的其他操作";
 "knowledge.settings.choose_first" = "请先至少选择一场会议。";
 "knowledge.settings.preview_detail" = "显示将处理哪些会议以及费用。此时尚未执行任何操作。";
-"knowledge.settings.paused_hint" = "Wiki 已暂停。请在上一屏恢复后再开始。";
+"knowledge.settings.paused_hint" = "知识已暂停。请在上一屏恢复后再开始。";
 "knowledge.settings.recompile_detail" = "关闭:仅处理尚未编译的会议。开启:已编译的会议也会重做。";
 "knowledge.settings.pages_done" = "已重建保存的页面";
 "knowledge.settings.pages_detail" = "“重建已保存页面”会根据已编译的内容重新生成这些会议的页面。“覆盖率”显示每份转录被读取了多少。";
 "knowledge.settings.section_more" = "关联与导出";
-"knowledge.settings.export_footer" = "允许将 Wiki 保存为 JSON 文件。关闭时,它不会离开此 App。";
+"knowledge.settings.export_footer" = "允许将知识保存为 JSON 文件。关闭时，它不会离开此 App。";
 
 "recorder.alert.paused.title" = "录音已暂停";
 "recorder.alert.paused.body" = "系统已停止麦克风。请打开 Kurn 继续录音。";

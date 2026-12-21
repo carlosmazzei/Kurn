@@ -31,7 +31,7 @@ captures taken during implementation live in the PR.
 | --- | --- | --- | --- |
 | Recorder | No title field; a provisional "Reunião de 19:30" title the AI replaces later | Keeps the editable title field (empty, with the provisional title as placeholder) | User decision: typing a title while recording stays possible. |
 | Recorder | "Parar só para e salva", no Discard in the first draft | Discard kept, in its own capsule with a confirmation dialog | User decision; the prototype was then updated to show it this way. |
-| Wiki naming | "Wiki" everywhere | "Wiki" in every visible string; code identifiers, type names, accessibility identifiers and localization keys keep `knowledge` | Renaming code would churn tests, static policy and the K-track docs for no user benefit. |
+| Knowledge naming | "Wiki" everywhere | "Knowledge" in every visible string (*Conhecimento* in Portuguese, one term per language), since 2026-12-21; identifiers and localization keys were already `knowledge` | User decision: with the per-meeting article removed, "Wiki" named nothing, and "Update Knowledge" says what the button reprocesses. Until 2026-12-21 the app followed the prototype's "Wiki". |
 | Filters → Período | "Escolher…" (custom date range) | Not offered yet | `MeetingDateFilter` is a string-backed enum persisted in smart folders; a range needs a model change. Deferred in the roadmap. |
 | Watch | "Gravar" complication on the watch face | Not built | Needs a watchOS widget target. Deferred. |
 | Audio → recording menu | "Renomear" | Not offered | `Recording` has no user-visible name. Deferred. |
@@ -40,7 +40,7 @@ captures taken during implementation live in the PR.
 | Transcript speaker name | Dark tone of the speaker colour | Primary label colour; the colour is on the avatar only | Speaker colours are not all 4.5:1 on paper. |
 | Meeting detail header | Collapsed (title only) outside the Summary tab | Full header on every tab | User decision: the context should not disappear when switching tabs. |
 | Summary tab | Swipe left/right over the text switches summaries | Page dots are tappable; the pill menu lists them | A drag gesture on the summary body competed with the ScrollView and blocked vertical scrolling. |
-| Mentioned in (wiki page) | Row opens the meeting | Row is informational (count only) | The Wiki reader is a sheet and cannot push the meeting detail safely. |
+| Mentioned in (Knowledge page) | Row opens the meeting | Row is informational (count only) | The Knowledge reader is a sheet and cannot push the meeting detail safely. |
 
 ## Adding a revision
 

@@ -161,7 +161,7 @@ struct KnowledgeSettingsView: View {
         }
     }
 
-    /// "3 of 12 meetings" — how much of the library the Wiki may read, on the row that opens the editor.
+    /// "3 of 12 meetings" — how much of the library Knowledge may read, on the row that opens the editor.
     private func scopeValue(_ controls: KnowledgeControls) -> String {
         String(format: KnowledgeSettingsCopy.text("scope_value"),
                allMeetings.filter { controls.allows($0.id) }.count, allMeetings.count)

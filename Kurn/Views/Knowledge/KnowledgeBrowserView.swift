@@ -121,7 +121,7 @@ struct KnowledgeBrowserView: View {
         .sheet(isPresented: $showingReview) { KnowledgeReviewInboxView(meetingIDs: meetingIDs) }
         // A save to a chosen location, never the generic share sheet (private-corporate boundary).
         .fileExporter(isPresented: Binding(get: { exportDocument != nil }, set: { if !$0 { exportDocument = nil } }),
-                      document: exportDocument, contentType: .json, defaultFilename: "Wiki") { result in
+                      document: exportDocument, contentType: .json, defaultFilename: "Knowledge") { result in
             if case .failure = result { exportFailed = true }
         }
         .kurnDialog(

@@ -10,7 +10,7 @@ struct KnowledgeGraphView: View {
     let read: KnowledgeBrowserRead
     let service: KnowledgeGraphQueryService
     let entityID: UUID
-    /// Opens the reader's meeting picker; nil where the selection is fixed (a meeting's own Wiki).
+    /// Opens the reader's meeting picker; nil where the selection is fixed (a meeting's own Knowledge tab).
     var onChooseSources: (() -> Void)?
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     /// Root, selection, filters and view; the service keeps it while the

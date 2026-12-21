@@ -190,14 +190,14 @@ extension MeetingDetailView {
         }
     }
 
-    /// Whether this meeting can be compiled into the Wiki now: a transcript to
+    /// Whether this meeting can be compiled into Knowledge now: a transcript to
     /// read and a Knowledge provider that can run.
     var canUpdateKnowledge: Bool {
         hasAnyTranscript && (settings.knowledgeProvider?.isUsable ?? false)
     }
 
     /// "Update knowledge": a forced explicit recompile of this meeting's
-    /// facts — the same request the Wiki tab's Update button issues, with
+    /// facts — the same request the Knowledge tab's Update button issues, with
     /// the coordinator's progress/result/failure state driving the tab's rows.
     func updateKnowledge() {
         Task {
@@ -208,7 +208,7 @@ extension MeetingDetailView {
         }
     }
 
-    /// The menu action can run from any tab, where the Wiki tab's inline
+    /// The menu action can run from any tab, where the Knowledge tab's inline
     /// failure row is not on screen: say why nothing was updated.
     private func presentKnowledgeFailure(after outcome: KnowledgeJobQueue.Outcome) {
         guard outcome != .completed,
