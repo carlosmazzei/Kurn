@@ -329,6 +329,51 @@ struct MeetingChatConversationView: View {
         }
     }
 
+    // MARK: - Composer
+
+    /// Inset glass card, two rows: the text field across the top, then a
+    /// row with the model chip on the left and the send/stop control on
+    /// the right — the field gets the card's full width instead of sharing
+    /// a line with the button.
+    private var composer: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if usesHarness, let sourceValidation { ChatSourceValidationView(validation: sourceValidation) }
+            if vm.editingQuestionID != nil { editingBanner }
+            if !vm.queued.isEmpty {
+                ChatQueuedInputView(queued: vm.queued,
+                                    edit: { item in Task { await vm.editQueued(item) } },
+                                    remove: { item in Task { await vm.removeQueued(item.id) } })
+            }
+            TextField(
+                NSLocalizedString("chat.placeholder", comment: "Chat input placeholder"),
+                text: $vm.draft,
+                axis: .vertical
+            )
+            .lineLimit(1...5)
+            .textFieldStyle(.plain)
+            .focused($inputFocused)
+            .accessibilityIdentifier("chat.input")
+            .disabled(!canChat)
+
+            HStack(spacing: 10) {
+                if canQueue {
+                    queueButtons
+                } else {
+                    if usesHarness { sourcesChip }
+                    modelChip
+                }
+                Spacer(minLength: 0)
+                sendOrStopButton
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 10)
+        .kurnComposerSurface(cornerRadius: 26)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
+    }
+
     /// Shown while a saved question is being edited: sending asks it again in its place.
     private var editingBanner: some View {
         HStack(spacing: 8) {
