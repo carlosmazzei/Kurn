@@ -10,6 +10,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnProviders
 
 struct GoogleProvider: LLMProvider {
     let provider: AIProvider
@@ -32,7 +33,8 @@ struct GoogleProvider: LLMProvider {
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: Self.summaryBody(systemPrompt: systemPrompt, userPrompt: userPrompt, model: model)
+            body: GeminiTextRequest.summary(systemPrompt: systemPrompt, userPrompt: userPrompt,
+                                           maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model))
         )
 
         let (data, _) = try await LLMHTTP.sendValidated(request, session: session)
@@ -57,7 +59,8 @@ struct GoogleProvider: LLMProvider {
 
         let request = try makeStreamRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: Self.summaryBody(systemPrompt: systemPrompt, userPrompt: userPrompt, model: model)
+            body: GeminiTextRequest.summary(systemPrompt: systemPrompt, userPrompt: userPrompt,
+                                           maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model))
         )
 
         let accumulator = StreamingAccumulator()
@@ -83,19 +86,6 @@ struct GoogleProvider: LLMProvider {
         )
     }
 
-    /// The summary request body shared by the buffered and streamed routes.
-    /// Gemini has no dedicated system role here, so the system prompt is
-    /// folded into the user turn. No response schema: the reply is Markdown
-    /// (`SummaryMarkdown`), like every other vendor's.
-    private static func summaryBody(systemPrompt: String, userPrompt: String, model: String) -> [String: Any] {
-        [
-            "contents": [["role": "user", "parts": [["text": "\(systemPrompt)\n\n\(userPrompt)"]]]],
-            "generationConfig": [
-                "maxOutputTokens": LLMHTTP.summaryMaxOutputTokens(forModel: model)
-            ]
-        ]
-    }
-
     // MARK: - Chat (generateContent, plain text)
 
     func chat(
@@ -106,26 +96,11 @@ struct GoogleProvider: LLMProvider {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
         let options = options.resolved(forModel: model)
 
-        // Gemini has no dedicated system role here; fold the system prompt into
-        // the first user turn (as `summarize` does) and map assistant → model.
-        var contents: [[String: Any]] = []
-        for (index, message) in messages.enumerated() where message.role != .system {
-            let role = message.role == .assistant ? "model" : "user"
-            var text = message.content
-            if index == 0 && message.role == .user {
-                text = "\(systemPrompt)\n\n\(text)"
-            }
-            contents.append(["role": role, "parts": [["text": text]]])
-        }
-        if contents.isEmpty {
-            contents = [["role": "user", "parts": [["text": systemPrompt]]]]
-        }
         let request = try makeRequest(
             timeout: options.timeout,
-            body: [
-                "contents": contents,
-                "generationConfig": Self.generationConfig(options)
-            ]
+            body: GeminiTextRequest.chat(systemPrompt: systemPrompt, turns: messages.map(\.textTurn),
+                                         maxOutputTokens: options.maxOutputTokens,
+                                         requiresCompleteJSON: options.requiresCompleteJSON)
         )
 
         let (data, _) = try await LLMHTTP.sendValidated(request, session: session)
@@ -222,15 +197,4 @@ private struct GeminiContent: Decodable {
 
 private struct GeminiPart: Decodable {
     let text: String?
-}
-
-extension GoogleProvider {
-    /// Structured extraction asks Gemini for a JSON body (`responseMimeType`),
-    /// so the reply is the object itself rather than prose around it; the
-    /// strict host validation is unchanged.
-    static func generationConfig(_ options: TextGenerationOptions) -> [String: Any] {
-        var config: [String: Any] = ["maxOutputTokens": options.maxOutputTokens]
-        if options.requiresCompleteJSON { config["responseMimeType"] = "application/json" }
-        return config
-    }
 }

@@ -10,6 +10,7 @@
 
 import AgentHarness
 import Foundation
+import KurnProviders
 import KurnCore
 import Testing
 @testable import Kurn
@@ -496,7 +497,7 @@ struct ProviderHTTPTests {
             options: TextGenerationOptions(maxOutputTokens: 32_768, timeout: 60))
         var body = try JSONSerialization.jsonObject(
             with: MockURLProtocol.body(of: try #require(MockURLProtocol.lastRequest))) as? [String: Any]
-        #expect(body?["max_tokens"] as? Int == AnthropicProvider.nonStreamingMaxOutputTokens)
+        #expect(body?["max_tokens"] as? Int == AnthropicTextRequest.nonStreamingMaxOutputTokens)
 
         _ = try await provider.chat(
             systemPrompt: "s", messages: [ChatMessage(role: .user, content: "hi")],

@@ -56,27 +56,15 @@ struct ElevenLabsProvider: TranscriptionProvider {
         // ElevenLabs uses its own header, not `Authorization: Bearer` — the
         // one real divergence from the OpenAI-compatible Whisper route.
         request.setValue(apiKey, forHTTPHeaderField: "xi-api-key")
-        request.setValue(
-            "multipart/form-data; boundary=\(boundary)",
-            forHTTPHeaderField: "Content-Type"
-        )
-
-        var fields: [(name: String, value: String)] = [
-            ("model_id", transcriptionModel),
-            ("diarize", "true")
-        ]
-        if let code = language.whisperCode {
-            fields.append(("language_code", code))
-        }
+        request.setValue(MultipartFormBody.contentType(boundary: boundary), forHTTPHeaderField: "Content-Type")
         // Diarization is always requested: it costs nothing extra to ask for,
         // and whether it's actually *used* (vs. the app's own diarizers) is
         // decided independently by `DiarizationEngine.transcriptionProviderNative`
         // — see `RawTranscript.speakerTurns` and
         // `TranscriptionService.nativeDiarizationOutcome`.
-
-        request.httpBody = multipartBody(
+        request.httpBody = MultipartFormBody.encode(
             boundary: boundary,
-            fields: fields,
+            fields: TranscriptionRequestFields.scribe(model: transcriptionModel, language: language),
             file: MultipartFile(field: "file", name: fileName, data: audioData, mimeType: "audio/m4a")
         )
         largeTransferPolicy.apply(to: &request)
@@ -112,31 +100,4 @@ struct ElevenLabsProvider: TranscriptionProvider {
             throw AppError.decodingError(error.localizedDescription)
         }
     }
-
-    private func multipartBody(
-        boundary: String,
-        fields: [(name: String, value: String)],
-        file: MultipartFile
-    ) -> Data {
-        var body = Data()
-        for field in fields {
-            body.append(Data("--\(boundary)\r\n".utf8))
-            body.append(Data("Content-Disposition: form-data; name=\"\(field.name)\"\r\n\r\n".utf8))
-            body.append(Data("\(field.value)\r\n".utf8))
-        }
-        body.append(Data("--\(boundary)\r\n".utf8))
-        body.append(Data("Content-Disposition: form-data; name=\"\(file.field)\"; filename=\"\(file.name)\"\r\n".utf8))
-        body.append(Data("Content-Type: \(file.mimeType)\r\n\r\n".utf8))
-        body.append(file.data)
-        body.append(Data("\r\n".utf8))
-        body.append(Data("--\(boundary)--\r\n".utf8))
-        return body
-    }
-}
-
-private struct MultipartFile {
-    let field: String
-    let name: String
-    let data: Data
-    let mimeType: String
 }

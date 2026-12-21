@@ -44,7 +44,10 @@ enforces the direction), `Packages/AgentHarness` (standalone Foundation-only
 agent loop, context compaction and vendor wire formats, with no dependencies),
 `Packages/KurnProviders` (the provider layer's pure logic — per-model `ContextBudget`, `/models` listing
 decoding, `ModelPricing`, the decoding of cloud transcription (`WhisperVerboseTranscript`, `ScribeTranscript`) and
-Gemini speech (`GeminiSpeechAudio`) responses, and `Retry-After`/error-body reading (`ProviderHTTPHeaders`); it
+Gemini speech (`GeminiSpeechAudio`) responses, the request bodies each vendor is sent — summary and buffered text
+(`AnthropicTextRequest`, `OpenAIChatRequest`, `GeminiTextRequest`, taking plain values, not `TextGenerationOptions` or
+`AIProvider`), the transcription upload (`MultipartFormBody`, `TranscriptionRequestFields`) and speech synthesis
+(`SpeechRequestBody`) —, and `Retry-After`/error-body reading (`ProviderHTTPHeaders`); it
 depends on KurnCore and AgentHarness, none of the other packages depends on it, and `Tools/check_static_policy.py`
 keeps it free of Kurn, Apple UI/audio/network frameworks and `os` so it builds on Linux. The vendor clients stay in
 `Kurn/Providers/`: they need URLSession delegate streaming, `AppLog`, the Network framework and FoundationModels,
@@ -3133,7 +3136,7 @@ empty state. See "Visual system" for the rule.
   real IDs before validation; the extraction's output budget follows the model
   catalog's output limit (32k cap) — except on Anthropic, where every
   non-streaming Messages call clamps `max_tokens` to
-  `AnthropicProvider.nonStreamingMaxOutputTokens` (16,384): the vendor rejects
+  `AnthropicTextRequest.nonStreamingMaxOutputTokens` (16,384, KurnProviders): the vendor rejects
   a buffered request whose output could run past ten minutes (a 400 at
   `max_tokens` > ~21,333 for a 128k-output model); streaming calls are
   unaffected.

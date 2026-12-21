@@ -34,18 +34,13 @@ struct OpenAISpeechProvider: SpeechSynthesisProvider {
     /// Groq's speech route only emits WAV; everyone else gets MP3, a tenth of
     /// the size for the same speech.
     static func request(provider: AIProvider, apiKey: String, model: String, voice: String, text: String) throws -> URLRequest {
-        let format = provider.id == AIProvider.groq.id ? "wav" : "mp3"
-        return try LLMHTTP.jsonRequest(
+        try LLMHTTP.jsonRequest(
             provider: provider,
             path: "audio/speech",
             timeout: LLMHTTP.speechTimeout,
             headers: ["Authorization": "Bearer \(apiKey)"],
-            body: [
-                "model": model,
-                "voice": voice,
-                "input": text,
-                "response_format": format
-            ]
+            body: SpeechRequestBody.openAI(model: model, voice: voice, text: text,
+                                           wavOnly: provider.id == AIProvider.groq.id)
         )
     }
 }
@@ -85,19 +80,13 @@ struct ElevenLabsSpeechProvider: SpeechSynthesisProvider {
                 NSLocalizedString("read_aloud.error.invalid_voice", comment: "Voice id is not valid")
             )
         }
-        var body: [String: Any] = ["text": text, "model_id": model]
-        // Only the v2.5 models accept a language hint; the others reject a
-        // request that carries one.
-        if let languageCode, model.contains("v2_5") {
-            body["language_code"] = languageCode
-        }
         return try LLMHTTP.jsonRequest(
             provider: provider,
             path: "text-to-speech/\(voice)",
             timeout: LLMHTTP.speechTimeout,
             headers: ["xi-api-key": apiKey, "Accept": "audio/mpeg"],
             queryItems: [URLQueryItem(name: "output_format", value: "mp3_44100_128")],
-            body: body
+            body: SpeechRequestBody.elevenLabs(model: model, text: text, languageCode: languageCode)
         )
     }
 }
@@ -126,15 +115,7 @@ struct GeminiSpeechProvider: SpeechSynthesisProvider {
             path: "models/\(modelPath):generateContent",
             timeout: LLMHTTP.speechTimeout,
             headers: ["x-goog-api-key": apiKey],
-            body: [
-                "contents": [["role": "user", "parts": [["text": text]]]],
-                "generationConfig": [
-                    "responseModalities": ["AUDIO"],
-                    "speechConfig": [
-                        "voiceConfig": ["prebuiltVoiceConfig": ["voiceName": voice]]
-                    ]
-                ]
-            ]
+            body: SpeechRequestBody.gemini(voice: voice, text: text)
         )
     }
 
