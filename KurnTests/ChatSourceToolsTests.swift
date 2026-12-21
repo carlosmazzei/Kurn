@@ -115,6 +115,25 @@ private struct FakeSourceReader: ChatSourceReader {
         })
     }
 
+    @Test func aTranscriptPageHoldsAsManyPassagesAsItsTextAllows() async throws {
+        let args: [String: JSONValue] = ["meetingID": .string(id.uuidString)]
+        // 24 passages of 900 scalars: the 8000-scalar bound ends the page, not a passage count.
+        let page = try await run("read_transcript", .object(args))
+        #expect(page.metrics[.returnedScalars] == 8_000)
+        #expect(page.content.components(separatedBy: "meeting \(id.uuidString):").count == 2)
+        let asked = try await run("read_transcript", .object(args.merging(["limit": .number(2)]) { _, new in new }))
+        #expect(asked.content.contains("next offset: 2; textOffset: 0"))
+        let hits = try await run("search", .object(["query": .string("decision"), "limit": .number(15)]))
+        #expect(hits.content.hasSuffix("page: items 1–15 of 25; next offset: 15"))
+    }
+
+    @Test func argumentErrorsSayWhatToDoNext() async throws {
+        let unknown = try await run("read_summary", .object(["meeting_id": .string(id.uuidString)]))
+        #expect(unknown.content.contains("Unknown argument: meeting_id. Allowed: limit, meetingID, offset."))
+        let past = try await run("read_transcript", .object(["meetingID": .string(id.uuidString), "textOffset": .number(5_000)]))
+        #expect(past.isError && past.content.contains("textOffset is past the end"))
+    }
+
     @Test func missingTextAndCancellation() async throws {
         let args = JSONValue.object(["meetingID": .string(id.uuidString)])
         #expect(try await run("read_summary", args, reader: FakeSourceReader(id: id, missingText: true)).isError)

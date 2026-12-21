@@ -340,7 +340,9 @@ enum ChatKnowledgeTools {
             case "get_coverage": ["meetingID", "offset", "limit"]
             default: ChatKnowledgeTools.structureArguments[name] ?? []
             }
-            guard Set(values.keys).isSubset(of: permitted) else { throw Invalid("Unknown argument.") }
+            guard Set(values.keys).isSubset(of: permitted) else {
+                throw Invalid(ChatSourceToolText.unknownArguments(values, allowed: permitted))
+            }
             self.values = values
             offset = try Self.integer(values["offset"], fallback: 0, range: 0...100_000)
             // The context pack answers several sections in one call, so its page is larger than the others'.

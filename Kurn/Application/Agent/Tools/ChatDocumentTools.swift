@@ -76,7 +76,9 @@ public enum ChatDocumentTools {
             case "append_to_document": permitted = ["document_id", "markdown"]
             default: permitted = ["document_id", "offset", "limit"]
             }
-            guard Set(values.keys).isSubset(of: permitted) else { throw ChatDocumentError("Unknown argument.") }
+            guard Set(values.keys).isSubset(of: permitted) else {
+                throw ChatDocumentError(ChatSourceToolText.unknownArguments(values, allowed: permitted))
+            }
             self.values = values
         }
 
