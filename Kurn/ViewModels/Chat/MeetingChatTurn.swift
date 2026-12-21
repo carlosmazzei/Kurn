@@ -1,6 +1,7 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnProviders
 
 extension MeetingChatViewModel {
     /// One rendered turn in the conversation.
