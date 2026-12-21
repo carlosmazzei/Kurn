@@ -276,7 +276,7 @@ public enum AppError: LocalizedError, Identifiable {
             case "last_attempt_failed": key = "error.wiki_deferred.last_attempt_failed"
             default: return KnowledgeFailureReason.message(forCode: reason)
             }
-            return NSLocalizedString(key, comment: "Knowledge generation deferred reason")
+            return NSLocalizedString(key, comment: "Wiki generation deferred reason")
         case .titleGenerationFailed(let detail):
             return String(
                 format: NSLocalizedString("error.title_generation", comment: "AI title generation failed"),
