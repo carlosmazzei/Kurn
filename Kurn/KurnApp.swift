@@ -162,7 +162,7 @@ struct KurnApp: App {
         })
         KnowledgeBackgroundScheduler.register {
             guard let container = bootCoordinator.container else { return nil }
-            return composition.environment(for: container).knowledgeJobs
+            return composition.environment(for: container).knowledgeBackground
         }
         #endif
 
@@ -287,7 +287,7 @@ struct KurnApp: App {
             TranscriptionScheduler.scheduleIfWorkRemains(
                 container: environment.modelContainer, settings: settings
             )
-            Task { await KnowledgeBackgroundScheduler.scheduleIfWorkRemains(queue: environment.knowledgeJobs) }
+            Task { await KnowledgeBackgroundScheduler.scheduleIfWorkRemains(queue: environment.knowledgeBackground) }
             #endif
         }
         // Resume transcriptions interrupted by backgrounding or a process
@@ -296,6 +296,8 @@ struct KurnApp: App {
         if phase == .active {
             environment.knowledgeJobs.setForeground(true)
             environment.knowledgeDeletion.drain()
+            // A confirmed Knowledge backfill continues where the app left it, killed process included.
+            environment.knowledgeSettings.resumeBatch()
             // A chat reply the background wind-down stopped resumes once (NH05).
             Task { await environment.chatConversations.resumeAfterForeground() }
             // Reviewed model capacities and prices published between releases; daily at most,

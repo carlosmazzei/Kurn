@@ -33,6 +33,8 @@ struct AppEnvironment {
     let knowledgeJobs: KnowledgeJobQueue
     let knowledge: KnowledgeCompilationCoordinator
     let knowledgeSettings: KnowledgeSettingsCoordinator
+    /// What a background processing window runs: the confirmed backfill, then on-device queue work.
+    let knowledgeBackground: KnowledgeBackgroundWorkRunner
     /// Purges what deleted meetings and recordings supported (K2.8).
     let knowledgeDeletion: KnowledgeDeletionCoordinator
     /// The live recording session, app-wide so the recorder can be minimized
@@ -99,7 +101,7 @@ final class AppComposition {
         let semanticIndex = SemanticIndexCoordinator(modelContext: context, appSettings: settings)
         let jobs = KnowledgeJobQueue(container: container, foreground: false)
         let knowledge = KnowledgeCompilationCoordinator(queue: jobs, settings: settings)
-        let knowledgeSettings = KnowledgeSettingsCoordinator(compilation: knowledge)
+        let knowledgeSettings = KnowledgeSettingsCoordinator(compilation: knowledge, alerts: UserNotificationKnowledgeAlerts())
         let reviewPrompt = ReviewPromptCoordinator()
         let transcription = TranscriptionCoordinator(
             modelContext: context,
@@ -117,6 +119,7 @@ final class AppComposition {
             knowledgeJobs: jobs,
             knowledge: knowledge,
             knowledgeSettings: knowledgeSettings,
+            knowledgeBackground: KnowledgeBackgroundWorkRunner(queue: jobs, backfill: knowledgeSettings),
             knowledgeDeletion: KnowledgeDeletionCoordinator(queue: jobs),
             recordingSession: RecordingSessionController(modelContext: context, settings: settings, onActivityChanged: { jobs.setRecording($0) }),
             recordingLauncher: RecordingLauncher(modelContext: context, settings: settings),

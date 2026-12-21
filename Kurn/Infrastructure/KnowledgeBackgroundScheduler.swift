@@ -1,21 +1,31 @@
 import Foundation
 
-#if canImport(BackgroundTasks)
-import BackgroundTasks
-import UIKit
+/// What a background window would run, and whether it needs the network.
+enum KnowledgeBackgroundDemand: Equatable, Sendable {
+    case none
+    case onDevice
+    /// A confirmed backfill on a cloud provider: the window must have a connection.
+    case network
+}
 
-/// The part of the knowledge job queue a background window drives. Declared
-/// here and adopted in Application/ (`KnowledgeJobQueue`), so this scheduler
-/// names no type of a layer above it.
+/// The knowledge work a background window drives. Declared here and adopted in
+/// Application/ (`KnowledgeBackgroundWorkRunner`), so this scheduler names no
+/// type of a layer above it.
 @MainActor
 protocol BackgroundKnowledgeWork: AnyObject {
     func beginBackgroundOpportunity() async
     func endBackgroundOpportunity()
-    func hasLocalWork() async -> Bool
+    func backgroundDemand() async -> KnowledgeBackgroundDemand
 }
 
-/// An optional on-device window, never an automatic cloud launch. Foreground
-/// resume is the reliable path; an expired window leaves durable work queued.
+#if canImport(BackgroundTasks)
+import BackgroundTasks
+import UIKit
+
+/// An optional window: on-device work, and a backfill the person confirmed
+/// (cloud included, under its automatic grant). Never an automatic cloud
+/// launch of anything else. Foreground resume is the reliable path; an expired
+/// window leaves durable work queued.
 enum KnowledgeBackgroundScheduler {
     static let taskIdentifier = "ai.kurn.knowledge.processing"
 
@@ -43,9 +53,10 @@ enum KnowledgeBackgroundScheduler {
 
     @MainActor
     static func scheduleIfWorkRemains(queue: any BackgroundKnowledgeWork) async {
-        guard await queue.hasLocalWork() else { return }
+        let demand = await queue.backgroundDemand()
+        guard demand != .none else { return }
         let request = BGProcessingTaskRequest(identifier: taskIdentifier)
-        request.requiresNetworkConnectivity = false
+        request.requiresNetworkConnectivity = demand == .network
         request.requiresExternalPower = false
         do { try BGTaskScheduler.shared.submit(request) }
         catch { AppLog.transcription.atError.error("knowledge: background request failed code=\(error.publicLogCode, privacy: .public)") }

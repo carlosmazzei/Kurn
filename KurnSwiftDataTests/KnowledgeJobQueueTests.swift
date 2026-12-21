@@ -199,6 +199,34 @@ struct KnowledgeJobQueueTests {
         #expect(pending.first?.envelope?.work.provider == .openAI)
     }
 
+    /// A confirmed backfill's work runs in a background window whatever its provider, and a batch adopts the open row
+    /// it would otherwise duplicate; other cloud work still waits for the foreground.
+    @Test func backgroundWindowsRunConfirmedBatchWorkOnACloudProvider() async throws {
+        let container = try container()
+        let queue = KnowledgeJobQueue(container: container, foreground: false)
+        var providers: [String] = []
+        queue.register(kind: .projection) { providers.append($0.work.provider.id) }
+        let outside = try work(remote: true)
+        _ = try await queue.submit(outside, explicit: false)
+        var batched = try work(remote: true)
+        _ = try await queue.submit(batched, explicit: false)
+        let batchID = UUID()
+        batched.batchID = batchID
+        let adopted = try await queue.writer().enqueue(batched, explicitRetry: true)
+        #expect(adopted.envelope?.work.batchID == batchID)
+        #expect(!queue.acceptsBatchWork)
+        queue.openBackgroundOpportunity()
+        #expect(queue.acceptsBatchWork && !queue.isForeground)
+        await queue.waitUntilIdle()
+        queue.endBackgroundOpportunity()
+        #expect(providers == [AIProvider.openAI.id])
+        let pending = try await queue.writer().queuedJobs(kinds: ["projection"])
+        #expect(pending.map { $0.envelope?.work.key } == [outside.key])
+        queue.setRecording(true)
+        queue.setForeground(true)
+        #expect(!queue.acceptsBatchWork)
+    }
+
     @Test func foregroundAutomaticBudgetIsNotResetByEverySubmission() async throws {
         let container = try container()
         let queue = KnowledgeJobQueue(container: container, foreground: false)

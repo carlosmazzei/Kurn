@@ -3213,9 +3213,13 @@ meetings with a scope chip instead of a "Choose sources" empty state. See
   before resource admission can resume. A producer's recovery hook can report its
   output already committed, so a crash between saving the output and completing the
   job does not repeat a paid call. Foreground resume remains authoritative. The optional
-  `ai.kurn.knowledge.processing` BG window admits on-device work only, checks
-  protected-data/store availability and expires cooperatively without late
-  publication or a model download. It never grants cloud background processing.
+  `ai.kurn.knowledge.processing` BG window admits on-device work, and the work of
+  a backfill the person confirmed (`KnowledgeQueuedWork.batchID`) with any
+  provider: a cloud one only under its automatic grant, checked live as for
+  every extraction (user decision, 2026-12-21). It checks protected-data/store
+  availability, asks for the network only when such a batch uses a cloud
+  provider, and expires cooperatively without late publication or a model
+  download. No other cloud work runs in the background.
   The `knowledgeEnabled` flag remains off by default.
 - **Canonical extraction producer (K1.6b).** `KnowledgeCompilationCoordinator`
   is retained by `AppEnvironment` and owns the queue's extraction jobs. Successful
@@ -3749,15 +3753,39 @@ approved pending jobs may resume, with Pause as the explicit execution stop.
 before metadata/coverage reads and bounds input to 8 MiB. Preview never enqueues,
 repairs, loads a model or calls a provider. It distinguishes current, missing,
 no-transcript and explicit-rebuild cases, including a restored source whose normal
-identity was already cancelled. `KnowledgeSettingsCoordinator` retains
-the confirmed operation beyond the Settings view, refetches scope/fingerprints
-and policy before each item, and binds compilation admission to the previewed
-source expectation. Regular work keeps normal idempotency; explicit recompiles
-retain the plan's generation across retries. Current sources are skipped in
-missing-only mode. On-device provider fees are zero; runtime is not estimated as
-a guarantee. Unavailable Apple models remain unavailable, with no asset download
-or cloud fallback. Old progress counts are hidden when the control/source scope
-changes. Source content is never written to preference storage.
+identity was already cancelled, for the Knowledge provider in use (on-device or
+cloud). On-device provider fees are zero; runtime is not estimated as a guarantee.
+Unavailable Apple models remain unavailable, with no asset download or cloud
+fallback. Source content is never written to preference storage.
+
+**A confirmed batch is durable (user decision, 2026-12-21).** A backfill is one
+`KnowledgeBackfillBatch` (KurnKnowledge, pure: the meeting IDs in order, the
+`OperationBatchReport` of what each came back with, automatic resends per
+meeting, the confirmed `Scope` of the controls, phase running/paused/finished),
+stored as the one `KnowledgeJob` of kind `backfill` (`KnowledgeBackfillBatchRows`,
+JSONStorage envelope; the queue never runs that kind, and "Delete Knowledge" and
+"Delete all data" remove it with the other jobs). It is either the previewed
+selection or "all meetings missing Knowledge": every meeting the controls allow
+with a transcript, up to 2,000, with no preview — a meeting already current is
+passed over when reached, and one compiled and then changed gets the batch's own
+rebuild generation. `KnowledgeSettingsCoordinator+Batch` runs it one meeting at a
+time through the ordinary explicit `compile` (every authorization check, with the
+fresh source fingerprint as the expectation), tagging its work with the batch, and
+saves the batch after every meeting before showing it (saves are chained; the first
+save of a batch precedes showing it). It resumes on launch and activation
+(`KurnApp`), and in the background window (`KnowledgeBackgroundWorkRunner`, which
+the scheduler drives through `BackgroundKnowledgeWork`); in the background without
+a window, during a recording, while paused or while the provider's circuit is open
+it waits instead of reporting the meeting skipped. A meeting interrupted mid-request
+is sent again on its own once for a cloud provider (the request may already have
+reached it), up to three times on device; after that it is left for Retry.
+Another provider, meeting scope or reset, Knowledge turned off or the automatic
+grant withdrawn ends the batch with that reason, never by skipping every meeting.
+Pause takes effect after the meeting in progress; Cancel stops it (nothing is
+published). A batch that finishes out of sight posts one local notification with
+counts only (`KnowledgeBatchAlert`, provisional authorization). A failed save
+stops the runner and offers only to clear the batch; meetings already compiled
+keep their Knowledge.
 
 `KnowledgeSettingsViewModel` owns asynchronous presentation, request epochs,
 source/control checks and recoverable errors; stale/cancelled responses cannot
@@ -3767,7 +3795,7 @@ forwards user actions. Scope-edit transformations live in tested KurnCore values
 Page rebuilding uses the existing fresh projection snapshot/publication boundary
 without an LLM. Coverage reports examined segments, not accuracy or semantic
 recall. Seven languages cover the controls, safe-reset notice, scope editor,
-preview, local-cost confirmation and progress. Synthetic UI captures use a
+preview, local-cost confirmation, the batch status and its notification. Synthetic UI captures use a
 separate in-memory store; no real sources or paid calls are involved. "Delete
 Knowledge" goes through K2.8's resumable purge (below). No canonical schema
 migration is introduced.

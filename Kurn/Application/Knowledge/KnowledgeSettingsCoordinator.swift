@@ -3,27 +3,46 @@ import KurnCore
 import KurnKnowledge
 import Observation
 
-/// Retains an explicitly confirmed batch beyond the Settings view lifetime.
-/// Individual extraction jobs/checkpoints remain owned by the shared queue.
+/// Owns the confirmed Knowledge backfill (`KnowledgeBackfillBatch`) beyond the Settings view and the process: the
+/// batch is stored, and its runner (`+Batch`) resumes it at launch, on returning to the foreground and in a background
+/// window. Individual extraction jobs and their checkpoints remain owned by the shared queue.
 @MainActor @Observable
 final class KnowledgeSettingsCoordinator {
     let compilation: KnowledgeCompilationCoordinator
-    private(set) var progress: KnowledgeBackfillProgress?
-    private(set) var progressControls: KnowledgeControls?
-    private(set) var progressMeetingIDs: Set<UUID> = []
-    private(set) var failed = false
-    /// Item by item, what the last batch did (OF2): which meetings were written, left current, deferred or failed and why.
-    /// Titles are for the screen only and never logged.
-    private(set) var report: OperationBatchReport?
-    private(set) var reportTitles: [UUID: String] = [:]
-    nonisolated static let operationName = "knowledge_backfill"
+    /// The stored batch, running, paused or finished; nil before any batch or once dismissed.
+    var batch: KnowledgeBackfillBatch?
+    /// Titles of the batch's meetings, for the screen only: never stored or logged. A relaunched batch looks them up again.
+    var reportTitles: [UUID: String] = [:]
+    /// The batch could not be read or saved: it is not advanced, and the person can cancel it.
+    var batchStorageFailed = false
 
-    /// How the last batch ended, in the shared vocabulary; nil before any batch.
-    var outcome: OperationOutcome? { report.map { $0.outcome() } }
-    @ObservationIgnored private var task: Task<Void, Never>?
-    private var settings: AppSettings { compilation.settings }
+    /// The counts Settings → Knowledge leads with while a batch is active.
+    var progress: KnowledgeBackfillProgress? {
+        guard let batch else { return nil }
+        let report = batch.report
+        return KnowledgeBackfillProgress(total: batch.total, completed: report.doneCount + report.upToDateCount,
+            deferred: report.skipped.count, failed: report.failures.count, isRunning: batch.isActive)
+    }
 
-    init(compilation: KnowledgeCompilationCoordinator) { self.compilation = compilation }
+    /// Item by item, what the batch did (OF2): which meetings were written, left current, deferred or failed and why.
+    var report: OperationBatchReport? { batch?.report }
+    /// The batch ended on a failure: the scope it was confirmed for changed, or Knowledge became unavailable.
+    var failed: Bool { if case .failure? = batch?.report.stop { true } else { false } }
+    @ObservationIgnored var task: Task<Void, Never>?
+    @ObservationIgnored let storage: KnowledgeBackfillBatchStorage
+    /// Posts the "finished" notification; nil (tests, previews) posts nothing.
+    @ObservationIgnored let alerts: (any KnowledgeBatchAlertPosting)?
+    @ObservationIgnored var loaded = false
+    /// The latest save; the next one waits for it.
+    @ObservationIgnored var saveTask: Task<Bool, Never>?
+    var settings: AppSettings { compilation.settings }
+
+    init(compilation: KnowledgeCompilationCoordinator, storage: KnowledgeBackfillBatchStorage? = nil,
+         alerts: (any KnowledgeBatchAlertPosting)? = nil) {
+        self.compilation = compilation
+        self.storage = storage ?? .store(compilation.jobQueue.storeHost)
+        self.alerts = alerts
+    }
 
     /// On-device needs the model; a cloud provider needs its key and the automatic grant (CLAUDE.md, "Cloud consent").
     var canCompile: Bool {
@@ -38,71 +57,6 @@ final class KnowledgeSettingsCoordinator {
         guard settings.knowledgeControls == controls, settings.knowledgeEnabled else { throw KnowledgeSettingsError.stalePreview }
         return KnowledgeBackfillPlan(id: UUID(), controls: controls, read: read, rebuild: rebuild)
     }
-
-    func start(_ plan: KnowledgeBackfillPlan) {
-        guard task == nil else { return }
-        failed = false
-        progressControls = plan.controls
-        progressMeetingIDs = plan.read.meetingIDs
-        progress = KnowledgeBackfillProgress(total: plan.pending.count)
-        report = OperationBatchReport(operation: Self.operationName, planned: plan.pending.map(\.id))
-        reportTitles = Dictionary(plan.pending.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
-        let scope = OperationScope.begin(Self.operationName)
-        task = Task { [weak self] in
-            guard let self else { return }
-            defer {
-                // Counts only: which meeting failed is in its own `knowledge_compilation` run.
-                let counts = self.progress.map { "total=\($0.total) completed=\($0.completed) deferred=\($0.deferred) failed=\($0.failed)" } ?? "total=0"
-                OperationLogStore.note("Knowledge", "backfill finished \(counts)", run: scope.id.value)
-                self.progress?.isRunning = false
-                self.task = nil
-            }
-            do {
-                guard !plan.requiresRebuild else { throw KnowledgeSettingsError.recompileRequired }
-                for source in plan.pending {
-                    try Task.checkCancellation()
-                    guard self.settings.knowledgeEnabled, self.settings.knowledgeControls == plan.controls,
-                          !plan.controls.isPaused else { throw KnowledgeSettingsError.stalePreview }
-                    let fresh = try await self.read(meetingIDs: plan.read.meetingIDs)
-                    guard plan.read.sameSources(as: fresh), self.settings.knowledgeEnabled,
-                          self.settings.knowledgeControls == plan.controls else { throw KnowledgeSettingsError.stalePreview }
-                    // Another approved compilation may have filled a gap since
-                    // preview. Missing-only mode never rebuilds that output.
-                    if !plan.rebuild, fresh.sources.first(where: { $0.id == source.id })?.isCurrent == true {
-                        self.progress?.completed += 1
-                        self.report?.record(.upToDate, for: source.id)
-                        continue
-                    }
-                    let outcome = await self.compilation.compile(meetingID: source.id, trigger: .explicit,
-                        rebuildGeneration: plan.rebuild ? plan.id : nil,
-                        expectedSource: .init(fingerprint: source.fingerprint, policyRevisionKey: plan.read.policyRevisionKey))
-                    let code = self.compilation.lastExplicitFailure.flatMap { $0.meetingID == source.id ? $0.code : nil }
-                    switch outcome {
-                    case .completed:
-                        self.progress?.completed += 1
-                        self.report?.record(.done, for: source.id)
-                    case .deferred:
-                        self.progress?.deferred += 1
-                        self.report?.record(.skipped(code: code ?? "deferred"), for: source.id)
-                    case .failed:
-                        self.progress?.failed += 1
-                        self.report?.record(.failed(code: code ?? "compilation_failed"), for: source.id)
-                    }
-                }
-                if (self.progress?.failed ?? 0) > 0 { scope.fail(code: "items_failed", stage: "batch") } else { scope.succeed(stage: "batch") }
-            } catch {
-                self.failed = !(error is CancellationError)
-                self.report?.stop(self.failed ? .failure(code: "backfill_changed_or_unavailable") : .cancelled)
-                if self.failed {
-                    scope.fail(code: "backfill_changed_or_unavailable", stage: "batch")
-                } else {
-                    scope.cancel(stage: "batch")
-                }
-            }
-        }
-    }
-
-    func waitUntilIdle() async { await task?.value }
 
     func coverage(meetingIDs: Set<UUID>) async throws -> KnowledgeScopedMaintenanceReport {
         let store = await compilation.jobQueue.writer()
@@ -192,10 +146,11 @@ final class KnowledgeSettingsCoordinator {
         })
     }
 
-    private func read(meetingIDs: Set<UUID>) async throws -> KnowledgeBackfillRead {
-        guard settings.knowledgeProvider?.kind == .appleOnDevice else { throw KnowledgeSettingsError.unavailable }
+    func read(meetingIDs: Set<UUID>) async throws -> KnowledgeBackfillRead {
+        guard let provider = settings.knowledgeProvider else { throw KnowledgeSettingsError.unavailable }
         let store = await compilation.jobQueue.writer()
-        return try await store.backfillRead(meetingIDs: meetingIDs, model: settings.summaryModel(for: .appleOnDevice), authorization: { [weak self] in
+        return try await store.backfillRead(meetingIDs: meetingIDs, provider: provider, model: settings.summaryModel(for: provider),
+                                            authorization: { [weak self] in
             await self?.compilation.browserReadAuthorization(meetingIDs: meetingIDs)
                 ?? KnowledgeSourceAuthorization(featureEnabled: false, meetingIDs: [], policies: [], sourceClassifications: [])
         })

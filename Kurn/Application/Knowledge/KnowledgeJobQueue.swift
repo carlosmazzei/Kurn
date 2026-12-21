@@ -101,11 +101,22 @@ final class KnowledgeJobQueue {
     }
 
     func beginBackgroundOpportunity() async {
+        openBackgroundOpportunity()
+        await drainTask?.value
+    }
+
+    /// Starts a background window without waiting for the queue to drain, so a backfill runner can submit its own
+    /// work into it (`KnowledgeBackgroundWorkRunner`).
+    func openBackgroundOpportunity() {
         backgroundOpportunity = true
         if !foreground { automaticBudget = 5 }
         wake()
-        await drainTask?.value
     }
+
+    /// Whether a confirmed backfill's work may run now: in the foreground or in a background window, never during a
+    /// recording or a cancellation.
+    var acceptsBatchWork: Bool { !recording && !cancellationInProgress && (foreground || backgroundOpportunity) }
+    var isForeground: Bool { foreground }
 
     func endBackgroundOpportunity() {
         backgroundOpportunity = false
@@ -216,7 +227,10 @@ final class KnowledgeJobQueue {
         if cancellationInProgress { return "cancelled" }
         if recording { return "recording" }
         if !(eligibility[work.kind.rawValue]?(work) ?? true) { return "knowledge_paused" }
-        if !(foreground || (backgroundOpportunity && work.provider.kind == .appleOnDevice)) { return "background" }
+        // A background window runs on-device work, and a confirmed backfill's work with any provider: the person
+        // started it and its cloud provider holds the automatic grant (CLAUDE.md, "Knowledge settings and explicit
+        // backfill"). Other cloud work waits for the foreground.
+        if !(foreground || (backgroundOpportunity && (work.provider.kind == .appleOnDevice || work.batchID != nil))) { return "background" }
         return nil
     }
 
@@ -258,16 +272,18 @@ final class KnowledgeJobQueue {
                     !visited.contains($0.id) && $0.state != .running && $0.code != "explicit_retry_required"
                         && $0.envelope.map { canRun($0.work) } == true
                 }
-                let preferred = foreground ? eligible.first {
-                    explicitJobs.contains($0.id) || ($0.envelope?.work.explicitlyRequested == true && $0.envelope?.failures == 0)
-                } : nil
+                let preferred = eligible.first {
+                    explicitJobs.contains($0.id) || $0.envelope?.work.batchID != nil
+                        || (foreground && $0.envelope?.work.explicitlyRequested == true && $0.envelope?.failures == 0)
+                }
                 let chosen = preferred ?? (automaticBudget > 0 ? eligible.first : nil)
                 guard let chosen else { return }
                 visited.insert(chosen.id)
                 guard let claimed = try await store.claimJob(id: chosen.id) else { continue }
                 let explicit = explicitJobs.remove(chosen.id) != nil
                 let handle = KnowledgeJobHandle(id: claimed.id, leaseID: claimed.leaseID, work: claimed.work, isExplicit: explicit)
-                let requested = foreground && (explicit || (handle.work.explicitlyRequested && chosen.envelope?.failures == 0))
+                let requested = handle.work.batchID != nil
+                    || (foreground && (explicit || (handle.work.explicitlyRequested && chosen.envelope?.failures == 0)))
                 if !requested { automaticBudget -= 1 }
                 let mayContinue = try await execute(handle, store: store, automatic: !requested)
                 if !mayContinue { return }
@@ -333,8 +349,3 @@ final class KnowledgeJobQueue {
 
 }
 
-#if canImport(BackgroundTasks)
-/// The background processing window drives this queue through the protocol
-/// its scheduler declares (Infrastructure/KnowledgeBackgroundScheduler.swift).
-extension KnowledgeJobQueue: BackgroundKnowledgeWork {}
-#endif

@@ -131,6 +131,9 @@ final class KnowledgeCompilationCoordinator {
             maxRemoteClassification: remote.isEmpty ? nil : .internal, exportAllowed: export)
     }
 
+    /// The usability check this coordinator was built with (the Keychain and the on-device model in the app).
+    func providerIsUsable(_ provider: AIProvider) -> Bool { isProviderUsable(provider) }
+
     /// Whether Ask may send knowledge to this provider: the on-request grant.
     func allowsRemoteAnswers(with provider: AIProvider) -> Bool {
         settings.allowsCloud(provider, for: .onRequest)
@@ -138,13 +141,14 @@ final class KnowledgeCompilationCoordinator {
 
     /// A rebuild's generation is an explicit operation identity retained by its
     /// caller across retries. Regular triggers never mint a new generation.
-    @discardableResult
     /// `force` skips the already-current replay shortcut; only the explicit
     /// path may force (a deliberate "Update knowledge" tap recompiles even
-    /// when the fingerprint is unchanged).
+    /// when the fingerprint is unchanged). `batchID` marks the work of a
+    /// confirmed backfill, the only work a background window runs on a cloud provider.
+    @discardableResult
     func compile(meetingID: UUID, scope: String = "workspace", trigger: ProviderAutomationTrigger = .automatic,
                  force: Bool = false, rebuildGeneration: UUID? = nil,
-                 expectedSource: KnowledgeCompilationExpectation? = nil) async -> KnowledgeJobQueue.Outcome {
+                 expectedSource: KnowledgeCompilationExpectation? = nil, batchID: UUID? = nil) async -> KnowledgeJobQueue.Outcome {
         lastFailureCode = nil
         if trigger == .explicit { lastExplicitFailure = nil }
         if force, !forcedCompilesInFlight.insert(meetingID).inserted {
@@ -175,7 +179,7 @@ final class KnowledgeCompilationCoordinator {
             // does not join the identical completed job; it stays explicit.
             let generation = rebuildGeneration ?? (force ? UUID() : nil)
             let work = try KnowledgeQueuedWork.extraction(snapshot: snapshot, provider: provider, model: model,
-                rebuildGeneration: generation?.uuidString.lowercased())
+                rebuildGeneration: generation?.uuidString.lowercased(), batchID: batchID)
             // Validate completed provenance/current support before the queue's
             // terminal shortcut. A -> B -> A requires an explicit new generation.
             if !force, try await store.compilationReplay(work, authorization: authorize) != nil {

@@ -16,9 +16,13 @@ struct KnowledgeQueuedWork: Codable, Sendable, Equatable {
     let explicitlyRequested: Bool
     let generation: String
     var compilation: KnowledgeCompilationWork?
+    /// The confirmed backfill (`KnowledgeBackfillBatch`) this work belongs to. Only such work may use a cloud provider
+    /// in a background window, and it never counts against the automatic allowance. Optional, so rows written before
+    /// it existed decode as work outside any batch.
+    var batchID: UUID?
 
     static func extraction(snapshot: KnowledgeStoreSnapshot, provider: AIProvider, model: String,
-                           rebuildGeneration: String? = nil) throws -> Self {
+                           rebuildGeneration: String? = nil, batchID: UUID? = nil) throws -> Self {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         let configuration = try encoder.encode(provider)
@@ -31,13 +35,14 @@ struct KnowledgeQueuedWork: Codable, Sendable, Equatable {
         return Self(key: try identity.idempotencyKey(), kind: .extraction, meetingID: snapshot.meetingID,
             pipelineVersion: identity.extractorVersion, provider: provider, model: model, sourceFingerprint: snapshot.transcriptFingerprint,
             force: rebuildGeneration != nil, explicitlyRequested: false, generation: generation,
-            compilation: KnowledgeCompilationWork(scope: snapshot.scope, policyRevisionKey: snapshot.policyRevisionKey, timeZone: "UTC"))
+            compilation: KnowledgeCompilationWork(scope: snapshot.scope, policyRevisionKey: snapshot.policyRevisionKey, timeZone: "UTC"),
+            batchID: batchID)
     }
 }
 
 struct KnowledgeQueueEnvelope: Codable, Sendable {
     var version = 1
-    let work: KnowledgeQueuedWork
+    var work: KnowledgeQueuedWork
     var leaseID: UUID?
     var failures = 0
     var hasStarted = false

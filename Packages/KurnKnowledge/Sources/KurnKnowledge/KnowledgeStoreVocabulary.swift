@@ -22,6 +22,11 @@ public enum KnowledgeJobKind: String, Codable, Sendable, CaseIterable {
     case projection
     /// Removing what a deleted source supported.
     case deletion
+    /// A backfill the person confirmed (Settings → Knowledge): the meetings it
+    /// covers and what each one came back with, so it resumes after the app
+    /// leaves or is killed. Never run by the queue; its runner submits
+    /// extraction jobs one meeting at a time.
+    case backfill
 }
 
 /// Where a knowledge job stands. Cancelled, failed and deferred are distinct,

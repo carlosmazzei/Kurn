@@ -15,13 +15,20 @@ struct KnowledgeOlderMeetingsView: View {
     @State private var model = KnowledgeSettingsViewModel()
     @State private var action: PendingAction?
     @State private var confirming = false
+    @State private var confirmingAll = false
 
     private struct PendingAction: Hashable {
         let id = UUID()
         let action: KnowledgeSettingsViewModel.SettingsAction
     }
 
-    private var isRunning: Bool { management.progress?.isRunning == true }
+    private var isRunning: Bool { management.batch?.isActive == true }
+    /// Every meeting in the Knowledge scope with a transcript, newest first: the candidates "all missing" goes through.
+    private var allCandidates: [Meeting] {
+        allMeetings.filter { meeting in
+            settings.knowledgeControls?.allows(meeting.id) == true && meeting.recordings.contains { $0.transcript != nil }
+        }
+    }
     private var canAct: Bool { settings.knowledgeEnabled && !sourceIDs.isEmpty && !model.isBusy && !isRunning }
 
     var body: some View {
@@ -65,10 +72,27 @@ struct KnowledgeOlderMeetingsView: View {
             primaryAction: { if let plan = model.plan { management.start(plan) } },
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
         )
+        .kurnDialog(
+            isPresented: $confirmingAll,
+            iconSystemName: "books.vertical",
+            iconTint: Theme.info,
+            title: KnowledgeSettingsCopy.text("all_confirm"),
+            message: costText + " " + KnowledgeSettingsCopy.text("all_detail"),
+            primaryTitle: KnowledgeSettingsCopy.text("start"),
+            primaryAction: {
+                let candidates = allCandidates
+                management.startAllMissing(meetingIDs: candidates.map(\.id),
+                    titles: Dictionary(candidates.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first }))
+            },
+            secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
+        )
+        .task { management.resumeBatch() }
     }
 
     private func form(_ controls: KnowledgeControls) -> some View {
         Form {
+            KnowledgeBackfillBatchSection(management: management)
+            if !isRunning { allMissingSection(controls) }
             Section {
                 Button { showingSources = true } label: { Label(KnowledgeSettingsCopy.text("choose"), systemImage: "checklist") }
                     .accessibilityIdentifier("knowledge.settings.choose")
@@ -90,7 +114,6 @@ struct KnowledgeOlderMeetingsView: View {
                 Text(sourceIDs.isEmpty ? KnowledgeSettingsCopy.text("choose_first") : KnowledgeSettingsCopy.text("preview_detail"))
             }
             if let plan = model.plan { planSection(plan, controls: controls) }
-            progressSection(controls)
             Section {
                 actionButton("coverage", .coverage, systemImage: "chart.bar")
                 actionButton("pages", .pages, systemImage: "doc.richtext")
@@ -145,24 +168,18 @@ struct KnowledgeOlderMeetingsView: View {
         }
     }
 
-    /// The batch's counts while it runs and, once it ends, how it ended (OF2): what stopped it and the first meetings
-    /// it could not update, with why.
-    @ViewBuilder
-    private func progressSection(_ controls: KnowledgeControls) -> some View {
-        if let progress = management.progress, management.progressControls == controls, management.progressMeetingIDs == sourceIDs {
-            Section(KnowledgeSettingsCopy.text("progress")) {
-                if progress.isRunning {
-                    ProgressView(value: Double(progress.completed + progress.deferred + progress.failed), total: Double(max(progress.total, 1)))
-                }
-                Text(String(format: KnowledgeSettingsCopy.text("progress_counts"), progress.completed, progress.deferred, progress.failed))
-                if management.failed { Text(KnowledgeSettingsCopy.text("failed")) }
-                if !progress.isRunning, let report = management.report {
-                    KnowledgeBackfillResultRows(outcome: management.outcome, presentation: OperationBatchPresentation(
-                        report: report, titles: management.reportTitles, operation: KnowledgeSettingsCoordinator.operationName))
-                }
+    /// One button for the whole library: no picking, no preview, current meetings passed over as the batch reaches them.
+    private func allMissingSection(_ controls: KnowledgeControls) -> some View {
+        Section {
+            Button { confirmingAll = true } label: {
+                Label(String(format: KnowledgeSettingsCopy.text("all_button"), allCandidates.count), systemImage: "square.stack.3d.down.forward")
             }
-        } else if isRunning {
-            Section(KnowledgeSettingsCopy.text("progress")) { ProgressView() }
+            .disabled(!settings.knowledgeEnabled || allCandidates.isEmpty || controls.isPaused || !management.canCompile)
+            .accessibilityIdentifier("knowledge.settings.all_missing")
+        } header: {
+            Text(KnowledgeSettingsCopy.text("all_header"))
+        } footer: {
+            Text(KnowledgeSettingsCopy.text("all_detail"))
         }
     }
 
