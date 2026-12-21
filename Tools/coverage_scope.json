@@ -148,6 +148,11 @@
       "pattern": "Kurn/Services/Capture/UserNotificationCaptureAlerts.swift",
       "reason": "Adapter: UNUserNotificationCenter posts to the system notification centre, which no test target can observe. Which alert to post and when lives in CaptureContinuityGuard (tested against a fake poster); the alert texts and identifiers live in CaptureAlert.",
       "maxLines": 30
+    },
+    {
+      "pattern": "Kurn/Services/Notifications/UserNotificationKnowledgeAlerts.swift",
+      "reason": "Adapter: UNUserNotificationCenter posts to the system notification centre, which no test target can observe. When a finished Knowledge backfill posts lives in KnowledgeSettingsCoordinator (tested against a fake poster); the wording lives in KnowledgeBatchAlert.",
+      "maxLines": 27
     }
   ]
 }

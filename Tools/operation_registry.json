@@ -5,7 +5,7 @@
   "operations": [
     {
       "operation": "knowledge_backfill",
-      "coordinator": "Kurn/Application/Knowledge/KnowledgeSettingsCoordinator.swift"
+      "coordinator": "Kurn/Application/Knowledge/KnowledgeSettingsCoordinator+Batch.swift"
     },
     {
       "operation": "post_transcription",

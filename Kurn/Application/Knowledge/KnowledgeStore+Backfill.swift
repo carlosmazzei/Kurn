@@ -5,7 +5,7 @@ import SwiftData
 
 extension KnowledgeStore {
     /// Read-only, local preview. No enqueue, model call or projection write.
-    func backfillRead(meetingIDs: Set<UUID>, model: String,
+    func backfillRead(meetingIDs: Set<UUID>, provider: AIProvider = .appleOnDevice, model: String,
                       authorization: @Sendable () async -> KnowledgeSourceAuthorization) async throws -> KnowledgeBackfillRead {
         let auth = await authorization()
         try Task.checkCancellation()
@@ -32,7 +32,7 @@ extension KnowledgeStore {
                 if KnowledgeMaintenanceRows.isFuture(error) { throw error }
                 current = false
             }
-            let work = try KnowledgeQueuedWork.extraction(snapshot: source, provider: .appleOnDevice, model: model)
+            let work = try KnowledgeQueuedWork.extraction(snapshot: source, provider: provider, model: model)
             let key = work.key
             let previous = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.idempotencyKey == key })).first
             let rebuild = !current && [KnowledgeJobState.succeeded.rawValue, KnowledgeJobState.cancelled.rawValue].contains(previous?.stateRaw ?? "")

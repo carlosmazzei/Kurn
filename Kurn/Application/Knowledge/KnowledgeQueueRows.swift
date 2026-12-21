@@ -80,6 +80,9 @@ enum KnowledgeQueueRows {
                 var payload = try envelope(existing)
                 payload.failures = 0
                 payload.leaseID = nil
+                // A batch adopts the open row it would otherwise duplicate (same key: same source, provider and
+                // generation), so the row can run in the batch's background window.
+                if let batchID = requested.batchID { payload.work.batchID = batchID }
                 existing.stateRaw = KnowledgeJobState.pending.rawValue
                 existing.lastErrorCode = nil
                 existing.checkpointData = try KnowledgeStoreRows.authoritativeData(payload)

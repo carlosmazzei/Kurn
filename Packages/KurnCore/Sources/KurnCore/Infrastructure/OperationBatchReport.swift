@@ -6,12 +6,14 @@
 //  which ones worked, which did not and why, and retry only those. Pure and
 //  content-free: items are opaque IDs and the reasons fixed codes; a title the
 //  screen shows is looked up from the ID by the view, never stored here.
+//  Codable so a durable batch (the Knowledge backfill) can keep its report
+//  across launches; it holds nothing but those IDs and codes.
 //
 
 import Foundation
 
-public struct OperationBatchReport: Equatable, Sendable {
-    public enum Result: Equatable, Sendable {
+public struct OperationBatchReport: Codable, Equatable, Sendable {
+    public enum Result: Codable, Equatable, Sendable {
         /// The item was processed and changed.
         case done
         /// The item already matched its source; nothing was needed.
@@ -21,12 +23,12 @@ public struct OperationBatchReport: Equatable, Sendable {
         case failed(code: String)
     }
 
-    public struct Item: Equatable, Sendable {
+    public struct Item: Codable, Equatable, Sendable {
         public let id: UUID
         public let result: Result
     }
 
-    public enum Stop: Equatable, Sendable {
+    public enum Stop: Codable, Equatable, Sendable {
         case failure(code: String)
         case cancelled
     }
