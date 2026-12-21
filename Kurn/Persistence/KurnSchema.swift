@@ -21,6 +21,7 @@
 //  fixture rather than a committed binary store file.
 //
 
+import Foundation
 import SwiftData
 
 /// Version 1.0.0 of the app's model graph: exactly the eleven `@Model` types
