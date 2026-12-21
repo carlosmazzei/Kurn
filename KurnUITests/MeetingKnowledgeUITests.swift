@@ -218,7 +218,7 @@ final class MeetingKnowledgeUITests: XCTestCase {
         let knowledge = app.buttons["root.destination.knowledge"]
         XCTAssertTrue(knowledge.waitForExistence(timeout: 10))
         knowledge.tap()
-        XCTAssertTrue(app.staticTexts["A wiki of your meetings"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Knowledge from your meetings"].waitForExistence(timeout: 10))
         let openSettings = app.buttons["knowledge.openSettings"]
         XCTAssertTrue(openSettings.waitForExistence(timeout: 5))
         openSettings.tap()
