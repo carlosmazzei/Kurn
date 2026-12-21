@@ -2,7 +2,7 @@ import KurnCore
 import KurnKnowledge
 import SwiftUI
 
-/// The meeting Wiki tab: the extracted knowledge is the content — each fact
+/// The meeting Knowledge tab: the extracted knowledge is the content — each fact
 /// once, grouped by section kind, with its quote and a seek chip.
 struct MeetingKnowledgeView: View {
     let meeting: Meeting
@@ -228,7 +228,7 @@ struct MeetingKnowledgeView: View {
     }
 
     /// The entity pages this meeting touched — one compact chip row, each chip
-    /// opens the page in the Wiki reader sheet.
+    /// opens the page in the Knowledge reader sheet.
     private func pagesChips(_ read: MeetingKnowledgeRead) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             KnowledgeSectionLabel(NSLocalizedString("knowledge.browser.pages", comment: "Pages"))
@@ -245,14 +245,14 @@ struct MeetingKnowledgeView: View {
         }
     }
 
-    /// A meeting with no facts yet: what the Wiki tab holds and the action that extracts it.
+    /// A meeting with no facts yet: what the Knowledge tab holds and the action that extracts it.
     private var emptyState: some View {
         MeetingGenerateEmptyState(
             systemImage: "book",
             title: NSLocalizedString("detail.knowledge.no_page", comment: "No wiki yet"),
             // `knowledge.header` rides on the description while the
             // counters line is hidden — the identifier stays findable.
-            description: NSLocalizedString("detail.knowledge.no_page_detail", comment: "What the Wiki holds"),
+            description: NSLocalizedString("detail.knowledge.no_page_detail", comment: "What Knowledge holds"),
             descriptionIdentifier: "knowledge.header",
             actionTitle: canUpdate ? NSLocalizedString("detail.knowledge.update", comment: "Update knowledge") : nil,
             actionIdentifier: "knowledge.generateNotes",
@@ -338,7 +338,7 @@ struct MeetingKnowledgeView: View {
 }
 
 /// One fact row: the plain claim sentence (tap → the subject's page in the
-/// Wiki reader), an optional non-plain tag, then the quote with a `[m:ss]`
+/// Knowledge reader), an optional non-plain tag, then the quote with a `[m:ss]`
 /// seek chip.
 private struct MeetingFactRow: View {
     let entry: KnowledgeWikiPage.Entry

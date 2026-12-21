@@ -107,10 +107,10 @@ See `CLAUDE.md`, "Architecture", for the full layer descriptions.
 
 ```mermaid
 flowchart LR
-    L["Meetings list<br/>(day groups · quick chips)"] -->|push| D["Meeting detail<br/>Summary · Transcript · Audio · Wiki"]
+    L["Meetings list<br/>(day groups · quick chips)"] -->|push| D["Meeting detail<br/>Summary · Transcript · Audio · Knowledge"]
     L -->|sheet| LIB["Library<br/>buckets · folders · smart folders · tags"]
     L -->|sheet| F["Filters"]
-    L -->|sheet| W["Wiki reader<br/>home · page · timeline · graph · review"]
+    L -->|sheet| W["Knowledge reader<br/>home · page · timeline · graph · review"]
     L -->|sheet| A["Ask (library scope)"]
     L -->|push| DOCS["Documents"] -->|push| DOC["Document"]
     L -->|sheet| SET["Settings"]
@@ -122,7 +122,7 @@ flowchart LR
 
 One rule per destination type (`CLAUDE.md`, "Navigation chrome"): a *place* you go deeper into
 (meeting, document, folder analytics) is pushed; a *task* that returns you to
-where you were (Library, Filters, Wiki reader, Ask, Settings, the recorder and
+where you were (Library, Filters, Knowledge reader, Ask, Settings, the recorder and
 every picker) is a sheet with an explicit Cancel/Done. The recorder is the one
 sheet that can collapse into a floating bar (`RecordingSessionPresenter`).
 The visual rules these screens share — colour roles, grouped lists, the paper
@@ -208,7 +208,7 @@ flowchart LR
 ```
 
 - **Templates** shape each summary. A meeting accumulates summaries rather than holding one.
-- **The Knowledge Engine** (the "Wiki" in the interface; off by default) compiles attributed,
+- **The Knowledge Engine** (called Knowledge in the interface too; off by default) compiles attributed,
   evidence-backed, bitemporal assertions from transcripts into canonical rows. Pages, the timeline,
   comparison, graph, communities and search are projections of that one layer and are read offline;
   Ask reads the same layer through read-only tools. Every read is authorized again against the

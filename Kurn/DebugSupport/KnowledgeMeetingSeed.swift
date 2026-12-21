@@ -100,7 +100,7 @@ enum KnowledgeMeetingSeed {
                                             sourceContext: ModelContext, container: ModelContainer) throws {
         let context = ModelContext(container)
         context.autosaveEnabled = false
-        // A generated default title — the Wiki/Summary empty-state
+        // A generated default title — Knowledge/Summary empty-state
         // screenshots use this card to show both states identically.
         let meeting = Meeting(title: "")
         // Keep the portal review the newest card: the knowledge UI tests open
@@ -138,7 +138,7 @@ enum KnowledgeMeetingSeed {
     }
 
     /// A third meeting with a transcript but nothing derived — no compiled
-    /// contributions, no summary — so its Summary and Wiki
+    /// contributions, no summary — so its Summary and Knowledge
     /// tabs both reach the bare generate-empty-state (screenshots compare
     /// them for identical layout).
     private static func seedEmptyMeeting(container: ModelContainer) throws {

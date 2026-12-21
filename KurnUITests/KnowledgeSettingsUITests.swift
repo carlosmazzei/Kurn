@@ -103,7 +103,7 @@ final class KnowledgeSettingsUITests: XCTestCase {
         XCTAssertEqual(app.buttons.matching(identifier: "knowledge.sourceMeeting").count, 0)
     }
 
-    /// "Process older meetings" is its own screen, reached from the Wiki settings.
+    /// "Process older meetings" is its own screen, reached from the Knowledge settings.
     private func openOlderMeetings(_ app: XCUIApplication) {
         let link = app.buttons["knowledge.settings.older"]
         for _ in 0..<4 where !link.isHittable { app.swipeUp() }

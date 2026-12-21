@@ -2,7 +2,7 @@
 //  OperationBatchPresentation.swift
 //  Kurn
 //
-//  OF2: the words for a finished batch run (Settings → Wiki bulk): one line of
+//  OF2: the words for a finished batch run (Settings → Knowledge bulk): one line of
 //  counts, how far a stopped run got, and the first failures with their
 //  reasons. Outside `Views/` so the coverage gate measures it. Titles are
 //  shown on screen only and never logged.

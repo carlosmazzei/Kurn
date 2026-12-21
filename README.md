@@ -95,13 +95,13 @@ send data only to the configured provider.
 - Optional, off-by-default derived artifacts: free-form documents created as
   agent artifacts in chat, and an LLM correction pass
   over the transcript with a change-magnitude guardrail.
-- **Wiki** (off by default, its own switch in Settings): a global layer of
+- **Knowledge** (off by default, its own switch in Settings): a global layer of
   attributed, dated facts compiled from your transcripts. Every fact quotes the
   transcript segments it rests on and keeps who said it, whether it was a
   decision or only a proposal, negation, and the date it states at its stated
   precision. Compilation runs on the device, or on a cloud provider only with
   its automatic permission; reading it needs no provider and works offline.
-  From a meeting's Wiki tab or the Wiki source picker you can browse entities
+  From a meeting's Knowledge tab or the Knowledge source picker you can browse entities
   and their evidence (with the cited passage and its audio), search them, follow
   a timeline of when things were said and stated, compare what held on two days
   or what had been said by a given meeting, explore the relationship graph and
@@ -109,7 +109,7 @@ send data only to the configured provider.
   two tokens or more link automatically and can be undone), read the whole
   library of up to 256 meetings, and export the selection as one JSON file.
   Ask reads the same facts through read-only tools and cites their evidence;
-  "Delete Wiki" erases everything it derived.
+  "Delete Knowledge" erases everything it derived.
 - Ask the agent in chat for a document, report, or minutes. Preview versioned
   artifacts, save them to Documents, update a saved document after a revision,
   or export Markdown, Word, and HTML. Ordinary chat replies are not documents.
@@ -286,10 +286,10 @@ also re-scored with the reference tools (Whisper's normalizers, `meeteval`,
 `pyannote.metrics`); those "standard" figures are the ones to compare with
 published results.
 
-The Wiki is measured separately, on invented meetings only, in
+Knowledge is measured separately, on invented meetings only, in
 [`docs/knowledge-evaluation.md`](docs/knowledge-evaluation.md). Over a generated
 library, Ask answered about four times as many questions fully correctly through
-the Wiki's tools as through the transcript and summary tools, at under half the
+the Knowledge tools as through the transcript and summary tools, at under half the
 cost per correct answer (two vendors, two seeds, 2026-12-13); exact-name and
 exact-alias identity links made no false positive in 600 negative pairs. Those
 runs measure retrieval and identity, not extraction accuracy on real speech, and

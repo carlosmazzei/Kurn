@@ -63,7 +63,7 @@ struct ErrorRecovery: Equatable {
     }
 
     /// The screen that resolves a deferred wiki generation's reason: cloud
-    /// grants live under Privacy & cloud, Wiki toggles under Wiki settings,
+    /// grants live under Privacy & cloud, Knowledge toggles under Knowledge settings,
     /// anything else under Providers.
     private static func deferredScreen(reason: String) -> ErrorRecoveryScreen {
         switch reason {

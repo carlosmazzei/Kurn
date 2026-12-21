@@ -2,7 +2,7 @@ import Foundation
 import KurnCore
 import KurnKnowledge
 
-/// The one-line state Settings → Wiki leads with: whether the Wiki is working, waiting for the next transcription,
+/// The one-line state Settings → Knowledge leads with: whether Knowledge is working, waiting for the next transcription,
 /// paused or off. Pure, so the wording a person reads first is decided and tested outside the view.
 enum KnowledgeSettingsStatus: Equatable {
     case off
@@ -48,7 +48,7 @@ enum KnowledgeSettingsStatus: Equatable {
     }
 
     var text: String {
-        let format = NSLocalizedString("knowledge.settings." + key, comment: "Wiki settings status")
+        let format = NSLocalizedString("knowledge.settings." + key, comment: "Knowledge settings status")
         if case let .running(done, total) = self { return String(format: format, done, total) }
         return format
     }

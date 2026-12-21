@@ -451,7 +451,7 @@ private struct SummaryDraftView: View {
 }
 
 /// The shared "nothing generated yet" layout for the detail tabs (Summary
-/// and Wiki) — one glyph/title/description/button/footnote shape so the two
+/// and Knowledge) — one glyph/title/description/button/footnote shape so the two
 /// empty states cannot drift. `actionTitle`/`footnote`/`action` are all
 /// gated on `actionTitle`: without it the state is description-only.
 struct MeetingGenerateEmptyState: View {

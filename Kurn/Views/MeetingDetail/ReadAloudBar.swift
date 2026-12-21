@@ -172,7 +172,7 @@ struct ReadAloudBar: View {
 }
 
 /// The ghost "Listen" button that starts read-aloud for an item — the Summary
-/// bar's and the Wiki sheet's entry point. Playback chrome (transport,
+/// bar's and the Knowledge sheet's entry point. Playback chrome (transport,
 /// progress, errors) lives in `ReadAloudBar`; this is only the way in.
 struct ReadAloudListenButton: View {
     let item: ReadAloudItem

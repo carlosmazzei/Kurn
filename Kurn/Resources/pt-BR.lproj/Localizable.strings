@@ -422,8 +422,8 @@
 "phase.knowledge.extracting" = "Extraindo fatos · gravação %1$d de %2$d";
 "phase.knowledge.checking" = "Verificando os fatos";
 "phase.knowledge.publishing" = "Publicando";
-"detail.knowledge.update" = "Atualizar Wiki";
-"detail.knowledge.updating" = "Wiki · atualizando…";
+"detail.knowledge.update" = "Atualizar Conhecimento";
+"detail.knowledge.updating" = "Conhecimento · atualizando…";
 "knowledge.updated.fact.one" = "%d novo fato";
 "knowledge.updated.fact.other" = "%d novos fatos";
 "knowledge.updated_empty" = "Nenhum fato novo — o modelo não encontrou afirmações";
@@ -799,16 +799,16 @@
 /* Semantic search & chat */
 "error.embedding_unavailable" = "A busca semântica no dispositivo está indisponível: %@";
 "error.semantic_index" = "Não foi possível montar o índice semântico: %@";
-"error.wiki_deferred.feature_disabled" = "A geração de Wiki está desativada.";
-"error.wiki_deferred.provider_unavailable" = "O provedor de Wiki escolhido não está disponível. Configure-o em Provedores.";
+"error.wiki_deferred.feature_disabled" = "O Conhecimento está desativado.";
+"error.wiki_deferred.provider_unavailable" = "O provedor de Conhecimento escolhido não está disponível. Configure-o em Provedores.";
 "error.wiki_deferred.provider_blocked" = "O provedor está temporariamente indisponível após falhas repetidas. Tente novamente.";
 "error.wiki_deferred.policy_denied" = "Este provedor precisa da permissão Automático em Privacidade e nuvem.";
 "error.wiki_deferred.cloud_review_required" = "Este provedor precisa ser aprovado em Privacidade e nuvem antes de ser usado.";
-"error.wiki_deferred.knowledge_paused" = "As atualizações do Wiki estão pausadas. Retome-as nos ajustes do Wiki.";
-"error.wiki_deferred.automatic_disabled" = "As atualizações automáticas do Wiki estão desativadas. Ative-as nos ajustes do Wiki ou gere a página manualmente.";
-"error.wiki_deferred.background" = "A geração do Wiki espera até que o app volte ao primeiro plano.";
-"error.wiki_deferred.recording" = "A geração do Wiki espera enquanto uma gravação está em andamento.";
-"error.wiki_deferred.no_transcript" = "Ainda não há uma transcrição para criar uma página.";
+"error.wiki_deferred.knowledge_paused" = "As atualizações do Conhecimento estão pausadas. Retome-as nos ajustes do Conhecimento.";
+"error.wiki_deferred.automatic_disabled" = "As atualizações automáticas do Conhecimento estão desativadas. Ative-as nos ajustes do Conhecimento ou atualize manualmente.";
+"error.wiki_deferred.background" = "A atualização do Conhecimento espera até que o app volte ao primeiro plano.";
+"error.wiki_deferred.recording" = "A atualização do Conhecimento espera enquanto uma gravação está em andamento.";
+"error.wiki_deferred.no_transcript" = "Ainda não há uma transcrição da qual extrair conhecimento.";
 "error.wiki_deferred.last_attempt_failed" = "A última tentativa falhou.";
 "knowledge.last_attempt_failed" = "Última tentativa falhou: %@";
 "error.title_generation" = "Não foi possível gerar o título da reunião: %@";
@@ -901,7 +901,7 @@
 "health.model_verification_footer" = "Modelos no dispositivo que falharam na verificação. Remova-os e o Kurn baixará o modelo novamente na próxima vez que o recurso for usado.";
 "health.blocked_providers" = "Provedores de IA Bloqueados";
 "health.blocked_provider_subtitle" = "Geração automática pausada após falhas repetidas";
-"health.blocked_providers_footer" = "Provedores cuja geração automática de wiki e título por IA parou após falhas repetidas, como uma chave de API inválida. Tentar novamente libera o bloqueio; corrija a configuração do provedor primeiro se o problema original ainda não foi resolvido.";
+"health.blocked_providers_footer" = "Provedores cuja atualização automática do Conhecimento e geração de título por IA pararam após falhas repetidas, como uma chave de API inválida. Tentar novamente libera o bloqueio; corrija a configuração do provedor primeiro se o problema original ainda não foi resolvido.";
 "health.recent_failures" = "Códigos de Falha Recentes";
 "health.view_all_events" = "Ver Todos os Eventos de Confiabilidade";
 
@@ -1031,7 +1031,7 @@
 "chat.sources.validation.parts" = "Selecione pelo menos uma parte de fonte habilitada.";
 "chat.sources.part.transcript" = "Transcrição";
 "chat.sources.part.summary" = "Resumo";
-"chat.sources.part.knowledge" = "Wiki";
+"chat.sources.part.knowledge" = "Conhecimento";
 "chat.sources.part.attachments" = "Anexos";
 "chat.sources.parts.none" = "Nenhuma parte";
 "chat.sources.summary.one" = "1 reunião · %@";
@@ -1311,10 +1311,10 @@
 "chat.draft.save_failed" = "Não foi possível salvar o texto não enviado. Ele continua no campo de mensagem.";
 
 /* Meeting knowledge contributions (K2.3). */
-"tab.knowledge" = "Wiki";
+"tab.knowledge" = "Conhecimento";
 "detail.knowledge.counts" = "Entidades: %ld · Afirmações: %ld · Trechos: %ld";
 "detail.knowledge.loading" = "Carregando contribuições…";
-"detail.knowledge.unavailable" = "Wiki indisponível";
+"detail.knowledge.unavailable" = "Conhecimento indisponível";
 "detail.knowledge.unavailable_detail" = "O acesso ou os dados de origem podem ter mudado. Atualize para tentar novamente.";
 "detail.knowledge.empty" = "Ainda não há contribuições";
 "detail.knowledge.negated" = "Afirmação negada";
@@ -1381,11 +1381,11 @@
 "knowledge.value.false" = "Falso";
 
 // Scoped knowledge reader
-"knowledge.browser.title" = "Wiki";
+"knowledge.browser.title" = "Conhecimento";
 "knowledge.browser.refresh" = "Atualizar";
-"knowledge.browser.export" = "Exportar Wiki";
-"knowledge.browser.export_failed" = "Não foi possível exportar a Wiki";
-"knowledge.browser.narrative" = "Wiki";
+"knowledge.browser.export" = "Exportar Conhecimento";
+"knowledge.browser.export_failed" = "Não foi possível exportar o Conhecimento";
+"knowledge.browser.narrative" = "Notas";
 "knowledge.browser.narrative_note" = "Gerado a partir dos fatos abaixo; confira-os antes de confiar nele.";
 "knowledge.browser.narrative_sources" = "Baseado em %d fatos";
 "knowledge.browser.ask_entity" = "Perguntar sobre esta página";
@@ -1431,7 +1431,7 @@
 "knowledge.compare.from" = "De";
 "knowledge.compare.to" = "Até";
 "knowledge.compare.as_known_then" = "Como se sabia em cada data";
-"knowledge.compare.basis" = "Wiki";
+"knowledge.compare.basis" = "Conhecimento";
 "knowledge.compare.basis.recordedNow" = "Tudo o que foi registrado até agora";
 "knowledge.compare.basis.recordedThen" = "Como registrado em cada data";
 "knowledge.compare.basis.saidThen" = "Como dito até cada data";
@@ -1444,7 +1444,7 @@
 "knowledge.compare.mode" = "Comparar";
 "knowledge.compare.mode.days" = "Dois dias";
 "knowledge.compare.mode.recordings" = "Duas gravações";
-"knowledge.compare.mode.recordings.footer" = "Pergunta sobre um dia e mostra o que a wiki sabia sobre ele em cada uma das duas datas abaixo: o que as reuniões registradas nesse intervalo mudaram.";
+"knowledge.compare.mode.recordings.footer" = "Pergunta sobre um dia e mostra o que o Conhecimento sabia sobre ele em cada uma das duas datas abaixo: o que as reuniões registradas nesse intervalo mudaram.";
 "knowledge.compare.stated_day" = "Dia consultado";
 "knowledge.compare.recorded_from" = "Sabido até";
 "knowledge.compare.recorded_to" = "Sabido até (depois)";
@@ -1561,7 +1561,7 @@
 "knowledge.library.open" = "Ler a biblioteca inteira";
 "knowledge.library.open_detail" = "Lista todas as entidades das suas reuniões mais recentes, até %d, e abre cada página separadamente. Linha do tempo, grafo, comparação e fontes precisam de um conjunto escolhido de até %d reuniões.";
 "knowledge.library.empty" = "Ainda não há páginas";
-"knowledge.library.empty_detail" = "As páginas aparecem depois que suas reuniões forem compiladas na wiki. Você também pode reconstruí-las em Ajustes.";
+"knowledge.library.empty_detail" = "As páginas aparecem depois que suas reuniões forem compiladas no Conhecimento. Você também pode reconstruí-las em Ajustes.";
 "knowledge.library.search_empty" = "Nenhuma página corresponde à busca.";
 "knowledge.library.explore" = "Explorar relações";
 "knowledge.library.omitted" = "%d claims a mais não estão guardadas nesta página. Use Explorar relações para ler o resto nas reuniões.";
@@ -1570,7 +1570,7 @@
 "knowledge.library.more" = "Mostrar mais";
 "knowledge.library.page_unavailable" = "Esta página não está mais disponível.";
 "knowledge.browser.choose_sources_detail" = "Até 16 reuniões por vez.";
-"knowledge.browser.disabled_title" = "Uma wiki das suas reuniões";
+"knowledge.browser.disabled_title" = "O conhecimento das suas reuniões";
 "knowledge.browser.disabled_detail" = "A IA lê as transcrições e mantém páginas sobre pessoas, projetos e decisões, cada fato com a linha de onde veio. Funciona neste aparelho.";
 
 /* Local, source-authorized Knowledge search. */
@@ -1616,32 +1616,32 @@
 "knowledge.review.confirm_detail" = "Os fatos das duas aparecem em uma página. Você pode desfazer isso no Histórico.";
 
 // Knowledge settings and explicit backfill
-"knowledge.settings.title" = "Wiki";
-"knowledge.settings.unreadable" = "Não foi possível ler as preferências da Wiki";
+"knowledge.settings.title" = "Conhecimento";
+"knowledge.settings.unreadable" = "Não foi possível ler as preferências do Conhecimento";
 "knowledge.settings.reset" = "Restaurar padrões seguros";
-"knowledge.settings.unlock" = "Desbloqueie a biblioteca para gerenciar a Wiki";
+"knowledge.settings.unlock" = "Desbloqueie a biblioteca para gerenciar o Conhecimento";
 "knowledge.settings.confirm" = "Compilar estas reuniões?";
 "knowledge.settings.start" = "Iniciar compilação";
 "knowledge.settings.local_cost" = "Custo estimado de provedor: US$ 0,00. O processamento fica neste dispositivo; a duração varia.";
-"knowledge.settings.reset_detail" = "A Wiki será desativado e suas preferências serão restauradas. O conteúdo das reuniões e a Wiki salvo serão mantidos.";
-"knowledge.settings.enable" = "Ativar Wiki";
+"knowledge.settings.reset_detail" = "O Conhecimento será desativado e suas preferências serão restauradas. O conteúdo das reuniões e o conhecimento salvo serão mantidos.";
+"knowledge.settings.enable" = "Ativar Conhecimento";
 "knowledge.settings.automatic" = "Compilar futuras transcrições automaticamente";
-"knowledge.settings.pause" = "Pausar compilação da Wiki";
-"knowledge.settings.export" = "Permitir exportar a Wiki em JSON";
+"knowledge.settings.pause" = "Pausar compilação do Conhecimento";
+"knowledge.settings.export" = "Permitir exportar o Conhecimento em JSON";
 "knowledge.settings.auto_links" = "Vincular itens com o mesmo nome automaticamente";
 "knowledge.settings.auto_links_footer" = "Itens com exatamente o mesmo nome e tipo nas suas reuniões — ou um alias que um deles já carrega — são vinculados sem revisão; pessoas nunca são vinculadas automaticamente. Cada vínculo automático aparece em Revisar e pode ser desfeito.";
 "knowledge.settings.provider" = "Provedor de processamento";
 "knowledge.settings.unavailable" = "O processamento local está indisponível";
 "knowledge.settings.use_local" = "Usar processamento local";
-"knowledge.settings.cloud_title" = "Compilar a Wiki na nuvem?";
+"knowledge.settings.cloud_title" = "Compilar o Conhecimento na nuvem?";
 "knowledge.settings.cloud_message" = "As transcrições das reuniões no escopo são enviadas a %1$@ em %2$@ a cada compilação, inclusive as automáticas de novas gravações. Há cobrança do provedor. Você pode interromper isso em Privacidade e nuvem.";
 "knowledge.settings.cloud_allow" = "Permitir envio automático";
 "knowledge.settings.cloud_cost" = "O processamento envia estas transcrições a %@; há cobrança do provedor.";
 "knowledge.settings.scope" = "Escopo e exclusões";
-"knowledge.settings.automatic_detail" = "A compilação automática vale para futuras transcrições. Ativar a Wiki não processa reuniões antigas. Trabalhos pendentes já autorizados podem continuar; use Pausar para interromper a compilação.";
+"knowledge.settings.automatic_detail" = "A compilação automática vale para futuras transcrições. Ativar o Conhecimento não processa reuniões antigas. Trabalhos pendentes já autorizados podem continuar; use Pausar para interromper a compilação.";
 "knowledge.settings.same_as_summaries" = "Igual aos resumos (%@)";
 "knowledge.settings.choose" = "Escolher reuniões";
-"knowledge.settings.recompile" = "Recompilar a Wiki existente";
+"knowledge.settings.recompile" = "Recompilar o conhecimento existente";
 "knowledge.settings.preview" = "Prévia da compilação";
 "knowledge.settings.coverage" = "Cobertura";
 "knowledge.settings.pages" = "Reconstruir páginas salvas";
@@ -1650,23 +1650,23 @@
 "knowledge.settings.current" = "Compilação atualizada";
 "knowledge.settings.needs_work" = "Compilação ou inspeção necessária";
 "knowledge.settings.planned" = "Reuniões a processar: %d";
-"knowledge.settings.recompile_required" = "Algumas fontes precisam de recompilação. Ative Recompilar a Wiki existente e gere outra prévia.";
+"knowledge.settings.recompile_required" = "Algumas fontes precisam de recompilação. Ative Recompilar o conhecimento existente e gere outra prévia.";
 "knowledge.settings.progress" = "Progresso da compilação";
 "knowledge.settings.progress_counts" = "Concluídas: %d · Adiadas: %d · Falhas: %d";
 "knowledge.settings.failed" = "A operação parou ou não foi concluída. Verifique o escopo atual e atualize a prévia antes de tentar novamente.";
 "knowledge.settings.all" = "Incluir todas as reuniões";
-"knowledge.settings.scope_detail" = "O escopo vale para leituras e compilação da Wiki. As reuniões excluídas continuam na biblioteca de reuniões.";
+"knowledge.settings.scope_detail" = "O escopo vale para leituras e compilação do Conhecimento. As reuniões excluídas continuam na biblioteca de reuniões.";
 "knowledge.settings.coverage_counts" = "Segmentos examinados: %d de %d";
 "knowledge.settings.coverage_detail" = "A cobertura mede segmentos de transcrição examinados, não precisão semântica ou recall.";
-"knowledge.settings.delete" = "Excluir Wiki";
-"knowledge.settings.delete_detail" = "Todas as entidades, afirmações, citações, revisões e páginas salvas compiladas das suas reuniões serão removidas deste dispositivo. Reuniões, transcrições, resumos e suas configurações de Wiki são mantidos, e você pode compilar novamente depois.";
-"knowledge.settings.delete_footer" = "Remove apenas a Wiki compilado. Excluir uma reunião ou uma gravação também remove tudo o que a Wiki compilou a partir dela.";
-"knowledge.settings.deleted" = "A Wiki foi excluído.";
-"knowledge.settings.delete_failed" = "Não foi possível excluir todo a Wiki. A exclusão será concluída automaticamente na próxima vez que o app for aberto.";
+"knowledge.settings.delete" = "Excluir Conhecimento";
+"knowledge.settings.delete_detail" = "Todas as entidades, afirmações, citações, revisões e páginas salvas compiladas das suas reuniões serão removidas deste dispositivo. Reuniões, transcrições, resumos e seus ajustes do Conhecimento são mantidos, e você pode compilar novamente depois.";
+"knowledge.settings.delete_footer" = "Remove apenas o conhecimento compilado. Excluir uma reunião ou uma gravação também remove tudo o que o Conhecimento compilou a partir dela.";
+"knowledge.settings.deleted" = "O Conhecimento foi excluído.";
+"knowledge.settings.delete_failed" = "Não foi possível excluir todo o Conhecimento. A exclusão será concluída automaticamente na próxima vez que o app for aberto.";
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Privacidade e nuvem";
-"privacy.cloud.rule" = "O conteúdo só sai deste aparelho para um provedor que você permitiu. Quando eu pedir: só quando você pede (resumos, Pergunte, documentos). Automático: a cada gravação (títulos automáticos, Wiki, correção). Envio de áudio: transcrição em nuvem, com permissão própria.";
+"privacy.cloud.rule" = "O conteúdo só sai deste aparelho para um provedor que você permitiu. Quando eu pedir: só quando você pede (resumos, Pergunte, documentos). Automático: a cada gravação (títulos automáticos, Conhecimento, correção). Envio de áudio: transcrição em nuvem, com permissão própria.";
 "privacy.cloud.none" = "Nenhum provedor de nuvem está permitido. Tudo fica neste aparelho.";
 "privacy.cloud.other" = "Outros compartilhamentos";
 "privacy.cloud.downloads" = "Downloads de modelos on-device só baixam arquivos de modelo; nenhum conteúdo seu é enviado. Gerencie em Armazenamento.";
@@ -1679,15 +1679,15 @@
 "privacy.cloud.revoke_title" = "Parar o envio automático?";
 "privacy.cloud.revoke_text_title" = "Parar o envio automático de texto?";
 "privacy.cloud.revoke_automatic" = "Parar envio automático";
-"privacy.cloud.revoke_detail" = "Transcrição em nuvem, títulos automáticos, Wiki e correção param de enviar a este provedor e são desligados para ele. Pedir um resumo ou uma resposta no Pergunte continua funcionando.";
-"privacy.cloud.revoke_text_detail" = "Títulos automáticos, Wiki e correção são desligados para este provedor. O envio de áudio para transcrição em nuvem não muda; desligue-o separadamente. Pedir um resumo ou uma resposta no Pergunte continua funcionando.";
+"privacy.cloud.revoke_detail" = "Transcrição em nuvem, títulos automáticos, Conhecimento e correção param de enviar a este provedor e são desligados para ele. Pedir um resumo ou uma resposta no Pergunte continua funcionando.";
+"privacy.cloud.revoke_text_detail" = "Títulos automáticos, Conhecimento e correção são desligados para este provedor. O envio de áudio para transcrição em nuvem não muda; desligue-o separadamente. Pedir um resumo ou uma resposta no Pergunte continua funcionando.";
 "privacy.cloud.feature.transcription" = "Transcrição em nuvem";
 "privacy.cloud.feature.title" = "Títulos automáticos";
 "privacy.cloud.feature.correction" = "Correção da transcrição";
-"privacy.cloud.feature.knowledge" = "Wiki";
+"privacy.cloud.feature.knowledge" = "Conhecimento";
 "privacy.cloud.revoke_all" = "Remover todas as permissões";
 "privacy.cloud.revoke_all_title" = "Remover todas as permissões deste provedor?";
-"privacy.cloud.revoke_all_detail" = "Nada mais é enviado a este provedor, nem quando você pede nem automaticamente. Resumos e Wiki que o usavam passam para o processamento no aparelho.";
+"privacy.cloud.revoke_all_detail" = "Nada mais é enviado a este provedor, nem quando você pede nem automaticamente. Resumos e Conhecimento que o usavam passam para o processamento no aparelho.";
 "privacy.cloud.audio" = "Envio de áudio";
 
 /* G1 destructive action confirmations */
@@ -1742,7 +1742,7 @@
 "detail.more" = "Mais";
 "meetings.delete" = "Excluir reunião";
 "detail.ask.placeholder" = "Pergunte sobre esta reunião";
-"chat.ask.subtitle.meeting" = "Sobre \"%1$@\" · transcrição, resumo e wiki";
+"chat.ask.subtitle.meeting" = "Sobre \"%1$@\" · transcrição, resumo e conhecimento";
 "chat.ask.subtitle.meeting.no_wiki" = "Sobre \"%1$@\" · transcrição e resumo";
 "chat.ask.subtitle.library" = "Todas as reuniões · %1$d reuniões";
 "chat.suggest.decisions" = "O que foi decidido?";
@@ -1794,7 +1794,7 @@
 "detail.compare.local_note" = "Comparado neste dispositivo; sem chamada de IA.";
 
 // P3 — wiki surfaces
-"knowledge.browser.enable" = "Ativar a Wiki";
+"knowledge.browser.enable" = "Ativar o Conhecimento";
 "knowledge.browser.explore" = "Explorar";
 "knowledge.browser.relations" = "Relações";
 "knowledge.browser.communities" = "Comunidades";
@@ -1815,8 +1815,8 @@
 "knowledge.browser.scope_week" = "Esta semana";
 "knowledge.browser.scope_today" = "Hoje";
 "knowledge.browser.scope_meetings" = "%ld reuniões";
-"knowledge.browser.actions" = "Ações da Wiki";
-"knowledge.browser.settings" = "Ajustes da Wiki";
+"knowledge.browser.actions" = "Ações do Conhecimento";
+"knowledge.browser.settings" = "Ajustes do Conhecimento";
 "knowledge.sources.choose" = "Escolher";
 "knowledge.sources.use" = "Usar %ld";
 "knowledge.entity.page_actions" = "Ações da página";
@@ -1831,10 +1831,10 @@
 "knowledge.review.kept" = "Mantidas";
 "knowledge.search.aliases" = "Nomes alternativos";
 "detail.knowledge.changed_summary" = "%1$@ · %2$@";
-"detail.knowledge.no_page" = "Nenhum wiki ainda";
-"detail.knowledge.no_page_detail" = "Gere um wiki a partir da transcrição desta reunião.";
+"detail.knowledge.no_page" = "Nenhum conhecimento ainda";
+"detail.knowledge.no_page_detail" = "Extraia conhecimento da transcrição desta reunião.";
 "detail.knowledge.fact_sentence" = "%1$@ %2$@ %3$@";
-"detail.knowledge.facts_title" = "Wiki desta reunião";
+"detail.knowledge.facts_title" = "Conhecimento desta reunião";
 "knowledge.entity_kind.topic" = "Tópico";
 "knowledge.entity_kind.project" = "Projeto";
 "knowledge.entity_kind.initiative" = "Iniciativa";
@@ -1974,8 +1974,8 @@
 "recorder.discard.confirm.message" = "O áudio gravado até agora será apagado do aparelho. Parar, em vez disso, mantém a gravação.";
 "recorder.discard.confirm.keep" = "Continuar gravando";
 "recorder.mic.builtin_forced_hint" = "A opção Sempre usar o microfone do iPhone está ativada nos Ajustes";
-"knowledge.update.title" = "Atualizando Wiki";
-"knowledge.update.failed_title" = "A atualização da Wiki falhou";
+"knowledge.update.title" = "Atualizando Conhecimento";
+"knowledge.update.failed_title" = "A atualização do Conhecimento falhou";
 "knowledge.updated.discarded.one" = "%d descartado";
 "knowledge.updated.discarded.other" = "%d descartados";
 
@@ -2039,7 +2039,7 @@
 "operation.reason.attachment.no_text" = "Anexado, mas sem texto legível; os resumos não conseguem usá-lo.";
 "operation.reason.attachment.text_truncated" = "Anexado, mas só o início do texto é usado.";
 "meetings.status.failed_code" = "Código do motivo: %@";
-"knowledge.settings.status_off" = "A Wiki está desativada";
+"knowledge.settings.status_off" = "O Conhecimento está desativado";
 "knowledge.settings.status_running" = "Compilando: %1$d de %2$d reuniões concluídas";
 "knowledge.settings.status_paused" = "Pausada — nada é compilado até você retomar";
 "knowledge.settings.status_automatic" = "Ativada — novas transcrições são adicionadas automaticamente";
@@ -2047,7 +2047,7 @@
 "knowledge.settings.section_new" = "Novas gravações";
 "knowledge.settings.scope_value" = "%1$d de %2$d reuniões";
 "knowledge.settings.older_link" = "Processar reuniões antigas";
-"knowledge.settings.older_detail" = "Ativar a Wiki nunca processa reuniões que você já tem. Processe as antigas aqui: escolha até 16, veja a prévia e comece.";
+"knowledge.settings.older_detail" = "Ativar o Conhecimento nunca processa reuniões que você já tem. Processe as antigas aqui: escolha até 16, veja a prévia e comece.";
 "knowledge.settings.selected_label" = "Selecionadas";
 "knowledge.settings.step_choose" = "1 · Escolha as reuniões";
 "knowledge.settings.step_preview" = "2 · Prévia";
@@ -2055,12 +2055,12 @@
 "knowledge.settings.step_other" = "Outras ações nestas reuniões";
 "knowledge.settings.choose_first" = "Escolha antes pelo menos uma reunião.";
 "knowledge.settings.preview_detail" = "Mostra quais reuniões seriam processadas e o custo. Nada é executado ainda.";
-"knowledge.settings.paused_hint" = "A Wiki está pausada. Retome na tela anterior para começar.";
+"knowledge.settings.paused_hint" = "O Conhecimento está pausado. Retome na tela anterior para começar.";
 "knowledge.settings.recompile_detail" = "Desligado: só reuniões ainda não compiladas. Ligado: as já compiladas também são refeitas.";
 "knowledge.settings.pages_done" = "Páginas salvas reconstruídas";
 "knowledge.settings.pages_detail" = "Reconstruir páginas salvas refaz as páginas destas reuniões a partir do que já foi compilado. Cobertura mostra quanto de cada transcrição foi lido.";
 "knowledge.settings.section_more" = "Vínculos e exportação";
-"knowledge.settings.export_footer" = "Permite salvar a Wiki como arquivo JSON. Desligado, ela não sai do app.";
+"knowledge.settings.export_footer" = "Permite salvar o Conhecimento como arquivo JSON. Desligado, ele não sai do app.";
 
 "recorder.alert.paused.title" = "Gravação pausada";
 "recorder.alert.paused.body" = "O sistema interrompeu o microfone. Abra o Kurn para continuar gravando.";

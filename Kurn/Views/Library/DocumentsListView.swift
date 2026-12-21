@@ -37,7 +37,7 @@ struct DocumentsListView: View {
     var body: some View {
         List {
             if documents.isEmpty {
-                // One empty state, the same shape the Summary and Wiki tabs
+                // One empty state, the same shape the Summary and Knowledge tabs
                 // use — with an agent-capable provider it offers Ask and the
                 // writer footnote; without one it offers provider setup with
                 // the reason instead of a second stacked empty state.

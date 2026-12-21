@@ -472,7 +472,7 @@ final class KnowledgeCompilationCoordinator {
     }
 }
 
-/// What the Wiki tab renders while a compile runs: the phase (with its own
+/// What the Knowledge tab renders while a compile runs: the phase (with its own
 /// fraction bands), the writer labels and the facts extracted so far.
 struct KnowledgeCompilationProgress: Equatable, Sendable {
     var phase: KnowledgeCompilationPhase = .readingTranscript
