@@ -82,7 +82,8 @@ struct PostTranscriptionWorkTests {
 
     @Test func aRecordingWithoutAMeetingStartsNothing() {
         let recording = Recording(fileName: "orphan.m4a", duration: 1)
-        #expect(Self.work().start(for: recording, settings: MeetingFixtures.isolatedSettings()) { _, _ in } == nil)
+        let task = Self.work().start(for: recording, settings: MeetingFixtures.isolatedSettings()) { _, _ in }
+        #expect(task == nil)
     }
 
     @Test func cancellingTheMeetingClearsItsRunningWork() async throws {
@@ -117,11 +118,17 @@ struct PostTranscriptionWorkTests {
         let meeting = MeetingFixtures.transcribed("Planning", in: context)
         let settings = MeetingFixtures.isolatedSettings()
 
-        #expect(PostTranscriptionWork.shouldGenerateTitle(for: meeting, settings: settings, isUsable: { _ in true }))
-        #expect(!PostTranscriptionWork.shouldGenerateTitle(for: meeting, settings: settings, isUsable: { _ in false }))
-        #expect(!PostTranscriptionWork.shouldGenerateWiki(settings: settings, isUsable: { _ in true }))
+        let titleWhenUsable = PostTranscriptionWork.shouldGenerateTitle(for: meeting, settings: settings, isUsable: { _ in true })
+        let titleWhenUnusable = PostTranscriptionWork.shouldGenerateTitle(for: meeting, settings: settings, isUsable: { _ in false })
+        let wikiWhenOff = PostTranscriptionWork.shouldGenerateWiki(settings: settings, isUsable: { _ in true })
         settings.wikiEnabled = true
-        #expect(PostTranscriptionWork.shouldGenerateWiki(settings: settings, isUsable: { _ in true }))
-        #expect(!PostTranscriptionWork.shouldGenerateWiki(settings: settings, isUsable: { _ in false }))
+        let wikiWhenOn = PostTranscriptionWork.shouldGenerateWiki(settings: settings, isUsable: { _ in true })
+        let wikiWhenUnusable = PostTranscriptionWork.shouldGenerateWiki(settings: settings, isUsable: { _ in false })
+
+        #expect(titleWhenUsable)
+        #expect(!titleWhenUnusable)
+        #expect(!wikiWhenOff)
+        #expect(wikiWhenOn)
+        #expect(!wikiWhenUnusable)
     }
 }
