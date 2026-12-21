@@ -1171,6 +1171,13 @@ Persistence/ from naming one in Settings/, and Infrastructure/ from naming one i
 Models/, Services/, Providers/, Persistence/ or Settings/. It reads top-level declarations only, since nested names such
 as `Result` repeat across layers. Its baseline is empty: the edges that
 predated it (2026-12-20) were fixed, and show the shapes to use.
+`extension-member-dependency` applies both rules' directions to members an
+extension adds (`.supportsAgentChat` declared in Application/ on a Providers/
+type): a `.name` use of a non-private member of a top-level extension in a layer
+above, counted only for member names declared once in the app, watch, widget and
+package sources, since a shared name says nothing about which one a use means. Its
+baseline is empty too; its first finding moved the start-request notification
+names into the Live Activity contract file.
 `ContextBudget` moved down to Providers/, `RecordingControlAction` into the Live
 Activity contract file both targets compile, the background schedulers drive
 `BackgroundTranscriptionWork` / `BackgroundKnowledgeWork` protocols that

@@ -53,6 +53,13 @@
 #   dependencies; a top-level name declared in two layers is ignored for the
 #   same reason. Infrastructure/ holds utilities only, so it names nothing
 #   declared in Models/, Services/, Providers/, Persistence/ or Settings/.
+# - extension-member-dependency: the same directions for members an extension
+#   adds (`extension AIProvider { var supportsAgentChat … }` declared in
+#   Application/ and read as `.supportsAgentChat` in Providers/), which the two
+#   type-name rules cannot see. Only members whose name is declared once in
+#   the app, the watch and widget targets and the packages are checked, so a
+#   use can only mean that member; a name the SDK also declares could still be
+#   read as one, which is what the baseline and the allow comment are for.
 #
 # Every finding must be either fixed or added to the baseline file
 # (grandfathered, keyed by exact line content so it survives unrelated line
@@ -335,8 +342,29 @@ UPWARD_DEPENDENCY_DESCRIPTION = (
     "dependency (pass a closure or a protocol in from the higher layer)."
 )
 
+EXTENSION_MEMBER_DEPENDENCY = "extension-member-dependency"
+EXTENSION_MEMBER_DEPENDENCY_DESCRIPTION = (
+    "a layer using `.{name}`, a member an extension declares in a layer above "
+    "it ({declared_in}). The directions are those of upward-dependency and "
+    "lower-layer-dependency. Move the extension down beside the type it "
+    "extends, or pass the value in from above."
+)
+
 RULES_BY_NAME = {rule.name: rule for rule in RULES}
-BASELINE_CHECKS = [rule.name for rule in RULES] + [UPWARD_DEPENDENCY, LOWER_LAYER_DEPENDENCY]
+BASELINE_CHECKS = [rule.name for rule in RULES] + [
+    UPWARD_DEPENDENCY, LOWER_LAYER_DEPENDENCY, EXTENSION_MEMBER_DEPENDENCY,
+]
+
+# Where a declared member name is counted, to keep only names declared once.
+MEMBER_NAME_ROOTS = ("Kurn", "KurnWatch", "KurnLiveActivityExtension", "Packages")
+EXTENSION_RE = re.compile(r"^extension\s+[A-Z]")
+EXTENSION_MEMBER_RE = re.compile(
+    r"^\s+(?:@\w+(?:\([^)]*\))?\s+)*"
+    r"((?:(?:public|internal|private|fileprivate|static|class|nonisolated|mutating|final|override|"
+    r"convenience)\s+)*)"
+    r"(?:func|var|let)\s+([a-z_]\w*)"
+)
+MEMBER_DECLARATION_RE = re.compile(r"\b(?:func|var|let|case)\s+([a-z_]\w*)")
 
 
 def declared_types(directory: str) -> dict[str, str]:
@@ -410,6 +438,77 @@ def lower_layer_targets(
     return targets
 
 
+def extension_member_forbidden() -> dict[str, tuple[str, ...]]:
+    """Scanned layer -> layers whose extension members it may not use: the
+    union of the two type rules' directions."""
+    forbidden = {layer: set(upper) for layer, upper in LOWER_LAYER_FORBIDDEN.items()}
+    for layer in LOWER_LAYER_DIRS:
+        forbidden.setdefault(layer, set()).update((VIEW_MODELS_DIR, VIEWS_DIR, DESIGN_SYSTEM_DIR))
+    forbidden[VIEW_MODELS_DIR] = {VIEWS_DIR, DESIGN_SYSTEM_DIR}
+    forbidden[DESIGN_SYSTEM_DIR] = {VIEW_MODELS_DIR, VIEWS_DIR}
+    return {layer: tuple(sorted(upper)) for layer, upper in forbidden.items()}
+
+
+def _code(line: str) -> str:
+    return STRING_LITERAL_RE.sub('""', line.split("//", 1)[0])
+
+
+def extension_members(directories: list[str]) -> dict[str, str]:
+    """Member name -> repo-relative file, for every non-private member a
+    top-level extension declares directly under one of `directories`, whose
+    name is declared nowhere else in `MEMBER_NAME_ROOTS`."""
+    counts: dict[str, int] = {}
+    for root_name in MEMBER_NAME_ROOTS:
+        root = ROOT / root_name
+        if not root.is_dir():
+            continue
+        for path in root.rglob("*.swift"):
+            if any(part in EXCLUDED_DIR_PARTS or part == "Tests" for part in path.parts):
+                continue
+            for match in MEMBER_DECLARATION_RE.finditer(_code_text(path)):
+                counts[match.group(1)] = counts.get(match.group(1), 0) + 1
+    members: dict[str, str] = {}
+    for directory in directories:
+        root = ROOT / directory
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob("*.swift")):
+            depth = 0
+            in_extension = False
+            for line in path.read_text(encoding="utf-8").splitlines():
+                if depth == 0:
+                    in_extension = bool(EXTENSION_RE.match(line))
+                elif depth == 1 and in_extension:
+                    match = EXTENSION_MEMBER_RE.match(line)
+                    if match and "private" not in match.group(1) and counts.get(match.group(2)) == 1:
+                        members[match.group(2)] = str(path.relative_to(ROOT))
+                code = _code(line)
+                depth += code.count("{") - code.count("}")
+    return members
+
+
+def _code_text(path: Path) -> str:
+    return "\n".join(_code(line) for line in path.read_text(encoding="utf-8", errors="ignore").splitlines())
+
+
+def extension_member_targets(
+    forbidden: dict[str, tuple[str, ...]] | None = None,
+) -> list[tuple[tuple[str, ...], dict[str, str], re.Pattern[str] | None]]:
+    """(scanned directory, forbidden member names, `.name` pattern) per layer."""
+    forbidden = forbidden if forbidden is not None else extension_member_forbidden()
+    layers = sorted({*forbidden, *(layer for targets in forbidden.values() for layer in targets)})
+    members = extension_members(layers)
+    targets = []
+    for scanned, upper in forbidden.items():
+        names = {name: path for name, path in members.items() if path.startswith(upper)}
+        pattern = None
+        if names:
+            alternatives = "|".join(sorted(map(re.escape, names), key=len, reverse=True))
+            pattern = re.compile(rf"\.({alternatives})\b")
+        targets.append(((scanned,), names, pattern))
+    return targets
+
+
 def iter_source_files() -> list[Path]:
     files: list[Path] = []
     for root in SOURCE_ROOTS:
@@ -446,6 +545,7 @@ def main() -> int:
     layer_targets = [
         (UPWARD_DEPENDENCY, UPWARD_DEPENDENCY_DESCRIPTION, upward_dependency_targets()),
         (LOWER_LAYER_DEPENDENCY, LOWER_LAYER_DEPENDENCY_DESCRIPTION, lower_layer_targets()),
+        (EXTENSION_MEMBER_DEPENDENCY, EXTENSION_MEMBER_DEPENDENCY_DESCRIPTION, extension_member_targets()),
     ]
 
     for path in iter_source_files():

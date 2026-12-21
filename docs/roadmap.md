@@ -466,8 +466,9 @@ empty baseline. What the review found that a text check does not catch, in the o
   not screen state moved down (`ChatArtifactStore` to `Application/Agent/`, `DocumentExport` and `MeetingExportItem` to
   `Services/Export/`, `AIProviderKind.supportsAgentChat` to Providers/, which used it). The app-wide owners
   (`ChatConversationHost`, `RecordingSessionController`) stay: they own view models, which Application/ may not name.
-  The layer check reads type names only, so an extension member declared above and used below (as `supportsAgentChat`
-  was) passes it unseen. `Services/` and `Views/` are in feature subfolders too (Services: Capture, Storage,
+  `extension-member-dependency` now also catches an extension member declared above and used below (as
+  `supportsAgentChat` was), for member names declared once in the code base; its first finding moved the start-request
+  notification names from AppIntents/ into the Live Activity contract file. `Services/` and `Views/` are in feature subfolders too (Services: Capture, Storage,
   RecordingControl, FluidAudio, ModelDownload, SherpaOnnx, Transcription, Generation, Search, Media, Security, Playback,
   Library, beside the existing Pipeline, Enhancement, Embedding, Export, Recovery and Speech; Views: Chat, Knowledge,
   MeetingDetail, MeetingsList, Library, Recording, Security, Settings, Shared). `ResourceScheduler` and the Watch wire

@@ -42,3 +42,18 @@ enum RecordingControlAction: String, Sendable, CaseIterable {
     case stop
     case highlight
 }
+
+/// The process-local request `StartRecordingIntent` posts and the reply the app's
+/// `RecordingLauncher` sends. Here, in the contract file both targets compile, so the
+/// launcher (Services/) names nothing declared in AppIntents/.
+extension Notification.Name {
+    static let kurnStartRecordingRequested = Notification.Name("ai.kurn.app.startRecordingRequested")
+    /// H8 PR 20, item 8: posted by `RecordingLauncher` once it has decided
+    /// whether the request could actually be queued —
+    /// `userInfo["accepted"]` is a `Bool`. `perform()` awaits this (bounded
+    /// by a timeout) instead of claiming success the instant the request
+    /// notification goes out, so a cold-launch race (no launcher listening
+    /// yet, the store still opening) is reported truthfully to
+    /// Siri/Shortcuts rather than assumed.
+    static let kurnStartRecordingRequestHandled = Notification.Name("ai.kurn.app.startRecordingRequestHandled")
+}
