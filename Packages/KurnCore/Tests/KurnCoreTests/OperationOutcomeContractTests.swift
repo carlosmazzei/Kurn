@@ -58,11 +58,11 @@ struct OperationOutcomeContractTests {
             .done, .upToDate, .cancelled, .failed(code: "c"), .skipped(code: "no_transcript"), .skipped(code: "up_to_date")
         ]
         for title in results {
-            for page in results {
+            for index in results {
                 var report = PostTranscriptionReport()
                 report.record(title, for: .title)
-                report.record(page, for: .page)
-                check(report.outcome(), "post \(title)/\(page)")
+                report.record(index, for: .index)
+                check(report.outcome(), "post \(title)/\(index)")
             }
         }
         var running = PostTranscriptionReport()
