@@ -587,7 +587,7 @@ rerank findings against (keep its component names stable). `docs/` holds only do
 `docs/roadmap.md` (the single list of open work — nothing shipped is described
 there), `docs/pipeline-evaluation.md` (the recorded accuracy history of the transcription pipeline),
 `docs/knowledge-evaluation.md` (the same for Ask over knowledge, entity identity and library scale),
-`docs/design/` (the interface prototype, its deviations and the accessibility audit history),
+`docs/design/` (historical prototypes, design decisions and accessibility audit history),
 `docs/supported-languages.md`, and the two release checklists
 (`docs/app-store-submission-checklist.md`, `docs/release-physical-checklist.md`).
 Do not add a separate plan or review document for a new track: put its open
@@ -4876,13 +4876,13 @@ carries symbolicated-if-available frames and thread state, instead of walking
 the call stack by hand and risking silent information loss.
 `DiagnosticReportStore` owns the on-disk side.
 
-### Visual system (design review, prototype revision 10)
+### Visual system
 
-The interface follows the "Kurn Revisão de Interface" prototype (revision 10,
-2026-11-21), kept in the repository as
-`docs/design/kurn-interface-review-r10.html` with `docs/design/README.md`
-listing the intentional deviations. The decisions it fixed, so a new screen does
-not drift:
+Review the current app in its actual task context. Check the relevant SwiftUI
+views, shared components, tests and current product decisions. The November 2026
+HTML prototype in `docs/design/` provides historical context. The implementation
+evolved independently. Preserve useful later changes and justify proposed changes
+by their effect on the task, accessibility or a current product requirement.
 
 - **Colour roles, not raw colours** (`Theme.swift`, top-of-file table). `ink`
   (the label colour) fills primary buttons, selected chips and segments, the
@@ -4932,8 +4932,8 @@ not drift:
 - **Meeting header** is the same full form (title, date · time · duration,
   language, participant/folder/tag chips) on every mode — the prototype's
   collapsed header for non-summary modes was dropped by user decision.
-- **Recorder** keeps Discard and the title field (user decision), with the
-  prototype layout: provisional "Meeting at HH:mm" placeholder, status in
+- **Recorder** keeps Discard and the title field (user decision), with a
+  provisional "Meeting at HH:mm" placeholder, status in
   words with the microphone name, Stop as the only red control; stopping opens
   the meeting on Audio. The Watch can ask the phone to start
   (`WatchCommand.start`; the phone queues it when backgrounded and replies

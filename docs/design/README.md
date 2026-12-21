@@ -2,13 +2,14 @@
 
 The [UI/UX review plan](ui-ux-review-plan.md) proposes the next review of the shipped interface and defines how to validate it.
 
-The interface the app follows is specified by a navigable HTML prototype, one
-file per revision. It is the source the decisions in `CLAUDE.md` → "Visual
-system" and `docs/roadmap.md` → "Design review implementation" refer to; when a
-screen and the prototype disagree, the table below says which deviations are
-intentional. Anything else is a bug.
+Start a review with the running app. Record the build, device, settings and task,
+then check the SwiftUI implementation and tests for other states and entry points.
+The HTML captures design intent at a point in time. Implementation choices and
+later product changes have taken the app beyond that initial design. Treat a
+difference as a finding only when there is evidence of a usability problem,
+an accessibility barrier, a regression or a conflict with a current requirement.
 
-| Revision | File | Implemented on | Notes |
+| Revision | File | Related work | Notes |
 | --- | --- | --- | --- |
 | 10 (2026-11-21) | `kurn-interface-review-r10.html` | `feature/ui-design-review` (PR #465) | Includes the later "Descartar" addition to the recorder (separate glass capsule, red label, confirmation). |
 
@@ -27,9 +28,12 @@ removed to keep the file small; the "before" state is the base commit of the
 review branch (`5cdd2cf9` on `feature/knowledge-compiler`), and the per-screen
 captures taken during implementation live in the PR.
 
-## Intentional deviations from revision 10
+## Decisions around revision 10
 
-| Where | Prototype | App | Why |
+These selected examples describe the review at the time. Check current behavior
+before relying on any row, including features that were deferred.
+
+| Where | Prototype | App during review | Why |
 | --- | --- | --- | --- |
 | Recorder | No title field; a provisional "Reunião de 19:30" title the AI replaces later | Keeps the editable title field (empty, with the provisional title as placeholder) | User decision: typing a title while recording stays possible. |
 | Recorder | "Parar só para e salva", no Discard in the first draft | Discard kept, in its own capsule with a confirmation dialog | User decision; the prototype was then updated to show it this way. |
@@ -46,10 +50,15 @@ captures taken during implementation live in the PR.
 
 ## Adding a revision
 
+Create a prototype when it helps compare alternatives. Use the current app as
+the starting point and identify which interactions the prototype covers.
+For direct fixes, capture the before/after behavior in the PR and update tests.
+When publishing a new HTML revision:
+
 1. Export the new HTML next to the previous one (`kurn-interface-review-rNN.html`),
    stripping embedded screenshots of the current app the same way (search for
    `const TODAY=`).
-2. Add a row to the first table and update the deviations table.
+2. Add a row to the first table and document the decisions for that revision.
 3. Record the decisions it changes in `CLAUDE.md` → "Visual system" and the
    status in `docs/roadmap.md` before implementing.
 

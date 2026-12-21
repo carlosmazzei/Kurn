@@ -361,9 +361,10 @@ Connect or a decision the repository cannot make:
 ## UI simplification and accessibility (U-track) — what is left
 
 Goal: fewer decisions per screen, with no regression in the HIG, WCAG 2.2 AA or the Accessibility Nutrition Labels.
-The design review (prototype revision 10, `docs/design/kurn-interface-review-r10.html`) was implemented, and what it
-settled is in `CLAUDE.md` ("Visual system", "Navigation chrome", "Accessibility"): colour roles, one word and one glyph
-per concept (Knowledge, Ask, Summary), the meetings list and detail toolbars, the Settings hub with Privacy & Cloud on top,
+Review the current build against present user tasks and product decisions. The [R10 design history](design/README.md#decisions-around-revision-10)
+explains some earlier choices. The conventions in `CLAUDE.md` ("Visual system", "Navigation chrome", "Accessibility") cover
+colour roles, one word and one glyph per concept (Knowledge, Ask, Summary), the meetings list and detail toolbars,
+the Settings hub with Privacy & Cloud on top,
 the Simple/Advanced transcription presets, the first-run empty state, the contrast and display-setting tokens, 44 pt
 targets and the AX5 baseline audit. Its audit numbers are in `docs/design/README.md`. The external specification the
 track follows targets iOS 27 and cites WWDC26 material that is **not verified here**: each phase that depends on one
@@ -404,7 +405,9 @@ privacy model must accept first. Do not promise it before that decision.
 
 Use the [UI/UX review plan](design/ui-ux-review-plan.md) for the task scripts, feedback examples and observation
 sheet. The proposed PRs below order the U and [OF](#operation-feedback-and-diagnostics-of-track) work by user risk.
-Keep the R10 [intentional deviations](design/README.md#intentional-deviations-from-revision-10) as the baseline.
+For each flow, capture the starting build and reproduce the current path, including capabilities added since R10.
+Compare changes against that capture under the same conditions. Check shortcuts, saved preferences and recovery
+paths that returning users rely on, even when the HTML omits them.
 Record confirmed findings against the corresponding PR here. Navigation and layout changes remain hypotheses until
 the walkthrough identifies a problem.
 
@@ -444,8 +447,8 @@ they are reproducible. Keep changes to learned navigation in separate PRs so a f
 paths for Library, Wiki, Ask and Documents. Compare first destination chosen and recovery of list context on phone
 and iPad. Separately test collapsed Wiki settings and access to advanced transcription controls. Keep a variant
 only if it addresses the observed friction and preserves access to advanced tasks. Record the decision for each
-experiment. For accepted changes, follow the [prototype revision process](design/README.md#adding-a-revision)
-before implementation. Settle the shared spacing, radius, motion and card choices before migrating layouts.
+experiment. If a new HTML prototype helps explain the chosen behavior, [archive it](design/README.md#adding-a-revision).
+Settle the shared spacing, radius, motion and card choices before migrating layouts.
 
 | Suggested PR | Proposed change | Acceptance task |
 | --- | --- | --- |
