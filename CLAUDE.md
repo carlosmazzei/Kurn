@@ -320,7 +320,8 @@ enter diagnostic records. Failed/cancelled partial answer text is removed, while
 its trace and reported usage persist on the retryable question.
 
 Transcript tool pagination preserves the full passage text, neutralized (see "Text from transcripts is neutralized"; its `textOffset` counts the neutralized scalars). A page is bounded by
-8,000 Unicode scalars and an 18,000-byte budget including framing; a partial
+8,000 Unicode scalars and an 18,000-byte budget including framing, with up to 50 passages (the default, so
+the text bound decides the page, not a passage count; search returns 10 hits unless asked for more); a partial
 passage returns the same passage `offset` plus `textOffset` for its unread suffix.
 Search previews and metadata may still be clipped, but canonical transcript
 reads no longer go through the 500-scalar field preview. Summary requests report

@@ -98,6 +98,12 @@ enum ChatSourceToolText {
         renderedPassages(passages).map(\.text)
     }
 
+    /// Says which arguments a call got wrong and which it takes, so the next call can be right.
+    static func unknownArguments(_ given: [String: JSONValue], allowed: Set<String>) -> String {
+        let unknown = Set(given.keys).subtracting(allowed).sorted().prefix(5).map { field($0, limit: 40) }
+        return "Unknown argument: \(unknown.joined(separator: ", ")). Allowed: \(allowed.sorted().joined(separator: ", "))."
+    }
+
     static func renderedPassages(_ passages: [ChatSourcePassage]) -> [Rendered] {
         var lines: [Rendered] = []
         var current: UUID?

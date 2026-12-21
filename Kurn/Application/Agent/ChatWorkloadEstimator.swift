@@ -17,7 +17,7 @@ enum ChatWorkloadEstimator {
                 units += 1
                 let segments = meeting.recordings.flatMap { $0.transcript?.segments ?? [] }
                 let bytes = segments.reduce(0) { $0 + $1.text.utf8.count }
-                pages += max(1, max((bytes + 7_999) / 8_000, (segments.count + 9) / 10))
+                pages += max(1, max((bytes + 7_999) / 8_000, (segments.count + 49) / 50))
             }
             if parts.contains(.summary), let summary = meeting.latestSummary {
                 units += 1

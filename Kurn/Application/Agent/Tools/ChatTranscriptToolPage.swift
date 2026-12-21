@@ -21,12 +21,14 @@ enum ChatTranscriptToolPage {
         }
         var omitted = 0
         var returned = 0
+        var meeting: UUID?
         for (index, passage) in page.passages.enumerated() {
             let scalars = texts[index].unicodeScalars
             let start = index == 0 ? textOffset : 0
             guard start <= scalars.count else { throw InvalidOffset() }
             let speaker = ChatSourceToolText.renderedField(passage.speaker, limit: 100)
-            let heading = "meeting \(passage.meetingID.uuidString):\n"
+            // The meeting is named once per run of its passages, not on every line.
+            let heading = (passage.meetingID == meeting ? "" : "meeting \(passage.meetingID.uuidString):\n")
                 + "\(ChatSourceToolText.timestamp(passage.timestamp)) \(speaker.text): "
             let room = maxBytes - body.utf8.count - heading.utf8.count - 200
             if room <= 0 { break }
@@ -40,6 +42,7 @@ enum ChatTranscriptToolPage {
             }
             guard !chunk.isEmpty || start == scalars.count else { break }
             body += heading + String(chunk) + "\n"
+            meeting = passage.meetingID
             returned += chunk.count
             omitted += speaker.omittedScalars
             if start + chunk.count < scalars.count {

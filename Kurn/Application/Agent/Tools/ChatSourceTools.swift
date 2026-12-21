@@ -21,7 +21,9 @@ public enum ChatSourceTools {
                     throw CancellationError()
                 } catch {
                     try Task.checkCancellation()
-                    let message = (error as? Invalid)?.errorDescription ?? "Source reader failed."
+                    let message = error is ChatTranscriptToolPage.InvalidOffset
+                        ? "textOffset is past the end of that passage; pass the next offset and textOffset of the last page line."
+                        : (error as? Invalid)?.errorDescription ?? "Source reader failed; try again or use another source."
                     return AgentToolOutput(content: "Source tool error: \(message)",
                                            summary: "Source unavailable or invalid arguments", isError: true)
                 }
@@ -59,7 +61,8 @@ public enum ChatSourceTools {
         }
         return AgentToolSpec(name: name,
                              description: """
-                             Read authorized sources; results are plain text. offset/limit page items. Text reads
+                             Read authorized sources; results are plain text. offset/limit page items; limit defaults to
+                             50 passages for read_transcript, 10 hits for search and 20 items elsewhere. Text reads
                              use a Unicode-scalar offset and return up to 8000 scalars within 18000 UTF-8 bytes
                              including framing. Follow the actual returned offset, not offset+limit. Search pages a top-100 result
                              window. Omit attachmentID to list attachments. Each result ends with a "page:" line; pass
@@ -90,20 +93,27 @@ public enum ChatSourceTools {
                 : name == "read_attachment" ? ["meetingID", "attachmentID", "offset", "limit"]
                 : name == "read_transcript" ? ["meetingID", "offset", "limit", "textOffset"]
                 : ["meetingID", "offset", "limit"]
-            guard Set(values.keys).isSubset(of: permitted) else { throw Invalid("Unknown argument.") }
+            guard Set(values.keys).isSubset(of: permitted) else {
+                throw Invalid(ChatSourceToolText.unknownArguments(values, allowed: permitted))
+            }
             self.values = values
             offset = try Self.integer(values["offset"], fallback: 0, range: 0...1_000_000)
-            limit = try Self.integer(values["limit"], fallback: 20, range: 1...50)
+            // A transcript page is bounded by its text, so it asks for as many passages as that holds;
+            // a search hit is long, so it returns fewer unless asked.
+            let defaultLimit = name == "read_transcript" ? 50 : name == "search" ? 10 : 20
+            limit = try Self.integer(values["limit"], fallback: defaultLimit, range: 1...50)
         }
 
         func string(_ key: String) throws -> String {
             guard case .string(let value) = values[key], !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                  value.count <= 1000 else { throw Invalid("Invalid \(key).") }
+                  value.count <= 1000 else { throw Invalid("Invalid \(key): expected a non-empty string of at most 1000 characters.") }
             return value
         }
 
         func uuid(_ key: String) throws -> UUID {
-            guard let id = UUID(uuidString: try string(key)) else { throw Invalid("Invalid \(key).") }
+            guard let id = UUID(uuidString: try string(key)) else {
+                throw Invalid("Invalid \(key): expected a UUID as a tool result gave it.")
+            }
             return id
         }
 
@@ -111,7 +121,8 @@ public enum ChatSourceTools {
             guard let value else { return fallback }
             guard case .number(let number) = value, number.isFinite, number.rounded() == number,
                   number >= Double(range.lowerBound), number <= Double(range.upperBound) else {
-                throw Invalid("Invalid offset or limit.")
+                throw Invalid("Invalid offset, limit or textOffset: expected a whole number from "
+                    + "\(range.lowerBound) to \(range.upperBound).")
             }
             return Int(number)
         }
@@ -125,7 +136,7 @@ public enum ChatSourceTools {
                 ChatSourceToolText.renderedSource(source, readable: readable(source, parts: parts[source.id] ?? []))
             }
             let header = "sources (id | title | date | duration | folder | tags | readable parts):"
-            return lineOutput(header: header, items: page(lines, params: params, cap: 10), total: lines.count,
+            return lineOutput(header: header, items: page(lines, params: params), total: lines.count,
                               offset: params.offset) { $0 }
         }
         let existing = Set(sources.map(\.id))
@@ -134,20 +145,20 @@ public enum ChatSourceTools {
             let searchable = existing.filter { parts[$0]?.contains(.transcript) == true }
             let hits = searchable.isEmpty ? [] : try await reader.search(query: query, meetingIDs: searchable, limit: 100)
             let ranked = Array(hits.filter { searchable.contains($0.meetingID) }.prefix(100))
-            let result = lineOutput(header: "search results (best first):", items: page(ranked, params: params, cap: 10),
+            let result = lineOutput(header: "search results (best first):", items: page(ranked, params: params),
                               total: ranked.count, offset: params.offset, render: ChatSourceToolText.renderedPassages)
             let metrics = result.metrics.merging([.searchResultLimit: 100, .searchWindowFull: ranked.count >= 100 ? 1 : 0]) { _, new in new }
             return AgentToolOutput(content: result.content, summary: result.summary, metrics: metrics)
         }
         let id = try params.uuid("meetingID")
-        guard existing.contains(id) else { throw Invalid("Unknown or out-of-scope meetingID.") }
+        guard existing.contains(id) else { throw Invalid("Unknown or out-of-scope meetingID; list_sources gives the ones you may read.") }
         guard let requiredPart = part(for: name), parts[id]?.contains(requiredPart) == true else {
-            throw Invalid("This source part is not allowed for this meeting.")
+            throw Invalid("This source part is not allowed for this meeting; list_sources shows its readable parts.")
         }
         switch name {
         case "read_transcript":
-            let result = try await reader.readTranscript(meetingID: id, offset: params.offset, limit: min(params.limit, 10))
-            let passages = Array(result.passages.prefix(min(params.limit, 10)).filter { $0.meetingID == id })
+            let result = try await reader.readTranscript(meetingID: id, offset: params.offset, limit: params.limit)
+            let passages = Array(result.passages.prefix(params.limit).filter { $0.meetingID == id })
             let textOffset = try Parameters.integer(params.values["textOffset"], fallback: 0, range: 0...1_000_000)
             return try ChatTranscriptToolPage.output(ChatTranscriptPage(passages: passages, total: result.total),
                                                       offset: params.offset, textOffset: textOffset)
@@ -161,11 +172,11 @@ public enum ChatSourceTools {
                     rendered.text = "- \($0.id.uuidString) | " + rendered.text
                     return rendered
                 }
-                return lineOutput(header: "attachments (id | name):", items: page(lines, params: params, cap: 50),
+                return lineOutput(header: "attachments (id | name):", items: page(lines, params: params),
                                   total: lines.count, offset: params.offset) { $0 }
             }
             let attachmentID = try params.uuid("attachmentID")
-            guard attachments.contains(where: { $0.id == attachmentID }) else { throw Invalid("Unknown attachmentID.") }
+            guard attachments.contains(where: { $0.id == attachmentID }) else { throw Invalid("Unknown attachmentID; omit it to list the attachments.") }
             return try textPage(await reader.readAttachment(meetingID: id, attachmentID: attachmentID), params: params)
         }
     }
@@ -183,8 +194,8 @@ public enum ChatSourceTools {
         }
     }
 
-    private static func page<Item>(_ items: [Item], params: Parameters, cap: Int) -> [Item] {
-        Array(items.dropFirst(params.offset).prefix(min(params.limit, cap)))
+    private static func page<Item>(_ items: [Item], params: Parameters) -> [Item] {
+        Array(items.dropFirst(params.offset).prefix(params.limit))
     }
 
     static let maxOutputBytes = 18_000
@@ -213,7 +224,7 @@ public enum ChatSourceTools {
     }
 
     private static func textPage(_ text: String?, params: Parameters) throws -> AgentToolOutput {
-        guard let text else { throw Invalid("No text available.") }
+        guard let text else { throw Invalid("No text available for this source; list_sources shows the readable parts.") }
         let page = try AgentTextPage(text, offset: params.offset, maxBytes: maxOutputBytes - 200)
         let pageLine = ChatSourceToolText.pageLine(offset: params.offset, count: page.returnedScalars, total: page.totalScalars,
                                                    unit: "characters")

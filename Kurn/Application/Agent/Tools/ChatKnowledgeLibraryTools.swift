@@ -87,7 +87,9 @@ enum ChatKnowledgeLibraryTools {
                                 provider: AIProvider) async throws -> AgentToolOutput {
         guard case .object(let values) = arguments else { throw ChatKnowledgeTools.Invalid("Expected an object.") }
         let permitted: Set<String> = name == "search_library" ? ["query", "offset", "limit"] : ["entityID", "offset", "limit"]
-        guard Set(values.keys).isSubset(of: permitted) else { throw ChatKnowledgeTools.Invalid("Unknown argument.") }
+        guard Set(values.keys).isSubset(of: permitted) else {
+            throw ChatKnowledgeTools.Invalid(ChatSourceToolText.unknownArguments(values, allowed: permitted))
+        }
         let offset = try ChatKnowledgeTools.Parameters.integer(values["offset"], fallback: 0, range: 0...100_000)
         let limit = try ChatKnowledgeTools.Parameters.integer(values["limit"], fallback: 10, range: 1...pageLimit)
         let library = try await authorize(meetings, source: source, provider: provider)

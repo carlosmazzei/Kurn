@@ -52,6 +52,7 @@ struct ChatTranscriptToolPageTests {
         #expect(result.content.contains("First"))
         #expect(result.content.contains("Second"))
         #expect(result.content.contains("next offset: 2; textOffset: 0"))
+        #expect(result.content.components(separatedBy: "meeting \(meetingID.uuidString):").count == 2)
         let empty = try ChatTranscriptToolPage.output(ChatTranscriptPage(passages: [], total: 0), offset: 0, textOffset: 0)
         #expect(empty.content.contains("page: end"))
         let blank = try ChatTranscriptToolPage.output(page(""), offset: 0, textOffset: 0)
