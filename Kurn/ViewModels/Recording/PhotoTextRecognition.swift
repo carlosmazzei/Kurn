@@ -16,15 +16,20 @@ enum PhotoTextRecognition {
     /// On-device OCR (Vision) over a just-captured photo, best-effort and
     /// off-main. Never fails the capture itself — a failure just leaves
     /// `recognizedText` nil, same as a photo with no legible text.
-    static func start(for photo: MeetingPhoto, in modelContext: ModelContext) {
+    @discardableResult
+    static func start(
+        for photo: MeetingPhoto,
+        in modelContext: ModelContext,
+        recognize: @escaping @Sendable (URL) async -> String? = { await PhotoTextRecognizer.recognizeText(at: $0) }
+    ) -> Task<Void, Never> {
         let photoID = photo.id
         let url = photo.fileURL
-        Task {
+        return Task {
             let operationID = OperationID()
             do {
                 let text = try await withResourceReservation(.photoTextRecognition) {
                     await Task.detached(priority: .utility) {
-                        await PhotoTextRecognizer.recognizeText(at: url)
+                        await recognize(url)
                     }.value
                 }
                 let descriptor = FetchDescriptor<MeetingPhoto>(predicate: #Predicate { $0.id == photoID })

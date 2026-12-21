@@ -43,15 +43,20 @@ final class PostTranscriptionWork {
     @ObservationIgnored let semanticIndex: SemanticIndexCoordinator?
     @ObservationIgnored let wiki: WikiCoordinator?
     @ObservationIgnored let knowledge: KnowledgeCompilationCoordinator?
+    /// Whether a provider can run now: the Keychain and the on-device model in
+    /// production, a fixed answer in tests.
+    @ObservationIgnored let isProviderUsable: @MainActor (AIProvider) -> Bool
 
     init(
         semanticIndex: SemanticIndexCoordinator?,
         wiki: WikiCoordinator?,
-        knowledge: KnowledgeCompilationCoordinator?
+        knowledge: KnowledgeCompilationCoordinator?,
+        isProviderUsable: @escaping @MainActor (AIProvider) -> Bool = { $0.isUsable }
     ) {
         self.semanticIndex = semanticIndex
         self.wiki = wiki
         self.knowledge = knowledge
+        self.isProviderUsable = isProviderUsable
     }
 
     func phase(for recordingID: UUID) -> PostTranscriptionPhase? {
@@ -79,12 +84,13 @@ final class PostTranscriptionWork {
     /// Run the enrichment steps for a recording whose transcript was just
     /// saved. `generateTitle` is the coordinator's own title step, which keeps
     /// its explicit-regeneration path beside it.
+    @discardableResult
     func start(
         for recording: Recording,
         settings: AppSettings,
         generateTitle: @escaping @MainActor (Meeting, AppSettings) async -> Void
-    ) {
-        guard let meeting = recording.meeting else { return }
+    ) -> Task<Void, Never>? {
+        guard let meeting = recording.meeting else { return nil }
         let recordingID = recording.id
         let meetingID = meeting.id
         let runID = UUID()
@@ -93,7 +99,7 @@ final class PostTranscriptionWork {
         meetingIDs[recordingID] = meetingID
         runIDs[recordingID] = runID
         reports[recordingID] = PostTranscriptionReport()
-        tasks[recordingID] = Task { [weak self] in
+        let task = Task { [weak self] in
             guard let self else { return }
             let scope = OperationScope.begin(Self.operationName, subject: OperationLogStore.reference(for: recordingID))
             defer {
@@ -113,6 +119,8 @@ final class PostTranscriptionWork {
             }
             await self.run(meeting: meeting, recordingID: recordingID, settings: settings, generateTitle: generateTitle)
         }
+        tasks[recordingID] = task
+        return task
     }
 
     /// Stop enrichment based on a now-stale transcript before re-transcribing
@@ -135,7 +143,7 @@ final class PostTranscriptionWork {
         settings: AppSettings,
         generateTitle: @MainActor (Meeting, AppSettings) async -> Void
     ) async {
-        if Self.shouldGenerateTitle(for: meeting, settings: settings) {
+        if Self.shouldGenerateTitle(for: meeting, settings: settings, isUsable: isProviderUsable) {
             phases[recordingID] = .generatingTitle
             record(.running, .title, for: recordingID)
             await generateTitle(meeting, settings)
@@ -154,7 +162,7 @@ final class PostTranscriptionWork {
         }
         guard !Task.isCancelled else { return }
 
-        if Self.shouldGenerateWiki(settings: settings), let wiki {
+        if Self.shouldGenerateWiki(settings: settings, isUsable: isProviderUsable), let wiki {
             phases[recordingID] = .generatingWiki
             record(.running, .page, for: recordingID)
             let outcome = await wiki.generate(meeting)
@@ -178,14 +186,21 @@ final class PostTranscriptionWork {
         reports[recordingID, default: PostTranscriptionReport()].record(result, for: step)
     }
 
-    static func shouldGenerateTitle(for meeting: Meeting, settings: AppSettings) -> Bool {
+    static func shouldGenerateTitle(
+        for meeting: Meeting,
+        settings: AppSettings,
+        isUsable: @MainActor (AIProvider) -> Bool = { $0.isUsable }
+    ) -> Bool {
         meeting.aiTitle == nil
             && meeting.hasAnyTranscript
-            && settings.aiProvider.isUsable
+            && isUsable(settings.aiProvider)
     }
 
-    static func shouldGenerateWiki(settings: AppSettings) -> Bool {
+    static func shouldGenerateWiki(
+        settings: AppSettings,
+        isUsable: @MainActor (AIProvider) -> Bool = { $0.isUsable }
+    ) -> Bool {
         settings.wikiEnabled
-            && settings.aiProvider.isUsable
+            && isUsable(settings.aiProvider)
     }
 }
