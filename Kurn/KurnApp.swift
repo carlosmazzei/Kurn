@@ -392,7 +392,13 @@ struct KurnApp: App {
                 migrationPlan: KurnModelGraph.migrationPlan,
                 configurations: [configuration]
             )
+            if ProcessInfo.processInfo.arguments.contains("UI-Testing-EmptyLibrary") {
+                return container
+            }
             ScreenshotSeedData.seed(into: container.mainContext)
+            if ProcessInfo.processInfo.arguments.contains("UI-Testing-LongLibrary") {
+                try ScreenshotSeedData.appendOlderMeetings(into: container.mainContext)
+            }
             if ProcessInfo.processInfo.arguments.contains("UI-Testing-KnowledgeFixture") {
                 try AppSettings(defaults: UITestLaunchOptions.settingsDefaults()).resetKnowledgeControls()
                 try KnowledgeMeetingSeed.seed(container: container)

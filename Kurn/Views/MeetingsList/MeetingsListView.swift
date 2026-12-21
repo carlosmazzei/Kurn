@@ -381,10 +381,9 @@ struct MeetingsListView: View {
 
 extension MeetingsListView {
 
-    /// The quick-filter chips that replaced the old date row: one line of
-    /// All / Favorites / No summary, ink when selected.
+    /// Wrap whole chips when larger text or translated labels need more room.
     var quickChips: some View {
-        HStack(spacing: 8) {
+        FlowLayout(horizontalSpacing: Theme.Spacing.s, verticalSpacing: Theme.Spacing.s) {
             ForEach(MeetingQuickFilter.allCases) { option in
                 FilterChip(
                     title: option.title,
@@ -394,7 +393,6 @@ extension MeetingsListView {
                     quickFilter = option
                 }
             }
-            Spacer(minLength: 0)
         }
     }
 
@@ -557,29 +555,10 @@ extension MeetingsListView {
     @ViewBuilder
     private var emptyState: some View {
         if meetings.isEmpty {
-            ContentUnavailableView {
-                Label(
-                    NSLocalizedString("meetings.empty.title", comment: "No meetings"),
-                    systemImage: "waveform"
+            FirstRecordingPrompt {
+                saveError = RecordingActionButton.createAndBeginRecording(
+                    context: modelContext, settings: settings, session: session
                 )
-            } description: {
-                Text(NSLocalizedString("meetings.empty.subtitle", comment: ""))
-            } actions: {
-                // Shares `RecordingActionButton`'s create-and-begin path but
-                // not its chrome: glassProminent stretches to fill the
-                // actions column, so this one is capped to a fixed height.
-                Button {
-                    saveError = RecordingActionButton.createAndBeginRecording(
-                        context: modelContext, settings: settings, session: session
-                    )
-                } label: {
-                    Text(NSLocalizedString("meetings.empty.record_first", comment: "Record your first meeting"))
-                        .frame(height: 44)
-                        .padding(.horizontal, 24)
-                }
-                .buttonStyle(.glassProminent)
-                .tint(Theme.record)
-                .fixedSize()
             }
         } else if !searchText.isEmpty {
             ContentUnavailableView.search(text: searchText)

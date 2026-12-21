@@ -192,6 +192,7 @@ struct ReadAloudListenButton: View {
             .foregroundStyle(Theme.textSecondary)
             .padding(.horizontal, 12)
             .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("readAloud.listen")

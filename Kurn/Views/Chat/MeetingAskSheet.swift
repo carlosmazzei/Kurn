@@ -17,6 +17,11 @@ struct MeetingAskBar: View {
     let action: () -> Void
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var prompt: String {
+        NSLocalizedString("detail.ask.placeholder", comment: "Ask about this meeting")
+    }
 
     var body: some View {
         Button(action: action) {
@@ -24,10 +29,10 @@ struct MeetingAskBar: View {
                 Image(systemName: "sparkles")
                     .foregroundStyle(Theme.textSecondary)
                     .accessibilityHidden(true)
-                Text(NSLocalizedString("detail.ask.placeholder", comment: "Ask about this meeting"))
+                Text(dynamicTypeSize.isAccessibilitySize ? NSLocalizedString("chat.ask.title", comment: "Ask") : prompt)
                     .font(Theme.body)
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.up")
                     .font(.system(size: 15, weight: .bold))
@@ -38,7 +43,8 @@ struct MeetingAskBar: View {
             }
             .padding(.leading, 16)
             .padding(.trailing, 7)
-            .frame(height: 52)
+            .padding(.vertical, 7)
+            .frame(minHeight: 52)
             .frame(maxWidth: .infinity)
             .background {
                 if reduceTransparency {
@@ -53,7 +59,7 @@ struct MeetingAskBar: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("detail.ask")
-        .accessibilityLabel(NSLocalizedString("detail.ask.placeholder", comment: "Ask about this meeting"))
+        .accessibilityLabel(prompt)
         .padding(.horizontal, 14)
         .padding(.bottom, 6)
     }

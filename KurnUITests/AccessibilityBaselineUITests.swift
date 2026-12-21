@@ -188,13 +188,13 @@ final class AccessibilityBaselineUITests: XCTestCase {
         let sizeLabel = ax5 ? "AX5" : "Default"
         let app = launch(ax5: ax5, knowledge: true, prototype: true, narrative: true, exportEnabled: true)
 
-        // 1. Knowledge Browser Home (with export button visible in reader toolbar)
+        // 1. Audit the reader, then verify Export inside its actions menu.
         let entity = app.buttons["knowledge.browser.entity"].firstMatch
         XCTAssertTrue(entity.waitForExistence(timeout: 15))
-        XCTAssertTrue(app.buttons["knowledge.browser.export"].exists)
         audit(app, screen: "KnowledgeHome+ExportToolbar", sizeLabel: sizeLabel)
 
         // 2. Entity Page with seeded narrative ("Notes")
+        for _ in 0..<3 where !entity.isHittable { app.swipeUp() }
         entity.tap()
         let narrative = app.descendants(matching: .any)["knowledge.browser.narrative"].firstMatch
         XCTAssertTrue(narrative.waitForExistence(timeout: 10))
@@ -206,8 +206,18 @@ final class AccessibilityBaselineUITests: XCTestCase {
         back.tap()
         let done = app.navigationBars.buttons["Done"].firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 10), "Missing Knowledge reader Done button")
-        done.tap()
-        XCTAssertTrue(app.buttons["root.destination.knowledge"].waitForExistence(timeout: 10))
+        app.buttons["knowledge.actions"].tap()
+        let export = app.buttons["knowledge.browser.export"]
+        XCTAssertTrue(export.waitForExistence(timeout: 5), "Export missing from Wiki actions")
+        app.buttons["knowledge.browser.refresh"].tap()
+        XCTAssertTrue(export.waitForNonExistence(timeout: 5))
+        let reader = app.scrollViews["knowledge.browser.home"]
+        for _ in 0..<2 where done.exists {
+            done.tap()
+            if done.waitForNonExistence(timeout: 3) { break }
+        }
+        XCTAssertTrue(reader.waitForNonExistence(timeout: 5), "Wiki still covers the meetings list")
+        XCTAssertTrue(app.buttons["root.destination.knowledge"].wait(for: \.isHittable, toEqual: true, timeout: 10))
         audit(app, screen: "MeetingsList+KnowledgeOn", sizeLabel: sizeLabel)
 
         openFirstMeeting(app)
@@ -248,8 +258,7 @@ final class AccessibilityBaselineUITests: XCTestCase {
         for _ in 0..<2 {
             card.tap()
             if detailTab.waitForExistence(timeout: 10) { return }
-            // At AX5 the floating Ask bar covers the card's tappable centre;
-            // an upper-region tap reaches the row itself.
+            // At AX5 the upper part can remain reachable on a partly visible row.
             card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
             if detailTab.waitForExistence(timeout: 10) { return }
         }

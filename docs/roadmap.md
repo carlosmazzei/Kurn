@@ -410,9 +410,11 @@ the walkthrough identifies a problem.
 
 #### A · Measure the current experience
 
-**PR 1 · Baseline (U0b, U2, OF3).** Start with the seeded meetings list, a fresh install and a long library.
-Capture the same build, device, locale, text size and initial state for each comparison. Run the existing flow tests,
-`AccessibilityAuditUITests` and `AccessibilityBaselineUITests`. Record incomplete audit runs separately. Add a
+**PR 1 · Baseline (U0b, U2, OF3), in progress.** See the [December simulator results](design/README.md#december-21-ui-review).
+Repeat the empty, seeded and long library checks on iPad and on a physical phone, including the last row with
+the recording mini bar active. Check a fresh installation with microphone permission denied and then granted.
+Record the build, device, locale, text size and initial state for each comparison. Run the existing flow tests,
+`LibraryAccessibilityUITests`, `AccessibilityAuditUITests` and `AccessibilityBaselineUITests`. Record incomplete audit runs separately. Add a
 scripted provider fixture for missing operation states and exercise the live Ask conversation separately on device.
 Use fictional meetings and record observations manually. Keep the first-run screen focused on one Record action.
 Onboarding tours, tooltips, gamification and in-app analytics stay out of scope.

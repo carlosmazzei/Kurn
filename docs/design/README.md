@@ -68,6 +68,36 @@ measurement from a partial or unmeasured run in the job summary. The required
 | 2026-11-21 (before the design review, iPhone 17 simulator) | 12 | 351 (0 `.trait`) | Contrast on tertiary text and chips (meetings list 27, transcript 25), 18 hit-region failures on transcript speaker badges and timestamps, 17 raw SF Symbol names read as labels in the folder form, clipped single-line labels, the recorder's deliberate Dynamic Type cap |
 | 2026-11-22 (after it, iPhone 17 Pro simulator) | 24, adding the Ask sheet | 85 (0 `.sufficientElementDescription`, 0 `.trait`) | Meetings list contrast 27 → 1, transcript 25/14/18/2 → 7/5/0/1, folder form symbol labels 17 → 0, Settings clipping 5 → 0; 4 new `.hitRegion` findings on the Audio tab's recording-row controls; remaining Ask sheet subtitle contrast and clipping, recorder 2/4/0/0 (its Dynamic Type cap), summary at AX5 2/3/0/3 |
 
+### December 21 UI review
+
+On iPhone 17 Pro (iOS 26.5 simulator, English US, default and AX5) the initial run at `704a0533`
+passed 18 flow tests and all three required accessibility tests. The extended audit was **partial**.
+It reached 24 screen states and logged 144 findings, but two assertions looked for Export outside
+the Wiki actions menu. The updated test opens that menu and verifies Export before leaving the reader.
+Counts refer to occurrences across screen states, including repeated controls.
+
+The follow-up on the same simulator completed **24/24 states with 136 findings** according to
+`Tools/classify_accessibility_baseline.py`. The four extended tests report findings as failures.
+The required three tests passed again. Use this complete run as the reference for the next pass.
+
+| Audit category | Initial run (partial) | Follow-up (complete) |
+| --- | ---: | ---: |
+| Dynamic Type | 61 | 61 |
+| Clipped text | 43 | 33 |
+| Contrast failed | 27 | 30 |
+| Contrast nearly passed | 10 | 10 |
+| Hit region | 3 | 2 |
+
+The follow-up no longer flagged clipping on No summary or the meeting Ask bar, or the hit region of
+Listen in Summary. Check contrast separately, including No summary at default size. Two hit-region
+findings remain on Audio at default size, both without an element identifier. Inspect those on device.
+
+The separate `LibraryAccessibilityUITests` use isolated defaults and an in-memory store. On iPhone 17e
+(iOS 26.5, AX5), the first recording action extended beyond the screen and the No summary chip
+triggered a clipping finding. Both checks passed after the layout changes. A centre tap on the last
+row opened the intended meeting before and after the changes, with 24 older meetings added to the seed.
+All three regression tests also passed on iPhone 17 Pro.
+
 At AX5 a centre tap on a meeting row can be swallowed (the test taps the row's upper area); whether a
 floating or bottom bar overlaps the last row is a device check in the roadmap. A simulator audit
 cannot run VoiceOver, so no accessibility claim rests on these numbers alone (see
