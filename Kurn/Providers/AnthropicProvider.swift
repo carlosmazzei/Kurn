@@ -10,20 +10,13 @@
 import AgentHarness
 import Foundation
 import KurnCore
+import KurnProviders
 
 struct AnthropicProvider: LLMProvider {
     let provider: AIProvider
     /// The chat's chosen reasoning level for agent turns (`ChatReasoningPreference`); nil keeps the default.
     var reasoning: AgentReasoningLevel?
 
-    /// The ceiling a non-streaming Messages request may put on `max_tokens`.
-    /// Anthropic refuses non-streaming calls whose `max_tokens` could run past
-    /// ten minutes — for a 128k-output model that threshold is 21,333 tokens
-    /// ("Streaming is required for operations that may take longer than 10
-    /// minutes"), an HTTP 400. A larger caller-supplied limit (e.g. the
-    /// extraction options' 32,768 once the catalog reports 128k) is clamped
-    /// here; the streaming path is untouched.
-    static let nonStreamingMaxOutputTokens = 16_384
 
     private let apiKey: String
     private let session: URLSession
@@ -44,14 +37,8 @@ struct AnthropicProvider: LLMProvider {
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: [
-                "model": model,
-                "max_tokens": Self.nonStreamingMaxTokens(LLMHTTP.summaryMaxOutputTokens(forModel: model)),
-                "system": systemPrompt,
-                "messages": [
-                    ["role": "user", "content": userPrompt]
-                ]
-            ]
+            body: AnthropicTextRequest.summary(model: model, maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model),
+                                               systemPrompt: systemPrompt, userPrompt: userPrompt, stream: false)
         )
 
         let (data, _) = try await LLMHTTP.sendValidated(request, session: session)
@@ -75,15 +62,8 @@ struct AnthropicProvider: LLMProvider {
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: [
-                "model": model,
-                "max_tokens": LLMHTTP.summaryMaxOutputTokens(forModel: model),
-                "system": systemPrompt,
-                "messages": [
-                    ["role": "user", "content": userPrompt]
-                ],
-                "stream": true
-            ]
+            body: AnthropicTextRequest.summary(model: model, maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model),
+                                               systemPrompt: systemPrompt, userPrompt: userPrompt, stream: true)
         )
 
         let accumulator = StreamingAccumulator()
@@ -119,19 +99,11 @@ struct AnthropicProvider: LLMProvider {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
         let options = options.resolved(forModel: model)
 
-        // Anthropic takes the system prompt as a top-level field; the message
-        // list carries only the user/assistant turns.
-        let wire = messages
-            .filter { $0.role != .system }
-            .map { ["role": $0.role.rawValue, "content": $0.content] }
         let request = try makeRequest(
             timeout: options.timeout,
-            body: [
-                "model": model,
-                "max_tokens": Self.nonStreamingMaxTokens(options.maxOutputTokens),
-                "system": Self.systemField(systemPrompt, options),
-                "messages": wire
-            ]
+            body: AnthropicTextRequest.chat(model: model, maxOutputTokens: options.maxOutputTokens,
+                                            requiresCompleteJSON: options.requiresCompleteJSON,
+                                            systemPrompt: systemPrompt, turns: messages.map(\.textTurn))
         )
 
         let (data, _) = try await LLMHTTP.sendValidated(request, session: session)
@@ -162,12 +134,6 @@ struct AnthropicProvider: LLMProvider {
     }
 
     // MARK: - Helpers
-
-    /// `max_tokens` for a non-streaming request, clamped to the vendor's
-    /// ten-minute-operation ceiling (`nonStreamingMaxOutputTokens`).
-    private static func nonStreamingMaxTokens(_ requested: Int) -> Int {
-        min(requested, nonStreamingMaxOutputTokens)
-    }
 
     /// A Messages API request with Anthropic's auth + version headers.
     private func makeRequest(timeout: TimeInterval, body: [String: Any]) throws -> URLRequest {
@@ -247,15 +213,4 @@ private struct StreamEvent: Decodable {
     let type: String
     let delta: Delta?
     let error: ErrorInfo?
-}
-
-extension AnthropicProvider {
-    /// Structured extraction repeats one long system prompt for every block of
-    /// a meeting; marking it `cache_control: ephemeral` lets the second and
-    /// later passes read it from Anthropic's prompt cache. Other calls keep the
-    /// plain string they always sent.
-    static func systemField(_ systemPrompt: String, _ options: TextGenerationOptions) -> Any {
-        guard options.requiresCompleteJSON else { return systemPrompt }
-        return [["type": "text", "text": systemPrompt, "cache_control": ["type": "ephemeral"]]]
-    }
 }

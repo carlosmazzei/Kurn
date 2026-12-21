@@ -479,12 +479,13 @@ empty baseline. What the review found that a text check does not catch, in the o
   store and starts it listening for Siri, Control Center and Watch requests; `RecordingCommandRouter` (a process-wide
   registry by design) only holds a weak reference to the current one.
 - **`KurnProviders` holds the provider layer's pure logic** (`ContextBudget`, model-list decoding, `ModelPricing`,
-  transcription and speech response decoding, `Retry-After`), tested on Linux. Decided (owner, 2026-12-20): the vendor
-  clients stay in the app, because they need URLSession delegate streaming, `os.Logger`, the Network framework and
-  FoundationModels, none of which Linux Foundation has. What is still pure and could follow: the request bodies the
-  vendor clients assemble (`OpenAIProvider.jsonResponseFormat`, `AnthropicProvider.systemField`,
-  `GoogleProvider.generationConfig`), once `TextGenerationOptions` and the provider identity they read are value types
-  in a package.
+  transcription and speech response decoding, the summary and buffered text request bodies, `Retry-After`), tested on
+  Linux. Decided (owner, 2026-12-20): the vendor clients stay in the app, because they need URLSession delegate
+  streaming, `os.Logger`, the Network framework and FoundationModels, none of which Linux Foundation has. The request
+  builders take plain values (the token budget, whether JSON is required, and two booleans for what an
+  OpenAI-compatible endpoint is) rather than `TextGenerationOptions` and `AIProvider`, which stay in the app; the
+  multipart transcription upload and its fields and the speech-synthesis bodies moved too. What the clients still build
+  is the agent request, which AgentHarness's wire formats already own.
 
 ## Follow-ups on shipped work
 

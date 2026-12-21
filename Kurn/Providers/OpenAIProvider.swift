@@ -103,19 +103,10 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
         }
     }
 
-    /// `verbose_json` is a Whisper-specific response format; every other
-    /// OpenAI transcription model (`gpt-4o-transcribe`, `gpt-4o-mini-transcribe`,
-    /// and whatever OpenAI names the next one — `gpt-transcribe-api-ev3` was
-    /// the one that surfaced this as a live API error, since it doesn't
-    /// start with `gpt-4o` either) rejects it outright. Allowlisting the
-    /// `whisper` family instead of denylisting `gpt-4o*` is what makes this
-    /// resilient to a transcription model name we've never seen: any name
-    /// OpenAI mints for a non-Whisper transcription model is denied
-    /// `verbose_json` by default, rather than only the ones already known
-    /// about. `static`, like `transcript(from:provider:)`, so it is
-    /// reachable from tests.
+    /// Whether `model` returns `verbose_json` (KurnProviders'
+    /// `TranscriptionRequestFields.supportsVerboseJSON`): the Whisper family only.
     static func supportsVerboseJSON(_ model: String) -> Bool {
-        model.lowercased().hasPrefix("whisper")
+        TranscriptionRequestFields.supportsVerboseJSON(model)
     }
 
     private func send(
@@ -134,37 +125,13 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
         // alone can take longer than 60s under load. 300s leaves comfortable headroom.
         request.timeoutInterval = LLMHTTP.transcriptionTimeout
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue(
-            "multipart/form-data; boundary=\(boundary)",
-            forHTTPHeaderField: "Content-Type"
-        )
+        request.setValue(MultipartFormBody.contentType(boundary: boundary), forHTTPHeaderField: "Content-Type")
 
-        let supportsVerboseJSON = Self.supportsVerboseJSON(transcriptionModel)
-        var fields: [(name: String, value: String)] = [
-            ("model", transcriptionModel),
-            ("response_format", supportsVerboseJSON ? "verbose_json" : "json")
-        ]
-        if let code = language.whisperCode {
-            fields.append(("language", code))
-        }
-        if wordTimestamps && supportsVerboseJSON {
-            // A repeated field name is how a multipart array is expressed.
-            // `segment` has to be asked for explicitly: naming any granularity
-            // replaces the default rather than adding to it, and the segment
-            // objects are where the quality signals live.
-            fields.append(("timestamp_granularities[]", "segment"))
-            fields.append(("timestamp_granularities[]", "word"))
-        }
-
-        let body = multipartBody(
+        let body = MultipartFormBody.encode(
             boundary: boundary,
-            fields: fields,
-            file: MultipartFile(
-                field: "file",
-                name: fileName,
-                data: audioData,
-                mimeType: "audio/m4a"
-            )
+            fields: TranscriptionRequestFields.whisper(model: transcriptionModel, language: language,
+                                                       wordTimestamps: wordTimestamps),
+            file: MultipartFile(field: "file", name: fileName, data: audioData, mimeType: "audio/m4a")
         )
 
         do {
@@ -204,14 +171,8 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: [
-                "model": chatModel,
-                "max_completion_tokens": LLMHTTP.summaryMaxOutputTokens(forModel: chatModel),
-                "messages": [
-                    ["role": "system", "content": systemPrompt],
-                    ["role": "user", "content": userPrompt]
-                ]
-            ]
+            body: OpenAIChatRequest.summary(model: chatModel, maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: chatModel),
+                                            systemPrompt: systemPrompt, userPrompt: userPrompt, stream: false)
         )
 
         let (data, _) = try await LLMHTTP.sendValidated(
@@ -239,15 +200,8 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: [
-                "model": chatModel,
-                "max_completion_tokens": LLMHTTP.summaryMaxOutputTokens(forModel: chatModel),
-                "messages": [
-                    ["role": "system", "content": systemPrompt],
-                    ["role": "user", "content": userPrompt]
-                ],
-                "stream": true
-            ]
+            body: OpenAIChatRequest.summary(model: chatModel, maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: chatModel),
+                                            systemPrompt: systemPrompt, userPrompt: userPrompt, stream: true)
         )
 
         if usesResponses {
@@ -290,34 +244,15 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
         let options = options.resolved(forModel: chatModel)
 
-        var wire: [[String: String]] = [["role": "system", "content": systemPrompt]]
-        wire += messages.map { ["role": $0.role.rawValue, "content": $0.content] }
-        // No `response_format`: chat replies are prose, like summaries.
-        var body: [String: Any] = [
-            "model": chatModel,
-            "max_completion_tokens": options.maxOutputTokens,
-            "messages": wire
-        ]
-        // GPT-5's completion budget includes hidden reasoning tokens. For a
-        // concise meeting answer, low effort prevents reasoning from consuming
-        // the entire budget and leaving `message.content` empty. Keep this
-        // OpenAI/GPT-5-specific so compatible vendors are not sent a parameter
-        // they may not implement.
-        if provider.id == AIProvider.openAI.id, Self.usesLowReasoningEffort(chatModel) {
-            body["reasoning_effort"] = "low"
-        }
-        if let format = Self.jsonResponseFormat(options, providerID: provider.id) {
-            body["response_format"] = format
-            // The Responses API rejects JSON mode unless an *input* message
-            // (not the system instructions) mentions JSON.
-            body["messages"] = Self.withJSONReminder(wire)
-        }
-        // One cache key per extraction prompt version: every block of every
-        // meeting shares the same long system prompt, so OpenAI can route the
-        // passes to the same prompt cache (official endpoint only).
-        if options.requiresCompleteJSON, provider.id == AIProvider.openAI.id {
-            body["prompt_cache_key"] = Self.extractionPromptCacheKey
-        }
+        let body = OpenAIChatRequest.chat(
+            model: chatModel,
+            maxOutputTokens: options.maxOutputTokens,
+            requiresCompleteJSON: options.requiresCompleteJSON,
+            systemPrompt: systemPrompt,
+            turns: messages.map(\.textTurn),
+            isOfficialOpenAI: provider.id == AIProvider.openAI.id,
+            supportsJSONMode: [AIProvider.openAI.id, AIProvider.groq.id].contains(provider.id)
+        )
         let request = try makeRequest(timeout: options.timeout, body: body)
 
         let (data, _) = try await LLMHTTP.sendValidated(
@@ -367,31 +302,6 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
             body: usesResponses ? OpenAIResponsesText.requestBody(body) : body
         )
     }
-
-    private func multipartBody(
-        boundary: String,
-        fields: [(name: String, value: String)],
-        file: MultipartFile
-    ) -> Data {
-        var body = Data()
-        let lineBreak = "\r\n"
-
-        for field in fields {
-            body.append("--\(boundary)\(lineBreak)")
-            body.append("Content-Disposition: form-data; name=\"\(field.name)\"\(lineBreak)\(lineBreak)")
-            body.append("\(field.value)\(lineBreak)")
-        }
-
-        body.append("--\(boundary)\(lineBreak)")
-        body.append(
-            "Content-Disposition: form-data; name=\"\(file.field)\"; filename=\"\(file.name)\"\(lineBreak)"
-        )
-        body.append("Content-Type: \(file.mimeType)\(lineBreak)\(lineBreak)")
-        body.append(file.data)
-        body.append(lineBreak)
-        body.append("--\(boundary)--\(lineBreak)")
-        return body
-    }
 }
 
 // MARK: - Response shapes
@@ -429,13 +339,6 @@ extension OpenAIProvider: AgentModel {
     }
 }
 
-private struct MultipartFile {
-    let field: String
-    let name: String
-    let data: Data
-    let mimeType: String
-}
-
 /// One `data:` chunk of a streamed Chat Completions response
 /// (`"stream": true`). Shared by OpenAI and OpenAI-compatible vendors, same as
 /// `ChatResponse`.
@@ -455,39 +358,3 @@ private struct ChatStreamChunk: Decodable {
     let choices: [Choice]
 }
 
-private extension Data {
-    mutating func append(_ string: String) {
-        if let data = string.data(using: .utf8) { append(data) }
-    }
-}
-
-extension OpenAIProvider {
-    static let extractionPromptCacheKey = "kurn.knowledge.extraction.v1"
-
-    /// Appends "Respond with JSON." to the last user message.
-    static func withJSONReminder(_ wire: [[String: String]]) -> [[String: String]] {
-        guard let index = wire.lastIndex(where: { $0["role"] == "user" }) else {
-            return wire + [["role": "user", "content": "Respond with JSON."]]
-        }
-        var copy = wire
-        copy[index]["content", default: ""] += "\n\nRespond with JSON."
-        return copy
-    }
-
-    /// GPT-5 and later reasoning models count hidden reasoning against the
-    /// completion budget; low effort keeps a chat answer or a structured
-    /// extraction from spending most of its time and tokens thinking.
-    static func usesLowReasoningEffort(_ model: String) -> Bool {
-        let name = model.lowercased()
-        return name.hasPrefix("gpt-5") || name.hasPrefix("gpt-6")
-    }
-
-    /// JSON mode for structured extraction on the vendors that document it
-    /// (OpenAI Chat Completions / Responses via `text.format`, Groq). Other
-    /// compatible endpoints are left unchanged — an unknown parameter can be
-    /// rejected — and rely on the reply normalisation + strict validation.
-    static func jsonResponseFormat(_ options: TextGenerationOptions, providerID: String) -> [String: Any]? {
-        guard options.requiresCompleteJSON, [AIProvider.openAI.id, AIProvider.groq.id].contains(providerID) else { return nil }
-        return ["type": "json_object"]
-    }
-}
