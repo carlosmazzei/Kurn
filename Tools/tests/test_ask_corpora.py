@@ -69,6 +69,32 @@ class WrittenCorporaTests(unittest.TestCase):
             if question["forbidden"]:
                 self.assertTrue(tempting, f"{question['id']}: a tempting claim no key can catch needs the judge")
 
+    def test_a_long_version_keeps_the_facts_of_the_short_one(self):
+        short = {q["id"]: q for q in self.questions}
+        files = build.compiled(long=True)
+        for question in json.loads(files["knowledge-questions/questions.json"])["questions"]:
+            twin = short[question["id"].replace("-long-", "-", 1)]
+            self.assertEqual((question["question"], question["expected"]), (twin["question"], twin["expected"]))
+        for name, text in files.items():
+            if name.startswith("knowledge/"):
+                lines = [s["text"] for source in json.loads(text)["sources"] for s in source["segments"] if len(s["text"].split()) > 7]
+                self.assertEqual(len(lines), len(set(lines)), "talk that repeats makes the evidence stand out")
+
+    def test_a_long_version_without_a_labelled_line_is_refused(self):
+        sections = {"meetings": [("m1 | 2026-01-01T10:00:00 |", ["#a Ann: It is done."])], "questions": ["q | fact", "r | fact"]}
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "m1.txt")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("Bo: Hi.\n\n#a Ann: It is done.\n")
+            with open(os.path.join(folder, "drop.txt"), "w", encoding="utf-8") as handle:
+                handle.write("r")
+            changed = build.lengthened(sections, "x", folder)
+            self.assertEqual((len(changed["meetings"][0][1]), changed["questions"]), (2, ["q | fact"]))
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("Bo: Hi.\n#a Ann: It was done.\n")
+            with self.assertRaises(build.CorpusError):
+                build.lengthened(sections, "x", folder)
+
     def test_a_label_or_quote_that_is_not_there_is_refused(self):
         text = ("[language]\nen\n[summary]\nx\n[entities]\np | project | P |\n[meeting m1 | 2026-01-01T10:00:00 |]\n"
                 "#a Ann: It is done.\n[facts]\nf | p | hasStatus | enum:completed | reported/internalStatusReport | {} | {}\n"
