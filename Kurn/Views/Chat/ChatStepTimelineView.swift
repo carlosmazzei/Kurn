@@ -2,32 +2,34 @@ import AgentHarness
 import KurnCore
 import SwiftUI
 
-/// A run as it happened, Claude Code-style: the model's reasoning (one tappable line, its newest
-/// lines streaming beneath it while it thinks), its narration, and each tool call with a `⎿`
-/// result line, successive calls of one tool folded into one line. Once the reply is done the
-/// whole activity folds into one summary line ("Thought for 12 s · 6 actions") that expands on
-/// tap. The ordering and wording live in `ChatActivityPresentation`.
+/// A reply's activity as one block, closed by default: a single line that follows the run while it
+/// works ("Reading transcript of Kickoff") and says what it did once done ("Searched 2× · Read 3
+/// transcripts · 12 s"). Tapping opens the timeline of reasoning, narration and tool calls. The
+/// grouping and wording live in `ChatActivityPresentation`.
 struct ChatStepTimelineView: View {
     let steps: [AgentRunStep]
-    let isRunning: Bool
     let meetingTitles: [UUID: String]
     let documentTitles: [UUID: String]
+    /// Set while the reply is running.
+    var live: ChatLiveStatus?
+    /// How long the finished reply took.
+    var duration: TimeInterval?
     @State private var showsDetails = false
     @State private var expanded = false
 
     var body: some View {
         let activity = ChatActivityPresentation(steps: steps)
-        if !activity.isEmpty {
+        if live != nil || !activity.isEmpty {
+            let summary = activity.summary(duration: duration, documentTitles: documentTitles, localize: localize)
             VStack(alignment: .leading, spacing: 8) {
-                if isRunning {
-                    entries(activity)
-                } else {
-                    // A finished reply folds its whole activity into one line, as Claude Code does.
-                    summaryButton(activity)
-                    if expanded || activity.summary(localize: localize) == nil {
-                        entries(activity)
-                        details(activity)
-                    }
+                if let live {
+                    liveHeader(live, activity: activity)
+                } else if let summary {
+                    summaryButton(summary)
+                }
+                // With no line to head it (narration or technical details only), it stays open.
+                if live != nil ? expanded : expanded || summary == nil {
+                    timeline(activity)
                 }
             }
             .accessibilityIdentifier("chat.steps")
@@ -36,30 +38,62 @@ struct ChatStepTimelineView: View {
 
     private func localize(_ key: String) -> String { NSLocalizedString(key, comment: "Agent activity") }
 
-    @ViewBuilder
-    private func summaryButton(_ activity: ChatActivityPresentation) -> some View {
-        if let summary = activity.summary(localize: localize) {
-            Button {
-                expanded.toggle()
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "sparkle")
-                        .font(.caption)
-                        .accessibilityHidden(true)
-                    Text(summary)
-                        .font(Theme.footnote)
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.caption2)
-                        .foregroundStyle(Theme.textTertiary)
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(Theme.textSecondary)
+    private func liveHeader(_ status: ChatLiveStatus, activity: ChatActivityPresentation) -> some View {
+        Button {
+            expanded.toggle()
+        } label: {
+            ChatRunStatusLine(status: status, steps: steps, meetingTitles: meetingTitles, documentTitles: documentTitles,
+                              isExpanded: activity.entries.isEmpty ? nil : expanded)
                 .frame(minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(activity.entries.isEmpty)
+        .accessibilityHint(activity.entries.isEmpty ? "" : localize("chat.activity.summary.hint"))
+        .accessibilityIdentifier("chat.activity.live")
+    }
+
+    private func summaryButton(_ summary: String) -> some View {
+        Button {
+            expanded.toggle()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "sparkle")
+                    .font(.caption)
+                    .accessibilityHidden(true)
+                Text(summary)
+                    .font(Theme.footnote)
+                    .multilineTextAlignment(.leading)
+                Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                    .font(.caption2)
+                    .foregroundStyle(Theme.textTertiary)
+                    .accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(localize("chat.activity.summary.hint"))
-            .accessibilityIdentifier("chat.activity.summary")
+            .foregroundStyle(Theme.textSecondary)
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(localize("chat.activity.summary.hint"))
+        .accessibilityIdentifier("chat.activity.summary")
+    }
+
+    private func timeline(_ activity: ChatActivityPresentation) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            entries(activity)
+            if live == nil {
+                if steps.last(where: { $0.kind == .stop })?.stopReason == .completed, !activity.entries.isEmpty {
+                    Label(localize("chat.step.stop.completed"), systemImage: "checkmark.circle")
+                        .font(Theme.caption)
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(minHeight: 32, alignment: .leading)
+                }
+                if !activity.details.isEmpty { details(activity) }
+            }
+        }
+        .padding(.leading, 12)
+        .overlay(alignment: .leading) {
+            Rectangle().fill(Theme.separator).frame(width: 2).accessibilityHidden(true)
         }
     }
 
@@ -76,6 +110,7 @@ struct ChatStepTimelineView: View {
                 ChatToolGroupRow(name: name, steps: grouped, meetingTitles: meetingTitles, documentTitles: documentTitles)
             case .notice(_, let step):
                 ChatNoticeRow(step: step, meetingTitles: meetingTitles, documentTitles: documentTitles)
+                    .frame(minHeight: 32, alignment: .leading)
             }
         }
     }
@@ -171,9 +206,10 @@ private struct ChatNarrationRow: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Circle()
-                .fill(Theme.textSecondary)
-                .frame(width: 6, height: 6)
+            Image(systemName: "text.bubble")
+                .font(.caption)
+                .foregroundStyle(Theme.textSecondary)
+                .frame(width: 18)
                 .accessibilityHidden(true)
             Text(text)
                 .font(Theme.subheadline)
@@ -181,11 +217,12 @@ private struct ChatNarrationRow: View {
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.vertical, 6)
         .accessibilityIdentifier("chat.activity.narration")
     }
 }
 
-/// A tool call: a status dot and its title, then a `⎿` line with its result. Tapping shows the
+/// A tool call on one line: its icon, what it did and its result beside it. Tapping shows the
 /// arguments and the full result.
 struct ChatToolRow: View {
     let step: AgentRunStep
@@ -198,70 +235,64 @@ struct ChatToolRow: View {
         ChatStepPresentation(step: step, meetingTitles: meetingTitles, documentTitles: documentTitles)
     }
 
-    private var dotColor: Color { ChatToolRow.dotColor(step.status) }
-
-    static func dotColor(_ status: AgentRunStep.Status) -> Color {
-        switch status {
-        case .running: Theme.info
-        case .finished: Theme.success
-        case .failed: Color(uiColor: .systemRed)
-        }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Button {
                 expanded.toggle()
             } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Circle().fill(dotColor).frame(width: 7, height: 7).accessibilityHidden(true)
-                    Image(systemName: presentation.symbol)
-                        .font(.caption)
-                        .foregroundStyle(Theme.textSecondary)
-                        .accessibilityHidden(true)
-                    Text(presentation.title { NSLocalizedString($0, comment: "Agent step") })
-                        .font(Theme.subheadline.weight(.medium))
-                        .foregroundStyle(Theme.textPrimary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if step.status == .running {
-                        ProgressView()
-                            .controlSize(.mini)
-                            .accessibilityLabel(NSLocalizedString("chat.step.running", comment: "Running"))
-                    }
-                }
-                .frame(minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+                ChatToolLine(symbol: presentation.symbol,
+                             title: presentation.title { NSLocalizedString($0, comment: "Agent step") },
+                             result: step.status == .failed ? NSLocalizedString("chat.step.failed", comment: "Tool failed") : result,
+                             status: step.status)
             }
             .buttonStyle(.plain)
             .accessibilityHint(NSLocalizedString("chat.activity.tool.hint", comment: "Shows the tool's arguments and result"))
-            if step.status == .failed {
-                resultLine(NSLocalizedString("chat.step.failed", comment: "Tool failed"), color: Theme.destructive)
-            } else if let result {
-                resultLine(result, color: Theme.textSecondary)
-            }
             if expanded {
                 VStack(alignment: .leading, spacing: 8) {
                     if let arguments = step.argumentsSummary { ChatStepDetail(key: "chat.steps.arguments", text: arguments) }
                     if let output = step.outputSummary { ChatStepDetail(key: "chat.steps.output", text: output) }
                 }
-                .padding(.leading, 23)
+                .padding(.leading, 26)
             }
         }
         .accessibilityIdentifier("chat.activity.tool")
     }
+}
 
-    private func resultLine(_ text: String, color: Color) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(verbatim: "⎿")
-                .foregroundStyle(Theme.textTertiary)
+/// The one line of a call or a group of calls. A failure is said in words, not by colour alone.
+struct ChatToolLine: View {
+    let symbol: String
+    let title: String
+    let result: String?
+    let status: AgentRunStep.Status
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: status == .failed ? "exclamationmark.circle" : symbol)
+                .font(.caption)
+                .foregroundStyle(status == .failed ? Theme.destructive : Theme.textSecondary)
+                .frame(width: 18)
                 .accessibilityHidden(true)
-            Text(text)
-                .foregroundStyle(color)
+            Text(title)
+                .font(Theme.subheadline)
+                .foregroundStyle(Theme.textPrimary)
                 .lineLimit(2)
+                .multilineTextAlignment(.leading)
+                .layoutPriority(1)
+            if let result {
+                Text(result)
+                    .font(Theme.caption)
+                    .foregroundStyle(status == .failed ? Theme.destructive : Theme.textSecondary)
+                    .lineLimit(1)
+            }
+            if status == .running {
+                ProgressView()
+                    .controlSize(.mini)
+                    .accessibilityLabel(NSLocalizedString("chat.step.running", comment: "Running"))
+            }
         }
-        .font(Theme.caption)
-        .padding(.leading, 15)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 

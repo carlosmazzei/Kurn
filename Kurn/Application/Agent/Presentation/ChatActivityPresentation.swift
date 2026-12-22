@@ -1,9 +1,11 @@
 import AgentHarness
 import Foundation
 
-/// A run as the chat shows it, in the order it happened (Claude Code-style): the model's
-/// reasoning, the narration it wrote beside tool calls, and each tool call with its result line.
-/// Context, diagnostic and turn steps are technical detail and stay in `details`.
+/// A run as the chat shows it when its activity block is open: the model's reasoning, the narration
+/// it wrote beside tool calls and the tool calls, in order. Between two narrations (or notices) the
+/// reasoning folds into one entry and the calls of one tool into one group. Context, diagnostic and
+/// turn steps are technical detail and stay in `details`. The closed block's one line is in
+/// `ChatActivityPresentation+Summary`.
 struct ChatActivityPresentation: Equatable {
     enum Entry: Equatable, Identifiable {
         /// Reasoning text (empty when the provider kept it private), its duration when it was
@@ -34,30 +36,29 @@ struct ChatActivityPresentation: Equatable {
     init(steps: [AgentRunStep]) {
         var entries: [Entry] = []
         var details: [AgentRunStep] = []
+        // Where the current stretch starts: a narration or a notice ends it, so the order of what
+        // the model said and what it then did is kept.
+        var stretch = 0
         for step in steps {
             switch step.kind {
             case .thinking:
-                let seconds = step.duration.map { max(1, Int($0.rounded())) }
-                entries.append(.thinking(id: step.id, text: step.text ?? "", seconds: seconds, isRunning: step.status == .running))
-            case .narration:
-                if let text = step.text, !text.isEmpty { entries.append(.narration(id: step.id, text: text)) }
+                Self.addThinking(step, to: &entries, from: stretch)
             case .tool:
-                // Successive calls of one tool fold into a group, as Claude Code shows "Read 3 files".
-                let name = step.toolName ?? ""
-                switch entries.last {
-                case .tool(let id, let previous, _)? where previous.toolName == step.toolName:
-                    entries[entries.count - 1] = .toolGroup(id: id, name: name, steps: [previous, step])
-                case .toolGroup(let id, let groupName, let grouped)? where groupName == name:
-                    entries[entries.count - 1] = .toolGroup(id: id, name: name, steps: grouped + [step])
-                default:
-                    entries.append(.tool(id: step.id, step: step, result: Self.resultLine(step.outputSummary)))
+                Self.addTool(step, to: &entries, from: stretch)
+            case .narration:
+                if let text = step.text, !text.isEmpty {
+                    entries.append(.narration(id: step.id, text: text))
+                    stretch = entries.count
                 }
             case .compaction:
                 entries.append(.notice(id: step.id, step: step))
+                stretch = entries.count
             case .diagnostic where step.diagnostic?.kind == .limitReached:
                 entries.append(.notice(id: step.id, step: step))
+                stretch = entries.count
             case .stop where step.stopReason != .completed:
                 entries.append(.notice(id: step.id, step: step))
+                stretch = entries.count
             case .context, .diagnostic:
                 details.append(step)
             case .turn, .stop:
@@ -68,46 +69,38 @@ struct ChatActivityPresentation: Equatable {
         self.details = details
     }
 
-    var isEmpty: Bool { entries.isEmpty && details.isEmpty }
+    private static func addThinking(_ step: AgentRunStep, to entries: inout [Entry], from stretch: Int) {
+        let seconds = step.duration.map { max(1, Int($0.rounded())) }
+        let text = step.text ?? ""
+        let running = step.status == .running
+        for index in stretch..<entries.count {
+            guard case .thinking(let id, let earlier, let earlierSeconds, let earlierRunning) = entries[index] else { continue }
+            let joined = [earlier, text].filter { !$0.isEmpty }.joined(separator: "\n\n")
+            let total = earlierSeconds.map { $0 + (seconds ?? 0) } ?? seconds
+            entries[index] = .thinking(id: id, text: joined, seconds: total, isRunning: earlierRunning || running)
+            return
+        }
+        entries.append(.thinking(id: step.id, text: text, seconds: seconds, isRunning: running))
+    }
 
-    /// Tool calls in all entries, grouped or not.
-    var actionCount: Int {
-        entries.reduce(0) { count, entry in
-            switch entry {
-            case .tool: count + 1
-            case .toolGroup(_, _, let steps): count + steps.count
-            default: count
+    private static func addTool(_ step: AgentRunStep, to entries: inout [Entry], from stretch: Int) {
+        let name = step.toolName ?? ""
+        for index in stretch..<entries.count {
+            switch entries[index] {
+            case .tool(let id, let previous, _) where previous.toolName == step.toolName:
+                entries[index] = .toolGroup(id: id, name: name, steps: [previous, step])
+                return
+            case .toolGroup(let id, let groupName, let grouped) where groupName == name:
+                entries[index] = .toolGroup(id: id, name: name, steps: grouped + [step])
+                return
+            default:
+                continue
             }
         }
+        entries.append(.tool(id: step.id, step: step, result: resultLine(step.outputSummary)))
     }
 
-    /// The one line a finished run folds into, e.g. "Thought for 12 s · 6 actions"; nil when it
-    /// neither reasoned nor called a tool.
-    func summary(localize: (String) -> String) -> String? {
-        var parts: [String] = []
-        var thoughts = 0
-        var seconds: Int?
-        for case .thinking(_, _, let timed, _) in entries {
-            thoughts += 1
-            if let timed { seconds = (seconds ?? 0) + timed }
-        }
-        if thoughts > 0 {
-            parts.append(seconds.map { String(format: localize("chat.activity.thought_for"), $0) }
-                         ?? localize("chat.activity.reasoning"))
-        }
-        if actionCount == 1 { parts.append(localize("chat.activity.actions.one")) }
-        if actionCount > 1 { parts.append(String(format: localize("chat.activity.actions.count"), actionCount)) }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
-    /// Tools whose groups have their own wording; any other tool uses the generic count.
-    static let groupedTools: Set<String> = ["search", "read_transcript", "read_summary", "read_wiki", "read_attachment",
-                                            "read_document", "list_sources"]
-
-    static func groupTitle(name: String, count: Int, localize: (String) -> String) -> String {
-        let key = groupedTools.contains(name) ? "chat.activity.group.\(name)" : "chat.activity.group.other"
-        return String(format: localize(key), count)
-    }
+    var isEmpty: Bool { entries.isEmpty && details.isEmpty }
 
     /// What a group touched, compact: the first two meetings, queries or documents and how many
     /// more ("Budget review, Kickoff, +2"); nil when the calls name nothing.

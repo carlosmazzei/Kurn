@@ -17,6 +17,8 @@ struct MeetingChatTurnView: View {
     var undoAction: ((ChatDocumentArtifact) -> (() -> Void)?)?
     /// Tool calls still being written, shown after the live reply's steps.
     var writingSteps: [AgentRunStep] = []
+    /// The run's status, set on the reply that is streaming.
+    var live: ChatLiveStatus?
 
     var body: some View {
         switch turn.role {
@@ -50,14 +52,15 @@ struct MeetingChatTurnView: View {
                         ChatVersionSwitcher(versions: versions, isEnabled: branch.isEnabled, showVersion: branch.showVersion)
                     }
                 }
-                ChatStepTimelineView(steps: turn.steps, isRunning: false,
+                ChatStepTimelineView(steps: turn.steps,
                                      meetingTitles: meetingTitles, documentTitles: documentTitles)
                 agentFooter
             }
         case .assistant, .system:
             VStack(alignment: .leading, spacing: 8) {
-                ChatStepTimelineView(steps: isStreaming ? turn.steps + writingSteps : turn.steps, isRunning: isStreaming,
-                                     meetingTitles: meetingTitles, documentTitles: documentTitles)
+                ChatStepTimelineView(steps: isStreaming ? turn.steps + writingSteps : turn.steps,
+                                     meetingTitles: meetingTitles, documentTitles: documentTitles,
+                                     live: isStreaming ? live : nil, duration: turn.elapsedSeconds)
                 if !turn.text.isEmpty {
                     HStack(alignment: .lastTextBaseline, spacing: 4) {
                         // Claude/ChatGPT-style "not yet confirmed" cue: while a

@@ -130,7 +130,17 @@ selections/global parts/per-meeting overrides; scope edits persist for the next 
 scopes disable Send/Retry and show inline guidance. The adapter retains a localized,
 defensive validation error for sources removed after UI validation. The selector is
 hidden for Apple on-device and other non-agent providers, which cannot chat.
-`ChatStepTimelineView` shows a run as it happened, Claude Code-style (`ChatActivityPresentation` orders and words it): the model's reasoning as one line ("Thinking…" with the text streaming beneath it, then "Thought for N s", which expands), the narration it wrote beside tool calls, and each tool call with a status dot and a `⎿` result line, successive calls of one tool folded into one line ("Read 3 transcripts", `⎿` naming the first two meetings, queries or documents and "+N"; `ChatToolGroupRow`). While the run streams, reasoning shows only its two newest lines; once the reply is done the whole activity folds into one summary line ("Thought for 12 s · 6 actions", `ChatActivityPresentation.summary`) that expands on tap, with context and diagnostic steps under "Details". `AgentRunTrace` records reasoning (`thinking` steps, timed while observed live) and narration (`narration` steps), each bounded to 8,000 scalars, and restores both from committed messages; the streamed reply starts over after narration, which lives in its step. The live status line says what the run is doing, for how long and how many tokens it has written.
+`ChatStepTimelineView` shows a reply's activity as one block, closed by default, while it runs and after
+(`ChatActivityPresentation` groups and words it). Running, its one line names the call under way ("Reading
+transcript of Kickoff") with the elapsed time and tokens (`ChatRunStatusLine`, which also heads the run before the
+reply has a turn and words compaction, retry and stop). Done, it says what the run did in at most two kinds of
+action plus "+N", failed calls apart ("Searched 2× · Read 3 transcripts · 12 s", reads counted by meeting or
+document). Open, it is a timeline with one line per item: the reasoning, narration and tool calls in order, where
+between two narrations or notices the reasoning folds into one entry and the calls of one tool into one group
+(`ChatToolGroupRow`); context and diagnostic steps stay under "Details". Limit notices and document cards sit
+outside the block. `AgentRunTrace` records reasoning (`thinking` steps, timed while observed live) and narration
+(`narration` steps), each bounded to 8,000 scalars, and restores both from committed messages; the streamed reply
+starts over after narration, which lives in its step.
 `ChatStepPresentation` maps structured tool/stop data to localization keys outside
 Views; expandable arguments/output previews cap at 2000 scalars. The chat shows live
 usage/cost and compact per-turn `ChatArtifactReference` title/version rows (no duplicate
