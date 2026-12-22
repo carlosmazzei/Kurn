@@ -51,6 +51,9 @@ struct RecordingSessionControllerTests {
             context.insert(meeting)
             try context.save()
             let log = PrepareLog(permissionGranted: permissionGranted)
+            let microphonePermission: @Sendable () async -> Bool = { [weak log] in
+                await log?.permissionGranted ?? false
+            }
             self.container = container
             self.context = context
             self.meeting = meeting
@@ -68,7 +71,7 @@ struct RecordingSessionControllerTests {
                             engine: FakeAudioCaptureEngine(),
                             sink: FakeAudioSinkWriting(),
                             stallInterval: 3_600,
-                            microphonePermission: { [weak log] in await log?.permissionGranted ?? false }
+                            microphonePermission: microphonePermission
                         ),
                         fileFinalizer: finalizer,
                         lifecycleSaver: ScriptedRecordingLifecycleSaver()
