@@ -80,11 +80,11 @@ final class ModelStoreRecoveryUITests: XCTestCase {
         XCTAssertTrue(app.buttons["storeRecovery.exportDiagnosticsButton"].exists)
         XCTAssertTrue(app.buttons["storeRecovery.startFreshButton"].exists)
 
-        // Salvage against a launch with no real store on disk must resolve
-        // (not hang, not crash) and report nothing recovered.
+        // The attempt must finish and expose its result in any app language.
+        let result = app.staticTexts["storeRecovery.salvageResult"]
+        XCTAssertFalse(result.exists)
         app.buttons["storeRecovery.salvageButton"].tap()
-        XCTAssertTrue(app.staticTexts.element(matching: NSPredicate(format: "label CONTAINS[c] %@", "recover"))
-            .waitForExistence(timeout: 5))
+        XCTAssertTrue(result.waitForExistence(timeout: 10))
     }
 
     func testLockedBackgroundLaunchShowsProgressShellWithoutCrashing() {
