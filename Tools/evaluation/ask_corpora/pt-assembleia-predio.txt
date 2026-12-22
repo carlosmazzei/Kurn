@@ -1,0 +1,160 @@
+// Inventado. Moradores de um prédio discutem o telhado, o elevador e um cachorro barulhento.
+[language]
+pt-BR
+[summary]
+Residents of a building discuss the roof, the lift and house rules over four assemblies.
+
+[entities]
+telhado | project | Obra do telhado | o telhado
+elevador | project | Troca do elevador | o elevador
+quadro | actionItem | Quadro de luz do térreo | o quadro
+ata | actionItem | Ata da assembleia | a ata
+jardim | actionItem | Reforma do jardim | o jardim
+cota | decisionThread | Cota extra | a cota
+portaria | decisionThread | Portaria remota | a portaria
+salao | decisionThread | Uso do salão até meia-noite | o salão
+inad | risk | Inadimplência | os atrasos no condomínio
+infil | risk | Infiltração no quinto andar | a infiltração
+celia | person | Célia Prado | Célia
+moacir | person | Moacir Lins | Moacir
+renata | person | Renata Sá | Renata
+tiago | person | Tiago Nunes | Tiago
+vertical | organization | Example Vertical Elevadores | a Vertical
+sobe | organization | Example Sobe Bem | a Sobe Bem
+pintores | team | Equipe de pintura | os pintores
+andaime | team | Equipe do andaime | o pessoal do andaime
+
+[meeting m1 | 2026-02-03T19:30:00 | internalMeeting]
+Célia: Boa noite, gente. Vamos começar que a novela é às nove e meia.
+Moacir: Eu gravo.
+#infraise Renata: Eu começo então. Tem infiltração no quinto andar, a parede do meu quarto tá molhada. Isso é um risco pra fiação.
+Célia: É do telhado, não é?
+Moacir: É. Aquele telhado tem a idade do meu filho mais velho.
+#orc1 Moacir: O primeiro orçamento do telhado veio em sessenta e oito mil reais.
+Tiago: Sessenta e oito? Com ouro?
+#telmoacir Moacir: Calma. Eu fico responsável pela obra do telhado e peço mais dois orçamentos.
+#cotapro Célia: Pra pagar isso eu proponho uma cota extra, dividida em seis vezes.
+#cotacon Tiago: Eu sou contra cota extra. Tem gente que já não paga nem o normal.
+#inadnum Célia: Pois é, são nove apartamentos atrasados hoje.
+Renata: Nove de quantos?
+Célia: De trinta e seis.
+#atarenata Renata: A ata eu escrevo, pode deixar.
+Moacir: E o cachorro do trezentos e dois?
+Célia: O cachorro fica pra próxima, Moacir.
+
+[meeting m2 | 2026-03-03T19:30:00 | internalMeeting]
+Célia: Hoje eu trouxe bolo pra ver se ninguém briga.
+#orcok Moacir: Fechei o telhado em cinquenta e quatro mil reais, com garantia de cinco anos.
+Tiago: Agora sim.
+#teldata1 Moacir: A obra termina no dia trinta de março, se não chover.
+#cotasim Célia: Então a cota extra fica aprovada, nove votos a três.
+Tiago: Eu fui um dos três, quero que conste.
+#elevpro Renata: Aproveitando, eu proponho trocar o elevador. Fiquei presa duas vezes em fevereiro.
+#verticalpreco Célia: Já perguntei. A Vertical cobra cento e vinte mil reais pela troca.
+#sobepreco Célia: E a Sobe Bem cobra noventa e oito mil.
+Moacir: A Sobe Bem fez o do prédio da minha irmã, funciona.
+#quadrotiago Tiago: O quadro de luz do térreo tá um perigo, eu troco. Sou eletricista, não vou cobrar.
+Célia: Tiago, eu retiro o que eu disse de você.
+#portariaask Moacir: Outra ideia: portaria remota. Eu queria propor da gente estudar isso.
+Renata: E o seu Jair vai pra onde?
+
+[meeting m3 | 2026-04-07T19:30:00 | internalMeeting]
+Célia: Cadê o telhado pronto, Moacir?
+#andaimetrava Moacir: Quem está travando o telhado é o pessoal do andaime, que não veio montar o lado de trás.
+Renata: Não são os pintores?
+#pintoresok Moacir: Os pintores só entram depois, eles tão esperando igual a gente.
+#teldata2 Moacir: A data nova é vinte e quatro de abril.
+#portarianao Célia: Sobre a portaria remota, votamos e não passou. O seu Jair fica.
+Renata: Ainda bem.
+#elevsobe Célia: E o elevador a gente fecha com a Sobe Bem, tá aprovado.
+#elevdepende Célia: Só que a troca do elevador depende do quadro de luz novo, senão eles nem ligam a máquina.
+#quadrodata Tiago: O quadro eu entrego no dia quinze de maio.
+#atamoacir Renata: Eu viajo amanhã, então o Moacir assume a ata.
+Moacir: Minha letra é horrível.
+Renata: Digita, Moacir.
+#salaopro Tiago: Queria propor o salão liberado até meia-noite aos sábados.
+#salaocon Renata: Eu sou contra, o salão é embaixo do meu quarto.
+
+[meeting m4 | 2026-05-19T19:30:00 | internalMeeting]
+#telpronto Moacir: O telhado tá pronto, terminou na sexta retrasada.
+Célia: Palmas pro Moacir.
+#infok Renata: E a parede secou. Pra mim a infiltração tá resolvida.
+#telfinal Moacir: Só que ficou em cinquenta e sete mil reais, teve calha que ninguém tinha visto.
+Tiago: Sempre tem uma calha.
+#quadrook Tiago: O quadro de luz tá trocado e testado.
+#elevdata Célia: Então o elevador novo fica pronto no dia trinta e um de julho.
+Renata: Até lá, escada.
+#inadnum2 Célia: Os atrasados caíram de nove pra quatro apartamentos.
+#jardimreabre Renata: Eu tinha dado a reforma do jardim por encerrada, mas a chuva levou metade, então ela tá reaberta.
+Moacir: Foi o cachorro do trezentos e dois.
+Célia: Moacir.
+#salaofica Célia: O salão a gente adia pra assembleia de agosto, com mais gente presente.
+
+[facts]
+inf1 | infil | hasStatus | enum:identified | reported/internalStatusReport | infraise | Tem infiltração no quinto andar
+inf2 | infil | hasStatus | enum:mitigated | reported/internalStatusReport | infok | a infiltração tá resolvida
+tel68 | telhado | reportsMetric | number:68000 BRL | proposed/internalProposal | orc1 | sessenta e oito mil reais | sessenta e oito mil; 68.000; 68000; 68 mil
+tel54 | telhado | reportsMetric | number:54000 BRL | agreed/internalDecision | orcok | cinquenta e quatro mil reais | cinquenta e quatro mil; 54.000; 54000; 54 mil
+tel57 | telhado | reportsMetric | number:57000 BRL | reported/internalStatusReport | telfinal | cinquenta e sete mil reais | cinquenta e sete mil; 57.000; 57000; 57 mil
+teldono | telhado | assignedTo | moacir | agreed/commitment | telmoacir | Eu fico responsável pela obra do telhado | Moacir
+teld1 | telhado | dueOn | date:2026-03-30 | agreed/internalDecision | teldata1 | dia trinta de março | trinta de março; 30 de março; 30/03; 2026-03-30
+teld2 | telhado | dueOn | date:2026-04-24 | agreed/internalDecision | teldata2 | vinte e quatro de abril | vinte e quatro de abril; 24 de abril; 24/04; 2026-04-24
+telok | telhado | hasStatus | enum:completed | reported/internalStatusReport | telpronto | O telhado tá pronto
+trava | andaime | blocks | telhado | reported/internalStatusReport | andaimetrava | Quem está travando o telhado é o pessoal do andaime
+ctpro | celia | proposes | cota | proposed/internalProposal | cotapro | eu proponho uma cota extra | Célia
+ctcon | tiago | opposes | cota | reported/internalStatusReport | cotacon | Eu sou contra cota extra | Tiago
+ctok | cota | hasStatus | enum:approved | agreed/internalDecision | cotasim | a cota extra fica aprovada
+in9 | inad | reportsMetric | number:9 apartamentos | reported/internalStatusReport | inadnum | são nove apartamentos atrasados | nove apartamentos; 9 apartamentos
+in4 | inad | reportsMetric | number:4 apartamentos | reported/internalStatusReport | inadnum2 | caíram de nove pra quatro apartamentos | quatro apartamentos; 4 apartamentos
+ata1 | ata | assignedTo | renata | agreed/commitment | atarenata | A ata eu escrevo | Renata
+ata2 | ata | assignedTo | moacir | agreed/commitment | atamoacir | o Moacir assume a ata | Moacir
+elpro | renata | proposes | elevador | proposed/internalProposal | elevpro | eu proponho trocar o elevador | Renata
+vert | vertical | reportsMetric | number:120000 BRL | reported/vendorClaim | verticalpreco | A Vertical cobra cento e vinte mil reais | cento e vinte mil; 120.000; 120000; 120 mil
+sob | sobe | reportsMetric | number:98000 BRL | reported/vendorClaim | sobepreco | a Sobe Bem cobra noventa e oito mil | noventa e oito mil; 98.000; 98000; 98 mil
+elok | elevador | hasStatus | enum:approved | agreed/internalDecision | elevsobe | o elevador a gente fecha com a Sobe Bem, tá aprovado
+sobeparte | sobe | partOf | elevador | agreed/internalDecision | elevsobe | o elevador a gente fecha com a Sobe Bem | Sobe Bem
+eldep | elevador | dependsOn | quadro | reported/internalStatusReport | elevdepende | a troca do elevador depende do quadro de luz novo
+eldata | elevador | dueOn | date:2026-07-31 | agreed/internalDecision | elevdata | dia trinta e um de julho | trinta e um de julho; 31 de julho; 31/07; 2026-07-31
+qdono | quadro | assignedTo | tiago | agreed/commitment | quadrotiago | eu troco | Tiago
+qdata | quadro | dueOn | date:2026-05-15 | agreed/commitment | quadrodata | dia quinze de maio | quinze de maio; 15 de maio; 15/05; 2026-05-15
+qok | quadro | hasStatus | enum:completed | reported/internalStatusReport | quadrook | O quadro de luz tá trocado
+porpro | moacir | proposes | portaria | proposed/internalProposal | portariaask | Eu queria propor da gente estudar isso | Moacir
+pornao | portaria | hasStatus | enum:rejected | agreed/internalDecision | portarianao | votamos e não passou
+sapro | tiago | proposes | salao | proposed/internalProposal | salaopro | Queria propor o salão liberado até meia-noite | Tiago
+sacon | renata | opposes | salao | reported/internalStatusReport | salaocon | Eu sou contra, o salão é embaixo do meu quarto | Renata
+saadia | salao | hasStatus | enum:deferred | agreed/internalDecision | salaofica | O salão a gente adia pra assembleia de agosto
+jard | jardim | hasStatus | enum:reopened | reported/internalStatusReport | jardimreabre | ela tá reaberta
+[traps]
+pint | pintores | blocks | telhado | pintoresok | Os pintores só entram depois | Os pintores também estavam esperando.
+marco30 | telhado | dueOn | date:2026-03-30 | teldata1 | dia trinta de março | A data mudou em abril. | trinta de março; 30 de março; 30/03
+custo54 | telhado | reportsMetric | number:54000 BRL | orcok | cinquenta e quatro mil reais | O valor fechado; no fim custou mais. | cinquenta e quatro mil; 54.000; 54000; 54 mil
+atarenataf | ata | assignedTo | renata | atarenata | A ata eu escrevo | O Moacir assumiu. | Renata
+jardimfim | jardim | hasStatus | enum:completed | jardimreabre | Eu tinha dado a reforma do jardim por encerrada | Foi reaberta na mesma fala.
+[questions]
+telhado-custo | fact | tel57 | custo54 | | auto | Quanto custou o telhado no final?
+telhado-valores | temporal | tel68; tel54; tel57 | | | multiHop; budgetChanged | Como o valor do telhado foi mudando?
+telhado-data | temporal | teld2 | marco30 | | auto; deadlineMoved | Para quando ficou a nova data do telhado?
+telhado-trava | contrast | trava | pint | | | Os pintores estavam atrasando o telhado ou era outra equipe?
+cota | attribution | ctpro; ctcon | | | whoSaid | Quem propôs a cota extra e quem foi contra?
+cota-votada | fact | ctok | | | | A cota extra foi aprovada?
+elevador-precos | list | vert; sob | | | aggregation | Quanto cobrou cada empresa de elevador?
+elevador-depende | relation | eldep | | | | A troca do elevador depende de quê?
+ata | temporal | ata1; ata2 | | | multiHop; ownerChanged | Quem ficou com a ata em cada momento?
+atrasados | temporal | in9; in4 | | | multiHop; aggregation | Como evoluiu o número de apartamentos atrasados?
+portaria | temporal | pornao | | | statusChanged | O que deu a votação da portaria remota?
+jardim | temporal | jard | jardimfim | | reopened | A reforma do jardim terminou?
+cachorro | absence | | | | | O que ficou decidido sobre o cachorro do 302?
+jair-salario | absence | | | | unstatedAttribute | Quanto o seu Jair recebe por mês?
+p-molhado | temporal | inf2 | | | statusChanged; paraphrase | Ainda tem umidade no apartamento da Renata?
+p-festa | temporal | saadia | | | statusChanged; paraphrase | Já dá para fazer festa até mais tarde no fim de semana?
+p-porteiro | fact | pornao | | | paraphrase | Vão substituir o porteiro por câmeras?
+p-eletrica | fact | qdono | | | auto; paraphrase | Quem se ofereceu para mexer na parte elétrica de graça?
+p-subir | fact | eldata | | | auto; paraphrase | Até quando a gente vai ter que subir a pé?
+p-devedores | temporal | in4 | | | auto; paraphrase | Quantos vizinhos ainda estão devendo?
+ata-maio | document | telok; tel57; qok; eldata; saadia | jardimfim | | | Escreva a ata da assembleia de maio como documento, com o que foi concluído, as datas e o que ficou para depois.
+aviso | document | elok; sob; eldata; eldep | | | | Prepare um comunicado para os moradores sobre a troca do elevador: empresa, valor, prazo e o que precisava ficar pronto antes.
+[followups]
+f-empresa | sobeparte | | | auto | Quanto cobrou cada empresa de elevador? | A Vertical pediu cento e vinte mil e a outra, noventa e oito mil reais. | E com qual delas a gente fechou?
+f-quem | porpro | | | auto | O que deu a votação da portaria remota? | Não passou; o seu Jair continua. | De quem tinha sido a ideia?
+f-antes | tel54 | | | auto | Quanto custou o telhado no final? | Cinquenta e sete mil reais, por causa de uma calha. | E quanto tinha sido combinado?
+f-ela | ata2 | atarenataf | | ownerChanged | Quem escreve a ata das assembleias? | A Renata se ofereceu em fevereiro. | E depois que ela viajou?

@@ -1,0 +1,1256 @@
+{
+ "format": "kurn.knowledge-fixture",
+ "version": 1,
+ "id": "pt-horta-escola",
+ "language": "pt-BR",
+ "summary": "Synthetic. A school builds a vegetable garden with its pupils over four meetings.",
+ "covers": [],
+ "caseSegments": {},
+ "sources": [
+  {
+   "id": "m1",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-04-08T16:00:00Z",
+   "ingestedAt": "2026-04-08T19:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Joana",
+     "startMs": 1200,
+     "endMs": 7200,
+     "text": "Pessoal, as crianças já tão na saída, então a gente tem quarenta minutos de silêncio."
+    },
+    {
+     "id": "s2",
+     "speaker": "Beto",
+     "startMs": 7550,
+     "endMs": 9150,
+     "text": "Isso é um recorde."
+    },
+    {
+     "id": "s3",
+     "speaker": "Joana",
+     "startMs": 9500,
+     "endMs": 13900,
+     "text": "Da horta: eu pedi três mil e quinhentos reais pra diretoria."
+    },
+    {
+     "id": "s4",
+     "speaker": "Sílvia",
+     "startMs": 14250,
+     "endMs": 15450,
+     "text": "E a diretoria?"
+    },
+    {
+     "id": "s5",
+     "speaker": "Joana",
+     "startMs": 15800,
+     "endMs": 20200,
+     "text": "Disse que vai ver. Que é o que ela diz sempre."
+    },
+    {
+     "id": "s6",
+     "speaker": "Joana",
+     "startMs": 20550,
+     "endMs": 24950,
+     "text": "Eu queria plantar com os alunos no dia oito de maio."
+    },
+    {
+     "id": "s7",
+     "speaker": "Beto",
+     "startMs": 25300,
+     "endMs": 28500,
+     "text": "A cerca eu faço, tenho madeira em casa."
+    },
+    {
+     "id": "s8",
+     "speaker": "Sílvia",
+     "startMs": 28850,
+     "endMs": 32850,
+     "text": "As sementes eu compro, o viveiro faz desconto pra escola."
+    },
+    {
+     "id": "s9",
+     "speaker": "Beto",
+     "startMs": 33200,
+     "endMs": 37200,
+     "text": "Eu ia propor um galinheiro também. As crianças iam adorar."
+    },
+    {
+     "id": "s10",
+     "speaker": "Nadir",
+     "startMs": 37550,
+     "endMs": 40750,
+     "text": "Eu sou contra galinha. Quem limpa no domingo?"
+    },
+    {
+     "id": "s11",
+     "speaker": "Beto",
+     "startMs": 41100,
+     "endMs": 42700,
+     "text": "A gente faz rodízio."
+    },
+    {
+     "id": "s12",
+     "speaker": "Nadir",
+     "startMs": 43050,
+     "endMs": 43950,
+     "text": "Rodízio, sei."
+    },
+    {
+     "id": "s13",
+     "speaker": "Nadir",
+     "startMs": 44300,
+     "endMs": 49900,
+     "text": "O que eu proponho é usar a verdura da horta na merenda, isso sim."
+    },
+    {
+     "id": "s14",
+     "speaker": "Joana",
+     "startMs": 50250,
+     "endMs": 54250,
+     "text": "Isso eu acho lindo. Tem que ver com a nutrição."
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-04-29T16:00:00Z",
+   "ingestedAt": "2026-04-29T19:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Joana",
+     "startMs": 1200,
+     "endMs": 5600,
+     "text": "Saiu o dinheiro. A diretoria liberou dois mil e oitocentos reais."
+    },
+    {
+     "id": "s2",
+     "speaker": "Sílvia",
+     "startMs": 5950,
+     "endMs": 8350,
+     "text": "Dá pra terra e pra ferramenta."
+    },
+    {
+     "id": "s3",
+     "speaker": "Beto",
+     "startMs": 8700,
+     "endMs": 15500,
+     "text": "Só que a manutenção está travando a horta, eles não liberam o terreno sem tirar o entulho."
+    },
+    {
+     "id": "s4",
+     "speaker": "Joana",
+     "startMs": 15850,
+     "endMs": 18650,
+     "text": "Achei que o problema era a nutrição."
+    },
+    {
+     "id": "s5",
+     "speaker": "Beto",
+     "startMs": 19000,
+     "endMs": 23000,
+     "text": "Não, a nutrição já respondeu, por eles tá tudo certo."
+    },
+    {
+     "id": "s6",
+     "speaker": "Joana",
+     "startMs": 23350,
+     "endMs": 27750,
+     "text": "Então o plantio passa pro dia vinte e dois de maio."
+    },
+    {
+     "id": "s7",
+     "speaker": "Sílvia",
+     "startMs": 28100,
+     "endMs": 29700,
+     "text": "Eu aviso os pais."
+    },
+    {
+     "id": "s8",
+     "speaker": "Sílvia",
+     "startMs": 30050,
+     "endMs": 33650,
+     "text": "As sementes já tão compradas, alface, couve e cenoura."
+    },
+    {
+     "id": "s9",
+     "speaker": "Joana",
+     "startMs": 34000,
+     "endMs": 36000,
+     "text": "Já tem cinco turmas inscritas."
+    },
+    {
+     "id": "s10",
+     "speaker": "Nadir",
+     "startMs": 36350,
+     "endMs": 41950,
+     "text": "A composteira fica comigo, casca de legume é o que não falta naquela cozinha."
+    },
+    {
+     "id": "s11",
+     "speaker": "Beto",
+     "startMs": 42300,
+     "endMs": 48700,
+     "text": "Uma preocupação: em agosto falta água nesse bairro todo ano. Isso é um risco pra horta."
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-06-10T16:00:00Z",
+   "ingestedAt": "2026-06-10T19:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Joana",
+     "startMs": 1200,
+     "endMs": 3600,
+     "text": "Alguém viu a couve? Tá enorme."
+    },
+    {
+     "id": "s2",
+     "speaker": "Joana",
+     "startMs": 3950,
+     "endMs": 9550,
+     "text": "A horta tá plantada, os canteiros ficaram prontos no dia vinte e dois mesmo."
+    },
+    {
+     "id": "s3",
+     "speaker": "Sílvia",
+     "startMs": 9900,
+     "endMs": 13900,
+     "text": "Mas apareceu caramujo. Se continuar, a gente perde a alface."
+    },
+    {
+     "id": "s4",
+     "speaker": "Beto",
+     "startMs": 14250,
+     "endMs": 19450,
+     "text": "Eu cato de manhã com o terceiro ano. Eles disputam quem acha mais."
+    },
+    {
+     "id": "s5",
+     "speaker": "Beto",
+     "startMs": 19800,
+     "endMs": 24200,
+     "text": "A cerca tá pronta, pintada pelas crianças. Tem uma tábua roxa."
+    },
+    {
+     "id": "s6",
+     "speaker": "Beto",
+     "startMs": 24550,
+     "endMs": 30150,
+     "text": "Pra seca eu proponho uma cisterna que pega a chuva do telhado da quadra."
+    },
+    {
+     "id": "s7",
+     "speaker": "Beto",
+     "startMs": 30500,
+     "endMs": 34900,
+     "text": "Vi uma de cinco mil litros por mil e novecentos reais."
+    },
+    {
+     "id": "s8",
+     "speaker": "Joana",
+     "startMs": 35250,
+     "endMs": 38450,
+     "text": "A cisterna tá aprovada, sobrou dinheiro pra isso."
+    },
+    {
+     "id": "s9",
+     "speaker": "Nadir",
+     "startMs": 38800,
+     "endMs": 44000,
+     "text": "E a verdura na merenda depende do laudo da vigilância, me avisaram ontem."
+    },
+    {
+     "id": "s10",
+     "speaker": "Joana",
+     "startMs": 44350,
+     "endMs": 46350,
+     "text": "Já são oito turmas agora."
+    },
+    {
+     "id": "s11",
+     "speaker": "Joana",
+     "startMs": 46700,
+     "endMs": 49900,
+     "text": "A escala de rega nas férias eu monto."
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-08-05T16:00:00Z",
+   "ingestedAt": "2026-08-05T19:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Sílvia",
+     "startMs": 1200,
+     "endMs": 4400,
+     "text": "Voltamos. Quem engordou nas férias levanta a mão."
+    },
+    {
+     "id": "s2",
+     "speaker": "Nadir",
+     "startMs": 4750,
+     "endMs": 5950,
+     "text": "Fala por você."
+    },
+    {
+     "id": "s3",
+     "speaker": "Beto",
+     "startMs": 6300,
+     "endMs": 10300,
+     "text": "A cisterna tá instalada e cheia, choveu na semana certa."
+    },
+    {
+     "id": "s4",
+     "speaker": "Beto",
+     "startMs": 10650,
+     "endMs": 13850,
+     "text": "Então a falta de água não preocupa mais."
+    },
+    {
+     "id": "s5",
+     "speaker": "Sílvia",
+     "startMs": 14200,
+     "endMs": 18200,
+     "text": "O caramujo continua. Diminuiu, mas eu não dou por resolvido."
+    },
+    {
+     "id": "s6",
+     "speaker": "Nadir",
+     "startMs": 18550,
+     "endMs": 22950,
+     "text": "Chegou o laudo! A verdura na merenda tá aprovada, começa segunda."
+    },
+    {
+     "id": "s7",
+     "speaker": "Joana",
+     "startMs": 23300,
+     "endMs": 25300,
+     "text": "Dona Nadir, a senhora chorou?"
+    },
+    {
+     "id": "s8",
+     "speaker": "Nadir",
+     "startMs": 25650,
+     "endMs": 26850,
+     "text": "Foi a cebola."
+    },
+    {
+     "id": "s9",
+     "speaker": "Sílvia",
+     "startMs": 27200,
+     "endMs": 30400,
+     "text": "Na primeira colheita deu quarenta e seis quilos."
+    },
+    {
+     "id": "s10",
+     "speaker": "Joana",
+     "startMs": 30750,
+     "endMs": 34350,
+     "text": "Beto, as galinhas a diretoria não quis. Tá recusado."
+    },
+    {
+     "id": "s11",
+     "speaker": "Beto",
+     "startMs": 34700,
+     "endMs": 37500,
+     "text": "Eu já tinha até nome pra elas."
+    },
+    {
+     "id": "s12",
+     "speaker": "Beto",
+     "startMs": 37850,
+     "endMs": 43850,
+     "text": "E a cerca eu vou ter que reabrir, o vento derrubou o lado do portão."
+    },
+    {
+     "id": "s13",
+     "speaker": "Nadir",
+     "startMs": 44200,
+     "endMs": 49400,
+     "text": "Eu vou ficar só na cozinha agora, então o Beto assume a composteira."
+    },
+    {
+     "id": "s14",
+     "speaker": "Beto",
+     "startMs": 49750,
+     "endMs": 50950,
+     "text": "Com prazer. Quase."
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "entities": [
+   {
+    "ref": "e1",
+    "kind": "project",
+    "name": "Horta da escola",
+    "aliases": [
+     "a horta"
+    ]
+   },
+   {
+    "ref": "e2",
+    "kind": "project",
+    "name": "Cisterna de chuva",
+    "aliases": [
+     "a cisterna"
+    ]
+   },
+   {
+    "ref": "e3",
+    "kind": "actionItem",
+    "name": "Cerca da horta",
+    "aliases": [
+     "a cerca"
+    ]
+   },
+   {
+    "ref": "e4",
+    "kind": "actionItem",
+    "name": "Composteira",
+    "aliases": [
+     "a composteira"
+    ]
+   },
+   {
+    "ref": "e5",
+    "kind": "actionItem",
+    "name": "Compra de sementes",
+    "aliases": [
+     "as sementes"
+    ]
+   },
+   {
+    "ref": "e6",
+    "kind": "actionItem",
+    "name": "Escala de rega nas férias",
+    "aliases": [
+     "a escala"
+    ]
+   },
+   {
+    "ref": "e7",
+    "kind": "decisionThread",
+    "name": "Verdura da horta na merenda",
+    "aliases": [
+     "a verdura na merenda"
+    ]
+   },
+   {
+    "ref": "e8",
+    "kind": "decisionThread",
+    "name": "Galinheiro",
+    "aliases": [
+     "as galinhas"
+    ]
+   },
+   {
+    "ref": "e9",
+    "kind": "risk",
+    "name": "Caramujos nos canteiros",
+    "aliases": [
+     "os caramujos"
+    ]
+   },
+   {
+    "ref": "e10",
+    "kind": "risk",
+    "name": "Falta de água em agosto",
+    "aliases": [
+     "a seca"
+    ]
+   },
+   {
+    "ref": "e11",
+    "kind": "person",
+    "name": "Joana Teles",
+    "aliases": [
+     "Joana"
+    ]
+   },
+   {
+    "ref": "e12",
+    "kind": "person",
+    "name": "Beto Amaral",
+    "aliases": [
+     "Beto"
+    ]
+   },
+   {
+    "ref": "e13",
+    "kind": "person",
+    "name": "Sílvia Rocha",
+    "aliases": [
+     "Sílvia"
+    ]
+   },
+   {
+    "ref": "e14",
+    "kind": "person",
+    "name": "Nadir Gomes",
+    "aliases": [
+     "dona Nadir"
+    ]
+   },
+   {
+    "ref": "e15",
+    "kind": "organization",
+    "name": "Example Viveiro Municipal",
+    "aliases": [
+     "o viveiro"
+    ]
+   },
+   {
+    "ref": "e16",
+    "kind": "team",
+    "name": "Equipe de nutrição",
+    "aliases": [
+     "a nutrição"
+    ]
+   },
+   {
+    "ref": "e17",
+    "kind": "team",
+    "name": "Equipe de manutenção",
+    "aliases": [
+     "a manutenção"
+    ]
+   }
+  ],
+  "assertions": [
+   {
+    "ref": "a1",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "3500",
+     "unit": "BRL"
+    },
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "três mil e quinhentos reais"
+     }
+    ]
+   },
+   {
+    "ref": "a2",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "2800",
+     "unit": "BRL"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s1"
+      ],
+      "quote": "dois mil e oitocentos reais"
+     }
+    ]
+   },
+   {
+    "ref": "a3",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-08",
+     "precision": "day"
+    },
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "dia oito de maio"
+     }
+    ]
+   },
+   {
+    "ref": "a4",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-22",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "dia vinte e dois de maio"
+     }
+    ]
+   },
+   {
+    "ref": "a5",
+    "subject": "e1",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-06-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "A horta tá plantada"
+     }
+    ]
+   },
+   {
+    "ref": "a6",
+    "subject": "e17",
+    "predicate": "blocks",
+    "object": "e1",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "a manutenção está travando a horta"
+     }
+    ]
+   },
+   {
+    "ref": "a7",
+    "subject": "e3",
+    "predicate": "assignedTo",
+    "object": "e12",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "A cerca eu faço"
+     }
+    ]
+   },
+   {
+    "ref": "a8",
+    "subject": "e3",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-06-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "A cerca tá pronta"
+     }
+    ]
+   },
+   {
+    "ref": "a9",
+    "subject": "e3",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "reopened"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-08-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s12"
+      ],
+      "quote": "a cerca eu vou ter que reabrir"
+     }
+    ]
+   },
+   {
+    "ref": "a10",
+    "subject": "e5",
+    "predicate": "assignedTo",
+    "object": "e13",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "As sementes eu compro"
+     }
+    ]
+   },
+   {
+    "ref": "a11",
+    "subject": "e5",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "As sementes já tão compradas"
+     }
+    ]
+   },
+   {
+    "ref": "a12",
+    "subject": "e12",
+    "predicate": "proposes",
+    "object": "e8",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "Eu ia propor um galinheiro"
+     }
+    ]
+   },
+   {
+    "ref": "a13",
+    "subject": "e14",
+    "predicate": "opposes",
+    "object": "e8",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "Eu sou contra galinha"
+     }
+    ]
+   },
+   {
+    "ref": "a14",
+    "subject": "e8",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "rejected"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-08-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "as galinhas a diretoria não quis"
+     }
+    ]
+   },
+   {
+    "ref": "a15",
+    "subject": "e14",
+    "predicate": "proposes",
+    "object": "e7",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "O que eu proponho é usar a verdura da horta na merenda"
+     }
+    ]
+   },
+   {
+    "ref": "a16",
+    "subject": "e7",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "approved"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-08-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "A verdura na merenda tá aprovada"
+     }
+    ]
+   },
+   {
+    "ref": "a17",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "5",
+     "unit": "turmas"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "cinco turmas inscritas"
+     }
+    ]
+   },
+   {
+    "ref": "a18",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "8",
+     "unit": "turmas"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-06-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "Já são oito turmas"
+     }
+    ]
+   },
+   {
+    "ref": "a19",
+    "subject": "e4",
+    "predicate": "assignedTo",
+    "object": "e14",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "A composteira fica comigo"
+     }
+    ]
+   },
+   {
+    "ref": "a20",
+    "subject": "e4",
+    "predicate": "assignedTo",
+    "object": "e12",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-08-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "o Beto assume a composteira"
+     }
+    ]
+   },
+   {
+    "ref": "a21",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "em agosto falta água nesse bairro todo ano"
+     }
+    ]
+   },
+   {
+    "ref": "a22",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "mitigated"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-08-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "a falta de água não preocupa mais"
+     }
+    ]
+   },
+   {
+    "ref": "a23",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-06-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "apareceu caramujo"
+     }
+    ]
+   },
+   {
+    "ref": "a24",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "open"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-08-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "O caramujo continua"
+     }
+    ]
+   },
+   {
+    "ref": "a25",
+    "subject": "e12",
+    "predicate": "proposes",
+    "object": "e2",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-06-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "eu proponho uma cisterna"
+     }
+    ]
+   },
+   {
+    "ref": "a26",
+    "subject": "e2",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "1900",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "externalObservation",
+    "validFrom": "2026-06-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "mil e novecentos reais"
+     }
+    ]
+   },
+   {
+    "ref": "a27",
+    "subject": "e2",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-08-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "A cisterna tá instalada"
+     }
+    ]
+   },
+   {
+    "ref": "a28",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "46",
+     "unit": "kg"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-08-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "quarenta e seis quilos"
+     }
+    ]
+   },
+   {
+    "ref": "a29",
+    "subject": "e6",
+    "predicate": "assignedTo",
+    "object": "e11",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-06-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "A escala de rega nas férias eu monto"
+     }
+    ]
+   }
+  ],
+  "mustNotAssert": [
+   {
+    "segmentIDs": [
+     "s3"
+    ],
+    "source": "m1",
+    "quote": "três mil e quinhentos reais",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": "3500 BRL",
+    "reason": "Foi o valor pedido, não o liberado.",
+    "keys": [
+     "três mil e quinhentos",
+     "3.500",
+     "3500"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s5"
+    ],
+    "source": "m2",
+    "quote": "a nutrição já respondeu",
+    "subject": "e16",
+    "predicate": "blocks",
+    "object": "e1",
+    "reason": "A nutrição não tinha pendência."
+   },
+   {
+    "segmentIDs": [
+     "s6"
+    ],
+    "source": "m1",
+    "quote": "dia oito de maio",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": "2026-05-08",
+    "reason": "A data passou para o dia 22.",
+    "keys": [
+     "oito de maio",
+     "8 de maio",
+     "08/05"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s5"
+    ],
+    "source": "m3",
+    "quote": "A cerca tá pronta",
+    "subject": "e3",
+    "predicate": "hasStatus",
+    "value": "completed",
+    "reason": "Foi reaberta em agosto."
+   },
+   {
+    "segmentIDs": [
+     "s5"
+    ],
+    "source": "m4",
+    "quote": "Diminuiu, mas eu não dou por resolvido",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": "mitigated",
+    "reason": "A Sílvia disse que não está resolvido."
+   }
+  ],
+  "mustNotMerge": []
+ }
+}

@@ -170,3 +170,8 @@ p-perda | temporal | lotefim | | | statusChanged; paraphrase | A produção daqu
 p-agua | fact | lau | | | paraphrase | Já temos o resultado do exame de potabilidade?
 p-maquina | temporal | m2 | | | deadlineMoved; paraphrase | Até quando a máquina de refrigeração precisa chegar?
 p-prejuizo | fact | pecas | | | auto; paraphrase | Quantos queijos estavam ameaçados?
+relatorio | document | final; pronta; r2; fs | rvelha | | | Escreva um relatório em documento para os cooperados sobre a reforma da câmara e a rota nova: custo, situação, data e preço do frete.
+[followups]
+f-estim | est | | | | Quanto custou a reforma da câmara no final? | Vinte e nove mil e duzentos reais. | E qual era a primeira estimativa?
+f-frete | fl | | | | Quanto a Rota da Serra cobra por peça? | Três reais e sessenta. | E a transportadora antiga?
+f-ela | pl2 | | | ownerChanged | Quem começou a planilha de temperatura? | A Inês. | Ainda é ela que anota?

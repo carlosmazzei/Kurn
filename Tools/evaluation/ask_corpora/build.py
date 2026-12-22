@@ -142,8 +142,14 @@ def compile_corpus(path):
                           "predicate": predicate, **shown, "reason": reason, **({"keys": items(forms)} if forms else {})})
 
     questions = []
-    for line in sections["questions"]:
-        name, kind, expected, tempting, extra, traits, text = split(line, 7)[:7]
+    asked = [split(line, 7)[:7] + [None] for line in sections["questions"]]
+    # A follow-up is asked after an earlier exchange, without which its words mean nothing.
+    for line in sections.get("followups", []):
+        name, expected, tempting, extra, traits, before, answer, text = split(line, 8)[:8]
+        if not (before and answer and text):
+            raise CorpusError(f"{corpus}: follow-up {name} lacks its earlier question or answer")
+        asked.append([name, "followup", expected, tempting, extra, traits, text, {"question": before, "answer": answer}])
+    for name, kind, expected, tempting, extra, traits, text, earlier in asked:
         expected, tempting = items(expected), items(tempting)
         for key in expected + tempting:
             if key not in facts and key not in traps:
@@ -156,12 +162,14 @@ def compile_corpus(path):
         traits = items(traits)
         automatic = "auto" in traits
         traits = [trait for trait in traits if trait != "auto"]
+        if automatic and kind == "document":
+            raise CorpusError(f"{corpus}: {name} asks for a document, which words cannot settle")
         if automatic and not all(keys[key] for key in expected):
             raise CorpusError(f"{corpus}: question {name} is `auto` but a fact has no key")
         questions.append({"id": f"{corpus}-{name}", "fixture": corpus, "language": language, "kind": kind, "question": text,
                           "expected": [facts[key] for key in expected], "forbidden": [traps[key] for key in tempting],
                           "mustRefuse": kind == "absence", "citable": list(dict.fromkeys(cited)),
-                          **({"traits": traits} if traits else {}),
+                          **({"earlier": earlier} if earlier else {}), **({"traits": traits} if traits else {}),
                           **({"answerKeys": {facts[key]: keys[key] for key in expected}} if automatic else {})})
     summary = " ".join(sections["summary"])
     fixture = {"format": "kurn.knowledge-fixture", "version": 1, "id": corpus, "language": language,

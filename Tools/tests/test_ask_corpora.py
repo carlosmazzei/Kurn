@@ -40,12 +40,22 @@ class WrittenCorporaTests(unittest.TestCase):
                 self.assertTrue(source["organization"] is None or source["organization"].startswith("Example "))
 
     def test_both_languages_ask_every_hard_kind(self):
-        kinds = {"fact", "temporal", "contrast", "list", "relation", "conflict", "attribution", "absence"}
+        kinds = {"fact", "temporal", "contrast", "list", "relation", "conflict", "attribution", "absence",
+                 "followup", "document"}
         for language in ("en", "pt-BR"):
             asked = [q for q in self.questions if q["language"] == language]
             self.assertGreaterEqual(len(asked), 40)
             self.assertEqual({q["kind"] for q in asked}, kinds)
             self.assertTrue(any("paraphrase" in q.get("traits", []) for q in asked))
+
+    def test_a_follow_up_carries_the_exchange_it_follows_and_nothing_else_does(self):
+        for question in self.questions:
+            self.assertEqual("earlier" in question, question["kind"] == "followup", question["id"])
+            if question["kind"] == "document":
+                self.assertGreaterEqual(len(question["expected"]), 3, question["id"])
+            keys = [key for group in question.get("answerKeys", {}).values() for key in group]
+            earlier = question.get("earlier", {}).get("answer", "")
+            self.assertFalse([key for key in keys if key in earlier], f"{question['id']}: the earlier answer gives it away")
 
     def test_an_answer_key_never_matches_a_tempting_claim_nor_settles_who_or_what_list(self):
         for question in self.questions:

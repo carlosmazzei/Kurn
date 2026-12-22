@@ -213,3 +213,8 @@ p-roubo | temporal | furtomit | | | statusChanged; paraphrase | Ainda precisamos
 p-ajudantes | temporal | listaab | listafech | | statusChanged; paraphrase | Ainda dá para alguém se oferecer para ajudar?
 p-emperra | relation | bomb | vigtrava | | paraphrase | Que órgão está impedindo a gente de seguir em frente?
 p-tendas | fact | barrqtd | catorze | | auto; paraphrase | Quantas tendas vão ser montadas na praça?
+resumo | document | d2; aprovado; alvfeito; barrqtd | abril; quinze | | | Monte um documento de resumo da feira para a prefeitura, com a data, a verba aprovada, o alvará e o número de barracas.
+[followups]
+f-verba | pedido | | | | Quanto a prefeitura liberou para a feira? | Onze mil reais. | E quanto a gente tinha pedido?
+f-som | somvalor | | | auto | Quem cuida do som? | A Dandara. | E vai custar quanto?
+f-insc | insc1 | | | | Quantas inscrições o site tem? | Cinquenta e duas. | E na contagem anterior?

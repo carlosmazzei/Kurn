@@ -32,7 +32,8 @@ struct AskRetrievalBenchmark {
     init(folder: URL) throws {
         let decoder = JSONDecoder()
         let asked = try decoder.decode(QuestionFile.self, from: Data(contentsOf: folder.appendingPathComponent("knowledge-questions/questions.json")))
-        questions = asked.questions
+        // A follow-up's own words are not what a search would be given, and a document rests on facts from all over.
+        questions = asked.questions.filter { !["followup", "document"].contains($0.kind) }
         corpora = try Dictionary(uniqueKeysWithValues: Set(questions.map(\.fixture)).map { name in
             (name, try decoder.decode(Corpus.self, from: Data(contentsOf: folder.appendingPathComponent("knowledge/\(name).json"))))
         })

@@ -251,3 +251,8 @@ p-scan | temporal | rec90 | | | statusChanged; paraphrase | How far along is tur
 p-lease | fact | leasesigned | | | paraphrase | Is the rental contract for the new building settled?
 p-kiosk | attribution | kioskpro; kioskcon | | | whoSaid; paraphrase | Whose idea was the machine where patients register themselves, and who disliked it?
 p-course | temporal | training2 | trainingold | | ownerChanged; paraphrase | Who ended up teaching the receptionists?
+minutes | document | movedue; helpers11; electric; leaflet3 | | | | Put together a short document on where the building move stands: date, helpers, what is in the way and when the leaflet is due.
+[followups]
+f-then | moveask | | | auto | How much money do we have for the move? | Forty-eight thousand euros, approved by the board. | And what had we asked for?
+f-it | backupowner | | | auto | Do we have a spare phone line? | Yes, it is in and it works. | Who took care of ordering it?
+f-vendor | bookwellprice | | | auto | Which booking vendor did we choose? | Bookwell. | What does it cost a month?

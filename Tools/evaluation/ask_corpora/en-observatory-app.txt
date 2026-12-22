@@ -196,3 +196,8 @@ p-journalists | temporal | press2 | hanapress | | ownerChanged; paraphrase | Who
 p-council | relation | mapblock | | | paraphrase | Which outside body was stopping us from releasing?
 p-bug | temporal | crashre | crashclosed | | statusChanged; paraphrase | Is the problem on old handsets really gone?
 p-stars | fact | catowner | | | paraphrase | Who is going to change how the list of stars gets stored?
+update | document | grantgot; l2; mapready | twelve; oldlaunch | | | Write a one-page update for our partners as a document: the grant, the new launch date and the state of the map.
+[followups]
+f-asked | grantwant | | | | How much did the grant bring in? | Nine thousand pounds, approved. | How much had we hoped for?
+f-count | u1 | | | | How many people have the beta now? | Eleven hundred. | And how many were there at the start?
+f-press | press2 | hanapress | | ownerChanged | Who was going to write the press note? | Hana offered to. | Did that stay with her?
