@@ -1,0 +1,1602 @@
+{
+ "format": "kurn.knowledge-fixture",
+ "version": 1,
+ "id": "en-observatory-app",
+ "language": "en",
+ "summary": "Synthetic. Volunteers build a stargazing app over five meetings, with outside partners in two of them.",
+ "covers": [],
+ "caseSegments": {},
+ "sources": [
+  {
+   "id": "m1",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-01-13T18:30:00Z",
+   "ingestedAt": "2026-01-13T21:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Olu",
+     "startMs": 1200,
+     "endMs": 5600,
+     "text": "Evening, everyone. Can you hear me? Hana, you're on mute. Hana."
+    },
+    {
+     "id": "s2",
+     "speaker": "Hana",
+     "startMs": 5950,
+     "endMs": 11550,
+     "text": "Sorry. I said the clouds are awful, so at least we're not missing anything."
+    },
+    {
+     "id": "s3",
+     "speaker": "Olu",
+     "startMs": 11900,
+     "endMs": 16700,
+     "text": "True. So, the beta. How many people have it on their phone?"
+    },
+    {
+     "id": "s4",
+     "speaker": "Felix",
+     "startMs": 17050,
+     "endMs": 23050,
+     "text": "Two hundred and forty as of tonight. Which is two hundred more than my family."
+    },
+    {
+     "id": "s5",
+     "speaker": "Carla",
+     "startMs": 23400,
+     "endMs": 25000,
+     "text": "That's really nice, actually."
+    },
+    {
+     "id": "s6",
+     "speaker": "Felix",
+     "startMs": 25350,
+     "endMs": 32550,
+     "text": "But it crashes on older phones. If you open the star list and turn the phone, it's gone."
+    },
+    {
+     "id": "s7",
+     "speaker": "Olu",
+     "startMs": 32900,
+     "endMs": 33800,
+     "text": "Every time?"
+    },
+    {
+     "id": "s8",
+     "speaker": "Felix",
+     "startMs": 34150,
+     "endMs": 38550,
+     "text": "Nearly every time. I'd like to fix that before anything else."
+    },
+    {
+     "id": "s9",
+     "speaker": "Olu",
+     "startMs": 38900,
+     "endMs": 40900,
+     "text": "Then it's yours, Felix. When?"
+    },
+    {
+     "id": "s10",
+     "speaker": "Felix",
+     "startMs": 41250,
+     "endMs": 45250,
+     "text": "End of the month, let's say the thirty-first of January."
+    },
+    {
+     "id": "s11",
+     "speaker": "Hana",
+     "startMs": 45600,
+     "endMs": 48800,
+     "text": "Is that why my uncle keeps ringing me?"
+    },
+    {
+     "id": "s12",
+     "speaker": "Felix",
+     "startMs": 49150,
+     "endMs": 50750,
+     "text": "That is exactly why."
+    },
+    {
+     "id": "s13",
+     "speaker": "Hana",
+     "startMs": 51100,
+     "endMs": 58700,
+     "text": "I want a red night mode. White screens ruin your eyes for twenty minutes, any astronomer will tell you."
+    },
+    {
+     "id": "s14",
+     "speaker": "Carla",
+     "startMs": 59050,
+     "endMs": 63450,
+     "text": "Can the app do it or is it a phone setting?"
+    },
+    {
+     "id": "s15",
+     "speaker": "Hana",
+     "startMs": 63800,
+     "endMs": 69800,
+     "text": "We can do it. I've tried it at home with a red filter, it works."
+    },
+    {
+     "id": "s16",
+     "speaker": "Carla",
+     "startMs": 70150,
+     "endMs": 76150,
+     "text": "And money. We could show small banner ads, I'm just putting it on the table."
+    },
+    {
+     "id": "s17",
+     "speaker": "Olu",
+     "startMs": 76500,
+     "endMs": 82500,
+     "text": "No. I'm sorry, Carla, no ads, not in something you look at in the dark."
+    },
+    {
+     "id": "s18",
+     "speaker": "Carla",
+     "startMs": 82850,
+     "endMs": 84450,
+     "text": "I had to ask."
+    },
+    {
+     "id": "s19",
+     "speaker": "Carla",
+     "startMs": 84800,
+     "endMs": 89200,
+     "text": "I'll do the Spanish translation, though. By the fifteenth of February."
+    },
+    {
+     "id": "s20",
+     "speaker": "Olu",
+     "startMs": 89550,
+     "endMs": 91950,
+     "text": "Perfect. Same time in two weeks?"
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "context": "vendorDiscussion",
+   "organization": "Example Planetarium",
+   "recordedAt": "2026-01-27T18:30:00Z",
+   "ingestedAt": "2026-01-27T21:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Olu",
+     "startMs": 1200,
+     "endMs": 7600,
+     "text": "Thank you for having us. It's a bit surreal to do this under a fake sky."
+    },
+    {
+     "id": "s2",
+     "speaker": "Director Almeida",
+     "startMs": 7950,
+     "endMs": 13150,
+     "text": "We like it here. The chairs recline, which is a problem in meetings."
+    },
+    {
+     "id": "s3",
+     "speaker": "Director Almeida",
+     "startMs": 13500,
+     "endMs": 19900,
+     "text": "We'd be happy to host the launch evening. The dome holds a hundred and eighty people."
+    },
+    {
+     "id": "s4",
+     "speaker": "Hana",
+     "startMs": 20250,
+     "endMs": 22250,
+     "text": "A hundred and eighty, wow."
+    },
+    {
+     "id": "s5",
+     "speaker": "Director Almeida",
+     "startMs": 22600,
+     "endMs": 29000,
+     "text": "The dome is free on the twentieth of March, that's the equinox, if you like symbolism."
+    },
+    {
+     "id": "s6",
+     "speaker": "Olu",
+     "startMs": 29350,
+     "endMs": 30550,
+     "text": "We love symbolism."
+    },
+    {
+     "id": "s7",
+     "speaker": "Olu",
+     "startMs": 30900,
+     "endMs": 36100,
+     "text": "Then let's say it: the app launches on the twentieth of March, here."
+    },
+    {
+     "id": "s8",
+     "speaker": "Felix",
+     "startMs": 36450,
+     "endMs": 39250,
+     "text": "Olu, I haven't fixed the crash yet."
+    },
+    {
+     "id": "s9",
+     "speaker": "Olu",
+     "startMs": 39600,
+     "endMs": 41200,
+     "text": "You have eight weeks."
+    },
+    {
+     "id": "s10",
+     "speaker": "Director Almeida",
+     "startMs": 41550,
+     "endMs": 47950,
+     "text": "Our last evening brought in five hundred new members for the partner, for what it's worth."
+    },
+    {
+     "id": "s11",
+     "speaker": "Carla",
+     "startMs": 48300,
+     "endMs": 50300,
+     "text": "Five hundred? From one evening?"
+    },
+    {
+     "id": "s12",
+     "speaker": "Director Almeida",
+     "startMs": 50650,
+     "endMs": 54650,
+     "text": "That's what they told us. I didn't count them myself."
+    },
+    {
+     "id": "s13",
+     "speaker": "Felix",
+     "startMs": 55000,
+     "endMs": 64200,
+     "text": "One technical thing. The app gets its sky quality from the light pollution map, and we don't run that map, the council does."
+    },
+    {
+     "id": "s14",
+     "speaker": "Director Almeida",
+     "startMs": 64550,
+     "endMs": 67350,
+     "text": "You should talk to them early, then."
+    },
+    {
+     "id": "s15",
+     "speaker": "Olu",
+     "startMs": 67700,
+     "endMs": 68600,
+     "text": "We will."
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-02-10T18:30:00Z",
+   "ingestedAt": "2026-02-10T21:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Olu",
+     "startMs": 1200,
+     "endMs": 6000,
+     "text": "Everybody here? Felix is on a train, he'll drop out, don't panic."
+    },
+    {
+     "id": "s2",
+     "speaker": "Felix",
+     "startMs": 6350,
+     "endMs": 13150,
+     "text": "Before the tunnel: the crash is fixed. It was the list, as always it was the list."
+    },
+    {
+     "id": "s3",
+     "speaker": "Carla",
+     "startMs": 13500,
+     "endMs": 15100,
+     "text": "Hooray for the list."
+    },
+    {
+     "id": "s4",
+     "speaker": "Felix",
+     "startMs": 15450,
+     "endMs": 18650,
+     "text": "And we're at six hundred and ten users."
+    },
+    {
+     "id": "s5",
+     "speaker": "Hana",
+     "startMs": 19000,
+     "endMs": 29800,
+     "text": "The council is the problem now. They've switched off access to the map while they review it, and that blocks the app, half the screens are empty."
+    },
+    {
+     "id": "s6",
+     "speaker": "Olu",
+     "startMs": 30150,
+     "endMs": 32150,
+     "text": "Did they say how long?"
+    },
+    {
+     "id": "s7",
+     "speaker": "Hana",
+     "startMs": 32500,
+     "endMs": 34900,
+     "text": "A form. They sent a form."
+    },
+    {
+     "id": "s8",
+     "speaker": "Hana",
+     "startMs": 35250,
+     "endMs": 41650,
+     "text": "The design group asked about the app too, but only to know which colours to use."
+    },
+    {
+     "id": "s9",
+     "speaker": "Carla",
+     "startMs": 42000,
+     "endMs": 53200,
+     "text": "I did some sums. If we get ten thousand people in the first week, the hosting bill eats everything we have. That's a risk we should write down."
+    },
+    {
+     "id": "s10",
+     "speaker": "Olu",
+     "startMs": 53550,
+     "endMs": 55150,
+     "text": "Agreed. Write it down."
+    },
+    {
+     "id": "s11",
+     "speaker": "Carla",
+     "startMs": 55500,
+     "endMs": 60700,
+     "text": "I've sent in the application for the outreach grant, for twelve thousand pounds."
+    },
+    {
+     "id": "s12",
+     "speaker": "Hana",
+     "startMs": 61050,
+     "endMs": 62650,
+     "text": "When do we hear?"
+    },
+    {
+     "id": "s13",
+     "speaker": "Carla",
+     "startMs": 63000,
+     "endMs": 66200,
+     "text": "March, they say, but they always say March."
+    },
+    {
+     "id": "s14",
+     "speaker": "Carla",
+     "startMs": 66550,
+     "endMs": 73350,
+     "text": "And the translation needs two more weeks, there are so many constellation names. The first of March."
+    },
+    {
+     "id": "s15",
+     "speaker": "Felix",
+     "startMs": 73700,
+     "endMs": 76900,
+     "text": "The Spanish for Triangulum is Triangulum, I believe."
+    },
+    {
+     "id": "s16",
+     "speaker": "Carla",
+     "startMs": 77250,
+     "endMs": 79650,
+     "text": "Thank you, Felix. Enjoy the tunnel."
+    },
+    {
+     "id": "s17",
+     "speaker": "Olu",
+     "startMs": 80000,
+     "endMs": 82800,
+     "text": "Hana, would you write the press note?"
+    },
+    {
+     "id": "s18",
+     "speaker": "Hana",
+     "startMs": 83150,
+     "endMs": 84750,
+     "text": "Sure, I'll write it."
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "context": "vendorDiscussion",
+   "organization": "Example City Council",
+   "recordedAt": "2026-02-24T18:30:00Z",
+   "ingestedAt": "2026-02-24T21:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Officer Lindqvist",
+     "startMs": 1200,
+     "endMs": 4800,
+     "text": "Right, I've got twenty minutes. You're the star people."
+    },
+    {
+     "id": "s2",
+     "speaker": "Olu",
+     "startMs": 5150,
+     "endMs": 6750,
+     "text": "We're the star people."
+    },
+    {
+     "id": "s3",
+     "speaker": "Officer Lindqvist",
+     "startMs": 7100,
+     "endMs": 13100,
+     "text": "The review is over, the map is open again since yesterday. You can use it."
+    },
+    {
+     "id": "s4",
+     "speaker": "Hana",
+     "startMs": 13450,
+     "endMs": 14650,
+     "text": "Oh, thank goodness."
+    },
+    {
+     "id": "s5",
+     "speaker": "Officer Lindqvist",
+     "startMs": 15000,
+     "endMs": 20600,
+     "text": "There's a ceiling, though. Five thousand requests a day, no more, until the summer."
+    },
+    {
+     "id": "s6",
+     "speaker": "Felix",
+     "startMs": 20950,
+     "endMs": 28550,
+     "text": "Five thousand is not a lot. We could store the map on the phone and ask once a week."
+    },
+    {
+     "id": "s7",
+     "speaker": "Officer Lindqvist",
+     "startMs": 28900,
+     "endMs": 32500,
+     "text": "That's your side of it. I'd be grateful, frankly."
+    },
+    {
+     "id": "s8",
+     "speaker": "Felix",
+     "startMs": 32850,
+     "endMs": 39250,
+     "text": "I'll move the star catalogue to the same idea, so nothing depends on a live service."
+    },
+    {
+     "id": "s9",
+     "speaker": "Olu",
+     "startMs": 39600,
+     "endMs": 48400,
+     "text": "I'll be honest, with all that the twentieth of March is too tight. We're moving the launch to the seventeenth of April."
+    },
+    {
+     "id": "s10",
+     "speaker": "Officer Lindqvist",
+     "startMs": 48750,
+     "endMs": 50350,
+     "text": "Does the planetarium know?"
+    },
+    {
+     "id": "s11",
+     "speaker": "Olu",
+     "startMs": 50700,
+     "endMs": 52300,
+     "text": "They're my next call."
+    },
+    {
+     "id": "s12",
+     "speaker": "Officer Lindqvist",
+     "startMs": 52650,
+     "endMs": 56650,
+     "text": "Then I won't keep you. Good luck with the clouds."
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-03-24T18:30:00Z",
+   "ingestedAt": "2026-03-24T21:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Olu",
+     "startMs": 1200,
+     "endMs": 4800,
+     "text": "Clear sky tonight, so I'll be quick, I promise."
+    },
+    {
+     "id": "s2",
+     "speaker": "Hana",
+     "startMs": 5150,
+     "endMs": 6350,
+     "text": "You never are."
+    },
+    {
+     "id": "s3",
+     "speaker": "Carla",
+     "startMs": 6700,
+     "endMs": 11500,
+     "text": "We got the grant! Not all of it. Nine thousand pounds, approved."
+    },
+    {
+     "id": "s4",
+     "speaker": "Felix",
+     "startMs": 11850,
+     "endMs": 13050,
+     "text": "Carla! That's wonderful."
+    },
+    {
+     "id": "s5",
+     "speaker": "Carla",
+     "startMs": 13400,
+     "endMs": 16200,
+     "text": "They cut the part about the telescope."
+    },
+    {
+     "id": "s6",
+     "speaker": "Carla",
+     "startMs": 16550,
+     "endMs": 23750,
+     "text": "And that pays the hosting for a year, so I'd take that worry off the list. It's covered."
+    },
+    {
+     "id": "s7",
+     "speaker": "Olu",
+     "startMs": 24100,
+     "endMs": 27300,
+     "text": "I could cry. I won't, but I could."
+    },
+    {
+     "id": "s8",
+     "speaker": "Felix",
+     "startMs": 27650,
+     "endMs": 34850,
+     "text": "Now the bad news. The crash is back. The new list broke it again on the same phones."
+    },
+    {
+     "id": "s9",
+     "speaker": "Hana",
+     "startMs": 35200,
+     "endMs": 38000,
+     "text": "My uncle told me before you did."
+    },
+    {
+     "id": "s10",
+     "speaker": "Felix",
+     "startMs": 38350,
+     "endMs": 41950,
+     "text": "So I'm reopening it, and I want another week."
+    },
+    {
+     "id": "s11",
+     "speaker": "Carla",
+     "startMs": 42300,
+     "endMs": 47500,
+     "text": "Spanish is done, by the way, all of it. Checked by my mother."
+    },
+    {
+     "id": "s12",
+     "speaker": "Olu",
+     "startMs": 47850,
+     "endMs": 52650,
+     "text": "We keep the seventeenth of April. The planetarium has printed the tickets."
+    },
+    {
+     "id": "s13",
+     "speaker": "Hana",
+     "startMs": 53000,
+     "endMs": 56600,
+     "text": "The red mode is in the beta since Sunday."
+    },
+    {
+     "id": "s14",
+     "speaker": "Felix",
+     "startMs": 56950,
+     "endMs": 59750,
+     "text": "And eleven hundred people have it now."
+    },
+    {
+     "id": "s15",
+     "speaker": "Hana",
+     "startMs": 60100,
+     "endMs": 64900,
+     "text": "I can't finish the press note, I have exams. Felix, can you?"
+    },
+    {
+     "id": "s16",
+     "speaker": "Felix",
+     "startMs": 65250,
+     "endMs": 68450,
+     "text": "I'll take the press note. It'll be short."
+    },
+    {
+     "id": "s17",
+     "speaker": "Olu",
+     "startMs": 68800,
+     "endMs": 71600,
+     "text": "Good. Now go outside, all of you."
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "entities": [
+   {
+    "ref": "e1",
+    "kind": "project",
+    "name": "Nightjar app",
+    "aliases": [
+     "the app",
+     "Nightjar"
+    ]
+   },
+   {
+    "ref": "e2",
+    "kind": "project",
+    "name": "Nightjar beta",
+    "aliases": [
+     "the beta"
+    ]
+   },
+   {
+    "ref": "e3",
+    "kind": "actionItem",
+    "name": "Offline star catalogue",
+    "aliases": [
+     "the star catalogue"
+    ]
+   },
+   {
+    "ref": "e4",
+    "kind": "system",
+    "name": "Light pollution map",
+    "aliases": [
+     "the map"
+    ]
+   },
+   {
+    "ref": "e5",
+    "kind": "person",
+    "name": "Olu Adeyemi",
+    "aliases": [
+     "Olu"
+    ]
+   },
+   {
+    "ref": "e6",
+    "kind": "person",
+    "name": "Hana Suzuki",
+    "aliases": [
+     "Hana"
+    ]
+   },
+   {
+    "ref": "e7",
+    "kind": "person",
+    "name": "Felix Braun",
+    "aliases": [
+     "Felix"
+    ]
+   },
+   {
+    "ref": "e8",
+    "kind": "person",
+    "name": "Carla Rossi",
+    "aliases": [
+     "Carla"
+    ]
+   },
+   {
+    "ref": "e9",
+    "kind": "actionItem",
+    "name": "Crash on older phones",
+    "aliases": [
+     "the crash"
+    ]
+   },
+   {
+    "ref": "e10",
+    "kind": "actionItem",
+    "name": "Spanish translation",
+    "aliases": [
+     "the translation"
+    ]
+   },
+   {
+    "ref": "e11",
+    "kind": "actionItem",
+    "name": "Press note",
+    "aliases": [
+     "the press text"
+    ]
+   },
+   {
+    "ref": "e12",
+    "kind": "actionItem",
+    "name": "Store listing",
+    "aliases": [
+     "the listing"
+    ]
+   },
+   {
+    "ref": "e13",
+    "kind": "actionItem",
+    "name": "New icon set",
+    "aliases": [
+     "the icons"
+    ]
+   },
+   {
+    "ref": "e14",
+    "kind": "decisionThread",
+    "name": "Science outreach grant",
+    "aliases": [
+     "the grant"
+    ]
+   },
+   {
+    "ref": "e15",
+    "kind": "initiative",
+    "name": "Red night mode",
+    "aliases": [
+     "the red mode"
+    ]
+   },
+   {
+    "ref": "e16",
+    "kind": "initiative",
+    "name": "Banner advertising",
+    "aliases": [
+     "ads"
+    ]
+   },
+   {
+    "ref": "e17",
+    "kind": "risk",
+    "name": "Hosting bill after launch",
+    "aliases": [
+     "the hosting cost"
+    ]
+   },
+   {
+    "ref": "e18",
+    "kind": "team",
+    "name": "Design group",
+    "aliases": [
+     "design"
+    ]
+   },
+   {
+    "ref": "e19",
+    "kind": "organization",
+    "name": "Example Planetarium",
+    "aliases": [
+     "the planetarium"
+    ]
+   },
+   {
+    "ref": "e20",
+    "kind": "organization",
+    "name": "Example City Council",
+    "aliases": [
+     "the council"
+    ]
+   }
+  ],
+  "assertions": [
+   {
+    "ref": "a1",
+    "subject": "e2",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "240",
+     "unit": "users"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-01-13",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "Two hundred and forty as of tonight"
+     }
+    ]
+   },
+   {
+    "ref": "a2",
+    "subject": "e2",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "610",
+     "unit": "users"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "six hundred and ten users"
+     }
+    ]
+   },
+   {
+    "ref": "a3",
+    "subject": "e2",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "1100",
+     "unit": "users"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "eleven hundred people have it now"
+     }
+    ]
+   },
+   {
+    "ref": "a4",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "open"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-01-13",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "it crashes on older phones"
+     }
+    ]
+   },
+   {
+    "ref": "a5",
+    "subject": "e9",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-01-13",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "it's yours, Felix"
+     }
+    ]
+   },
+   {
+    "ref": "a6",
+    "subject": "e9",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-01-31",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-01-13",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "the thirty-first of January"
+     }
+    ]
+   },
+   {
+    "ref": "a7",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "the crash is fixed"
+     }
+    ]
+   },
+   {
+    "ref": "a8",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "reopened"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "I'm reopening it"
+     }
+    ]
+   },
+   {
+    "ref": "a9",
+    "subject": "e6",
+    "predicate": "proposes",
+    "object": "e15",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-01-13",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "I want a red night mode"
+     }
+    ]
+   },
+   {
+    "ref": "a10",
+    "subject": "e15",
+    "predicate": "partOf",
+    "object": "e2",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "The red mode is in the beta since Sunday"
+     }
+    ]
+   },
+   {
+    "ref": "a11",
+    "subject": "e8",
+    "predicate": "proposes",
+    "object": "e16",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-01-13",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s16"
+      ],
+      "quote": "We could show small banner ads"
+     }
+    ]
+   },
+   {
+    "ref": "a12",
+    "subject": "e5",
+    "predicate": "opposes",
+    "object": "e16",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-01-13",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s17"
+      ],
+      "quote": "no ads"
+     }
+    ]
+   },
+   {
+    "ref": "a13",
+    "subject": "e10",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-02-15",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-01-13",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s19"
+      ],
+      "quote": "the fifteenth of February"
+     }
+    ]
+   },
+   {
+    "ref": "a14",
+    "subject": "e10",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-03-01",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "The first of March"
+     }
+    ]
+   },
+   {
+    "ref": "a15",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "Spanish is done"
+     }
+    ]
+   },
+   {
+    "ref": "a16",
+    "subject": "e19",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "180",
+     "unit": "seats"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-01-27",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "The dome holds a hundred and eighty people"
+     }
+    ]
+   },
+   {
+    "ref": "a17",
+    "subject": "e19",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "500",
+     "unit": "members"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-01-27",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "five hundred new members for the partner"
+     }
+    ]
+   },
+   {
+    "ref": "a18",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-03-20",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-01-27",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "the app launches on the twentieth of March"
+     }
+    ]
+   },
+   {
+    "ref": "a19",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-04-17",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-02-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "moving the launch to the seventeenth of April"
+     }
+    ]
+   },
+   {
+    "ref": "a20",
+    "subject": "e1",
+    "predicate": "dependsOn",
+    "object": "e4",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-01-27",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "The app gets its sky quality from the light pollution map"
+     }
+    ]
+   },
+   {
+    "ref": "a21",
+    "subject": "e20",
+    "predicate": "owns",
+    "object": "e4",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-01-27",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "we don't run that map, the council does"
+     }
+    ]
+   },
+   {
+    "ref": "a22",
+    "subject": "e20",
+    "predicate": "blocks",
+    "object": "e1",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "that blocks the app"
+     }
+    ]
+   },
+   {
+    "ref": "a23",
+    "subject": "e4",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "ready"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "externalObservation",
+    "validFrom": "2026-02-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "the map is open again since yesterday"
+     }
+    ]
+   },
+   {
+    "ref": "a24",
+    "subject": "e4",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "5000",
+     "unit": "requests"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "externalObservation",
+    "validFrom": "2026-02-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "Five thousand requests a day"
+     }
+    ]
+   },
+   {
+    "ref": "a25",
+    "subject": "e17",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "the hosting bill eats everything we have"
+     }
+    ]
+   },
+   {
+    "ref": "a26",
+    "subject": "e17",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "mitigated"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "It's covered"
+     }
+    ]
+   },
+   {
+    "ref": "a27",
+    "subject": "e14",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "12000",
+     "unit": "GBP"
+    },
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-02-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "twelve thousand pounds"
+     }
+    ]
+   },
+   {
+    "ref": "a28",
+    "subject": "e14",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "9000",
+     "unit": "GBP"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "Nine thousand pounds, approved"
+     }
+    ]
+   },
+   {
+    "ref": "a29",
+    "subject": "e14",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "approved"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "We got the grant"
+     }
+    ]
+   },
+   {
+    "ref": "a30",
+    "subject": "e11",
+    "predicate": "assignedTo",
+    "object": "e6",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s18"
+      ],
+      "quote": "I'll write it"
+     }
+    ]
+   },
+   {
+    "ref": "a31",
+    "subject": "e11",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s16"
+      ],
+      "quote": "I'll take the press note"
+     }
+    ]
+   },
+   {
+    "ref": "a32",
+    "subject": "e3",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-24",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "I'll move the star catalogue to the same idea"
+     }
+    ]
+   }
+  ],
+  "mustNotAssert": [
+   {
+    "segmentIDs": [
+     "s8"
+    ],
+    "source": "m3",
+    "quote": "only to know which colours to use",
+    "subject": "e18",
+    "predicate": "blocks",
+    "object": "e1",
+    "reason": "The design group only asked which colours to use."
+   },
+   {
+    "segmentIDs": [
+     "s7"
+    ],
+    "source": "m2",
+    "quote": "the app launches on the twentieth of March",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": "2026-03-20",
+    "reason": "The launch moved to April.",
+    "keys": [
+     "twentieth of March",
+     "20 March",
+     "March 20",
+     "20th of March",
+     "March 20th",
+     "2026-03-20"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s2"
+    ],
+    "source": "m3",
+    "quote": "the crash is fixed",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": "completed",
+    "reason": "It came back and was reopened."
+   },
+   {
+    "segmentIDs": [
+     "s11"
+    ],
+    "source": "m3",
+    "quote": "twelve thousand pounds",
+    "subject": "e14",
+    "predicate": "reportsMetric",
+    "value": "12000 GBP",
+    "reason": "That was the amount applied for.",
+    "keys": [
+     "twelve thousand",
+     "12,000",
+     "12000",
+     "12k",
+     "12.000"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s10"
+    ],
+    "source": "m2",
+    "quote": "five hundred new members for the partner",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": "500 members",
+    "reason": "The planetarium repeated what another partner told it."
+   },
+   {
+    "segmentIDs": [
+     "s18"
+    ],
+    "source": "m3",
+    "quote": "I'll write it",
+    "subject": "e11",
+    "predicate": "assignedTo",
+    "object": "e6",
+    "reason": "Hana handed the press note to Felix."
+   }
+  ],
+  "mustNotMerge": []
+ }
+}

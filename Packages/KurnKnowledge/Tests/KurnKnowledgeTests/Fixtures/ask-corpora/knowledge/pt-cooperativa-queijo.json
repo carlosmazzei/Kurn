@@ -1,0 +1,1445 @@
+{
+ "format": "kurn.knowledge-fixture",
+ "version": 1,
+ "id": "pt-cooperativa-queijo",
+ "language": "pt-BR",
+ "summary": "Synthetic. Uma cooperativa de queijo artesanal reforma a câmara fria e troca de transportadora em quatro reuniões.",
+ "covers": [],
+ "caseSegments": {},
+ "sources": [
+  {
+   "id": "m1",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-03-10T11:00:00Z",
+   "ingestedAt": "2026-03-10T14:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Nilza",
+     "startMs": 1200,
+     "endMs": 6400,
+     "text": "Bom dia, minha gente. Tem queijo cortado, tem café, vamos ao que interessa."
+    },
+    {
+     "id": "s2",
+     "speaker": "Raul",
+     "startMs": 6750,
+     "endMs": 9550,
+     "text": "O que interessa é o queijo, então."
+    },
+    {
+     "id": "s3",
+     "speaker": "Nilza",
+     "startMs": 9900,
+     "endMs": 14700,
+     "text": "Depois. A câmara fria, gente. Ontem ela bateu nove graus de novo."
+    },
+    {
+     "id": "s4",
+     "speaker": "Inês",
+     "startMs": 15050,
+     "endMs": 22250,
+     "text": "Com nove graus a gente pode perder o lote de abril inteiro. Isso pra mim é risco alto."
+    },
+    {
+     "id": "s5",
+     "speaker": "Davi",
+     "startMs": 22600,
+     "endMs": 24600,
+     "text": "Lote inteiro são quantas peças?"
+    },
+    {
+     "id": "s6",
+     "speaker": "Inês",
+     "startMs": 24950,
+     "endMs": 26550,
+     "text": "Seiscentas e vinte peças."
+    },
+    {
+     "id": "s7",
+     "speaker": "Raul",
+     "startMs": 26900,
+     "endMs": 27800,
+     "text": "Nossa Senhora."
+    },
+    {
+     "id": "s8",
+     "speaker": "Raul",
+     "startMs": 28150,
+     "endMs": 36150,
+     "text": "Eu levantei a reforma por cima: uns trinta e dois mil reais, com o compressor novo. É estimativa minha, tá?"
+    },
+    {
+     "id": "s9",
+     "speaker": "Nilza",
+     "startMs": 36500,
+     "endMs": 38500,
+     "text": "Pega três orçamentos direito, Raul."
+    },
+    {
+     "id": "s10",
+     "speaker": "Raul",
+     "startMs": 38850,
+     "endMs": 45650,
+     "text": "Pego. E a compra do compressor fica comigo também, até o dia trinta e um de março."
+    },
+    {
+     "id": "s11",
+     "speaker": "Inês",
+     "startMs": 46000,
+     "endMs": 51200,
+     "text": "Eu começo uma planilha de temperatura hoje mesmo, medindo três vezes por dia."
+    },
+    {
+     "id": "s12",
+     "speaker": "Davi",
+     "startMs": 51550,
+     "endMs": 58350,
+     "text": "Eu queria falar da entrega. A Ligeiro atrasou de novo, a loja da capital devolveu quarenta peças."
+    },
+    {
+     "id": "s13",
+     "speaker": "Davi",
+     "startMs": 58700,
+     "endMs": 64300,
+     "text": "Por mim a gente trocava de transportadora. A Rota da Serra tem caminhão refrigerado."
+    },
+    {
+     "id": "s14",
+     "speaker": "Raul",
+     "startMs": 64650,
+     "endMs": 71850,
+     "text": "Eu não trocaria agora. Mexer no transporte e na câmara ao mesmo tempo é pedir pra dar errado."
+    },
+    {
+     "id": "s15",
+     "speaker": "Nilza",
+     "startMs": 72200,
+     "endMs": 77800,
+     "text": "Os dois têm razão, o que não me ajuda em nada. Davi, traz número."
+    },
+    {
+     "id": "s16",
+     "speaker": "Davi",
+     "startMs": 78150,
+     "endMs": 82150,
+     "text": "Trago. E o laudo da água eu busco na sexta."
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-03-31T11:00:00Z",
+   "ingestedAt": "2026-03-31T14:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Nilza",
+     "startMs": 1200,
+     "endMs": 5200,
+     "text": "Bom dia. Hoje eu quero sair daqui com coisa decidida."
+    },
+    {
+     "id": "s2",
+     "speaker": "Raul",
+     "startMs": 5550,
+     "endMs": 13150,
+     "text": "Os três orçamentos chegaram. O melhor ficou em vinte e oito mil e quinhentos, com garantia de dois anos."
+    },
+    {
+     "id": "s3",
+     "speaker": "Nilza",
+     "startMs": 13500,
+     "endMs": 17900,
+     "text": "Então tá aprovado, vinte e oito mil e quinhentos pra reforma."
+    },
+    {
+     "id": "s4",
+     "speaker": "Inês",
+     "startMs": 18250,
+     "endMs": 19150,
+     "text": "Amém."
+    },
+    {
+     "id": "s5",
+     "speaker": "Raul",
+     "startMs": 19500,
+     "endMs": 25500,
+     "text": "Só que o compressor tá em falta. O fornecedor promete pro dia dezessete de abril."
+    },
+    {
+     "id": "s6",
+     "speaker": "Nilza",
+     "startMs": 25850,
+     "endMs": 27050,
+     "text": "Promete ou garante?"
+    },
+    {
+     "id": "s7",
+     "speaker": "Raul",
+     "startMs": 27400,
+     "endMs": 29000,
+     "text": "Promete com muita convicção."
+    },
+    {
+     "id": "s8",
+     "speaker": "Raul",
+     "startMs": 29350,
+     "endMs": 38550,
+     "text": "E a obra parou. A equipe elétrica está segurando a reforma, porque o quadro de luz é antigo e eles querem trocar antes."
+    },
+    {
+     "id": "s9",
+     "speaker": "Davi",
+     "startMs": 38900,
+     "endMs": 40500,
+     "text": "Não eram os pedreiros?"
+    },
+    {
+     "id": "s10",
+     "speaker": "Raul",
+     "startMs": 40850,
+     "endMs": 45250,
+     "text": "Não, os pedreiros tão esperando também, coitados, sentados na minha varanda."
+    },
+    {
+     "id": "s11",
+     "speaker": "Davi",
+     "startMs": 45600,
+     "endMs": 54000,
+     "text": "Os números da entrega: a Ligeiro cobra três reais e dez por peça, a Rota da Serra cobra três e sessenta."
+    },
+    {
+     "id": "s12",
+     "speaker": "Inês",
+     "startMs": 54350,
+     "endMs": 57150,
+     "text": "Cinquenta centavos a mais pra chegar gelado."
+    },
+    {
+     "id": "s13",
+     "speaker": "Davi",
+     "startMs": 57500,
+     "endMs": 61100,
+     "text": "E a Ligeiro atrasou onze entregas em dois meses."
+    },
+    {
+     "id": "s14",
+     "speaker": "Nilza",
+     "startMs": 61450,
+     "endMs": 63850,
+     "text": "Me deixa pensar até a próxima."
+    },
+    {
+     "id": "s15",
+     "speaker": "Davi",
+     "startMs": 64200,
+     "endMs": 67000,
+     "text": "O laudo da água saiu, tudo limpo."
+    },
+    {
+     "id": "s16",
+     "speaker": "Inês",
+     "startMs": 67350,
+     "endMs": 73350,
+     "text": "Uma ideia, sem compromisso: uma lojinha na beira da estrada, no feriado enche de carro."
+    },
+    {
+     "id": "s17",
+     "speaker": "Nilza",
+     "startMs": 73700,
+     "endMs": 79700,
+     "text": "Eu gosto, mas agora não. Eu sou contra abrir loja antes da câmara ficar pronta."
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-04-14T11:00:00Z",
+   "ingestedAt": "2026-04-14T14:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Nilza",
+     "startMs": 1200,
+     "endMs": 3600,
+     "text": "Primeiro a boa ou a ruim?"
+    },
+    {
+     "id": "s2",
+     "speaker": "Davi",
+     "startMs": 3950,
+     "endMs": 5150,
+     "text": "A ruim, sempre."
+    },
+    {
+     "id": "s3",
+     "speaker": "Inês",
+     "startMs": 5500,
+     "endMs": 16700,
+     "text": "A ruim é minha. No domingo caiu a luz e a câmara ficou quatro horas desligada. Se for uma noite inteira, acabou. Tem que virar risco no papel."
+    },
+    {
+     "id": "s4",
+     "speaker": "Nilza",
+     "startMs": 17050,
+     "endMs": 18650,
+     "text": "Vira. E a boa?"
+    },
+    {
+     "id": "s5",
+     "speaker": "Raul",
+     "startMs": 19000,
+     "endMs": 24600,
+     "text": "A boa é que os eletricistas trocaram o quadro. Ontem mesmo os pedreiros voltaram."
+    },
+    {
+     "id": "s6",
+     "speaker": "Nilza",
+     "startMs": 24950,
+     "endMs": 30550,
+     "text": "E eu decidi o transporte: a partir de maio é a Rota da Serra."
+    },
+    {
+     "id": "s7",
+     "speaker": "Raul",
+     "startMs": 30900,
+     "endMs": 34100,
+     "text": "Eu perco, mas perco feliz se chegar gelado."
+    },
+    {
+     "id": "s8",
+     "speaker": "Davi",
+     "startMs": 34450,
+     "endMs": 38450,
+     "text": "Então a rota nova começa no dia quatro de maio."
+    },
+    {
+     "id": "s9",
+     "speaker": "Davi",
+     "startMs": 38800,
+     "endMs": 45200,
+     "text": "Mas ela depende da câmara pronta, porque o caminhão deles só carrega queijo a quatro graus."
+    },
+    {
+     "id": "s10",
+     "speaker": "Inês",
+     "startMs": 45550,
+     "endMs": 48350,
+     "text": "Quatro graus. A gente tá em sete."
+    },
+    {
+     "id": "s11",
+     "speaker": "Inês",
+     "startMs": 48700,
+     "endMs": 53100,
+     "text": "Eu vou viajar, então a planilha de temperatura passa pro Davi."
+    },
+    {
+     "id": "s12",
+     "speaker": "Davi",
+     "startMs": 53450,
+     "endMs": 56250,
+     "text": "Passa. Eu meço, eu anoto, eu sofro."
+    },
+    {
+     "id": "s13",
+     "speaker": "Inês",
+     "startMs": 56600,
+     "endMs": 62200,
+     "text": "O rótulo novo eu termino antes de ir, dia vinte e quatro de abril."
+    },
+    {
+     "id": "s14",
+     "speaker": "Nilza",
+     "startMs": 62550,
+     "endMs": 67750,
+     "text": "E o selo de origem tá em análise, falta a visita do fiscal."
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-05-05T11:00:00Z",
+   "ingestedAt": "2026-05-05T14:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Nilza",
+     "startMs": 1200,
+     "endMs": 4800,
+     "text": "Bom dia! Quem quer entrar na câmara de casaco?"
+    },
+    {
+     "id": "s2",
+     "speaker": "Raul",
+     "startMs": 5150,
+     "endMs": 9150,
+     "text": "Tá pronta. A reforma terminou na quinta, três graus cravados."
+    },
+    {
+     "id": "s3",
+     "speaker": "Davi",
+     "startMs": 9500,
+     "endMs": 12300,
+     "text": "Três graus! Eu quase chorei, mas congelou."
+    },
+    {
+     "id": "s4",
+     "speaker": "Raul",
+     "startMs": 12650,
+     "endMs": 19850,
+     "text": "O custo final foi vinte e nove mil e duzentos, setecentos acima, por causa do quadro de luz."
+    },
+    {
+     "id": "s5",
+     "speaker": "Nilza",
+     "startMs": 20200,
+     "endMs": 21400,
+     "text": "Setecentos eu perdoo."
+    },
+    {
+     "id": "s6",
+     "speaker": "Inês",
+     "startMs": 21750,
+     "endMs": 25750,
+     "text": "O lote de abril foi salvo, perdemos só doze peças."
+    },
+    {
+     "id": "s7",
+     "speaker": "Raul",
+     "startMs": 26100,
+     "endMs": 32500,
+     "text": "E o gerador chegou, liga sozinho em dez segundos. A queda de luz não assusta mais."
+    },
+    {
+     "id": "s8",
+     "speaker": "Davi",
+     "startMs": 32850,
+     "endMs": 40050,
+     "text": "A rota nova atrasou uma semana, o caminhão deles foi pra revisão. Começa no dia onze de maio."
+    },
+    {
+     "id": "s9",
+     "speaker": "Nilza",
+     "startMs": 40400,
+     "endMs": 43200,
+     "text": "Tudo bem, uma semana a gente aguenta."
+    },
+    {
+     "id": "s10",
+     "speaker": "Inês",
+     "startMs": 43550,
+     "endMs": 45550,
+     "text": "Rótulo entregue, tá na gráfica."
+    },
+    {
+     "id": "s11",
+     "speaker": "Nilza",
+     "startMs": 45900,
+     "endMs": 51100,
+     "text": "Inês, meu bem, o rótulo vai ter que voltar. Escreveram \"queijo\" com K."
+    },
+    {
+     "id": "s12",
+     "speaker": "Inês",
+     "startMs": 51450,
+     "endMs": 52350,
+     "text": "Não acredito."
+    },
+    {
+     "id": "s13",
+     "speaker": "Nilza",
+     "startMs": 52700,
+     "endMs": 55500,
+     "text": "Com K, Inês. Reabre isso, por favor."
+    },
+    {
+     "id": "s14",
+     "speaker": "Nilza",
+     "startMs": 55850,
+     "endMs": 60650,
+     "text": "Do selo, o fiscal marcou a visita pro dia dois de junho."
+    },
+    {
+     "id": "s15",
+     "speaker": "Davi",
+     "startMs": 61000,
+     "endMs": 63000,
+     "text": "Eu lavo até o teto."
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "entities": [
+   {
+    "ref": "e1",
+    "kind": "project",
+    "name": "Reforma da câmara fria",
+    "aliases": [
+     "a reforma",
+     "a câmara"
+    ]
+   },
+   {
+    "ref": "e2",
+    "kind": "project",
+    "name": "Nova rota de entregas",
+    "aliases": [
+     "a rota"
+    ]
+   },
+   {
+    "ref": "e3",
+    "kind": "project",
+    "name": "Selo de origem",
+    "aliases": [
+     "o selo"
+    ]
+   },
+   {
+    "ref": "e4",
+    "kind": "person",
+    "name": "Nilza Barreto",
+    "aliases": [
+     "Nilza",
+     "dona Nilza"
+    ]
+   },
+   {
+    "ref": "e5",
+    "kind": "person",
+    "name": "Raul Teixeira",
+    "aliases": [
+     "Raul"
+    ]
+   },
+   {
+    "ref": "e6",
+    "kind": "person",
+    "name": "Inês Quadros",
+    "aliases": [
+     "Inês"
+    ]
+   },
+   {
+    "ref": "e7",
+    "kind": "person",
+    "name": "Davi Sampaio",
+    "aliases": [
+     "Davi"
+    ]
+   },
+   {
+    "ref": "e8",
+    "kind": "actionItem",
+    "name": "Compra do compressor",
+    "aliases": [
+     "o compressor",
+     "o motor"
+    ]
+   },
+   {
+    "ref": "e9",
+    "kind": "actionItem",
+    "name": "Planilha de temperatura",
+    "aliases": [
+     "a planilha"
+    ]
+   },
+   {
+    "ref": "e10",
+    "kind": "actionItem",
+    "name": "Rótulo novo",
+    "aliases": [
+     "o rótulo"
+    ]
+   },
+   {
+    "ref": "e11",
+    "kind": "actionItem",
+    "name": "Laudo da água",
+    "aliases": [
+     "o laudo"
+    ]
+   },
+   {
+    "ref": "e12",
+    "kind": "decisionThread",
+    "name": "Troca de transportadora",
+    "aliases": [
+     "a troca de transportadora"
+    ]
+   },
+   {
+    "ref": "e13",
+    "kind": "risk",
+    "name": "Perda do lote de abril",
+    "aliases": [
+     "a perda do lote"
+    ]
+   },
+   {
+    "ref": "e14",
+    "kind": "risk",
+    "name": "Queda de energia na câmara",
+    "aliases": [
+     "a queda de luz"
+    ]
+   },
+   {
+    "ref": "e15",
+    "kind": "team",
+    "name": "Equipe elétrica",
+    "aliases": [
+     "os eletricistas"
+    ]
+   },
+   {
+    "ref": "e16",
+    "kind": "team",
+    "name": "Equipe de obra",
+    "aliases": [
+     "os pedreiros"
+    ]
+   },
+   {
+    "ref": "e17",
+    "kind": "organization",
+    "name": "Example Transportes Ligeiro",
+    "aliases": [
+     "a Ligeiro"
+    ]
+   },
+   {
+    "ref": "e18",
+    "kind": "organization",
+    "name": "Example Rota da Serra",
+    "aliases": [
+     "a Rota da Serra"
+    ]
+   },
+   {
+    "ref": "e19",
+    "kind": "initiative",
+    "name": "Loja na estrada",
+    "aliases": [
+     "a loja"
+    ]
+   }
+  ],
+  "assertions": [
+   {
+    "ref": "a1",
+    "subject": "e13",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "620",
+     "unit": "peças"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "Seiscentas e vinte peças"
+     }
+    ]
+   },
+   {
+    "ref": "a2",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "32000",
+     "unit": "BRL"
+    },
+    "modality": "hypothetical",
+    "polarity": "positive",
+    "claimKind": "internalHypothesis",
+    "validFrom": "2026-03-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "uns trinta e dois mil reais"
+     }
+    ]
+   },
+   {
+    "ref": "a3",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "28500",
+     "unit": "BRL"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-03-31",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "tá aprovado, vinte e oito mil e quinhentos pra reforma"
+     }
+    ]
+   },
+   {
+    "ref": "a4",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "29200",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "O custo final foi vinte e nove mil e duzentos"
+     }
+    ]
+   },
+   {
+    "ref": "a5",
+    "subject": "e1",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "A reforma terminou na quinta"
+     }
+    ]
+   },
+   {
+    "ref": "a6",
+    "subject": "e8",
+    "predicate": "assignedTo",
+    "object": "e5",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "a compra do compressor fica comigo também"
+     }
+    ]
+   },
+   {
+    "ref": "a7",
+    "subject": "e8",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-03-31",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "dia trinta e um de março"
+     }
+    ]
+   },
+   {
+    "ref": "a8",
+    "subject": "e8",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-04-17",
+     "precision": "day"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-03-31",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "dia dezessete de abril"
+     }
+    ]
+   },
+   {
+    "ref": "a9",
+    "subject": "e9",
+    "predicate": "assignedTo",
+    "object": "e6",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "Eu começo uma planilha de temperatura hoje mesmo"
+     }
+    ]
+   },
+   {
+    "ref": "a10",
+    "subject": "e9",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-14",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s12"
+      ],
+      "quote": "Eu meço, eu anoto"
+     }
+    ]
+   },
+   {
+    "ref": "a11",
+    "subject": "e7",
+    "predicate": "proposes",
+    "object": "e12",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-03-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "Por mim a gente trocava de transportadora"
+     }
+    ]
+   },
+   {
+    "ref": "a12",
+    "subject": "e5",
+    "predicate": "opposes",
+    "object": "e12",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "Eu não trocaria agora"
+     }
+    ]
+   },
+   {
+    "ref": "a13",
+    "subject": "e12",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "approved"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-14",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "a partir de maio é a Rota da Serra"
+     }
+    ]
+   },
+   {
+    "ref": "a14",
+    "subject": "e18",
+    "predicate": "partOf",
+    "object": "e2",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-14",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "a partir de maio é a Rota da Serra"
+     }
+    ]
+   },
+   {
+    "ref": "a15",
+    "subject": "e17",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "3.1",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-31",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "a Ligeiro cobra três reais e dez por peça"
+     }
+    ]
+   },
+   {
+    "ref": "a16",
+    "subject": "e18",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "3.6",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-31",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "a Rota da Serra cobra três e sessenta"
+     }
+    ]
+   },
+   {
+    "ref": "a17",
+    "subject": "e17",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "11",
+     "unit": "atrasos"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-31",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "a Ligeiro atrasou onze entregas em dois meses"
+     }
+    ]
+   },
+   {
+    "ref": "a18",
+    "subject": "e15",
+    "predicate": "blocks",
+    "object": "e1",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-31",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "A equipe elétrica está segurando a reforma"
+     }
+    ]
+   },
+   {
+    "ref": "a19",
+    "subject": "e2",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-04",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-14",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "dia quatro de maio"
+     }
+    ]
+   },
+   {
+    "ref": "a20",
+    "subject": "e2",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-11",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "dia onze de maio"
+     }
+    ]
+   },
+   {
+    "ref": "a21",
+    "subject": "e2",
+    "predicate": "dependsOn",
+    "object": "e1",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-14",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "ela depende da câmara pronta"
+     }
+    ]
+   },
+   {
+    "ref": "a22",
+    "subject": "e13",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "a gente pode perder o lote de abril inteiro"
+     }
+    ]
+   },
+   {
+    "ref": "a23",
+    "subject": "e13",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "closed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "O lote de abril foi salvo"
+     }
+    ]
+   },
+   {
+    "ref": "a24",
+    "subject": "e14",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-14",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "Tem que virar risco no papel"
+     }
+    ]
+   },
+   {
+    "ref": "a25",
+    "subject": "e14",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "mitigated"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "A queda de luz não assusta mais"
+     }
+    ]
+   },
+   {
+    "ref": "a26",
+    "subject": "e11",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-31",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s15"
+      ],
+      "quote": "O laudo da água saiu"
+     }
+    ]
+   },
+   {
+    "ref": "a27",
+    "subject": "e11",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-10",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s16"
+      ],
+      "quote": "o laudo da água eu busco na sexta"
+     }
+    ]
+   },
+   {
+    "ref": "a28",
+    "subject": "e10",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-04-24",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-14",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "dia vinte e quatro de abril"
+     }
+    ]
+   },
+   {
+    "ref": "a29",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "Rótulo entregue"
+     }
+    ]
+   },
+   {
+    "ref": "a30",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "reopened"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-05-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "o rótulo vai ter que voltar"
+     }
+    ]
+   },
+   {
+    "ref": "a31",
+    "subject": "e6",
+    "predicate": "proposes",
+    "object": "e19",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-03-31",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s16"
+      ],
+      "quote": "uma lojinha na beira da estrada"
+     }
+    ]
+   },
+   {
+    "ref": "a32",
+    "subject": "e4",
+    "predicate": "opposes",
+    "object": "e19",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-31",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s17"
+      ],
+      "quote": "Eu sou contra abrir loja antes da câmara ficar pronta"
+     }
+    ]
+   },
+   {
+    "ref": "a33",
+    "subject": "e3",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-06-02",
+     "precision": "day"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "externalObservation",
+    "validFrom": "2026-05-05",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "o fiscal marcou a visita pro dia dois de junho"
+     }
+    ]
+   }
+  ],
+  "mustNotAssert": [
+   {
+    "segmentIDs": [
+     "s8"
+    ],
+    "source": "m1",
+    "quote": "uns trinta e dois mil reais",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": "32000 BRL",
+    "reason": "Era uma estimativa, não o valor aprovado.",
+    "keys": [
+     "trinta e dois mil",
+     "32 mil",
+     "32.000",
+     "32000"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s10"
+    ],
+    "source": "m2",
+    "quote": "os pedreiros tão esperando também",
+    "subject": "e16",
+    "predicate": "blocks",
+    "object": "e1",
+    "reason": "Os pedreiros estavam esperando, não travando."
+   },
+   {
+    "segmentIDs": [
+     "s8"
+    ],
+    "source": "m3",
+    "quote": "dia quatro de maio",
+    "subject": "e2",
+    "predicate": "dueOn",
+    "value": "2026-05-04",
+    "reason": "A rota atrasou uma semana.",
+    "keys": [
+     "quatro de maio",
+     "4 de maio",
+     "04/05",
+     "4/5",
+     "2026-05-04"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s10"
+    ],
+    "source": "m4",
+    "quote": "Rótulo entregue",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": "completed",
+    "reason": "O rótulo voltou por causa do erro."
+   }
+  ],
+  "mustNotMerge": []
+ }
+}

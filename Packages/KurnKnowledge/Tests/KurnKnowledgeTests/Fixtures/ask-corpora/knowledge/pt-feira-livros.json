@@ -1,0 +1,1754 @@
+{
+ "format": "kurn.knowledge-fixture",
+ "version": 1,
+ "id": "pt-feira-livros",
+ "language": "pt-BR",
+ "summary": "Synthetic. Uma associação de bairro organiza uma feira de livros em seis reuniões, com a prefeitura e uma gráfica.",
+ "covers": [],
+ "caseSegments": {},
+ "sources": [
+  {
+   "id": "m1",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-02-04T22:00:00Z",
+   "ingestedAt": "2026-02-05T01:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Helena",
+     "startMs": 1200,
+     "endMs": 9200,
+     "text": "Gente, vamos começar? O café tá ali, o bolo é da dona Zefa, comam antes que o Caio coma tudo."
+    },
+    {
+     "id": "s2",
+     "speaker": "Caio",
+     "startMs": 9550,
+     "endMs": 12750,
+     "text": "Eu comi um pedaço só. Um pedaço grande."
+    },
+    {
+     "id": "s3",
+     "speaker": "Helena",
+     "startMs": 13100,
+     "endMs": 19500,
+     "text": "Bom. Feira do livro. Ano passado foi na raça, este ano eu queria que fosse organizado."
+    },
+    {
+     "id": "s4",
+     "speaker": "Dandara",
+     "startMs": 19850,
+     "endMs": 24250,
+     "text": "Ano passado choveu em cima dos livros infantis, né, pra lembrar."
+    },
+    {
+     "id": "s5",
+     "speaker": "Otávio",
+     "startMs": 24600,
+     "endMs": 32200,
+     "text": "Pois é, a chuva é o maior risco que a gente tem. Eu anotaria isso como a primeira coisa."
+    },
+    {
+     "id": "s6",
+     "speaker": "Helena",
+     "startMs": 32550,
+     "endMs": 33450,
+     "text": "Tá anotado."
+    },
+    {
+     "id": "s7",
+     "speaker": "Helena",
+     "startMs": 33800,
+     "endMs": 39400,
+     "text": "De dinheiro, eu pedi quinze mil reais pra prefeitura. Pedi, hein, ninguém respondeu ainda."
+    },
+    {
+     "id": "s8",
+     "speaker": "Bia",
+     "startMs": 39750,
+     "endMs": 42950,
+     "text": "E o que dá pra fazer com quinze?"
+    },
+    {
+     "id": "s9",
+     "speaker": "Helena",
+     "startMs": 43300,
+     "endMs": 46500,
+     "text": "Barraca, som, cartaz e um pouquinho pro lanche."
+    },
+    {
+     "id": "s10",
+     "speaker": "Helena",
+     "startMs": 46850,
+     "endMs": 52450,
+     "text": "Minha ideia é fazer no dia vinte e cinco de abril, que é sábado."
+    },
+    {
+     "id": "s11",
+     "speaker": "Caio",
+     "startMs": 52800,
+     "endMs": 55200,
+     "text": "É feriado perto, muita gente viaja."
+    },
+    {
+     "id": "s12",
+     "speaker": "Helena",
+     "startMs": 55550,
+     "endMs": 60350,
+     "text": "Então, deixa eu ver com a prefeitura se a praça tá livre."
+    },
+    {
+     "id": "s13",
+     "speaker": "Helena",
+     "startMs": 60700,
+     "endMs": 62700,
+     "text": "Caio, você cuida do alvará?"
+    },
+    {
+     "id": "s14",
+     "speaker": "Caio",
+     "startMs": 63050,
+     "endMs": 66650,
+     "text": "Cuido. Dou entrada até o dia vinte de fevereiro."
+    },
+    {
+     "id": "s15",
+     "speaker": "Bia",
+     "startMs": 67000,
+     "endMs": 72200,
+     "text": "O cartaz eu faço, já tenho até uma ideia com um gato lendo."
+    },
+    {
+     "id": "s16",
+     "speaker": "Dandara",
+     "startMs": 72550,
+     "endMs": 74550,
+     "text": "Gato lendo vende qualquer coisa."
+    },
+    {
+     "id": "s17",
+     "speaker": "Bia",
+     "startMs": 74900,
+     "endMs": 77300,
+     "text": "Entrego no dia dez de março."
+    },
+    {
+     "id": "s18",
+     "speaker": "Caio",
+     "startMs": 77650,
+     "endMs": 82450,
+     "text": "E se a gente vendesse cerveja? Ia ajudar a pagar a conta."
+    },
+    {
+     "id": "s19",
+     "speaker": "Dandara",
+     "startMs": 82800,
+     "endMs": 86800,
+     "text": "Eu sou contra vender cerveja. É feira com criança, Caio."
+    },
+    {
+     "id": "s20",
+     "speaker": "Caio",
+     "startMs": 87150,
+     "endMs": 90350,
+     "text": "Tá bom, tá bom, foi só uma ideia."
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-02-18T22:00:00Z",
+   "ingestedAt": "2026-02-19T01:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Helena",
+     "startMs": 1200,
+     "endMs": 6000,
+     "text": "Boa noite. O Otávio avisou que vem mais tarde, o ônibus quebrou."
+    },
+    {
+     "id": "s2",
+     "speaker": "Helena",
+     "startMs": 6350,
+     "endMs": 10750,
+     "text": "Notícia: a prefeitura aprovou, mas foram onze mil reais, não quinze."
+    },
+    {
+     "id": "s3",
+     "speaker": "Bia",
+     "startMs": 11100,
+     "endMs": 12700,
+     "text": "Já é alguma coisa."
+    },
+    {
+     "id": "s4",
+     "speaker": "Helena",
+     "startMs": 13050,
+     "endMs": 16250,
+     "text": "É, só que o lanche vai ser bolacha."
+    },
+    {
+     "id": "s5",
+     "speaker": "Caio",
+     "startMs": 16600,
+     "endMs": 21800,
+     "text": "O alvará eu já dei entrada, tá protocolado, saiu até um dia antes."
+    },
+    {
+     "id": "s6",
+     "speaker": "Dandara",
+     "startMs": 22150,
+     "endMs": 23050,
+     "text": "Olha ele."
+    },
+    {
+     "id": "s7",
+     "speaker": "Dandara",
+     "startMs": 23400,
+     "endMs": 28200,
+     "text": "O som deixa comigo, meu primo aluga por oitocentos reais o dia."
+    },
+    {
+     "id": "s8",
+     "speaker": "Dandara",
+     "startMs": 28550,
+     "endMs": 30950,
+     "text": "Oitocentos com a montagem, eu confirmei."
+    },
+    {
+     "id": "s9",
+     "speaker": "Bia",
+     "startMs": 31300,
+     "endMs": 39700,
+     "text": "E a inscrição dos expositores? No ano passado foi por telefone e foi um horror. Eu queria fazer um site simples."
+    },
+    {
+     "id": "s10",
+     "speaker": "Helena",
+     "startMs": 40050,
+     "endMs": 42450,
+     "text": "Você dá conta, com o cartaz?"
+    },
+    {
+     "id": "s11",
+     "speaker": "Bia",
+     "startMs": 42800,
+     "endMs": 45200,
+     "text": "Dou, eu faço o site também."
+    },
+    {
+     "id": "s12",
+     "speaker": "Bia",
+     "startMs": 45550,
+     "endMs": 53950,
+     "text": "Só que o site só pode abrir depois que a data estiver fechada, senão o povo se inscreve pro dia errado."
+    },
+    {
+     "id": "s13",
+     "speaker": "Caio",
+     "startMs": 54300,
+     "endMs": 55200,
+     "text": "Faz sentido."
+    },
+    {
+     "id": "s14",
+     "speaker": "Otávio",
+     "startMs": 55550,
+     "endMs": 60750,
+     "text": "Cheguei, desculpa. Olha, eu queria propor uma oficina de encadernação, eu mesmo dou."
+    },
+    {
+     "id": "s15",
+     "speaker": "Helena",
+     "startMs": 61100,
+     "endMs": 62700,
+     "text": "Que lindo, seu Otávio."
+    },
+    {
+     "id": "s16",
+     "speaker": "Bia",
+     "startMs": 63050,
+     "endMs": 66250,
+     "text": "Eu vou ser a primeira a me inscrever."
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "context": "vendorDiscussion",
+   "organization": "Example Prefeitura",
+   "recordedAt": "2026-03-04T17:00:00Z",
+   "ingestedAt": "2026-03-04T20:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Fiscal Moura",
+     "startMs": 1200,
+     "endMs": 6000,
+     "text": "Boa tarde. Eu tô com o processo de vocês aqui na mão."
+    },
+    {
+     "id": "s2",
+     "speaker": "Helena",
+     "startMs": 6350,
+     "endMs": 9150,
+     "text": "Que bom. A gente tá meio ansiosa."
+    },
+    {
+     "id": "s3",
+     "speaker": "Fiscal Moura",
+     "startMs": 9500,
+     "endMs": 18300,
+     "text": "O alvará tá certo no que é nosso. Quem está travando a feira são os bombeiros, que ainda não vistoriaram a praça."
+    },
+    {
+     "id": "s4",
+     "speaker": "Caio",
+     "startMs": 18650,
+     "endMs": 19850,
+     "text": "E isso demora?"
+    },
+    {
+     "id": "s5",
+     "speaker": "Fiscal Moura",
+     "startMs": 20200,
+     "endMs": 24600,
+     "text": "Depende deles. Eu diria umas três semanas, mas não me cobrem."
+    },
+    {
+     "id": "s6",
+     "speaker": "Fiscal Moura",
+     "startMs": 24950,
+     "endMs": 31750,
+     "text": "A equipe de vigilância até ligou pra saber da feira, mas com eles não tem pendência nenhuma."
+    },
+    {
+     "id": "s7",
+     "speaker": "Fiscal Moura",
+     "startMs": 32100,
+     "endMs": 39300,
+     "text": "Agora, dia vinte e cinco de abril a praça tá ocupada, tem corrida. Posso oferecer nove de maio."
+    },
+    {
+     "id": "s8",
+     "speaker": "Helena",
+     "startMs": 39650,
+     "endMs": 46450,
+     "text": "Nove de maio, véspera do dia das mães. Fechado, a feira fica pro dia nove de maio."
+    },
+    {
+     "id": "s9",
+     "speaker": "Caio",
+     "startMs": 46800,
+     "endMs": 49200,
+     "text": "Minha mãe vai adorar ganhar livro."
+    },
+    {
+     "id": "s10",
+     "speaker": "Fiscal Moura",
+     "startMs": 49550,
+     "endMs": 56350,
+     "text": "No ano passado passaram umas duas mil pessoas por lá, pelo que o pessoal da guarda contou."
+    },
+    {
+     "id": "s11",
+     "speaker": "Helena",
+     "startMs": 56700,
+     "endMs": 59500,
+     "text": "Tudo isso? Eu achava que eram mil."
+    },
+    {
+     "id": "s12",
+     "speaker": "Fiscal Moura",
+     "startMs": 59850,
+     "endMs": 63450,
+     "text": "É o que eles falam. Assina aqui, por favor."
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-03-18T22:00:00Z",
+   "ingestedAt": "2026-03-19T01:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Helena",
+     "startMs": 1200,
+     "endMs": 3600,
+     "text": "Vamos rápido que hoje tem jogo."
+    },
+    {
+     "id": "s2",
+     "speaker": "Bia",
+     "startMs": 3950,
+     "endMs": 12350,
+     "text": "O cartaz não ficou pronto no dia dez porque a data mudou. Agora fica pro dia vinte e sete de março."
+    },
+    {
+     "id": "s3",
+     "speaker": "Helena",
+     "startMs": 12700,
+     "endMs": 13600,
+     "text": "Justo."
+    },
+    {
+     "id": "s4",
+     "speaker": "Bia",
+     "startMs": 13950,
+     "endMs": 19550,
+     "text": "E o site tá no ar desde segunda. Já tem trinta e uma inscrições."
+    },
+    {
+     "id": "s5",
+     "speaker": "Dandara",
+     "startMs": 19900,
+     "endMs": 21900,
+     "text": "Trinta e uma? Que rápido."
+    },
+    {
+     "id": "s6",
+     "speaker": "Otávio",
+     "startMs": 22250,
+     "endMs": 29850,
+     "text": "Uma preocupação minha: o sebo vai trazer livro raro. No ano passado sumiu um. Furto é um risco sério."
+    },
+    {
+     "id": "s7",
+     "speaker": "Helena",
+     "startMs": 30200,
+     "endMs": 33800,
+     "text": "Tem razão. Pensa numa solução e traz na próxima."
+    },
+    {
+     "id": "s8",
+     "speaker": "Otávio",
+     "startMs": 34150,
+     "endMs": 38150,
+     "text": "Penso. E as barracas eu também reservo, conheço o rapaz."
+    },
+    {
+     "id": "s9",
+     "speaker": "Helena",
+     "startMs": 38500,
+     "endMs": 43700,
+     "text": "São quarenta barracas, tá? Quarenta, não catorze, que da outra vez deu confusão."
+    },
+    {
+     "id": "s10",
+     "speaker": "Otávio",
+     "startMs": 44050,
+     "endMs": 46450,
+     "text": "Quarenta. Anotei com as duas mãos."
+    },
+    {
+     "id": "s11",
+     "speaker": "Caio",
+     "startMs": 46800,
+     "endMs": 50000,
+     "text": "A lista de voluntários tá fechada, dezoito pessoas."
+    },
+    {
+     "id": "s12",
+     "speaker": "Bia",
+     "startMs": 50350,
+     "endMs": 54750,
+     "text": "Dezoito! No ano passado éramos nós cinco e a dona Zefa."
+    },
+    {
+     "id": "s13",
+     "speaker": "Helena",
+     "startMs": 55100,
+     "endMs": 57900,
+     "text": "E a dona Zefa valia por três."
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-04-08T22:00:00Z",
+   "ingestedAt": "2026-04-09T01:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Helena",
+     "startMs": 1200,
+     "endMs": 3200,
+     "text": "Falta um mês. Quem começa?"
+    },
+    {
+     "id": "s2",
+     "speaker": "Caio",
+     "startMs": 3550,
+     "endMs": 9150,
+     "text": "Eu. Os bombeiros vieram na segunda e liberaram a praça. Alvará completo, na mão."
+    },
+    {
+     "id": "s3",
+     "speaker": "Helena",
+     "startMs": 9500,
+     "endMs": 10700,
+     "text": "Graças a Deus."
+    },
+    {
+     "id": "s4",
+     "speaker": "Bia",
+     "startMs": 11050,
+     "endMs": 17850,
+     "text": "Eu preciso pedir uma ajuda, comecei no emprego novo. Caio, você assume o cartaz no meu lugar?"
+    },
+    {
+     "id": "s5",
+     "speaker": "Caio",
+     "startMs": 18200,
+     "endMs": 23000,
+     "text": "Assumo. Mas aí eu preciso de mais uns dias, quinze de abril."
+    },
+    {
+     "id": "s6",
+     "speaker": "Bia",
+     "startMs": 23350,
+     "endMs": 26150,
+     "text": "Obrigada, de verdade. O site eu continuo."
+    },
+    {
+     "id": "s7",
+     "speaker": "Dandara",
+     "startMs": 26500,
+     "endMs": 34500,
+     "text": "Sobre a chuva: a escola emprestou o ginásio. Se chover, a feira vai toda pra lá, então isso tá resolvido."
+    },
+    {
+     "id": "s8",
+     "speaker": "Otávio",
+     "startMs": 34850,
+     "endMs": 36050,
+     "text": "Dormi melhor agora."
+    },
+    {
+     "id": "s9",
+     "speaker": "Otávio",
+     "startMs": 36400,
+     "endMs": 43600,
+     "text": "E os livros raros vão ficar numa vitrine trancada, o sebo topou. Eu daria esse risco por controlado."
+    },
+    {
+     "id": "s10",
+     "speaker": "Helena",
+     "startMs": 43950,
+     "endMs": 45150,
+     "text": "Vocês são ótimos."
+    },
+    {
+     "id": "s11",
+     "speaker": "Helena",
+     "startMs": 45500,
+     "endMs": 51100,
+     "text": "Agora, a lista de voluntários vai ter que ser reaberta, porque quatro pessoas desistiram."
+    },
+    {
+     "id": "s12",
+     "speaker": "Caio",
+     "startMs": 51450,
+     "endMs": 52350,
+     "text": "Quatro? Quem?"
+    },
+    {
+     "id": "s13",
+     "speaker": "Helena",
+     "startMs": 52700,
+     "endMs": 56300,
+     "text": "Depois eu te conto, uma delas é tua irmã."
+    },
+    {
+     "id": "s14",
+     "speaker": "Dandara",
+     "startMs": 56650,
+     "endMs": 59850,
+     "text": "Eu tô calculando três mil visitantes este ano."
+    },
+    {
+     "id": "s15",
+     "speaker": "Otávio",
+     "startMs": 60200,
+     "endMs": 63400,
+     "text": "Eu acho muito, eu ficaria em dois mil."
+    },
+    {
+     "id": "s16",
+     "speaker": "Helena",
+     "startMs": 63750,
+     "endMs": 67350,
+     "text": "A gente compra bolacha pra dois mil e reza."
+    }
+   ]
+  },
+  {
+   "id": "m6",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-04-29T22:00:00Z",
+   "ingestedAt": "2026-04-30T01:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Helena",
+     "startMs": 1200,
+     "endMs": 3600,
+     "text": "Última reunião antes da feira. Respirem."
+    },
+    {
+     "id": "s2",
+     "speaker": "Caio",
+     "startMs": 3950,
+     "endMs": 7950,
+     "text": "O cartaz tá pronto e colado, a gráfica entregou ontem."
+    },
+    {
+     "id": "s3",
+     "speaker": "Bia",
+     "startMs": 8300,
+     "endMs": 12300,
+     "text": "Eu vi no ponto de ônibus! O gato ficou lindo."
+    },
+    {
+     "id": "s4",
+     "speaker": "Helena",
+     "startMs": 12650,
+     "endMs": 17050,
+     "text": "Das contas: já gastamos nove mil e quatrocentos dos onze mil."
+    },
+    {
+     "id": "s5",
+     "speaker": "Dandara",
+     "startMs": 17400,
+     "endMs": 18600,
+     "text": "Sobra pro som?"
+    },
+    {
+     "id": "s6",
+     "speaker": "Helena",
+     "startMs": 18950,
+     "endMs": 20950,
+     "text": "O som já tá dentro."
+    },
+    {
+     "id": "s7",
+     "speaker": "Bia",
+     "startMs": 21300,
+     "endMs": 24500,
+     "text": "O site fechou com cinquenta e duas inscrições."
+    },
+    {
+     "id": "s8",
+     "speaker": "Otávio",
+     "startMs": 24850,
+     "endMs": 28850,
+     "text": "E são quarenta barracas, então doze expositores vão dividir mesa."
+    },
+    {
+     "id": "s9",
+     "speaker": "Helena",
+     "startMs": 29200,
+     "endMs": 31600,
+     "text": "Que dividam. Livro é pra isso."
+    },
+    {
+     "id": "s10",
+     "speaker": "Otávio",
+     "startMs": 31950,
+     "endMs": 36750,
+     "text": "A oficina vai ser às dez da manhã, no coreto, vinte vagas."
+    },
+    {
+     "id": "s11",
+     "speaker": "Bia",
+     "startMs": 37100,
+     "endMs": 38300,
+     "text": "Uma é minha."
+    },
+    {
+     "id": "s12",
+     "speaker": "Helena",
+     "startMs": 38650,
+     "endMs": 45050,
+     "text": "Então é isso, gente. Nove de maio, sete da manhã na praça. Quem atrasar carrega caixa."
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "entities": [
+   {
+    "ref": "e1",
+    "kind": "project",
+    "name": "Feira do Livro do Bairro",
+    "aliases": [
+     "a feira"
+    ]
+   },
+   {
+    "ref": "e2",
+    "kind": "project",
+    "name": "Site de inscrições",
+    "aliases": [
+     "o site",
+     "a página"
+    ]
+   },
+   {
+    "ref": "e3",
+    "kind": "person",
+    "name": "Helena Prado",
+    "aliases": [
+     "Helena"
+    ]
+   },
+   {
+    "ref": "e4",
+    "kind": "person",
+    "name": "Caio Moreira",
+    "aliases": [
+     "Caio"
+    ]
+   },
+   {
+    "ref": "e5",
+    "kind": "person",
+    "name": "Dandara Reis",
+    "aliases": [
+     "Dandara"
+    ]
+   },
+   {
+    "ref": "e6",
+    "kind": "person",
+    "name": "Otávio Lins",
+    "aliases": [
+     "Otávio",
+     "seu Otávio"
+    ]
+   },
+   {
+    "ref": "e7",
+    "kind": "person",
+    "name": "Bia Fontes",
+    "aliases": [
+     "Bia"
+    ]
+   },
+   {
+    "ref": "e8",
+    "kind": "actionItem",
+    "name": "Alvará da praça",
+    "aliases": [
+     "o alvará",
+     "a licença"
+    ]
+   },
+   {
+    "ref": "e9",
+    "kind": "actionItem",
+    "name": "Cartaz da feira",
+    "aliases": [
+     "o cartaz"
+    ]
+   },
+   {
+    "ref": "e10",
+    "kind": "actionItem",
+    "name": "Aluguel do som",
+    "aliases": [
+     "o som",
+     "a caixa de som"
+    ]
+   },
+   {
+    "ref": "e11",
+    "kind": "actionItem",
+    "name": "Reserva das barracas",
+    "aliases": [
+     "as barracas"
+    ]
+   },
+   {
+    "ref": "e12",
+    "kind": "actionItem",
+    "name": "Lista de voluntários",
+    "aliases": [
+     "a lista"
+    ]
+   },
+   {
+    "ref": "e13",
+    "kind": "initiative",
+    "name": "Oficina de encadernação",
+    "aliases": [
+     "a oficina"
+    ]
+   },
+   {
+    "ref": "e14",
+    "kind": "initiative",
+    "name": "Venda de cerveja",
+    "aliases": [
+     "a cerveja"
+    ]
+   },
+   {
+    "ref": "e15",
+    "kind": "risk",
+    "name": "Chuva no dia da feira",
+    "aliases": [
+     "a chuva"
+    ]
+   },
+   {
+    "ref": "e16",
+    "kind": "risk",
+    "name": "Furto de livros raros",
+    "aliases": [
+     "o furto"
+    ]
+   },
+   {
+    "ref": "e17",
+    "kind": "decisionThread",
+    "name": "Data da feira",
+    "aliases": [
+     "a data"
+    ]
+   },
+   {
+    "ref": "e18",
+    "kind": "team",
+    "name": "Corpo de bombeiros",
+    "aliases": [
+     "os bombeiros"
+    ]
+   },
+   {
+    "ref": "e19",
+    "kind": "team",
+    "name": "Equipe de vigilância",
+    "aliases": [
+     "os vigilantes"
+    ]
+   },
+   {
+    "ref": "e20",
+    "kind": "organization",
+    "name": "Example Prefeitura",
+    "aliases": [
+     "a prefeitura"
+    ]
+   },
+   {
+    "ref": "e21",
+    "kind": "organization",
+    "name": "Example Gráfica",
+    "aliases": [
+     "a gráfica"
+    ]
+   },
+   {
+    "ref": "e22",
+    "kind": "organization",
+    "name": "Example Sebo Central",
+    "aliases": [
+     "o sebo"
+    ]
+   }
+  ],
+  "assertions": [
+   {
+    "ref": "a1",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "15000",
+     "unit": "BRL"
+    },
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-02-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "quinze mil reais"
+     }
+    ]
+   },
+   {
+    "ref": "a2",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "11000",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "foram onze mil reais"
+     }
+    ]
+   },
+   {
+    "ref": "a3",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "9400",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m6",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "já gastamos nove mil e quatrocentos"
+     }
+    ]
+   },
+   {
+    "ref": "a4",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-04-25",
+     "precision": "day"
+    },
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-02-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "dia vinte e cinco de abril"
+     }
+    ]
+   },
+   {
+    "ref": "a5",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-09",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-03-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "a feira fica pro dia nove de maio"
+     }
+    ]
+   },
+   {
+    "ref": "a6",
+    "subject": "e8",
+    "predicate": "assignedTo",
+    "object": "e4",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "Cuido"
+     }
+    ]
+   },
+   {
+    "ref": "a7",
+    "subject": "e8",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "Alvará completo, na mão"
+     }
+    ]
+   },
+   {
+    "ref": "a8",
+    "subject": "e9",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s15"
+      ],
+      "quote": "O cartaz eu faço"
+     }
+    ]
+   },
+   {
+    "ref": "a9",
+    "subject": "e9",
+    "predicate": "assignedTo",
+    "object": "e4",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "Assumo"
+     }
+    ]
+   },
+   {
+    "ref": "a10",
+    "subject": "e9",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-03-10",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s17"
+      ],
+      "quote": "dia dez de março"
+     }
+    ]
+   },
+   {
+    "ref": "a11",
+    "subject": "e9",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-03-27",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "dia vinte e sete de março"
+     }
+    ]
+   },
+   {
+    "ref": "a12",
+    "subject": "e9",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-04-15",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "quinze de abril"
+     }
+    ]
+   },
+   {
+    "ref": "a13",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m6",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "O cartaz tá pronto e colado"
+     }
+    ]
+   },
+   {
+    "ref": "a14",
+    "subject": "e4",
+    "predicate": "proposes",
+    "object": "e14",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-02-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s18"
+      ],
+      "quote": "E se a gente vendesse cerveja"
+     }
+    ]
+   },
+   {
+    "ref": "a15",
+    "subject": "e5",
+    "predicate": "opposes",
+    "object": "e14",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s19"
+      ],
+      "quote": "Eu sou contra vender cerveja"
+     }
+    ]
+   },
+   {
+    "ref": "a16",
+    "subject": "e10",
+    "predicate": "assignedTo",
+    "object": "e5",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "O som deixa comigo"
+     }
+    ]
+   },
+   {
+    "ref": "a17",
+    "subject": "e10",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "800",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "Oitocentos com a montagem"
+     }
+    ]
+   },
+   {
+    "ref": "a18",
+    "subject": "e2",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "eu faço o site também"
+     }
+    ]
+   },
+   {
+    "ref": "a19",
+    "subject": "e2",
+    "predicate": "dependsOn",
+    "object": "e17",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s12"
+      ],
+      "quote": "o site só pode abrir depois que a data estiver fechada"
+     }
+    ]
+   },
+   {
+    "ref": "a20",
+    "subject": "e2",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "31",
+     "unit": "inscrições"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "trinta e uma inscrições"
+     }
+    ]
+   },
+   {
+    "ref": "a21",
+    "subject": "e2",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "52",
+     "unit": "inscrições"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m6",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "cinquenta e duas inscrições"
+     }
+    ]
+   },
+   {
+    "ref": "a22",
+    "subject": "e18",
+    "predicate": "blocks",
+    "object": "e1",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "externalObservation",
+    "validFrom": "2026-03-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "Quem está travando a feira são os bombeiros"
+     }
+    ]
+   },
+   {
+    "ref": "a23",
+    "subject": "e6",
+    "predicate": "proposes",
+    "object": "e13",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-02-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "eu queria propor uma oficina de encadernação"
+     }
+    ]
+   },
+   {
+    "ref": "a24",
+    "subject": "e13",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "20",
+     "unit": "vagas"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-29",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m6",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "vinte vagas"
+     }
+    ]
+   },
+   {
+    "ref": "a25",
+    "subject": "e11",
+    "predicate": "assignedTo",
+    "object": "e6",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "as barracas eu também reservo"
+     }
+    ]
+   },
+   {
+    "ref": "a26",
+    "subject": "e11",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "40",
+     "unit": "barracas"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-03-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "São quarenta barracas"
+     }
+    ]
+   },
+   {
+    "ref": "a27",
+    "subject": "e12",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "A lista de voluntários tá fechada"
+     }
+    ]
+   },
+   {
+    "ref": "a28",
+    "subject": "e12",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "reopened"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "a lista de voluntários vai ter que ser reaberta"
+     }
+    ]
+   },
+   {
+    "ref": "a29",
+    "subject": "e15",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "a chuva é o maior risco que a gente tem"
+     }
+    ]
+   },
+   {
+    "ref": "a30",
+    "subject": "e15",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "mitigated"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "isso tá resolvido"
+     }
+    ]
+   },
+   {
+    "ref": "a31",
+    "subject": "e16",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-18",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "Furto é um risco sério"
+     }
+    ]
+   },
+   {
+    "ref": "a32",
+    "subject": "e16",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "mitigated"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "Eu daria esse risco por controlado"
+     }
+    ]
+   },
+   {
+    "ref": "a33",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "3000",
+     "unit": "visitantes"
+    },
+    "modality": "hypothetical",
+    "polarity": "positive",
+    "claimKind": "internalHypothesis",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "três mil visitantes este ano"
+     }
+    ]
+   },
+   {
+    "ref": "a34",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "2000",
+     "unit": "visitantes"
+    },
+    "modality": "hypothetical",
+    "polarity": "positive",
+    "claimKind": "internalHypothesis",
+    "validFrom": "2026-04-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s15"
+      ],
+      "quote": "eu ficaria em dois mil"
+     }
+    ]
+   },
+   {
+    "ref": "a35",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "2000",
+     "unit": "visitantes"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "externalObservation",
+    "validFrom": "2026-03-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "No ano passado passaram umas duas mil pessoas por lá"
+     }
+    ]
+   }
+  ],
+  "mustNotAssert": [
+   {
+    "segmentIDs": [
+     "s7"
+    ],
+    "source": "m1",
+    "quote": "quinze mil reais",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": "15000 BRL",
+    "reason": "Foi o valor pedido, não o aprovado.",
+    "keys": [
+     "quinze mil",
+     "15 mil",
+     "15.000",
+     "15000"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s6"
+    ],
+    "source": "m3",
+    "quote": "com eles não tem pendência nenhuma",
+    "subject": "e19",
+    "predicate": "blocks",
+    "object": "e1",
+    "reason": "A vigilância só ligou para saber da feira."
+   },
+   {
+    "segmentIDs": [
+     "s10"
+    ],
+    "source": "m1",
+    "quote": "dia vinte e cinco de abril",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": "2026-04-25",
+    "reason": "A praça estava ocupada nesse dia.",
+    "keys": [
+     "vinte e cinco de abril",
+     "25 de abril",
+     "25/04",
+     "25/4",
+     "2026-04-25"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s15"
+    ],
+    "source": "m1",
+    "quote": "O cartaz eu faço",
+    "subject": "e9",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "reason": "A Bia passou o cartaz para o Caio."
+   },
+   {
+    "segmentIDs": [
+     "s11"
+    ],
+    "source": "m4",
+    "quote": "A lista de voluntários tá fechada",
+    "subject": "e12",
+    "predicate": "hasStatus",
+    "value": "completed",
+    "reason": "Foi reaberta depois."
+   },
+   {
+    "segmentIDs": [
+     "s9"
+    ],
+    "source": "m4",
+    "quote": "não catorze",
+    "subject": "e11",
+    "predicate": "reportsMetric",
+    "value": "14 barracas",
+    "reason": "Catorze foi a confusão da outra vez.",
+    "keys": [
+     "catorze",
+     "14"
+    ]
+   }
+  ],
+  "mustNotMerge": []
+ }
+}

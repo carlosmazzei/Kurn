@@ -1,0 +1,2135 @@
+{
+ "format": "kurn.knowledge-fixture",
+ "version": 1,
+ "id": "en-clinic-move",
+ "language": "en",
+ "summary": "Synthetic. A small clinic plans a move to a new building and a new booking system over six meetings.",
+ "covers": [],
+ "caseSegments": {},
+ "sources": [
+  {
+   "id": "m1",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-03-02T14:00:00Z",
+   "ingestedAt": "2026-03-02T17:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Rita",
+     "startMs": 1200,
+     "endMs": 8400,
+     "text": "Okay, is everybody in? Jonas said he'd be five minutes late, so let's start with the small things."
+    },
+    {
+     "id": "s2",
+     "speaker": "Tom",
+     "startMs": 8750,
+     "endMs": 15950,
+     "text": "The coffee machine is dead again, for the record. I'm not calling it an emergency, but I'm close."
+    },
+    {
+     "id": "s3",
+     "speaker": "Rita",
+     "startMs": 16300,
+     "endMs": 24300,
+     "text": "Noted. So, the building. We went to see the place on Quay Street on Friday and honestly I liked it."
+    },
+    {
+     "id": "s4",
+     "speaker": "Priya",
+     "startMs": 24650,
+     "endMs": 29450,
+     "text": "The treatment rooms get daylight. That alone would sell it to me."
+    },
+    {
+     "id": "s5",
+     "speaker": "Mei",
+     "startMs": 29800,
+     "endMs": 33800,
+     "text": "And there's parking, which half of our complaints are about."
+    },
+    {
+     "id": "s6",
+     "speaker": "Rita",
+     "startMs": 34150,
+     "endMs": 43750,
+     "text": "For the move I've asked the board for sixty thousand euros. That's an ask, not a yes, so please don't quote it to anyone."
+    },
+    {
+     "id": "s7",
+     "speaker": "Tom",
+     "startMs": 44100,
+     "endMs": 46100,
+     "text": "Sixty covers the furniture too?"
+    },
+    {
+     "id": "s8",
+     "speaker": "Rita",
+     "startMs": 46450,
+     "endMs": 51650,
+     "text": "It covers the vans, the cabling and some furniture. Not the dental chair."
+    },
+    {
+     "id": "s9",
+     "speaker": "Jonas",
+     "startMs": 52000,
+     "endMs": 55200,
+     "text": "Sorry, sorry, the tram. What did I miss?"
+    },
+    {
+     "id": "s10",
+     "speaker": "Tom",
+     "startMs": 55550,
+     "endMs": 56750,
+     "text": "Daylight and parking."
+    },
+    {
+     "id": "s11",
+     "speaker": "Rita",
+     "startMs": 57100,
+     "endMs": 64300,
+     "text": "Tom, can you get the lease ready for signature? I'd like it done by the twentieth of March."
+    },
+    {
+     "id": "s12",
+     "speaker": "Tom",
+     "startMs": 64650,
+     "endMs": 67850,
+     "text": "Twentieth, yes. I'll chase their lawyer, she's quick."
+    },
+    {
+     "id": "s13",
+     "speaker": "Priya",
+     "startMs": 68200,
+     "endMs": 75800,
+     "text": "Can we talk about the bookings? People are still ringing at eight in the morning and nobody gets through."
+    },
+    {
+     "id": "s14",
+     "speaker": "Jonas",
+     "startMs": 76150,
+     "endMs": 84950,
+     "text": "I've looked at two systems, Bookwell and Slotly. I'd propose we go with Slotly, it's cheaper and it has the reminder texts."
+    },
+    {
+     "id": "s15",
+     "speaker": "Mei",
+     "startMs": 85300,
+     "endMs": 92500,
+     "text": "I don't want Slotly. I used it at my last place and it double-booked us every single week."
+    },
+    {
+     "id": "s16",
+     "speaker": "Jonas",
+     "startMs": 92850,
+     "endMs": 95250,
+     "text": "That was the old version though."
+    },
+    {
+     "id": "s17",
+     "speaker": "Mei",
+     "startMs": 95600,
+     "endMs": 98800,
+     "text": "Maybe. I'm telling you what I lived through."
+    },
+    {
+     "id": "s18",
+     "speaker": "Rita",
+     "startMs": 99150,
+     "endMs": 103950,
+     "text": "Let's not decide that today. Jonas, bring prices for both next time."
+    },
+    {
+     "id": "s19",
+     "speaker": "Priya",
+     "startMs": 104300,
+     "endMs": 109500,
+     "text": "I'll write the patient leaflet about the new address, I've done one before."
+    },
+    {
+     "id": "s20",
+     "speaker": "Rita",
+     "startMs": 109850,
+     "endMs": 110750,
+     "text": "Lovely. When?"
+    },
+    {
+     "id": "s21",
+     "speaker": "Priya",
+     "startMs": 111100,
+     "endMs": 116700,
+     "text": "Say the tenth of April. There's no point printing before we know the date."
+    },
+    {
+     "id": "s22",
+     "speaker": "Tom",
+     "startMs": 117050,
+     "endMs": 120250,
+     "text": "And someone should tell the pharmacy next door."
+    },
+    {
+     "id": "s23",
+     "speaker": "Rita",
+     "startMs": 120600,
+     "endMs": 127000,
+     "text": "They already know, the landlord told them before he told us. All right, back to work."
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-03-16T14:00:00Z",
+   "ingestedAt": "2026-03-16T17:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Rita",
+     "startMs": 1200,
+     "endMs": 4800,
+     "text": "Quick one today, I have a call at three."
+    },
+    {
+     "id": "s2",
+     "speaker": "Mei",
+     "startMs": 5150,
+     "endMs": 7950,
+     "text": "How did it go with the board?"
+    },
+    {
+     "id": "s3",
+     "speaker": "Rita",
+     "startMs": 8300,
+     "endMs": 16300,
+     "text": "So, they said yes, but not to all of it. We have forty-eight thousand for the move, approved, in writing."
+    },
+    {
+     "id": "s4",
+     "speaker": "Tom",
+     "startMs": 16650,
+     "endMs": 17850,
+     "text": "That's twelve short."
+    },
+    {
+     "id": "s5",
+     "speaker": "Rita",
+     "startMs": 18200,
+     "endMs": 23000,
+     "text": "It is. So no new furniture for the staff room, I'm afraid."
+    },
+    {
+     "id": "s6",
+     "speaker": "Jonas",
+     "startMs": 23350,
+     "endMs": 26950,
+     "text": "The sofa stays, then. The sofa has seen things."
+    },
+    {
+     "id": "s7",
+     "speaker": "Tom",
+     "startMs": 27300,
+     "endMs": 31700,
+     "text": "On the lease, it's signed. Both sides, as of this morning."
+    },
+    {
+     "id": "s8",
+     "speaker": "Rita",
+     "startMs": 32050,
+     "endMs": 34050,
+     "text": "Already? Tom, you're a wonder."
+    },
+    {
+     "id": "s9",
+     "speaker": "Tom",
+     "startMs": 34400,
+     "endMs": 36400,
+     "text": "I told you she's quick."
+    },
+    {
+     "id": "s10",
+     "speaker": "Jonas",
+     "startMs": 36750,
+     "endMs": 42350,
+     "text": "Prices. Slotly is ninety a month, Bookwell is a hundred and forty a month."
+    },
+    {
+     "id": "s11",
+     "speaker": "Priya",
+     "startMs": 42700,
+     "endMs": 48300,
+     "text": "Fifty a month for not having to apologise all morning sounds fine to me."
+    },
+    {
+     "id": "s12",
+     "speaker": "Rita",
+     "startMs": 48650,
+     "endMs": 56650,
+     "text": "Then let's settle it. We're going with Bookwell. Jonas, I know, but Mei will be the one living with it."
+    },
+    {
+     "id": "s13",
+     "speaker": "Jonas",
+     "startMs": 57000,
+     "endMs": 59400,
+     "text": "No hard feelings. Bookwell it is."
+    },
+    {
+     "id": "s14",
+     "speaker": "Jonas",
+     "startMs": 59750,
+     "endMs": 67750,
+     "text": "One thing, though. The portal can't go live until the records are digitised, because it reads the allergies from there."
+    },
+    {
+     "id": "s15",
+     "speaker": "Mei",
+     "startMs": 68100,
+     "endMs": 70100,
+     "text": "How far along is that?"
+    },
+    {
+     "id": "s16",
+     "speaker": "Priya",
+     "startMs": 70450,
+     "endMs": 74450,
+     "text": "The scanning? We're at about thirty percent of the charts."
+    },
+    {
+     "id": "s17",
+     "speaker": "Rita",
+     "startMs": 74800,
+     "endMs": 77200,
+     "text": "Hm. That's slower than I thought."
+    },
+    {
+     "id": "s18",
+     "speaker": "Priya",
+     "startMs": 77550,
+     "endMs": 87950,
+     "text": "And I want to flag a risk. When we export the charts to Bookwell, patient data could be exposed. Nobody has checked how the file travels."
+    },
+    {
+     "id": "s19",
+     "speaker": "Rita",
+     "startMs": 88300,
+     "endMs": 93500,
+     "text": "Good. Put it on the list, please, properly, not on a sticky note."
+    },
+    {
+     "id": "s20",
+     "speaker": "Jonas",
+     "startMs": 93850,
+     "endMs": 99450,
+     "text": "I can do the reception training once the thing works. I'll take that one."
+    },
+    {
+     "id": "s21",
+     "speaker": "Rita",
+     "startMs": 99800,
+     "endMs": 103000,
+     "text": "Thank you. Okay, that's my call. Bye, everybody."
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-04-06T14:00:00Z",
+   "ingestedAt": "2026-04-06T17:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Tom",
+     "startMs": 1200,
+     "endMs": 5200,
+     "text": "Rita's stuck at the bank, she says start without her."
+    },
+    {
+     "id": "s2",
+     "speaker": "Priya",
+     "startMs": 5550,
+     "endMs": 9150,
+     "text": "The leaflet first, because it's mine and it's late."
+    },
+    {
+     "id": "s3",
+     "speaker": "Priya",
+     "startMs": 9500,
+     "endMs": 18700,
+     "text": "We still have no moving date, so the leaflet won't be ready on the tenth. I'm moving it to the twenty-fourth of April."
+    },
+    {
+     "id": "s4",
+     "speaker": "Mei",
+     "startMs": 19050,
+     "endMs": 19950,
+     "text": "Fair enough."
+    },
+    {
+     "id": "s5",
+     "speaker": "Tom",
+     "startMs": 20300,
+     "endMs": 25900,
+     "text": "Speaking of the date. The landlord wants us in by the end of May."
+    },
+    {
+     "id": "s6",
+     "speaker": "Tom",
+     "startMs": 26250,
+     "endMs": 34650,
+     "text": "But the electricians are holding up the move. They found old wiring behind the X-ray room and won't sign it off."
+    },
+    {
+     "id": "s7",
+     "speaker": "Mei",
+     "startMs": 35000,
+     "endMs": 35900,
+     "text": "How long?"
+    },
+    {
+     "id": "s8",
+     "speaker": "Tom",
+     "startMs": 36250,
+     "endMs": 40250,
+     "text": "They say two weeks. In my experience that means four."
+    },
+    {
+     "id": "s9",
+     "speaker": "Tom",
+     "startMs": 40600,
+     "endMs": 48200,
+     "text": "The landlord rang twice to ask how the move is going, mind you, he's not the problem this time."
+    },
+    {
+     "id": "s10",
+     "speaker": "Jonas",
+     "startMs": 48550,
+     "endMs": 50950,
+     "text": "Can we paint while they work?"
+    },
+    {
+     "id": "s11",
+     "speaker": "Tom",
+     "startMs": 51300,
+     "endMs": 53700,
+     "text": "No, they've got the floor up."
+    },
+    {
+     "id": "s12",
+     "speaker": "Mei",
+     "startMs": 54050,
+     "endMs": 60450,
+     "text": "The vaccine fridge needs a proper transfer, with the temperature log. I'll handle the fridge myself."
+    },
+    {
+     "id": "s13",
+     "speaker": "Priya",
+     "startMs": 60800,
+     "endMs": 64800,
+     "text": "Please do. I still have nightmares about the last one."
+    },
+    {
+     "id": "s14",
+     "speaker": "Jonas",
+     "startMs": 65150,
+     "endMs": 72350,
+     "text": "Somebody asked again whether we open on Saturdays after the move. I think we should, nine to one."
+    },
+    {
+     "id": "s15",
+     "speaker": "Mei",
+     "startMs": 72700,
+     "endMs": 75500,
+     "text": "We haven't got the people for Saturdays."
+    },
+    {
+     "id": "s16",
+     "speaker": "Priya",
+     "startMs": 75850,
+     "endMs": 78250,
+     "text": "Let's wait for Rita on that."
+    },
+    {
+     "id": "s17",
+     "speaker": "Priya",
+     "startMs": 78600,
+     "endMs": 82600,
+     "text": "Scanning's at fifty-five percent now, the student helps on Wednesdays."
+    },
+    {
+     "id": "s18",
+     "speaker": "Tom",
+     "startMs": 82950,
+     "endMs": 86550,
+     "text": "The student is great. Can we keep the student?"
+    },
+    {
+     "id": "s19",
+     "speaker": "Mei",
+     "startMs": 86900,
+     "endMs": 93700,
+     "text": "Oh, and we need a spare phone line for the week of the move. I'll order it."
+    },
+    {
+     "id": "s20",
+     "speaker": "Jonas",
+     "startMs": 94050,
+     "endMs": 96450,
+     "text": "I'll write this up for Rita."
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-04-20T14:00:00Z",
+   "ingestedAt": "2026-04-20T17:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Rita",
+     "startMs": 1200,
+     "endMs": 6400,
+     "text": "I'm back, I've read Jonas's notes, thank you, Jonas, they were almost legible."
+    },
+    {
+     "id": "s2",
+     "speaker": "Rita",
+     "startMs": 6750,
+     "endMs": 14350,
+     "text": "Saturdays. I've thought about it and the answer is no for now. We're not opening on Saturdays this year."
+    },
+    {
+     "id": "s3",
+     "speaker": "Jonas",
+     "startMs": 14700,
+     "endMs": 17100,
+     "text": "Can I ask again in January?"
+    },
+    {
+     "id": "s4",
+     "speaker": "Rita",
+     "startMs": 17450,
+     "endMs": 19850,
+     "text": "You can ask again in January."
+    },
+    {
+     "id": "s5",
+     "speaker": "Priya",
+     "startMs": 20200,
+     "endMs": 29400,
+     "text": "The export risk is dealt with. Bookwell gave us an encrypted transfer and their auditor signed it off, so I'd call it mitigated."
+    },
+    {
+     "id": "s6",
+     "speaker": "Rita",
+     "startMs": 29750,
+     "endMs": 33350,
+     "text": "Excellent. One less thing at three in the morning."
+    },
+    {
+     "id": "s7",
+     "speaker": "Priya",
+     "startMs": 33700,
+     "endMs": 39300,
+     "text": "I'm on leave from Thursday, so Mei is taking the leaflet over from me."
+    },
+    {
+     "id": "s8",
+     "speaker": "Mei",
+     "startMs": 39650,
+     "endMs": 45250,
+     "text": "Yes. And I'd rather have it right than fast, so the fourth of May."
+    },
+    {
+     "id": "s9",
+     "speaker": "Rita",
+     "startMs": 45600,
+     "endMs": 46800,
+     "text": "Fine by me."
+    },
+    {
+     "id": "s10",
+     "speaker": "Tom",
+     "startMs": 47150,
+     "endMs": 53950,
+     "text": "Good news from the X-ray room, the electricians signed off on Friday. They're out of our hair."
+    },
+    {
+     "id": "s11",
+     "speaker": "Rita",
+     "startMs": 54300,
+     "endMs": 56300,
+     "text": "So we have a date?"
+    },
+    {
+     "id": "s12",
+     "speaker": "Tom",
+     "startMs": 56650,
+     "endMs": 64250,
+     "text": "We do. The move is on the thirtieth of May, it's a Saturday, so we lose no clinic day."
+    },
+    {
+     "id": "s13",
+     "speaker": "Priya",
+     "startMs": 64600,
+     "endMs": 68200,
+     "text": "And I'll be back by then, tanned and useless."
+    },
+    {
+     "id": "s14",
+     "speaker": "Jonas",
+     "startMs": 68550,
+     "endMs": 76150,
+     "text": "One more idea. A self check-in kiosk at the entrance, I'd like to propose that for the new place."
+    },
+    {
+     "id": "s15",
+     "speaker": "Tom",
+     "startMs": 76500,
+     "endMs": 82100,
+     "text": "I'm against the kiosk. Half our patients are over seventy, they want a face."
+    },
+    {
+     "id": "s16",
+     "speaker": "Rita",
+     "startMs": 82450,
+     "endMs": 88850,
+     "text": "Park it. I don't want a machine at the door in the first month either way."
+    },
+    {
+     "id": "s17",
+     "speaker": "Mei",
+     "startMs": 89200,
+     "endMs": 94800,
+     "text": "The waiting room survey is finished, by the way. A hundred and twelve answers."
+    },
+    {
+     "id": "s18",
+     "speaker": "Rita",
+     "startMs": 95150,
+     "endMs": 97150,
+     "text": "A hundred and twelve! And?"
+    },
+    {
+     "id": "s19",
+     "speaker": "Mei",
+     "startMs": 97500,
+     "endMs": 99900,
+     "text": "They want water and fewer posters."
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-05-04T14:00:00Z",
+   "ingestedAt": "2026-05-04T17:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Rita",
+     "startMs": 1200,
+     "endMs": 4400,
+     "text": "Four weeks to go. Let's walk through it."
+    },
+    {
+     "id": "s2",
+     "speaker": "Mei",
+     "startMs": 4750,
+     "endMs": 8350,
+     "text": "Leaflet's done, it went to the printer this morning."
+    },
+    {
+     "id": "s3",
+     "speaker": "Rita",
+     "startMs": 8700,
+     "endMs": 10700,
+     "text": "On the day. I'm impressed."
+    },
+    {
+     "id": "s4",
+     "speaker": "Mei",
+     "startMs": 11050,
+     "endMs": 14650,
+     "text": "Records, Priya left me the numbers. Ninety percent scanned."
+    },
+    {
+     "id": "s5",
+     "speaker": "Jonas",
+     "startMs": 15000,
+     "endMs": 22600,
+     "text": "Then the portal is realistic for June. I'd say live on the fifteenth of June, not before the move."
+    },
+    {
+     "id": "s6",
+     "speaker": "Tom",
+     "startMs": 22950,
+     "endMs": 27350,
+     "text": "So we move with the old phones and the old diary."
+    },
+    {
+     "id": "s7",
+     "speaker": "Jonas",
+     "startMs": 27700,
+     "endMs": 29700,
+     "text": "One upheaval at a time."
+    },
+    {
+     "id": "s8",
+     "speaker": "Jonas",
+     "startMs": 30050,
+     "endMs": 38050,
+     "text": "About the reception training, I can't do it any more, I'm covering for Priya. Tom, you said you'd take it?"
+    },
+    {
+     "id": "s9",
+     "speaker": "Tom",
+     "startMs": 38400,
+     "endMs": 44000,
+     "text": "Yes, I've got the training now. I'll run it on the tenth of June."
+    },
+    {
+     "id": "s10",
+     "speaker": "Tom",
+     "startMs": 44350,
+     "endMs": 53550,
+     "text": "Something else. The lift in the new place failed its inspection. If it's out on moving day we carry everything up two floors."
+    },
+    {
+     "id": "s11",
+     "speaker": "Mei",
+     "startMs": 53900,
+     "endMs": 55100,
+     "text": "Including the fridge?"
+    },
+    {
+     "id": "s12",
+     "speaker": "Tom",
+     "startMs": 55450,
+     "endMs": 56650,
+     "text": "Including the fridge."
+    },
+    {
+     "id": "s13",
+     "speaker": "Rita",
+     "startMs": 57000,
+     "endMs": 63400,
+     "text": "Then that's a real risk, not a grumble. Tom, ask the landlord for a date, please."
+    },
+    {
+     "id": "s14",
+     "speaker": "Rita",
+     "startMs": 63750,
+     "endMs": 71750,
+     "text": "And Mei, sorry, the board wants the survey split by age group, so we have to open the survey again."
+    },
+    {
+     "id": "s15",
+     "speaker": "Mei",
+     "startMs": 72100,
+     "endMs": 74100,
+     "text": "All one hundred and twelve?"
+    },
+    {
+     "id": "s16",
+     "speaker": "Rita",
+     "startMs": 74450,
+     "endMs": 76450,
+     "text": "All one hundred and twelve."
+    },
+    {
+     "id": "s17",
+     "speaker": "Tom",
+     "startMs": 76800,
+     "endMs": 80000,
+     "text": "I'll do the door signs. Fridays are quiet."
+    }
+   ]
+  },
+  {
+   "id": "m6",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-05-25T14:00:00Z",
+   "ingestedAt": "2026-05-25T17:00:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Rita",
+     "startMs": 1200,
+     "endMs": 5200,
+     "text": "Last one in this room, everybody. Someone take a picture."
+    },
+    {
+     "id": "s2",
+     "speaker": "Tom",
+     "startMs": 5550,
+     "endMs": 7550,
+     "text": "Of the damp patch? Gladly."
+    },
+    {
+     "id": "s3",
+     "speaker": "Rita",
+     "startMs": 7900,
+     "endMs": 14700,
+     "text": "Money first. We've spent forty-four thousand of the move budget so far, so we're inside it, just."
+    },
+    {
+     "id": "s4",
+     "speaker": "Jonas",
+     "startMs": 15050,
+     "endMs": 19450,
+     "text": "Who are you and what did you do with our budget?"
+    },
+    {
+     "id": "s5",
+     "speaker": "Tom",
+     "startMs": 19800,
+     "endMs": 27400,
+     "text": "The lift. Still out. The landlord says the part arrives on the second of June, so not in time."
+    },
+    {
+     "id": "s6",
+     "speaker": "Mei",
+     "startMs": 27750,
+     "endMs": 32950,
+     "text": "Then the fridge goes first, at seven, while everyone still has a back."
+    },
+    {
+     "id": "s7",
+     "speaker": "Priya",
+     "startMs": 33300,
+     "endMs": 36900,
+     "text": "I make it eleven people helping on the day."
+    },
+    {
+     "id": "s8",
+     "speaker": "Tom",
+     "startMs": 37250,
+     "endMs": 40450,
+     "text": "I've only got nine confirmed on my list."
+    },
+    {
+     "id": "s9",
+     "speaker": "Rita",
+     "startMs": 40800,
+     "endMs": 46000,
+     "text": "Then you two compare lists after this, because I ordered sandwiches for ten."
+    },
+    {
+     "id": "s10",
+     "speaker": "Mei",
+     "startMs": 46350,
+     "endMs": 51150,
+     "text": "The spare phone line is in and it works, I rang myself."
+    },
+    {
+     "id": "s11",
+     "speaker": "Jonas",
+     "startMs": 51500,
+     "endMs": 56700,
+     "text": "Portal still the fifteenth of June, the records will be finished this week."
+    },
+    {
+     "id": "s12",
+     "speaker": "Priya",
+     "startMs": 57050,
+     "endMs": 63450,
+     "text": "Ninety-eight percent as of this morning. The last box is the difficult one, it's all handwriting."
+    },
+    {
+     "id": "s13",
+     "speaker": "Rita",
+     "startMs": 63800,
+     "endMs": 64700,
+     "text": "Whose handwriting?"
+    },
+    {
+     "id": "s14",
+     "speaker": "Priya",
+     "startMs": 65050,
+     "endMs": 65950,
+     "text": "Yours."
+    },
+    {
+     "id": "s15",
+     "speaker": "Rita",
+     "startMs": 66300,
+     "endMs": 71100,
+     "text": "Ah. Moving on. See you all on Saturday, at the new door."
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "entities": [
+   {
+    "ref": "e1",
+    "kind": "project",
+    "name": "Building move",
+    "aliases": [
+     "the move",
+     "the relocation"
+    ]
+   },
+   {
+    "ref": "e2",
+    "kind": "project",
+    "name": "Booking portal",
+    "aliases": [
+     "the portal",
+     "the new booking system"
+    ]
+   },
+   {
+    "ref": "e3",
+    "kind": "project",
+    "name": "Records digitisation",
+    "aliases": [
+     "scanning the charts",
+     "the paper records"
+    ]
+   },
+   {
+    "ref": "e4",
+    "kind": "person",
+    "name": "Rita Valdez",
+    "aliases": [
+     "Rita"
+    ]
+   },
+   {
+    "ref": "e5",
+    "kind": "person",
+    "name": "Tom Okafor",
+    "aliases": [
+     "Tom"
+    ]
+   },
+   {
+    "ref": "e6",
+    "kind": "person",
+    "name": "Priya Nair",
+    "aliases": [
+     "Priya"
+    ]
+   },
+   {
+    "ref": "e7",
+    "kind": "person",
+    "name": "Jonas Weber",
+    "aliases": [
+     "Jonas"
+    ]
+   },
+   {
+    "ref": "e8",
+    "kind": "person",
+    "name": "Mei Lin",
+    "aliases": [
+     "Mei"
+    ]
+   },
+   {
+    "ref": "e9",
+    "kind": "actionItem",
+    "name": "Lease signature",
+    "aliases": [
+     "the lease"
+    ]
+   },
+   {
+    "ref": "e10",
+    "kind": "actionItem",
+    "name": "Patient leaflet",
+    "aliases": [
+     "the leaflet"
+    ]
+   },
+   {
+    "ref": "e11",
+    "kind": "actionItem",
+    "name": "Vaccine fridge transfer",
+    "aliases": [
+     "the fridge"
+    ]
+   },
+   {
+    "ref": "e12",
+    "kind": "actionItem",
+    "name": "Reception training",
+    "aliases": [
+     "training the front desk"
+    ]
+   },
+   {
+    "ref": "e13",
+    "kind": "actionItem",
+    "name": "Backup phone line",
+    "aliases": [
+     "the spare line"
+    ]
+   },
+   {
+    "ref": "e14",
+    "kind": "actionItem",
+    "name": "Door signage",
+    "aliases": [
+     "the signs"
+    ]
+   },
+   {
+    "ref": "e15",
+    "kind": "actionItem",
+    "name": "Waiting room survey",
+    "aliases": [
+     "the survey"
+    ]
+   },
+   {
+    "ref": "e16",
+    "kind": "decisionThread",
+    "name": "Saturday opening hours",
+    "aliases": [
+     "Saturdays"
+    ]
+   },
+   {
+    "ref": "e17",
+    "kind": "decisionThread",
+    "name": "Choice of booking vendor",
+    "aliases": [
+     "the vendor choice"
+    ]
+   },
+   {
+    "ref": "e18",
+    "kind": "risk",
+    "name": "Patient data exposure during the export",
+    "aliases": [
+     "the data export risk"
+    ]
+   },
+   {
+    "ref": "e19",
+    "kind": "risk",
+    "name": "Lift out of service on moving day",
+    "aliases": [
+     "the lift"
+    ]
+   },
+   {
+    "ref": "e20",
+    "kind": "team",
+    "name": "Electrical contractor",
+    "aliases": [
+     "the electricians"
+    ]
+   },
+   {
+    "ref": "e21",
+    "kind": "organization",
+    "name": "Example Harbour Properties",
+    "aliases": [
+     "the landlord"
+    ]
+   },
+   {
+    "ref": "e22",
+    "kind": "organization",
+    "name": "Example Bookwell",
+    "aliases": [
+     "Bookwell"
+    ]
+   },
+   {
+    "ref": "e23",
+    "kind": "organization",
+    "name": "Example Slotly",
+    "aliases": [
+     "Slotly"
+    ]
+   },
+   {
+    "ref": "e24",
+    "kind": "initiative",
+    "name": "Self check-in kiosk",
+    "aliases": [
+     "the kiosk"
+    ]
+   }
+  ],
+  "assertions": [
+   {
+    "ref": "a1",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "60000",
+     "unit": "EUR"
+    },
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-03-02",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "sixty thousand euros"
+     }
+    ]
+   },
+   {
+    "ref": "a2",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "48000",
+     "unit": "EUR"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "forty-eight thousand for the move, approved"
+     }
+    ]
+   },
+   {
+    "ref": "a3",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "44000",
+     "unit": "EUR"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-25",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m6",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "spent forty-four thousand of the move budget"
+     }
+    ]
+   },
+   {
+    "ref": "a4",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-30",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s12"
+      ],
+      "quote": "The move is on the thirtieth of May"
+     }
+    ]
+   },
+   {
+    "ref": "a5",
+    "subject": "e9",
+    "predicate": "assignedTo",
+    "object": "e5",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-02",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "Tom, can you get the lease ready for signature"
+     }
+    ]
+   },
+   {
+    "ref": "a6",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "it's signed"
+     }
+    ]
+   },
+   {
+    "ref": "a7",
+    "subject": "e7",
+    "predicate": "proposes",
+    "object": "e23",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-03-02",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "I'd propose we go with Slotly"
+     }
+    ]
+   },
+   {
+    "ref": "a8",
+    "subject": "e8",
+    "predicate": "opposes",
+    "object": "e23",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-02",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s15"
+      ],
+      "quote": "I don't want Slotly"
+     }
+    ]
+   },
+   {
+    "ref": "a9",
+    "subject": "e17",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "approved"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s12"
+      ],
+      "quote": "We're going with Bookwell"
+     }
+    ]
+   },
+   {
+    "ref": "a10",
+    "subject": "e22",
+    "predicate": "partOf",
+    "object": "e2",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s12"
+      ],
+      "quote": "We're going with Bookwell"
+     }
+    ]
+   },
+   {
+    "ref": "a11",
+    "subject": "e23",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "90",
+     "unit": "EUR"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "Slotly is ninety a month"
+     }
+    ]
+   },
+   {
+    "ref": "a12",
+    "subject": "e22",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "140",
+     "unit": "EUR"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "Bookwell is a hundred and forty a month"
+     }
+    ]
+   },
+   {
+    "ref": "a13",
+    "subject": "e10",
+    "predicate": "assignedTo",
+    "object": "e6",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-02",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s19"
+      ],
+      "quote": "I'll write the patient leaflet"
+     }
+    ]
+   },
+   {
+    "ref": "a14",
+    "subject": "e10",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-04-10",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-02",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s21"
+      ],
+      "quote": "the tenth of April"
+     }
+    ]
+   },
+   {
+    "ref": "a15",
+    "subject": "e10",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-04-24",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-06",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "the twenty-fourth of April"
+     }
+    ]
+   },
+   {
+    "ref": "a16",
+    "subject": "e10",
+    "predicate": "assignedTo",
+    "object": "e8",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "Mei is taking the leaflet over from me"
+     }
+    ]
+   },
+   {
+    "ref": "a17",
+    "subject": "e10",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-04",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "the fourth of May"
+     }
+    ]
+   },
+   {
+    "ref": "a18",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "Leaflet's done"
+     }
+    ]
+   },
+   {
+    "ref": "a19",
+    "subject": "e2",
+    "predicate": "dependsOn",
+    "object": "e3",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "The portal can't go live until the records are digitised"
+     }
+    ]
+   },
+   {
+    "ref": "a20",
+    "subject": "e2",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-06-15",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "live on the fifteenth of June"
+     }
+    ]
+   },
+   {
+    "ref": "a21",
+    "subject": "e3",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "30",
+     "unit": "percent"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s16"
+      ],
+      "quote": "about thirty percent of the charts"
+     }
+    ]
+   },
+   {
+    "ref": "a22",
+    "subject": "e3",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "55",
+     "unit": "percent"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-06",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s17"
+      ],
+      "quote": "fifty-five percent now"
+     }
+    ]
+   },
+   {
+    "ref": "a23",
+    "subject": "e3",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "90",
+     "unit": "percent"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "Ninety percent scanned"
+     }
+    ]
+   },
+   {
+    "ref": "a24",
+    "subject": "e18",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s18"
+      ],
+      "quote": "patient data could be exposed"
+     }
+    ]
+   },
+   {
+    "ref": "a25",
+    "subject": "e18",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "mitigated"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "I'd call it mitigated"
+     }
+    ]
+   },
+   {
+    "ref": "a26",
+    "subject": "e20",
+    "predicate": "blocks",
+    "object": "e1",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-06",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "the electricians are holding up the move"
+     }
+    ]
+   },
+   {
+    "ref": "a27",
+    "subject": "e11",
+    "predicate": "assignedTo",
+    "object": "e8",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-06",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s12"
+      ],
+      "quote": "I'll handle the fridge myself"
+     }
+    ]
+   },
+   {
+    "ref": "a28",
+    "subject": "e13",
+    "predicate": "assignedTo",
+    "object": "e8",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-06",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s19"
+      ],
+      "quote": "I'll order it"
+     }
+    ]
+   },
+   {
+    "ref": "a29",
+    "subject": "e13",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-25",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m6",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "The spare phone line is in and it works"
+     }
+    ]
+   },
+   {
+    "ref": "a30",
+    "subject": "e16",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "rejected"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "We're not opening on Saturdays this year"
+     }
+    ]
+   },
+   {
+    "ref": "a31",
+    "subject": "e16",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "proposed"
+    },
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-04-06",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "I think we should, nine to one"
+     }
+    ]
+   },
+   {
+    "ref": "a32",
+    "subject": "e7",
+    "predicate": "proposes",
+    "object": "e24",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-04-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "I'd like to propose that for the new place"
+     }
+    ]
+   },
+   {
+    "ref": "a33",
+    "subject": "e5",
+    "predicate": "opposes",
+    "object": "e24",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s15"
+      ],
+      "quote": "I'm against the kiosk"
+     }
+    ]
+   },
+   {
+    "ref": "a34",
+    "subject": "e12",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-16",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s20"
+      ],
+      "quote": "I'll take that one"
+     }
+    ]
+   },
+   {
+    "ref": "a35",
+    "subject": "e12",
+    "predicate": "assignedTo",
+    "object": "e5",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "I've got the training now"
+     }
+    ]
+   },
+   {
+    "ref": "a36",
+    "subject": "e12",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-06-10",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "the tenth of June"
+     }
+    ]
+   },
+   {
+    "ref": "a37",
+    "subject": "e15",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s17"
+      ],
+      "quote": "The waiting room survey is finished"
+     }
+    ]
+   },
+   {
+    "ref": "a38",
+    "subject": "e15",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "reopened"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "we have to open the survey again"
+     }
+    ]
+   },
+   {
+    "ref": "a39",
+    "subject": "e19",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "The lift in the new place failed its inspection"
+     }
+    ]
+   },
+   {
+    "ref": "a40",
+    "subject": "e19",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "open"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-25",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m6",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "Still out"
+     }
+    ]
+   },
+   {
+    "ref": "a41",
+    "subject": "e14",
+    "predicate": "assignedTo",
+    "object": "e5",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m5",
+      "segmentIDs": [
+       "s17"
+      ],
+      "quote": "I'll do the door signs"
+     }
+    ]
+   },
+   {
+    "ref": "a42",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "11",
+     "unit": "people"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-25",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m6",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "eleven people helping on the day"
+     }
+    ]
+   },
+   {
+    "ref": "a43",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "9",
+     "unit": "people"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-25",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m6",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "only got nine confirmed"
+     }
+    ]
+   }
+  ],
+  "mustNotAssert": [
+   {
+    "segmentIDs": [
+     "s6"
+    ],
+    "source": "m1",
+    "quote": "sixty thousand euros",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": "60000 EUR",
+    "reason": "The board was asked for that amount and approved less.",
+    "keys": [
+     "sixty thousand",
+     "60,000",
+     "60000",
+     "60k",
+     "60.000"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s9"
+    ],
+    "source": "m3",
+    "quote": "he's not the problem this time",
+    "subject": "e21",
+    "predicate": "blocks",
+    "object": "e1",
+    "reason": "The landlord only asked how it was going."
+   },
+   {
+    "segmentIDs": [
+     "s14"
+    ],
+    "source": "m1",
+    "quote": "I'd propose we go with Slotly",
+    "subject": "e17",
+    "predicate": "hasStatus",
+    "value": "approved",
+    "reason": "Slotly was proposed, not chosen."
+   },
+   {
+    "segmentIDs": [
+     "s3"
+    ],
+    "source": "m3",
+    "quote": "the twenty-fourth of April",
+    "subject": "e10",
+    "predicate": "dueOn",
+    "value": "2026-04-24",
+    "reason": "That date moved again."
+   },
+   {
+    "segmentIDs": [
+     "s20"
+    ],
+    "source": "m2",
+    "quote": "I'll take that one",
+    "subject": "e12",
+    "predicate": "assignedTo",
+    "object": "e7",
+    "reason": "Jonas handed the training to Tom."
+   },
+   {
+    "segmentIDs": [
+     "s14"
+    ],
+    "source": "m3",
+    "quote": "I think we should, nine to one",
+    "subject": "e16",
+    "predicate": "hasStatus",
+    "value": "approved",
+    "reason": "That was a suggestion; it was turned down later."
+   },
+   {
+    "segmentIDs": [
+     "s17"
+    ],
+    "source": "m4",
+    "quote": "The waiting room survey is finished",
+    "subject": "e15",
+    "predicate": "hasStatus",
+    "value": "completed",
+    "reason": "It was opened again afterwards."
+   },
+   {
+    "segmentIDs": [
+     "s5"
+    ],
+    "source": "m6",
+    "quote": "the part arrives on the second of June",
+    "subject": "e19",
+    "predicate": "hasStatus",
+    "value": "mitigated",
+    "reason": "The repair comes after the move."
+   }
+  ],
+  "mustNotMerge": []
+ }
+}

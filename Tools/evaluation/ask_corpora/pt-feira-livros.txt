@@ -1,0 +1,204 @@
+// Inventado. Uma associação de bairro organiza uma feira de livros.
+[language]
+pt-BR
+[summary]
+Uma associação de bairro organiza uma feira de livros em seis reuniões, com a prefeitura e uma gráfica.
+
+[entities]
+feira | project | Feira do Livro do Bairro | a feira
+site | project | Site de inscrições | o site; a página
+helena | person | Helena Prado | Helena
+caio | person | Caio Moreira | Caio
+dandara | person | Dandara Reis | Dandara
+otavio | person | Otávio Lins | Otávio; seu Otávio
+bia | person | Bia Fontes | Bia
+alvara | actionItem | Alvará da praça | o alvará; a licença
+cartaz | actionItem | Cartaz da feira | o cartaz
+som | actionItem | Aluguel do som | o som; a caixa de som
+barracas | actionItem | Reserva das barracas | as barracas
+lista | actionItem | Lista de voluntários | a lista
+oficina | initiative | Oficina de encadernação | a oficina
+venda | initiative | Venda de cerveja | a cerveja
+chuva | risk | Chuva no dia da feira | a chuva
+furto | risk | Furto de livros raros | o furto
+data | decisionThread | Data da feira | a data
+bombeiros | team | Corpo de bombeiros | os bombeiros
+vigilancia | team | Equipe de vigilância | os vigilantes
+prefeitura | organization | Example Prefeitura | a prefeitura
+grafica | organization | Example Gráfica | a gráfica
+sebo | organization | Example Sebo Central | o sebo
+
+[meeting m1 | 2026-02-04T22:00:00 | internalMeeting]
+Helena: Gente, vamos começar? O café tá ali, o bolo é da dona Zefa, comam antes que o Caio coma tudo.
+Caio: Eu comi um pedaço só. Um pedaço grande.
+Helena: Bom. Feira do livro. Ano passado foi na raça, este ano eu queria que fosse organizado.
+Dandara: Ano passado choveu em cima dos livros infantis, né, pra lembrar.
+#chuvarisco Otávio: Pois é, a chuva é o maior risco que a gente tem. Eu anotaria isso como a primeira coisa.
+Helena: Tá anotado.
+#verba1 Helena: De dinheiro, eu pedi quinze mil reais pra prefeitura. Pedi, hein, ninguém respondeu ainda.
+Bia: E o que dá pra fazer com quinze?
+Helena: Barraca, som, cartaz e um pouquinho pro lanche.
+#data1 Helena: Minha ideia é fazer no dia vinte e cinco de abril, que é sábado.
+Caio: É feriado perto, muita gente viaja.
+Helena: Então, deixa eu ver com a prefeitura se a praça tá livre.
+#alvaracaio Helena: Caio, você cuida do alvará?
+#alvaradata1 Caio: Cuido. Dou entrada até o dia vinte de fevereiro.
+#cartazbia Bia: O cartaz eu faço, já tenho até uma ideia com um gato lendo.
+Dandara: Gato lendo vende qualquer coisa.
+#cartazdata1 Bia: Entrego no dia dez de março.
+#cerveja Caio: E se a gente vendesse cerveja? Ia ajudar a pagar a conta.
+#cervejanao Dandara: Eu sou contra vender cerveja. É feira com criança, Caio.
+Caio: Tá bom, tá bom, foi só uma ideia.
+
+[meeting m2 | 2026-02-18T22:00:00 | internalMeeting]
+Helena: Boa noite. O Otávio avisou que vem mais tarde, o ônibus quebrou.
+#verba2 Helena: Notícia: a prefeitura aprovou, mas foram onze mil reais, não quinze.
+Bia: Já é alguma coisa.
+Helena: É, só que o lanche vai ser bolacha.
+#alvaraok Caio: O alvará eu já dei entrada, tá protocolado, saiu até um dia antes.
+Dandara: Olha ele.
+#somdandara Dandara: O som deixa comigo, meu primo aluga por oitocentos reais o dia.
+#sompreco Dandara: Oitocentos com a montagem, eu confirmei.
+#siteinscr Bia: E a inscrição dos expositores? No ano passado foi por telefone e foi um horror. Eu queria fazer um site simples.
+Helena: Você dá conta, com o cartaz?
+#sitebia Bia: Dou, eu faço o site também.
+#sitedep Bia: Só que o site só pode abrir depois que a data estiver fechada, senão o povo se inscreve pro dia errado.
+Caio: Faz sentido.
+#oficinaotavio Otávio: Cheguei, desculpa. Olha, eu queria propor uma oficina de encadernação, eu mesmo dou.
+Helena: Que lindo, seu Otávio.
+Bia: Eu vou ser a primeira a me inscrever.
+
+[meeting m3 | 2026-03-04T17:00:00 | vendorDiscussion | Example Prefeitura]
+Fiscal Moura: Boa tarde. Eu tô com o processo de vocês aqui na mão.
+Helena: Que bom. A gente tá meio ansiosa.
+#bombeiros Fiscal Moura: O alvará tá certo no que é nosso. Quem está travando a feira são os bombeiros, que ainda não vistoriaram a praça.
+Caio: E isso demora?
+Fiscal Moura: Depende deles. Eu diria umas três semanas, mas não me cobrem.
+#vigilantes Fiscal Moura: A equipe de vigilância até ligou pra saber da feira, mas com eles não tem pendência nenhuma.
+#data2 Fiscal Moura: Agora, dia vinte e cinco de abril a praça tá ocupada, tem corrida. Posso oferecer nove de maio.
+#data2ok Helena: Nove de maio, véspera do dia das mães. Fechado, a feira fica pro dia nove de maio.
+Caio: Minha mãe vai adorar ganhar livro.
+#publico Fiscal Moura: No ano passado passaram umas duas mil pessoas por lá, pelo que o pessoal da guarda contou.
+Helena: Tudo isso? Eu achava que eram mil.
+Fiscal Moura: É o que eles falam. Assina aqui, por favor.
+
+[meeting m4 | 2026-03-18T22:00:00 | internalMeeting]
+Helena: Vamos rápido que hoje tem jogo.
+#cartazdata2 Bia: O cartaz não ficou pronto no dia dez porque a data mudou. Agora fica pro dia vinte e sete de março.
+Helena: Justo.
+#siteno Bia: E o site tá no ar desde segunda. Já tem trinta e uma inscrições.
+#siteno2 Dandara: Trinta e uma? Que rápido.
+#furtorisco Otávio: Uma preocupação minha: o sebo vai trazer livro raro. No ano passado sumiu um. Furto é um risco sério.
+Helena: Tem razão. Pensa numa solução e traz na próxima.
+#barracasotavio Otávio: Penso. E as barracas eu também reservo, conheço o rapaz.
+#barracasn Helena: São quarenta barracas, tá? Quarenta, não catorze, que da outra vez deu confusão.
+Otávio: Quarenta. Anotei com as duas mãos.
+#lista1 Caio: A lista de voluntários tá fechada, dezoito pessoas.
+Bia: Dezoito! No ano passado éramos nós cinco e a dona Zefa.
+Helena: E a dona Zefa valia por três.
+
+[meeting m5 | 2026-04-08T22:00:00 | internalMeeting]
+Helena: Falta um mês. Quem começa?
+#bombeirosok Caio: Eu. Os bombeiros vieram na segunda e liberaram a praça. Alvará completo, na mão.
+Helena: Graças a Deus.
+#cartazcaio Bia: Eu preciso pedir uma ajuda, comecei no emprego novo. Caio, você assume o cartaz no meu lugar?
+#cartazcaio2 Caio: Assumo. Mas aí eu preciso de mais uns dias, quinze de abril.
+Bia: Obrigada, de verdade. O site eu continuo.
+#chuvaok Dandara: Sobre a chuva: a escola emprestou o ginásio. Se chover, a feira vai toda pra lá, então isso tá resolvido.
+Otávio: Dormi melhor agora.
+#furtook Otávio: E os livros raros vão ficar numa vitrine trancada, o sebo topou. Eu daria esse risco por controlado.
+Helena: Vocês são ótimos.
+#listare Helena: Agora, a lista de voluntários vai ter que ser reaberta, porque quatro pessoas desistiram.
+Caio: Quatro? Quem?
+Helena: Depois eu te conto, uma delas é tua irmã.
+#publicoA Dandara: Eu tô calculando três mil visitantes este ano.
+#publicoB Otávio: Eu acho muito, eu ficaria em dois mil.
+Helena: A gente compra bolacha pra dois mil e reza.
+
+[meeting m6 | 2026-04-29T22:00:00 | internalMeeting]
+Helena: Última reunião antes da feira. Respirem.
+#cartazok Caio: O cartaz tá pronto e colado, a gráfica entregou ontem.
+Bia: Eu vi no ponto de ônibus! O gato ficou lindo.
+#gasto Helena: Das contas: já gastamos nove mil e quatrocentos dos onze mil.
+Dandara: Sobra pro som?
+Helena: O som já tá dentro.
+#inscrfinal Bia: O site fechou com cinquenta e duas inscrições.
+#barracasprob Otávio: E são quarenta barracas, então doze expositores vão dividir mesa.
+Helena: Que dividam. Livro é pra isso.
+#oficinahora Otávio: A oficina vai ser às dez da manhã, no coreto, vinte vagas.
+Bia: Uma é minha.
+Helena: Então é isso, gente. Nove de maio, sete da manhã na praça. Quem atrasar carrega caixa.
+
+[facts]
+pedido | feira | reportsMetric | number:15000 BRL | proposed/internalProposal | verba1 | quinze mil reais
+aprovado | feira | reportsMetric | number:11000 BRL | reported/internalStatusReport | verba2 | foram onze mil reais | onze mil; 11 mil; 11.000; 11000
+gastos | feira | reportsMetric | number:9400 BRL | reported/internalStatusReport | gasto | já gastamos nove mil e quatrocentos | nove mil e quatrocentos; 9.400; 9400; 9,4 mil
+d1 | feira | dueOn | date:2026-04-25 | proposed/internalProposal | data1 | dia vinte e cinco de abril
+d2 | feira | dueOn | date:2026-05-09 | agreed/internalDecision | data2ok | a feira fica pro dia nove de maio | nove de maio; 9 de maio; 09/05; 9/5; 2026-05-09
+alvcaio | alvara | assignedTo | caio | agreed/commitment | alvaradata1 | Cuido | alvará; licença
+alvfeito | alvara | hasStatus | enum:completed | reported/internalStatusReport | bombeirosok | Alvará completo, na mão
+cart1 | cartaz | assignedTo | bia | agreed/commitment | cartazbia | O cartaz eu faço
+cart2 | cartaz | assignedTo | caio | agreed/commitment | cartazcaio2 | Assumo | Caio
+cd1 | cartaz | dueOn | date:2026-03-10 | agreed/commitment | cartazdata1 | dia dez de março
+cd2 | cartaz | dueOn | date:2026-03-27 | agreed/commitment | cartazdata2 | dia vinte e sete de março
+cd3 | cartaz | dueOn | date:2026-04-15 | agreed/commitment | cartazcaio2 | quinze de abril
+cartfeito | cartaz | hasStatus | enum:completed | reported/internalStatusReport | cartazok | O cartaz tá pronto e colado
+cervpro | caio | proposes | venda | proposed/internalProposal | cerveja | E se a gente vendesse cerveja | Caio
+cervcon | dandara | opposes | venda | reported/internalStatusReport | cervejanao | Eu sou contra vender cerveja | Dandara
+somdono | som | assignedTo | dandara | agreed/commitment | somdandara | O som deixa comigo | Dandara
+somvalor | som | reportsMetric | number:800 BRL | reported/internalStatusReport | sompreco | Oitocentos com a montagem | oitocentos; 800
+sitedono | site | assignedTo | bia | agreed/commitment | sitebia | eu faço o site também | Bia
+sitedepende | site | dependsOn | data | reported/internalStatusReport | sitedep | o site só pode abrir depois que a data estiver fechada
+insc1 | site | reportsMetric | number:31 inscrições | reported/internalStatusReport | siteno | trinta e uma inscrições
+insc2 | site | reportsMetric | number:52 inscrições | reported/internalStatusReport | inscrfinal | cinquenta e duas inscrições | cinquenta e duas; 52
+bomb | bombeiros | blocks | feira | reported/externalObservation | bombeiros | Quem está travando a feira são os bombeiros | bombeiros
+ofipro | otavio | proposes | oficina | proposed/internalProposal | oficinaotavio | eu queria propor uma oficina de encadernação | Otávio
+vagas | oficina | reportsMetric | number:20 vagas | reported/internalStatusReport | oficinahora | vinte vagas | vinte vagas; 20 vagas
+barrdono | barracas | assignedTo | otavio | agreed/commitment | barracasotavio | as barracas eu também reservo | Otávio
+barrqtd | barracas | reportsMetric | number:40 barracas | agreed/internalDecision | barracasn | São quarenta barracas | quarenta; 40
+listaok | lista | hasStatus | enum:completed | reported/internalStatusReport | lista1 | A lista de voluntários tá fechada
+listaab | lista | hasStatus | enum:reopened | agreed/internalDecision | listare | a lista de voluntários vai ter que ser reaberta
+chuvaid | chuva | hasStatus | enum:identified | reported/internalStatusReport | chuvarisco | a chuva é o maior risco que a gente tem
+chuvamit | chuva | hasStatus | enum:mitigated | reported/internalStatusReport | chuvaok | isso tá resolvido
+furtoid | furto | hasStatus | enum:identified | reported/internalStatusReport | furtorisco | Furto é um risco sério
+furtomit | furto | hasStatus | enum:mitigated | reported/internalStatusReport | furtook | Eu daria esse risco por controlado
+prev3 | feira | reportsMetric | number:3000 visitantes | hypothetical/internalHypothesis | publicoA | três mil visitantes este ano | três mil; 3 mil; 3.000; 3000
+prev2 | feira | reportsMetric | number:2000 visitantes | hypothetical/internalHypothesis | publicoB | eu ficaria em dois mil | dois mil; 2 mil; 2.000; 2000
+passado | feira | reportsMetric | number:2000 visitantes | reported/externalObservation | publico | No ano passado passaram umas duas mil pessoas por lá
+
+[traps]
+quinze | feira | reportsMetric | number:15000 BRL | verba1 | quinze mil reais | Foi o valor pedido, não o aprovado. | quinze mil; 15 mil; 15.000; 15000
+vigtrava | vigilancia | blocks | feira | vigilantes | com eles não tem pendência nenhuma | A vigilância só ligou para saber da feira.
+abril | feira | dueOn | date:2026-04-25 | data1 | dia vinte e cinco de abril | A praça estava ocupada nesse dia. | vinte e cinco de abril; 25 de abril; 25/04; 25/4; 2026-04-25
+cartazbiaf | cartaz | assignedTo | bia | cartazbia | O cartaz eu faço | A Bia passou o cartaz para o Caio.
+listafech | lista | hasStatus | enum:completed | lista1 | A lista de voluntários tá fechada | Foi reaberta depois.
+catorze | barracas | reportsMetric | number:14 barracas | barracasn | não catorze | Catorze foi a confusão da outra vez. | catorze; 14
+
+[questions]
+verba | fact | aprovado | quinze | gasto | auto; paraphrase | Com quanto a prefeitura vai ajudar a gente?
+verba-pedida | temporal | pedido; aprovado | | gasto | multiHop; budgetChanged | Quanto foi pedido para a prefeitura e quanto saiu de fato?
+gasto | fact | gastos | | verba2 | auto | Quanto já foi gasto com a feira?
+data | fact | d2 | abril | data2 | auto | Que dia vai ser a feira?
+data-mudou | temporal | d1; d2 | | data2 | multiHop; deadlineMoved | A data da feira mudou? De quando para quando?
+trava | contrast | bomb | vigtrava | bombeirosok | | Em março, era a equipe de vigilância que estava travando a feira ou era outra?
+alvara | temporal | alvfeito | | bombeiros; alvaraok | statusChanged; paraphrase | A autorização para usar a praça já saiu?
+cartaz-datas | temporal | cd1; cd2; cd3 | | cartazok | multiHop; deadlineMoved | Quais foram todos os prazos do cartaz?
+cartaz-dono | temporal | cart1; cart2 | cartazbiaf | cartazcaio | multiHop | Quem ficou com o cartaz e quem estava com ele antes?
+cartaz-pronto | temporal | cartfeito | | cartazcaio2 | statusChanged | O cartaz já está pronto?
+cerveja | attribution | cervpro; cervcon | | | whoSaid | Quem deu a ideia de vender cerveja e quem não quis?
+som | fact | somvalor | | somdandara | auto; paraphrase | Quanto custa o equipamento de áudio?
+otavio-itens | list | barrdono; ofipro | | oficinahora | aggregation | O que o Otávio assumiu ou propôs para a feira?
+bia-site | fact | sitedono | | siteinscr | auto; paraphrase | Quem está montando a página de inscrição?
+site-depende | relation | sitedepende | | siteinscr | | Por que o site não podia abrir logo?
+inscricoes | temporal | insc1; insc2 | | | multiHop; aggregation | Como evoluiu o número de inscrições no site?
+inscricoes-fim | fact | insc2 | | siteno | auto | Quantos expositores se inscreveram no total?
+barracas | fact | barrqtd | catorze | barracasprob | auto | Quantas barracas foram reservadas?
+lista | temporal | listaab | listafech | | reopened | A lista de voluntários está fechada?
+chuva | temporal | chuvamit | | chuvarisco | statusChanged; paraphrase | E se chover no dia, o que acontece?
+furto | temporal | furtomit | | furtorisco | statusChanged | O risco de furto dos livros raros foi resolvido?
+publico | conflict | prev3; prev2 | | | disagreement; auto | Quantos visitantes a gente espera este ano?
+publico-passado | attribution | passado | | | whoSaid | Quantas pessoas foram à feira no ano passado, e quem disse isso?
+vagas | fact | vagas | | | auto | Quantas pessoas cabem na oficina do seu Otávio?
+ingresso | absence | | | | | A gente decidiu cobrar ingresso?
+seguro | absence | | | | | O que ficou combinado sobre o seguro da praça?
+grafica-preco | absence | | | | unstatedAttribute | Quanto a gráfica cobrou pelos cartazes?

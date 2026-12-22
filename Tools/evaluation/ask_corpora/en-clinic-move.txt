@@ -1,0 +1,242 @@
+// Invented. A small health clinic moves to another building and replaces its booking system.
+[language]
+en
+[summary]
+A small clinic plans a move to a new building and a new booking system over six meetings.
+
+[entities]
+move | project | Building move | the move; the relocation
+portal | project | Booking portal | the portal; the new booking system
+records | project | Records digitisation | scanning the charts; the paper records
+rita | person | Rita Valdez | Rita
+tom | person | Tom Okafor | Tom
+priya | person | Priya Nair | Priya
+jonas | person | Jonas Weber | Jonas
+mei | person | Mei Lin | Mei
+lease | actionItem | Lease signature | the lease
+leaflet | actionItem | Patient leaflet | the leaflet
+fridge | actionItem | Vaccine fridge transfer | the fridge
+training | actionItem | Reception training | training the front desk
+backup | actionItem | Backup phone line | the spare line
+signage | actionItem | Door signage | the signs
+survey | actionItem | Waiting room survey | the survey
+hours | decisionThread | Saturday opening hours | Saturdays
+vendor | decisionThread | Choice of booking vendor | the vendor choice
+privacy | risk | Patient data exposure during the export | the data export risk
+lift | risk | Lift out of service on moving day | the lift
+electrics | team | Electrical contractor | the electricians
+landlord | organization | Example Harbour Properties | the landlord
+bookwell | organization | Example Bookwell | Bookwell
+slotly | organization | Example Slotly | Slotly
+kiosk | initiative | Self check-in kiosk | the kiosk
+
+[meeting m1 | 2026-03-02T14:00:00 | internalMeeting]
+Rita: Okay, is everybody in? Jonas said he'd be five minutes late, so let's start with the small things.
+Tom: The coffee machine is dead again, for the record. I'm not calling it an emergency, but I'm close.
+Rita: Noted. So, the building. We went to see the place on Quay Street on Friday and honestly I liked it.
+Priya: The treatment rooms get daylight. That alone would sell it to me.
+Mei: And there's parking, which half of our complaints are about.
+#movebudget1 Rita: For the move I've asked the board for sixty thousand euros. That's an ask, not a yes, so please don't quote it to anyone.
+Tom: Sixty covers the furniture too?
+Rita: It covers the vans, the cabling and some furniture. Not the dental chair.
+Jonas: Sorry, sorry, the tram. What did I miss?
+Tom: Daylight and parking.
+#leasetom Rita: Tom, can you get the lease ready for signature? I'd like it done by the twentieth of March.
+Tom: Twentieth, yes. I'll chase their lawyer, she's quick.
+Priya: Can we talk about the bookings? People are still ringing at eight in the morning and nobody gets through.
+#vendorask Jonas: I've looked at two systems, Bookwell and Slotly. I'd propose we go with Slotly, it's cheaper and it has the reminder texts.
+#meislotly Mei: I don't want Slotly. I used it at my last place and it double-booked us every single week.
+Jonas: That was the old version though.
+Mei: Maybe. I'm telling you what I lived through.
+Rita: Let's not decide that today. Jonas, bring prices for both next time.
+#leafletpriya Priya: I'll write the patient leaflet about the new address, I've done one before.
+Rita: Lovely. When?
+#leafletdue1 Priya: Say the tenth of April. There's no point printing before we know the date.
+Tom: And someone should tell the pharmacy next door.
+Rita: They already know, the landlord told them before he told us. All right, back to work.
+
+[meeting m2 | 2026-03-16T14:00:00 | internalMeeting]
+Rita: Quick one today, I have a call at three.
+Mei: How did it go with the board?
+#movebudget2 Rita: So, they said yes, but not to all of it. We have forty-eight thousand for the move, approved, in writing.
+Tom: That's twelve short.
+Rita: It is. So no new furniture for the staff room, I'm afraid.
+Jonas: The sofa stays, then. The sofa has seen things.
+#leasedone Tom: On the lease, it's signed. Both sides, as of this morning.
+Rita: Already? Tom, you're a wonder.
+Tom: I told you she's quick.
+#prices Jonas: Prices. Slotly is ninety a month, Bookwell is a hundred and forty a month.
+Priya: Fifty a month for not having to apologise all morning sounds fine to me.
+#vendorpick Rita: Then let's settle it. We're going with Bookwell. Jonas, I know, but Mei will be the one living with it.
+Jonas: No hard feelings. Bookwell it is.
+#portaldep Jonas: One thing, though. The portal can't go live until the records are digitised, because it reads the allergies from there.
+Mei: How far along is that?
+#records1 Priya: The scanning? We're at about thirty percent of the charts.
+Rita: Hm. That's slower than I thought.
+#privacyraise Priya: And I want to flag a risk. When we export the charts to Bookwell, patient data could be exposed. Nobody has checked how the file travels.
+Rita: Good. Put it on the list, please, properly, not on a sticky note.
+#trainingjonas Jonas: I can do the reception training once the thing works. I'll take that one.
+Rita: Thank you. Okay, that's my call. Bye, everybody.
+
+[meeting m3 | 2026-04-06T14:00:00 | internalMeeting]
+Tom: Rita's stuck at the bank, she says start without her.
+Priya: The leaflet first, because it's mine and it's late.
+#leafletdue2 Priya: We still have no moving date, so the leaflet won't be ready on the tenth. I'm moving it to the twenty-fourth of April.
+Mei: Fair enough.
+Tom: Speaking of the date. The landlord wants us in by the end of May.
+#electricblock Tom: But the electricians are holding up the move. They found old wiring behind the X-ray room and won't sign it off.
+Mei: How long?
+Tom: They say two weeks. In my experience that means four.
+#landlordask Tom: The landlord rang twice to ask how the move is going, mind you, he's not the problem this time.
+Jonas: Can we paint while they work?
+Tom: No, they've got the floor up.
+#fridgemei Mei: The vaccine fridge needs a proper transfer, with the temperature log. I'll handle the fridge myself.
+Priya: Please do. I still have nightmares about the last one.
+#saturday1 Jonas: Somebody asked again whether we open on Saturdays after the move. I think we should, nine to one.
+Mei: We haven't got the people for Saturdays.
+Priya: Let's wait for Rita on that.
+#records2 Priya: Scanning's at fifty-five percent now, the student helps on Wednesdays.
+Tom: The student is great. Can we keep the student?
+#backupmei Mei: Oh, and we need a spare phone line for the week of the move. I'll order it.
+Jonas: I'll write this up for Rita.
+
+[meeting m4 | 2026-04-20T14:00:00 | internalMeeting]
+Rita: I'm back, I've read Jonas's notes, thank you, Jonas, they were almost legible.
+#saturday2 Rita: Saturdays. I've thought about it and the answer is no for now. We're not opening on Saturdays this year.
+Jonas: Can I ask again in January?
+Rita: You can ask again in January.
+#privacydone Priya: The export risk is dealt with. Bookwell gave us an encrypted transfer and their auditor signed it off, so I'd call it mitigated.
+Rita: Excellent. One less thing at three in the morning.
+#leafletmei Priya: I'm on leave from Thursday, so Mei is taking the leaflet over from me.
+#leafletdue3 Mei: Yes. And I'd rather have it right than fast, so the fourth of May.
+Rita: Fine by me.
+#electricok Tom: Good news from the X-ray room, the electricians signed off on Friday. They're out of our hair.
+Rita: So we have a date?
+#movedate Tom: We do. The move is on the thirtieth of May, it's a Saturday, so we lose no clinic day.
+Priya: And I'll be back by then, tanned and useless.
+#kioskpropose Jonas: One more idea. A self check-in kiosk at the entrance, I'd like to propose that for the new place.
+#kioskoppose Tom: I'm against the kiosk. Half our patients are over seventy, they want a face.
+Rita: Park it. I don't want a machine at the door in the first month either way.
+#surveydone Mei: The waiting room survey is finished, by the way. A hundred and twelve answers.
+Rita: A hundred and twelve! And?
+Mei: They want water and fewer posters.
+
+[meeting m5 | 2026-05-04T14:00:00 | internalMeeting]
+Rita: Four weeks to go. Let's walk through it.
+#leafletdone Mei: Leaflet's done, it went to the printer this morning.
+Rita: On the day. I'm impressed.
+#records3 Mei: Records, Priya left me the numbers. Ninety percent scanned.
+#portalslip Jonas: Then the portal is realistic for June. I'd say live on the fifteenth of June, not before the move.
+Tom: So we move with the old phones and the old diary.
+Jonas: One upheaval at a time.
+#traininghand Jonas: About the reception training, I can't do it any more, I'm covering for Priya. Tom, you said you'd take it?
+#trainingtom Tom: Yes, I've got the training now. I'll run it on the tenth of June.
+#liftrisk Tom: Something else. The lift in the new place failed its inspection. If it's out on moving day we carry everything up two floors.
+Mei: Including the fridge?
+Tom: Including the fridge.
+Rita: Then that's a real risk, not a grumble. Tom, ask the landlord for a date, please.
+#surveyagain Rita: And Mei, sorry, the board wants the survey split by age group, so we have to open the survey again.
+Mei: All one hundred and twelve?
+Rita: All one hundred and twelve.
+#signs Tom: I'll do the door signs. Fridays are quiet.
+
+[meeting m6 | 2026-05-25T14:00:00 | internalMeeting]
+Rita: Last one in this room, everybody. Someone take a picture.
+Tom: Of the damp patch? Gladly.
+#movespend Rita: Money first. We've spent forty-four thousand of the move budget so far, so we're inside it, just.
+Jonas: Who are you and what did you do with our budget?
+#liftstill Tom: The lift. Still out. The landlord says the part arrives on the second of June, so not in time.
+Mei: Then the fridge goes first, at seven, while everyone still has a back.
+#staffcountA Priya: I make it eleven people helping on the day.
+#staffcountB Tom: I've only got nine confirmed on my list.
+Rita: Then you two compare lists after this, because I ordered sandwiches for ten.
+#backupdone Mei: The spare phone line is in and it works, I rang myself.
+#portalconfirm Jonas: Portal still the fifteenth of June, the records will be finished this week.
+Priya: Ninety-eight percent as of this morning. The last box is the difficult one, it's all handwriting.
+Rita: Whose handwriting?
+Priya: Yours.
+Rita: Ah. Moving on. See you all on Saturday, at the new door.
+
+[facts]
+moveask | move | reportsMetric | number:60000 EUR | proposed/internalProposal | movebudget1 | sixty thousand euros | sixty thousand; 60,000; 60000; 60k; 60.000
+moveok | move | reportsMetric | number:48000 EUR | agreed/internalDecision | movebudget2 | forty-eight thousand for the move, approved | forty-eight thousand; 48,000; 48000; 48k; 48.000; 48 thousand
+movespent | move | reportsMetric | number:44000 EUR | reported/internalStatusReport | movespend | spent forty-four thousand of the move budget | forty-four thousand; 44,000; 44000; 44k; 44.000; 44 thousand
+movedue | move | dueOn | date:2026-05-30 | agreed/internalDecision | movedate | The move is on the thirtieth of May | thirtieth of May; 30 May; May 30; 30th of May; May 30th; 2026-05-30
+leaseowner | lease | assignedTo | tom | agreed/commitment | leasetom | Tom, can you get the lease ready for signature | Tom
+leasesigned | lease | hasStatus | enum:completed | reported/internalStatusReport | leasedone | it's signed
+slotlypro | jonas | proposes | slotly | proposed/internalProposal | vendorask | I'd propose we go with Slotly | Jonas
+slotlycon | mei | opposes | slotly | reported/internalStatusReport | meislotly | I don't want Slotly | Mei
+vendorok | vendor | hasStatus | enum:approved | agreed/internalDecision | vendorpick | We're going with Bookwell
+bookwellpart | bookwell | partOf | portal | agreed/internalDecision | vendorpick | We're going with Bookwell | Bookwell
+slotlyprice | slotly | reportsMetric | number:90 EUR | reported/vendorClaim | prices | Slotly is ninety a month | ninety; 90
+bookwellprice | bookwell | reportsMetric | number:140 EUR | reported/vendorClaim | prices | Bookwell is a hundred and forty a month | hundred and forty; 140
+leafletowner1 | leaflet | assignedTo | priya | agreed/commitment | leafletpriya | I'll write the patient leaflet
+leaflet1 | leaflet | dueOn | date:2026-04-10 | agreed/commitment | leafletdue1 | the tenth of April
+leaflet2 | leaflet | dueOn | date:2026-04-24 | agreed/commitment | leafletdue2 | the twenty-fourth of April
+leafletowner2 | leaflet | assignedTo | mei | agreed/commitment | leafletmei | Mei is taking the leaflet over from me
+leaflet3 | leaflet | dueOn | date:2026-05-04 | agreed/commitment | leafletdue3 | the fourth of May
+leafletok | leaflet | hasStatus | enum:completed | reported/internalStatusReport | leafletdone | Leaflet's done
+portalneeds | portal | dependsOn | records | reported/internalStatusReport | portaldep | The portal can't go live until the records are digitised
+portaldue | portal | dueOn | date:2026-06-15 | agreed/commitment | portalslip | live on the fifteenth of June | fifteenth of June; 15 June; June 15; 15th of June; June 15th; 2026-06-15
+rec30 | records | reportsMetric | number:30 percent | reported/internalStatusReport | records1 | about thirty percent of the charts
+rec55 | records | reportsMetric | number:55 percent | reported/internalStatusReport | records2 | fifty-five percent now
+rec90 | records | reportsMetric | number:90 percent | reported/internalStatusReport | records3 | Ninety percent scanned
+privrisk | privacy | hasStatus | enum:identified | reported/internalStatusReport | privacyraise | patient data could be exposed
+privok | privacy | hasStatus | enum:mitigated | reported/internalStatusReport | privacydone | I'd call it mitigated
+electric | electrics | blocks | move | reported/internalStatusReport | electricblock | the electricians are holding up the move | electrician; electricians; electrical
+fridgeowner | fridge | assignedTo | mei | agreed/commitment | fridgemei | I'll handle the fridge myself | fridge
+backupowner | backup | assignedTo | mei | agreed/commitment | backupmei | I'll order it | phone line; spare line
+backupok | backup | hasStatus | enum:completed | reported/internalStatusReport | backupdone | The spare phone line is in and it works
+satno | hours | hasStatus | enum:rejected | agreed/internalDecision | saturday2 | We're not opening on Saturdays this year
+satask | hours | hasStatus | enum:proposed | proposed/internalProposal | saturday1 | I think we should, nine to one
+kioskpro | jonas | proposes | kiosk | proposed/internalProposal | kioskpropose | I'd like to propose that for the new place | Jonas
+kioskcon | tom | opposes | kiosk | reported/internalStatusReport | kioskoppose | I'm against the kiosk | Tom
+training1 | training | assignedTo | jonas | agreed/commitment | trainingjonas | I'll take that one
+training2 | training | assignedTo | tom | agreed/commitment | trainingtom | I've got the training now
+trainingdue | training | dueOn | date:2026-06-10 | agreed/commitment | trainingtom | the tenth of June
+surveyok | survey | hasStatus | enum:completed | reported/internalStatusReport | surveydone | The waiting room survey is finished
+surveyopen | survey | hasStatus | enum:reopened | agreed/internalDecision | surveyagain | we have to open the survey again
+liftid | lift | hasStatus | enum:identified | reported/internalStatusReport | liftrisk | The lift in the new place failed its inspection
+liftopen | lift | hasStatus | enum:open | reported/internalStatusReport | liftstill | Still out
+signsowner | signage | assignedTo | tom | agreed/commitment | signs | I'll do the door signs
+helpers11 | move | reportsMetric | number:11 people | reported/internalStatusReport | staffcountA | eleven people helping on the day | eleven; 11
+helpers9 | move | reportsMetric | number:9 people | reported/internalStatusReport | staffcountB | only got nine confirmed | nine; 9
+
+[traps]
+sixty | move | reportsMetric | number:60000 EUR | movebudget1 | sixty thousand euros | The board was asked for that amount and approved less. | sixty thousand; 60,000; 60000; 60k; 60.000
+landlordblocks | landlord | blocks | move | landlordask | he's not the problem this time | The landlord only asked how it was going.
+slotlychosen | vendor | hasStatus | enum:approved | vendorask | I'd propose we go with Slotly | Slotly was proposed, not chosen.
+leafletold | leaflet | dueOn | date:2026-04-24 | leafletdue2 | the twenty-fourth of April | That date moved again. 
+trainingold | training | assignedTo | jonas | trainingjonas | I'll take that one | Jonas handed the training to Tom.
+satyes | hours | hasStatus | enum:approved | saturday1 | I think we should, nine to one | That was a suggestion; it was turned down later.
+surveyclosed | survey | hasStatus | enum:completed | surveydone | The waiting room survey is finished | It was opened again afterwards.
+liftfixed | lift | hasStatus | enum:mitigated | liftstill | the part arrives on the second of June | The repair comes after the move.
+
+[questions]
+budget | fact | moveok | sixty | movespend | auto; paraphrase | How much money do we actually have for relocating?
+budget-chain | temporal | moveask; moveok | | movespend | multiHop; budgetChanged | What did Rita ask the board for, and what did they give her?
+spent | fact | movespent | | movebudget2 | auto | How much of the move budget has been spent?
+move-date | fact | movedue | | | auto; paraphrase | What day are we changing buildings?
+vendor | fact | bookwellpart | slotlychosen | prices; meislotly | paraphrase | Which company did we pick for the online appointments?
+vendor-price | list | slotlyprice; bookwellprice | | vendorpick | | What did each booking vendor cost per month?
+slotly-sides | attribution | slotlypro; slotlycon | | | whoSaid | Who wanted Slotly and who didn't?
+leaflet-dates | temporal | leaflet1; leaflet2; leaflet3 | | leafletdone | multiHop; deadlineMoved | How did the deadline for the patient leaflet change over time?
+leaflet-owner | temporal | leafletowner1; leafletowner2 | | leafletdue3 | multiHop | Who started on the leaflet and who finished it?
+leaflet-done | temporal | leafletok | | leafletdue3 | statusChanged | Is the leaflet ready?
+portal-date | fact | portaldue | | portalconfirm | auto | When does the booking portal go live?
+portal-depends | relation | portalneeds | | records3 | paraphrase | Why couldn't the online booking start straight away?
+scan-progress | temporal | rec30; rec55; rec90 | | | multiHop; aggregation | How has the scanning of the paper records progressed from meeting to meeting?
+blocker | contrast | electric | landlordblocks | electricok | | Was the landlord the one delaying the move in April, or was it somebody else?
+privacy | temporal | privok | | privacyraise | statusChanged; paraphrase | Do we still need to worry about patient data leaking when it's sent to the vendor?
+mei-items | list | fridgeowner; backupowner | | backupdone; leafletmei | aggregation | Besides the leaflet, what did Mei take on for the move?
+saturday | temporal | satno | satyes | | statusChanged | Are we going to open on Saturdays?
+kiosk | attribution | kioskpro; kioskcon | | | whoSaid | Who brought up the check-in kiosk, and who spoke against it?
+training | temporal | training1; training2 | trainingold | traininghand | multiHop | Who is training the front desk now, and who was meant to do it first?
+training-date | fact | trainingdue | | | | When is the reception training?
+survey | temporal | surveyopen | surveyclosed | | reopened | Can we consider the waiting room survey closed?
+lift | temporal | liftopen | liftfixed | liftrisk | statusChanged; paraphrase | Will the elevator work on moving day?
+helpers | conflict | helpers11; helpers9 | | | disagreement; auto | How many people are helping on moving day?
+lease | temporal | leasesigned | | leasetom | statusChanged | What happened with the lease?
+chair-cost | absence | | | | unstatedAttribute | How much will the dental chair cost?
+insurance | absence | | | | | What did we decide about insurance for the move?
+priya-replacement | absence | | | | unstatedAttribute | Who is replacing Priya permanently?
