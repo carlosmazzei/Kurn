@@ -46,6 +46,7 @@ struct MeetingsListView: View {
     @State private var pendingDelete: Meeting?
     /// Pushed meeting detail (item-based so cards have no disclosure chevron).
     @State private var selectedMeeting: Meeting?
+    @State private var savedCaptureMeetingID: UUID?
     /// Set by the context-menu "Rename" action; presents `MeetingFormView`.
     @State private var editingMeeting: Meeting?
     /// Set by the context-menu "Share" action; presents `ActivityView`.
@@ -294,7 +295,10 @@ struct MeetingsListView: View {
             NavigationStack { SettingsView() }
         }
         .navigationDestination(item: $selectedMeeting) { meeting in
-            MeetingDetailView(meeting: meeting)
+            MeetingDetailView(meeting: meeting, showSavedCapture: savedCaptureMeetingID == meeting.id)
+        }
+        .onChange(of: selectedMeeting?.id) { _, id in
+            if savedCaptureMeetingID != id { savedCaptureMeetingID = nil }
         }
         .navigationDestination(isPresented: $showingDocuments) {
             DocumentsListView()
@@ -344,18 +348,21 @@ struct MeetingsListView: View {
         .onChange(of: settings.knowledgeEnabled) { _, enabled in
             if !enabled { knowledgeSourceIDs = [] }
         }
-        // A stopped-and-kept recording opens its meeting on the Audio tab:
+        // A kept capture opens its meeting on the Audio tab:
         // pushed from here when the detail isn't already on screen, and
         // switched live through the tab memory when it is.
-        .onChange(of: session.lastSavedMeeting?.id) { _, _ in
-            guard let meeting = session.consumeLastSavedMeeting() else { return }
+        .onChange(of: session.lastCapture?.meeting.id) { _, _ in
+            guard let (meeting, needsRecovery) = session.consumeLastCapture() else { return }
+            savedCaptureMeetingID = needsRecovery ? nil : meeting.id
             tabMemory?.set(.recordings, for: meeting.id)
             if selectedMeeting?.id != meeting.id {
                 selectedMeeting = meeting
             }
-            AccessibilityNotification.Announcement(
-                NSLocalizedString("recorder.saved_announcement", comment: "Announced when a recording finishes saving")
-            ).post()
+            if !needsRecovery {
+                AccessibilityNotification.Announcement(
+                    NSLocalizedString("recorder.saved_announcement", comment: "Announced when a recording finishes saving")
+                ).post()
+            }
         }
         .task(id: searchText) { await runSemanticSearch() }
         .meetingDeleteDialog(

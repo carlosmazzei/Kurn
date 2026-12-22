@@ -66,13 +66,15 @@ private struct RecorderContent: View {
                     headerLine
                     titleField
                         .padding(.top, 4)
-                    startingIndicator
                     // The timer, state line and waveform are centred as one
                     // block under the left-aligned header, as in the prototype.
                     VStack(spacing: 0) {
                         timer
-                        statusLine
-                            .padding(.top, 6)
+                        if vm.state == .idle {
+                            startingIndicator
+                        } else {
+                            statusLine.padding(.top, 6)
+                        }
                         waveform
                             .padding(.top, 40)
                     }
@@ -548,7 +550,14 @@ private extension RecorderContent {
                         .padding(.vertical, 12)
                         .background(Theme.ink, in: Capsule())
                 }
+                .disabled(vm.isStarting)
                 .padding(.top, 6)
+                Button(NSLocalizedString("detail.try_again", comment: "Try again")) {
+                    session.retryMicrophonePermission()
+                }
+                .foregroundStyle(.white)
+                .disabled(vm.isStarting)
+                .accessibilityIdentifier("recorder.permission.retry")
                 Spacer()
             }
             .frame(maxWidth: .infinity)

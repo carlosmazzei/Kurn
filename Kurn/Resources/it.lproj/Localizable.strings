@@ -226,7 +226,7 @@
 "recorder.storage_unknown" = "Impossibile verificare lo spazio disponibile. La registrazione continuerà; controlla lo spazio del dispositivo.";
 "recorder.storage_low" = "Tempo di registrazione rimanente stimato: %@. Libera spazio o interrompi per conservare la registrazione.";
 "recorder.partial_saved" = "È stata salvata una registrazione parziale dopo un errore di acquisizione audio. Controlla lo spazio disponibile prima di registrare di nuovo.";
-"recorder.partial_saved.recoverable" = "La registrazione si è interrotta prima di essere chiusa correttamente, ma l'audio è stato conservato. Apri Impostazioni › Salute e recupero per recuperarlo.";
+"recorder.partial_saved.recoverable" = "Non è stato possibile finalizzare la registrazione. Prova a recuperarla in Audio.";
 "recorder.recovery_failed" = "La registrazione non è ancora disponibile. L’audio è stato conservato per consentire un nuovo tentativo di recupero.";
 "recorder.title" = "Nuova Registrazione";
 "recorder.discard" = "Elimina";
@@ -257,7 +257,7 @@
 "photo.delete.confirm" = "Eliminare questa foto?";
 "photo.delete.message" = "Anche il testo riconosciuto e i riferimenti nel riepilogo verranno rimossi.";
 "recorder.permission.title" = "Kurn ha bisogno del microfono";
-"recorder.permission.message" = "Consenti l’accesso al microfono nelle Impostazioni dell’iPhone per registrare le riunioni.";
+"recorder.permission.message" = "Consenti l’accesso al microfono in Impostazioni. Torna qui e tocca Riprova.";
 "recorder.live_listening" = "In ascolto…";
 "recorder.live_loading" = "Preparazione trascrizione in tempo reale…";
 "recorder.live_unavailable" = "Trascrizione in tempo reale non disponibile.";
@@ -270,6 +270,7 @@
 "recorder.mic.headset" = "Cuffie";
 "recorder.mic.usb" = "Microfono USB";
 "recorder.mini.paused" = "In pausa";
+"recorder.mini.stopped" = "Registrazione terminata";
 "recorder.mini.accessibility_label" = "%1$@, %2$@, %3$@";
 "recorder.mini.hint" = "Apre il registratore.";
 "detail.recording_in_progress" = "Registrazione in corso…";

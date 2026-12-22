@@ -226,7 +226,7 @@
 "recorder.storage_unknown" = "No se pudo comprobar el espacio disponible. La grabación continuará; supervisa el almacenamiento del dispositivo.";
 "recorder.storage_low" = "Tiempo de grabación restante estimado: %@. Libera espacio o detén la grabación para conservarla.";
 "recorder.partial_saved" = "Se guardó una grabación parcial tras un fallo de captura de audio. Comprueba el espacio disponible antes de volver a grabar.";
-"recorder.partial_saved.recoverable" = "La grabación se detuvo antes de cerrarse correctamente, pero el audio se conservó. Abre Ajustes › Salud y recuperación para recuperarlo.";
+"recorder.partial_saved.recoverable" = "No se pudo finalizar la grabación. Intenta recuperarla en Audio.";
 "recorder.recovery_failed" = "La grabación sigue sin estar disponible. El audio se conservó para que puedas volver a intentar la recuperación.";
 "recorder.title" = "Nueva Grabación";
 "recorder.discard" = "Descartar";
@@ -257,7 +257,7 @@
 "photo.delete.confirm" = "¿Eliminar esta foto?";
 "photo.delete.message" = "Su texto reconocido y cualquier referencia en el resumen también se eliminarán.";
 "recorder.permission.title" = "Kurn necesita el micrófono";
-"recorder.permission.message" = "Permite el acceso al micrófono en Ajustes del iPhone para grabar reuniones.";
+"recorder.permission.message" = "Permite el acceso al micrófono en Ajustes. Vuelve y toca Reintentar.";
 "recorder.live_listening" = "Escuchando…";
 "recorder.live_loading" = "Preparando transcripción en vivo…";
 "recorder.live_unavailable" = "Transcripción en vivo no disponible.";
@@ -270,6 +270,7 @@
 "recorder.mic.headset" = "Auriculares";
 "recorder.mic.usb" = "Micrófono USB";
 "recorder.mini.paused" = "En pausa";
+"recorder.mini.stopped" = "Grabación detenida";
 "recorder.mini.accessibility_label" = "%1$@, %2$@, %3$@";
 "recorder.mini.hint" = "Abre la grabadora.";
 "detail.recording_in_progress" = "Grabación en curso…";

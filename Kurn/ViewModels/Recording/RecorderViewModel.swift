@@ -28,6 +28,7 @@ final class RecorderViewModel {
     /// also flips on the too-short auto-discard path, which produced nothing
     /// to navigate to (P5's open-the-meeting-after-stop reads this).
     private(set) var savedRecordingKept = false
+    private(set) var recordingNeedsRecovery = false
     /// True while `startRecording()` is setting up the audio session/engine
     /// (including any Bluetooth-route retry) but recording hasn't begun yet —
     /// `recorder.state` stays `.idle` for that whole window, so the view needs
@@ -322,6 +323,7 @@ final class RecorderViewModel {
     }
 
     private func canBeginCapture() async -> Bool {
+        guard !Task.isCancelled else { return false }
         guard activeRecording == nil else {
             error = .audioError(NSLocalizedString(
                 "recorder.already_active",
@@ -330,11 +332,14 @@ final class RecorderViewModel {
             return false
         }
         AppLog.recorderUI.atNotice.notice("startRecording: begin, requesting permission")
-        guard await recorder.requestMicrophonePermission() else {
+        let granted = await recorder.requestMicrophonePermission()
+        guard !Task.isCancelled else { return false }
+        guard granted else {
             AppLog.recorderUI.atError.error("startRecording: permission denied")
             permissionDenied = true
             return false
         }
+        permissionDenied = false
         return true
     }
 
@@ -520,6 +525,7 @@ final class RecorderViewModel {
             didSaveRecording = true
             return true
         } else {
+            recordingNeedsRecovery = true
             finishAfterErrorDismissal = true
             error = .audioError(NSLocalizedString(
                 recording.captureRecoveryReason?.partialSavedMessageKey ?? "recorder.partial_saved.recoverable",
@@ -584,6 +590,7 @@ final class RecorderViewModel {
 
     func cancel() {
         cancellationRequested = true
+        dismissMicChoices()
         stopLiveTranscription()
         recorder.cancel()
         if let recording = activeRecording {

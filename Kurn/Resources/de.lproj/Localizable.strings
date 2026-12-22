@@ -226,7 +226,7 @@
 "recorder.storage_unknown" = "Der verfügbare Speicher konnte nicht geprüft werden. Die Aufnahme wird fortgesetzt; überwachen Sie den Gerätespeicher.";
 "recorder.storage_low" = "Geschätzte verbleibende Aufnahmezeit: %@. Geben Sie Speicher frei oder stoppen Sie, um die Aufnahme zu behalten.";
 "recorder.partial_saved" = "Nach einem Fehler bei der Audioaufnahme wurde eine Teilaufnahme gespeichert. Prüfen Sie den freien Speicher, bevor Sie erneut aufnehmen.";
-"recorder.partial_saved.recoverable" = "Die Aufnahme wurde beendet, bevor sie sauber abgeschlossen werden konnte, aber das Audio wurde behalten. Öffne Einstellungen › Zustand & Wiederherstellung, um es wiederherzustellen.";
+"recorder.partial_saved.recoverable" = "Die Aufnahme konnte nicht abgeschlossen werden. Versuche, sie unter Audio wiederherzustellen.";
 "recorder.recovery_failed" = "Die Aufnahme ist weiterhin nicht verfügbar. Das Audio wurde für einen erneuten Wiederherstellungsversuch erhalten.";
 "recorder.title" = "Neue Aufnahme";
 "recorder.discard" = "Verwerfen";
@@ -257,7 +257,7 @@
 "photo.delete.confirm" = "Dieses Foto löschen?";
 "photo.delete.message" = "Der erkannte Text und alle Verweise darauf in der Zusammenfassung werden ebenfalls entfernt.";
 "recorder.permission.title" = "Kurn benötigt das Mikrofon";
-"recorder.permission.message" = "Erlaube den Mikrofonzugriff in den iPhone-Einstellungen, um Meetings aufzunehmen.";
+"recorder.permission.message" = "Erlaube den Mikrofonzugriff in den Einstellungen. Kehre zurück und tippe auf Erneut versuchen.";
 "recorder.live_listening" = "Hört zu…";
 "recorder.live_loading" = "Live-Transkription wird vorbereitet…";
 "recorder.live_unavailable" = "Live-Transkription nicht verfügbar.";
@@ -270,6 +270,7 @@
 "recorder.mic.headset" = "Headset";
 "recorder.mic.usb" = "USB-Mikrofon";
 "recorder.mini.paused" = "Pausiert";
+"recorder.mini.stopped" = "Aufnahme beendet";
 "recorder.mini.accessibility_label" = "%1$@, %2$@, %3$@";
 "recorder.mini.hint" = "Öffnet den Rekorder.";
 "detail.recording_in_progress" = "Aufnahme läuft …";

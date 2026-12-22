@@ -26,11 +26,8 @@ import SwiftData
 final class RecordingSessionController {
     /// The meeting being recorded into, `nil` when no session exists.
     private(set) var meeting: Meeting?
-    /// The meeting a just-finished recording was saved into, held for the
-    /// meetings list to open on the Audio tab (P5). `nil` until a recording
-    /// is durably kept — the too-short auto-discard never sets it, since
-    /// there is nothing to navigate to.
-    private(set) var lastSavedMeeting: Meeting?
+    /// A persisted capture for the meetings list to open on the Audio tab.
+    private(set) var lastCapture: (meeting: Meeting, needsRecovery: Bool)?
     /// The live session's view model, `nil` when no session exists.
     private(set) var viewModel: RecorderViewModel?
     /// Whether the full-screen recorder is presented. `false` with a live
@@ -120,6 +117,12 @@ final class RecordingSessionController {
         isExpanded = true
     }
 
+    func retryMicrophonePermission() {
+        guard let viewModel, viewModel.permissionDenied, !viewModel.isStarting else { return }
+        startTask?.cancel()
+        startTask = Task { await prepare(viewModel) }
+    }
+
     /// The presentation binding's setter. A swipe-down dismissal minimizes a
     /// running session; anything else that dismisses the recorder (nothing
     /// should, since dismissal is disabled until `canMinimize`) is treated as
@@ -152,17 +155,16 @@ final class RecordingSessionController {
     /// the mini bar, the Live Activity or the Watch — all converge on
     /// `RecorderViewModel.didSaveRecording`).
     func finishIfSaved() {
-        guard viewModel?.didSaveRecording == true else { return }
-        if viewModel?.savedRecordingKept == true {
-            lastSavedMeeting = meeting
+        guard let viewModel, viewModel.didSaveRecording else { return }
+        if let meeting, viewModel.savedRecordingKept || viewModel.recordingNeedsRecovery {
+            lastCapture = (meeting, viewModel.recordingNeedsRecovery)
         }
         end()
     }
 
-    /// Hands the saved meeting to whoever asked for it exactly once.
-    func consumeLastSavedMeeting() -> Meeting? {
-        defer { lastSavedMeeting = nil }
-        return lastSavedMeeting
+    func consumeLastCapture() -> (meeting: Meeting, needsRecovery: Bool)? {
+        defer { lastCapture = nil }
+        return lastCapture
     }
 
     private func end() {

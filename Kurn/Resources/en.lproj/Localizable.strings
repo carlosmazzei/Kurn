@@ -226,7 +226,7 @@
 "recorder.storage_unknown" = "Available storage could not be checked. Recording will continue; monitor device storage.";
 "recorder.storage_low" = "Estimated recording time remaining: %@. Free space or stop to keep the recording.";
 "recorder.partial_saved" = "A partial recording was saved after an audio capture failure. Check available storage before recording again.";
-"recorder.partial_saved.recoverable" = "The recording stopped before it could be closed cleanly, but the audio was kept. Open Settings › Health & Recovery to recover it.";
+"recorder.partial_saved.recoverable" = "The recording could not be finalized. In Audio, try to recover it.";
 "recorder.recovery_failed" = "The recording is still unavailable. Its audio was preserved so you can try recovery again.";
 "recorder.title" = "New Recording";
 "recorder.discard" = "Discard";
@@ -257,7 +257,7 @@
 "photo.delete.confirm" = "Delete this photo?";
 "photo.delete.message" = "Its recognized text and any summary references to it are removed too.";
 "recorder.permission.title" = "Kurn needs the microphone";
-"recorder.permission.message" = "Allow microphone access in the iPhone Settings to record meetings.";
+"recorder.permission.message" = "Allow microphone access in Settings, then return and tap Try again.";
 "recorder.live_listening" = "Listening…";
 "recorder.live_loading" = "Preparing live transcription…";
 "recorder.live_unavailable" = "Live transcription unavailable.";
@@ -270,6 +270,7 @@
 "recorder.mic.headset" = "Headset";
 "recorder.mic.usb" = "USB microphone";
 "recorder.mini.paused" = "Paused";
+"recorder.mini.stopped" = "Stopped";
 "recorder.mini.accessibility_label" = "%1$@, %2$@, %3$@";
 "recorder.mini.hint" = "Opens the recorder.";
 "detail.recording_in_progress" = "Recording in progress…";

@@ -226,7 +226,7 @@
 "recorder.storage_unknown" = "无法检查可用存储空间。录音将继续；请留意设备存储空间。";
 "recorder.storage_low" = "预计剩余录音时间：%@。请释放空间或停止录音以保留当前内容。";
 "recorder.partial_saved" = "音频采集失败后已保存部分录音。再次录音前请检查可用存储空间。";
-"recorder.partial_saved.recoverable" = "录音在正常关闭之前就停止了，但音频已保留。请打开“设置 › 健康与恢复”来恢复它。";
+"recorder.partial_saved.recoverable" = "无法完成录音。请在“音频”中尝试恢复。";
 "recorder.recovery_failed" = "录音仍不可用。音频已保留，您可以再次尝试恢复。";
 "recorder.title" = "新建录音";
 "recorder.discard" = "放弃";
@@ -257,7 +257,7 @@
 "photo.delete.confirm" = "删除这张照片？";
 "photo.delete.message" = "其识别的文字以及摘要中对它的引用也将一并删除。";
 "recorder.permission.title" = "Kurn 需要使用麦克风";
-"recorder.permission.message" = "请在 iPhone 设置中允许访问麦克风以录制会议。";
+"recorder.permission.message" = "请在“设置”中允许访问麦克风，然后返回并轻点“重试”。";
 "recorder.live_listening" = "正在聆听…";
 "recorder.live_loading" = "正在准备实时转录…";
 "recorder.live_unavailable" = "实时转录不可用。";
@@ -270,6 +270,7 @@
 "recorder.mic.headset" = "耳机";
 "recorder.mic.usb" = "USB 麦克风";
 "recorder.mini.paused" = "已暂停";
+"recorder.mini.stopped" = "录音已停止";
 "recorder.mini.accessibility_label" = "%1$@，%2$@，%3$@";
 "recorder.mini.hint" = "打开录音器。";
 "detail.recording_in_progress" = "正在录音…";

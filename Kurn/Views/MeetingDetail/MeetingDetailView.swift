@@ -142,8 +142,11 @@ struct MeetingDetailView: View {
     /// The "Compare side by side" summary sheet.
     @State private var showingCompare = false
 
-    init(meeting: Meeting) {
+    private let showSavedCapture: Bool
+
+    init(meeting: Meeting, showSavedCapture: Bool = false) {
         self.meeting = meeting
+        self.showSavedCapture = showSavedCapture
         let meetingID = meeting.id
         _queriedRecordings = Query(
             filter: #Predicate<Recording> { $0.meeting?.id == meetingID },
@@ -403,6 +406,14 @@ struct MeetingDetailView: View {
 
     private var recordingsList: some View {
         List {
+            if showSavedCapture {
+                Label(NSLocalizedString("recorder.saved_announcement", comment: "Recording saved"), systemImage: "checkmark.circle")
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textPrimary)
+                    .accessibilityIdentifier("detail.recording_saved")
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
             Text(NSLocalizedString("detail.recordings", comment: "Recordings")).cardSectionHeader()
             // Recordings and the "add" row form one card group; each row draws
             // its own surface so a swiped card moves whole.

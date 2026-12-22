@@ -446,6 +446,12 @@ critical task). Pick one measured detour to shorten and capture its regression c
 PRs 4 and 5 can proceed independently after A. Fix confirmed accessibility blockers in the affected flow as soon as
 they are reproducible. Keep changes to learned navigation in separate PRs so a failed experiment is easy to revert.
 
+**PR 2 progress.** The simulator flow starts from an empty library, pauses and resumes in the mini bar, then
+verifies the saved confirmation and playback of the only recording. Unit tests cover retry after granting
+microphone access and opening Audio after a persisted capture needs recovery. Still to measure on hardware:
+permission denial and return from Settings, keyboard and AX5 reachability, lock and interruption. Measure
+finalization latency before deciding how to display progress while the synchronous stop completes.
+
 #### C · Simplify frequent tasks and preserve customization (P1)
 
 **PR 7 · Compare prototypes (U1, U2b).** Test the current bottom bar against a variant with predictable return
