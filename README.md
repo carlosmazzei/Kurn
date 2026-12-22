@@ -74,10 +74,9 @@ send data only to the configured provider.
   summaries use them together with the transcript and photos.
 - Keep several summaries of one meeting (one per template and provider) and
   compare two of them side by side, locally, with no AI call.
-- Waited-for operations end in a result you can read: a wiki page ready or already
-  up to date, the items of a batch that were not done and why, the title/index/wiki
-  result after a transcription, and the reason and next step on a recording that
-  failed.
+- Waited-for operations end in a result you can read: the items of a batch that
+  were not done and why, the title, search-index and Knowledge result after a
+  transcription, and the reason and next step on a recording that failed.
 - Play saved recordings and seek from transcript timestamps.
 - Delete meetings and individual recording segments. Deletion moves audio into
   a protected trash folder first and only purges it once the SwiftData
@@ -110,6 +109,11 @@ send data only to the configured provider.
   library of up to 256 meetings, and export the selection as one JSON file.
   Ask reads the same facts through read-only tools and cites their evidence;
   "Delete Knowledge" erases everything it derived.
+- Compile older meetings only when you ask: preview a selection, or take every
+  meeting that is missing Knowledge. A confirmed batch is saved, resumes after the
+  app is relaunched, continues in a background window when iOS grants one (on a
+  cloud provider only under its automatic permission) and sends a quiet
+  notification with counts when it finishes out of sight.
 - Ask the agent in chat for a document, report, or minutes. Preview versioned
   artifacts, save them to Documents, update a saved document after a revision,
   or export Markdown, Word, and HTML. Ordinary chat replies are not documents.
@@ -122,7 +126,8 @@ send data only to the configured provider.
   duplicate a conversation, leave an exchange out of later answers, summarize
   earlier messages on request, search saved conversations, and export or import
   a conversation. Pick the model and reasoning level from the composer; a gauge
-  shows how much of the model's context the conversation uses.
+  shows how much of the model's context the conversation uses. A reply's
+  reasoning and tool calls fold into one block that says what the run did.
 - Recognize returning voices: when a new speaker's voiceprint closely matches
   a named speaker from another meeting, Kurn suggests the name for
   confirmation — it never renames silently.
@@ -314,8 +319,8 @@ deck, a report — either with **Add PDF** in the meeting's Recordings tab or by
 sharing a PDF to Kurn from any other app (Files, Mail, Safari…) and picking the
 meeting it belongs to (or starting a new one). The text is read on device
 (PDFKit, with Vision OCR for scanned pages) and the file is stored encrypted
-next to the recordings. Every summary, the meeting's wiki, its chat and the
-documents generated from it then read that text alongside the transcript and
+next to the recordings. Every summary, the meeting's chat and the documents
+generated from it then read that text alongside the transcript and
 photos, so names, figures and terms come out right; the model is told the
 documents are reference material, not something said in the meeting. A
 password-protected PDF is refused, and one with no readable text is kept but
@@ -337,10 +342,10 @@ Supported summary providers:
 ElevenLabs is also a built-in provider, but transcription-only — it has no
 chat/summarize route, so it never appears as a summary provider choice.
 
-All LLM-backed features (summaries, chat, tag suggestions, wiki, documents,
-transcript correction) resolve through the same `ProviderFactory`, so the
-selected provider applies everywhere. Each cloud provider has selectable
-models in Settings. Cloud transcription uses a Whisper-compatible API chosen
+All LLM-backed features (summaries, chat, tag suggestions, documents,
+Knowledge, transcript correction) resolve through the same `ProviderFactory`, so the
+same vendor clients are used everywhere. Knowledge has its own provider choice,
+on-device by default. Each cloud provider has selectable models in Settings. Cloud transcription uses a Whisper-compatible API chosen
 independently of the summary provider, from whichever provider that supports
 transcription (any OpenAI-compatible provider — OpenAI, Groq, or a custom
 endpoint — plus ElevenLabs) has a configured key — Anthropic and Google AI
@@ -489,7 +494,7 @@ Use another simulator name if `iPhone 17` is not installed locally.
 ## Running Tests
 
 Unit tests use Swift Testing; UI tests use XCTest. Suites are split across app
-test targets and two Foundation-only packages:
+test targets and four Foundation-only packages:
 
 - `KurnTests` — unit tests for JSON parsing, Markdown export, SwiftData model
   helpers, audio chunking and preprocessing, provider setup, formatting
@@ -497,10 +502,11 @@ test targets and two Foundation-only packages:
   behavior against an in-memory `ModelContainer`.
 - `KurnSwiftDataTests` — store boot, backup/salvage and other
   concurrency-sensitive SwiftData suites, isolated in their own process.
-- `KurnUITests` — the accessibility audit (and the fastlane screenshot suite,
-  which only runs via `fastlane screenshots`).
-- `Packages/KurnCore/Tests` — the pure-Foundation package, runnable without
-  Xcode: `(cd Packages/KurnCore && swift test)`.
+- `KurnUITests` — the accessibility audit and the seeded user flows (and the
+  fastlane screenshot suite, which only runs via `fastlane screenshots`).
+- `Packages/KurnCore/Tests` — the pure-Foundation package, including the WER/DER
+  metrics (`KurnEvaluation`), runnable without Xcode:
+  `(cd Packages/KurnCore && swift test)`.
 - `Packages/KurnKnowledge/Tests` — the Knowledge Engine's pure logic and its golden fixtures:
   `(cd Packages/KurnKnowledge && swift test)`.
 - `Packages/KurnProviders/Tests` — the provider layer's pure logic (context budgets, model listings, pricing,
@@ -521,7 +527,7 @@ xcodebuild \
 ```
 
 CI is configured in `.github/workflows/swift.yml` (`iOS CI`) and runs on every
-push to `main` and every pull request, regardless of target branch, as five independent jobs
+push to `main` and every pull request, regardless of target branch, as five independent checks
 followed by a `coverage-gate`:
 `lint-and-validate` (SwiftLint, localization and store-metadata checks, on Ubuntu),
 `static-policy` (`python3 Tools/check_static_policy.py` — bans unchecked
@@ -529,8 +535,12 @@ followed by a `coverage-gate`:
 logs, against an allow-list baseline that fails when it goes stale),
 `unit-tests` (`KurnTests` + `KurnSwiftDataTests` on a macOS simulator),
 `ui-accessibility-tests` (`KurnUITests`) and `kurncore-linux` (`swift test`
-for `Packages/KurnCore`, `Packages/KurnKnowledge` and `Packages/AgentHarness` on Ubuntu). A pull request that changes
-documentation or Linux-only tooling only skips the macOS build and simulator jobs.
+for `Packages/KurnCore`, `Packages/KurnKnowledge`, `Packages/KurnProviders` and
+`Packages/AgentHarness` on Ubuntu). The simulator jobs run the products of one
+`build-for-testing` job. A push to `main`, and a pull request that changes only
+documentation or Linux-only tooling, skip the macOS jobs; release tags, the
+weekly schedule and a manual dispatch run everything. `codeql.yml` runs CodeQL
+on the Linux languages (Swift is not analysed).
 
 ### Coverage
 
@@ -538,18 +548,22 @@ The three test jobs export lcov reports (`Tools/xccov_to_lcov.py` reading
 the `.xcresult` coverage archive on macOS, `llvm-cov export` from SwiftPM's
 profile data on Linux) and upload
 them to [Codecov](https://codecov.io/gh/carlosmazzei/Kurn) under the
-`unittests`, `uitests`, `kurncore`, `kurnknowledge` and `agentharness` flags, which is what the badge at the
+`unittests`, `uitests`, `kurncore`, `kurnknowledge`, `kurnproviders` and
+`agentharness` flags, which is what the badge at the
 top of this file reports. Third-party SwiftPM checkouts and test sources are
 excluded so the number describes first-party production code. Codecov's own
 statuses stay informational (`codecov.yml` marks every status
 `informational: true`); the blocking check is the in-repo `coverage-gate` job
 (`Tools/coverage_gate.py`), which requires a PR's new in-scope lines to be at
 least 80% covered and holds the in-scope total and each layer at the ratchet
-recorded in `Tools/coverage_floor.json`. The scope — app logic, KurnCore and AgentHarness,
+recorded in `Tools/coverage_floor.json`. The scope — app logic and the four
+Foundation-only packages,
 without SwiftUI view bodies and a short, justified list of exclusions — is
 `Tools/coverage_scope.json`; the target for it is 80%. `codecov.yml` also
-declares one Codecov *component* per architectural layer (Infrastructure,
-Providers, Models, Services, Application, ViewModels, Views, KurnCore, AgentHarness) so the PR comment
+declares one Codecov *component* per architectural layer and package
+(Infrastructure, Persistence, Settings, Providers, Models, Services, Application,
+ViewModels, Views, DesignSystem, KurnCore, KurnKnowledge, KurnProviders,
+AgentHarness) so the PR comment
 shows where coverage moved, and `Tools/coverage_report.py` writes the same
 per-layer table plus the top uncovered files to each test job's summary.
 The watch app, the Live Activity extension and the App Intents are ignored
@@ -585,7 +599,7 @@ Fastlane-driven process (see `fastlane/Fastfile`):
    targets, commits, tags the commit `vX.Y.Z`, and pushes both to `main`.
 2. Pushing the `vX.Y.Z` tag triggers the `release` job in
    `.github/workflows/swift.yml` (gated on tag pushes), which runs once the
-   same six CI jobs that gate every push/PR pass, then publishes a
+   same CI checks that gate a pull request pass, then publishes a
    GitHub Release with auto-generated notes.
 
 Pushing the tag also starts the protected App Store pipeline. After the CI
@@ -680,17 +694,22 @@ Kurn/
 ├── KurnApp.swift                 # App entry point and SwiftData container
 ├── ContentView.swift            # Root NavigationStack (NavigationSplitView on iPad)
 ├── Models/                      # SwiftData @Model types and shared value types
-├── Views/                       # SwiftUI screens and reusable views
-├── ViewModels/                  # Main-actor observable coordinators
-├── Application/                 # Use cases, agent composition, generation budgets
-├── Services/                    # Audio, diarization, live preview, summaries, folder analytics
+├── Views/                       # SwiftUI screens and reusable views, by feature
+├── DesignSystem/                # Colour roles, typography, spacing, motion
+├── ViewModels/                  # Main-actor observable screen state, by feature
+├── Application/                 # Use cases, coordinators, agent composition
+├── Settings/                    # Preferences, credential status, template sync
+├── Services/                    # Capture, transcription, generation, search, export,
+│   │                             # recovery and more, one folder per feature
 │   └── Pipeline/                # Transcription pipeline stages (protocol seams,
 │                                 # VAD, ASR, diarization, fusion and correction)
 ├── Providers/                   # Apple Foundation Models, OpenAI, Anthropic, Google AI,
 │                                 # Groq, and ElevenLabs clients behind capability-specific protocols
+├── Persistence/                 # SwiftData schemas, store boot/backup/salvage,
+│                                 # chat session store
 ├── AppIntents/                  # Siri / Shortcuts start-recording intent
-├── Infrastructure/              # Keychain, settings, export, store boot, journal,
-│                                 # recovery, reliability events, resource scheduler
+├── Infrastructure/              # Utilities: Keychain, logging, file protection,
+│                                 # reliability events, circuit breaker
 ├── DebugSupport/                # Debug-only fault injection hooks
 ├── Resources/                   # Localizations and privacy manifest
 └── Assets.xcassets/             # App icon and accent color
@@ -714,12 +733,14 @@ KurnLiveActivityExtension/
 
 `Models/` includes `Meeting`, `Recording`, `Transcript`, `Speaker`, `Summary`,
 `Tag`, `Folder`, `SmartFolder`, `SummaryTemplate`, `SummarySection`, and
-`FolderCatalog`. `Infrastructure/` also hosts background transcription
-scheduling and recovery (`TranscriptionScheduler.swift`,
-`TranscriptionRecovery.swift`, `BackgroundActivity.swift`), disk/memory
-guardrails and on-device model downloads (`ResourceGuard.swift`,
-`ModelDownloadConsent.swift`), and `RecordingActivityAttributes.swift`, which
-is shared into the `KurnLiveActivityExtension` target rather than duplicated.
+`FolderCatalog`. Background transcription is scheduled from
+`Application/Background/` and recovered by `Services/Recovery/`; model downloads
+live in `Services/ModelDownload/`. `Infrastructure/` holds
+`BackgroundActivity.swift`, `ResourceGuard.swift` and
+`RecordingActivityAttributes.swift`, the last shared into the
+`KurnLiveActivityExtension` target rather than duplicated. Dependencies point
+down, enforced by `Tools/check_static_policy.py`; see
+[`docs/architecture.md`](docs/architecture.md).
 
 ### Resilience
 

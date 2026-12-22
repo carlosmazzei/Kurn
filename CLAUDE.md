@@ -732,7 +732,7 @@ badge reads the `main` total). Codecov itself stays informational
 the Codecov upload fatal — the gate below is ours, so a Codecov outage never
 blocks a merge. `codecov.yml` declares one component per
 layer (`Kurn/Infrastructure`, `Persistence`, `Settings`, `DesignSystem`, `Providers`, `Models`, `Services`, `Application`, `ViewModels`,
-`Views`, KurnCore, AgentHarness) and ignores `KurnWatch`, `KurnLiveActivityExtension`,
+`Views`, KurnCore, KurnKnowledge, KurnProviders, AgentHarness) and ignores `KurnWatch`, `KurnLiveActivityExtension`,
 `Kurn/AppIntents` and `Kurn/DebugSupport` until a job executes them;
 `Tools/coverage_report.py` renders the per-layer table into the job summary.
 Every in-scope layer is above the 80% target; the remaining file-level gaps
@@ -743,7 +743,7 @@ are listed in `docs/roadmap.md`.
 `Tools/coverage_gate.py` and fails a PR on either of two checks,
 both restricted to the files `Tools/coverage_scope.json` puts in scope — app
 logic (`Kurn/` minus `Views/`, `ContentView.swift`, `DebugSupport/`,
-`AppIntents/`) and both Foundation-only packages' sources:
+`AppIntents/`) and the four Foundation-only packages' sources:
 
 - **Patch:** the executable in-scope lines a PR adds must be ≥ 80% covered.
   Untested new logic is the failure this exists to catch; write the test in
@@ -1076,7 +1076,7 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   (`Capture/`, `Storage/`, `RecordingControl/`, `Transcription/`, `Pipeline/`,
   `FluidAudio/`, `SherpaOnnx/`, `ModelDownload/`, `Generation/`, `Search/`,
   `Embedding/`, `Enhancement/`, `Playback/`, `Speech/`, `Media/`, `Security/`,
-  `Export/`, `Recovery/`, `Library/`); a new file goes in the folder of its
+  `Export/`, `Recovery/`, `Library/`, `Notifications/`); a new file goes in the folder of its
   feature, not the root.
 - **Providers/** — vendor clients behind one protocol per capability:
   `LLMProvider` (text generation — Apple's on-device `FoundationModelsProvider`
@@ -1565,7 +1565,7 @@ integrated loudness to ITU-R BS.1770-4 (`Services/Enhancement/LoudnessMeter.swif
 measurement pass renders there rather than re-deriving them. The second applies
 the resulting gain *at the input*, ahead of the EQ and compressor, which is what
 makes the compressor's fixed threshold mean the same thing for every recording
-in the library. Tuning lives in `Services/Playback/PlaybackTuning.swift` as a
+in the library. Tuning lives in `Packages/KurnCore/Sources/KurnCore/Playback/PlaybackTuning.swift` as a
 pure value type so tests can assert it stays gentler than the ASR chain in
 `AudioPreprocessor` — different job, different ears.
 
@@ -2211,7 +2211,7 @@ unavailable there), so `TranscriptionScheduler.pipelineUsesCoreML` covers it too
 
 #### FluidAudio on-device models and download consent
 
-FluidAudio is pinned to 0.18.3. 0.18.2 made Pyannote's turns overlap by default (`exclusiveSegments` false); `FluidAudioPyannoteConfiguration` pins it back to true, so fusion keeps receiving one speaker per instant. Its `Diarizer`, `NemoTextProcessing` and `TTS`
+FluidAudio is pinned to 0.18.7. 0.18.2 made Pyannote's turns overlap by default (`exclusiveSegments` false); `FluidAudioPyannoteConfiguration` pins it back to true, so fusion keeps receiving one speaker per instant. Its `Diarizer`, `NemoTextProcessing` and `TTS`
 traits are selected explicitly on the Xcode package reference, matching the
 upstream defaults. Without explicit selection Xcode can compile 0.18 without
 its diarization API, leaving `OfflineDiarizerManager` and related types missing.
@@ -2766,7 +2766,7 @@ live in KurnCore's pure `CaptureContinuityPolicy` (tested on Linux); the guard a
   at launch (`RecordingRecovery.repairFromCaptureJournals`), so a launch the person never opens still leaves the audio
   readable.
 - **The person is told once.** A local notification (`CaptureAlert`: paused by the system, saved before suspension;
-  `UserNotificationCaptureAlerts`, the only file that touches `UNUserNotificationCenter`, an excluded adapter) is posted
+  `UserNotificationCaptureAlerts`, the only capture file that touches `UNUserNotificationCenter`, an excluded adapter) is posted
   when the system paused the capture while the app is out of sight, once per pause. Authorization is provisional
   (`.provisional`), so it arrives quietly and a capture started from the lock screen is never interrupted by a prompt.
 
@@ -2847,7 +2847,7 @@ that writes audio, the store, or the network:
   pipeline fingerprint (`PipelineDigest`).
 - **Capture failures are visible.** `CaptureReliability` and
   `RecordingSink`/`RecordingFileFinalizer` treat sink write failures, stalls
-  and storage headroom as first-class outcomes; `Services/RecordingCompactor`
+  and storage headroom as first-class outcomes; `Services/Storage/RecordingCompactor`
   re-encodes to a temporary file, verifies it and only then swaps it in
   atomically, and only when the user asks from Settings → Storage.
 - **Network and models have limits and rollback.** `LargeTransferPolicy` gates
@@ -3363,7 +3363,7 @@ Where the checkout makes the specification bend:
 | Harness limits of 8 tool calls / 2 hops / 12k context tokens | `AgentBudgetPlanner` sizes 10–48 turns and 20–192 calls from the workload; the context window is resolved per model | Keep the planner; the 2-hop / 20-evidence / 40-node bounds become per-tool argument limits, not run limits |
 | A local planner + synthesis call when the provider has no tool calling | Chat requires an `AgentModel`; Apple's on-device model shows `ChatArtifactProviderNotice` | Ask stays agent-only. What must work without a provider is *reading*: Knowledge Home, pages, timeline, graph and lexical/semantic search, all offline |
 | Full-context-first extraction for meetings up to 2–3 h | `ContextBudget` already fits a whole transcript per model window, with `SummaryService`'s map/reduce as the overflow path; the on-device model's window is far too small for a full transcript | Reuse `ContextBudget` for the full-vs-blocks decision; the on-device model may run only the blocks strategy, and only once the K1 evaluation shows it meets the gates. No silent truncation: the strategy and coverage are recorded on the job |
-| `transcriptRevisionID`, evidence pointing at a transcript revision | `Transcript` has no revision identity and keeps no history; `TranscriptSegment.id` is a UUID that a re-transcription regenerates | K1 adds a revision fingerprint (SHA-256 over the canonical segment encoding, as `WikiCoordinator.contentHash` does today) and segment IDs as evidence anchors. With no retained history, evidence from a superseded revision is marked unavailable (spec §12.1 permits this) rather than pretending to be verifiable |
+| `transcriptRevisionID`, evidence pointing at a transcript revision | `Transcript` has no revision identity and keeps no history; `TranscriptSegment.id` is a UUID that a re-transcription regenerates | K1 adds a revision fingerprint (SHA-256 over the canonical segment encoding) and segment IDs as evidence anchors. With no retained history, evidence from a superseded revision is marked unavailable (spec §12.1 permits this) rather than pretending to be verifiable |
 | Single writer `ModelActor` for commits | Coordinators are `@MainActor` over the app's main `ModelContext`; services run off-main on value types | ADR: a `KnowledgeStore` `@ModelActor` on the same container for canonical commits and the projection outbox, with Sendable DTOs at its boundary; UI reads stay on the main context. Measure main-thread fetch cost before adding any second store |
 | New models alongside existing ones | `KurnSchemaV6` (1.5.0, the harness session storage) listed the live classes | Done in K1.2: `KurnSchemaV7` (1.6.0) freezes V6, adds the ten knowledge models additively through a lightweight stage, and `SchemaV6MigrationTests` writes every V6 entity |
 | Graph as SwiftData relations | `Meeting` cascades its derived artifacts; there is no shared-entity model yet | Entities, assertions and evidence relate by persisted UUIDs, never by `@Relationship` to `Meeting` (no blind cascade across shared entities, spec §13). Deletion is explicit: `MeetingLibrary` commits a tombstone with each meeting or transcribed-recording deletion, `KnowledgeDeletionCoordinator` purges it, and `LibraryEraser` removes every knowledge row ("Knowledge deletion (K2.8)") |

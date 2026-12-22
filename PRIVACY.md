@@ -1,6 +1,6 @@
 # Privacy Policy for Kurn
 
-**Last updated: August 22, 2026**
+**Last updated: December 22, 2026**
 
 Kurn is a local-first app. This policy describes, plainly, what that means in
 practice — grounded in what the app's code actually does, not aspirational
@@ -16,6 +16,8 @@ When you record a meeting, Kurn stores the following **on your device only**:
 - Transcripts, speaker labels, and AI-generated summaries
 - Meeting titles, notes, tags, folders, and your organization of them
 - Any semantic search index or chat history you generate while using the app
+- Photos and PDFs you attach, generated documents, and — if you turn it on —
+  the Knowledge facts compiled from your transcripts
 
 This data lives in the app's local SwiftData store and a protected directory
 under the app's Documents folder, encrypted at rest by iOS Data Protection. By
@@ -36,24 +38,44 @@ the app's Privacy Manifest, which lists zero collected data types.
 
 ## When data leaves your device
 
-Two features are opt-in and off by default. If you turn one on, the relevant
-audio or transcript text is sent **directly from your device** to the
-third-party AI provider you choose and configure, using an API key you supply
-and that Kurn stores in the iOS Keychain (never in plain app storage, never
-transmitted to the Kurn developer):
+Meeting content leaves your device only through a feature you turn on or an
+action you take. Cloud AI features are off until you choose a cloud provider.
+They send data **directly from your device** to the provider you configure,
+using an API key you supply and that Kurn stores in the iOS Keychain (never in
+plain app storage, never transmitted to the Kurn developer), and only after you
+grant that provider permission. Settings → Privacy & Cloud lists the
+permissions and lets you remove them.
 
 - **Cloud transcription** — an OpenAI-compatible Whisper API (OpenAI, Groq, or
-  a custom compatible endpoint you enter yourself). Sends audio to that
-  provider for transcription.
-- **Cloud AI summaries and chat** — OpenAI, Anthropic, Google Gemini, Groq, or
-  a custom OpenAI-compatible endpoint. Sends transcript text to that provider
-  to generate a summary or answer a question.
+  a custom compatible endpoint you enter yourself) or ElevenLabs. Sends audio.
+- **Cloud AI text features** — OpenAI, Anthropic, Google Gemini, Groq, or a
+  custom OpenAI-compatible endpoint. Summaries, translation, chat and documents,
+  automatic titles, tag suggestions, transcript correction and Knowledge send
+  meeting text, which can include the text of photos and PDFs you attached and
+  material derived from other meetings (for chat, and for names Knowledge
+  already knows). A batch of older meetings you confirmed for Knowledge can keep
+  running while the app is in the background.
+- **Cloud read aloud** — if you pick a cloud voice, the text being read is sent
+  to that provider. The default voice is on your device.
 
-In both cases, the request goes straight from your device to the provider
-using your own credentials — Kurn's developer is not a party to that request
-and never sees the content. That provider's own privacy policy and terms
-govern how they handle what you send them. If you never enable these features,
-none of your meeting content ever leaves your device.
+In all cases the request goes straight from your device to the provider using
+your own credentials — Kurn's developer is not a party to that request and never
+sees the content. That provider's own privacy policy and terms govern how they
+handle what you send them.
+
+Other network and Apple services, none of which carries recordings or
+transcripts:
+
+- **Template sync** (off by default) copies your own summary templates to your
+  iCloud key-value storage.
+- **Model downloads** you approve fetch files from their publishers.
+- While a cloud summary or chat provider is in use, the app checks this
+  repository's public list of model limits and prices at most once a day, with a
+  request that carries no key or content.
+
+Exporting, sharing or copying a meeting sends it wherever you choose. If you
+never enable or use any of these, none of your meeting content leaves your
+device.
 
 ## Diagnostics
 
