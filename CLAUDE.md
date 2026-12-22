@@ -828,16 +828,38 @@ between runs, like the pipeline evaluation.
 `OPENAI_API_KEY`/`ANTHROPIC_API_KEY`/`GEMINI_API_KEY`) runs `KnowledgeAskEvalTests` with `KURN_ASK_EVAL=1`: every question of
 `Fixtures/knowledge-questions` (synthetic) under each variant, through the app's own client for the provider the
 `provider` input names (OpenAI when blank; Anthropic and Google use `LiveProviderSmokeTests.targets`) and `NativeHarness`.
-The judge follows the answering provider unless `judge_provider` names another, so two vendors can be compared under one judge. A blank model is the app default of an OpenAI-compatible provider only: Anthropic and Google need an explicit one, refused before any paid call. Variants: `closed_book` (no sources), `full_transcript` (the fixture's transcripts in the system prompt, no tools) and three that run the app's own harness: `HarnessChatService.prepare` builds the run (its source, document and knowledge tools, system prompt, planned limits, prompt caching, context window and price table) over a `KnowledgeAskEvalLibrary`, an in-memory SwiftData library holding the fixture's meetings with the app's own passages for the lexical half of the search, and the scope alone chooses what the run may read: `sources` (transcripts and summaries through the source tools, what Ask does without the knowledge layer), `knowledge` (only the knowledge tools, over a read built from the fixture's golden assertions under `HarnessChatService.knowledgePolicy`) and `knowledge_plus_sources` (the chat's default parts). The summaries the source variants read are written once per fixture by the app's `SummaryService` with the answering model; their cost is a preparation line (`[ask-eval] preparation`), not a question's, and the summary service reports no tokens for it. Summary lines add average tool calls, input and output tokens per question, how many answers were fully correct, the run's estimated cost (only when every run priced one, never zero for unknown) and the cost per correct answer. The golden read is perfect extraction, so `knowledge` is an upper bound on the query layer against summaries a model wrote; the end-to-end comparison needs the extraction measured too (K0.4). A second, tool-less call judges the answer against the
-expected assertions and the tempting `mustNotAssert` ones; `KnowledgeAnswerScorer` scores the verdict. The citations
-are the ones the judge reads the answer naming (a meeting and a time turned into its segment), not a parsed link, and
-the scorer needs one of each stated claim's own evidence segments. An unreadable verdict is a failure, never an
+The judge follows the answering provider unless `judge_provider` names another, so two vendors can be compared under one judge. A blank model is the app default of an OpenAI-compatible provider only: Anthropic and Google need an explicit one, refused before any paid call. Variants: `closed_book` (no sources), `full_transcript` (the fixture's transcripts in the system prompt, no tools) and three that run the app's own harness: `HarnessChatService.prepare` builds the run (its source, document and knowledge tools, system prompt, planned limits, prompt caching, context window and price table) over a `KnowledgeAskEvalLibrary`, an in-memory SwiftData library holding the fixture's meetings with the app's own passages for the lexical half of the search, and the scope alone chooses what the run may read: `sources` (transcripts and summaries through the source tools, what Ask does without the knowledge layer), `knowledge` (only the knowledge tools, over a read built from the fixture's golden assertions under `HarnessChatService.knowledgePolicy`) and `knowledge_plus_sources` (the chat's default parts). The summaries the source variants read are written once per fixture by the app's `SummaryService` with the answering model; their cost is a preparation line (`[ask-eval] preparation`), not a question's, and the summary service reports no tokens for it. Summary lines add average tool calls, input and output tokens per question, how many answers were fully correct, the run's estimated cost (only when every run priced one, never zero for unknown) and the cost per correct answer. The golden read is perfect extraction, so `knowledge` is an upper bound on the query layer against summaries a model wrote; the end-to-end comparison needs the extraction measured too (K0.4). An answer whose words settle it is graded without a call (`KnowledgeAnswerKey` over the question's `answerKeys`: every expected form present, no tempting one; refusals, lists and two-sided questions never carry keys); the rest go to a second, tool-less call that judges the answer against the
+expected assertions and the tempting `mustNotAssert` ones, and each line says which (`graded_by=key|judge`; the input `grading: judge` sends everything to the judge, to check the keys). `KnowledgeAnswerScorer` scores the verdict. Citations are read from the answer by code
+(`KnowledgeAnswerCitations`: a meeting named by title, ID or day plus a time inside the segment or inside the search passage that holds it), never by the judge, so being right (`correct`) and being right with citations that lead to the evidence (`correct_cited`) are two results. An unreadable verdict is a failure, never an
 empty answer, and `[ask-eval]` summaries report what was attempted plus a `common` group over the questions every
 variant scored; an unknown variant or a non-positive `limit` is refused before any paid call. `[ask-eval]` lines carry the question ID, kind, scores, tool
 calls and tokens, never a prompt, an answer or a key (the `debug_answers` input adds, for the first N questions of each variant, the answer, the claims it was graded against and the judge's verdict as `[ask-eval-debug]` lines, each under that prefix so an answer cannot pass for a result line; the text asked is synthetic), and there is no pass/fail threshold: runs are compared with each
-other. Each failed `knowledge` answer is classified with KurnKnowledge's `KnowledgeAskFailureClassifier`: the `[ask-eval]` line ends with `failure_class=<extraction|island|lostHop|temporal>` and a `failure_classes`/`failure_class … remedy=` summary ranks the classes with the K7 step each points to. What it knows is what the eval can see: the golden read compiles every expected assertion, so `extraction` cannot occur here; `island` is whether the expected claims' entities join through the fixture's claims; `retrieved` is the expected fact IDs that appear in the text the tools returned (each tool is wrapped to record it); `clockMismatch` has no signal, so a surfaced-but-misjudged answer reads `temporal`. Variants without tools are not classified, and the counts of one run on one model are not a ranking. Only claim failures count: an answer whose facts are right but whose citations are missing, or that only misses a refusal, is not a failed answer here. An answer that surfaced every expected fact is never an `island` (the graph's shape is not proof the run missed them). `list_open_actions` prints the claim IDs behind the assignees and due dates it shows, so a fact surfaced there counts as retrieved. Inputs are `limit` (default 3, so a first run shows the cost: type 30 for the whole set, since an empty field falls back to the default), `variants`, the two providers and the two model names. The offline
+other. Each failed `knowledge` answer is classified with KurnKnowledge's `KnowledgeAskFailureClassifier`: the `[ask-eval]` line ends with `failure_class=<extraction|island|lostHop|temporal>` and a `failure_classes`/`failure_class … remedy=` summary ranks the classes with the K7 step each points to. What it knows is what the eval can see: the golden read compiles every expected assertion, so `extraction` cannot occur here; `island` is whether the expected claims' entities join through the fixture's claims; `retrieved` is the expected fact IDs that appear in the text the tools returned (each tool is wrapped to record it); `clockMismatch` has no signal, so a surfaced-but-misjudged answer reads `temporal`. Variants without tools are not classified, and the counts of one run on one model are not a ranking. Only claim failures count: an answer whose facts are right but whose citations are missing, or that only misses a refusal, is not a failed answer here. An answer that surfaced every expected fact is never an `island` (the graph's shape is not proof the run missed them). `list_open_actions` prints the claim IDs behind the assignees and due dates it shows, so a fact surfaced there counts as retrieved. Inputs are `limit` (default 16, taking one question of each kind and language in turn, so a small run is balanced; type 500 for the whole set, since an empty field falls back to the default), `variants`, the two providers and the two model names. The offline
 tests in that suite (fixture to read, prompts, verdict parsing, report lines) run in every CI; the K5.4 variants A and B
 (hybrid transcript search, a plain Markdown wiki) and C–F are not built.
+
+**Three corpora, one layout.** `corpus: written` (default) is `Tools/evaluation/ask_corpora`: four series of invented meetings, two English
+and two Portuguese, 100 questions, written as talk and compiled by `build.py` into `Fixtures/ask-corpora` (committed; a stale compile
+fails `Tools/tests/test_ask_corpora.py`); `golden` is the hard-case fixtures; `generated` is below. All use `kurn.knowledge-fixture`.
+
+**Search is measured without a model, in every CI run.** `AskRetrievalTests` (KurnKnowledge, Linux) asks the lexical half of the
+app's own search — `TranscriptChunker` passages and the Knowledge search index — every written question and prints `[ask-retrieval]` hit@10,
+all@10 and MRR by kind and wording, with floors set from the first measurement (a drop is a search regression, not a model's mood).
+`KURN_ASK_RETRIEVAL=<folder>[,<folder>]` adds others: a generated corpus, or real meetings with real questions from QMSum, fetched and
+never committed (`Tools/evaluation/public_datasets/fetch_qmsum.py`, pinned commit and digests, MIT). Change search against this first; a
+paid run is for what only a model can show.
+
+**A run is paid for once.** `KnowledgeAskEvalRecords` writes every answer, verdict, summary and extraction to the `ask-eval-records`
+artifact, each under a digest of what it depends on (variant, provider, model, the fixture's bytes, the question; for a verdict the whole
+judge prompt). `replay_run` reuses them, so a run that was cut off resumes and a grading change is measured on the same answers;
+`replay_only` forbids any call and runs in `evals-open` with no key. A record does not know the app code that produced it: replay answers
+only while the prompt, tools and search are unchanged. `Tools/evaluation/ask_report.py` turns records into tables by variant, kind,
+language and trait with 95% Wilson intervals, and compares variants or runs question by question (exact McNemar).
+
+**`knowledge_extracted`** (by name only: one paid extraction per meeting) answers over what `KnowledgeExtractionService` compiled from the
+same meetings (`KnowledgeAskEvalExtraction`: recording order, earlier entities offered, linked by `KnowledgeAutomaticLinking`) instead of
+the golden claims. `KnowledgeExtractionScorer` prints extraction recall by predicate, and a claim the extraction missed is what makes the
+`extraction` failure class possible. `KnowledgeAskEvalRun` holds the inputs and the loop.
 
 **Real meetings never enter the repository.** `Tools/evaluation/anonymize/anonymize.py` (stdlib Python, tested in
 `static-policy` through `Tools/tests/test_anonymize.py` with invented text) is a local-only helper for the owner of a real
@@ -851,31 +873,31 @@ intermediate, the map nor a fixture derived from a real meeting is committed or 
 token saving the knowledge layer is for cannot show. `Tools/evaluation/synthetic_meetings/generate.py` (stdlib Python, tested on
 Linux in `static-policy` through `Tools/tests/test_synthetic_meetings.py`) writes a `kurn.knowledge-fixture` and its questions
 from a seed: `--meetings` of 30 minutes to 3 hours, up to 10 speakers, generic discussion on data, AI, budget and technology
-management, with planted facts (a budget proposed then approved at another amount, a deadline that moves twice and changes
-owner, a team that blocks a project, a rejected migration, a topic nobody discussed) and a look-alike for each that must not be
-confused with it. Everything is invented and the output is never committed; `validate.py` refuses a corpus whose quote is not
+management, with ten kinds of planted story (`storylines.py`: budget, deadline, blocker, rejection, workload, dependency, risk, reopened action,
+conflicting statements, who supported what), noise facts, topics nobody discussed and a look-alike for each that must not be confused with it.
+`--storylines` sets how many questions there are (40 over 16 meetings give 74), `--language pt` writes it in Portuguese and `--filler` surrounds the
+facts with real talk (QMSum turns, so that corpus stays uncommitted). Everything is invented and the output is never committed; `validate.py` refuses a corpus whose quote is not
 verbatim, whose reference does not resolve, whose shape the predicate registry would refuse or whose generic discussion names a
 planted entity or carries a figure. The workflow's `corpus_meetings` and `corpus_seed` inputs generate it and point
 `KURN_ASK_EVAL_CORPUS` at it; only the paid run reads that variable, so the offline tests keep the committed fixtures. A
 transcript past 350,000 characters is no prompt: `full_transcript` is skipped for it (`skipped=transcript_too_long`), nothing is
 sent and the variant is left out of the `common` group (`common_group_excludes=`); the judge then reads the segments every
-claim rests on (`KnowledgeAskEvalFixture.judgeTranscript`: golden evidence, tempting spans and the question's citations, the only
-places a fact is planted) instead of the corpus. The knowledge tools read at most 16 meetings at once (`ChatKnowledgeGate`), so
+claim of that question rests on (`KnowledgeAskEvalFixture.judgeTranscript`: its golden evidence, tempting spans and citable
+passages) instead of the corpus. The knowledge tools read at most 16 meetings at once (`ChatKnowledgeGate`), so
 a corpus of more is refused before any paid call (`refused=knowledge_scope_over_16_meetings`, also recorded as a test issue so the run
-fails rather than reads as finished) when `knowledge` or `knowledge_plus_sources` is asked for; `sources` has no such bound. In excerpt
-mode the judge writes a cited meeting and time that matches no excerpt as `meeting/unseen`, which is neither resolvable nor allowed, so
-an extra citation it cannot see still counts against the answer. Deliverables, systems and projects are reserved per corpus (qualified
+fails rather than reads as finished) when `knowledge` or `knowledge_plus_sources` is asked for; `sources` has no such bound. A cited meeting and time that
+matches no segment is `meeting/unseen`, which is neither resolvable nor allowed. Deliverables, systems and projects are reserved per corpus (qualified
 variants keep the pools large enough for 327 meetings at the default of one storyline per two; a larger corpus is refused before anything is built, with the limit, and no name is part of another of its kind) and
 `validate.py` refuses two questions with the same words, so a score never depends on which storyline a question was matched to.
-The corpus ID and every question ID carry `GENERATOR_VERSION`, so results from two generator versions are never compared by accident. The corpus is English only and its golden read is still perfect extraction, so it measures retrieval and token cost over
-long meetings, not extraction.
+The corpus ID and every question ID carry `GENERATOR_VERSION`, so results from two generator versions are never compared by accident. Under `knowledge` its read
+is still perfect extraction; `knowledge_extracted` measures the extraction too.
 
 ### Identity evaluation (K0.4 / K7.6)
 
 The Ask evaluation compiles knowledge from the golden assertions, so real extraction never runs and no duplicate entity ever
-appears — it cannot measure the resolver. The identity holdout closes that: the v5 generator writes every entity's first mention
+appears — it cannot measure the resolver. The identity holdout closes closes that: the v6 generator writes every entity's first mention
 as its canonical name and later ones as canonical, an alias or a misspelling (55/30/15 on storyline sentences, 40/35/25 on the
-three fact-free `echo` mentions each project and team gets in other meetings), and records every written surface in the fixture's
+four fact-free `echo` mentions each project and team gets in other meetings), and records every written surface in the fixture's
 `identity.mentions` ground truth. `.github/workflows/knowledge-identity-eval.yml` (`workflow_dispatch` only, `paid-evals`
 environment, the same provider keys) runs `KnowledgeIdentityEvalTests` with `KURN_IDENTITY_EVAL=1`: for each fixture that carries
 `identity` (`en-identity-mentions` in the golden set, or a generated corpus via `corpus_meetings`/`corpus_seed` through
@@ -2885,7 +2907,7 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
 `EmbeddingModelStore` actor — same coalesced-load pattern as
 `FluidAudioModelStore`), and chat is the agent harness over the cloud providers.
 
-- **Indexing.** After a transcript is persisted, `TranscriptChunker` splits it
+- **Indexing.** After a transcript is persisted, `TranscriptChunker` (KurnCore) splits it
   into short passages (absolute meeting timestamps + dominant speaker),
   `SemanticIndexService` embeds them off-main, and `SemanticIndexCoordinator`
   (`Application/`, `@MainActor`, app-wide, built by `AppComposition`) persists them as `SemanticChunk`

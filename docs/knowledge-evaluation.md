@@ -20,7 +20,29 @@ Add a run here when it changes a decision; a partial or failed dispatch is not w
 produced by a different generator version (`GENERATOR_VERSION` in the corpus ID) or a different judge
 are not comparable and say so.
 
+## Search for Ask, without a model
+
+The lexical half of the app's search only (BM25 over the app's passages; the embedding half needs a device), so these are a
+floor for what the app finds. hit@10: at least one evidence passage among the first ten; MRR: how high it ranks. The written
+corpora run in every CI (`AskRetrievalTests`); the others on request.
+
+| Date | Corpus | Questions | hit@10 | MRR |
+| --- | --- | --- | --- | --- |
+| 2026-12-22 | written, all four (EN and PT) | 88 | 0.909 (0.985 worded like the passage, 0.5–0.8 paraphrased) | 0.584 |
+| 2026-12-22 | QMSum test split (real meetings, `83d7768c`) | 244 | 0.844 | 0.584 |
+| 2026-12-22 | QMSum validation split | 237 | 0.835 | 0.514 |
+| 2026-12-22 | generated v6, 40 storylines | 74 | 1.000 | 0.741 |
+
+Knowledge search over the golden claims of the written corpora: hit@10 0.917 and 0.905 (English), 0.895 and 0.708 (Portuguese).
+The generated corpus is too easy for search: its questions repeat the planted names. Paraphrase is the weak spot, and the
+Portuguese book fair the weakest corpus.
+
 ## Ask over knowledge (K7.0, K7.3, K8.0)
+
+**Runs before 2026-12-22 are not comparable with later ones.** The corpora are other ones, and the measurement had faults since
+corrected: two of three absence questions demanded a refusal where "no, it was X" is right; the judge matched citations against segment
+starts, while 70% of evidence sits in a search passage that starts earlier, so correct citations counted as ungrounded; generated deadlines
+could lie before their meeting; and "correct" required the citation too.
 
 Variants: `closed_book`, `full_transcript`, `sources` (transcripts and summaries through the source
 tools), `knowledge` (the knowledge tools over a read built from the golden assertions) and
