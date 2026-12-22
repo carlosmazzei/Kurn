@@ -102,7 +102,8 @@ class IdentityMentionTests(unittest.TestCase):
                 self.assertTrue(keys.isdisjoint(cited), mention)
 
     def test_echoes_give_the_holdout_enough_variants(self):
-        fixture, _ = corpus(seed=7, meetings=16)
+        # The identity workflow plants 20 storylines: the echoes follow the projects and teams they name.
+        fixture, _ = corpus(seed=7, meetings=16, storylines=20)
         from collections import Counter
         forms = Counter(m["form"] for m in fixture["identity"]["mentions"])
         self.assertGreaterEqual(forms["alias"], 10, forms)
