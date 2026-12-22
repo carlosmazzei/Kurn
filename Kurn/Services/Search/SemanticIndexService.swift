@@ -10,6 +10,7 @@
 //
 
 import Foundation
+import KurnCore
 
 struct SemanticIndexService {
     private let embedder: TextEmbedding
