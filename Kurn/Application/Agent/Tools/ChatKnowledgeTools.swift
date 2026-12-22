@@ -262,7 +262,8 @@ enum ChatKnowledgeTools {
         switch name {
         case "search_knowledge":
             properties["query"] = .object(["type": .string("string"), "minLength": .number(1),
-                                           "maxLength": .number(Double(KnowledgeSearchIndex.queryLimit))])
+                                           "maxLength": .number(Double(KnowledgeSearchIndex.queryLimit)),
+                                           "description": .string(ChatSourceTools.queryDescription)])
             properties["as_of"] = asOfProperty
             properties["focusEntityID"] = .object([
                 "type": .string("string"), "format": .string("uuid"),

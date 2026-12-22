@@ -839,12 +839,13 @@ tests in that suite (fixture to read, prompts, verdict parsing, report lines) ru
 (hybrid transcript search, a plain Markdown wiki) and C–F are not built.
 
 **Three corpora, one layout.** `corpus: written` (default) is `Tools/evaluation/ask_corpora`: four series of invented meetings, two English
-and two Portuguese, 100 questions, written as talk and compiled by `build.py` into `Fixtures/ask-corpora` (committed; a stale compile
+and two Portuguese, 140 questions (61 paraphrased), written as talk and compiled by `build.py` into `Fixtures/ask-corpora` (committed; a stale compile
 fails `Tools/tests/test_ask_corpora.py`); `golden` is the hard-case fixtures; `generated` is below. All use `kurn.knowledge-fixture`.
 
 **Search is measured without a model, in every CI run.** `AskRetrievalTests` (KurnKnowledge, Linux) asks the lexical half of the
 app's own search — `TranscriptChunker` passages and the Knowledge search index — every written question and prints `[ask-retrieval]` hit@10,
-all@10 and MRR by kind and wording, with floors set from the first measurement (a drop is a search regression, not a model's mood).
+all@10 and MRR by kind and wording, each series apart and all as one library (read that one: a series is so short that ten results hit by chance),
+with floors set from what was observed (a drop is a search regression, not a model's mood).
 `KURN_ASK_RETRIEVAL=<folder>[,<folder>]` adds others: a generated corpus, or real meetings with real questions from QMSum, fetched and
 never committed (`Tools/evaluation/public_datasets/fetch_qmsum.py`, pinned commit and digests, MIT). Change search against this first; a
 paid run is for what only a model can show.
@@ -2927,7 +2928,9 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   (`HarnessChatService`, see "Agent harness") whose source tools read transcripts,
   summaries and attachments (and knowledge, through its own tools) and search with
   `SemanticSearchService.hybridSearch` (dense `NLContextualEmbedding` cosine + BM25,
-  fused with Reciprocal Rank Fusion). Replies cite `[m:ss]` and answer in the
+  fused with Reciprocal Rank Fusion). BM25 compares `HybridSearchRanking.terms` (KurnCore, shared with the Knowledge search): accent-folded words plus the first five letters of
+  longer ones; common words are kept, since dropping them measured worse. The search tools' `query` description
+  (`ChatSourceTools.queryDescription`) tells the model to write the words the meeting probably used, not the question. Replies cite `[m:ss]` and answer in the
   question's language. It is surfaced as the "Ask" sheet (`MeetingAskSheet`): per
   meeting from the floating bar at the bottom of `MeetingDetailView`, and
   library-wide from the bottom bar of `MeetingsListView`; cited timestamps are

@@ -26,16 +26,26 @@ The lexical half of the app's search only (BM25 over the app's passages; the emb
 floor for what the app finds. hit@10: at least one evidence passage among the first ten; MRR: how high it ranks. The written
 corpora run in every CI (`AskRetrievalTests`); the others on request.
 
-| Date | Corpus | Questions | hit@10 | MRR |
-| --- | --- | --- | --- | --- |
-| 2026-12-22 | written, all four (EN and PT) | 88 | 0.909 (0.985 worded like the passage, 0.5–0.8 paraphrased) | 0.584 |
-| 2026-12-22 | QMSum test split (real meetings, `83d7768c`) | 244 | 0.844 | 0.584 |
-| 2026-12-22 | QMSum validation split | 237 | 0.835 | 0.514 |
-| 2026-12-22 | generated v6, 40 storylines | 74 | 1.000 | 0.741 |
+**2026-12-22, words that also match by their first five letters** (`HybridSearchRanking.terms`), before → after, same questions:
 
-Knowledge search over the golden claims of the written corpora: hit@10 0.917 and 0.905 (English), 0.895 and 0.708 (Portuguese).
-The generated corpus is too easy for search: its questions repeat the planted names. Paraphrase is the weak spot, and the
-Portuguese book fair the weakest corpus.
+| Corpus | Questions | hit@10 | MRR |
+| --- | --- | --- | --- |
+| written, one library, worded like the passage | 67 | 0.970 → 1.000 | 0.620 → 0.695 |
+| written, one library, paraphrased | 61 | 0.426 → 0.443 | 0.198 → 0.240 |
+| written, knowledge search, worded alike | 67 | 0.910 → 0.955 | 0.458 → 0.516 |
+| written, knowledge search, paraphrased | 61 | 0.361 → 0.377 | 0.122 → 0.129 |
+| QMSum test split (real meetings, `83d7768c`) | 244 | 0.844 → 0.869 | 0.584 → 0.587 |
+| QMSum validation split | 237 | 0.835 → 0.848 | 0.514 → 0.554 |
+| generated v6, 40 storylines | 60 | 1.000 → 1.000 | 0.741 → 0.728 |
+
+- **Paraphrase is still mostly lost** to a search that matches words. The rest has to come from the embeddings, which this does not
+  measure, or from the words the model chooses to search with (the search tools now tell it to; a paid run has to show the effect).
+- **"One library" is the measure to read.** A written series has 17 to 32 passages, so ten results hold a paraphrase's evidence 38% (EN)
+  and 50% (PT) of the time by chance; the four together have 95.
+- **Tried and dropped:** removing common words (paraphrased hit@10 in the separate series 0.55 → 0.23 in English and 0.63 → 0.37 in
+  Portuguese), folding accents alone (no change), plural stripping and Snowball stemmers (no clear gain on both corpora), four letters
+  instead of five (ahead on the written corpora, behind on QMSum).
+- The generated corpus is too easy for search: its questions repeat the planted names.
 
 ## Ask over knowledge (K7.0, K7.3, K8.0)
 
