@@ -1,1 +1,7 @@
-Diese Version bringt vollständige Barrierefreiheit: VoiceOver-Beschriftungen in der gesamten App, der Apple-Watch-Begleit-App und der Live Activity auf dem Sperrbildschirm/in der Dynamic Island; dynamische Schriftgröße, damit Text mit deiner bevorzugten Lesegröße skaliert; sowie Unterstützung für „Bewegung reduzieren". Der Status wird nie allein durch Farbe angezeigt.
+Neu in dieser Version:
+
+• Das Wiki heißt jetzt „Wissen“. Der separate Wiki-Artikel pro Besprechung wurde entfernt; vorhandene Artikel werden beim Update gelöscht. Deine Aufnahmen, Transkripte und Zusammenfassungen bleiben erhalten.
+• Das Aktualisieren des Wissens für ältere Besprechungen behält seinen Fortschritt, wenn die App geschlossen wird, kann im Hintergrund weiterlaufen und benachrichtigt dich, wenn es fertig ist.
+• „Fragen“ zeigt seine Aktivität in einem kompakten Block, den du für Details öffnen kannst, und liest lange Transkripte effizienter.
+• Die Übersetzung von Zusammenfassungen zeigt ihren Fortschritt und versucht es erneut, wenn das Ergebnis unvollständig ist.
+• Die Karte des Audioplayers hat jetzt eine Schließen-Taste.
