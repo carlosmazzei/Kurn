@@ -1,6 +1,6 @@
 # Encryption Documentation for Kurn
 
-**Last updated: August 22, 2026**
+**Last updated: December 22, 2026**
 
 This document describes Kurn's purpose and its use of encryption, for App
 Store Connect's Export Compliance requirements under the U.S. Export
@@ -44,7 +44,7 @@ custom cryptographic algorithm is implemented anywhere in the app:
    functionality — recording, on-device transcription, and organizing
    meetings — runs on device. Optional network features include cloud
    transcription (a Whisper-compatible API or ElevenLabs Scribe), cloud AI
-   summaries, chat, wiki generation and transcript correction, cloud read-aloud,
+   summaries, chat, Knowledge and transcript correction, cloud read-aloud,
    and user-approved model downloads. While a cloud summary/chat provider with
    a key is selected, the app also checks the remote model catalog at most
    once a day. These requests are sent

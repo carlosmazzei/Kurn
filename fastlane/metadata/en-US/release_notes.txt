@@ -1,1 +1,7 @@
-This release adds full accessibility support: VoiceOver labels throughout the app, the Apple Watch companion, and the Lock Screen / Dynamic Island Live Activity; Dynamic Type so text scales with your reading size; and support for Reduce Motion. Status is never shown by color alone.
+What's new:
+
+• Wiki is now called Knowledge. The separate per-meeting wiki article has been removed, and existing articles are deleted when you update. Your recordings, transcripts and summaries stay as they are.
+• Updating Knowledge for older meetings keeps its progress if the app closes, can continue in the background and notifies you when it finishes.
+• Ask shows what it is doing in a single compact block you can open for details, and reads long transcripts more efficiently.
+• Summary translation shows its progress and retries when the result comes back incomplete.
+• The audio player card now has a close button.

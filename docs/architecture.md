@@ -63,20 +63,24 @@ flowchart TB
 | `KurnWatch` | Watch remote for pause/resume/stop, sharing no source with the app | Xcode |
 | `KurnLiveActivityExtension` | Lock Screen Live Activity, Control Center control, start-recording widget | Xcode |
 
-`KurnCore` and `AgentHarness` are independent: neither imports the other. `KurnKnowledge` builds on `KurnCore`, never the reverse, and `KurnProviders` on `KurnCore` and `AgentHarness`, which never depend on it. The app composes all four.
+`KurnCore` and `AgentHarness` are independent: neither imports the other. `KurnKnowledge` builds on `KurnCore`, never the reverse, and `KurnProviders` on `KurnCore` and `AgentHarness`, which never depend on it. The app composes all four. `KurnCore` also ships `KurnEvaluation` (WER, DER, RTTM), a second
+library product that only test targets import.
 
 ## Layers of the app target
 
 ```mermaid
 flowchart TB
     V["Views/<br/>SwiftUI screens"] --> VM["ViewModels/<br/>@MainActor @Observable screen state"]
+    V --> DS["DesignSystem/<br/>UI tokens"]
     VM --> APPL["Application/<br/>@MainActor use cases over the store"]
-    APPL --> S["Services/<br/>value-type and actor pipelines"]
-    APPL --> P["Providers/<br/>vendor clients per capability"]
-    APPL --> M["Models/<br/>SwiftData @Model + value types"]
-    S --> I["Infrastructure/<br/>settings, durability, logging, keychain"]
-    P --> I
-    M --> I
+    APPL --> SET["Settings/<br/>preferences, credential status"]
+    SET --> S["Services/<br/>value-type and actor pipelines"]
+    SET --> P["Providers/<br/>vendor clients per capability"]
+    APPL --> PER["Persistence/<br/>schemas, store boot, session store"]
+    S --> M["Models/<br/>SwiftData @Model + value types"]
+    P --> M
+    PER --> M
+    M --> I["Infrastructure/<br/>logging, keychain, file protection, events"]
     COMP["AppComposition<br/>(composition root)"] -.builds.-> APPL
     COMP -.builds.-> VM
 ```
@@ -84,9 +88,13 @@ flowchart TB
 | Layer | Contents |
 | --- | --- |
 | **Models** | `@Model` classes (`Meeting` is the aggregate root) and shared value types. |
-| **Services** | Capture, the transcription pipeline, on-device engines, summaries, wiki, search. Mostly `Sendable` structs and actors working on plain values, safe off the main actor. |
+| **Services** | Capture, the transcription pipeline, on-device engines, summaries, search, export and recovery, one folder per feature. Mostly `Sendable` structs and actors working on plain values, safe off the main actor. |
 | **Providers** | One protocol per capability: `LLMProvider`, `TranscriptionProvider` and `SpeechSynthesisProvider`, backed by shared HTTP policy, URL validation and transport. |
 | **Application** | Every library mutation goes through `MeetingLibrary`; every transcription run through `TranscriptionCoordinator`. The agent chat composition lives in `Application/Agent`. |
+| **Settings** | `AppSettings` and its stores (pipeline, capture, diagnostics), the observable key status and template sync. Models, Providers, Services and Persistence never name it: they take values or closures. |
+| **Persistence** | The versioned SwiftData schemas, store boot, protection, backup and salvage, and the chat's session store. |
+| **Infrastructure** | Utilities that name no type of the layers above. |
+| **DesignSystem** | Colour roles, typography, spacing and motion, read by Views. |
 | **ViewModels** | State for one kind of screen. |
 | **Views** | Render that state. They never insert into or delete from a `ModelContext` and never touch the Keychain. |
 
@@ -178,7 +186,7 @@ flowchart LR
     end
     TS --> PRE
     GATE --> SAVE["Transcript + PipelineReport"]
-    SAVE --> ENR["Enrichment:<br/>AI title, semantic index, wiki"]
+    SAVE --> ENR["Enrichment:<br/>AI title, semantic index, Knowledge (opt-in)"]
 ```
 
 - **Every stage is a protocol.** The engine per stage is chosen in settings.
@@ -195,7 +203,7 @@ system stopped, leaves a heartbeat in the operation log and keeps the Live Activ
 See `CLAUDE.md`: "Audio storage format", "Capture continuity", "Transcription pipeline", "Resumable transcription",
 "Choosing the diarizer", "Speaker identity".
 
-## Flow 2: summaries, wiki and documents
+## Flow 2: summaries, Knowledge and documents
 
 ```mermaid
 flowchart LR
@@ -215,7 +223,7 @@ flowchart LR
   consent ledger and the processing policy, and the pure logic lives in `KurnKnowledge`.
 - **Documents** are artifacts the chat agent writes (flow 3) and the user saves into the library.
 
-See `CLAUDE.md`: "Providers", "Derived artifacts: wiki and documents", "Knowledge Engine decisions"
+See `CLAUDE.md`: "Providers", "Derived artifacts: documents", "Knowledge Engine decisions"
 and the K-sections after it, "Export formats". Measurements of the Knowledge Engine are in
 `docs/knowledge-evaluation.md`.
 
@@ -303,7 +311,8 @@ See `CLAUDE.md`, "Secure local storage for recordings", and [`SECURITY_MODEL.md`
 
 ## Durability and recovery
 
-The `Infrastructure/` durability layer turns six invariants (H-I1 to H-I6) into tested contracts:
+The durability layer (`Services/Recovery/`, `Persistence/` and `Infrastructure/`) turns six invariants
+(H-I1 to H-I6) into tested contracts:
 
 | Concern | Mechanism |
 | --- | --- |

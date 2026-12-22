@@ -77,6 +77,13 @@ the release the same as a failed CI job would.
       question is retryable or resumed once, and the unsent follow-up is
       back in the composer.
 
+- [ ] Knowledge backfill in the background: confirm a batch of older meetings,
+      background the app and lock the device; confirm it continues when iOS
+      grants a processing window (with a cloud provider, only with the automatic
+      permission and a connection), resumes after a force quit, and posts one
+      counts-only notification when it finishes out of sight. Removing the
+      permission mid-batch ends it with that reason.
+
 ## Watch and models
 
 - [ ] Watch disconnect/reconnect during an active recording: confirm

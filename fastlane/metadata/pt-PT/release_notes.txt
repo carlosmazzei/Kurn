@@ -1,1 +1,7 @@
-Esta versão traz suporte completo de acessibilidade: etiquetas do VoiceOver em toda a app, na app complementar para Apple Watch e na Live Activity do ecrã bloqueado/Dynamic Island; texto dinâmico, para que o texto se ajuste ao tamanho de leitura preferido; e suporte para Reduzir movimento. O estado nunca é indicado apenas pela cor.
+Novidades:
+
+• A Wiki passa a chamar-se Conhecimento. O artigo de wiki separado de cada reunião foi removido, e os artigos existentes são apagados com a atualização. As suas gravações, transcrições e resumos mantêm-se.
+• A atualização do Conhecimento de reuniões antigas mantém o progresso se a app fechar, pode continuar em segundo plano e avisa quando termina.
+• O Pergunte mostra o que está a fazer num único bloco compacto, que pode abrir para ver os detalhes, e lê transcrições longas de forma mais eficiente.
+• A tradução de resumos mostra o progresso e tenta novamente quando o resultado vem incompleto.
+• O cartão do leitor de áudio tem agora um botão para fechar.

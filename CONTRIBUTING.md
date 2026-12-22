@@ -49,8 +49,9 @@ sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 ## Development workflow
 
 1. **Fork** the repository on GitHub and clone your fork.
-2. **Create a branch** from `main` with a descriptive name, e.g.
-   `feature/whisper-retry`, `fix/watch-pause-state`, `docs/contributing`.
+2. **Create a branch** from `main` named `<type>/<topic>`, where the type is a
+   Conventional Commit type and the topic is 2–5 words in kebab case, e.g.
+   `feat/whisper-retry`, `fix/watch-pause-state`, `docs/contributing-guide`.
 3. **Open `Kurn.xcodeproj` in Xcode** and pick the `Kurn` scheme (or
    `KurnWatch` / `KurnLiveActivityExtension` when working on those targets).
 4. **Make focused changes.** Avoid unrelated refactors in the same PR.
@@ -86,8 +87,10 @@ The high-level structure and architectural conventions are described in the
 [README](README.md#architecture). Key things to keep in mind while changing
 code:
 
-- **MVVM** — `@Observable` `@MainActor` view models own services and persist
-  results; SwiftUI views stay thin.
+- **MVVM** — `@Observable` `@MainActor` view models hold screen state and call
+  the use cases in `Application/`; SwiftUI views stay thin.
+- **Layers point down** — see [`docs/architecture.md`](docs/architecture.md).
+  `python3 Tools/check_static_policy.py` rejects an upward dependency.
 - **Services are value types and `Sendable`** so they can run off the main
   actor. Anything touching SwiftData or UI must be `@MainActor`.
 - **Single SwiftData `ModelContainer`** lives at the app root. `Meeting` is the
@@ -130,7 +133,7 @@ User-facing strings are localized through `NSLocalizedString`, with per-locale
 `Localizable.strings` files under `Kurn/Resources/`.
 
 - When you add or change a user-facing string, update **all** existing
-  localizations. Do not leave keys out of sync.
+  localizations (all 7). Do not leave keys out of sync.
 - `displayName` on enums is the localization seam — keep it as the only way to
   surface enum cases to the user.
 - For the full list of UI and transcription languages, and step-by-step
@@ -185,8 +188,9 @@ against your own recordings.
 
 - Write commit messages in **English**, regardless of the language used to
   discuss the change.
-- Use the imperative mood ("Add Whisper retry", "Fix watch pause state"), keep
-  the subject under ~72 characters, and add a body when the *why* needs
+- Use [Conventional Commits](https://www.conventionalcommits.org/) in the
+  imperative mood (`feat(transcription): add Whisper retry`,
+  `fix(watch): keep the pause state`), keep the subject under ~72 characters, and add a body when the *why* needs
   context.
 - Group related changes into one commit; split unrelated changes across
   separate commits when possible.
@@ -198,8 +202,9 @@ against your own recordings.
 - Fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md): summary,
   motivation, screenshots/recordings for UI changes, and a test plan.
 - Link related issues (`Fixes #123`, `Refs #456`).
-- Make sure the `iOS CI` workflow passes. It builds, lints, and runs the full
-  test suite on macOS.
+- Make sure the `iOS CI` workflow passes: lint, static policy, the package
+  tests on Linux and, when the change touches the app, the build and test suite
+  on macOS. New in-scope lines need at least 80% coverage.
 - Be ready to iterate on review. Push follow-up commits to the same branch
   rather than force-pushing rebases unless asked.
 

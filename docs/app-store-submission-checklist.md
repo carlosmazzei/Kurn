@@ -16,7 +16,7 @@ This is what's still needed to take a tagged build public, split by who does it.
       plus the regional store languages Apple shows in other storefronts
       (`en-GB`, `en-AU`, `en-CA`, `es-MX`, `fr-CA`, `pt-PT`; see the
       validator's docstring for why) — uploaded together with screenshots by
-      the `store-assets` job after the tag passes `build-and-test`.
+      the `store-assets` job after the tag passes the CI checks.
 - [x] Screenshots — captured automatically for every successful `vX.Y.Z` tag
       through the reusable `App Store Screenshots` workflow, and always uploaded
       as the `screenshots` artifact before their protected upload job starts.
@@ -98,7 +98,7 @@ information this repo has no business holding):
 
 - [ ] Before tagging, review that each localized `release_notes.txt` reads well
       for a public audience, not just testers.
-- [ ] After `build-and-test` succeeds, approve the protected `beta` job to build,
+- [ ] After the CI checks succeed, approve the protected `beta` job to build,
       upload, and wait for TestFlight processing.
 - [ ] Approve the protected screenshot/metadata upload after inspecting the
       generated `screenshots` artifact if desired.

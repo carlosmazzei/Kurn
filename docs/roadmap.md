@@ -7,7 +7,7 @@ measurement histories in `docs/pipeline-evaluation.md` and
 `docs/knowledge-evaluation.md` — and is deliberately not repeated here. When an
 item below ships, move what is worth keeping into those files and delete the
 item; do not open a separate plan document for a new track, add a section here
-instead. Last reconciled against the code on 2026-12-15 (`a1d4333`).
+instead. Last reconciled against the code on 2026-12-22 (`81aa240`).
 
 The verdicts matter less than the reasoning attached to them. A "no" with a
 recorded reason stops the same idea from being re-litigated every few months; a
@@ -97,7 +97,7 @@ backfill; the maximum store growth acceptable on device.
 
 **Risks.** A graph inferred over weak extraction amplifies its errors, so extraction quality comes before any further
 derived layer. Inferred edges read as fact unless the UI and the agent keep stating the difference. Unstable communities
-turn the wiki into noise, so stability is measured (2.4% of identities moved per added meeting), not assumed.
+turn Knowledge into noise, so stability is measured (2.4% of identities moved per added meeting), not assumed.
 
 **Not adopted** (from the Graphiti review, 2026-12-05): invalidation decided by an LLM that writes `invalid_at` on the
 older fact (last statement wins, which the reducer rejects: conflicts are surfaced), English-only regular expressions for
@@ -370,12 +370,12 @@ separately. A simulator cannot run VoiceOver, so no phase below is "done" on aud
 
 | Phase | What is left |
 | --- | --- |
-| **U0b · Consistency and usability** | The findings came from reading the code, not from using the app. Still to do: a cognitive walkthrough of the common tasks scored against Nielsen's ten heuristics (maintainer and Claude independently, then reconciled), a one-week dogfood on a device, and the task baseline (taps and screens per common task, never measured; "sort by duration" went from 2 taps to 3). The app has no analytics by design, so TestFlight feedback is the only outside signal; treat every change as a hypothesis small enough to revert. To confirm on a device: three presentation models in one bottom bar (Knowledge and Ask are sheets, Documents is pushed, Library is a sheet or a sidebar); sheets with no `presentationDetents` or no Cancel/Done of their own (filter bar, tag editor and merge, folder form and picker, Knowledge meeting selection, chat source sheet; `TranscriptionSettingsView`, `MeetingChatView` and `MeetingWikiView` get their `NavigationStack` from the host); every delete says what is lost and, where the data model allows, offers undo; every empty state offers the next action; one prominent action per screen. `.buttonStyle(.borderless)` (16 uses, mostly several buttons in one Form row) is legitimate and belongs in `Theme`'s "Button language" table with that reason |
+| **U0b · Consistency and usability** | The findings came from reading the code, not from using the app. Still to do: a cognitive walkthrough of the common tasks scored against Nielsen's ten heuristics (maintainer and Claude independently, then reconciled), a one-week dogfood on a device, and the task baseline (taps and screens per common task, never measured; "sort by duration" went from 2 taps to 3). The app has no analytics by design, so TestFlight feedback is the only outside signal; treat every change as a hypothesis small enough to revert. To confirm on a device: three presentation models in one bottom bar (Knowledge and Ask are sheets, Documents is pushed, Library is a sheet or a sidebar); sheets with no `presentationDetents` or no Cancel/Done of their own (filter bar, tag editor and merge, folder form and picker, Knowledge meeting selection, chat source sheet; `TranscriptionSettingsView` and `MeetingChatView` get their `NavigationStack` from the host); every delete says what is lost and, where the data model allows, offers undo; every empty state offers the next action; one prominent action per screen. `.buttonStyle(.borderless)` (17 uses, mostly several buttons in one Form row) is legitimate and belongs in `Theme`'s "Button language" table with that reason |
 | **Static policy** | New rules, each with a baseline that only shrinks: a duplicate `systemImage` literal for two catalog concepts (the glyph catalog beyond `AppRootDestination` is not one place yet), a bare `withAnimation` in `Views/` (5 today), a destructive role with no confirmation, a raw system status colour in `Views/` (none today), and a corner radius or spacing literal outside `Theme` once a screen is migrated |
 | **U1 · Structure** | **U1.6, the words pass:** short sentences and `AppError` descriptions that say how to fix the problem. **U1.8:** Settings → Knowledge is ordered by task but still exceeds one screen of controls at the default size; group extraction, controls and export under collapsed sections and keep the safe-reset and consent copy visible. The exit measurement (taps per common task) has not been taken |
 | **U2 · Contrast and display settings** | A screenshot matrix test for the six system states (Reduce Transparency, Increase Contrast, Differentiate Without Color, Button Shapes, Smart Invert, Reduce Motion) over the screens that scroll under a toolbar (list, transcript, chat), kept as `ui-review-previews`. Exit: the `.contrast` audit clean on every audited screen in both appearances (85 findings across all types on 2026-11-22; contrast on the Ask subtitle, summary at AX5 and the recorder remained) |
 | **U2b · Visual system** | **V3:** `Theme.Spacing` and `Theme.Radius` exist but most literals are still in place, and there is no `Theme.Motion`. **V4:** `kurnCard` and `knowledgeCard` are still two names for one card. **Step 5, sensory feedback:** record start and stop and the highlight are done; copy and a confirmed delete are not. **Step 6, screenshot review** of the empty list, list, recorder, mini bar, every detail mode, Ask, Knowledge and Settings at default and AX3, dark and light, scored with the U0b severity scale (the CI artifact `ui-review-previews` is the input; no severity-3 or -4 visual finding is the exit). **Step 7, brand:** icon, launch screen and the store screenshot palette predate the review, and the store screenshots (`fastlane/`, `scripts/screenshots`) show the pre-review UI and must be recaptured before the next release |
-| **U3 · Elastic layout to AX5** | The fixes landed (hit targets, scaled tab heights, Large Content Viewer on the recorder and mini bar, localized folder-icon labels), but the exit is not met: 14 `.font(.system(size:))`, 24 `lineLimit(1)` and 10 fixed `frame(height:)` remain in `Kurn/`, and the 2026-11-22 audit still listed `.dynamicType` and `.textClipped` findings. Re-measure at AX5, then fix what the audit names. Confirm on a device that no floating or bottom bar overlaps the last list row at AX5 (the baseline test had to tap the row's upper area) and check the 4 `.hitRegion` findings on the Audio tab's recording-row controls |
+| **U3 · Elastic layout to AX5** | The fixes landed (hit targets, scaled tab heights, Large Content Viewer on the recorder and mini bar, localized folder-icon labels), but the exit is not met: 14 `.font(.system(size:))`, 24 `lineLimit(1)` and 11 fixed `frame(height:)` remain in `Kurn/`, and the 2026-11-22 audit still listed `.dynamicType` and `.textClipped` findings. Re-measure at AX5, then fix what the audit names. Confirm on a device that no floating or bottom bar overlaps the last list row at AX5 (the baseline test had to tap the row's upper area) and check the 4 `.hitRegion` findings on the Audio tab's recording-row controls |
 | **U4 · VoiceOver, Voice Control, motion** | None of it is done beyond the recorder's "saved" announcement and "Meeting actions". **Structure:** the generated-note disclosure reads "Based on N claims" and should carry the paragraph's first words and say the text is generated; `accessibilityCustomContent` for list metadata; rotors for transcript speakers and timestamps and for summary sections (0 today). **Focus and announcements:** `AccessibilityNotification.Announcement` for transcription finished, summary ready, copy done and validation errors, throttled (2 sites today), and `@AccessibilityFocusState` to land focus on an error or the first new result (0 today). **Controls:** the scrubber and any custom slider as an adjustable action or representation. **Voice Control:** `accessibilityInputLabels` on the record button, the toolbar controls and the chat menu (2 sites today), no two visible buttons named "More". **Motion:** route the 5 bare `withAnimation` and the `.animation(` sites through `kurnAnimation`; a fade-only variant of the mini bar's morph and the sheet-to-bar handoff. **Charts and media:** the graph and the level meter need a descriptor only if the visual carries information the list does not (it does not today). Verify each pattern against Apple's published guidance before adopting it. Exit: every common task completes with VoiceOver and Screen Curtain on a device |
 | **U5 · Device certification** | `fastlane/accessibility.json` declares VoiceOver, Larger Text, Reduced Motion and Differentiate Without Color on iPhone, iPad and Watch, and Dark Interface, Sufficient Contrast, Voice Control, Captions and Audio Descriptions as not supported. Decide which labels U5 re-evaluates and for which families (a label stays declared only with evidence for that family; the Watch has no Voice Control), run the common-task list per family on physical devices (VoiceOver + Screen Curtain, Voice Control alone, AX5, Dark, Reduce Transparency, Increase Contrast, Reduce Motion; on the Watch the recorder remote with VoiceOver, the largest text and Differentiate Without Color), and record one matrix row per family × label. Move `AccessibilityBaselineUITests` into the required shards once its findings are fixed. Add `Tools/check_accessibility_evidence.py` to `static-policy`: every `true` in `accessibility.json` needs a matching family × label row in `docs/release-physical-checklist.md` with a passing result, a date and a link, recorded against the build being published (CI's `AccessibilityLabels.load` checks structure only). Publish the accessibility page with its EAA-relevant limits, and re-evaluate the labels at every release that changes navigation, authentication, playback or the design tokens |
 
@@ -410,13 +410,13 @@ what stays true is in `CLAUDE.md` ("Operation log (OF1)", "Operation outcomes (O
 (OF2)"). The rule for any new operation a person waits for is there too: it ends in an `OperationOutcome` and is
 registered in `Tools/operation_registry.json`. Open items:
 
-- **UI tests (OF3).** Seeded-launch tests with a scripted provider and the `operation.outcome.*` identifiers: wiki
-  success, up to date and failure with retry; a bulk partial; the post-transcription result line (kept until tapped);
+- **UI tests (OF3).** Seeded-launch tests with a scripted provider and the `operation.outcome.*` identifiers: a Knowledge
+  batch succeeding, partial and failing with retry; the post-transcription result line (kept until tapped);
   a failed transcription row with its reason; the compaction result dialog. No `KurnUITests` file uses those identifiers
   yet. Run them once, then keep them in `ui-accessibility-tests`.
 - **VoiceOver pass and physical checklist (OF2.7, OF3), need a device.** Every outcome announced once, status rows
-  labelled with step and fraction, the capsule reachable and not time-limited for VoiceOver; then kill during a wiki
-  run, a background-task run, a full disk and airplane mode, and confirm the exported log explains each.
+  labelled with step and fraction, the capsule reachable and not time-limited for VoiceOver; then kill during a Knowledge
+  batch, a background-task run, a full disk and airplane mode, and confirm the exported log explains each.
 - **Failure sentence after a relaunch (OF2.4).** Only the fixed failure code survives a restart (read back from the
   reliability store); the localized sentence and the recovery action stay in memory. Persisting them would need a
   field on `Recording`, so a SwiftData schema version.
@@ -441,8 +441,8 @@ empty baseline. What the review found that a text check does not catch, in the o
   schemas, the chat session store, `AppSettings`), Services/ types 65 times (recording recovery and trash) and held the
   UI tokens. Decided (owner, 2026-12-20): new layers rather than subfolders, one PR each, each with its checker
   direction, codecov component and coverage floor. Done: `DesignSystem/` (`Theme`, colour/icon accessibility names,
-  `kurnAnimation`; only Views may name it) and `Persistence/` (schemas V1–V7, store boot/backup/salvage, the chat
-  session store and its records; it names no Services/Providers type and Models/Providers never name it). Their floors are
+  `kurnAnimation`; only Views may name it) and `Persistence/` (the schemas, store boot/backup/salvage, the chat
+  session store and its records, now up to V9; it names no Services/Providers type and Models/Providers never name it). Their floors are
   set (DesignSystem 81.9, Persistence 93.1, each the lower of the runs that measured it apart). `Settings/` is done too (`AppSettings`, `CredentialStore`, template sync; it sits above
   Services/Providers and below Application, so building `PipelineConfiguration` is a downward edge, and Models,
   Providers, Services and Persistence take values or closures instead of naming it; floor 91.8, measured twice). The
@@ -463,7 +463,7 @@ empty baseline. What the review found that a text check does not catch, in the o
   `supportsAgentChat` was), for member names declared once in the code base; its first finding moved the start-request
   notification names from AppIntents/ into the Live Activity contract file. `Services/` and `Views/` are in feature subfolders too (Services: Capture, Storage,
   RecordingControl, FluidAudio, ModelDownload, SherpaOnnx, Transcription, Generation, Search, Media, Security, Playback,
-  Library, beside the existing Pipeline, Enhancement, Embedding, Export, Recovery and Speech; Views: Chat, Knowledge,
+  Library, Notifications, beside the existing Pipeline, Enhancement, Embedding, Export, Recovery and Speech; Views: Chat, Knowledge,
   MeetingDetail, MeetingsList, Library, Recording, Security, Settings, Shared). `ResourceScheduler` and the Watch wire
   contract (`WatchSessionProtocol`, a file the watch target names by path) stay at the root of `Services/`.
 - **The singletons that remain are parameters with `.shared` as the default** (`KeychainManager`,
@@ -563,7 +563,7 @@ continuity"). What each track left open:
   `recoverQuarantinedAudio` or `exportDiagnostics` yet; a short reference ID shared by an error dialog and the
   reliability-events list (needs widening `errorAlert`'s shared binding at ~19 call sites); optimistic-UI rollback;
   `persist()` and AI-title errors are not yet recording-scoped.
-- **Untested by construction today.** End-to-end resume of a staged summary/wiki against a mocked `LLMProvider` (the
+- **Untested by construction today.** End-to-end resume of a staged summary against a mocked `LLMProvider` (the
   `SummaryMapRunner` loop is tested in isolation); `TranscriptionService.transcribe` actually throwing
   `transcriptIntegrityFailed` (the gate is tested in isolation); the ActivityKit start/end race; Watch command timeouts,
   reconnect reconciliation and intent acceptance (no `WCSession` seam, `KurnWatchUITests` not in CI); Keychain migration
