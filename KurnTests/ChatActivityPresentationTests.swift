@@ -85,7 +85,7 @@ struct ChatActivityPresentationTests {
         let search = step(.tool) { $0.toolName = "search" }
         let narration = step(.narration) { $0.text = "Now reading." }
         let activity = ChatActivityPresentation(steps: [search, narration] + reads + [search])
-        #expect(activity.entries.count == 4 && activity.actionCount == 6)
+        #expect(activity.entries.count == 4 && activity.toolSteps.count == 6)
         guard case .toolGroup(let id, let name, let grouped) = activity.entries[2] else {
             Issue.record("expected a group"); return
         }
@@ -101,6 +101,8 @@ struct ChatActivityPresentationTests {
         let localize: (String) -> String = { $0 == "chat.activity.group.read_transcript" ? "Read %d transcripts" : "%d \($0)" }
         #expect(ChatActivityPresentation.groupTitle(name: "read_transcript", count: 3, localize: localize) == "Read 3 transcripts")
         #expect(ChatActivityPresentation.groupTitle(name: "x", count: 2, localize: localize) == "2 chat.activity.group.other")
+        #expect(ChatActivityPresentation.groupTitle(name: "get_entity", count: 2, localize: { $0 })
+                == "chat.step.get_entity · 2×")
 
         #expect(ChatActivityPresentation.groupStatus([read(first), step(.tool, .failed)]) == .failed)
         #expect(ChatActivityPresentation.groupStatus([step(.tool, .failed), step(.tool, .running)]) == .running)
@@ -116,22 +118,88 @@ struct ChatActivityPresentationTests {
                 == "Budget, Kickoff, +1")
     }
 
-    @Test func aFinishedRunFoldsIntoOneSummaryLine() {
-        let localize: (String) -> String = {
-            ["chat.activity.thought_for": "Thought for %d s", "chat.activity.actions.one": "1 action",
-             "chat.activity.actions.count": "%d actions", "chat.activity.reasoning": "Reasoning"][$0] ?? $0
-        }
-        func thought(_ seconds: TimeInterval?) -> AgentRunStep {
+    @Test func reasoningAndCallsFoldWithinAStretchAndNarrationEndsIt() {
+        func thought(_ text: String, _ seconds: TimeInterval) -> AgentRunStep {
             step(.thinking) {
-                $0.startedAt = seconds.map { _ in Date(timeIntervalSince1970: 0) }
-                $0.finishedAt = seconds.map { Date(timeIntervalSince1970: $0) }
+                $0.text = text
+                $0.startedAt = Date(timeIntervalSince1970: 0)
+                $0.finishedAt = Date(timeIntervalSince1970: seconds)
             }
         }
-        let tools = (0..<3).map { _ in step(.tool) { $0.toolName = "search" } }
-        #expect(ChatActivityPresentation(steps: [thought(5), tools[0], thought(7)] + tools.dropFirst())
-            .summary(localize: localize) == "Thought for 12 s · 3 actions")
-        #expect(ChatActivityPresentation(steps: [thought(nil), tools[0]]).summary(localize: localize) == "Reasoning · 1 action")
-        #expect(ChatActivityPresentation(steps: [tools[0]]).summary(localize: localize) == "1 action")
-        #expect(ChatActivityPresentation(steps: [step(.narration) { $0.text = "x" }]).summary(localize: localize) == nil)
+        let search = step(.tool) { $0.toolName = "search" }
+        let read = step(.tool) { $0.toolName = "read_transcript" }
+        let again = step(.tool) { $0.toolName = "search" }
+        let narration = step(.narration) { $0.text = "Comparing." }
+        let later = step(.tool) { $0.toolName = "search" }
+        let first = thought("a", 2)
+        let activity = ChatActivityPresentation(steps: [first, search, thought("b", 3), read, again, narration, later])
+
+        #expect(activity.entries == [
+            .thinking(id: first.id, text: "a\n\nb", seconds: 5, isRunning: false),
+            .toolGroup(id: search.id, name: "search", steps: [search, again]),
+            .tool(id: read.id, step: read, result: nil),
+            .narration(id: narration.id, text: "Comparing."),
+            .tool(id: later.id, step: later, result: nil)
+        ])
+        #expect(activity.toolSteps.count == 4)
+    }
+
+    private let summaryStrings: (String) -> String = {
+        ["chat.activity.thought_for": "Thought for %d s", "chat.activity.reasoning": "Reasoning",
+         "chat.activity.summary.search.one": "Searched once", "chat.activity.summary.search.many": "Searched %d×",
+         "chat.activity.summary.transcripts.one": "Read 1 transcript",
+         "chat.activity.summary.transcripts.many": "Read %d transcripts",
+         "chat.activity.summary.documents_written.one": "Wrote 1 document",
+         "chat.activity.summary.failed.one": "1 failed", "chat.activity.summary.seconds": "%d s"][$0] ?? $0
+    }
+
+    @Test func aFinishedRunSaysWhatItDid() {
+        func read(_ meeting: String) -> AgentRunStep {
+            step(.tool) { $0.toolName = "read_transcript"; $0.arguments = .object(["meetingID": .string(meeting)]) }
+        }
+        let search = step(.tool) { $0.toolName = "search" }
+        let knowledge = step(.tool) { $0.toolName = "search_knowledge" }
+        // Two pages of one transcript are one transcript.
+        let steps = [search, read("A"), read("a"), read("b"), knowledge]
+        #expect(ChatActivityPresentation(steps: steps).summary(duration: 11.6, localize: summaryStrings)
+                == "Searched 2× · Read 2 transcripts · 12 s")
+
+        let entity = step(.tool) { $0.toolName = "get_entity" }
+        let failed = step(.tool, .failed) { $0.toolName = "read_transcript" }
+        #expect(ChatActivityPresentation(steps: [search, read("a"), entity, failed]).summary(duration: nil, localize: summaryStrings)
+                == "Searched once · Read 1 transcript · +1 · 1 failed")
+        #expect(ChatActivityPresentation(steps: [failed]).summary(duration: nil, localize: summaryStrings) == "1 failed")
+
+        // A document created and then appended to is one document.
+        let document = UUID()
+        let create = step(.tool) { $0.toolName = "create_document"; $0.arguments = .object(["title": .string("Minutes")]) }
+        let append = step(.tool) {
+            $0.toolName = "append_to_document"
+            $0.arguments = .object(["document_id": .string(document.uuidString)])
+        }
+        #expect(ChatActivityPresentation(steps: [create, append])
+            .summary(duration: nil, documentTitles: [document: "Minutes"], localize: summaryStrings) == "Wrote 1 document")
+    }
+
+    @Test func aRunWithoutCallsSaysItReasonedOrNothing() {
+        let timed = step(.thinking) {
+            $0.startedAt = Date(timeIntervalSince1970: 0)
+            $0.finishedAt = Date(timeIntervalSince1970: 5)
+        }
+        #expect(ChatActivityPresentation(steps: [timed]).summary(duration: 9, localize: summaryStrings) == "Thought for 5 s")
+        #expect(ChatActivityPresentation(steps: [step(.thinking)]).summary(duration: nil, localize: summaryStrings) == "Reasoning")
+        #expect(ChatActivityPresentation(steps: [step(.narration) { $0.text = "x" }])
+            .summary(duration: 1, localize: summaryStrings) == nil)
+    }
+
+    @Test func theLiveLineNamesTheCallUnderWay() {
+        let running = step(.tool, .running) { $0.toolName = "search"; $0.arguments = .object(["query": .string("budget")]) }
+        let localize: (String) -> String = { $0 == "chat.step.search" ? "Searching %@" : $0 }
+        func title(_ phase: ChatRunPhase, _ steps: [AgentRunStep]) -> String? {
+            ChatActivityPresentation.liveTitle(phase: phase, steps: steps, meetingTitles: [:], documentTitles: [:], localize: localize)
+        }
+        #expect(title(.executingTools, [running]) == "Searching budget")
+        #expect(title(.executingTools, [step(.tool)]) == "chat.activity.using_tools")
+        #expect(title(.cancelling, [running]) == nil)
     }
 }

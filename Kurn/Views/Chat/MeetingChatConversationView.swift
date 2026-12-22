@@ -190,7 +190,8 @@ struct MeetingChatConversationView: View {
                                             documentTitles: Dictionary(uniqueKeysWithValues: vm.artifacts.map { ($0.id, $0.title) }),
                                             artifacts: vm.artifacts, artifactSession: vm.artifactSession,
                                             onJumpToTime: onJumpToTime, branch: branchActions(for: turn), undoAction: vm.undoAction,
-                                            writingSteps: isStreaming(turn) ? vm.writingSteps : [])
+                                            writingSteps: isStreaming(turn) ? vm.writingSteps : [],
+                                            live: isStreaming(turn) ? liveStatus : nil)
                             .id(turn.id)
                     }
                     if let usage = vm.branches.usageSummary, !vm.isResponding {
@@ -199,7 +200,8 @@ struct MeetingChatConversationView: View {
                             .foregroundStyle(Theme.textTertiary)
                             .accessibilityIdentifier("chat.branch.usage")
                     }
-                    if vm.isResponding { respondingRow }
+                    // The streaming reply's activity block carries the status once it exists.
+                    if vm.isResponding, vm.turns.last.map(isStreaming) != true { respondingRow }
                     if let question = vm.retryableQuestion {
                         if vm.retryableQuestionWasInterrupted {
                             Text(NSLocalizedString("chat.run.interrupted", comment: "A reply cut off when the app closed"))
@@ -308,12 +310,15 @@ struct MeetingChatConversationView: View {
         vm.isResponding && turn.role == .assistant && turn.id == vm.turns.last?.id
     }
 
-    /// The live status line while the agent works (`ChatRunStatusLine`).
+    private var liveStatus: ChatLiveStatus {
+        ChatLiveStatus(phase: vm.phase, retryDelaySeconds: vm.runProgress.retryDelaySeconds,
+                       outputTokens: vm.turns.last.flatMap { $0.role == .assistant ? $0.usage?.completionTokens : nil },
+                       startedAt: vm.runStartedAt)
+    }
+
+    /// The live status line before the reply has its own turn (`ChatRunStatusLine`).
     private var respondingRow: some View {
-        ChatRunStatusLine(phase: vm.phase, retryDelaySeconds: vm.runProgress.retryDelaySeconds,
-                          steps: vm.turns.last?.steps ?? [],
-                          outputTokens: vm.turns.last.flatMap { $0.role == .assistant ? $0.usage?.completionTokens : nil },
-                          startedAt: vm.runStartedAt)
+        ChatRunStatusLine(status: liveStatus, steps: [])
     }
 
     /// The retry affordance under an unanswered question (`ChatRetryButton`).

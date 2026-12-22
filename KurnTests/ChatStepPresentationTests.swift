@@ -27,6 +27,22 @@ struct ChatStepPresentationTests {
         #expect(presentation.title { _ in "Action %@" } == (parameter.map { "Action \($0)" } ?? "Action %@"))
     }
 
+    @Test func everyKnowledgeToolHasItsOwnWording() {
+        for name in ChatKnowledgeTools.names + ChatKnowledgeLibraryTools.names {
+            var step = AgentRunStep(kind: .tool)
+            step.toolName = name
+            step.arguments = .object(["query": .string("Roadmap"), "name": .string("Ana")])
+            let presentation = ChatStepPresentation(step: step)
+            #expect(presentation.key == "chat.step.\(name)")
+            #expect(NSLocalizedString(presentation.key, comment: "") != presentation.key)
+            switch name {
+            case "search_knowledge": #expect(presentation.parameter == "Roadmap")
+            case "resolve_entity": #expect(presentation.parameter == "Ana")
+            default: #expect(presentation.parameter == nil && presentation.parameterKey == nil)
+            }
+        }
+    }
+
     @Test func documentTitlesPreferExplicitTitlesAndUnknownArgumentsHaveLocalizedFallbacks() {
         var step = AgentRunStep(kind: .tool)
         step.toolName = "create_document"
