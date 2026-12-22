@@ -117,7 +117,7 @@ private struct FakeSourceReader: ChatSourceReader {
 
     @Test func aTranscriptPageHoldsAsManyPassagesAsItsTextAllows() async throws {
         let args: [String: JSONValue] = ["meetingID": .string(id.uuidString)]
-        // 24 passages of 900 scalars: the 8000-scalar bound ends the page, not a passage count.
+        // 25 passages of 900 scalars: the 8000-scalar bound ends the page, not a passage count.
         let page = try await run("read_transcript", .object(args))
         #expect(page.metrics[.returnedScalars] == 8_000)
         #expect(page.content.components(separatedBy: "meeting \(id.uuidString):").count == 2)
