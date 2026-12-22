@@ -37,11 +37,13 @@ struct KnowledgeCompilationQueueTests {
         let failAt: Int?
         let gateAt: Int?
         let gate: Gate?
+        let returnsNoFacts: Bool
         var calls = 0
-        init(failAt: Int? = nil, gateAt: Int? = nil, gate: Gate? = nil) {
+        init(failAt: Int? = nil, gateAt: Int? = nil, gate: Gate? = nil, returnsNoFacts: Bool = false) {
             self.failAt = failAt
             self.gateAt = gateAt
             self.gate = gate
+            self.returnsNoFacts = returnsNoFacts
         }
         func summarize(systemPrompt: String, userPrompt: String) async throws -> SummaryResult { SummaryResult(sections: []) }
         func chat(systemPrompt: String, messages: [ChatMessage], options: TextGenerationOptions) async throws -> String {
@@ -51,6 +53,11 @@ struct KnowledgeCompilationQueueTests {
             let input = try #require(messages.first?.content.data(using: .utf8))
             let raw = try #require(JSONSerialization.jsonObject(with: input) as? [String: Any])
             let segments = try #require(raw["segments"] as? [[String: Any]])
+            if returnsNoFacts {
+                let empty: [String: Any] = ["version": 1, "entities": [], "assertions": [], "events": [],
+                    "examinedSegmentIDs": segments.compactMap { $0["id"] as? String }]
+                return try #require(String(bytes: JSONSerialization.data(withJSONObject: empty), encoding: .utf8))
+            }
             let first = try #require(segments.first)
             let anchor = try #require(first["id"] as? String)
             let quote = try #require(first["text"] as? String)
@@ -317,6 +324,18 @@ struct KnowledgeCompilationQueueTests {
         // Stopped, not failed: no inline failure and nothing published.
         #expect(f.coordinator.lastExplicitFailure == nil)
         #expect(f.coordinator.result(for: f.meeting.id) == nil)
+        #expect(f.coordinator.lastStoppedUpdateMeetingID == f.meeting.id)
+        #expect(await f.coordinator.compile(meetingID: f.meeting.id, trigger: .explicit, force: true) == .completed)
+        #expect(f.coordinator.lastStoppedUpdateMeetingID == nil)
+    }
+
+    @Test func successfulUpdateWithNoAssertionsPublishesAnEmptyResult() async throws {
+        let setup = try fixture(provider: Provider(returnsNoFacts: true))
+        #expect(await setup.coordinator.compile(meetingID: setup.meeting.id, trigger: .explicit, force: true) == .completed)
+        let result = try #require(setup.coordinator.result(for: setup.meeting.id))
+        #expect(result.factCount == 0)
+        #expect(result.modelEmpty)
+        #expect(setup.coordinator.lastExplicitFailure == nil)
     }
 
     @Test func forcedCompileRecompilesAnAlreadyCurrentMeeting() async throws {

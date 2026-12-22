@@ -425,10 +425,10 @@
 "phase.knowledge.publishing" = "Publishing";
 "detail.knowledge.update" = "Update Knowledge";
 "detail.knowledge.updating" = "Knowledge · updating…";
-"knowledge.updated.fact.one" = "%d new fact";
-"knowledge.updated.fact.other" = "%d new facts";
-"knowledge.updated_empty" = "No new facts — the model found no statements";
-"knowledge.updated_none" = "No new facts";
+"knowledge.updated.fact.one" = "%d fact published";
+"knowledge.updated.fact.other" = "%d facts published";
+"knowledge.updated_empty" = "No facts found in this transcript.";
+"knowledge.updated_none" = "No facts published.";
 "knowledge.updated_rejected" = "Output rejected by the integrity check";
 
 /* Meeting form */
@@ -811,7 +811,6 @@
 "error.wiki_deferred.recording" = "Knowledge updates wait while a recording is in progress.";
 "error.wiki_deferred.no_transcript" = "There is no transcript to extract knowledge from yet.";
 "error.wiki_deferred.last_attempt_failed" = "The last attempt failed.";
-"knowledge.last_attempt_failed" = "Last attempt failed: %@";
 "error.title_generation" = "Could not generate the meeting title: %@";
 "error.embedding_no_model" = "No on-device embedding model is available for this device.";
 "error.embedding_no_assets" = "The on-device language model could not be downloaded.";
@@ -2031,6 +2030,8 @@
 "recorder.mic.builtin_forced_hint" = "Always Use iPhone Microphone is on in Settings";
 "knowledge.update.title" = "Updating Knowledge";
 "knowledge.update.failed_title" = "Knowledge update failed";
+"knowledge.update.stopped" = "Knowledge update stopped";
+"knowledge.update.blocked" = "Knowledge update blocked";
 "knowledge.updated.discarded.one" = "%d discarded";
 "knowledge.updated.discarded.other" = "%d discarded";
 

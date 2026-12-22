@@ -24,6 +24,7 @@ final class KnowledgeCompilationCoordinator {
     /// the tab's "Last attempt failed" row reads this so a refusal surfaces
     /// identically whether the request came from the tab or the ⋯ menu.
     private(set) var lastExplicitFailure: (meetingID: UUID, code: String)?
+    private(set) var lastStoppedUpdateMeetingID: UUID?
     /// Live per-meeting progress the tab renders while a compile runs.
     private(set) var compilationProgress: [UUID: KnowledgeCompilationProgress] = [:]
     /// The just-finished compile's outcome per meeting — the tab shows it
@@ -149,13 +150,17 @@ final class KnowledgeCompilationCoordinator {
     func compile(meetingID: UUID, scope: String = "workspace", trigger: ProviderAutomationTrigger = .automatic,
                  force: Bool = false, rebuildGeneration: UUID? = nil,
                  expectedSource: KnowledgeCompilationExpectation? = nil, batchID: UUID? = nil) async -> KnowledgeJobQueue.Outcome {
-        lastFailureCode = nil
-        if trigger == .explicit { lastExplicitFailure = nil }
         if force, !forcedCompilesInFlight.insert(meetingID).inserted {
             AppLog.knowledge.atInfo.info("knowledge compile coalesced meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) reason=already_updating")
             return .deferred
         }
         defer { if force { forcedCompilesInFlight.remove(meetingID) } }
+        lastFailureCode = nil
+        if trigger == .explicit, batchID == nil {
+            compilationResults[meetingID] = nil
+            if lastStoppedUpdateMeetingID == meetingID { lastStoppedUpdateMeetingID = nil }
+        }
+        if trigger == .explicit { lastExplicitFailure = nil }
         do {
             try Task.checkCancellation()
             let (provider, model) = try compileProvider(meetingID: meetingID, trigger: trigger,
@@ -189,6 +194,7 @@ final class KnowledgeCompilationCoordinator {
             AppLog.knowledge.atNotice.notice("knowledge compile submitted meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public) provider=\(provider.id, privacy: .public) model=\(model, privacy: .public) explicit=\(trigger == .explicit, privacy: .public)")
             let submitted = try await jobQueue.submit(work, explicit: trigger == .explicit)
             if submitted.code == "user_cancelled" {
+                if trigger == .explicit, batchID == nil { lastStoppedUpdateMeetingID = meetingID }
                 AppLog.knowledge.atNotice.notice("knowledge compile stopped by the user meeting=\(OperationLogStore.reference(for: meetingID), privacy: .public)")
                 return .deferred
             }
@@ -489,7 +495,7 @@ struct KnowledgeCompilationProgress: Equatable, Sendable {
 
 /// The finished compile's one-line outcome, shown briefly under the facts.
 struct KnowledgeCompilationResult: Equatable, Sendable {
-    /// Assertions the commit published as new.
+    /// Assertions published in this revision, including facts seen in earlier revisions.
     let factCount: Int
     /// The model answered cleanly but asserted nothing at all.
     let modelEmpty: Bool

@@ -425,10 +425,10 @@
 "phase.knowledge.publishing" = "Publication";
 "detail.knowledge.update" = "Mettre à jour les Connaissances";
 "detail.knowledge.updating" = "Connaissances · mise à jour…";
-"knowledge.updated.fact.one" = "%d nouveau fait";
-"knowledge.updated.fact.other" = "%d nouveaux faits";
-"knowledge.updated_empty" = "Aucun nouveau fait — le modèle n’a trouvé aucune affirmation";
-"knowledge.updated_none" = "Aucun nouveau fait";
+"knowledge.updated.fact.one" = "%d fait publié";
+"knowledge.updated.fact.other" = "%d faits publiés";
+"knowledge.updated_empty" = "Aucun fait trouvé dans cette transcription.";
+"knowledge.updated_none" = "Aucun fait publié.";
 "knowledge.updated_rejected" = "Sortie rejetée par le contrôle d’intégrité";
 
 /* Formulaire de réunion */
@@ -811,7 +811,6 @@
 "error.wiki_deferred.recording" = "La mise à jour des Connaissances attend la fin de l'enregistrement en cours.";
 "error.wiki_deferred.no_transcript" = "Il n'y a pas encore de transcription dont extraire des connaissances.";
 "error.wiki_deferred.last_attempt_failed" = "La dernière tentative a échoué.";
-"knowledge.last_attempt_failed" = "Dernière tentative échouée : %@";
 "error.title_generation" = "Impossible de générer le titre de la réunion : %@";
 "error.embedding_no_model" = "Aucun modèle d'embedding sur l'appareil n'est disponible pour cet appareil.";
 "error.embedding_no_assets" = "Impossible de télécharger le modèle de langue sur l'appareil.";
@@ -2031,6 +2030,8 @@
 "recorder.mic.builtin_forced_hint" = "L’option Toujours utiliser le micro de l’iPhone est activée dans Réglages";
 "knowledge.update.title" = "Mise à jour des Connaissances";
 "knowledge.update.failed_title" = "La mise à jour des Connaissances a échoué";
+"knowledge.update.stopped" = "Mise à jour des connaissances arrêtée";
+"knowledge.update.blocked" = "Mise à jour des connaissances bloquée";
 "knowledge.updated.discarded.one" = "%d écarté";
 "knowledge.updated.discarded.other" = "%d écartés";
 

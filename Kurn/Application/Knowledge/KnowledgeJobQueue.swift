@@ -164,10 +164,11 @@ final class KnowledgeJobQueue {
         }
         // Terminal rows are omitted from the pending query. Read the original
         // identity without restarting a completed job or granting another retry.
-        let terminal = try await storeHost.writer().jobState(id: record.id)
+        let terminal = try await storeHost.writer().jobStatus(id: record.id)
         explicitJobs.remove(record.id)
         guard let terminal else { return (.deferred, nil) }
-        return (terminal == .succeeded ? .completed : (terminal == .cancelled ? .deferred : .failed), lastFailureCode)
+        if terminal.state == .succeeded { return (.completed, nil) }
+        return (terminal.state == .cancelled ? .deferred : .failed, terminal.code)
     }
 
     /// Stops publication immediately, then cancels only work predating this

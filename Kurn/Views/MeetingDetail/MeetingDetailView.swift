@@ -381,7 +381,7 @@ struct MeetingDetailView: View {
         case .knowledge:
             if settings.knowledgeEnabled {
                 MeetingKnowledgeView(meeting: meeting, state: meetingKnowledge.presentation(for: meeting.id),
-                    canUpdate: canUpdateKnowledge, onRefresh: {
+                    hasTranscript: hasAnyTranscript, onRefresh: {
                         meetingKnowledge.invalidate()
                         knowledgeRefresh += 1
                     }, onSeek: seekEvidence)

@@ -425,10 +425,10 @@
 "phase.knowledge.publishing" = "正在发布";
 "detail.knowledge.update" = "更新知识";
 "detail.knowledge.updating" = "知识 · 正在更新…";
-"knowledge.updated.fact.one" = "%d 条新事实";
-"knowledge.updated.fact.other" = "%d 条新事实";
-"knowledge.updated_empty" = "没有新事实——模型未找到任何陈述";
-"knowledge.updated_none" = "没有新事实";
+"knowledge.updated.fact.one" = "已发布 %d 条事实";
+"knowledge.updated.fact.other" = "已发布 %d 条事实";
+"knowledge.updated_empty" = "未在此转录中找到事实。";
+"knowledge.updated_none" = "未发布任何事实。";
 "knowledge.updated_rejected" = "输出被完整性检查拒绝";
 
 /* 会议表单 */
@@ -811,7 +811,6 @@
 "error.wiki_deferred.recording" = "知识更新会等待录音结束。";
 "error.wiki_deferred.no_transcript" = "还没有可从中提取知识的转录内容。";
 "error.wiki_deferred.last_attempt_failed" = "上次尝试失败。";
-"knowledge.last_attempt_failed" = "上次尝试失败：%@";
 "error.title_generation" = "无法生成会议标题：%@";
 "error.embedding_no_model" = "此设备没有可用的设备端嵌入模型。";
 "error.embedding_no_assets" = "无法下载设备端语言模型。";
@@ -2031,6 +2030,8 @@
 "recorder.mic.builtin_forced_hint" = "设置中已开启“始终使用 iPhone 麦克风”";
 "knowledge.update.title" = "正在更新知识";
 "knowledge.update.failed_title" = "知识更新失败";
+"knowledge.update.stopped" = "知识更新已停止";
+"knowledge.update.blocked" = "知识更新受阻";
 "knowledge.updated.discarded.one" = "已丢弃 %d 条";
 "knowledge.updated.discarded.other" = "已丢弃 %d 条";
 

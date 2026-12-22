@@ -425,10 +425,10 @@
 "phase.knowledge.publishing" = "Publicando";
 "detail.knowledge.update" = "Actualizar Conocimiento";
 "detail.knowledge.updating" = "Conocimiento · actualizando…";
-"knowledge.updated.fact.one" = "%d hecho nuevo";
-"knowledge.updated.fact.other" = "%d hechos nuevos";
-"knowledge.updated_empty" = "No hay hechos nuevos: el modelo no encontró afirmaciones";
-"knowledge.updated_none" = "No hay hechos nuevos";
+"knowledge.updated.fact.one" = "%d hecho publicado";
+"knowledge.updated.fact.other" = "%d hechos publicados";
+"knowledge.updated_empty" = "No se encontraron hechos en esta transcripción.";
+"knowledge.updated_none" = "No se publicó ningún hecho.";
 "knowledge.updated_rejected" = "Salida rechazada por la comprobación de integridad";
 
 /* Formulario de reunión */
@@ -811,7 +811,6 @@
 "error.wiki_deferred.recording" = "La actualización de Conocimiento espera mientras hay una grabación en curso.";
 "error.wiki_deferred.no_transcript" = "Todavía no hay una transcripción de la que extraer conocimiento.";
 "error.wiki_deferred.last_attempt_failed" = "El último intento falló.";
-"knowledge.last_attempt_failed" = "El último intento falló: %@";
 "error.title_generation" = "No se pudo generar el título de la reunión: %@";
 "error.embedding_no_model" = "No hay ningún modelo de embeddings disponible en este dispositivo.";
 "error.embedding_no_assets" = "No se pudo descargar el modelo de lenguaje en el dispositivo.";
@@ -2031,6 +2030,8 @@
 "recorder.mic.builtin_forced_hint" = "La opción Usar siempre el micrófono del iPhone está activada en Ajustes";
 "knowledge.update.title" = "Actualizando Conocimiento";
 "knowledge.update.failed_title" = "La actualización de Conocimiento falló";
+"knowledge.update.stopped" = "Actualización de Conocimiento detenida";
+"knowledge.update.blocked" = "Actualización de Conocimiento bloqueada";
 "knowledge.updated.discarded.one" = "%d descartado";
 "knowledge.updated.discarded.other" = "%d descartados";
 

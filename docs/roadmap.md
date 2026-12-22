@@ -452,6 +452,11 @@ microphone access and opening Audio after a persisted capture needs recovery. St
 permission denial and return from Settings, keyboard and AX5 reachability, lock and interruption. Measure
 finalization latency before deciding how to display progress while the synchronous stop completes.
 
+**PR 5 progress.** The meeting's Knowledge tab shows published facts, an empty extraction result, a confirmed stop
+or a problem with the applicable recovery action. The queue reports the final status and code of the submitted job.
+The published count includes facts carried forward by a new extraction. A fact-by-fact comparison would be needed
+to report what changed from the previous result. Backfill, reopening and on-device VoiceOver remain part of OF3.
+
 #### C · Simplify frequent tasks and preserve customization (P1)
 
 **PR 7 · Compare prototypes (U1, U2b).** Test the current bottom bar against a variant with predictable return
