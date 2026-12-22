@@ -32,8 +32,8 @@ struct KnowledgeFixtureTimeline {
         let expected: Expected
     }
 
-    static func load(_ name: String) throws -> KnowledgeFixtureTimeline {
-        let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures/knowledge"))
+    static func load(_ name: String, in folder: String = "Fixtures/knowledge") throws -> KnowledgeFixtureTimeline {
+        let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: folder))
         let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
         let ingested = Dictionary(uniqueKeysWithValues: fixture.sources.map { ($0.id, date($0.ingestedAt)) })
         let entities = Dictionary(uniqueKeysWithValues: fixture.expected.entities.map { ($0.ref, UUID()) })
