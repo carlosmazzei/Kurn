@@ -39,6 +39,15 @@ Nomes de arquivo: `pt-pagamentos.txt`, `pt-pronto-atendimento.txt`, `pt-document
 3. **Fatos, armadilhas e perguntas**, escritos olhando para a transcrição pronta.
 4. **Conferência** com a lista do fim.
 
+## Onde a reunião acontece
+
+- Decida no roteiro se cada série é **presencial**, **virtual** ou **híbrida**, e varie entre as séries: pelo menos duas virtuais e uma
+  híbrida.
+- Nos primeiros dois minutos de cada reunião, a própria conversa deixa isso claro, sem ninguém anunciar ("põe o celular no meio da
+  mesa", "seu microfone tá fechado", "quem tá na sala me ouve?").
+- Tudo o que vem depois combina com isso. Quem está em casa não oferece bolo nem puxa cadeira; quem está na sala não "cai" nem
+  compartilha a tela. Na híbrida, fica claro quem está onde.
+
 ## Como as pessoas falam
 
 - Falas de tamanhos variados: muitas de 1 a 8 palavras, várias de 20 a 60, algumas explicações de 100 a 200.
@@ -174,7 +183,8 @@ Se você executa Python, confira por código. Se não, confira lendo, e diga que
 5. Nenhuma forma de resposta de uma armadilha é igual ou está contida em uma forma de um fato da mesma pergunta, nem o contrário.
 6. Nenhuma fala de mais de 8 palavras se repete na série.
 7. Para cada pergunta `absence`, releia as 4 reuniões: a resposta não está em lugar nenhum.
-8. Para cada valor, prazo ou responsável do gabarito, nenhuma outra fala diz algo diferente sem que isso esteja previsto como mudança.
+8. Nada contradiz o lugar da reunião (presencial, virtual ou híbrida).
+9. Para cada valor, prazo ou responsável do gabarito, nenhuma outra fala diz algo diferente sem que isso esteja previsto como mudança.
 
 Entregue os arquivos, a contagem de palavras por reunião e a lista do que não conseguiu cumprir. Não esconda falhas: um
 gabarito errado é pior do que um arquivo incompleto.
