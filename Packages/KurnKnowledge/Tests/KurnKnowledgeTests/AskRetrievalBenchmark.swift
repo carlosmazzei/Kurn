@@ -65,13 +65,19 @@ struct AskRetrievalBenchmark {
         return Array(Set(cited)).sorted { ($0.min() ?? "") < ($1.min() ?? "") }
     }
 
-    func run() -> [Result] {
+    /// `asOneLibrary` searches every corpus at once, as the library-wide Ask does. A short series has so few passages that
+    /// ten results hold a good part of it by chance; one pool is the harder and more honest measure.
+    func run(asOneLibrary: Bool = false) -> [Result] {
         let cut = corpora.mapValues(Self.passages)
+        let library = asOneLibrary ? cut.sorted { $0.key < $1.key }.flatMap { name, passages in
+            passages.map { Passage(source: "\(name)|\($0.source)", text: $0.text, segments: Set($0.segments.map { "\(name)|\($0)" })) }
+        } : []
         return questions.compactMap { question in
             guard let corpus = corpora[question.fixture], let all = cut[question.fixture] else { return nil }
-            let evidence = Self.evidence(of: question, in: corpus)
+            var evidence = Self.evidence(of: question, in: corpus)
+            if asOneLibrary { evidence = evidence.map { Set($0.map { "\(question.fixture)|\($0)" }) } }
             guard !evidence.isEmpty else { return nil }
-            let pool = question.meeting.map { meeting in all.filter { $0.source == meeting } } ?? all
+            let pool = asOneLibrary ? library : question.meeting.map { meeting in all.filter { $0.source == meeting } } ?? all
             let ranked = HybridSearchRanking.bm25Order(query: question.question, texts: pool.map(\.text)).map { pool[$0] }
             return Result(question: question.id, group: "\(corpus.id) \(question.kind)",
                           isParaphrase: question.traits?.contains("paraphrase") ?? false,

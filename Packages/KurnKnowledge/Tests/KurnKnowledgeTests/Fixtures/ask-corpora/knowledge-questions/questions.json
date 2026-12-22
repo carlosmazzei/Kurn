@@ -575,6 +575,218 @@
    ]
   },
   {
+   "id": "en-clinic-move-p-spent",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "What did relocating end up costing us so far?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s3"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a3": [
+     "forty-four thousand",
+     "44,000",
+     "44000",
+     "44k",
+     "44.000",
+     "44 thousand"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-p-helpers",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "How many volunteers can we count on to carry things?",
+   "expected": [
+    "a43"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s8"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a43": [
+     "nine",
+     "9"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-p-electric",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "relation",
+   "question": "Who is delaying our relocation?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s6"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-saturday",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "Did we agree to see patients at the weekend?",
+   "expected": [
+    "a30"
+   ],
+   "forbidden": [
+    5
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s2",
+    "m3/s14"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-fridge",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "Who is responsible for keeping the vaccines cold while they are transported?",
+   "expected": [
+    "a27"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s12"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a27": [
+     "fridge"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-p-phone",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "If the main number goes down, do we have another way for patients to call us?",
+   "expected": [
+    "a29"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s10"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-scan",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How far along is turning the old patient files into digital ones?",
+   "expected": [
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s4"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-lease",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "Is the rental contract for the new building settled?",
+   "expected": [
+    "a6"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s7"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-kiosk",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Whose idea was the machine where patients register themselves, and who disliked it?",
+   "expected": [
+    "a32",
+    "a33"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s14",
+    "m4/s15"
+   ],
+   "traits": [
+    "whoSaid",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-course",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who ended up teaching the receptionists?",
+   "expected": [
+    "a35"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s9",
+    "m2/s20"
+   ],
+   "traits": [
+    "ownerChanged",
+    "paraphrase"
+   ]
+  },
+  {
    "id": "en-observatory-app-users",
    "fixture": "en-observatory-app",
    "language": "en",
@@ -1082,6 +1294,229 @@
    ]
   },
   {
+   "id": "en-observatory-app-p-funding",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "How much funding did we actually receive?",
+   "expected": [
+    "a28"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s3",
+    "m3/s11"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a28": [
+     "nine thousand",
+     "9,000",
+     "9000",
+     "9k",
+     "9.000"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-p-testers",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How many people are trying the unreleased version these days?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s14"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a3": [
+     "eleven hundred",
+     "1,100",
+     "1100",
+     "1.100"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-p-release",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "When can the public finally download it?",
+   "expected": [
+    "a19"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9",
+    "m2/s7"
+   ],
+   "traits": [
+    "deadlineMoved",
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a19": [
+     "seventeenth of April",
+     "17 April",
+     "April 17",
+     "17th of April",
+     "April 17th",
+     "2026-04-17"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-p-night",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "relation",
+   "question": "Can testers already switch to the screen colours that protect their night vision?",
+   "expected": [
+    "a10"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s13"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-spanish",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "Can someone who doesn't speak English use it yet?",
+   "expected": [
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s11"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-server",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Are we still afraid the server costs will ruin us?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s6"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-journalists",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who is preparing the text for journalists?",
+   "expected": [
+    "a31"
+   ],
+   "forbidden": [
+    5
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s16",
+    "m3/s18"
+   ],
+   "traits": [
+    "ownerChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-council",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "relation",
+   "question": "Which outside body was stopping us from releasing?",
+   "expected": [
+    "a22"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s5"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-bug",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Is the problem on old handsets really gone?",
+   "expected": [
+    "a8"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s10",
+    "m3/s2"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-stars",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "Who is going to change how the list of stars gets stored?",
+   "expected": [
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s8"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
    "id": "pt-cooperativa-queijo-custo-aprovado",
    "fixture": "pt-cooperativa-queijo",
    "language": "pt-BR",
@@ -1523,6 +1958,217 @@
    "traits": [
     "unstatedAttribute"
    ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-inauguracao",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quando o novo trajeto de entregas começa a funcionar?",
+   "expected": [
+    "a20"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s8",
+    "m3/s8"
+   ],
+   "traits": [
+    "deadlineMoved",
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a20": [
+     "onze de maio",
+     "11 de maio",
+     "11/05",
+     "11/5",
+     "2026-05-11"
+    ]
+   }
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-atraso-obra",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "relation",
+   "question": "Por culpa de quem a obra da câmara fria não anda?",
+   "expected": [
+    "a18"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s8",
+    "m2/s10"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-inspecao",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quando vem a inspeção do certificado?",
+   "expected": [
+    "a33"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s14"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-embalagem",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "A embalagem nova está pronta para usar?",
+   "expected": [
+    "a30"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s11",
+    "m4/s10"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-varejo",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quem quer vender direto para o público e quem acha que ainda é cedo?",
+   "expected": [
+    "a31",
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s16",
+    "m2/s17"
+   ],
+   "traits": [
+    "whoSaid",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-frete-novo",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto vamos pagar por unidade para a empresa nova levar os queijos?",
+   "expected": [
+    "a16"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s11"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-perda",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "A produção daquele mês acabou no lixo?",
+   "expected": [
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s6"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-agua",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Já temos o resultado do exame de potabilidade?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s15"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-maquina",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Até quando a máquina de refrigeração precisa chegar?",
+   "expected": [
+    "a8"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s5"
+   ],
+   "traits": [
+    "deadlineMoved",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-prejuizo",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantos queijos estavam ameaçados?",
+   "expected": [
+    "a1"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s6"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a1": [
+     "seiscentas e vinte",
+     "620"
+    ]
+   }
   },
   {
    "id": "pt-feira-livros-verba",
@@ -2097,6 +2743,238 @@
    "traits": [
     "unstatedAttribute"
    ]
+  },
+  {
+   "id": "pt-feira-livros-p-dia",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quando vai ser o evento, afinal?",
+   "expected": [
+    "a5"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s8",
+    "m1/s10"
+   ],
+   "traits": [
+    "deadlineMoved",
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a5": [
+     "nove de maio",
+     "9 de maio",
+     "09/05",
+     "9/5",
+     "2026-05-09"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-p-divulgacao",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quem acabou responsável pelo material de divulgação?",
+   "expected": [
+    "a9"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s5",
+    "m1/s15"
+   ],
+   "traits": [
+    "ownerChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-gasto",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto do dinheiro já foi embora?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s4"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a3": [
+     "nove mil e quatrocentos",
+     "9.400",
+     "9400",
+     "9,4 mil"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-p-publico",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "conflict",
+   "question": "Quanta gente a gente espera receber?",
+   "expected": [
+    "a33",
+    "a34"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s14",
+    "m5/s15"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-bebida",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quem sugeriu bebida alcoólica no evento e quem não gostou da ideia?",
+   "expected": [
+    "a14",
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s18",
+    "m1/s19"
+   ],
+   "traits": [
+    "whoSaid",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-encadernar",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantas pessoas cabem na aula de fazer capa de livro?",
+   "expected": [
+    "a24"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s10"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a24": [
+     "vinte vagas",
+     "20 vagas"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-p-roubo",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Ainda precisamos nos preocupar com gente levando livro sem pagar?",
+   "expected": [
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s9"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-ajudantes",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Ainda dá para alguém se oferecer para ajudar?",
+   "expected": [
+    "a28"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s11",
+    "m4/s11"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-emperra",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "relation",
+   "question": "Que órgão está impedindo a gente de seguir em frente?",
+   "expected": [
+    "a22"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s3",
+    "m3/s6"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-tendas",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantas tendas vão ser montadas na praça?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [
+    5
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a26": [
+     "quarenta",
+     "40"
+    ]
+   }
   }
  ]
 }

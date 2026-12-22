@@ -202,3 +202,14 @@ vagas | fact | vagas | | | auto | Quantas pessoas cabem na oficina do seu Otávi
 ingresso | absence | | | | | A gente decidiu cobrar ingresso?
 seguro | absence | | | | | O que ficou combinado sobre o seguro da praça?
 grafica-preco | absence | | | | unstatedAttribute | Quanto a gráfica cobrou pelos cartazes?
+// Asked in words the meeting does not use, written before the search they test was changed.
+p-dia | temporal | d2 | abril | | auto; deadlineMoved; paraphrase | Quando vai ser o evento, afinal?
+p-divulgacao | temporal | cart2 | cartazbiaf | | ownerChanged; paraphrase | Quem acabou responsável pelo material de divulgação?
+p-gasto | fact | gastos | | | auto; paraphrase | Quanto do dinheiro já foi embora?
+p-publico | conflict | prev3; prev2 | | | paraphrase | Quanta gente a gente espera receber?
+p-bebida | attribution | cervpro; cervcon | | | whoSaid; paraphrase | Quem sugeriu bebida alcoólica no evento e quem não gostou da ideia?
+p-encadernar | fact | vagas | | | auto; paraphrase | Quantas pessoas cabem na aula de fazer capa de livro?
+p-roubo | temporal | furtomit | | | statusChanged; paraphrase | Ainda precisamos nos preocupar com gente levando livro sem pagar?
+p-ajudantes | temporal | listaab | listafech | | statusChanged; paraphrase | Ainda dá para alguém se oferecer para ajudar?
+p-emperra | relation | bomb | vigtrava | | paraphrase | Que órgão está impedindo a gente de seguir em frente?
+p-tendas | fact | barrqtd | catorze | | auto; paraphrase | Quantas tendas vão ser montadas na praça?

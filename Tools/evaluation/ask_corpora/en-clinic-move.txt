@@ -240,3 +240,14 @@ lease | temporal | leasesigned | | leasetom | statusChanged | What happened with
 chair-cost | absence | | | | unstatedAttribute | How much will the dental chair cost?
 insurance | absence | | | | | What did we decide about insurance for the move?
 priya-replacement | absence | | | | unstatedAttribute | Who is replacing Priya permanently?
+// Asked in words the meeting does not use, written before the search they test was changed.
+p-spent | fact | movespent | | | auto; paraphrase | What did relocating end up costing us so far?
+p-helpers | fact | helpers9 | | | auto; paraphrase | How many volunteers can we count on to carry things?
+p-electric | relation | electric | | | paraphrase | Who is delaying our relocation?
+p-saturday | fact | satno | satyes | | paraphrase | Did we agree to see patients at the weekend?
+p-fridge | fact | fridgeowner | | | auto; paraphrase | Who is responsible for keeping the vaccines cold while they are transported?
+p-phone | fact | backupok | | | paraphrase | If the main number goes down, do we have another way for patients to call us?
+p-scan | temporal | rec90 | | | statusChanged; paraphrase | How far along is turning the old patient files into digital ones?
+p-lease | fact | leasesigned | | | paraphrase | Is the rental contract for the new building settled?
+p-kiosk | attribution | kioskpro; kioskcon | | | whoSaid; paraphrase | Whose idea was the machine where patients register themselves, and who disliked it?
+p-course | temporal | training2 | trainingold | | ownerChanged; paraphrase | Who ended up teaching the receptionists?

@@ -1,6 +1,6 @@
 # Written meetings for the Ask evaluation
 
-Four series of invented meetings, two in English and two in Portuguese, with 100 questions over them. They were
+Four series of invented meetings, two in English and two in Portuguese, with 140 questions over them. They were
 written for this repository, are part of it under its licence and come from no real meeting: every person, place,
 organization and figure is made up. They read as talk (asides, corrections, figures said in words), which the
 sentences of `../synthetic_meetings` do not.

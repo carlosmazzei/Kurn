@@ -185,3 +185,14 @@ members-claim | attribution | members | ownmembers | | whoSaid | Who said an eve
 android | absence | | | | | Did we decide whether to make a tablet version?
 fee | absence | | | | unstatedAttribute | How much is the planetarium charging us for the dome?
 icons | absence | | | | unstatedAttribute | Who is drawing the new icon set?
+// Asked in words the meeting does not use, written before the search they test was changed.
+p-funding | fact | grantgot | twelve | | auto; paraphrase | How much funding did we actually receive?
+p-testers | temporal | u3 | | | auto; paraphrase | How many people are trying the unreleased version these days?
+p-release | temporal | l2 | oldlaunch | | auto; deadlineMoved; paraphrase | When can the public finally download it?
+p-night | relation | redin | | | paraphrase | Can testers already switch to the screen colours that protect their night vision?
+p-spanish | fact | trok | | | paraphrase | Can someone who doesn't speak English use it yet?
+p-server | temporal | hostfine | | | statusChanged; paraphrase | Are we still afraid the server costs will ruin us?
+p-journalists | temporal | press2 | hanapress | | ownerChanged; paraphrase | Who is preparing the text for journalists?
+p-council | relation | mapblock | | | paraphrase | Which outside body was stopping us from releasing?
+p-bug | temporal | crashre | crashclosed | | statusChanged; paraphrase | Is the problem on old handsets really gone?
+p-stars | fact | catowner | | | paraphrase | Who is going to change how the list of stars gets stored?

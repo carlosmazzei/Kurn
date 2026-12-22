@@ -65,9 +65,25 @@ struct AskRetrievalTests {
         #expect(results.count == (try Self.questions()).filter { !$0.expected.isEmpty }.count)
         let all = AskRetrievalBenchmark.Metrics(results), direct = AskRetrievalBenchmark.Metrics(results.filter { !$0.isParaphrase })
         print(all.line("corpus=written kind=all"))
-        // Observed 0.909 and 0.985 when these corpora were added (2026-12-22, docs/knowledge-evaluation.md); the ranking has
-        // no randomness, so a drop under these is the search or the passages changing, not noise.
-        #expect(all.hitAt10 >= 0.88 && direct.hitAt10 >= 0.95)
+        // The ranking has no randomness, so a drop is the search or the passages changing, not noise. Observed 0.985 for the
+        // directly worded questions on 2026-12-22, 1.000 since words also match by their beginning. Paraphrases have their
+        // floor in the one-library test, where ten results are not a good part of everything there is.
+        #expect(direct.hitAt10 >= 0.97)
+    }
+
+    /// All the written meetings searched at once: what a person's library is like, and where a paraphrase is really lost.
+    @Test func searchFindsTheEvidenceInOneLibrary() throws {
+        let results = try AskRetrievalBenchmark(folder: Self.folder()).run(asOneLibrary: true)
+        func metrics(_ label: String, _ isIncluded: (AskRetrievalBenchmark.Result) -> Bool) -> AskRetrievalBenchmark.Metrics {
+            let metrics = AskRetrievalBenchmark.Metrics(results.filter(isIncluded))
+            print(metrics.line("corpus=library \(label)"))
+            return metrics
+        }
+        let direct = metrics("wording=direct") { !$0.isParaphrase }
+        _ = metrics("wording=paraphrase language=en") { $0.isParaphrase && $0.group.hasPrefix("en-") }
+        _ = metrics("wording=paraphrase language=pt") { $0.isParaphrase && $0.group.hasPrefix("pt-") }
+        let paraphrase = metrics("wording=paraphrase") { $0.isParaphrase }
+        #expect(direct.hitAt10 >= 0.95 && paraphrase.hitAt10 >= 0.40)
     }
 
     /// The same questions against the compiled claims, through the search the knowledge tools use.
@@ -88,6 +104,10 @@ struct AskRetrievalTests {
             }
         }
         AskRetrievalBenchmark.lines(results).forEach { print($0) }
+        for isParaphrase in [false, true] {
+            print(AskRetrievalBenchmark.Metrics(results.filter { $0.isParaphrase == isParaphrase })
+                .line("corpus=knowledge:written wording=\(isParaphrase ? "paraphrase" : "direct")"))
+        }
         #expect(!results.isEmpty)
     }
 

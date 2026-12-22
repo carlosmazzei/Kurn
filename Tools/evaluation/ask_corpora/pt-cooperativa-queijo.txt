@@ -159,3 +159,14 @@ selo | fact | visita | | selo1 | | Quando é a visita do fiscal para o selo?
 exportacao | absence | | | | | O que decidimos sobre exportar queijo?
 gerador-preco | absence | | | | unstatedAttribute | Quanto custou o gerador?
 motorista | absence | | | | unstatedAttribute | Qual é o nome do motorista da Rota da Serra?
+// Asked in words the meeting does not use, written before the search they test was changed.
+p-inauguracao | temporal | r2 | rvelha | | auto; deadlineMoved; paraphrase | Quando o novo trajeto de entregas começa a funcionar?
+p-atraso-obra | relation | ele | pedr | | paraphrase | Por culpa de quem a obra da câmara fria não anda?
+p-inspecao | fact | visita | | | paraphrase | Quando vem a inspeção do certificado?
+p-embalagem | temporal | rotre | rotfim | | statusChanged; paraphrase | A embalagem nova está pronta para usar?
+p-varejo | attribution | lojapro; lojacon | | | whoSaid; paraphrase | Quem quer vender direto para o público e quem acha que ainda é cedo?
+p-frete-novo | fact | fs | | | paraphrase | Quanto vamos pagar por unidade para a empresa nova levar os queijos?
+p-perda | temporal | lotefim | | | statusChanged; paraphrase | A produção daquele mês acabou no lixo?
+p-agua | fact | lau | | | paraphrase | Já temos o resultado do exame de potabilidade?
+p-maquina | temporal | m2 | | | deadlineMoved; paraphrase | Até quando a máquina de refrigeração precisa chegar?
+p-prejuizo | fact | pecas | | | auto; paraphrase | Quantos queijos estavam ameaçados?

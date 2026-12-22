@@ -40,7 +40,7 @@ on:
         type: string
         default: ""
       corpus:
-        description: "written: the natural meetings of Tools/evaluation/ask_corpora (EN and PT, 100 questions); golden: the short hard-case fixtures; generated: long meetings from the seed below"
+        description: "written: the natural meetings of Tools/evaluation/ask_corpora (EN and PT, 140 questions); golden: the short hard-case fixtures; generated: long meetings from the seed below"
         type: choice
         options: [written, golden, generated]
         default: written
