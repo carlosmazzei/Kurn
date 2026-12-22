@@ -13,7 +13,7 @@ extension KnowledgeAskEvalRunner {
         let parts: Set<ChatSourcePart>
         switch variant {
         case .sources: parts = [.transcript, .summary]
-        case .knowledge: parts = [.knowledge]
+        case .knowledge, .extracted: parts = [.knowledge]
         case .combined: parts = [.transcript, .summary, .attachments, .knowledge]
         case .closedBook, .fullTranscript: return nil
         }

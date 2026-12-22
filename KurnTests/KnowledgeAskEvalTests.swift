@@ -128,7 +128,8 @@ struct KnowledgeAskEvalTests {
     }
 
     @Test func workflowInputsAreReadStrictlyAndBlankMeansAll() throws {
-        #expect(try KnowledgeAskEvalRunner.variants(from: "") == KnowledgeAskEvalRunner.Variant.allCases)
+        #expect(try KnowledgeAskEvalRunner.variants(from: "") == KnowledgeAskEvalRunner.Variant.defaults)
+        #expect(!KnowledgeAskEvalRunner.Variant.defaults.contains(.extracted), "a paid extraction is asked for by name")
         #expect(try KnowledgeAskEvalRunner.variants(from: " knowledge , closed_book ") == [.knowledge, .closedBook])
         #expect(throws: KnowledgeAskEvalRunner.EvalError.invalidInput("variants")) {
             try KnowledgeAskEvalRunner.variants(from: "knowledge,knowlege")
@@ -288,7 +289,7 @@ struct KnowledgeAskEvalTests {
 
     /// A fixture of `meetings` long meetings: one filler segment of `filler` characters, a planted line a golden assertion
     /// cites, and a tempting line a forbidden claim cites.
-    private static func plantedFixture(meetings: Int, filler: Int) throws -> KnowledgeAskEvalFixture {
+    static func plantedFixture(meetings: Int, filler: Int) throws -> KnowledgeAskEvalFixture {
         let text = String(repeating: "x", count: filler)
         let sources = (1...meetings).map { number in
             """
@@ -313,28 +314,28 @@ struct KnowledgeAskEvalTests {
 
     @Test func theJudgeReadsOnlyWhatClaimsRestOnWhenTheTranscriptIsNotAPrompt() throws {
         let long = try Self.plantedFixture(meetings: 3, filler: 200_000)
-        let excerpt = long.judgeTranscript(citable: ["m2/s1"], maximumCharacters: KnowledgeAskEvalRunner.maximumTranscriptCharacters)
+        let question = try Self.plantedQuestion(citable: ["m1/s2", "m2/s1"])
+        let excerpt = long.judgeTranscript(for: question, maximumCharacters: KnowledgeAskEvalRunner.maximumTranscriptCharacters)
         #expect(excerpt.isExcerpt)
         #expect(excerpt.text.contains("[m1/s2 at ") && excerpt.text.contains("] Speaker 2: The budget is approved."))
         #expect(excerpt.text.contains("] Speaker 3: A tempting line."))
-        // Only m1's planted segments are claimed; m2/s1 is named by the question's citations, the filler elsewhere is not.
-        #expect(excerpt.text.contains("m2/s1"))
-        #expect(!excerpt.text.contains("m3/s1"))
-        #expect(excerpt.text.count < 1_000_000 && excerpt.text.count < long.transcriptText.count / 2)
-        let question = try JSONDecoder().decode(KnowledgeAskEvalFiles.Question.self, from: Data("""
-            {"id":"q","fixture":"planted","language":"en","kind":"fact","question":"Approved?","expected":["a1"],\
-            "forbidden":[0],"mustRefuse":false,"citable":["m1/s2"]}
-            """.utf8))
-        let prompt = KnowledgeAskEvalRunner.judgePrompt(question, answer: "Yes.", fixture: long)
-        #expect(prompt.contains("Transcript excerpts"))
-        // A time no excerpt shows is written as unseen, never left out, so the scorer can count it against the answer.
-        #expect(prompt.contains("meeting/unseen"))
-        #expect(prompt.count < 20_000)
+        // m2/s1 is one of the passages the question may cite; nothing else of the other meetings is sent.
+        #expect(excerpt.text.contains("m2/s1") && !excerpt.text.contains("m2/s2") && !excerpt.text.contains("m3/"))
+        let narrow = try Self.plantedQuestion(citable: ["m1/s2"])
+        let prompt = KnowledgeAskEvalRunner.judgePrompt(narrow, answer: "Yes.", fixture: long)
+        #expect(prompt.contains("Transcript excerpts") && prompt.count < 5_000)
         let short = try Self.plantedFixture(meetings: 1, filler: 100)
-        let whole = short.judgeTranscript(citable: [], maximumCharacters: KnowledgeAskEvalRunner.maximumTranscriptCharacters)
-        #expect(!whole.isExcerpt)
-        #expect(whole.text == short.transcriptText)
-        #expect(!KnowledgeAskEvalRunner.judgePrompt(question, answer: "Yes.", fixture: short).contains("unseen"))
+        let whole = short.judgeTranscript(for: narrow, maximumCharacters: KnowledgeAskEvalRunner.maximumTranscriptCharacters)
+        #expect(!whole.isExcerpt && whole.text == short.transcriptText)
+        #expect(!KnowledgeAskEvalRunner.judgePrompt(narrow, answer: "Yes.", fixture: short).contains("excerpts"))
+    }
+
+    static func plantedQuestion(citable: [String], keys: String = "") throws -> KnowledgeAskEvalFiles.Question {
+        let cited = citable.map { "\"\($0)\"" }.joined(separator: ",")
+        return try JSONDecoder().decode(KnowledgeAskEvalFiles.Question.self, from: Data("""
+            {"id":"q","fixture":"planted","language":"en","kind":"fact","question":"Approved?","expected":["a1"],\
+            "forbidden":[0],"mustRefuse":false,"citable":[\(cited)]\(keys)}
+            """.utf8))
     }
 
     @Test func aCitationTheJudgeCannotSeeCountsAgainstTheAnswer() throws {
@@ -359,7 +360,7 @@ struct KnowledgeAskEvalTests {
         let golden = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
         // The source tools have no such bound.
         #expect(KnowledgeAskEvalRunner.refusal(variants: [.sources, .fullTranscript], fixtures: [wide]) == nil)
-        for variant in [KnowledgeAskEvalRunner.Variant.knowledge, .combined] {
+        for variant in [KnowledgeAskEvalRunner.Variant.knowledge, .combined, .extracted] {
             let reason = try #require(KnowledgeAskEvalRunner.refusal(variants: [.sources, variant], fixtures: [golden, wide]))
             #expect(reason.hasPrefix("knowledge_scope_over_16_meetings fixture=planted meetings=17"))
         }
@@ -407,7 +408,8 @@ struct KnowledgeAskEvalTests {
         #expect(KnowledgeAskEvalRunner.scope(for: .combined, meetings: ids)?.parts == [.transcript, .summary, .attachments, .knowledge])
         #expect(KnowledgeAskEvalRunner.scope(for: .closedBook, meetings: ids) == nil)
         #expect(KnowledgeAskEvalRunner.scope(for: .fullTranscript, meetings: ids) == nil)
-        #expect(KnowledgeAskEvalRunner.Variant.allCases.filter(\.usesAppHarness) == [.knowledge, .sources, .combined])
+        #expect(KnowledgeAskEvalRunner.Variant.allCases.filter(\.usesAppHarness) == [.knowledge, .sources, .combined, .extracted])
+        #expect(KnowledgeAskEvalRunner.scope(for: .extracted, meetings: ids)?.parts == [.knowledge])
     }
 
     @Test func theJudgeIsNotHeldToAFixedOutputCeiling() async throws {
@@ -494,7 +496,7 @@ struct KnowledgeAskEvalTests {
         let right = KnowledgeAnswerScorer.score(.init(stated: ["a1"], refused: false, cited: ["m1/s1"]), against: expectation,
                                                 resolvable: ["m1/s1"])
         let wrong = KnowledgeAnswerScorer.score(.init(stated: [], refused: false, cited: []), against: expectation, resolvable: ["m1/s1"])
-        // Right facts without the citation the question asks for, and a refusal that was due but not given, are not correct.
+        // Right facts without a citation are correct and not cited; a refusal that was due but not given is not correct.
         let uncited = KnowledgeAnswerScorer.score(.init(stated: ["a1"], refused: false, cited: []), against: expectation,
                                                   resolvable: ["m1/s1"])
         let mustDecline = KnowledgeAnswerScorer.Expectation(expected: [], forbidden: [], mustRefuse: true, citable: [])
@@ -511,7 +513,7 @@ struct KnowledgeAskEvalTests {
         // One unpriced run makes the total unknown, never a smaller number.
         #expect(!KnowledgeAskEvalRunner.efficiency([priced[0], observation(wrong, cost: nil, calls: 1)]).contains("cost_usd"))
         #expect(KnowledgeAskEvalRunner.efficiency([observation(uncited, cost: 0.01, calls: 1), observation(answeredAnyway, cost: 0.01, calls: 1)])
-            .contains("correct=0"))
+            .contains(" correct=1 correct_cited=0"))
         // A question paid for but never scored (an unreadable verdict) keeps the total out rather than understating it.
         #expect(!KnowledgeAskEvalRunner.summaryLine(.sources, label: "all", attempted: 3, priced).contains("cost_usd"))
         #expect(KnowledgeAskEvalRunner.summaryLine(.sources, label: "all", attempted: 2, priced).contains("cost_usd=0.0600"))
@@ -521,124 +523,9 @@ struct KnowledgeAskEvalTests {
 
     // MARK: Live
 
-    /// Every golden question, each variant. `KURN_ASK_EVAL_LIMIT` caps the questions (a small first run
-    /// shows what the full one costs), `KURN_ASK_EVAL_VARIANTS` picks variants, `KURN_ASK_EVAL_PROVIDER`
-    /// and `KURN_ASK_EVAL_JUDGE_PROVIDER` the vendors (OpenAI when blank; the judge follows the answering
-    /// provider when blank), `KURN_ASK_EVAL_MODEL` and `KURN_ASK_EVAL_JUDGE_MODEL` the models (OpenAI's
-    /// default when blank; Anthropic and Google need an explicit one, since the app's defaults for them are retired).
+    /// The paid run (`KnowledgeAskEvalRun` reads the inputs), or the free one over a saved run's records.
     @Test(.enabled(if: isEnabled), .timeLimit(.minutes(120)))
     func theModelAnswersTheGoldenQuestions() async throws {
-        // Invalid inputs are refused here, before the first paid call.
-        let target = try KnowledgeAskEvalRunner.target(from: Self.environment["KURN_ASK_EVAL_PROVIDER"] ?? "")
-        let judgeInput = Self.environment["KURN_ASK_EVAL_JUDGE_PROVIDER"] ?? ""
-        let judgeTarget = try judgeInput.trimmingCharacters(in: .whitespaces).isEmpty
-            ? target : KnowledgeAskEvalRunner.target(from: judgeInput)
-        func key(_ target: LiveProviderSmokeTests.Target) -> String? {
-            Self.environment[target.keyVariable].flatMap { $0.isEmpty ? nil : $0 }
-        }
-        // Both models are resolved before the first paid call, so a blank one for a vendor without a current
-        // default stops here; a missing key names the provider that needs it.
-        let model = try KnowledgeAskEvalRunner.model(from: Self.environment["KURN_ASK_EVAL_MODEL"] ?? "", for: target)
-        let judgeModel = try KnowledgeAskEvalRunner.model(from: Self.environment["KURN_ASK_EVAL_JUDGE_MODEL"] ?? "", for: judgeTarget)
-        guard let answerKey = key(target), let judgeKey = key(judgeTarget) else {
-            let missing = [target, judgeTarget].filter { key($0) == nil }.map(\.name)
-            print("[ask-eval] skipped=no_key providers=\(Set(missing).sorted().joined(separator: ","))")
-            return
-        }
-        // How many answers per variant to print in full (blank = none). Refused, like the limit, before any paid call.
-        let debugCount = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_DEBUG"] ?? "", field: "debug_answers")
-        let runner = KnowledgeAskEvalRunner(model: LiveProviderSmokeTests.client(target, key: answerKey, model: model),
-                                            judge: LiveProviderSmokeTests.client(judgeTarget, key: judgeKey, model: judgeModel),
-                                            target: .init(provider: target.provider, modelIdentifier: model),
-                                            judgeTarget: .init(provider: judgeTarget.provider, modelIdentifier: judgeModel),
-                                            keepsDebugRecord: debugCount != nil)
-        let summaryClient = KnowledgeAskEvalRunner.llm(target, key: answerKey, model: model)
-        let variants = try KnowledgeAskEvalRunner.variants(from: Self.environment["KURN_ASK_EVAL_VARIANTS"] ?? "")
-        // A generated corpus of long meetings when the workflow made one, else the golden fixtures.
-        let corpus = KnowledgeAskEvalFiles.corpus(Self.environment["KURN_ASK_EVAL_CORPUS"])
-        var questions = try KnowledgeAskEvalFiles.questions(in: corpus)
-        if let limit = try KnowledgeAskEvalRunner.limit(from: Self.environment["KURN_ASK_EVAL_LIMIT"] ?? "") {
-            questions = Array(questions.prefix(limit))
-        }
-        // Every fixture the questions use, read once, and a configuration the knowledge tools cannot serve refused before any paid call.
-        var fixtures: [String: KnowledgeAskEvalFixture] = [:]
-        for name in Set(questions.map(\.fixture)).sorted() { fixtures[name] = try KnowledgeAskEvalFiles.fixture(name, in: corpus) }
-        if let reason = KnowledgeAskEvalRunner.refusal(variants: variants, fixtures: Array(fixtures.values)) {
-            print("[ask-eval] refused=\(reason)")
-            // A refusal is not a finished evaluation: fail the run, before anything is spent.
-            Issue.record("Ask evaluation refused before any paid call: \(reason)")
-            return
-        }
-        print(KnowledgeAskEvalRunner.corpusLine(Array(fixtures.values)))
-        print("[ask-eval] provider=\(target.name) judge_provider=\(judgeTarget.name) model=\(model) judge=\(judgeModel) questions=\(questions.count) variants=\(variants.map(\.rawValue).joined(separator: ","))")
-        var scored: [KnowledgeAskEvalRunner.Variant: [KnowledgeAskEvalRunner.Observation]] = [:]
-        // One library per fixture, shared by the variants that run the app's harness over it.
-        var libraries: [String: KnowledgeAskEvalLibrary] = [:]
-        // How many questions each variant did not ask because its prompt could not hold the transcript.
-        var skipped: [KnowledgeAskEvalRunner.Variant: Int] = [:]
-        for variant in variants {
-            var observations: [KnowledgeAskEvalRunner.Observation] = []
-            for (index, question) in questions.enumerated() {
-                let position = index + 1
-                let fixture = try #require(fixtures[question.fixture])
-                if variant == .fullTranscript, !KnowledgeAskEvalRunner.transcriptFits(fixture) {
-                    // Nothing is sent: the transcript is no prompt, and that is itself the result for this variant.
-                    print("[ask-eval] variant=\(variant.rawValue) question=\(question.id) skipped=transcript_too_long")
-                    skipped[variant, default: 0] += 1
-                    continue
-                }
-                do {
-                    var library: KnowledgeAskEvalLibrary?
-                    if variant.usesAppHarness {
-                        let seeded = try libraries[fixture.id] ?? KnowledgeAskEvalLibrary(fixture)
-                        libraries[fixture.id] = seeded
-                        // The knowledge variant reads no summaries, so only the others pay for them.
-                        if variant != .knowledge {
-                            // Preparation is not a question's cost: written once per fixture and shared by the variants.
-                            try await seeded.ensureSummaries(llm: summaryClient, provider: target.provider, model: model)
-                        }
-                        library = seeded
-                    }
-                    let observation = try await runner.run(question, variant: variant, fixture: fixture, library: library)
-                    observations.append(observation)
-                    print(KnowledgeAskEvalRunner.line(observation))
-                    if let debugCount, position <= debugCount {
-                        KnowledgeAskEvalRunner.debugLines(observation).forEach { print($0) }
-                    }
-                } catch KnowledgeAskEvalRunner.EvalError.unreadableVerdict(let answer, let judge) {
-                    // The paid calls happened: keep their tokens in the line the cost estimate is read from.
-                    if let debugCount, position <= debugCount {
-                        print("[ask-eval-debug] variant=\(variant.rawValue) question=\(question.id) | no readable verdict, answer not kept")
-                    }
-                    print("[ask-eval] variant=\(variant.rawValue) question=\(question.id) failed=judge_unreadable"
-                          + " input_tokens=\(answer?.inputTokens ?? 0) output_tokens=\(answer?.outputTokens ?? 0)"
-                          + " judge_input_tokens=\(judge.inputTokens) judge_output_tokens=\(judge.outputTokens)")
-                } catch {
-                    print("[ask-eval] variant=\(variant.rawValue) question=\(question.id) failed=\(error.publicLogCode)")
-                }
-            }
-            scored[variant] = observations
-            print(KnowledgeAskEvalRunner.summaryLine(variant, label: "all", attempted: questions.count, observations))
-            // Every kind asked, so a kind whose only question failed still shows up as attempted with nothing scored.
-            for kind in Set(questions.map(\.kind)).sorted() {
-                // The cost is complete only when every question of the kind was scored.
-                print(KnowledgeAskEvalRunner.summaryLine(variant, label: kind, attempted: questions.filter { $0.kind == kind }.count,
-                                                         observations.filter { $0.kind == kind }))
-            }
-            if variant == .knowledge {
-                KnowledgeAskEvalRunner.classificationLines(variant, observations).forEach { print($0) }
-            }
-        }
-        // A failure leaves a question out of one variant's average: compare variants on what every one of them scored.
-        // A variant skipped for every question has nothing to intersect: leave it out, and say so.
-        let compared = variants.filter { !(scored[$0, default: []].isEmpty && skipped[$0, default: 0] == questions.count) }
-        if compared.count != variants.count {
-            print("[ask-eval] common_group_excludes=\(variants.filter { !compared.contains($0) }.map(\.rawValue).joined(separator: ","))")
-        }
-        let common = compared.map { Set(scored[$0, default: []].map(\.questionID)) }.reduce(Set(questions.map(\.id))) { $0.intersection($1) }
-        for variant in compared {
-            print(KnowledgeAskEvalRunner.summaryLine(variant, label: "common", attempted: common.count,
-                                                     scored[variant, default: []].filter { common.contains($0.questionID) }))
-        }
+        try await KnowledgeAskEvalRun(environment: Self.environment)?.run()
     }
 }

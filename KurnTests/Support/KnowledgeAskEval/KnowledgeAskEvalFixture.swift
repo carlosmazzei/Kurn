@@ -62,6 +62,8 @@ struct KnowledgeAskEvalFixture {
         let value: String?
         let source: String?
         let reason: String
+        /// Words that give this claim away in an answer (`KnowledgeAnswerKey`).
+        let keys: [String]?
     }
 
     struct Expected: Decodable {
@@ -74,6 +76,10 @@ struct KnowledgeAskEvalFixture {
     let language: String
     let sources: [Source]
     let expected: Expected
+    /// Changes with anything in the file, so a saved answer is only reused for the meetings it was given.
+    let digest: String
+    /// What the app's own extraction compiled from these meetings. When set, the reads hold it instead of the golden claims.
+    var extracted: KnowledgeAskEvalExtraction.Compiled?
 
     /// The golden file's own fixture ID, resolved to the identities the read uses.
     private let entityIDs: [String: UUID]
@@ -106,6 +112,7 @@ struct KnowledgeAskEvalFixture {
     init(data: Data) throws {
         let raw = try JSONDecoder().decode(Raw.self, from: data)
         id = raw.id
+        digest = Self.digest(data)
         language = raw.language
         sources = raw.sources
         expected = raw.expected
@@ -119,6 +126,10 @@ struct KnowledgeAskEvalFixture {
         let digest = Array(SHA256.hash(data: Data(name.utf8)).prefix(16))
         return UUID(uuid: (digest[0], digest[1], digest[2], digest[3], digest[4], digest[5], digest[6], digest[7],
                            digest[8], digest[9], digest[10], digest[11], digest[12], digest[13], digest[14], digest[15]))
+    }
+
+    static func digest(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     static func instant(_ text: String) -> Date? { ISO8601DateFormatter().date(from: text) }
@@ -169,7 +180,7 @@ struct KnowledgeAskEvalFixture {
     }
 
     func read(selection: KnowledgeEvidenceSelection?) throws -> KnowledgeBrowserRead {
-        let wiki = try snapshot()
+        let wiki = try extracted?.snapshot ?? snapshot()
         var cited: KnowledgeEvidenceRead?
         if let selection {
             let pages = try KnowledgeWikiProjector.project(wiki)
@@ -205,22 +216,18 @@ struct KnowledgeAskEvalFixture {
 
     // MARK: Text for the judge and the full-transcript variant
 
-    /// What the judge reads as the transcripts. One that fits in a prompt is given whole. A corpus of long meetings is not
-    /// a prompt, so the judge gets every segment a claim rests on instead: the evidence of each golden assertion, each
-    /// tempting span and the segments the question may cite. Those are the only places a fact is planted; the rest of
-    /// such a meeting is generic discussion that holds none. `isExcerpt` tells the prompt to say so.
-    func judgeTranscript(citable: [String], maximumCharacters: Int) -> (text: String, isExcerpt: Bool) {
+    /// What the judge reads as the transcripts. Short meetings are given whole. Long ones are not a prompt, so the judge gets
+    /// what this question's claims rest on: the evidence of the expected ones, the tempting spans and the passages it may
+    /// cite. Sending every planted segment of the corpus instead made each verdict cost the whole corpus's facts.
+    func judgeTranscript(for question: KnowledgeAskEvalFiles.Question, maximumCharacters: Int) -> (text: String, isExcerpt: Bool) {
         let whole = transcriptText
         guard whole.count > maximumCharacters else { return (whole, false) }
-        var chosen = Set<String>()
-        for assertion in expected.assertions {
-            for item in assertion.evidence { item.segmentIDs.forEach { chosen.insert("\(item.source)/\($0)") } }
+        var chosen = Set(question.citable)
+        evidenceSegments(for: question.expected).values.forEach { chosen.formUnion($0) }
+        for index in question.forbidden where expected.mustNotAssert.indices.contains(index) {
+            let item = expected.mustNotAssert[index]
+            if let source = item.source { item.segmentIDs.forEach { chosen.insert("\(source)/\($0)") } }
         }
-        for item in expected.mustNotAssert {
-            guard let source = item.source else { continue }
-            item.segmentIDs.forEach { chosen.insert("\(source)/\($0)") }
-        }
-        chosen.formUnion(citable)
         let text = sources.compactMap { source -> String? in
             let lines = source.segments.filter { chosen.contains("\(source.id)/\($0.id)") }.map {
                 "[\(source.id)/\($0.id) at \(Self.clock($0.startMs))] \($0.speaker ?? "Speaker"): \($0.text)"
@@ -271,7 +278,48 @@ struct KnowledgeAskEvalFixture {
     /// The expected assertions a tool's text names: those whose fact ID (the one the tools print and take back) occurs in it.
     func retrievedRefs(in text: String, among refs: Set<String>) -> Set<String> {
         let lowered = text.lowercased()
-        return Set(refs.filter { ref in factIDs[ref].map { lowered.contains($0.uuidString.lowercased()) } ?? false })
+        return Set(refs.filter { ref in facts(for: ref).contains { lowered.contains($0.uuidString.lowercased()) } })
+    }
+
+    /// The expected assertions the knowledge being read holds: all of the golden ones, or those the extraction found.
+    func compiledRefs(among refs: Set<String>) -> Set<String> { refs.filter { !facts(for: $0).isEmpty } }
+
+    private func facts(for ref: String) -> Set<UUID> {
+        extracted.map { $0.matches[ref] ?? [] } ?? factIDs[ref].map { [$0] } ?? []
+    }
+
+    /// The words that give away the tempting claims at `indexes`.
+    func temptingKeys(_ indexes: [Int]) -> [String] {
+        indexes.filter(expected.mustNotAssert.indices.contains).flatMap { expected.mustNotAssert[$0].keys ?? [] }
+    }
+
+    /// The meetings as an answer may name them, with the passages the app's search shows.
+    var citationMeetings: [KnowledgeAnswerCitations.Meeting] {
+        sources.compactMap { source in
+            guard let meeting = sourceIDs[source.id] else { return nil }
+            let chunks = TranscriptChunker.chunk([.init(recordingID: meeting, offset: 0, segments: source.segments.map {
+                TranscriptSegment(speakerLabel: $0.speaker ?? "Speaker", startTime: TimeInterval($0.startMs) / 1_000,
+                                  endTime: TimeInterval($0.endMs) / 1_000, text: $0.text)
+            })])
+            return .init(id: source.id, names: [title(of: meeting), meeting.uuidString] + Self.spokenDays(source.recordedAt),
+                         segments: source.segments.map { .init(id: $0.id, startMs: $0.startMs, endMs: $0.endMs) },
+                         passages: chunks.map { Int(($0.startTime * 1_000).rounded())..<Int(($0.endTime * 1_000).rounded()) + 1 })
+        }
+    }
+
+    /// The day a meeting was held as an answer may write it, in both languages the corpora are in.
+    static func spokenDays(_ recordedAt: String) -> [String] {
+        let day = String(recordedAt.prefix(10))
+        guard let date = instant(recordedAt) else { return [day] }
+        func written(_ format: String, _ locale: String) -> String {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: locale)
+            formatter.timeZone = .gmt
+            formatter.dateFormat = format
+            return formatter.string(from: date)
+        }
+        return [day, written("MMMM d", "en_US_POSIX"), written("d MMMM", "en_US_POSIX"), written("MMM d", "en_US_POSIX"),
+                written("d 'de' MMMM", "pt_BR"), written("dd/MM", "pt_BR")]
     }
 
     /// Whether the entities of `refs`' assertions form one neighbourhood through the fixture's claims between entities
@@ -338,8 +386,10 @@ enum KnowledgeAskEvalFiles {
     /// A generated corpus (`Tools/evaluation/synthetic_meetings`) when `KURN_ASK_EVAL_CORPUS` names its folder, in the same
     /// layout as `fixtures`; nil reads the golden set in the checkout. Only the paid run reads it, so the offline tests
     /// keep checking the committed fixtures whatever the environment says.
+    /// `written` names the written meetings in the checkout (`Tools/evaluation/ask_corpora`).
     static func corpus(_ path: String?) -> URL? {
         guard let path, !path.isEmpty else { return nil }
+        if path == "written" { return fixtures.appendingPathComponent("ask-corpora", isDirectory: true) }
         return URL(fileURLWithPath: path, isDirectory: true)
     }
 
@@ -359,6 +409,8 @@ enum KnowledgeAskEvalFiles {
         let citable: [String]
         let traits: [String]?
         let hops: Int?
+        /// Per expected claim, the words that state it (`KnowledgeAnswerKey`); absent when words cannot settle the answer.
+        let answerKeys: [String: [String]]?
     }
 
     private struct QuestionFile: Decodable { let questions: [Question] }

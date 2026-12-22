@@ -208,7 +208,7 @@ struct KnowledgeIdentityEvalRunner {
 
     /// One source's extraction: what the service produced, how the pass's anchors map back to fixture
     /// segment IDs, and the known entities the pass was offered.
-    private struct Extracted {
+    struct Extracted {
         let result: KnowledgeExtractionService.Result
         let mapping: [String: String]
         let offered: [KnowledgeEntityResolutionValue]
@@ -218,7 +218,7 @@ struct KnowledgeIdentityEvalRunner {
 
     /// The extraction of one source's segments: a 429 backs off through `rateLimitWaits`, another
     /// transport failure gets one retry, anything else fails the meeting.
-    private func extract(source: KnowledgeAskEvalFixture.Source, fixture: KnowledgeAskEvalFixture,
+    func extract(source: KnowledgeAskEvalFixture.Source, fixture: KnowledgeAskEvalFixture,
                          variant: Variant, earlier: [KnowledgeEntityResolutionValue], rejections: Rejections) async throws
         -> Extracted {
         let segments = source.segments.map {
