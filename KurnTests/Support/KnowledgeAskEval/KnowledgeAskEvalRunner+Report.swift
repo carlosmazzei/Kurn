@@ -40,6 +40,7 @@ extension KnowledgeAskEvalRunner {
             + " precision=\(number(score.precision)) recall=\(number(score.recall)) forbidden=\(score.forbiddenStated)"
             + " refusal_ok=\(score.refusalHonoured) cites_resolvable=\(score.citationsResolvable) cites_grounded=\(score.citationsGrounded)"
             + " claims_cited=\(score.claimsCited) correct=\(score.isCorrect) graded_by=\(observation.gradedBy.rawValue)"
+            + (observation.documents.map { " documents=\($0)" } ?? "")
             + " tool_calls=\(observation.toolCalls) stop=\(observation.stop)"
             + (observation.toolNames.isEmpty ? "" : " tools=\(observation.toolNames.joined(separator: ","))")
             + " input_tokens=\(observation.answerTokens.inputTokens) output_tokens=\(observation.answerTokens.outputTokens)"

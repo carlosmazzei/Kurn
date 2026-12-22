@@ -16,9 +16,9 @@ on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Questions to ask, one of each kind and language in turn: 16 covers every kind of `written` in both languages, 500 asks the whole set (an empty field falls back to this default)"
+        description: "Questions to ask, one of each kind and language in turn: 20 covers every kind of `written` in both languages, 500 asks the whole set (an empty field falls back to this default)"
         type: string
-        default: "16"
+        default: "20"
       variants:
         description: "Comma-separated: closed_book, full_transcript, knowledge, sources, knowledge_plus_sources (blank = these five; sources writes one summary per meeting first). knowledge_extracted, by name only, answers over what the app extracts itself: one paid extraction per meeting"
         type: string
@@ -40,7 +40,7 @@ on:
         type: string
         default: ""
       corpus:
-        description: "written: the natural meetings of Tools/evaluation/ask_corpora (EN and PT, 140 questions); golden: the short hard-case fixtures; generated: long meetings from the seed below"
+        description: "written: the natural meetings of Tools/evaluation/ask_corpora (EN and PT, 255 questions, follow-ups and document requests included); golden: the short hard-case fixtures; generated: long meetings from the seed below"
         type: choice
         options: [written, golden, generated]
         default: written

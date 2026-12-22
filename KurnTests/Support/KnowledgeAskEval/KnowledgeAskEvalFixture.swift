@@ -411,6 +411,16 @@ enum KnowledgeAskEvalFiles {
         let hops: Int?
         /// Per expected claim, the words that state it (`KnowledgeAnswerKey`); absent when words cannot settle the answer.
         let answerKeys: [String: [String]]?
+        /// The exchange a follow-up is asked after, without which its words mean nothing; nil for every other question.
+        let earlier: Exchange?
+
+        /// Asks for a document, so what is graded is the document the run wrote as well as its reply.
+        var asksForDocument: Bool { kind == "document" }
+    }
+
+    struct Exchange: Decodable {
+        let question: String
+        let answer: String
     }
 
     private struct QuestionFile: Decodable { let questions: [Question] }

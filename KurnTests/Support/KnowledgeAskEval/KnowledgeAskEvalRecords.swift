@@ -32,6 +32,8 @@ final class KnowledgeAskEvalRecords {
         let forbiddenStated: Int, toolCalls: Int, inputTokens: Int, outputTokens: Int
         let costUSD: Double?
         let failureClass: String?
+        /// Documents written, for a question that asked for one.
+        let documents: Int?
 
         init(_ observation: KnowledgeAskEvalRunner.Observation, question: KnowledgeAskEvalFiles.Question, model: String, judge: String) {
             variant = observation.variant.rawValue
@@ -54,6 +56,7 @@ final class KnowledgeAskEvalRecords {
             outputTokens = observation.answerTokens.outputTokens
             costUSD = observation.estimatedCostUSD
             failureClass = observation.failureClass?.rawValue
+            documents = observation.documents
         }
     }
 

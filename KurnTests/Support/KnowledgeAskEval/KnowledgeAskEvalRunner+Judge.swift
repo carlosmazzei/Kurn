@@ -31,8 +31,11 @@ extension KnowledgeAskEvalRunner {
             ? "Transcript excerpts (what the claims above rest on; the rest of these long meetings is not shown, so a statement "
                 + "you find nowhere here is one you cannot check):"
             : "Transcripts:"
+        let earlier = question.earlier.map {
+            "The conversation so far:\nQuestion: \($0.question)\nAnswer: \($0.answer)\n\nThe question to grade follows it.\n"
+        } ?? ""
         return """
-        Question: \(question.question)
+        \(earlier)Question: \(question.question)
 
         Claims:
         \(fixture.judgeTable(expected: question.expected, forbidden: question.forbidden))

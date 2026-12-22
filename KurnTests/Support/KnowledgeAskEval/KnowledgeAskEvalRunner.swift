@@ -64,6 +64,8 @@ struct KnowledgeAskEvalRunner {
         /// The answer, the claims it was graded against and the judge's verdict; nil unless `keepsDebugRecord`.
         var debugRecord: DebugRecord?
         var gradedBy: Grader = .judge
+        /// How many documents the run wrote; nil when the question asked for none.
+        var documents: Int?
     }
 
     /// What decided which claims the answer states.
@@ -232,6 +234,8 @@ struct KnowledgeAskEvalRunner {
         var estimatedCostUSD: Double?
         /// The tools the run called, in order: fixed names from the app's own tool set, never arguments or results.
         var toolNames: [String] = []
+        /// The documents in the run's workspace at its end; nil for a variant that has no document tools.
+        var documents: Int?
     }
 
     func answer(_ question: KnowledgeAskEvalFiles.Question, variant: Variant, fixture: KnowledgeAskEvalFixture)
@@ -241,7 +245,10 @@ struct KnowledgeAskEvalRunner {
         var toolCalls = 0
         var toolNames: [(name: String, failed: Bool)] = []
         let recorder = ToolOutputRecorder()
-        for try await event in harness.run(systemPrompt: Self.systemPrompt(for: variant, fixture: fixture), history: [],
+        for try await event in harness.run(systemPrompt: Self.systemPrompt(for: variant, fixture: fixture),
+                                           history: Self.history(before: question).map {
+                                               $0.role == .assistant ? AgentMessage.assistant(text: $0.content, toolCalls: []) : .user($0.content)
+                                           },
                                            prompt: question.question, tools: Self.tools(for: variant, fixture: fixture, recorder: recorder),
                                            maxOutputTokens: 4_096) {
             switch event {
@@ -299,7 +306,8 @@ struct KnowledgeAskEvalRunner {
     private func given(_ question: KnowledgeAskEvalFiles.Question, variant: Variant, fixture: KnowledgeAskEvalFixture,
                        library: KnowledgeAskEvalLibrary?) async throws -> Answer {
         let key = KnowledgeAskEvalRecords.key("answer", [variant.rawValue, target.provider.id, target.modelIdentifier,
-                                                         fixture.digest, question.id, question.question])
+                                                         fixture.digest, question.id, question.question]
+                                                + (question.earlier.map { [$0.question, $0.answer] } ?? []))
         return try await records.answer(key) {
             try await Self.retryingTransport {
                 guard variant.usesAppHarness else { return try await answer(question, variant: variant, fixture: fixture) }
@@ -351,7 +359,8 @@ struct KnowledgeAskEvalRunner {
         let observation = Observation(
             variant: variant, questionID: question.id, kind: question.kind, score: score, toolCalls: given.toolCalls,
             stop: given.stop, answerTokens: given.usage, judgeTokens: graded.usage, failureClass: failure,
-            estimatedCostUSD: given.estimatedCostUSD, toolNames: given.toolNames, debugRecord: record, gradedBy: graded.grader)
+            estimatedCostUSD: given.estimatedCostUSD, toolNames: given.toolNames, debugRecord: record, gradedBy: graded.grader,
+            documents: question.asksForDocument ? given.documents ?? 0 : nil)
         records.save(result: .init(observation, question: question, model: target.modelIdentifier,
                                    judge: judgeTarget?.modelIdentifier ?? ""))
         return observation

@@ -30,18 +30,22 @@ corpora run in every CI (`AskRetrievalTests`); the others on request.
 
 | Corpus | Questions | hit@10 | MRR |
 | --- | --- | --- | --- |
-| written, one library, worded like the passage | 67 | 0.970 → 1.000 | 0.620 → 0.695 |
-| written, one library, paraphrased | 61 | 0.426 → 0.443 | 0.198 → 0.240 |
-| written, knowledge search, worded alike | 67 | 0.910 → 0.955 | 0.458 → 0.516 |
-| written, knowledge search, paraphrased | 61 | 0.361 → 0.377 | 0.122 → 0.129 |
+| written, all eight series as one library, worded like the passage | 111 | 0.955 → 0.982 | 0.612 → 0.662 |
+| written, all eight series as one library, paraphrased | 84 | 0.262 → 0.298 | 0.145 → 0.173 |
+| — of which the first four series alone, worded alike | 67 | 0.970 → 1.000 | 0.620 → 0.695 |
+| — of which the first four series alone, paraphrased | 61 | 0.426 → 0.443 | 0.198 → 0.240 |
+| written, knowledge search, worded alike | 111 | 0.865 → 0.937 | 0.420 → 0.466 |
+| written, knowledge search, paraphrased | 84 | 0.333 → 0.333 | 0.108 → 0.116 |
 | QMSum test split (real meetings, `83d7768c`) | 244 | 0.844 → 0.869 | 0.584 → 0.587 |
 | QMSum validation split | 237 | 0.835 → 0.848 | 0.514 → 0.554 |
 | generated v6, 40 storylines | 60 | 1.000 → 1.000 | 0.741 → 0.728 |
 
 - **Paraphrase is still mostly lost** to a search that matches words. The rest has to come from the embeddings, which this does not
   measure, or from the words the model chooses to search with (the search tools now tell it to; a paid run has to show the effect).
-- **"One library" is the measure to read.** A written series has 17 to 32 passages, so ten results hold a paraphrase's evidence 38% (EN)
-  and 50% (PT) of the time by chance; the four together have 95.
+- Four of the series were written after the change was chosen, so the eight-series rows are not fitted to it.
+- **"One library" is the measure to read.** A written series has so few passages (17 to 32 in the first four) that ten results hold a
+  paraphrase's evidence 38% (EN) and 50% (PT) of the time by chance. A larger library is a harder one: do not compare the rows of four
+  and of eight series.
 - **Tried and dropped:** removing common words (paraphrased hit@10 in the separate series 0.55 → 0.23 in English and 0.63 → 0.37 in
   Portuguese), folding accents alone (no change), plural stripping and Snowball stemmers (no clear gain on both corpora), four letters
   instead of five (ahead on the written corpora, behind on QMSum).

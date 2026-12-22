@@ -57,6 +57,12 @@ class AskReportTests(unittest.TestCase):
         self.assertIn("| before: sources | after: sources | 1 | 0 | 1 | 1.00 |", text)
         self.assertIn("$0.25", text)
 
+    def test_a_document_that_was_never_written_is_counted(self):
+        text = self.report(("", [row("sources", "1", True, kind="document", documents=1), row("sources", "2", True, kind="document", documents=0),
+                                 row("sources", "3", True)]))
+        self.assertIn("- sources: 1 of 2", text)
+        self.assertNotIn("wrote one", self.report(("", [row("sources", "3", True)])))
+
     def test_an_empty_run_says_so(self):
         self.assertIn("No scored question", self.report(("", [])))
 

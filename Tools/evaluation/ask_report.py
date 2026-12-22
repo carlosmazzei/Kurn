@@ -87,6 +87,11 @@ def render(columns):
                 chosen = [row for row in rows.values() if value in group(row)]
                 cells.append(f"{sum(map(right, chosen))}/{len(chosen)}" if chosen else "–")
             lines.append(f"| {value} | " + " | ".join(cells) + " |")
+    written = {name: [row for row in rows.values() if row["kind"] == "document" and row.get("documents") is not None]
+               for name, rows in columns.items()}
+    if any(written.values()):
+        lines += ["", "**Asked for a document and wrote one**", ""]
+        lines += [f"- {name}: {sum(1 for row in rows if row['documents'])} of {len(rows)}" for name, rows in written.items() if rows]
     failures = {name: collections.Counter(row["failureClass"] for row in rows.values() if row.get("failureClass"))
                 for name, rows in columns.items()}
     if any(failures.values()):

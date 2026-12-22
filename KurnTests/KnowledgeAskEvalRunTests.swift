@@ -72,6 +72,41 @@ struct KnowledgeAskEvalRunTests {
         #expect(results.map(\.question) == ["q"] && results.first?.correct == true && results.first?.gradedBy == "judge")
     }
 
+    @Test func aFollowUpIsAskedAfterItsEarlierExchangeAndJudgedWithIt() async throws {
+        let question = try #require(try KnowledgeAskEvalFiles.questions(in: KnowledgeAskEvalFiles.corpus("written"))
+            .first { $0.id == "en-game-patch-f-boat" })
+        let earlier = try #require(question.earlier)
+        #expect(KnowledgeAskEvalRunner.history(before: question).map(\.content) == [earlier.question, earlier.answer])
+        let fixture = try KnowledgeAskEvalFiles.fixture(question.fixture, in: KnowledgeAskEvalFiles.corpus("written"))
+        #expect(KnowledgeAskEvalRunner.judgePrompt(question, answer: "Marco.", fixture: fixture).contains(earlier.answer))
+        let model = ChatAgentModel([AgentTurnResponse(text: "Marco did.")])
+        let runner = KnowledgeAskEvalRunner(model: model, judge: ChatAgentModel())
+        let library = try KnowledgeAskEvalLibrary(fixture)
+        let observation = try await runner.run(question, variant: .knowledge, fixture: fixture, library: library)
+        #expect(observation.gradedBy == .key && observation.score.isCorrect && observation.documents == nil)
+        #expect(await model.requests.first?.messages.count == 3)
+        let alone = try #require(try KnowledgeAskEvalFiles.questions().first)
+        #expect(KnowledgeAskEvalRunner.history(before: alone).isEmpty)
+    }
+
+    @Test func aRequestedDocumentIsGradedByWhatTheRunWrote() async throws {
+        let corpus = KnowledgeAskEvalFiles.corpus("written")
+        let question = try #require(try KnowledgeAskEvalFiles.questions(in: corpus).first { $0.id == "en-night-bus-report" })
+        let fixture = try KnowledgeAskEvalFiles.fixture(question.fixture, in: corpus)
+        let arguments: JSONValue = .object(["title": .string("Night line trial"), "markdown": .string("It costs seventy-two thousand pounds.")])
+        let model = ChatAgentModel([
+            AgentTurnResponse(text: "", toolCalls: [AgentToolCall(id: "1", name: "create_document", arguments: arguments, rawArguments: "{}")]),
+            AgentTurnResponse(text: "The report is ready."),
+        ])
+        let judge = ChatAgentModel([AgentTurnResponse(text: #"{"stated":[],"unsupported":0,"declined":false}"#)])
+        let observation = try await KnowledgeAskEvalRunner(model: model, judge: judge)
+            .run(question, variant: .knowledge, fixture: fixture, library: KnowledgeAskEvalLibrary(fixture))
+        #expect(observation.documents == 1 && KnowledgeAskEvalRunner.line(observation).contains(" documents=1"))
+        let prompt = try #require(await judge.requests.first?.messages.last)
+        #expect("\(prompt)".contains("seventy-two thousand pounds"), "the judge reads the document, not only the reply")
+        #expect(KnowledgeAskEvalRunner.graded(reply: "Only this.", documents: []) == "Only this.")
+    }
+
     @Test func aSavedAnswerIsNotReusedForOtherMeetings() throws {
         let one = try KnowledgeAskEvalTests.plantedFixture(meetings: 1, filler: 10)
         let two = try KnowledgeAskEvalTests.plantedFixture(meetings: 1, filler: 11)
