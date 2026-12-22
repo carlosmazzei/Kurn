@@ -93,9 +93,10 @@ struct KnowledgeAskEvalRunTests {
         let corpus = KnowledgeAskEvalFiles.corpus("written")
         let question = try #require(try KnowledgeAskEvalFiles.questions(in: corpus).first { $0.id == "en-night-bus-report" })
         let fixture = try KnowledgeAskEvalFiles.fixture(question.fixture, in: corpus)
-        let arguments: JSONValue = .object(["title": .string("Night line trial"), "markdown": .string("It costs seventy-two thousand pounds.")])
+        let arguments: JSONValue = .object(["title": .string("Night line trial"), "markdown": .string("Written only in the document: heron.")])
         let model = ChatAgentModel([
-            AgentTurnResponse(text: "", toolCalls: [AgentToolCall(id: "1", name: "create_document", arguments: arguments, rawArguments: "{}")]),
+            AgentTurnResponse(text: "", toolCalls: [AgentToolCall(id: "1", name: "create_document", arguments: arguments,
+                                                                    rawArguments: try arguments.encodedString())]),
             AgentTurnResponse(text: "The report is ready."),
         ])
         let judge = ChatAgentModel([AgentTurnResponse(text: #"{"stated":[],"unsupported":0,"declined":false}"#)])
@@ -103,7 +104,7 @@ struct KnowledgeAskEvalRunTests {
             .run(question, variant: .knowledge, fixture: fixture, library: KnowledgeAskEvalLibrary(fixture))
         #expect(observation.documents == 1 && KnowledgeAskEvalRunner.line(observation).contains(" documents=1"))
         let prompt = try #require(await judge.requests.first?.messages.last)
-        #expect("\(prompt)".contains("seventy-two thousand pounds"), "the judge reads the document, not only the reply")
+        #expect("\(prompt)".contains("Written only in the document: heron."), "the judge reads the document, not only the reply")
         #expect(KnowledgeAskEvalRunner.graded(reply: "Only this.", documents: []) == "Only this.")
     }
 
