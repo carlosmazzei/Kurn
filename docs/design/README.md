@@ -107,6 +107,16 @@ triggered a clipping finding. Both checks passed after the layout changes. A cen
 row opened the intended meeting before and after the changes, with 24 older meetings added to the seed.
 All three regression tests also passed on iPhone 17 Pro.
 
+### December 22 serial run after the rebase
+
+On iPhone 17 Pro (iOS 26.5 simulator, English US), build `0ec372dc` completed all
+24 extended audit states. The audit reported 133 findings. The previous complete
+run reported 136. Clipping findings changed from 33 to 29 and contrast failures
+from 30 to 31. Dynamic Type (61), near-threshold contrast (10) and hit-region
+findings (2) had the same counts. Use the individual findings for follow-up
+since the comparison spans the rebase onto `bbad1b44`. The three required
+accessibility tests passed.
+
 At AX5 a centre tap on a meeting row can be swallowed (the test taps the row's upper area); whether a
 floating or bottom bar overlaps the last row is a device check in the roadmap. A simulator audit
 cannot run VoiceOver, so no accessibility claim rests on these numbers alone (see
