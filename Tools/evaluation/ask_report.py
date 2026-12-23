@@ -66,13 +66,15 @@ def cost(rows):
 def render(columns):
     """`columns` maps a name to its rows by question."""
     right = lambda row: row["correct"]
+    # Everything asked is there; "correct" also asks that no statement beside it is false.
+    answered = lambda row: row["recall"] == 1 and not row["forbiddenStated"] and row["refusalHonoured"]
     cited = lambda row: row["correct"] and row["claimsCited"]
-    lines = ["| | Questions | Correct | Correct and cited | Graded by key | Tool calls | Input tokens | Cost |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    lines = ["| | Questions | Answered | Correct | Correct and cited | Graded by key | Tool calls | Input tokens | Cost |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for name, rows in columns.items():
         rows = list(rows.values())
         keyed = sum(1 for row in rows if row["gradedBy"] == "key")
-        lines.append(f"| {name} | {len(rows)} | {share(rows, right)} | {share(rows, cited)} | {keyed} | "
+        lines.append(f"| {name} | {len(rows)} | {share(rows, answered)} | {share(rows, right)} | {share(rows, cited)} | {keyed} | "
                      f"{average(rows, 'toolCalls'):.1f} | {average(rows, 'inputTokens'):,.0f} | {cost(rows)} |")
     for title, group in (("Kind", lambda row: [row["kind"]]), ("Language", lambda row: [row["language"]]),
                          ("Trait", lambda row: row["traits"])):

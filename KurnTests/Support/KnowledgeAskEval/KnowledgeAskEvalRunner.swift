@@ -78,17 +78,26 @@ struct KnowledgeAskEvalRunner {
     }
 
     struct Verdict: Codable, Equatable {
+        /// A claim of the answer and the transcript line that contradicts it.
+        struct Contradiction: Codable, Equatable {
+            let claim: String
+            let quote: String
+        }
+
         let stated: [String]
+        /// How many claims of the answer a transcript line contradicts: only those whose quote is in the transcript.
         let unsupported: Int
         let declined: Bool
+        var contradictions: [Contradiction] = []
         /// What the answer cites. Filled in from the answer's text; a judge is not asked for it.
         var cited: [String] = []
 
-        init(stated: [String], unsupported: Int, declined: Bool, cited: [String] = []) {
+        init(stated: [String], unsupported: Int, declined: Bool, cited: [String] = [], contradictions: [Contradiction] = []) {
             self.stated = stated
             self.unsupported = unsupported
             self.declined = declined
             self.cited = cited
+            self.contradictions = contradictions
         }
 
         init(from decoder: any Decoder) throws {
@@ -97,6 +106,7 @@ struct KnowledgeAskEvalRunner {
             unsupported = try values.decode(Int.self, forKey: .unsupported)
             declined = try values.decode(Bool.self, forKey: .declined)
             cited = try values.decodeIfPresent([String].self, forKey: .cited) ?? []
+            contradictions = try values.decodeIfPresent([Contradiction].self, forKey: .contradictions) ?? []
         }
     }
 

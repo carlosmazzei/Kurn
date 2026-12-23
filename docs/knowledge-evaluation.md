@@ -36,6 +36,19 @@ Answers naming a meeting by a shortened ID fell from 14 of 40 to 1. Correctness 
 wrong in the second run state every expected fact and lose the mark for a false statement beside it, often that the sources do not
 say something they do say. One run a side, 20 questions from three series.
 
+**Judged again the same day, each false statement with the transcript line that contradicts it.** Same 80 answers, new judge
+instructions, so compare these rows with each other and not with the table above.
+
+| Variant | Search results | Answered | Correct | Correct and cited |
+| --- | --- | --- | --- | --- |
+| `sources` | before | 18/20 | 15/20 | 9/20 |
+| `sources` | after | 19/20 | 16/20 | 15/20 |
+| `knowledge_plus_sources` | before | 20/20 | 12/20 | 9/20 |
+| `knowledge_plus_sources` | after | 20/20 | 14/20 | 14/20 |
+
+What was asked is nearly always there; what costs the mark is a false statement beside it. In 7 of the 10 answers still wrong it is
+the same one: the answer says the meetings do not tell something they do tell, after a search that did not show it.
+
 ## Search for Ask, without a model
 
 The lexical half of the app's search only (BM25 over the app's passages; the embedding half needs a device), so these are a

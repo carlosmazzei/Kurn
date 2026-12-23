@@ -214,7 +214,8 @@ case "grade": // corpus answers verdicts judge -> a result line, or the judge pr
            KnowledgeAnswerKey.settles(given.text, expected: keys, tempting: made.temptingKeys(item.forbidden)) {
             verdict = .init(stated: item.expected, unsupported: 0, declined: false)
             grader = "key"
-        } else if let reply = verdicts[key], let read = KnowledgeAskEvalRunner.verdict(from: reply) {
+        } else if let reply = verdicts[key], let read = KnowledgeAskEvalRunner.verdict(
+            from: reply, transcript: KnowledgeAskEvalRunner.judgedTranscript(for: item, fixture: made).text) {
             verdict = read
         } else {
             try write(.object(["needs": .string(key), "system": .string(KnowledgeAskEvalRunner.judgeInstructions),

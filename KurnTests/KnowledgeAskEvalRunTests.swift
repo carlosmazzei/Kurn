@@ -11,7 +11,7 @@ import Testing
 @MainActor
 struct KnowledgeAskEvalRunTests {
     private static let keyed = #","answerKeys":{"a1":["approved"]}"#
-    private static let verdict = #"{"stated":["a1"],"unsupported":0,"declined":false}"#
+    private static let verdict = #"{"stated":["a1"],"contradicted":[],"declined":false}"#
 
     private func records(replaying: [URL] = [], to url: URL? = nil, only: Bool = false) throws -> KnowledgeAskEvalRecords {
         try KnowledgeAskEvalRecords(replaying: replaying, writingTo: url, isReplayOnly: only)
@@ -99,7 +99,7 @@ struct KnowledgeAskEvalRunTests {
                                                                     rawArguments: try arguments.encodedString())]),
             AgentTurnResponse(text: "The report is ready."),
         ])
-        let judge = ChatAgentModel([AgentTurnResponse(text: #"{"stated":[],"unsupported":0,"declined":false}"#)])
+        let judge = ChatAgentModel([AgentTurnResponse(text: #"{"stated":[],"contradicted":[],"declined":false}"#)])
         let observation = try await KnowledgeAskEvalRunner(model: model, judge: judge)
             .run(question, variant: .knowledge, fixture: fixture, library: KnowledgeAskEvalLibrary(fixture))
         #expect(observation.documents == 1 && KnowledgeAskEvalRunner.line(observation).contains(" documents=1"))
@@ -156,7 +156,7 @@ struct KnowledgeAskEvalRunTests {
 
     @Test func aWholeRunReportsWhatItScoredAndLeavesAnEmptyVariantOut() async throws {
         let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.fixture == "en-moved-deadline" && !$0.mustRefuse })
-        let reply = #"{"stated":["\#(question.expected.joined(separator: #"",""#))"],"unsupported":0,"declined":false}"#
+        let reply = #"{"stated":["\#(question.expected.joined(separator: #"",""#))"],"contradicted":[],"declined":false}"#
         let runner = KnowledgeAskEvalRunner(model: ChatAgentModel([AgentTurnResponse(text: "An answer.")]),
                                             judge: ChatAgentModel([AgentTurnResponse(text: reply)]))
         let run = KnowledgeAskEvalRun(runner: runner, summaryClient: ScriptedLLMProvider(), variants: [.closedBook], questions: [question])
