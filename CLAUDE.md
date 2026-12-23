@@ -842,8 +842,9 @@ tests in that suite (fixture to read, prompts, verdict parsing, report lines) ru
 and four Portuguese, 255 questions (84 paraphrased, 28 follow-ups, 12 requests for a document), written as talk and compiled by `build.py` into `Fixtures/ask-corpora` (committed; a stale compile
 fails `Tools/tests/test_ask_corpora.py`); a follow-up is asked after the exchange it carries
 (`earlier`), and a `document` question is graded on the document the run wrote as well as its reply (`documents=` counts them); neither is
-part of the search measure; two of the series also have a long version, over an hour a meeting (`ask_corpora/long`, compiled on demand with
-`build.py --long`, read by no CI run), with the same labelled lines and questions; `golden` is the hard-case fixtures; `generated` is below. All use `kurn.knowledge-fixture`.
+part of the search measure; two of the series also have a long version, over an hour a meeting, with the same labelled lines and questions, and six more
+corpora were written long by another model (`ask_corpora/long`, compiled on demand with `build.py --long`; the CI tests check
+that they compile, and no run measures them); `golden` is the hard-case fixtures; `generated` is below. All use `kurn.knowledge-fixture`.
 
 **Search is measured without a model, in every CI run.** `AskRetrievalTests` (KurnKnowledge, Linux) asks the lexical half of the
 app's own search — `TranscriptChunker` passages and the Knowledge search index — every written question and prints `[ask-retrieval]` hit@10,

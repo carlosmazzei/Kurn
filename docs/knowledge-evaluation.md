@@ -119,6 +119,22 @@ with evidence in the first ten results. The labelled lines and the questions are
 A first draft of the cooperative at 27 to 50 minutes a meeting gave the same hit rates as the one at 75. Two series by
 one writer are not a general result.
 
+The six corpora another model wrote long (`long/*.txt`, 86 to 90 minutes a meeting), same day and measure:
+
+| Series | Questions | All | Worded alike | Paraphrased |
+| --- | --- | --- | --- | --- |
+| `en-appliance-recall` | 32 | 1.000 | 1.000 | 1.000 |
+| `en-budget-close` | 31 | 1.000 | 1.000 | 1.000 |
+| `en-field-study` | 31 | 0.871 | 0.750 | 0.947 |
+| `pt-documentario` | 32 | 0.938 | 0.917 | 0.950 |
+| `pt-pagamentos` | 32 | 0.625 | 1.000 | 0.368 |
+| `pt-pronto-atendimento` | 32 | 0.750 | 1.000 | 0.579 |
+
+Search does better here than on the two series above at a similar length, so length alone does not explain the fall. The
+lines that hold a fact in these six state it formally, with the subject's full name; in the other two they are said in
+passing. In four of the six a paraphrased question is found about as often as one worded alike, so there the flag does not
+mark a hard question.
+
 ### Deterministic rerankers (G3) and corroboration (G5)
 
 `search_knowledge`'s `focusEntityID` was measured on 2026-12-06 on the golden fixtures with no gain:

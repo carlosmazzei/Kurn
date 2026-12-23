@@ -59,6 +59,9 @@ Nomes de arquivo: `pt-pagamentos.txt`, `pt-pronto-atendimento.txt`, `pt-document
 - Números e datas por extenso, como na fala ("quarenta e dois mil", "dia quinze de maio").
 - De 5 a 10 erros típicos de transcrição automática por reunião: palavra trocada por outra de som parecido, nome próprio com
   grafia errada, pontuação estranha. Nunca dentro de uma fala que serve de evidência.
+- A fala que serve de evidência soa como as outras. Nada de "fica oficialmente aprovada a proposta de..." com o nome completo
+  do assunto: a pessoa diz "tá, então vamos com o totem", e quem leu a conversa entende.
+- Nem toda fala é animada ou elogia a anterior, e nada em CAIXA ALTA para dar ênfase.
 - Nada de frases que se repetem entre reuniões, nem abertura e encerramento iguais. Ninguém fala em tópicos, ninguém resume
   tudo de forma perfeita, ninguém diz "conforme discutido".
 
@@ -136,7 +139,8 @@ Status: `proposed approved rejected deferred superseded revoked committed inProg
 mitigated accepted closed open blocked revised ready`.
 
 **`[traps]`**: `chave | sujeito | predicado | alvo | rótulo | citação | motivo | formas da resposta`: o que uma resposta apressada diria
-e está errado, como o prazo antigo.
+e está errado, como o prazo antigo. São sempre 8 colunas, e o que a linha afirma tem de ser falso ou ter deixado de valer: "o Mateus
+apoiou" não é armadilha para "quem propôs?", mas "o Mateus propôs" é.
 
 **`[questions]`**: `id | tipo | fatos esperados | armadilhas | outros rótulos que podem ser citados | marcas | pergunta`
 
@@ -169,7 +173,7 @@ mudanças de assunto.
 
 ## Regras
 
-- Nenhuma pessoa, empresa, produto ou caso real. Nenhum dado pessoal que pareça verdadeiro (telefone, documento, endereço, e-mail).
+- Nenhuma pessoa, empresa, marca, produto ou caso real, nem de passagem (transportadora, loja, aplicativo, banco, universidade). Nenhum dado pessoal que pareça verdadeiro (telefone, documento, endereço, e-mail).
 - O diálogo paralelo não pode contradizer um fato, responder a uma pergunta com outro valor, nem responder a uma pergunta `absence`.
 
 ## Conferência antes de entregar

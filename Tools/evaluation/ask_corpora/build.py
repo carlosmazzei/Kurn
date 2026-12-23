@@ -92,10 +92,10 @@ def lengthened(sections, corpus, folder):
     return changed
 
 
-def compile_corpus(path, long=None):
+def compile_corpus(path, long=None, pace=WORDS_PER_MINUTE):
+    """`path` compiled; `long` is the folder with the long version of its meetings."""
     corpus = os.path.splitext(os.path.basename(path))[0]
     sections = read(path)
-    pace = WORDS_PER_MINUTE
     if long:
         sections, corpus, pace = lengthened(sections, corpus, long), corpus + "-long", LONG_WORDS_PER_MINUTE
     language = sections["language"][0].strip()
@@ -209,13 +209,20 @@ def compile_corpus(path, long=None):
 
 
 def compiled(folder=HERE, long=False):
-    """Every output file as `relative path -> text`; with `long`, only the corpora that have a long version."""
-    files, questions = {}, []
+    """Every output file as `relative path -> text`.
+
+    With `long`, the long versions of the corpora that have one, and the corpora written long (`long/*.txt`).
+    """
+    files, questions, parts = {}, [], []
     for path in sorted(glob.glob(os.path.join(folder, "*.txt"))):
         talk = os.path.join(folder, "long", os.path.splitext(os.path.basename(path))[0])
         if long and not os.path.isdir(talk):
             continue
         fixture, asked = compile_corpus(path, talk if long else None)
+        parts.append((fixture, asked))
+    if long:
+        parts += [compile_corpus(path, pace=LONG_WORDS_PER_MINUTE) for path in sorted(glob.glob(os.path.join(folder, "long", "*.txt")))]
+    for fixture, asked in parts:
         files[f"knowledge/{fixture['id']}.json"] = json.dumps(fixture, ensure_ascii=False, indent=1) + "\n"
         questions += asked
     listing = {"format": "kurn.knowledge-questions", "version": 1,
@@ -228,7 +235,7 @@ def compiled(folder=HERE, long=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--long", action="store_true", help="compile the long versions instead; needs --out")
+    parser.add_argument("--long", action="store_true", help="compile the long meetings instead; needs --out")
     parser.add_argument("--out", default=OUT)
     args = parser.parse_args(argv)
     if args.long and args.out == OUT:

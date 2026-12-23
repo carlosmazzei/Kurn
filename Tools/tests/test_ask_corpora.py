@@ -73,12 +73,34 @@ class WrittenCorporaTests(unittest.TestCase):
         short = {q["id"]: q for q in self.questions}
         files = build.compiled(long=True)
         for question in json.loads(files["knowledge-questions/questions.json"])["questions"]:
+            if not question["fixture"].endswith("-long"):
+                continue
             twin = short[question["id"].replace("-long-", "-", 1)]
             self.assertEqual((question["question"], question["expected"]), (twin["question"], twin["expected"]))
         for name, text in files.items():
             if name.startswith("knowledge/"):
                 lines = [s["text"] for source in json.loads(text)["sources"] for s in source["segments"] if len(s["text"].split()) > 7]
                 self.assertEqual(len(lines), len(set(lines)), "talk that repeats makes the evidence stand out")
+
+    def test_the_corpora_written_long_hold_what_the_written_ones_do(self):
+        files = build.compiled(long=True)
+        questions = json.loads(files["knowledge-questions/questions.json"])["questions"]
+        written = [q for q in questions if not q["fixture"].endswith("-long")]
+        self.assertGreaterEqual(len({q["fixture"] for q in written}), 6)
+        for question in written:
+            expected = json.loads(files[f"knowledge/{question['fixture']}.json"])["expected"]
+            tempting = {key.lower() for index in question["forbidden"] for key in expected["mustNotAssert"][index].get("keys", [])}
+            keys = {key.lower() for group in question.get("answerKeys", {}).values() for key in group}
+            self.assertFalse([k for k in keys if any(k in t or t in k for t in tempting)], question["id"])
+            self.assertFalse([k for k in keys if k in question.get("earlier", {}).get("answer", "").lower()], question["id"])
+            self.assertEqual(question["mustRefuse"], not question["expected"], question["id"])
+        for name in {q["fixture"] for q in written}:
+            fixture = json.loads(files[f"knowledge/{name}.json"])
+            for source in fixture["sources"]:
+                self.assertGreater(source["segments"][-1]["endMs"], 75 * 60_000, name)
+                self.assertFalse([s["id"] for s in source["segments"] if "Example " in s["text"]], name)
+            for entity in fixture["expected"]["entities"]:
+                self.assertTrue(entity["kind"] != "organization" or entity["name"].startswith("Example "), entity["name"])
 
     def test_a_long_version_without_a_labelled_line_is_refused(self):
         sections = {"meetings": [("m1 | 2026-01-01T10:00:00 |", ["#a Ann: It is done."])], "questions": ["q | fact", "r | fact"]}
