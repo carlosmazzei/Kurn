@@ -277,6 +277,10 @@ struct KnowledgeAskEvalRunner {
     /// each. A generated corpus of long meetings is far past any window, and sending it would only buy an overflow error.
     static let maximumTranscriptCharacters = 350_000
 
+    /// The longest transcripts the judge is given whole. A series of hour-long meetings still fits a prompt, but it would
+    /// cost every verdict some 75k tokens to check a handful of claims.
+    static let maximumJudgeCharacters = 40_000
+
     static func transcriptFits(_ fixture: KnowledgeAskEvalFixture) -> Bool {
         fixture.transcriptText.count <= maximumTranscriptCharacters
     }

@@ -40,9 +40,9 @@ on:
         type: string
         default: ""
       corpus:
-        description: "written: the natural meetings of Tools/evaluation/ask_corpora (EN and PT, 255 questions, follow-ups and document requests included); golden: the short hard-case fixtures; generated: long meetings from the seed below"
+        description: "written: the natural meetings of Tools/evaluation/ask_corpora (EN and PT, 255 questions, follow-ups and document requests included); written_long: its hour-long meetings (EN and PT, 301 questions; four meetings a series, so sources writes four summaries for each series asked about, and full_transcript sends some 75k tokens a question); golden: the short hard-case fixtures; generated: long meetings from the seed below"
         type: choice
-        options: [written, golden, generated]
+        options: [written, written_long, golden, generated]
         default: written
       corpus_meetings:
         description: "generated only: meetings of a generated long-meeting corpus (30 min to 3 h, up to 10 speakers; at least 3). At most 16 when knowledge or knowledge_plus_sources runs (the app reads 16 meetings at once; a larger corpus is refused before any call). full_transcript is skipped for such a corpus: its transcript is no prompt"
@@ -131,6 +131,12 @@ jobs:
       - name: Use the written meetings
         if: ${{ inputs.corpus == 'written' }}
         run: echo "TEST_RUNNER_KURN_ASK_EVAL_CORPUS=written" >> "$GITHUB_ENV"
+
+      - name: Compile the long written meetings
+        if: ${{ inputs.corpus == 'written_long' }}
+        run: |
+          python3 Tools/evaluation/ask_corpora/build.py --long --out "$RUNNER_TEMP/corpus"
+          echo "TEST_RUNNER_KURN_ASK_EVAL_CORPUS=$RUNNER_TEMP/corpus" >> "$GITHUB_ENV"
 
       # Invented from a seed, nothing real and nothing committed (Tools/evaluation/synthetic_meetings).
       - name: Generate the long-meeting corpus

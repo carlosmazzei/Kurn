@@ -827,7 +827,7 @@ q30 | attribution | f-ped-claudia | |  | auto | Quem rejeitou formalmente a prop
 q31 | list | f-ped-rej; f-tele-ad; f-totem-aprov | |  | | Quais foram as decisões tomadas sobre o fechamento da pediatria noturna, o telelaudo e o totem de autoatendimento?
 q32 | list | f-escala-ok; f-vig-fim; f-prot-ok2; f-quad-mit | |  | paraphrase | Quais entregas essenciais de escala, fiscalização, triagem e energia já estavam encerradas ou mitigadas na reunião final?
 q33 | absence | |  | |  | Qual é o valor pago por plantão de doze horas aos médicos plantonistas do Hospital Santa Clara?
-q34 | absence | |  | | paraphrase | O que ficou aprovado na política de desconto de estacionamento para familiares que chegam de madrugada?
+q34 | absence | | | m1estac1; m2estac2; m3estac3 | paraphrase | O que ficou aprovado na política de desconto de estacionamento para familiares que chegam de madrugada?
 q35 | document | f-prazo3; f-orc-final; f-totem-aprov; f-pa-ready; f-clin-suporte | |  | | Faça um resumo executivo da situação final da reorganização do pronto atendimento ao término da quarta reunião, incluindo prazo, orçamento, decisão do totem e suporte da ClinSoft.
 q36 | document | f-dono2; f-bloq-real; f-quad-mit; f-prot-ok2; f-esp-open | |  | paraphrase | Consolide as mudanças de responsabilidade, o impedimento elétrico superado, a reabertura do protocolo de triagem e a disputa numérica em aberto ao longo das quatro reuniões.
 [followups]
