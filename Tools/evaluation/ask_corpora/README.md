@@ -20,6 +20,25 @@ sentences of `../synthetic_meetings` do not.
 the compiled files are stale (`Tools/tests/test_ask_corpora.py`). Two things read them: `AskRetrievalTests`, in every
 CI run and without a model, and the paid `knowledge-ask-eval.yml` (`corpus: written`).
 
+## Long versions
+
+The meetings above last a minute or two, so ten search results cover much of one. `long/<series>/<meeting>.txt` holds
+the same meetings at about the length of a real one: `pt-assembleia-predio` (held in person, 63 to 78 minutes) and
+`pt-cooperativa-queijo` (video calls, about 75 minutes each), at 130 words a minute. Every labelled line of the short
+version must be in the long one word for word, so the facts, traps and questions are shared; `drop.txt` names the
+questions the added talk would answer differently. `python3 build.py --long --out <folder>` compiles them; the output is
+not committed, the tests only check that it compiles, and `KURN_ASK_RETRIEVAL=<folder>` measures search over it.
+
+`long/<series>.txt` are corpora written long from the start, by another model that was given `PROMPT.md`, so that not
+every text comes from one writer: three in Portuguese and three in English, four meetings of 86 to 90 minutes each, 40
+questions a series. `--long` compiles them too. They are complete files in the format below. What came back was corrected
+before use: trap rows completed, true statements removed as traps, `auto` taken from questions a word cannot settle, real
+brands replaced by invented names. Their limits: the six share one plot (a budget raised twice, a suspected blocker that
+is not one, a topic never discussed), few turns are short, and the lines that hold a fact state it formally with its full
+name, which makes them easy to find, above all in English.
+
+Compile and read what a model returns for `PROMPT.md` before using it.
+
 ## The text format
 
 Sections start with `[name]`, `//` starts a comment, cells are split by `|` and lists by `;`.

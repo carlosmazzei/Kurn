@@ -19,6 +19,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "..", "Packages", "KurnKnowledge", "Tests", "KurnKnowledgeTests", "Fixtures", "ask-corpora")
 WORDS_PER_MINUTE = 150
+# The long versions are timed at the pace of a whole meeting, pauses and laughter included.
+LONG_WORDS_PER_MINUTE = 130
 
 
 class CorpusError(Exception):
@@ -66,9 +68,36 @@ def read(path):
     return sections
 
 
-def compile_corpus(path):
+def lengthened(sections, corpus, folder):
+    """`sections` with each meeting's lines replaced by its long version (`<folder>/<meeting>.txt`).
+
+    Every labelled line of the short meeting must be in the long one word for word, so the facts and the questions hold
+    for both. `drop.txt` names the questions the added talk would answer differently.
+    """
+    meetings = []
+    for head, lines in sections["meetings"]:
+        with open(os.path.join(folder, split(head, 1)[0] + ".txt"), encoding="utf-8") as handle:
+            talk = [line for line in handle.read().splitlines() if line.strip()]
+        missing = [line for line in lines if line.startswith("#") and line not in talk]
+        if missing:
+            raise CorpusError(f"{corpus}: the long version lacks {missing[0]!r}")
+        meetings.append((head, talk))
+    dropped, path = set(), os.path.join(folder, "drop.txt")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as handle:
+            dropped = set(handle.read().split())
+    changed = dict(sections, meetings=meetings)
+    for name in ("questions", "followups"):
+        changed[name] = [line for line in sections.get(name, []) if split(line, 1)[0] not in dropped]
+    return changed
+
+
+def compile_corpus(path, long=None, pace=WORDS_PER_MINUTE):
+    """`path` compiled; `long` is the folder with the long version of its meetings."""
     corpus = os.path.splitext(os.path.basename(path))[0]
     sections = read(path)
+    if long:
+        sections, corpus, pace = lengthened(sections, corpus, long), corpus + "-long", LONG_WORDS_PER_MINUTE
     language = sections["language"][0].strip()
     places, texts, sources = {}, {}, []
 
@@ -84,7 +113,7 @@ def compile_corpus(path):
             text = text.strip()
             if not text or not speaker.strip():
                 raise CorpusError(f"{corpus}/{meeting}: line {index} is not `Speaker: text`")
-            length = max(900, round(len(text.split()) / WORDS_PER_MINUTE * 60_000))
+            length = max(900, round(len(text.split()) / pace * 60_000))
             segment = f"s{index}"
             segments.append({"id": segment, "speaker": speaker.strip(), "startMs": clock, "endMs": clock + length, "text": text})
             if label:
@@ -179,11 +208,21 @@ def compile_corpus(path):
     return fixture, questions
 
 
-def compiled(folder=HERE):
-    """Every output file as `relative path -> text`."""
-    files, questions = {}, []
+def compiled(folder=HERE, long=False):
+    """Every output file as `relative path -> text`.
+
+    With `long`, the long versions of the corpora that have one, and the corpora written long (`long/*.txt`).
+    """
+    files, questions, parts = {}, [], []
     for path in sorted(glob.glob(os.path.join(folder, "*.txt"))):
-        fixture, asked = compile_corpus(path)
+        talk = os.path.join(folder, "long", os.path.splitext(os.path.basename(path))[0])
+        if long and not os.path.isdir(talk):
+            continue
+        fixture, asked = compile_corpus(path, talk if long else None)
+        parts.append((fixture, asked))
+    if long:
+        parts += [compile_corpus(path, pace=LONG_WORDS_PER_MINUTE) for path in sorted(glob.glob(os.path.join(folder, "long", "*.txt")))]
+    for fixture, asked in parts:
         files[f"knowledge/{fixture['id']}.json"] = json.dumps(fixture, ensure_ascii=False, indent=1) + "\n"
         questions += asked
     listing = {"format": "kurn.knowledge-questions", "version": 1,
@@ -196,10 +235,13 @@ def compiled(folder=HERE):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--long", action="store_true", help="compile the long meetings instead; needs --out")
     parser.add_argument("--out", default=OUT)
     args = parser.parse_args(argv)
+    if args.long and args.out == OUT:
+        parser.error("--long needs --out: the committed files are the short versions")
     try:
-        files = compiled()
+        files = compiled(long=args.long)
     except CorpusError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
