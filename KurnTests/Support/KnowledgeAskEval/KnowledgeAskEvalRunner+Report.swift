@@ -30,6 +30,7 @@ extension KnowledgeAskEvalRunner {
             + block("claims", record.claims)
             + ["\(prefix)verdict stated=\(verdict.stated.sorted()) unsupported=\(verdict.unsupported) declined=\(verdict.declined)"
                + " cited=\(verdict.cited.sorted())"]
+            + verdict.contradictions.flatMap { block("contradicted", $0.claim + "\nby " + $0.quote) }
     }
 
     /// One content-free line: the question's ID and kind, the scores and the cost in tokens.

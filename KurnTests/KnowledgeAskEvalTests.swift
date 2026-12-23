@@ -89,12 +89,22 @@ struct KnowledgeAskEvalTests {
     }
 
     @Test func aVerdictIsReadFromFencedOrChattyReplies() throws {
-        let plain = KnowledgeAskEvalRunner.verdict(from: #"{"stated":["a1"],"unsupported":1,"declined":false,"cited":["m1/s1"]}"#)
-        #expect(plain == .init(stated: ["a1"], unsupported: 1, declined: false, cited: ["m1/s1"]))
-        let fenced = KnowledgeAskEvalRunner.verdict(from: "Here you go:\n```json\n{\"stated\":[],\"unsupported\":0,\"declined\":true,\"cited\":[]}\n```")
-        #expect(fenced?.declined == true)
-        #expect(KnowledgeAskEvalRunner.verdict(from: "no json here") == nil)
-        #expect(KnowledgeAskEvalRunner.verdict(from: "{not json}") == nil)
+        func read(_ reply: String) -> KnowledgeAskEvalRunner.Verdict? { KnowledgeAskEvalRunner.verdict(from: reply, transcript: "") }
+        #expect(read(#"{"stated":["a1"],"contradicted":[],"declined":false}"#)
+            == .init(stated: ["a1"], unsupported: 0, declined: false))
+        #expect(read("Here you go:\n```json\n{\"stated\":[],\"contradicted\":[],\"declined\":true}\n```")?.declined == true)
+        #expect(read("no json here") == nil)
+        #expect(read("{not json}") == nil)
+        #expect(read(#"{"stated":["a1"],"unsupported":2,"declined":false}"#) == nil, "a bare count cannot be checked")
+    }
+
+    @Test func aContradictionCountsOnlyWithALineOfTheTranscript() throws {
+        let transcript = "[m1/s1 at 0:05] Ana: The roof cost\nfifty-seven thousand.\n[m1/s2 at 0:09] Bo: Fine."
+        let reply = #"{"stated":["a1"],"declined":false,"contradicted":[{"claim":"no reason given","quote":"“the roof cost fifty-seven thousand.”"},"#
+            + #"{"claim":"made up","quote":"The roof was free."},{"claim":"no line","quote":" "}]}"#
+        let verdict = try #require(KnowledgeAskEvalRunner.verdict(from: reply, transcript: transcript))
+        #expect(verdict.unsupported == 1 && verdict.contradictions.map(\.claim) == ["no reason given"])
+        #expect(try JSONDecoder().decode(KnowledgeAskEvalRunner.Verdict.self, from: JSONEncoder().encode(verdict)) == verdict)
     }
 
     @Test func aPerfectVerdictScoresPerfectAndAForbiddenOneCounts() {
@@ -417,7 +427,7 @@ struct KnowledgeAskEvalTests {
         // (gpt-5.4: 128,000), without one the harness's unknown-capacity default, and neither is the old 1,024.
         let fixture = try KnowledgeAskEvalFiles.fixture("en-moved-deadline")
         let question = try #require(try KnowledgeAskEvalFiles.questions().first { $0.fixture == "en-moved-deadline" })
-        let reply = #"{"stated":[],"unsupported":0,"declined":false,"cited":[]}"#
+        let reply = #"{"stated":[],"contradicted":[],"declined":false}"#
         var budgets: [Int] = []
         for target in [nil, KnowledgeAskEvalRunner.HarnessTarget(provider: .openAI, modelIdentifier: "gpt-5.4")] {
             let judge = ChatAgentModel([AgentTurnResponse(text: reply)])
@@ -430,10 +440,11 @@ struct KnowledgeAskEvalTests {
         #expect(budgets[1] > budgets[0], "budgets \(budgets)")
     }
 
-    @Test func theJudgeDoesNotCountHedgedOrUnlistedTrueStatementsAsUnsupported() {
+    @Test func theJudgeDoesNotCountHedgedOrUnlistedTrueStatementsAsContradicted() {
         let text = KnowledgeAskEvalRunner.judgeInstructions
-        #expect(text.contains("hedges, attributes"))
-        #expect(text.contains("merely not listed"))
+        #expect(text.contains("hedges or attributes"))
+        #expect(text.contains("merely not"))
+        #expect(text.contains("a statement no line contradicts"))
     }
 
     @Test func debugLinesShowTheAnswerClaimsAndVerdictUnderTheirOwnPrefix() throws {
