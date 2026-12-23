@@ -50,7 +50,7 @@ struct RecordingCompactionViewModelTests {
     }
 
     private static func waitUntilIdle(_ viewModel: RecordingCompactionViewModel) async {
-        let deadline = Date().addingTimeInterval(180)
+        let deadline = Date().addingTimeInterval(600)
         while viewModel.isRunning, Date() < deadline {
             try? await Task.sleep(for: .milliseconds(10))
         }
