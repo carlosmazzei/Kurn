@@ -203,7 +203,8 @@ struct KnowledgeAskEvalRunTests {
         let read = try fixture.read(selection: nil)
         let entry = try #require(read.pages.first?.sections.first?.entries.first)
         #expect(found.matches["a1"] == [entry.fact.id])
-        #expect(entry.fact.source.evidence.first?.segmentIDs == ["s2"] && entry.fact.source.evidence.first?.startMs == 1_400)
+        #expect(entry.fact.source.evidence.first?.segmentIDs == [fixture.segmentID("m1", "s2")]
+            && entry.fact.source.evidence.first?.startMs == 1_400)
         #expect(fixture.compiledRefs(among: ["a1"]) == ["a1"])
         #expect(fixture.retrievedRefs(in: "claim \(entry.fact.id.uuidString)", among: ["a1"]) == ["a1"])
         #expect(found.lines(fixture: "planted").first?.contains("golden=1 found=1 recall=1.00") == true)
