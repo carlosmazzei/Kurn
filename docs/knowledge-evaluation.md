@@ -106,6 +106,19 @@ answers whose citations resolve to the claim's own evidence.
   correct against 8/17. Weak spots then: temporal questions (2/8), absence questions (0/3), low
   grounded citations, and input tokens that did not fall.
 
+### Search over short and long versions of the same meetings
+
+2026-12-23, `AskRetrievalTests` over `ask_corpora/long`, lexical search only, each series on its own, share of questions
+with evidence in the first ten results. The labelled lines and the questions are the same in both versions.
+
+| Series | Questions | Short, all | Long, all | Short / long, worded alike | Short / long, paraphrased |
+| --- | --- | --- | --- | --- | --- |
+| `pt-assembleia-predio` (63–78 min) | 18 | 0.833 | 0.389 | 1.000 / 0.583 | 0.500 / 0.000 |
+| `pt-cooperativa-queijo` (about 75 min) | 29 | 0.828 | 0.517 | 1.000 / 0.786 | 0.667 / 0.267 |
+
+A first draft of the cooperative at 27 to 50 minutes a meeting gave the same hit rates as the one at 75. Two series by
+one writer are not a general result.
+
 ### Deterministic rerankers (G3) and corroboration (G5)
 
 `search_knowledge`'s `focusEntityID` was measured on 2026-12-06 on the golden fixtures with no gain:
