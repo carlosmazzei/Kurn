@@ -1425,7 +1425,8 @@
 "knowledge.browser.export_failed" = "Impossibile esportare Conoscenza";
 "knowledge.browser.narrative" = "Note";
 "knowledge.browser.narrative_note" = "Generato dai fatti qui sotto; verificali prima di farvi affidamento.";
-"knowledge.browser.narrative_sources" = "Basato su %d fatti";
+"knowledge.browser.narrative_sources.one" = "Basato su %d fatto";
+"knowledge.browser.narrative_sources.other" = "Basato su %d fatti";
 "knowledge.browser.ask_entity" = "Chiedi su questa pagina";
 "knowledge.browser.ask_draft" = "Cosa sappiamo di %@?";
 "knowledge.browser.page" = "Sezione della pagina";

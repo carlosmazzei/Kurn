@@ -6,7 +6,6 @@ struct KnowledgeEntityPageView: View {
     let page: KnowledgeWikiPage
     let meetingTitles: [UUID: String]
     @State private var showsSources = false
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     /// Ask about the entity (K5.3). The browser presents it, so a reload of this page cannot dismiss it.
     var onAsk: ((ChatSourceScope) -> Void)?
     /// Pushing from inside a Menu needs the browser's path, not a NavigationLink.
@@ -73,46 +72,12 @@ struct KnowledgeEntityPageView: View {
         }
     }
 
-    /// The floating Ask bar, mirroring the meeting detail's; hidden while the
-    /// Sources list replaces the page.
+    /// The floating Ask action stays available while reading the page.
     @ViewBuilder
     private var askBar: some View {
         if let onAsk, let scope = KnowledgeEntityAsk.scope(page), !showsSources {
-            Button { onAsk(scope) } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "sparkles")
-                        .font(Theme.bodyEmphasized)
-                        .foregroundStyle(Theme.ink)
-                        .accessibilityHidden(true)
-                    Text(String(format: NSLocalizedString("knowledge.entity.ask_about", comment: "Ask about entity"), page.entity.name))
-                        .font(Theme.body)
-                        .foregroundStyle(Theme.textSecondary)
-                        .lineLimit(1)
-                    Spacer()
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Theme.onInk)
-                        .frame(width: 38, height: 38)
-                        .background(Theme.ink, in: Circle())
-                        .accessibilityHidden(true)
-                }
-                .padding(.leading, 16).padding(.trailing, 7)
-                .frame(height: 52)
-                .frame(maxWidth: .infinity)
-                .background {
-                    if reduceTransparency {
-                        Capsule()
-                            .fill(Theme.surface)
-                            .overlay(Capsule().strokeBorder(Theme.separator, lineWidth: 1))
-                    } else {
-                        Color.clear
-                            .glassEffect(in: Capsule())
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 14)
-            .accessibilityIdentifier("knowledge.entity.ask")
+            let prompt = String(format: NSLocalizedString("knowledge.entity.ask_about", comment: "Ask about entity"), page.entity.name)
+            AskBar(prompt: prompt, accessibilityID: "knowledge.entity.ask") { onAsk(scope) }
         }
     }
 
@@ -125,21 +90,27 @@ struct KnowledgeEntityPageView: View {
         }
         if let narrative = page.narrative {
             VStack(alignment: .leading, spacing: 8) {
+                Label(NSLocalizedString("knowledge.entity.provenance", comment: "AI provenance"), systemImage: "sparkles")
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
                 ForEach(Array(narrative.paragraphs.enumerated()), id: \.offset) { _, paragraph in
                     Text(verbatim: paragraph.text).font(Theme.body)
                     let cited = page.entries(citedBy: paragraph)
-                    DisclosureGroup(String(format: KnowledgeBrowserCopy.text("narrative_sources"), cited.count)) {
+                    DisclosureGroup {
                         VStack(alignment: .leading, spacing: 10) {
                             ForEach(cited, id: \.fact.id) { KnowledgeClaimReadView(entry: $0) }
                         }
                         .padding(.top, 6)
+                    } label: {
+                        Text(knowledgeCountText("knowledge.browser.narrative_sources", cited.count))
+                            .foregroundStyle(Theme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .font(Theme.footnote)
-                    .tint(Theme.textSecondary)
+                    .tint(Theme.ink)
                     .accessibilityIdentifier("knowledge.browser.narrative.sources")
                 }
-                Label(NSLocalizedString("knowledge.entity.provenance", comment: "AI provenance"), systemImage: "sparkles")
-                    .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
             }
             .accessibilityIdentifier("knowledge.browser.narrative")
         }
@@ -150,7 +121,7 @@ struct KnowledgeEntityPageView: View {
 
     /// Kind, source count and freshness as small grey capsules.
     private var chipsRow: some View {
-        HStack(spacing: 8) {
+        FlowLayout(horizontalSpacing: Theme.Spacing.s, verticalSpacing: Theme.Spacing.s) {
             chip(NSLocalizedString("knowledge.entity_kind." + page.entity.kind.rawValue, comment: "Entity kind"))
             chip(knowledgeCountText("knowledge.count.meeting", Set(entries.map(\.fact.source.meetingID)).count))
             if let latest = entries.map(\.fact.source.recordedAt).max() {

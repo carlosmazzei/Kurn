@@ -1425,7 +1425,8 @@
 "knowledge.browser.export_failed" = "无法导出知识";
 "knowledge.browser.narrative" = "笔记";
 "knowledge.browser.narrative_note" = "由下列事实生成；依赖前请先核对。";
-"knowledge.browser.narrative_sources" = "基于 %d 条事实";
+"knowledge.browser.narrative_sources.one" = "基于 %d 条事实";
+"knowledge.browser.narrative_sources.other" = "基于 %d 条事实";
 "knowledge.browser.ask_entity" = "询问此页面";
 "knowledge.browser.ask_draft" = "关于%@我们知道什么？";
 "knowledge.browser.page" = "页面部分";

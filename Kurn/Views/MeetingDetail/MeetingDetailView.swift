@@ -187,7 +187,7 @@ struct MeetingDetailView: View {
                  || ReadAloudController.shared.error(for: item.id) != nil {
                 ReadAloudBar(item: item)
             } else {
-                MeetingAskBar { showingAsk = true }
+                AskBar { showingAsk = true }
             }
         }
         .sheet(isPresented: $showingAsk) {

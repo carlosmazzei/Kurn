@@ -1425,7 +1425,8 @@
 "knowledge.browser.export_failed" = "Knowledge could not be exported";
 "knowledge.browser.narrative" = "Notes";
 "knowledge.browser.narrative_note" = "Generated from the facts below; check them before relying on it.";
-"knowledge.browser.narrative_sources" = "Based on %d facts";
+"knowledge.browser.narrative_sources.one" = "Based on %d fact";
+"knowledge.browser.narrative_sources.other" = "Based on %d facts";
 "knowledge.browser.ask_entity" = "Ask about this page";
 "knowledge.browser.ask_draft" = "What do we know about %@?";
 "knowledge.browser.page" = "Page section";

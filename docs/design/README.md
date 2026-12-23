@@ -117,6 +117,13 @@ findings (2) had the same counts. Use the individual findings for follow-up
 since the comparison spans the rebase onto `bbad1b44`. The three required
 accessibility tests passed.
 
+The follow-up measured the eight Knowledge states in English US on the same
+simulator. In the entity page, the Ask label and the update-date chip cleared
+all four clipping findings. The entity-page total went from seven to three,
+with two Dynamic Type findings on section headings and one AX5 contrast
+finding remaining. A separate dark-mode run passed the three required
+accessibility tests, the older-meeting preview and the folder creation flow.
+
 At AX5 a centre tap on a meeting row can be swallowed (the test taps the row's upper area); whether a
 floating or bottom bar overlaps the last row is a device check in the roadmap. A simulator audit
 cannot run VoiceOver, so no accessibility claim rests on these numbers alone (see

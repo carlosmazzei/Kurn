@@ -428,6 +428,17 @@ private struct KurnComposerSurfaceModifier: ViewModifier {
     }
 }
 
+private struct InkProminentModifier: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content
+            .buttonStyle(.glassProminent)
+            .tint(Theme.ink)
+            .foregroundStyle(isEnabled ? Theme.onInk : Theme.textPrimary)
+    }
+}
+
 extension View {
     /// The standard rounded card surface (#1C1C1E in dark) used across screens.
     func kurnCard(padding: CGFloat = 16, cornerRadius: CGFloat = Theme.Radius.card) -> some View {
@@ -440,13 +451,9 @@ extension View {
     }
 
     /// The prominent ink action used across the app: `glassProminent` tinted
-    /// `Theme.ink` with the label forced to `Theme.onInk`. The explicit label
-    /// color is required — in dark mode the prominent style otherwise picks a
-    /// white foreground that disappears against the ink-tinted glass.
+    /// `Theme.ink` with a label that tracks the enabled and disabled surfaces.
     func inkProminent() -> some View {
-        buttonStyle(.glassProminent)
-            .tint(Theme.ink)
-            .foregroundStyle(Theme.onInk)
+        modifier(InkProminentModifier())
     }
 
     /// Strip the default `List` row chrome (separator + background) so cards sit

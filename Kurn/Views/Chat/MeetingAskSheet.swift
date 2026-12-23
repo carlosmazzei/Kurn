@@ -11,17 +11,14 @@
 import SwiftData
 import SwiftUI
 
-/// Floating capsule at the bottom of every detail tab — one button that
-/// opens `MeetingAskSheet`.
-struct MeetingAskBar: View {
+/// Floating Ask action shared by meeting detail and Knowledge pages.
+struct AskBar: View {
+    var prompt = NSLocalizedString("detail.ask.placeholder", comment: "Ask about this meeting")
+    var accessibilityID = "detail.ask"
     let action: () -> Void
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    private var prompt: String {
-        NSLocalizedString("detail.ask.placeholder", comment: "Ask about this meeting")
-    }
 
     var body: some View {
         Button(action: action) {
@@ -58,7 +55,7 @@ struct MeetingAskBar: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("detail.ask")
+        .accessibilityIdentifier(accessibilityID)
         .accessibilityLabel(prompt)
         .padding(.horizontal, 14)
         .padding(.bottom, 6)

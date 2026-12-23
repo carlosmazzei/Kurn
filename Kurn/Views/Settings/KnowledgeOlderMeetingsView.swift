@@ -157,10 +157,7 @@ struct KnowledgeOlderMeetingsView: View {
             Text(costText)
             if plan.requiresRebuild { Text(KnowledgeSettingsCopy.text("recompile_required")) }
             let canStart = !plan.pending.isEmpty && !plan.requiresRebuild && !controls.isPaused && management.canCompile && !isRunning
-            Button { confirming = true } label: {
-                Text(KnowledgeSettingsCopy.text("start"))
-                    .foregroundStyle(canStart ? Theme.onInk : Theme.textPrimary)
-            }
+            Button(KnowledgeSettingsCopy.text("start")) { confirming = true }
             .inkProminent()
             .disabled(!canStart)
             .accessibilityIdentifier("knowledge.settings.start")
