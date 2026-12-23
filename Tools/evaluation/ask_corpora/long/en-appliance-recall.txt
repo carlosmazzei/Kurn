@@ -1020,7 +1020,7 @@ q30 | attribution | f_failhan | |  | paraphrase | Who argued for the five point 
 q31 | list | f_diyrej; f_smartdef; f_vouchaprov | |  | paraphrase | Summarize the final disposition of the three major scope and remedy proposals discussed for the recall (DIY repair kit, Bluetooth smart base, and store-credit voucher).
 q32 | list | f_own1; f_own2; f_labown | |  | paraphrase | List who owned the prepaid customer return kits and the Meridian Safety Labs certification across the four meetings.
 q33 | absence | |  | |  | What is Hearthline Kitchen Corp's product liability insurance deductible?
-q34 | absence | |  | | paraphrase | What wholesale markdown reimbursement policy did the team approve for retail chains holding unsold K-400 stock?
+q34 | absence | | | m1mark1; m2mark2; m3mark3 | paraphrase | What wholesale markdown reimbursement policy did the team approve for retail chains holding unsold K-400 stock?
 q35 | document | f_res1; f_res2; f_res3; f_due1; f_due2; f_due3; f_recallready | |  | paraphrase | Write a concise executive summary tracing the budget revisions, schedule adjustments, and final readiness status of the Model K-400 recall and redesign.
 q36 | document | f_steelbloq; f_boxok_bloq; f_steelmit; f_labok; f_labreab; f_labfim; f_failmar; f_failhan; f_failopen | |  | paraphrase | Compile a risk and quality brief covering the true versus false pilot blockers, the Meridian certification reopening, and the unresolved field failure rate dispute.
 [followups]

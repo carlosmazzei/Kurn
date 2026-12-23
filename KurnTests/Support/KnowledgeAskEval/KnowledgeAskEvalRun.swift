@@ -136,9 +136,16 @@ struct KnowledgeAskEvalRun {
         return result
     }
 
-    private static func code(_ error: any Error) -> String {
+    /// What a failed line says. The app's own log code stops at `provider_api`, which told nothing about a run whose every
+    /// call was refused: the status and a cause from a fixed list are added, never the provider's text.
+    static func code(_ error: any Error) -> String {
         if case KnowledgeAskEvalRunner.EvalError.notRecorded = error { return "not_recorded" }
-        return error.publicLogCode
+        guard case AppError.apiError(let status, let message) = error else { return error.publicLogCode }
+        let text = message.lowercased()
+        let causes = [("credit balance", "no_credit"), ("usage limit", "usage_limit"), ("quota", "quota"), ("api key", "api_key"),
+                      ("api-key", "api_key"), ("model", "model"), ("rate limit", "rate_limit"), ("overloaded", "overloaded")]
+        let cause = causes.first { text.contains($0.0) }?.1 ?? "other"
+        return "\(error.publicLogCode) status=\(status) cause=\(cause)"
     }
 
     /// Asks and scores one question; nil when it could not be scored, after a line that says why.

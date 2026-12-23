@@ -1137,8 +1137,8 @@ q29 | attribution | f-cofre-ap | t-camila_supports | | auto; paraphrase | Quem a
 q30 | attribution | f-rot-renata | |  | auto | Quem rejeitou formalmente a proposta de construir um roteador de pagamentos próprio?
 q31 | list | f-rot-rej; f-pix-ad; f-cofre-aprov | |  | | Quais foram as decisões tomadas sobre o roteador próprio, o Pix Automático e o cofre de cartões híbrido?
 q32 | list | f-web-ok; f-pci-ok; f-edi-ok2; f-tok-mit | |  | paraphrase | Quais frentes críticas de segurança, conciliação, estornos e tokens já estavam encerradas ou mitigadas na reunião final?
-q33 | absence | |  | |  | Qual era o valor em reais ou percentual da multa de rescisão antecipada prevista no contrato com a PagSul?
-q34 | absence | |  | | paraphrase | O que ficou definido no plano de avisos e comunicação para os vendedores parceiros do marketplace?
+q33 | absence | | | m4pagparalelo |  | Qual era o valor em reais ou percentual da multa de rescisão antecipada prevista no contrato com a PagSul?
+q34 | absence | | | m1comloj; m2lojmiss; m3comloj | paraphrase | O que ficou definido no plano de avisos e comunicação para os vendedores parceiros do marketplace?
 q35 | document | f-prazo3; f-orc-final; f-cofre-aprov; f-mig-ready; f-pag-paralelo | |  | | Faça um resumo executivo da situação final da migração de pagamentos ao término da quarta reunião, incluindo prazo, orçamento, arquitetura aprovada e acordo com a PagSul.
 q36 | document | f-dono2; f-bloq-real; f-tok-mit; f-edi-ok2; f-deb-open | |  | paraphrase | Consolide os principais riscos técnicos, mudanças de responsabilidade, reaberturas de conciliação e pendências numéricas registradas ao longo das quatro reuniões.
 [followups]

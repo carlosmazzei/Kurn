@@ -26,7 +26,7 @@ extension KnowledgeAskEvalRunner {
         """
 
     static func judgePrompt(_ question: KnowledgeAskEvalFiles.Question, answer: String, fixture: KnowledgeAskEvalFixture) -> String {
-        let transcript = fixture.judgeTranscript(for: question, maximumCharacters: maximumTranscriptCharacters)
+        let transcript = fixture.judgeTranscript(for: question, maximumCharacters: maximumJudgeCharacters)
         let heading = transcript.isExcerpt
             ? "Transcript excerpts (what the claims above rest on; the rest of these long meetings is not shown, so a statement "
                 + "you find nowhere here is one you cannot check):"

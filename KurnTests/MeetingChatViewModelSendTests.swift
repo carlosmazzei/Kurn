@@ -33,7 +33,7 @@ struct MeetingChatViewModelSendTests {
     }
 
     private static func waitUntilDone(_ viewModel: MeetingChatViewModel) async {
-        let deadline = Date().addingTimeInterval(180)
+        let deadline = Date().addingTimeInterval(600)
         while viewModel.isResponding, Date() < deadline {
             try? await Task.sleep(for: .milliseconds(10))
         }

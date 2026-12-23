@@ -1120,7 +1120,7 @@ q28 | attribution | f_nightopp | |  | auto; whoSaid; paraphrase | Who initially 
 q29 | attribution | f_nightaprov | t_nightopen | | auto; whoSaid | Who formally approved the night-tide sampling proposal in April?
 q30 | list | f_sensdone; f_boatdone; f_depok; f_irbfim | |  | aggregation; statusChanged | List the major operational and compliance items that reached completed status by the June executive review.
 q31 | list | f_helirej; f_ednadef; f_nightaprov | |  | aggregation; paraphrase | Summarize the final disposition of all three proposed scope additions: helicopter lidar, eDNA testing, and nocturnal sampling.
-q32 | absence | |  | | unstatedAttribute | What embargo period did the team decide on for releasing raw estuary sensor feeds to the public open-data repository?
+q32 | absence | | | m1emb1; m2emb2; m3emb3 | unstatedAttribute | What embargo period did the team decide on for releasing raw estuary sensor feeds to the public open-data repository?
 q33 | absence | |  | | unstatedAttribute; paraphrase | What percentage indirect facilities-and-administrative overhead rate is Cascadia State University charging on this grant?
 q34 | absence | |  | | unstatedAttribute; paraphrase | What annual salary does Devon Alverez earn as a postdoctoral researcher on the project?
 q35 | document | f_permmit; f_depok; f_irbfim; f_due3; f_budok; f_siteopen; f_studyready | t_bud1; t_bud2; t_due1; t_due2 | | aggregation | Draft a concise executive readiness brief for Dean Patel summarizing the final June 2 status of the Nehalem estuary study, including permit, deployment, IRB, budget, schedule, and open transect count.

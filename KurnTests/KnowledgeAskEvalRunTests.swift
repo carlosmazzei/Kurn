@@ -164,6 +164,17 @@ struct KnowledgeAskEvalRunTests {
         #expect(scored[.closedBook]?.map(\.score.isCorrect) == [true])
     }
 
+    @Test func aRefusedCallSaysItsStatusAndCauseButNotTheProvidersText() {
+        func code(_ status: Int, _ message: String) -> String {
+            KnowledgeAskEvalRun.code(AppError.apiError(statusCode: status, message: message))
+        }
+        #expect(code(400, "Your credit balance is too low to use the API.") == "provider_api status=400 cause=no_credit")
+        #expect(code(401, "invalid x-api-key") == "provider_api status=401 cause=api_key")
+        #expect(code(404, "model: some-model") == "provider_api status=404 cause=model")
+        #expect(code(500, "secret text") == "provider_api status=500 cause=other")
+        #expect(KnowledgeAskEvalRun.code(KnowledgeAskEvalRunner.EvalError.notRecorded) == "not_recorded")
+    }
+
     // MARK: Extracted knowledge
 
     /// An extraction of the planted meeting, citing it through the pass's own anchors.
