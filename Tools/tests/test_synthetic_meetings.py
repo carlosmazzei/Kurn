@@ -55,17 +55,17 @@ class GeneratedCorpusTests(unittest.TestCase):
                 self.assertIn(evidence["quote"], texts[(evidence["source"], segment_id)])
 
     def test_each_storyline_has_a_look_alike_that_is_not_the_same_fact(self):
-        fixture, questions = corpus(meetings=8, storylines=4)
+        fixture, questions = corpus(meetings=8, storylines=10)
         self.assertGreaterEqual(len(fixture["expected"]["mustNotAssert"]), 4)
         for item in questions["questions"]:
             if item["kind"] != "absence":
                 self.assertTrue(item["expected"], item["id"])
         kinds = {item["kind"] for item in questions["questions"]}
-        self.assertEqual(kinds, {"fact", "temporal", "absence"})
+        self.assertEqual(kinds, {"fact", "temporal", "absence", "contrast", "list", "relation", "conflict", "attribution"})
 
     def test_a_topic_nobody_discussed_is_a_question_to_decline(self):
         fixture, questions = corpus()
-        absent = [q for q in questions["questions"] if q["id"].endswith("-absence")]
+        absent = [q for q in questions["questions"] if "-absence-" in q["id"]]
         self.assertEqual(len(absent), 1)
         self.assertTrue(absent[0]["mustRefuse"])
         self.assertEqual(absent[0]["expected"], [])
@@ -139,6 +139,83 @@ class GeneratedCorpusTests(unittest.TestCase):
         figure = copy.deepcopy(fixture)
         figure["sources"][0]["segments"][0]["text"] = "We spent 40 percent more."
         self.assertTrue(any("a figure" in p for p in validate.problems(figure, questions)))
+
+    def test_a_question_about_the_wrong_team_is_answered_and_not_declined(self):
+        # "Is team X the one blocking it, or another?" has an answer in the meetings: scoring a decline as right failed
+        # every correct "no, it is team Y" until v6.
+        fixture, questions = corpus(meetings=8, storylines=3)
+        asked = next(q for q in questions["questions"] if "-blocker-asker-" in q["id"])
+        self.assertFalse(asked["mustRefuse"])
+        by_ref = {a["ref"]: a for a in fixture["expected"]["assertions"]}
+        self.assertEqual([by_ref[ref]["predicate"] for ref in asked["expected"]], ["blocks"])
+
+    def test_a_deadline_is_ahead_when_it_is_said_and_each_move_is_later(self):
+        for seed in range(1, 40):
+            fixture, questions = corpus(seed=seed, meetings=12, storylines=2)
+            by_ref = {a["ref"]: a for a in fixture["expected"]["assertions"]}
+            held = {s["id"]: s["recordedAt"][:10] for s in fixture["sources"]}
+            moves = [by_ref[r] for q in questions["questions"] if "-due-moves-" in q["id"] for r in q["expected"]]
+            dates = [a["value"]["value"] for a in moves]
+            self.assertEqual(dates, sorted(set(dates)), f"seed {seed}")
+            self.assertTrue(all(a["value"]["value"] > held[a["evidence"][0]["source"]] for a in moves), f"seed {seed}")
+
+    def test_portuguese_corpora_are_sound_and_ask_the_same_kinds(self):
+        for seed in (2, 7):
+            fixture, questions = corpus(seed=seed, meetings=8, storylines=20, language="pt")
+            self.assertEqual(validate.problems(fixture, questions), [])
+            self.assertEqual({q["language"] for q in questions["questions"]}, {"pt-BR"})
+            self.assertTrue(fixture["id"].endswith("-pt"))
+            _, english = corpus(seed=seed, meetings=8, storylines=20)
+            self.assertEqual({q["kind"] for q in questions["questions"]}, {q["kind"] for q in english["questions"]})
+            asked = json.dumps(questions, ensure_ascii=False)
+            self.assertNotIn("{", "".join(q["question"] for q in questions["questions"]))
+            self.assertNotIn("Project ", asked)
+
+    def test_the_two_lexicons_have_the_same_sentences_questions_and_fields(self):
+        import re
+        en, pt = generate.LEXICONS["en"], generate.LEXICONS["pt"]
+        self.assertEqual(set(en.SAY), set(pt.SAY))
+        self.assertEqual(set(en.ASK), set(pt.ASK))
+        for key in en.SAY:
+            for words in (en, pt):
+                self.assertIn("{", words.SAY[key][0])
+            self.assertEqual(set(re.findall(r"{(\w+)}", en.SAY[key][0])), set(re.findall(r"{(\w+)}", pt.SAY[key][0])), key)
+
+    def test_most_facts_are_ones_nobody_asks_about(self):
+        fixture, questions = generate.generate(seed=7, meetings=16, min_minutes=30, max_minutes=31)
+        asked = {ref for q in questions["questions"] for ref in q["expected"]}
+        self.assertGreater(len(fixture["expected"]["assertions"]), 4 * len(asked))
+        quiet, _ = generate.generate(seed=7, meetings=16, min_minutes=30, max_minutes=31, noise=0)
+        self.assertLess(len(quiet["expected"]["assertions"]), len(fixture["expected"]["assertions"]))
+        self.assertNotEqual(quiet["id"], fixture["id"])
+
+    def test_some_questions_avoid_the_words_of_the_meeting(self):
+        _, questions = corpus(meetings=8, storylines=30)
+        said_otherwise = [q for q in questions["questions"] if "paraphrase" in q.get("traits", [])]
+        self.assertGreater(len(said_otherwise), len(questions["questions"]) // 5)
+
+    def test_an_answer_key_never_matches_what_must_not_be_said(self):
+        for language in ("en", "pt"):
+            fixture, questions = corpus(meetings=12, storylines=40, language=language)
+            for item in questions["questions"]:
+                keys = {key for group in item.get("answerKeys", {}).values() for key in group}
+                tempting = {k for i in item["forbidden"] for k in fixture["expected"]["mustNotAssert"][i].get("keys", [])}
+                if keys:
+                    self.assertEqual(keys & tempting, set(), item["id"])
+                    self.assertEqual(set(item["answerKeys"]), set(item["expected"]), item["id"])
+
+    def test_real_dialogue_can_surround_the_planted_facts(self):
+        turns = [f"Yeah, about slide {n}, I think the buttons are too small." for n in range(600)]
+        fixture, questions = corpus(filler=turns)
+        self.assertEqual(validate.problems(fixture, questions), [])
+        self.assertTrue(fixture["id"].endswith("-real"))
+        self.assertIn("the buttons are too small", fixture["sources"][0]["segments"][0]["text"])
+        # A turn that names something planted would be an unlabelled second source for it.
+        name = fixture["expected"]["entities"][0]["name"]
+        spoiled, _ = corpus(filler=turns + [f"So {name} is dead."])
+        self.assertNotIn(f"So {name} is dead.", json.dumps(spoiled["sources"]))
+        with self.assertRaises(SystemExit):
+            corpus(filler=turns[:10])
 
 
 class ValidatorTests(unittest.TestCase):
@@ -223,8 +300,7 @@ class CommandLineTests(unittest.TestCase):
         limit = generate.max_storylines()
         self.assertGreater(limit, 100)
         # At the limit every pool still holds the names its storylines reserve; one past it, a pool would run out.
-        pools = {"deliverables": len(generate.DELIVERABLES), "systems": len(generate.SYSTEMS),
-                 "projects": len(generate.PROJECTS), "people": len(generate.FIRST) * len(generate.LAST)}
+        pools = generate.name_pools()
         self.assertTrue(all(need <= pools[pool] for pool, need in generate.name_demand(limit).items()))
         self.assertTrue(any(need > pools[pool] for pool, need in generate.name_demand(limit + 1).items()))
         # An odd count still needs only `limit` storylines (meetings // 2), so 2 * limit + 1 is the last that fits.

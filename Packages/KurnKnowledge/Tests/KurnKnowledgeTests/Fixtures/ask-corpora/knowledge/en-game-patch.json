@@ -1,0 +1,1344 @@
+{
+ "format": "kurn.knowledge-fixture",
+ "version": 1,
+ "id": "en-game-patch",
+ "language": "en",
+ "summary": "Synthetic. A small game studio handles lost saves, a late patch and a marketing plan over four meetings.",
+ "covers": [],
+ "caseSegments": {},
+ "sources": [
+  {
+   "id": "m1",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-05-04T09:30:00Z",
+   "ingestedAt": "2026-05-04T12:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Iris",
+     "startMs": 1200,
+     "endMs": 3200,
+     "text": "Okay. Deep breaths. Who's slept?"
+    },
+    {
+     "id": "s2",
+     "speaker": "Dev",
+     "startMs": 3550,
+     "endMs": 4450,
+     "text": "Define slept."
+    },
+    {
+     "id": "s3",
+     "speaker": "Dev",
+     "startMs": 4800,
+     "endMs": 12800,
+     "text": "So, players are losing their saved games. If you close the game while it's docking, the file comes back empty."
+    },
+    {
+     "id": "s4",
+     "speaker": "Ruth",
+     "startMs": 13150,
+     "endMs": 14050,
+     "text": "How many?"
+    },
+    {
+     "id": "s5",
+     "speaker": "Dev",
+     "startMs": 14400,
+     "endMs": 17200,
+     "text": "Two hundred and sixty reports since Friday."
+    },
+    {
+     "id": "s6",
+     "speaker": "Marco",
+     "startMs": 17550,
+     "endMs": 22350,
+     "text": "One of them wrote me a poem about it. An angry one."
+    },
+    {
+     "id": "s7",
+     "speaker": "Iris",
+     "startMs": 22700,
+     "endMs": 27100,
+     "text": "Dev, you own the save bug, nothing else matters this week."
+    },
+    {
+     "id": "s8",
+     "speaker": "Dev",
+     "startMs": 27450,
+     "endMs": 33050,
+     "text": "Yes. I've already got it happening on my machine, which is the good news."
+    },
+    {
+     "id": "s9",
+     "speaker": "Iris",
+     "startMs": 33400,
+     "endMs": 38200,
+     "text": "Then the patch goes out on the eleventh of May. A week."
+    },
+    {
+     "id": "s10",
+     "speaker": "Dev",
+     "startMs": 38550,
+     "endMs": 40950,
+     "text": "A week is tight but fine."
+    },
+    {
+     "id": "s11",
+     "speaker": "Ruth",
+     "startMs": 41300,
+     "endMs": 46900,
+     "text": "I'll write the apology to the players. Plain words, no \"we take this seriously\"."
+    },
+    {
+     "id": "s12",
+     "speaker": "Marco",
+     "startMs": 47250,
+     "endMs": 48150,
+     "text": "Thank you."
+    },
+    {
+     "id": "s13",
+     "speaker": "Ruth",
+     "startMs": 48500,
+     "endMs": 53700,
+     "text": "And there's a refund wave coming. Gamestall already asked what our policy is."
+    },
+    {
+     "id": "s14",
+     "speaker": "Marco",
+     "startMs": 54050,
+     "endMs": 59650,
+     "text": "Different subject. I'd propose a winter price cut, thirty percent, to win people back."
+    },
+    {
+     "id": "s15",
+     "speaker": "Iris",
+     "startMs": 60000,
+     "endMs": 69200,
+     "text": "I'm against a price cut. People paid full price in April and we ate their saves, now we make it cheaper for strangers?"
+    },
+    {
+     "id": "s16",
+     "speaker": "Marco",
+     "startMs": 69550,
+     "endMs": 71950,
+     "text": "When you put it like that."
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-05-11T09:30:00Z",
+   "ingestedAt": "2026-05-11T12:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Iris",
+     "startMs": 1200,
+     "endMs": 4400,
+     "text": "It's the eleventh. I don't see a patch."
+    },
+    {
+     "id": "s2",
+     "speaker": "Dev",
+     "startMs": 4750,
+     "endMs": 11550,
+     "text": "No. I fixed the docking, and then it did the same thing when you change the language."
+    },
+    {
+     "id": "s3",
+     "speaker": "Dev",
+     "startMs": 11900,
+     "endMs": 19500,
+     "text": "And to be fair, it's the testers blocking the patch now, they want two more days on old laptops."
+    },
+    {
+     "id": "s4",
+     "speaker": "Ruth",
+     "startMs": 19850,
+     "endMs": 23850,
+     "text": "I thought it was the art people who were late."
+    },
+    {
+     "id": "s5",
+     "speaker": "Marco",
+     "startMs": 24200,
+     "endMs": 27800,
+     "text": "The art was in on Thursday, that's not it."
+    },
+    {
+     "id": "s6",
+     "speaker": "Iris",
+     "startMs": 28150,
+     "endMs": 33750,
+     "text": "Fine. New date, the eighteenth of May, and that one I'm telling the players."
+    },
+    {
+     "id": "s7",
+     "speaker": "Ruth",
+     "startMs": 34100,
+     "endMs": 38900,
+     "text": "The apology went out this morning. A lot of kind answers, actually."
+    },
+    {
+     "id": "s8",
+     "speaker": "Dev",
+     "startMs": 39250,
+     "endMs": 47250,
+     "text": "I'd like us to keep a copy of every save online, so this can't happen twice. I'll build the backup."
+    },
+    {
+     "id": "s9",
+     "speaker": "Iris",
+     "startMs": 47600,
+     "endMs": 49200,
+     "text": "How big is that?"
+    },
+    {
+     "id": "s10",
+     "speaker": "Dev",
+     "startMs": 49550,
+     "endMs": 52350,
+     "text": "Give me until the fifth of June."
+    },
+    {
+     "id": "s11",
+     "speaker": "Marco",
+     "startMs": 52700,
+     "endMs": 57500,
+     "text": "The harbour music is mine, I'll finish it while you two suffer."
+    },
+    {
+     "id": "s12",
+     "speaker": "Marco",
+     "startMs": 57850,
+     "endMs": 64650,
+     "text": "Oh, and people keep asking for a boat you can sail yourself. I propose we do it."
+    },
+    {
+     "id": "s13",
+     "speaker": "Iris",
+     "startMs": 65000,
+     "endMs": 66200,
+     "text": "Not today, Marco."
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-05-20T09:30:00Z",
+   "ingestedAt": "2026-05-20T12:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Iris",
+     "startMs": 1200,
+     "endMs": 5200,
+     "text": "The patch is out, it went live on Monday evening."
+    },
+    {
+     "id": "s2",
+     "speaker": "Dev",
+     "startMs": 5550,
+     "endMs": 7950,
+     "text": "I watched the numbers until two."
+    },
+    {
+     "id": "s3",
+     "speaker": "Dev",
+     "startMs": 8300,
+     "endMs": 14700,
+     "text": "Since then we've had four reports, and three of those are from people who haven't updated."
+    },
+    {
+     "id": "s4",
+     "speaker": "Dev",
+     "startMs": 15050,
+     "endMs": 18650,
+     "text": "So I'd say the save bug is under control."
+    },
+    {
+     "id": "s5",
+     "speaker": "Ruth",
+     "startMs": 19000,
+     "endMs": 25400,
+     "text": "Refunds came to a hundred and eighteen copies in the end. I had feared five hundred."
+    },
+    {
+     "id": "s6",
+     "speaker": "Ruth",
+     "startMs": 25750,
+     "endMs": 29350,
+     "text": "It's stopped, so that risk is closed for me."
+    },
+    {
+     "id": "s7",
+     "speaker": "Marco",
+     "startMs": 29700,
+     "endMs": 34500,
+     "text": "I've hurt my wrist, so Ruth is taking over the harbour music."
+    },
+    {
+     "id": "s8",
+     "speaker": "Ruth",
+     "startMs": 34850,
+     "endMs": 38050,
+     "text": "I play the accordion. You've all been warned."
+    },
+    {
+     "id": "s9",
+     "speaker": "Iris",
+     "startMs": 38400,
+     "endMs": 44400,
+     "text": "On the boat: no. We're not doing it this year, it's half a new game."
+    },
+    {
+     "id": "s10",
+     "speaker": "Marco",
+     "startMs": 44750,
+     "endMs": 48350,
+     "text": "I'll put it in my drawer with the others."
+    },
+    {
+     "id": "s11",
+     "speaker": "Iris",
+     "startMs": 48700,
+     "endMs": 53900,
+     "text": "Lantern sent an offer for the console version. They want fifty-five thousand dollars."
+    },
+    {
+     "id": "s12",
+     "speaker": "Dev",
+     "startMs": 54250,
+     "endMs": 56650,
+     "text": "That's most of what we have."
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "context": "vendorDiscussion",
+   "organization": "Example Lantern Ports",
+   "recordedAt": "2026-06-08T09:30:00Z",
+   "ingestedAt": "2026-06-08T12:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Iris",
+     "startMs": 1200,
+     "endMs": 7600,
+     "text": "Joel from Lantern is with us. Joel, we liked the offer, we didn't like the number."
+    },
+    {
+     "id": "s2",
+     "speaker": "Joel",
+     "startMs": 7950,
+     "endMs": 15550,
+     "text": "I talked to my boss. We can do it for forty-one thousand dollars if you handle the testing yourselves."
+    },
+    {
+     "id": "s3",
+     "speaker": "Iris",
+     "startMs": 15900,
+     "endMs": 20700,
+     "text": "Then it's a yes. The console version is approved, at that price."
+    },
+    {
+     "id": "s4",
+     "speaker": "Joel",
+     "startMs": 21050,
+     "endMs": 24250,
+     "text": "You'd have it on the thirtieth of October."
+    },
+    {
+     "id": "s5",
+     "speaker": "Joel",
+     "startMs": 24600,
+     "endMs": 31000,
+     "text": "One condition. The console version depends on the cloud backup, the platform people insist on it."
+    },
+    {
+     "id": "s6",
+     "speaker": "Dev",
+     "startMs": 31350,
+     "endMs": 38550,
+     "text": "The backup isn't finished. I said the fifth and I was wrong, it'll be the nineteenth of June."
+    },
+    {
+     "id": "s7",
+     "speaker": "Joel",
+     "startMs": 38900,
+     "endMs": 40900,
+     "text": "That still works for us."
+    },
+    {
+     "id": "s8",
+     "speaker": "Ruth",
+     "startMs": 41250,
+     "endMs": 45250,
+     "text": "The harbour music is finished. There is accordion in it."
+    },
+    {
+     "id": "s9",
+     "speaker": "Dev",
+     "startMs": 45600,
+     "endMs": 53200,
+     "text": "I also have to reopen the save bug. Two people lost their games on Saturday, on the newest version."
+    },
+    {
+     "id": "s10",
+     "speaker": "Iris",
+     "startMs": 53550,
+     "endMs": 54450,
+     "text": "Oh no."
+    },
+    {
+     "id": "s11",
+     "speaker": "Dev",
+     "startMs": 54800,
+     "endMs": 56800,
+     "text": "It's rare. But it's there."
+    },
+    {
+     "id": "s12",
+     "speaker": "Marco",
+     "startMs": 57150,
+     "endMs": 61150,
+     "text": "My wrist's fine again, so I'll cut the winter trailer."
+    },
+    {
+     "id": "s13",
+     "speaker": "Marco",
+     "startMs": 61500,
+     "endMs": 65100,
+     "text": "And we've sold thirty-two thousand copies, before anyone cries."
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "entities": [
+   {
+    "ref": "e1",
+    "kind": "project",
+    "name": "Harbour patch",
+    "aliases": [
+     "patch 1.4",
+     "the patch"
+    ]
+   },
+   {
+    "ref": "e2",
+    "kind": "risk",
+    "name": "Lost saved games",
+    "aliases": [
+     "the save bug"
+    ]
+   },
+   {
+    "ref": "e3",
+    "kind": "risk",
+    "name": "Refund wave",
+    "aliases": [
+     "the refunds"
+    ]
+   },
+   {
+    "ref": "e4",
+    "kind": "actionItem",
+    "name": "New harbour music",
+    "aliases": [
+     "the harbour track"
+    ]
+   },
+   {
+    "ref": "e5",
+    "kind": "actionItem",
+    "name": "Letter to players",
+    "aliases": [
+     "the apology"
+    ]
+   },
+   {
+    "ref": "e6",
+    "kind": "actionItem",
+    "name": "Cloud save backup",
+    "aliases": [
+     "the backup"
+    ]
+   },
+   {
+    "ref": "e7",
+    "kind": "actionItem",
+    "name": "Winter trailer",
+    "aliases": [
+     "the trailer"
+    ]
+   },
+   {
+    "ref": "e8",
+    "kind": "decisionThread",
+    "name": "Winter price cut",
+    "aliases": [
+     "the discount"
+    ]
+   },
+   {
+    "ref": "e9",
+    "kind": "decisionThread",
+    "name": "Sailing boat feature",
+    "aliases": [
+     "the boat"
+    ]
+   },
+   {
+    "ref": "e10",
+    "kind": "initiative",
+    "name": "Console version",
+    "aliases": [
+     "the console port"
+    ]
+   },
+   {
+    "ref": "e11",
+    "kind": "person",
+    "name": "Iris Tanaka",
+    "aliases": [
+     "Iris"
+    ]
+   },
+   {
+    "ref": "e12",
+    "kind": "person",
+    "name": "Marco Bellini",
+    "aliases": [
+     "Marco"
+    ]
+   },
+   {
+    "ref": "e13",
+    "kind": "person",
+    "name": "Dev Anand",
+    "aliases": [
+     "Dev"
+    ]
+   },
+   {
+    "ref": "e14",
+    "kind": "person",
+    "name": "Ruth Osei",
+    "aliases": [
+     "Ruth"
+    ]
+   },
+   {
+    "ref": "e15",
+    "kind": "organization",
+    "name": "Example Lantern Ports",
+    "aliases": [
+     "Lantern"
+    ]
+   },
+   {
+    "ref": "e16",
+    "kind": "organization",
+    "name": "Example Gamestall",
+    "aliases": [
+     "Gamestall"
+    ]
+   },
+   {
+    "ref": "e17",
+    "kind": "team",
+    "name": "Test team",
+    "aliases": [
+     "the testers"
+    ]
+   },
+   {
+    "ref": "e18",
+    "kind": "team",
+    "name": "Art team",
+    "aliases": [
+     "the art people"
+    ]
+   }
+  ],
+  "assertions": [
+   {
+    "ref": "a1",
+    "subject": "e2",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "players are losing their saved games"
+     }
+    ]
+   },
+   {
+    "ref": "a2",
+    "subject": "e2",
+    "predicate": "assignedTo",
+    "object": "e13",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "Dev, you own the save bug"
+     }
+    ]
+   },
+   {
+    "ref": "a3",
+    "subject": "e2",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "260",
+     "unit": "reports"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "Two hundred and sixty reports"
+     }
+    ]
+   },
+   {
+    "ref": "a4",
+    "subject": "e2",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "4",
+     "unit": "reports"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "we've had four reports"
+     }
+    ]
+   },
+   {
+    "ref": "a5",
+    "subject": "e2",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "mitigated"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "the save bug is under control"
+     }
+    ]
+   },
+   {
+    "ref": "a6",
+    "subject": "e2",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "reopened"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-06-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "I also have to reopen the save bug"
+     }
+    ]
+   },
+   {
+    "ref": "a7",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-11",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "the eleventh of May"
+     }
+    ]
+   },
+   {
+    "ref": "a8",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-18",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-05-11",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "the eighteenth of May"
+     }
+    ]
+   },
+   {
+    "ref": "a9",
+    "subject": "e1",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s1"
+      ],
+      "quote": "The patch is out"
+     }
+    ]
+   },
+   {
+    "ref": "a10",
+    "subject": "e5",
+    "predicate": "assignedTo",
+    "object": "e14",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "I'll write the apology to the players"
+     }
+    ]
+   },
+   {
+    "ref": "a11",
+    "subject": "e5",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-11",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "The apology went out this morning"
+     }
+    ]
+   },
+   {
+    "ref": "a12",
+    "subject": "e3",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "there's a refund wave coming"
+     }
+    ]
+   },
+   {
+    "ref": "a13",
+    "subject": "e3",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "118",
+     "unit": "copies"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "a hundred and eighteen copies"
+     }
+    ]
+   },
+   {
+    "ref": "a14",
+    "subject": "e3",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "closed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "that risk is closed for me"
+     }
+    ]
+   },
+   {
+    "ref": "a15",
+    "subject": "e12",
+    "predicate": "proposes",
+    "object": "e8",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "I'd propose a winter price cut"
+     }
+    ]
+   },
+   {
+    "ref": "a16",
+    "subject": "e11",
+    "predicate": "opposes",
+    "object": "e8",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-04",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s15"
+      ],
+      "quote": "I'm against a price cut"
+     }
+    ]
+   },
+   {
+    "ref": "a17",
+    "subject": "e17",
+    "predicate": "blocks",
+    "object": "e1",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-11",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "it's the testers blocking the patch now"
+     }
+    ]
+   },
+   {
+    "ref": "a18",
+    "subject": "e6",
+    "predicate": "assignedTo",
+    "object": "e13",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-11",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "I'll build the backup"
+     }
+    ]
+   },
+   {
+    "ref": "a19",
+    "subject": "e6",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-06-05",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-11",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "the fifth of June"
+     }
+    ]
+   },
+   {
+    "ref": "a20",
+    "subject": "e6",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-06-19",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-06-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "the nineteenth of June"
+     }
+    ]
+   },
+   {
+    "ref": "a21",
+    "subject": "e4",
+    "predicate": "assignedTo",
+    "object": "e12",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-11",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "The harbour music is mine"
+     }
+    ]
+   },
+   {
+    "ref": "a22",
+    "subject": "e4",
+    "predicate": "assignedTo",
+    "object": "e14",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-05-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "Ruth is taking over the harbour music"
+     }
+    ]
+   },
+   {
+    "ref": "a23",
+    "subject": "e4",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-06-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "The harbour music is finished"
+     }
+    ]
+   },
+   {
+    "ref": "a24",
+    "subject": "e12",
+    "predicate": "proposes",
+    "object": "e9",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-05-11",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s12"
+      ],
+      "quote": "I propose we do it"
+     }
+    ]
+   },
+   {
+    "ref": "a25",
+    "subject": "e9",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "rejected"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-05-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "We're not doing it this year"
+     }
+    ]
+   },
+   {
+    "ref": "a26",
+    "subject": "e10",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "55000",
+     "unit": "USD"
+    },
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-05-20",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "fifty-five thousand dollars"
+     }
+    ]
+   },
+   {
+    "ref": "a27",
+    "subject": "e10",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "41000",
+     "unit": "USD"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-06-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "forty-one thousand dollars"
+     }
+    ]
+   },
+   {
+    "ref": "a28",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "approved"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-06-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "The console version is approved"
+     }
+    ]
+   },
+   {
+    "ref": "a29",
+    "subject": "e10",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-10-30",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-06-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "the thirtieth of October"
+     }
+    ]
+   },
+   {
+    "ref": "a30",
+    "subject": "e10",
+    "predicate": "dependsOn",
+    "object": "e6",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-06-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "The console version depends on the cloud backup"
+     }
+    ]
+   },
+   {
+    "ref": "a31",
+    "subject": "e7",
+    "predicate": "assignedTo",
+    "object": "e12",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-06-08",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s12"
+      ],
+      "quote": "I'll cut the winter trailer"
+     }
+    ]
+   }
+  ],
+  "mustNotAssert": [
+   {
+    "segmentIDs": [
+     "s9"
+    ],
+    "source": "m1",
+    "quote": "the eleventh of May",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": "2026-05-11",
+    "reason": "That date passed without a patch.",
+    "keys": [
+     "eleventh of May",
+     "11 May",
+     "May 11",
+     "11th of May",
+     "May 11th"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s5"
+    ],
+    "source": "m2",
+    "quote": "The art was in on Thursday",
+    "subject": "e18",
+    "predicate": "blocks",
+    "object": "e1",
+    "reason": "The art was on time."
+   },
+   {
+    "segmentIDs": [
+     "s11"
+    ],
+    "source": "m3",
+    "quote": "fifty-five thousand dollars",
+    "subject": "e10",
+    "predicate": "reportsMetric",
+    "value": "55000 USD",
+    "reason": "The first offer, later lowered.",
+    "keys": [
+     "fifty-five thousand",
+     "55,000",
+     "55000",
+     "55k"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s4"
+    ],
+    "source": "m3",
+    "quote": "the save bug is under control",
+    "subject": "e2",
+    "predicate": "hasStatus",
+    "value": "mitigated",
+    "reason": "It was opened again in June."
+   },
+   {
+    "segmentIDs": [
+     "s11"
+    ],
+    "source": "m2",
+    "quote": "The harbour music is mine",
+    "subject": "e4",
+    "predicate": "assignedTo",
+    "object": "e12",
+    "reason": "Ruth took it over.",
+    "keys": [
+     "Marco"
+    ]
+   }
+  ],
+  "mustNotMerge": []
+ }
+}

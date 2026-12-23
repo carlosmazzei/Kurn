@@ -133,7 +133,8 @@ struct KnowledgeQuestionFixtureTests {
         }
         let summary = KnowledgeAnswerScorer.summary(scores)
         #expect(summary == .init(questions: set.questions.count, precision: 1, recall: 1, forbiddenStated: 0,
-                                 refusalsHonoured: 1, citationsResolvable: 1, citationsGrounded: 1))
+                                 refusalsHonoured: 1, citationsResolvable: 1, citationsGrounded: 1, claimsCited: 1,
+                                 correct: set.questions.count, correctAndCited: set.questions.count))
     }
 
     @Test func declineEverythingIsABaselineNotAPass() throws {
@@ -150,7 +151,7 @@ struct KnowledgeQuestionFixtureTests {
         let score = KnowledgeAnswerScorer.score(.init(stated: ["a1", "!0"], refused: false, cited: ["m1/s1", "m9/s9"]),
                                                 against: expectation, resolvable: ["m1/s1"])
         #expect(score == .init(precision: 0.5, recall: 1, forbiddenStated: 1, refusalHonoured: true, citationsResolvable: false,
-                               citationsGrounded: false))
+                               citationsGrounded: false, claimsCited: true))
         // A real segment unrelated to the question, or no citation at all, is not grounding.
         let unrelated = KnowledgeAnswerScorer.score(.init(stated: ["a1"], refused: false, cited: ["m1/s2"]),
                                                     against: expectation, resolvable: ["m1/s1", "m1/s2"])

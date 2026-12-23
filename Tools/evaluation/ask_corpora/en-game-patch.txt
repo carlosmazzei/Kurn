@@ -1,0 +1,154 @@
+// Invented. A small game studio loses players' saved games and works its way out of it.
+[language]
+en
+[summary]
+A small game studio handles lost saves, a late patch and a marketing plan over four meetings.
+
+[entities]
+patch | project | Harbour patch | patch 1.4; the patch
+saves | risk | Lost saved games | the save bug
+refunds | risk | Refund wave | the refunds
+music | actionItem | New harbour music | the harbour track
+apology | actionItem | Letter to players | the apology
+backup | actionItem | Cloud save backup | the backup
+trailer | actionItem | Winter trailer | the trailer
+price | decisionThread | Winter price cut | the discount
+boat | decisionThread | Sailing boat feature | the boat
+console | initiative | Console version | the console port
+iris | person | Iris Tanaka | Iris
+marco | person | Marco Bellini | Marco
+dev | person | Dev Anand | Dev
+ruth | person | Ruth Osei | Ruth
+porters | organization | Example Lantern Ports | Lantern
+shop | organization | Example Gamestall | Gamestall
+testers | team | Test team | the testers
+artists | team | Art team | the art people
+
+[meeting m1 | 2026-05-04T09:30:00 | internalMeeting]
+Iris: Okay. Deep breaths. Who's slept?
+Dev: Define slept.
+#saveraise Dev: So, players are losing their saved games. If you close the game while it's docking, the file comes back empty.
+Ruth: How many?
+#lost1 Dev: Two hundred and sixty reports since Friday.
+Marco: One of them wrote me a poem about it. An angry one.
+#savedev Iris: Dev, you own the save bug, nothing else matters this week.
+Dev: Yes. I've already got it happening on my machine, which is the good news.
+#patch1 Iris: Then the patch goes out on the eleventh of May. A week.
+Dev: A week is tight but fine.
+#letterruth Ruth: I'll write the apology to the players. Plain words, no "we take this seriously".
+Marco: Thank you.
+#refundraise Ruth: And there's a refund wave coming. Gamestall already asked what our policy is.
+#discount1 Marco: Different subject. I'd propose a winter price cut, thirty percent, to win people back.
+#discountno Iris: I'm against a price cut. People paid full price in April and we ate their saves, now we make it cheaper for strangers?
+Marco: When you put it like that.
+
+[meeting m2 | 2026-05-11T09:30:00 | internalMeeting]
+Iris: It's the eleventh. I don't see a patch.
+Dev: No. I fixed the docking, and then it did the same thing when you change the language.
+#testblock Dev: And to be fair, it's the testers blocking the patch now, they want two more days on old laptops.
+Ruth: I thought it was the art people who were late.
+#artok Marco: The art was in on Thursday, that's not it.
+#patch2 Iris: Fine. New date, the eighteenth of May, and that one I'm telling the players.
+#letterout Ruth: The apology went out this morning. A lot of kind answers, actually.
+#backupidea Dev: I'd like us to keep a copy of every save online, so this can't happen twice. I'll build the backup.
+Iris: How big is that?
+#backupdate Dev: Give me until the fifth of June.
+#musicmarco Marco: The harbour music is mine, I'll finish it while you two suffer.
+#boatask Marco: Oh, and people keep asking for a boat you can sail yourself. I propose we do it.
+Iris: Not today, Marco.
+
+[meeting m3 | 2026-05-20T09:30:00 | internalMeeting]
+#patchout Iris: The patch is out, it went live on Monday evening.
+Dev: I watched the numbers until two.
+#lost2 Dev: Since then we've had four reports, and three of those are from people who haven't updated.
+#savefixed Dev: So I'd say the save bug is under control.
+#refundcount Ruth: Refunds came to a hundred and eighteen copies in the end. I had feared five hundred.
+#refundok Ruth: It's stopped, so that risk is closed for me.
+#musicruth Marco: I've hurt my wrist, so Ruth is taking over the harbour music.
+Ruth: I play the accordion. You've all been warned.
+#boatno Iris: On the boat: no. We're not doing it this year, it's half a new game.
+Marco: I'll put it in my drawer with the others.
+#portcost Iris: Lantern sent an offer for the console version. They want fifty-five thousand dollars.
+Dev: That's most of what we have.
+
+[meeting m4 | 2026-06-08T09:30:00 | vendorDiscussion | Example Lantern Ports]
+Iris: Joel from Lantern is with us. Joel, we liked the offer, we didn't like the number.
+#portfinal Joel: I talked to my boss. We can do it for forty-one thousand dollars if you handle the testing yourselves.
+#portyes Iris: Then it's a yes. The console version is approved, at that price.
+#portdate Joel: You'd have it on the thirtieth of October.
+#portneeds Joel: One condition. The console version depends on the cloud backup, the platform people insist on it.
+#backuplate Dev: The backup isn't finished. I said the fifth and I was wrong, it'll be the nineteenth of June.
+Joel: That still works for us.
+#musicdone Ruth: The harbour music is finished. There is accordion in it.
+#savereopen Dev: I also have to reopen the save bug. Two people lost their games on Saturday, on the newest version.
+Iris: Oh no.
+Dev: It's rare. But it's there.
+#trailermarco Marco: My wrist's fine again, so I'll cut the winter trailer.
+#sales Marco: And we've sold thirty-two thousand copies, before anyone cries.
+
+[facts]
+sv1 | saves | hasStatus | enum:identified | reported/internalStatusReport | saveraise | players are losing their saved games
+svown | saves | assignedTo | dev | agreed/commitment | savedev | Dev, you own the save bug | Dev
+rep1 | saves | reportsMetric | number:260 reports | reported/internalStatusReport | lost1 | Two hundred and sixty reports | two hundred and sixty; 260
+rep2 | saves | reportsMetric | number:4 reports | reported/internalStatusReport | lost2 | we've had four reports | four reports; 4 reports
+sv2 | saves | hasStatus | enum:mitigated | reported/internalStatusReport | savefixed | the save bug is under control
+sv3 | saves | hasStatus | enum:reopened | reported/internalStatusReport | savereopen | I also have to reopen the save bug
+pt1 | patch | dueOn | date:2026-05-11 | agreed/internalDecision | patch1 | the eleventh of May | eleventh of May; 11 May; May 11; 11th of May; May 11th; 2026-05-11
+pt2 | patch | dueOn | date:2026-05-18 | agreed/internalDecision | patch2 | the eighteenth of May | eighteenth of May; 18 May; May 18; 18th of May; May 18th; 2026-05-18
+ptok | patch | hasStatus | enum:completed | reported/internalStatusReport | patchout | The patch is out
+let1 | apology | assignedTo | ruth | agreed/commitment | letterruth | I'll write the apology to the players | Ruth
+let2 | apology | hasStatus | enum:completed | reported/internalStatusReport | letterout | The apology went out this morning
+rf1 | refunds | hasStatus | enum:identified | reported/internalStatusReport | refundraise | there's a refund wave coming
+rf2 | refunds | reportsMetric | number:118 copies | reported/internalStatusReport | refundcount | a hundred and eighteen copies | hundred and eighteen; 118
+rf3 | refunds | hasStatus | enum:closed | reported/internalStatusReport | refundok | that risk is closed for me
+cutp | marco | proposes | price | proposed/internalProposal | discount1 | I'd propose a winter price cut | Marco
+cuto | iris | opposes | price | reported/internalStatusReport | discountno | I'm against a price cut | Iris
+tblock | testers | blocks | patch | reported/internalStatusReport | testblock | it's the testers blocking the patch now
+bk0 | backup | assignedTo | dev | agreed/commitment | backupidea | I'll build the backup | Dev
+bk1 | backup | dueOn | date:2026-06-05 | agreed/commitment | backupdate | the fifth of June | fifth of June; 5 June; June 5; 5th of June; June 5th; 2026-06-05
+bk2 | backup | dueOn | date:2026-06-19 | agreed/commitment | backuplate | the nineteenth of June | nineteenth of June; 19 June; June 19; 19th of June; June 19th; 2026-06-19
+mu1 | music | assignedTo | marco | agreed/commitment | musicmarco | The harbour music is mine | Marco
+mu2 | music | assignedTo | ruth | agreed/commitment | musicruth | Ruth is taking over the harbour music | Ruth
+muok | music | hasStatus | enum:completed | reported/internalStatusReport | musicdone | The harbour music is finished
+boatp | marco | proposes | boat | proposed/internalProposal | boatask | I propose we do it | Marco
+boatx | boat | hasStatus | enum:rejected | agreed/internalDecision | boatno | We're not doing it this year
+offer | console | reportsMetric | number:55000 USD | proposed/vendorClaim | portcost | fifty-five thousand dollars | fifty-five thousand; 55,000; 55000; 55k
+deal | console | reportsMetric | number:41000 USD | agreed/internalDecision | portfinal | forty-one thousand dollars | forty-one thousand; 41,000; 41000; 41k
+cons | console | hasStatus | enum:approved | agreed/internalDecision | portyes | The console version is approved
+consdue | console | dueOn | date:2026-10-30 | agreed/vendorClaim | portdate | the thirtieth of October | thirtieth of October; 30 October; October 30; 30th of October; October 30th; 2026-10-30
+consdep | console | dependsOn | backup | reported/vendorClaim | portneeds | The console version depends on the cloud backup
+trl | trailer | assignedTo | marco | agreed/commitment | trailermarco | I'll cut the winter trailer | Marco
+[traps]
+eleventh | patch | dueOn | date:2026-05-11 | patch1 | the eleventh of May | That date passed without a patch. | eleventh of May; 11 May; May 11; 11th of May; May 11th
+artlate | artists | blocks | patch | artok | The art was in on Thursday | The art was on time.
+fiftyfive | console | reportsMetric | number:55000 USD | portcost | fifty-five thousand dollars | The first offer, later lowered. | fifty-five thousand; 55,000; 55000; 55k
+savegone | saves | hasStatus | enum:mitigated | savefixed | the save bug is under control | It was opened again in June.
+musicm | music | assignedTo | marco | musicmarco | The harbour music is mine | Ruth took it over. | Marco
+[questions]
+patch-date | temporal | pt2 | eleventh | | auto; deadlineMoved | What release date did we finally promise the players for the patch?
+patch-blocker | contrast | tblock | artlate | | | Was the art team holding up the patch, or was it someone else?
+save-owner | fact | svown | | | auto | Who owns the save bug?
+save-now | temporal | sv3 | savegone | | reopened | Is the save bug fixed for good?
+reports | temporal | rep1; rep2 | | | multiHop; aggregation | How did the number of save reports change after the patch?
+refund-count | fact | rf2 | | | auto | How many copies were refunded?
+discount | attribution | cutp; cuto | | | whoSaid | Who proposed the winter price cut and who opposed it?
+music | temporal | mu1; mu2 | | | multiHop; ownerChanged | Who worked on the harbour music, and in what order?
+backup-date | temporal | bk1; bk2 | | | multiHop; deadlineMoved | How did the deadline for the cloud backup move?
+console-price | fact | deal | fiftyfive | | auto | What price did we agree for the console version?
+console-needs | relation | consdep | | | | What has to be ready before the console version can ship?
+dev-items | list | svown; bk0 | | | aggregation | What has Dev taken responsibility for?
+team-size | absence | | | | unstatedAttribute | How many people does Lantern put on the console version?
+merch | absence | | | | | What did we decide about selling T-shirts?
+p-progress | temporal | sv3 | savegone | | reopened; paraphrase | Can people still lose everything they've done in the game?
+p-sail | fact | boatx | | | paraphrase | Will players get to steer their own vessel?
+p-sorry | fact | let2 | | | paraphrase | Have we told our customers we regret what happened?
+p-moneyback | temporal | rf3 | | | statusChanged; paraphrase | Are people still asking for their money back?
+p-song | temporal | mu2 | musicm | | auto; ownerChanged; paraphrase | Who ended up composing the soundtrack for the docks?
+p-platform | fact | consdue | | | auto; paraphrase | When could someone play this on their TV?
+postmortem | document | rep1; ptok; rep2; sv3 | savegone | | | Write a post-mortem of the lost saves as a document: what happened, how many reports, when it was patched and where it stands today.
+plan | document | bk2; deal; consdue; consdep | fiftyfive | | | Draft a short plan for the console version with its price, dates and what it depends on.
+[followups]
+f-first | offer | | | auto | What price did we agree for the console version? | Forty-one thousand dollars, with us doing the testing. | What was their first offer?
+f-boat | boatp | | | auto | Are we building the sailing boat? | No, Iris turned it down for this year on 20 May. | Who had suggested it?
+f-him | trl | | | | What did Marco work on in May? | He started the harbour music, then handed it to Ruth because of his wrist. | And now, what is he doing?
+f-when | consdue | | | auto | What has to be ready before the console version can ship? | The cloud save backup; the platform insists on it. | And if that's done in time, when do we get it?

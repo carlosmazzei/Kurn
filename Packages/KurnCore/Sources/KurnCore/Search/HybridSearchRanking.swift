@@ -4,10 +4,10 @@ import Foundation
 /// local, deterministic, and independent of providers and persistence.
 public enum HybridSearchRanking {
     public static func bm25Order(query: String, texts: [String]) -> [Int] {
-        let queryTerms = Set(tokenize(query)).sorted()
+        let queryTerms = Set(terms(query)).sorted()
         guard !queryTerms.isEmpty else { return [] }
 
-        let docs = texts.map(tokenize)
+        let docs = texts.map(terms)
         let count = docs.count
         let avgdl = Double(docs.reduce(0) { $0 + $1.count }) / Double(max(count, 1))
 
@@ -33,6 +33,22 @@ public enum HybridSearchRanking {
             if score > 0 { scored.append((index, score)) }
         }
         return scored.sorted { $0.score == $1.score ? $0.index < $1.index : $0.score > $1.score }.map(\.index)
+    }
+
+    /// How many letters of a longer word also match on their own.
+    static let stemLength = 5
+
+    /// What BM25 compares: every word, and for a longer one its first `stemLength` letters as a term of its own, so
+    /// "relocating" finds "relocation" and "bibliotecas" finds "biblioteca" while the exact word still counts for more.
+    /// It needs no list per language. Accents are ignored. Common words are kept on purpose: dropping them lost
+    /// paraphrased questions (docs/knowledge-evaluation.md).
+    public static func terms(_ text: String) -> [String] {
+        let words = tokenize(text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX")))
+        // The mark keeps a word that is itself five letters long from counting as somebody's beginning.
+        return words + words.compactMap { word in
+            guard word.count > stemLength, word.first?.isNumber == false else { return nil }
+            return "~" + word.prefix(stemLength)
+        }
     }
 
     public static func tokenize(_ text: String) -> [String] {

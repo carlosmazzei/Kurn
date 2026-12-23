@@ -1,25 +1,26 @@
 name: Knowledge Ask evaluation
 
-# K7.0 on demand only: it spends API credit, so it never runs on a push or a pull request. It asks the
-# real model (OpenAI by default; Anthropic or Google through `provider`) every question of `Fixtures/knowledge-questions` (synthetic, English and
-# Portuguese) under each variant — closed book, full transcript, and the compiled-knowledge tools of K5.1
-# — through the app's own client and the agent harness, then has a second call judge the answer against
-# the assertions the question expects and the tempting ones it must not state. `KnowledgeAnswerScorer`
-# scores it. The job prints `[ask-eval]` lines (scores, tool calls, tokens) and no prompt, answer or key — unless `debug_answers`
-# asks for the first N answers in full, as `[ask-eval-debug]` lines (the corpus is synthetic).
-# There is no pass/fail threshold: the runs are compared with each other, like the pipeline evaluation.
-# Start with a small `limit` to see what a full run costs. The judge follows the answering provider unless
-# `judge_provider` names another, which keeps a model from grading its own answers when the two are compared.
+# K7.0 on demand only: it spends API credit, so it never runs on a push or a pull request. It asks a real model the
+# questions of one corpus under each variant, through the app's own client and agent harness, and scores the answers.
+# An answer whose words settle it (`answerKeys`) is graded without a call; the rest go to a judge, which follows the
+# answering provider unless `judge_provider` names another. Citations are read from the answer by code.
+#
+# Spend as little as possible: whether search finds the evidence is measured in every CI run without a model
+# (`AskRetrievalTests`), every answer, verdict, summary and extraction of a run is saved in the `ask-eval-records` artifact,
+# and `replay_run` reuses them, so a run that was cut off resumes and a change to the grading is measured again for free
+# (`replay_only`, which needs no key and no approval). The job prints `[ask-eval]` lines (scores, tool calls, tokens) and no
+# prompt, answer or key, unless `debug_answers` asks for the first N answers as `[ask-eval-debug]` lines; every corpus is
+# invented. There is no pass/fail threshold: runs are compared with each other (Tools/evaluation/ask_report.py).
 
 on:
   workflow_dispatch:
     inputs:
       limit:
-        description: "Questions to ask: type 30 for the whole set (an empty field falls back to this default)"
+        description: "Questions to ask, one of each kind and language in turn: 20 covers every kind of `written` in both languages, 500 asks the whole set (an empty field falls back to this default)"
         type: string
-        default: "3"
+        default: "20"
       variants:
-        description: "Comma-separated: closed_book, full_transcript, knowledge, sources, knowledge_plus_sources (blank = all; sources writes one summary per meeting first)"
+        description: "Comma-separated: closed_book, full_transcript, knowledge, sources, knowledge_plus_sources (blank = these five; sources writes one summary per meeting first). knowledge_extracted, by name only, answers over what the app extracts itself: one paid extraction per meeting"
         type: string
         default: ""
       provider:
@@ -38,10 +39,28 @@ on:
         description: "Judge model (blank only for an openai judge; anthropic and google need an explicit model)"
         type: string
         default: ""
+      corpus:
+        description: "written: the natural meetings of Tools/evaluation/ask_corpora (EN and PT, 255 questions, follow-ups and document requests included); golden: the short hard-case fixtures; generated: long meetings from the seed below"
+        type: choice
+        options: [written, golden, generated]
+        default: written
       corpus_meetings:
-        description: "Meetings of a generated long-meeting corpus (30 min to 3 h, up to 10 speakers; at least 3). Blank = the golden fixtures. At most 327 (the generator's name pools; larger is refused before anything is built). At most 16 when knowledge or knowledge_plus_sources runs (the app reads 16 meetings at once; a larger corpus is refused before any call). full_transcript is skipped for such a corpus: its transcript is no prompt"
+        description: "generated only: meetings of a generated long-meeting corpus (30 min to 3 h, up to 10 speakers; at least 3). At most 16 when knowledge or knowledge_plus_sources runs (the app reads 16 meetings at once; a larger corpus is refused before any call). full_transcript is skipped for such a corpus: its transcript is no prompt"
         type: string
-        default: ""
+        default: "16"
+      corpus_storylines:
+        description: "generated only: planted plots. 40 over 16 meetings give 74 questions; the interval of a result is about 11 points there and 23 with 16"
+        type: string
+        default: "40"
+      corpus_language:
+        description: "generated only"
+        type: choice
+        options: [en, pt]
+        default: en
+      corpus_real_talk:
+        description: "generated only, English: surround the planted facts with real meeting talk (QMSum, fetched, MIT) instead of generic sentences"
+        type: boolean
+        default: false
       corpus_seed:
         description: "Seed of the generated corpus: the same seed and size give the same meetings and questions"
         type: string
@@ -51,8 +70,24 @@ on:
         type: string
         default: ""
 
+      grading:
+        description: "auto: an answer key settles what it can and the judge the rest; judge: every answer goes to the judge, to check the keys"
+        type: choice
+        options: [auto, judge]
+        default: auto
+      replay_run:
+        description: "Run ID whose saved records are reused before anything is paid for (blank = none). Only sound while the app's prompt, tools and search are unchanged"
+        type: string
+        default: ""
+      replay_only:
+        description: "Never call a provider: score the records of replay_run again. Needs no approval"
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+  # To download the records of `replay_run`.
+  actions: read
 
 jobs:
   ask-eval:
@@ -61,7 +96,8 @@ jobs:
     # The provider keys live in the `paid-evals` GitHub Environment, which releases them only after its
     # reviewer approves and only to runs of `main`; a workflow that names them without declaring it is
     # refused by Tools/check_workflow_security.py (CLAUDE.md "CI supply chain").
-    environment: paid-evals
+    # A replay sends nothing, so it runs in the environment that holds no key.
+    environment: ${{ inputs.replay_only && 'evals-open' || 'paid-evals' }}
 
     env:
       XCODE_PROJECT: Kurn.xcodeproj
@@ -92,17 +128,42 @@ jobs:
             build-for-testing \
             | tee "$RUNNER_TEMP/build.log"
 
-      # Invented from a seed, nothing real and nothing committed (Tools/evaluation/synthetic_meetings). The test reads it
-      # from KURN_ASK_EVAL_CORPUS; without it the committed golden fixtures are used.
+      - name: Use the written meetings
+        if: ${{ inputs.corpus == 'written' }}
+        run: echo "TEST_RUNNER_KURN_ASK_EVAL_CORPUS=written" >> "$GITHUB_ENV"
+
+      # Invented from a seed, nothing real and nothing committed (Tools/evaluation/synthetic_meetings).
       - name: Generate the long-meeting corpus
-        if: ${{ inputs.corpus_meetings != '' }}
+        if: ${{ inputs.corpus == 'generated' }}
         env:
           CORPUS_MEETINGS: ${{ inputs.corpus_meetings }}
           CORPUS_SEED: ${{ inputs.corpus_seed }}
+          CORPUS_STORYLINES: ${{ inputs.corpus_storylines }}
+          CORPUS_LANGUAGE: ${{ inputs.corpus_language }}
+          CORPUS_REAL_TALK: ${{ inputs.corpus_real_talk }}
         run: |
+          options=()
+          if [ "$CORPUS_REAL_TALK" = "true" ]; then
+            python3 Tools/evaluation/public_datasets/fetch_qmsum.py --out "$RUNNER_TEMP/qmsum" --turns "$RUNNER_TEMP/turns.txt"
+            options+=(--filler "$RUNNER_TEMP/turns.txt")
+          fi
           python3 Tools/evaluation/synthetic_meetings/generate.py \
-            --out "$RUNNER_TEMP/corpus" --meetings "$CORPUS_MEETINGS" --seed "$CORPUS_SEED"
+            --out "$RUNNER_TEMP/corpus" --meetings "$CORPUS_MEETINGS" --seed "$CORPUS_SEED" \
+            --storylines "$CORPUS_STORYLINES" --language "$CORPUS_LANGUAGE" ${options[@]+"${options[@]}"}
           echo "TEST_RUNNER_KURN_ASK_EVAL_CORPUS=$RUNNER_TEMP/corpus" >> "$GITHUB_ENV"
+
+      - name: Download the records to replay
+        if: ${{ inputs.replay_run != '' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ask-eval-records
+          path: ${{ runner.temp }}/replay
+          run-id: ${{ inputs.replay_run }}
+          github-token: ${{ github.token }}
+
+      - name: Point the evaluation at the records
+        if: ${{ inputs.replay_run != '' }}
+        run: echo "TEST_RUNNER_KURN_ASK_EVAL_REPLAY=$RUNNER_TEMP/replay/ask-eval-records.jsonl" >> "$GITHUB_ENV"
 
       - name: Run the evaluation
         env:
@@ -119,6 +180,9 @@ jobs:
           TEST_RUNNER_KURN_ASK_EVAL_VARIANTS: ${{ inputs.variants }}
           TEST_RUNNER_KURN_ASK_EVAL_MODEL: ${{ inputs.model }}
           TEST_RUNNER_KURN_ASK_EVAL_JUDGE_MODEL: ${{ inputs.judge_model }}
+          TEST_RUNNER_KURN_ASK_EVAL_GRADING: ${{ inputs.grading }}
+          TEST_RUNNER_KURN_ASK_EVAL_REPLAY_ONLY: ${{ inputs.replay_only && '1' || '' }}
+          TEST_RUNNER_KURN_ASK_EVAL_OUTPUT: ${{ runner.temp }}/ask-eval-records.jsonl
         run: |
           set -o pipefail
           xcodebuild \
@@ -135,7 +199,22 @@ jobs:
         run: |
           {
             echo "## Knowledge Ask evaluation"
+            if [ -s "$RUNNER_TEMP/ask-eval-records.jsonl" ]; then
+              python3 Tools/evaluation/ask_report.py "$RUNNER_TEMP/ask-eval-records.jsonl" || echo "(the report failed; the lines follow)"
+            fi
+            echo
             echo '```'
             grep -hv '\[ask-eval-debug\]' "$RUNNER_TEMP/ask-eval.log" 2>/dev/null | grep -hE '\[ask-eval\]' | sed -E 's/^.*(\[ask-eval\])/\1/' || echo "no measurements"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # The answers are to invented meetings; no key is in them. Kept even when the run was cut off, since that is what a
+      # later run resumes from.
+      - name: Upload the records
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ask-eval-records
+          path: ${{ runner.temp }}/ask-eval-records.jsonl
+          if-no-files-found: ignore
+          retention-days: 90

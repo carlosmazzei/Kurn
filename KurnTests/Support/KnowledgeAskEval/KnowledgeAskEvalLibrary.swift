@@ -53,19 +53,27 @@ final class KnowledgeAskEvalLibrary {
     /// A meeting that already has one is skipped, so a failure part way never pays for the same summary twice. Returns how
     /// many were written by this call.
     @discardableResult
-    func ensureSummaries(llm: any LLMProvider, provider: AIProvider, model: String) async throws -> Int {
+    func ensureSummaries(llm: any LLMProvider, provider: AIProvider, model: String, digest: String = "",
+                         records: KnowledgeAskEvalRecords = .init()) async throws -> Int {
         guard !summarized else { return 0 }
         var written = 0
         let service = SummaryService(resolveProvider: { _, _ in llm })
         let meetings = try context.fetch(FetchDescriptor<Meeting>()).sorted { $0.title < $1.title }
         for meeting in meetings where meeting.summaries.isEmpty {
-            let result = try await service.generate(transcriptText: meeting.assembledContextText(), meetingTitle: meeting.title,
-                                                    provider: provider, model: model, template: .general)
-            context.insert(Summary(meeting: meeting, sections: result.sections, templateName: SummaryTemplate.general.name,
+            let text = meeting.assembledContextText(), title = meeting.title
+            var generated = false
+            let key = KnowledgeAskEvalRecords.key("summary", [provider.id, model, digest, title])
+            let sections = try await records.summary(key) {
+                generated = true
+                return try await service.generate(transcriptText: text, meetingTitle: title, provider: provider, model: model,
+                                                  template: .general).sections
+            }
+            context.insert(Summary(meeting: meeting, sections: sections, templateName: SummaryTemplate.general.name,
                                    provider: provider, model: model))
+            try context.save()
+            guard generated else { continue }
             summaryCalls += 1
             written += 1
-            try context.save()
             // Printed as each one is saved, so a failure on a later meeting still reports what was paid for.
             print("[ask-eval] preparation meeting=\(meeting.title) summaries_written=\(summaryCalls)")
         }

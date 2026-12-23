@@ -1,0 +1,177 @@
+// Inventado. Uma cooperativa de queijo reforma a câmara fria e troca o transporte.
+[language]
+pt-BR
+[summary]
+Uma cooperativa de queijo artesanal reforma a câmara fria e troca de transportadora em quatro reuniões.
+
+[entities]
+camara | project | Reforma da câmara fria | a reforma; a câmara
+rota | project | Nova rota de entregas | a rota
+selo | project | Selo de origem | o selo
+nilza | person | Nilza Barreto | Nilza; dona Nilza
+raul | person | Raul Teixeira | Raul
+ines | person | Inês Quadros | Inês
+davi | person | Davi Sampaio | Davi
+motor | actionItem | Compra do compressor | o compressor; o motor
+planilha | actionItem | Planilha de temperatura | a planilha
+rotulo | actionItem | Rótulo novo | o rótulo
+laudo | actionItem | Laudo da água | o laudo
+transp | decisionThread | Troca de transportadora | a troca de transportadora
+lote | risk | Perda do lote de abril | a perda do lote
+energia | risk | Queda de energia na câmara | a queda de luz
+eletricistas | team | Equipe elétrica | os eletricistas
+pedreiros | team | Equipe de obra | os pedreiros
+ligeiro | organization | Example Transportes Ligeiro | a Ligeiro
+serra | organization | Example Rota da Serra | a Rota da Serra
+loja | initiative | Loja na estrada | a loja
+
+[meeting m1 | 2026-03-10T11:00:00 | internalMeeting]
+Nilza: Bom dia, minha gente. Tem queijo cortado, tem café, vamos ao que interessa.
+Raul: O que interessa é o queijo, então.
+Nilza: Depois. A câmara fria, gente. Ontem ela bateu nove graus de novo.
+#loterisco Inês: Com nove graus a gente pode perder o lote de abril inteiro. Isso pra mim é risco alto.
+Davi: Lote inteiro são quantas peças?
+#pecas Inês: Seiscentas e vinte peças.
+Raul: Nossa Senhora.
+#orc1 Raul: Eu levantei a reforma por cima: uns trinta e dois mil reais, com o compressor novo. É estimativa minha, tá?
+Nilza: Pega três orçamentos direito, Raul.
+#motorraul Raul: Pego. E a compra do compressor fica comigo também, até o dia trinta e um de março.
+#planilhaines Inês: Eu começo uma planilha de temperatura hoje mesmo, medindo três vezes por dia.
+Davi: Eu queria falar da entrega. A Ligeiro atrasou de novo, a loja da capital devolveu quarenta peças.
+#trocadavi Davi: Por mim a gente trocava de transportadora. A Rota da Serra tem caminhão refrigerado.
+#trocaraul Raul: Eu não trocaria agora. Mexer no transporte e na câmara ao mesmo tempo é pedir pra dar errado.
+Nilza: Os dois têm razão, o que não me ajuda em nada. Davi, traz número.
+#laudodavi Davi: Trago. E o laudo da água eu busco na sexta.
+
+[meeting m2 | 2026-03-31T11:00:00 | internalMeeting]
+Nilza: Bom dia. Hoje eu quero sair daqui com coisa decidida.
+#orc2 Raul: Os três orçamentos chegaram. O melhor ficou em vinte e oito mil e quinhentos, com garantia de dois anos.
+#orc2ok Nilza: Então tá aprovado, vinte e oito mil e quinhentos pra reforma.
+Inês: Amém.
+#motordata2 Raul: Só que o compressor tá em falta. O fornecedor promete pro dia dezessete de abril.
+Nilza: Promete ou garante?
+Raul: Promete com muita convicção.
+#eletrica Raul: E a obra parou. A equipe elétrica está segurando a reforma, porque o quadro de luz é antigo e eles querem trocar antes.
+Davi: Não eram os pedreiros?
+#pedreiros Raul: Não, os pedreiros tão esperando também, coitados, sentados na minha varanda.
+#frete Davi: Os números da entrega: a Ligeiro cobra três reais e dez por peça, a Rota da Serra cobra três e sessenta.
+Inês: Cinquenta centavos a mais pra chegar gelado.
+#frete2 Davi: E a Ligeiro atrasou onze entregas em dois meses.
+Nilza: Me deixa pensar até a próxima.
+#laudook Davi: O laudo da água saiu, tudo limpo.
+#lojaideia Inês: Uma ideia, sem compromisso: uma lojinha na beira da estrada, no feriado enche de carro.
+#lojanilza Nilza: Eu gosto, mas agora não. Eu sou contra abrir loja antes da câmara ficar pronta.
+
+[meeting m3 | 2026-04-14T11:00:00 | internalMeeting]
+Nilza: Primeiro a boa ou a ruim?
+Davi: A ruim, sempre.
+#energiarisco Inês: A ruim é minha. No domingo caiu a luz e a câmara ficou quatro horas desligada. Se for uma noite inteira, acabou. Tem que virar risco no papel.
+Nilza: Vira. E a boa?
+#eletricaok Raul: A boa é que os eletricistas trocaram o quadro. Ontem mesmo os pedreiros voltaram.
+#transpok Nilza: E eu decidi o transporte: a partir de maio é a Rota da Serra.
+Raul: Eu perco, mas perco feliz se chegar gelado.
+#rotadata Davi: Então a rota nova começa no dia quatro de maio.
+#rotadep Davi: Mas ela depende da câmara pronta, porque o caminhão deles só carrega queijo a quatro graus.
+Inês: Quatro graus. A gente tá em sete.
+#planilhadavi Inês: Eu vou viajar, então a planilha de temperatura passa pro Davi.
+#planilhadavi2 Davi: Passa. Eu meço, eu anoto, eu sofro.
+#rotuloines Inês: O rótulo novo eu termino antes de ir, dia vinte e quatro de abril.
+#selo1 Nilza: E o selo de origem tá em análise, falta a visita do fiscal.
+
+[meeting m4 | 2026-05-05T11:00:00 | internalMeeting]
+Nilza: Bom dia! Quem quer entrar na câmara de casaco?
+#camaraok Raul: Tá pronta. A reforma terminou na quinta, três graus cravados.
+Davi: Três graus! Eu quase chorei, mas congelou.
+#custofinal Raul: O custo final foi vinte e nove mil e duzentos, setecentos acima, por causa do quadro de luz.
+Nilza: Setecentos eu perdoo.
+#lotesalvo Inês: O lote de abril foi salvo, perdemos só doze peças.
+#geradorok Raul: E o gerador chegou, liga sozinho em dez segundos. A queda de luz não assusta mais.
+#rotaadia Davi: A rota nova atrasou uma semana, o caminhão deles foi pra revisão. Começa no dia onze de maio.
+Nilza: Tudo bem, uma semana a gente aguenta.
+#rotulodone Inês: Rótulo entregue, tá na gráfica.
+#rotulore Nilza: Inês, meu bem, o rótulo vai ter que voltar. Escreveram "queijo" com K.
+Inês: Não acredito.
+Nilza: Com K, Inês. Reabre isso, por favor.
+#selo2 Nilza: Do selo, o fiscal marcou a visita pro dia dois de junho.
+Davi: Eu lavo até o teto.
+
+[facts]
+pecas | lote | reportsMetric | number:620 peças | reported/internalStatusReport | pecas | Seiscentas e vinte peças | seiscentas e vinte; 620
+est | camara | reportsMetric | number:32000 BRL | hypothetical/internalHypothesis | orc1 | uns trinta e dois mil reais
+aprov | camara | reportsMetric | number:28500 BRL | agreed/internalDecision | orc2ok | tá aprovado, vinte e oito mil e quinhentos pra reforma | vinte e oito mil e quinhentos; 28.500; 28500; 28,5 mil
+final | camara | reportsMetric | number:29200 BRL | reported/internalStatusReport | custofinal | O custo final foi vinte e nove mil e duzentos | vinte e nove mil e duzentos; 29.200; 29200; 29,2 mil
+pronta | camara | hasStatus | enum:completed | reported/internalStatusReport | camaraok | A reforma terminou na quinta
+mot | motor | assignedTo | raul | agreed/commitment | motorraul | a compra do compressor fica comigo também | Raul
+m1 | motor | dueOn | date:2026-03-31 | agreed/commitment | motorraul | dia trinta e um de março
+m2 | motor | dueOn | date:2026-04-17 | reported/vendorClaim | motordata2 | dia dezessete de abril
+pl1 | planilha | assignedTo | ines | agreed/commitment | planilhaines | Eu começo uma planilha de temperatura hoje mesmo
+pl2 | planilha | assignedTo | davi | agreed/commitment | planilhadavi2 | Eu meço, eu anoto | Davi
+trpro | davi | proposes | transp | proposed/internalProposal | trocadavi | Por mim a gente trocava de transportadora | Davi
+trcon | raul | opposes | transp | reported/internalStatusReport | trocaraul | Eu não trocaria agora | Raul
+trok | transp | hasStatus | enum:approved | agreed/internalDecision | transpok | a partir de maio é a Rota da Serra
+serrarota | serra | partOf | rota | agreed/internalDecision | transpok | a partir de maio é a Rota da Serra | Rota da Serra
+fl | ligeiro | reportsMetric | number:3.1 BRL | reported/internalStatusReport | frete | a Ligeiro cobra três reais e dez por peça
+fs | serra | reportsMetric | number:3.6 BRL | reported/internalStatusReport | frete | a Rota da Serra cobra três e sessenta
+atrasos | ligeiro | reportsMetric | number:11 atrasos | reported/internalStatusReport | frete2 | a Ligeiro atrasou onze entregas em dois meses | onze; 11
+ele | eletricistas | blocks | camara | reported/internalStatusReport | eletrica | A equipe elétrica está segurando a reforma | elétrica; eletricistas
+r1 | rota | dueOn | date:2026-05-04 | agreed/commitment | rotadata | dia quatro de maio
+r2 | rota | dueOn | date:2026-05-11 | agreed/commitment | rotaadia | dia onze de maio | onze de maio; 11 de maio; 11/05; 11/5; 2026-05-11
+rdep | rota | dependsOn | camara | reported/internalStatusReport | rotadep | ela depende da câmara pronta
+loteid | lote | hasStatus | enum:identified | reported/internalStatusReport | loterisco | a gente pode perder o lote de abril inteiro
+lotefim | lote | hasStatus | enum:closed | reported/internalStatusReport | lotesalvo | O lote de abril foi salvo
+enid | energia | hasStatus | enum:identified | reported/internalStatusReport | energiarisco | Tem que virar risco no papel
+enmit | energia | hasStatus | enum:mitigated | reported/internalStatusReport | geradorok | A queda de luz não assusta mais
+lau | laudo | hasStatus | enum:completed | reported/internalStatusReport | laudook | O laudo da água saiu
+laudono | laudo | assignedTo | davi | agreed/commitment | laudodavi | o laudo da água eu busco na sexta
+rotdue | rotulo | dueOn | date:2026-04-24 | agreed/commitment | rotuloines | dia vinte e quatro de abril
+rotok | rotulo | hasStatus | enum:completed | reported/internalStatusReport | rotulodone | Rótulo entregue
+rotre | rotulo | hasStatus | enum:reopened | agreed/internalDecision | rotulore | o rótulo vai ter que voltar
+lojapro | ines | proposes | loja | proposed/internalProposal | lojaideia | uma lojinha na beira da estrada | Inês
+lojacon | nilza | opposes | loja | reported/internalStatusReport | lojanilza | Eu sou contra abrir loja antes da câmara ficar pronta | Nilza
+visita | selo | dueOn | date:2026-06-02 | reported/externalObservation | selo2 | o fiscal marcou a visita pro dia dois de junho
+
+[traps]
+estim | camara | reportsMetric | number:32000 BRL | orc1 | uns trinta e dois mil reais | Era uma estimativa, não o valor aprovado. | trinta e dois mil; 32 mil; 32.000; 32000
+pedr | pedreiros | blocks | camara | pedreiros | os pedreiros tão esperando também | Os pedreiros estavam esperando, não travando.
+rvelha | rota | dueOn | date:2026-05-04 | rotadata | dia quatro de maio | A rota atrasou uma semana. | quatro de maio; 4 de maio; 04/05; 4/5; 2026-05-04
+rotfim | rotulo | hasStatus | enum:completed | rotulodone | Rótulo entregue | O rótulo voltou por causa do erro.
+
+[questions]
+custo-aprovado | fact | aprov | estim | orc2 | auto | Quanto foi aprovado para a reforma da câmara fria?
+custo-chain | temporal | est; aprov; final | | orc2 | multiHop; budgetChanged | Quanto se estimou para a reforma, quanto foi aprovado e quanto custou no fim?
+custo-final | fact | final | | orc2ok; camaraok | auto; paraphrase | Quanto a gente acabou pagando para consertar a geladeira grande?
+trava | contrast | ele | pedr | eletricaok | | Eram os pedreiros que estavam atrasando a reforma, ou era outra equipe?
+transporte | temporal | trok; serrarota | | trocadavi; frete | | Quem vai fazer as entregas a partir de maio?
+transporte-lados | attribution | trpro; trcon | | | whoSaid | Quem queria mudar de transportadora e quem achava melhor esperar?
+frete | list | fl; fs | | frete2 | | Quanto cada transportadora cobra por peça?
+atrasos | fact | atrasos | | frete | auto; paraphrase | Quantas vezes a Ligeiro entregou fora do prazo?
+rota-data | fact | r2 | rvelha | | auto | Quando começa a rota nova?
+rota-mudou | temporal | r1; r2 | | | multiHop; deadlineMoved | Como mudou a data de início da nova rota de entregas?
+rota-depende | relation | rdep | | | paraphrase | O que precisava ficar pronto antes de o caminhão novo começar a buscar?
+compressor | temporal | m1; m2 | | | multiHop; deadlineMoved | Qual era o prazo do compressor e para quando ficou?
+planilha | temporal | pl1; pl2 | | planilhadavi | multiHop; paraphrase | Quem está anotando a temperatura agora, e quem fazia isso antes?
+rotulo | temporal | rotre | rotfim | | reopened | O rótulo novo está pronto?
+loja | attribution | lojapro; lojacon | | | whoSaid | Quem sugeriu a loja na estrada e quem não quis por enquanto?
+energia | temporal | enmit | | energiarisco | statusChanged; paraphrase | Se acabar a luz de noite, a gente ainda corre perigo?
+lote | temporal | lotefim | | loterisco | statusChanged | O lote de abril foi perdido?
+davi-itens | list | laudono; pl2 | | laudook | aggregation | O que ficou na mão do Davi nesse período?
+selo | fact | visita | | selo1 | | Quando é a visita do fiscal para o selo?
+exportacao | absence | | | | | O que decidimos sobre exportar queijo?
+gerador-preco | absence | | | | unstatedAttribute | Quanto custou o gerador?
+motorista | absence | | | | unstatedAttribute | Qual é o nome do motorista da Rota da Serra?
+// Asked in words the meeting does not use, written before the search they test was changed.
+p-inauguracao | temporal | r2 | rvelha | | auto; deadlineMoved; paraphrase | Quando o novo trajeto de entregas começa a funcionar?
+p-atraso-obra | relation | ele | pedr | | paraphrase | Por culpa de quem a obra da câmara fria não anda?
+p-inspecao | fact | visita | | | paraphrase | Quando vem a inspeção do certificado?
+p-embalagem | temporal | rotre | rotfim | | statusChanged; paraphrase | A embalagem nova está pronta para usar?
+p-varejo | attribution | lojapro; lojacon | | | whoSaid; paraphrase | Quem quer vender direto para o público e quem acha que ainda é cedo?
+p-frete-novo | fact | fs | | | paraphrase | Quanto vamos pagar por unidade para a empresa nova levar os queijos?
+p-perda | temporal | lotefim | | | statusChanged; paraphrase | A produção daquele mês acabou no lixo?
+p-agua | fact | lau | | | paraphrase | Já temos o resultado do exame de potabilidade?
+p-maquina | temporal | m2 | | | deadlineMoved; paraphrase | Até quando a máquina de refrigeração precisa chegar?
+p-prejuizo | fact | pecas | | | auto; paraphrase | Quantos queijos estavam ameaçados?
+relatorio | document | final; pronta; r2; fs | rvelha | | | Escreva um relatório em documento para os cooperados sobre a reforma da câmara e a rota nova: custo, situação, data e preço do frete.
+[followups]
+f-estim | est | | | | Quanto custou a reforma da câmara no final? | Vinte e nove mil e duzentos reais. | E qual era a primeira estimativa?
+f-frete | fl | | | | Quanto a Rota da Serra cobra por peça? | Três reais e sessenta. | E a transportadora antiga?
+f-ela | pl2 | | | ownerChanged | Quem começou a planilha de temperatura? | A Inês. | Ainda é ela que anota?

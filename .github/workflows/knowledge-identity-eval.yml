@@ -89,7 +89,7 @@ jobs:
           CORPUS_SEED: ${{ inputs.corpus_seed }}
         run: |
           python3 Tools/evaluation/synthetic_meetings/generate.py \
-            --out "$RUNNER_TEMP/corpus" --meetings "$CORPUS_MEETINGS" --seed "$CORPUS_SEED"
+            --out "$RUNNER_TEMP/corpus" --meetings "$CORPUS_MEETINGS" --seed "$CORPUS_SEED" --storylines 20
           echo "TEST_RUNNER_KURN_ASK_EVAL_CORPUS=$RUNNER_TEMP/corpus" >> "$GITHUB_ENV"
 
       - name: Run the evaluation

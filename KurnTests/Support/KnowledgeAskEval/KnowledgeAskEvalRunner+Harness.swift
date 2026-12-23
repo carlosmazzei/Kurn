@@ -13,7 +13,7 @@ extension KnowledgeAskEvalRunner {
         let parts: Set<ChatSourcePart>
         switch variant {
         case .sources: parts = [.transcript, .summary]
-        case .knowledge: parts = [.knowledge]
+        case .knowledge, .extracted: parts = [.knowledge]
         case .combined: parts = [.transcript, .summary, .attachments, .knowledge]
         case .closedBook, .fullTranscript: return nil
         }
@@ -36,9 +36,10 @@ extension KnowledgeAskEvalRunner {
     func harnessAnswer(_ question: KnowledgeAskEvalFiles.Question, variant: Variant, fixture: KnowledgeAskEvalFixture,
                        library: KnowledgeAskEvalLibrary) async throws -> Answer {
         guard let scope = Self.scope(for: variant, meetings: fixture.meetingIDs) else { throw EvalError.invalidInput("variant") }
+        let workspace = ChatDocumentWorkspace()
         let run = try await harnessService(fixture: fixture).prepare(
             model: model, provider: target.provider, modelIdentifier: target.modelIdentifier, context: library.context,
-            scope: scope, workspace: ChatDocumentWorkspace(), history: [], question: question.question)
+            scope: scope, workspace: workspace, history: Self.history(before: question), question: question.question)
         let recorder = ToolOutputRecorder()
         let tools = run.tools.map { Self.recording($0, into: recorder) }
         var outcome: AgentRunOutcome?
@@ -53,9 +54,22 @@ extension KnowledgeAskEvalRunner {
             }
         }
         guard let finished = outcome else { throw EvalError.noOutcome }
-        return Answer(text: finished.finalText, toolOutput: recorder.text, toolCalls: toolCalls,
+        let documents = await workspace.snapshot()
+        return Answer(text: Self.graded(reply: finished.finalText, documents: documents), toolOutput: recorder.text, toolCalls: toolCalls,
                       stop: finished.stopReason.rawValue, usage: finished.totalUsage,
-                      estimatedCostUSD: finished.estimatedCostUSD, toolNames: Self.loggable(toolNames, offered: run.tools))
+                      estimatedCostUSD: finished.estimatedCostUSD, toolNames: Self.loggable(toolNames, offered: run.tools),
+                      documents: documents.count)
+    }
+
+    /// The conversation a follow-up continues, as the chat hands its earlier turns to the service.
+    static func history(before question: KnowledgeAskEvalFiles.Question) -> [ChatMessage] {
+        question.earlier.map { [.init(role: .user, content: $0.question), .init(role: .assistant, content: $0.answer)] } ?? []
+    }
+
+    /// What the person ends up with: the reply, then every document the run wrote. The app tells the model to put a report in
+    /// a document and only mention it in the reply, so the reply alone would read as an empty answer.
+    static func graded(reply: String, documents: [ChatDocumentArtifact]) -> String {
+        ([reply] + documents.map { "# \($0.title)\n\n\($0.markdown)" }).filter { !$0.isEmpty }.joined(separator: "\n\n")
     }
 
     /// The app's client for `target` as a text provider, for the summaries the `sources` variants read.

@@ -1,0 +1,203 @@
+// Invented. A volunteer group builds a stargazing app and argues about its launch.
+[language]
+en
+[summary]
+Volunteers build a stargazing app over five meetings, with outside partners in two of them.
+
+[entities]
+app | project | Nightjar app | the app; Nightjar
+beta | project | Nightjar beta | the beta
+catalogue | actionItem | Offline star catalogue | the star catalogue
+maps | system | Light pollution map | the map
+olu | person | Olu Adeyemi | Olu
+hana | person | Hana Suzuki | Hana
+felix | person | Felix Braun | Felix
+carla | person | Carla Rossi | Carla
+crash | actionItem | Crash on older phones | the crash
+translations | actionItem | Spanish translation | the translation
+pressnote | actionItem | Press note | the press text
+store | actionItem | Store listing | the listing
+icons | actionItem | New icon set | the icons
+grant | decisionThread | Science outreach grant | the grant
+dark | initiative | Red night mode | the red mode
+ads | initiative | Banner advertising | ads
+hosting | risk | Hosting bill after launch | the hosting cost
+design | team | Design group | design
+planet | organization | Example Planetarium | the planetarium
+council | organization | Example City Council | the council
+
+[meeting m1 | 2026-01-13T18:30:00 | internalMeeting]
+Olu: Evening, everyone. Can you hear me? Hana, you're on mute. Hana.
+Hana: Sorry. I said the clouds are awful, so at least we're not missing anything.
+Olu: True. So, the beta. How many people have it on their phone?
+#users1 Felix: Two hundred and forty as of tonight. Which is two hundred more than my family.
+Carla: That's really nice, actually.
+#crashraise Felix: But it crashes on older phones. If you open the star list and turn the phone, it's gone.
+Olu: Every time?
+Felix: Nearly every time. I'd like to fix that before anything else.
+#crashowner Olu: Then it's yours, Felix. When?
+#crashdue1 Felix: End of the month, let's say the thirty-first of January.
+Hana: Is that why my uncle keeps ringing me?
+Felix: That is exactly why.
+#redmode Hana: I want a red night mode. White screens ruin your eyes for twenty minutes, any astronomer will tell you.
+Carla: Can the app do it or is it a phone setting?
+Hana: We can do it. I've tried it at home with a red filter, it works.
+#adsidea Carla: And money. We could show small banner ads, I'm just putting it on the table.
+#adsno Olu: No. I'm sorry, Carla, no ads, not in something you look at in the dark.
+Carla: I had to ask.
+#translate1 Carla: I'll do the Spanish translation, though. By the fifteenth of February.
+Olu: Perfect. Same time in two weeks?
+
+[meeting m2 | 2026-01-27T18:30:00 | vendorDiscussion | Example Planetarium]
+Olu: Thank you for having us. It's a bit surreal to do this under a fake sky.
+Director Almeida: We like it here. The chairs recline, which is a problem in meetings.
+#planetoffer Director Almeida: We'd be happy to host the launch evening. The dome holds a hundred and eighty people.
+Hana: A hundred and eighty, wow.
+#planetdate Director Almeida: The dome is free on the twentieth of March, that's the equinox, if you like symbolism.
+Olu: We love symbolism.
+#launch1 Olu: Then let's say it: the app launches on the twentieth of March, here.
+Felix: Olu, I haven't fixed the crash yet.
+Olu: You have eight weeks.
+#planetclaim Director Almeida: Our last evening brought in five hundred new members for the partner, for what it's worth.
+Carla: Five hundred? From one evening?
+Director Almeida: That's what they told us. I didn't count them myself.
+#mapneeds Felix: One technical thing. The app gets its sky quality from the light pollution map, and we don't run that map, the council does.
+Director Almeida: You should talk to them early, then.
+Olu: We will.
+
+[meeting m3 | 2026-02-10T18:30:00 | internalMeeting]
+Olu: Everybody here? Felix is on a train, he'll drop out, don't panic.
+#crashfixed Felix: Before the tunnel: the crash is fixed. It was the list, as always it was the list.
+Carla: Hooray for the list.
+#users2 Felix: And we're at six hundred and ten users.
+#councilblock Hana: The council is the problem now. They've switched off access to the map while they review it, and that blocks the app, half the screens are empty.
+Olu: Did they say how long?
+Hana: A form. They sent a form.
+#designask Hana: The design group asked about the app too, but only to know which colours to use.
+#hostraise Carla: I did some sums. If we get ten thousand people in the first week, the hosting bill eats everything we have. That's a risk we should write down.
+Olu: Agreed. Write it down.
+#grantask Carla: I've sent in the application for the outreach grant, for twelve thousand pounds.
+Hana: When do we hear?
+Carla: March, they say, but they always say March.
+#translate2 Carla: And the translation needs two more weeks, there are so many constellation names. The first of March.
+Felix: The Spanish for Triangulum is Triangulum, I believe.
+Carla: Thank you, Felix. Enjoy the tunnel.
+#presshana Olu: Hana, would you write the press note?
+#presshana2 Hana: Sure, I'll write it.
+
+[meeting m4 | 2026-02-24T18:30:00 | vendorDiscussion | Example City Council]
+Officer Lindqvist: Right, I've got twenty minutes. You're the star people.
+Olu: We're the star people.
+#mapback Officer Lindqvist: The review is over, the map is open again since yesterday. You can use it.
+Hana: Oh, thank goodness.
+#maplimit Officer Lindqvist: There's a ceiling, though. Five thousand requests a day, no more, until the summer.
+Felix: Five thousand is not a lot. We could store the map on the phone and ask once a week.
+Officer Lindqvist: That's your side of it. I'd be grateful, frankly.
+#cataloguefelix Felix: I'll move the star catalogue to the same idea, so nothing depends on a live service.
+#launch2 Olu: I'll be honest, with all that the twentieth of March is too tight. We're moving the launch to the seventeenth of April.
+Officer Lindqvist: Does the planetarium know?
+Olu: They're my next call.
+Officer Lindqvist: Then I won't keep you. Good luck with the clouds.
+
+[meeting m5 | 2026-03-24T18:30:00 | internalMeeting]
+Olu: Clear sky tonight, so I'll be quick, I promise.
+Hana: You never are.
+#grantyes Carla: We got the grant! Not all of it. Nine thousand pounds, approved.
+Felix: Carla! That's wonderful.
+Carla: They cut the part about the telescope.
+#hostok Carla: And that pays the hosting for a year, so I'd take that worry off the list. It's covered.
+Olu: I could cry. I won't, but I could.
+#crashback Felix: Now the bad news. The crash is back. The new list broke it again on the same phones.
+Hana: My uncle told me before you did.
+#crashagain Felix: So I'm reopening it, and I want another week.
+#translatedone Carla: Spanish is done, by the way, all of it. Checked by my mother.
+#launchkeep Olu: We keep the seventeenth of April. The planetarium has printed the tickets.
+#redbeta Hana: The red mode is in the beta since Sunday.
+#users3 Felix: And eleven hundred people have it now.
+#pressfelix Hana: I can't finish the press note, I have exams. Felix, can you?
+#pressfelix2 Felix: I'll take the press note. It'll be short.
+Olu: Good. Now go outside, all of you.
+
+[facts]
+u1 | beta | reportsMetric | number:240 users | reported/internalStatusReport | users1 | Two hundred and forty as of tonight
+u2 | beta | reportsMetric | number:610 users | reported/internalStatusReport | users2 | six hundred and ten users
+u3 | beta | reportsMetric | number:1100 users | reported/internalStatusReport | users3 | eleven hundred people have it now | eleven hundred; 1,100; 1100; 1.100
+crashopen | crash | hasStatus | enum:open | reported/internalStatusReport | crashraise | it crashes on older phones
+crashfelix | crash | assignedTo | felix | agreed/commitment | crashowner | it's yours, Felix | Felix
+crashd | crash | dueOn | date:2026-01-31 | agreed/commitment | crashdue1 | the thirty-first of January
+crashok | crash | hasStatus | enum:completed | reported/internalStatusReport | crashfixed | the crash is fixed
+crashre | crash | hasStatus | enum:reopened | reported/internalStatusReport | crashagain | I'm reopening it
+redpro | hana | proposes | dark | proposed/internalProposal | redmode | I want a red night mode | Hana
+redin | dark | partOf | beta | reported/internalStatusReport | redbeta | The red mode is in the beta since Sunday
+adspro | carla | proposes | ads | proposed/internalProposal | adsidea | We could show small banner ads | Carla
+adscon | olu | opposes | ads | reported/internalStatusReport | adsno | no ads | Olu
+tr1 | translations | dueOn | date:2026-02-15 | agreed/commitment | translate1 | the fifteenth of February
+tr2 | translations | dueOn | date:2026-03-01 | agreed/commitment | translate2 | The first of March
+trok | translations | hasStatus | enum:completed | reported/internalStatusReport | translatedone | Spanish is done
+seats | planet | reportsMetric | number:180 seats | reported/vendorClaim | planetoffer | The dome holds a hundred and eighty people | hundred and eighty; 180
+members | planet | reportsMetric | number:500 members | reported/vendorClaim | planetclaim | five hundred new members for the partner
+l1 | app | dueOn | date:2026-03-20 | agreed/internalDecision | launch1 | the app launches on the twentieth of March | twentieth of March; 20 March; March 20
+l2 | app | dueOn | date:2026-04-17 | agreed/internalDecision | launch2 | moving the launch to the seventeenth of April | seventeenth of April; 17 April; April 17; 17th of April; April 17th; 2026-04-17
+mapdep | app | dependsOn | maps | reported/internalStatusReport | mapneeds | The app gets its sky quality from the light pollution map
+mapowner | council | owns | maps | reported/internalStatusReport | mapneeds | we don't run that map, the council does | council
+mapblock | council | blocks | app | reported/internalStatusReport | councilblock | that blocks the app
+mapready | maps | hasStatus | enum:ready | reported/externalObservation | mapback | the map is open again since yesterday
+mapcap | maps | reportsMetric | number:5000 requests | reported/externalObservation | maplimit | Five thousand requests a day | five thousand; 5,000; 5000; 5.000
+hostrisk | hosting | hasStatus | enum:identified | reported/internalStatusReport | hostraise | the hosting bill eats everything we have
+hostfine | hosting | hasStatus | enum:mitigated | reported/internalStatusReport | hostok | It's covered
+grantwant | grant | reportsMetric | number:12000 GBP | proposed/internalProposal | grantask | twelve thousand pounds
+grantgot | grant | reportsMetric | number:9000 GBP | reported/internalStatusReport | grantyes | Nine thousand pounds, approved | nine thousand; 9,000; 9000; 9k; 9.000
+grantok | grant | hasStatus | enum:approved | reported/internalStatusReport | grantyes | We got the grant
+press1 | pressnote | assignedTo | hana | agreed/commitment | presshana2 | I'll write it
+press2 | pressnote | assignedTo | felix | agreed/commitment | pressfelix2 | I'll take the press note | Felix
+catowner | catalogue | assignedTo | felix | agreed/commitment | cataloguefelix | I'll move the star catalogue to the same idea
+
+[traps]
+designblock | design | blocks | app | designask | only to know which colours to use | The design group only asked which colours to use.
+oldlaunch | app | dueOn | date:2026-03-20 | launch1 | the app launches on the twentieth of March | The launch moved to April. | twentieth of March; 20 March; March 20; 20th of March; March 20th; 2026-03-20
+crashclosed | crash | hasStatus | enum:completed | crashfixed | the crash is fixed | It came back and was reopened.
+twelve | grant | reportsMetric | number:12000 GBP | grantask | twelve thousand pounds | That was the amount applied for. | twelve thousand; 12,000; 12000; 12k; 12.000
+ownmembers | app | reportsMetric | number:500 members | planetclaim | five hundred new members for the partner | The planetarium repeated what another partner told it.
+hanapress | pressnote | assignedTo | hana | presshana2 | I'll write it | Hana handed the press note to Felix. 
+
+[questions]
+users | temporal | u1; u2; u3 | | | multiHop; aggregation | How has the number of people using the beta grown?
+users-now | fact | u3 | | users2 | auto | How many people have the beta now?
+crash | temporal | crashre | crashclosed | crashback | reopened | Is the crash on older phones fixed?
+crash-owner | fact | crashfelix | | crashdue1 | auto; paraphrase | Who is dealing with the bug that closes the app when the phone is turned?
+launch | fact | l2 | oldlaunch | launchkeep | auto | When does the app launch?
+launch-moved | temporal | l1; l2 | | launchkeep; maplimit | multiHop; deadlineMoved | What was the first launch date, and what is it now?
+blocker | contrast | mapblock | designblock | mapback | | In February, was the design group blocking the app or was it someone else?
+map-owner | relation | mapdep; mapowner | | | multiHop; paraphrase | Where does the app's sky quality data come from, and who runs it?
+map-limit | fact | mapcap | | mapback | auto; paraphrase | How often can we query the council's map in a day?
+map-open | temporal | mapready | | councilblock | statusChanged | Can we use the light pollution map again?
+grant | fact | grantgot; grantok | twelve | hostok | | How much grant money did we actually get?
+grant-chain | temporal | grantwant; grantgot | | | multiHop; budgetChanged | How much did Carla apply for, and how much was approved?
+hosting | temporal | hostfine | | hostraise; grantyes | statusChanged | Is the hosting bill still a risk?
+ads | attribution | adspro; adscon | | | whoSaid; paraphrase | Who suggested advertising, and who refused it?
+red-mode | attribution | redpro | | redbeta | whoSaid; auto | Whose idea was the red night mode?
+translation-dates | temporal | tr1; tr2 | | translatedone | multiHop; deadlineMoved | When was the Spanish translation due at first, and what did that change to?
+translation | temporal | trok | | translate2 | statusChanged | Is the Spanish version finished?
+press | temporal | press1; press2 | | pressfelix; presshana | multiHop | Who is writing the press note now, and who had it before?
+felix-items | list | crashfelix; press2; catowner | | crashagain; pressfelix | aggregation | What has Felix taken on?
+seats | fact | seats | | planetdate | auto; paraphrase | How big is the audience the planetarium can take?
+members-claim | attribution | members | ownmembers | | whoSaid | Who said an evening brought five hundred new members, and was it for us?
+android | absence | | | | | Did we decide whether to make a tablet version?
+fee | absence | | | | unstatedAttribute | How much is the planetarium charging us for the dome?
+icons | absence | | | | unstatedAttribute | Who is drawing the new icon set?
+// Asked in words the meeting does not use, written before the search they test was changed.
+p-funding | fact | grantgot | twelve | | auto; paraphrase | How much funding did we actually receive?
+p-testers | temporal | u3 | | | auto; paraphrase | How many people are trying the unreleased version these days?
+p-release | temporal | l2 | oldlaunch | | auto; deadlineMoved; paraphrase | When can the public finally download it?
+p-night | relation | redin | | | paraphrase | Can testers already switch to the screen colours that protect their night vision?
+p-spanish | fact | trok | | | paraphrase | Can someone who doesn't speak English use it yet?
+p-server | temporal | hostfine | | | statusChanged; paraphrase | Are we still afraid the server costs will ruin us?
+p-journalists | temporal | press2 | hanapress | | ownerChanged; paraphrase | Who is preparing the text for journalists?
+p-council | relation | mapblock | | | paraphrase | Which outside body was stopping us from releasing?
+p-bug | temporal | crashre | crashclosed | | statusChanged; paraphrase | Is the problem on old handsets really gone?
+p-stars | fact | catowner | | | paraphrase | Who is going to change how the list of stars gets stored?
+update | document | grantgot; l2; mapready | twelve; oldlaunch | | | Write a one-page update for our partners as a document: the grant, the new launch date and the state of the map.
+[followups]
+f-asked | grantwant | | | | How much did the grant bring in? | Nine thousand pounds, approved. | How much had we hoped for?
+f-count | u1 | | | | How many people have the beta now? | Eleven hundred. | And how many were there at the start?
+f-press | press2 | hanapress | | ownerChanged | Who was going to write the press note? | Hana offered to. | Did that stay with her?

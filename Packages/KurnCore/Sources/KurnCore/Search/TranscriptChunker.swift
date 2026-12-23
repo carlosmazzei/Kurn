@@ -1,6 +1,6 @@
 //
 //  TranscriptChunker.swift
-//  Kurn
+//  KurnCore
 //
 //  Splits a meeting's transcript segments into short, embeddable passages. Pure
 //  value-in / value-out (no SwiftData, no embedder), so the windowing is
@@ -13,39 +13,52 @@
 //
 
 import Foundation
-import KurnCore
 
 /// One embeddable passage: text plus where it sits in the meeting timeline.
-struct TranscriptChunk: Sendable, Equatable {
-    var recordingID: UUID
-    var text: String
+public struct TranscriptChunk: Sendable, Equatable {
+    public var recordingID: UUID
+    public var text: String
     /// Absolute meeting-relative start/end (recording offset already applied).
-    var startTime: TimeInterval
-    var endTime: TimeInterval
+    public var startTime: TimeInterval
+    public var endTime: TimeInterval
     /// The speaker who contributed the most text in this passage.
-    var speakerLabel: String
+    public var speakerLabel: String
+
+    public init(recordingID: UUID, text: String, startTime: TimeInterval, endTime: TimeInterval, speakerLabel: String) {
+        self.recordingID = recordingID
+        self.text = text
+        self.startTime = startTime
+        self.endTime = endTime
+        self.speakerLabel = speakerLabel
+    }
 }
 
-enum TranscriptChunker {
+public enum TranscriptChunker {
     /// One recording's transcript plus its offset from the meeting start, so the
     /// chunker can express passage timestamps on a single continuous timeline.
-    struct Input: Sendable {
-        var recordingID: UUID
-        var offset: TimeInterval
-        var segments: [TranscriptSegment]
+    public struct Input: Sendable {
+        public var recordingID: UUID
+        public var offset: TimeInterval
+        public var segments: [TranscriptSegment]
+
+        public init(recordingID: UUID, offset: TimeInterval, segments: [TranscriptSegment]) {
+            self.recordingID = recordingID
+            self.offset = offset
+            self.segments = segments
+        }
     }
 
     /// Soft ceiling on a passage's character count. A passage flushes once it
     /// reaches this; a single segment longer than the target becomes its own
     /// (oversized) passage rather than being cut mid-sentence.
-    static let targetChars = 500
+    public static let targetChars = 500
     /// A passage shorter than this keeps absorbing the next segment even past a
     /// speaker change, so trailing one-word turns don't become their own chunk.
-    static let minChars = 200
+    public static let minChars = 200
 
     /// Build passages across all of a meeting's recordings, in chronological
     /// order. Empty-text segments are skipped; whitespace is collapsed per line.
-    static func chunk(_ inputs: [Input]) -> [TranscriptChunk] {
+    public static func chunk(_ inputs: [Input]) -> [TranscriptChunk] {
         var chunks: [TranscriptChunk] = []
         for input in inputs {
             chunks.append(contentsOf: chunk(input))

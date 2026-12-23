@@ -47,7 +47,8 @@ public enum ChatSourceTools {
         ]
         var required: [JSONValue] = []
         if name == "search" {
-            properties["query"] = .object(["type": .string("string"), "minLength": .number(1), "maxLength": .number(1000)])
+            properties["query"] = .object(["type": .string("string"), "minLength": .number(1), "maxLength": .number(1000),
+                                           "description": .string(Self.queryDescription)])
             required = [.string("query")]
         } else if name != "list_sources" {
             properties["meetingID"] = .object(["type": .string("string"), "format": .string("uuid")])
@@ -75,6 +76,11 @@ public enum ChatSourceTools {
                              inputSchema: .object(["type": .string("object"), "properties": .object(properties),
                                                    "required": .array(required), "additionalProperties": .bool(false)]))
     }
+
+    /// Shared by the transcript and the knowledge search. A person asks in other words than the meeting used, and the
+    /// lexical half of the search only matches words, so the model is told to write what was probably said.
+    static let queryDescription = "Words the meeting probably used, in the meetings' language, not the question as asked: "
+        + "add synonyms and related terms, and leave out question words. If little is found, search again with other words."
 
     private struct Invalid: LocalizedError {
         let errorDescription: String?

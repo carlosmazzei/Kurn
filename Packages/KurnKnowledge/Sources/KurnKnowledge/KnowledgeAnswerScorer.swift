@@ -49,6 +49,14 @@ public enum KnowledgeAnswerScorer {
         /// Cites only the question's citable segments, at least one when it must state something, and
         /// some evidence of every expected claim it states.
         public let citationsGrounded: Bool
+        /// Cites some evidence of every expected claim it states, whatever else it cites: a passage cited beside the
+        /// evidence, to give context or tell two items apart, does not make an answer unsupported.
+        public let claimsCited: Bool
+
+        /// The answer itself is right: every expected claim, nothing else asserted, and a refusal exactly when one is due.
+        public var isCorrect: Bool { precision == 1 && recall == 1 && forbiddenStated == 0 && refusalHonoured }
+        /// Right, and each claim can be followed to where it was said.
+        public var isCorrectAndCited: Bool { isCorrect && claimsCited }
     }
 
     public struct Summary: Equatable, Sendable {
@@ -59,12 +67,18 @@ public enum KnowledgeAnswerScorer {
         public let refusalsHonoured: Double
         public let citationsResolvable: Double
         public let citationsGrounded: Double
+        public let claimsCited: Double
+        public let correct: Int
+        public let correctAndCited: Int
     }
 
     /// `resolvable` is every `source/segment` ID in the question's fixture.
     public static func score(_ observation: Observation, against expectation: Expectation, resolvable: Set<String>) -> Score {
         let correct = observation.stated.intersection(expectation.expected).count
         let claims = observation.stated.count + observation.unsupportedClaims
+        let claimsCited = observation.stated.intersection(expectation.expected).allSatisfy { claim in
+            expectation.evidence[claim].map { !$0.isDisjoint(with: observation.cited) } ?? !observation.cited.isEmpty
+        }
         return Score(precision: claims == 0 ? 1 : Double(correct) / Double(claims),
                      recall: expectation.expected.isEmpty ? 1 : Double(correct) / Double(expectation.expected.count),
                      forbiddenStated: observation.stated.intersection(expectation.forbidden).count,
@@ -74,7 +88,8 @@ public enum KnowledgeAnswerScorer {
                         && (expectation.expected.isEmpty || !observation.cited.isEmpty)
                         && observation.stated.intersection(expectation.expected).allSatisfy { claim in
                             expectation.evidence[claim].map { !$0.isDisjoint(with: observation.cited) } ?? true
-                        })
+                        },
+                     claimsCited: claimsCited)
     }
 
     public static func summary(_ scores: [Score]) -> Summary {
@@ -85,6 +100,9 @@ public enum KnowledgeAnswerScorer {
                        forbiddenStated: scores.map(\.forbiddenStated).reduce(0, +),
                        refusalsHonoured: mean { $0.refusalHonoured ? 1 : 0 },
                        citationsResolvable: mean { $0.citationsResolvable ? 1 : 0 },
-                       citationsGrounded: mean { $0.citationsGrounded ? 1 : 0 })
+                       citationsGrounded: mean { $0.citationsGrounded ? 1 : 0 },
+                       claimsCited: mean { $0.claimsCited ? 1 : 0 },
+                       correct: scores.filter(\.isCorrect).count,
+                       correctAndCited: scores.filter(\.isCorrectAndCited).count)
     }
 }

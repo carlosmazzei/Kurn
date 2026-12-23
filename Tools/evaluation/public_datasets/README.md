@@ -51,6 +51,19 @@ the minutes AMI contributes.
 | VoxConverse | English | DER | **no**, 4 | `diarizers-community/voxconverse`, `CC BY 4.0`. **1 to 21 speakers per recording** -- by far the widest speaker-count range available freely, which is exactly the pipeline's known failure (VBx collapsing to one speaker, see `SpeakerClusterRefiner`). Off by default because its column layout is a community convention this repo has not yet confirmed against a real fetch; naming it in `corpora` (`--only voxconverse-en`) fetches it anyway, without enabling it for default sweeps. |
 | Common Voice 17.0 (pt) | Portuguese | WER | **no**, 12 | Broad accent coverage, but gated behind an `HF_TOKEN` (see below), so it is off by default to keep a fresh clone runnable with no credentials. |
 
+### QMSum: text only, for Ask's search
+
+`fetch_qmsum.py` is not part of the audio matrix. It fetches [QMSum](https://github.com/Yale-LILY/QMSum) (MIT; Zhong et al.,
+NAACL 2021, [arXiv 2104.05938](https://arxiv.org/abs/2104.05938)) at a pinned commit, checks each file's digest and writes real product,
+academic and committee meetings with their questions and evidence spans in the Ask layout. Nothing of it is committed.
+
+    python3 Tools/evaluation/public_datasets/fetch_qmsum.py --out DIR
+    KURN_ASK_RETRIEVAL=DIR swift test --filter AskRetrieval     # in Packages/KurnKnowledge
+
+`--turns FILE` writes its turns for `synthetic_meetings/generate.py --filler`. LoCoMo (CC BY-NC) was left out for its licence, and
+ELITR-Bench, MeetingQA and MeeQA because no licence could be confirmed. No Portuguese question set over meetings was found, which is why
+half of `ask_corpora` is Portuguese.
+
 ### How the mix is weighted, and why
 
 Every rate is micro-averaged by reference length, so the corpus with the most

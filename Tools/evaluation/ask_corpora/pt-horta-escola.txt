@@ -1,0 +1,145 @@
+// Inventado. Uma escola monta uma horta com os alunos e enfrenta caramujos, seca e burocracia.
+[language]
+pt-BR
+[summary]
+A school builds a vegetable garden with its pupils over four meetings.
+
+[entities]
+horta | project | Horta da escola | a horta
+cisterna | project | Cisterna de chuva | a cisterna
+cerca | actionItem | Cerca da horta | a cerca
+composto | actionItem | Composteira | a composteira
+sementes | actionItem | Compra de sementes | as sementes
+rega | actionItem | Escala de rega nas férias | a escala
+merenda | decisionThread | Verdura da horta na merenda | a verdura na merenda
+galinhas | decisionThread | Galinheiro | as galinhas
+caramujo | risk | Caramujos nos canteiros | os caramujos
+seca | risk | Falta de água em agosto | a seca
+joana | person | Joana Teles | Joana
+beto | person | Beto Amaral | Beto
+silvia | person | Sílvia Rocha | Sílvia
+nadir | person | Nadir Gomes | dona Nadir
+viveiro | organization | Example Viveiro Municipal | o viveiro
+nutri | team | Equipe de nutrição | a nutrição
+manut | team | Equipe de manutenção | a manutenção
+
+[meeting m1 | 2026-04-08T16:00:00 | internalMeeting]
+Joana: Pessoal, as crianças já tão na saída, então a gente tem quarenta minutos de silêncio.
+Beto: Isso é um recorde.
+#verbapede Joana: Da horta: eu pedi três mil e quinhentos reais pra diretoria.
+Sílvia: E a diretoria?
+Joana: Disse que vai ver. Que é o que ela diz sempre.
+#inaug1 Joana: Eu queria plantar com os alunos no dia oito de maio.
+#cercabeto Beto: A cerca eu faço, tenho madeira em casa.
+#sementesilvia Sílvia: As sementes eu compro, o viveiro faz desconto pra escola.
+#galinhapro Beto: Eu ia propor um galinheiro também. As crianças iam adorar.
+#galinhacon Nadir: Eu sou contra galinha. Quem limpa no domingo?
+Beto: A gente faz rodízio.
+Nadir: Rodízio, sei.
+#merendapro Nadir: O que eu proponho é usar a verdura da horta na merenda, isso sim.
+Joana: Isso eu acho lindo. Tem que ver com a nutrição.
+
+[meeting m2 | 2026-04-29T16:00:00 | internalMeeting]
+#verbasai Joana: Saiu o dinheiro. A diretoria liberou dois mil e oitocentos reais.
+Sílvia: Dá pra terra e pra ferramenta.
+#manuttrava Beto: Só que a manutenção está travando a horta, eles não liberam o terreno sem tirar o entulho.
+Joana: Achei que o problema era a nutrição.
+#nutriok Beto: Não, a nutrição já respondeu, por eles tá tudo certo.
+#inaug2 Joana: Então o plantio passa pro dia vinte e dois de maio.
+Sílvia: Eu aviso os pais.
+#sementesok Sílvia: As sementes já tão compradas, alface, couve e cenoura.
+#turmas Joana: Já tem cinco turmas inscritas.
+#compostonadir Nadir: A composteira fica comigo, casca de legume é o que não falta naquela cozinha.
+#secaid Beto: Uma preocupação: em agosto falta água nesse bairro todo ano. Isso é um risco pra horta.
+
+[meeting m3 | 2026-06-10T16:00:00 | internalMeeting]
+Joana: Alguém viu a couve? Tá enorme.
+#plantou Joana: A horta tá plantada, os canteiros ficaram prontos no dia vinte e dois mesmo.
+#caramujoid Sílvia: Mas apareceu caramujo. Se continuar, a gente perde a alface.
+Beto: Eu cato de manhã com o terceiro ano. Eles disputam quem acha mais.
+#cercaok Beto: A cerca tá pronta, pintada pelas crianças. Tem uma tábua roxa.
+#cisternapro Beto: Pra seca eu proponho uma cisterna que pega a chuva do telhado da quadra.
+#cisternapreco Beto: Vi uma de cinco mil litros por mil e novecentos reais.
+#cisternasim Joana: A cisterna tá aprovada, sobrou dinheiro pra isso.
+#merendadepende Nadir: E a verdura na merenda depende do laudo da vigilância, me avisaram ontem.
+#turmas2 Joana: Já são oito turmas agora.
+#escalajoana Joana: A escala de rega nas férias eu monto.
+
+[meeting m4 | 2026-08-05T16:00:00 | internalMeeting]
+Sílvia: Voltamos. Quem engordou nas férias levanta a mão.
+Nadir: Fala por você.
+#cisternaok Beto: A cisterna tá instalada e cheia, choveu na semana certa.
+#secaok Beto: Então a falta de água não preocupa mais.
+#caramujoainda Sílvia: O caramujo continua. Diminuiu, mas eu não dou por resolvido.
+#merendasim Nadir: Chegou o laudo! A verdura na merenda tá aprovada, começa segunda.
+Joana: Dona Nadir, a senhora chorou?
+Nadir: Foi a cebola.
+#colheita Sílvia: Na primeira colheita deu quarenta e seis quilos.
+#galinhafim Joana: Beto, as galinhas a diretoria não quis. Tá recusado.
+Beto: Eu já tinha até nome pra elas.
+#cercareabre Beto: E a cerca eu vou ter que reabrir, o vento derrubou o lado do portão.
+#compostobeto Nadir: Eu vou ficar só na cozinha agora, então o Beto assume a composteira.
+Beto: Com prazer. Quase.
+
+[facts]
+v1 | horta | reportsMetric | number:3500 BRL | proposed/internalProposal | verbapede | três mil e quinhentos reais | três mil e quinhentos; 3.500; 3500
+v2 | horta | reportsMetric | number:2800 BRL | agreed/internalDecision | verbasai | dois mil e oitocentos reais | dois mil e oitocentos; 2.800; 2800
+h1 | horta | dueOn | date:2026-05-08 | proposed/internalProposal | inaug1 | dia oito de maio | oito de maio; 8 de maio; 08/05; 2026-05-08
+h2 | horta | dueOn | date:2026-05-22 | agreed/internalDecision | inaug2 | dia vinte e dois de maio | vinte e dois de maio; 22 de maio; 22/05; 2026-05-22
+hok | horta | hasStatus | enum:completed | reported/internalStatusReport | plantou | A horta tá plantada
+mtrava | manut | blocks | horta | reported/internalStatusReport | manuttrava | a manutenção está travando a horta
+ce1 | cerca | assignedTo | beto | agreed/commitment | cercabeto | A cerca eu faço | Beto
+ce2 | cerca | hasStatus | enum:completed | reported/internalStatusReport | cercaok | A cerca tá pronta
+ce3 | cerca | hasStatus | enum:reopened | reported/internalStatusReport | cercareabre | a cerca eu vou ter que reabrir
+se1 | sementes | assignedTo | silvia | agreed/commitment | sementesilvia | As sementes eu compro | Sílvia
+se2 | sementes | hasStatus | enum:completed | reported/internalStatusReport | sementesok | As sementes já tão compradas
+gpro | beto | proposes | galinhas | proposed/internalProposal | galinhapro | Eu ia propor um galinheiro | Beto
+gcon | nadir | opposes | galinhas | reported/internalStatusReport | galinhacon | Eu sou contra galinha | Nadir
+gnao | galinhas | hasStatus | enum:rejected | agreed/internalDecision | galinhafim | as galinhas a diretoria não quis
+mpro | nadir | proposes | merenda | proposed/internalProposal | merendapro | O que eu proponho é usar a verdura da horta na merenda | Nadir
+mok | merenda | hasStatus | enum:approved | agreed/internalDecision | merendasim | A verdura na merenda tá aprovada
+t5 | horta | reportsMetric | number:5 turmas | reported/internalStatusReport | turmas | cinco turmas inscritas | cinco turmas; 5 turmas
+t8 | horta | reportsMetric | number:8 turmas | reported/internalStatusReport | turmas2 | Já são oito turmas | oito turmas; 8 turmas
+co1 | composto | assignedTo | nadir | agreed/commitment | compostonadir | A composteira fica comigo | Nadir
+co2 | composto | assignedTo | beto | agreed/commitment | compostobeto | o Beto assume a composteira | Beto
+sc1 | seca | hasStatus | enum:identified | reported/internalStatusReport | secaid | em agosto falta água nesse bairro todo ano
+sc2 | seca | hasStatus | enum:mitigated | reported/internalStatusReport | secaok | a falta de água não preocupa mais
+cj1 | caramujo | hasStatus | enum:identified | reported/internalStatusReport | caramujoid | apareceu caramujo
+cj2 | caramujo | hasStatus | enum:open | reported/internalStatusReport | caramujoainda | O caramujo continua
+cipro | beto | proposes | cisterna | proposed/internalProposal | cisternapro | eu proponho uma cisterna | Beto
+cipreco | cisterna | reportsMetric | number:1900 BRL | reported/externalObservation | cisternapreco | mil e novecentos reais | mil e novecentos; 1.900; 1900
+ciok | cisterna | hasStatus | enum:completed | reported/internalStatusReport | cisternaok | A cisterna tá instalada
+colh | horta | reportsMetric | number:46 kg | reported/internalStatusReport | colheita | quarenta e seis quilos | quarenta e seis quilos; 46 quilos; 46 kg
+esc | rega | assignedTo | joana | agreed/commitment | escalajoana | A escala de rega nas férias eu monto | Joana
+[traps]
+pedido35 | horta | reportsMetric | number:3500 BRL | verbapede | três mil e quinhentos reais | Foi o valor pedido, não o liberado. | três mil e quinhentos; 3.500; 3500
+nutritrava | nutri | blocks | horta | nutriok | a nutrição já respondeu | A nutrição não tinha pendência.
+oitomaio | horta | dueOn | date:2026-05-08 | inaug1 | dia oito de maio | A data passou para o dia 22. | oito de maio; 8 de maio; 08/05
+cercafim | cerca | hasStatus | enum:completed | cercaok | A cerca tá pronta | Foi reaberta em agosto.
+carafim | caramujo | hasStatus | enum:mitigated | caramujoainda | Diminuiu, mas eu não dou por resolvido | A Sílvia disse que não está resolvido.
+[questions]
+verba | fact | v2 | pedido35 | | auto | Quanto a diretoria liberou para a horta?
+plantio | temporal | h2 | oitomaio | | auto; deadlineMoved | Para que dia ficou marcado o plantio?
+trava | contrast | mtrava | nutritrava | | | Foi a nutrição que travou a horta ou foi outra equipe?
+galinhas | attribution | gpro; gcon | | | whoSaid | Quem queria as galinhas e quem não queria?
+turmas | temporal | t5; t8 | | | multiHop; aggregation | Como mudou o número de turmas inscritas?
+cerca | temporal | ce3 | cercafim | | reopened | Podemos considerar a cerca terminada?
+composteira | temporal | co1; co2 | | | multiHop; ownerChanged | Quem cuidava da composteira e quem cuida agora?
+caramujo | temporal | cj2 | carafim | | statusChanged | O problema dos caramujos acabou?
+colheita | fact | colh | | | auto | Quantos quilos deu a primeira colheita?
+beto-propos | list | gpro; cipro | | | aggregation | O que o Beto propôs para a horta?
+adubo | absence | | | | unstatedAttribute | Quanto custou a terra adubada?
+visita | absence | | | | | Que dia os pais vão visitar a horta?
+p-almoco | temporal | mok | | | statusChanged; paraphrase | As crianças já podem comer no almoço o que plantaram?
+p-estiagem | temporal | sc2 | | | statusChanged; paraphrase | Ainda corremos o risco de as plantas morrerem de sede?
+p-ferias | fact | esc | | | auto; paraphrase | Quem organizou os turnos de cuidado enquanto não havia aula?
+p-reservatorio | fact | cipreco | | | auto; paraphrase | Qual era o preço do reservatório para guardar chuva?
+p-aves | fact | gnao | | | paraphrase | Vamos criar aves na escola?
+p-restos | temporal | co2 | | | ownerChanged; paraphrase | Com quem fica agora a parte de transformar restos de comida em adubo?
+relatorio | document | v2; hok; t8; colh; mok | pedido35 | | | Faça um relatório da horta para a diretoria em um documento: verba, plantio, turmas, colheita e merenda.
+pendencias | document | ce3; cj2; co2 | cercafim; carafim | | | Crie um documento com o que ainda está pendente na horta depois da reunião de agosto e quem cuida da composteira.
+[followups]
+f-ideia | mpro | | | auto | A verdura da horta vai para a merenda? | Sim, foi aprovada em agosto, depois do laudo. | Quem deu essa ideia?
+f-pedido | v1 | | | auto | Quanto a diretoria liberou para a horta? | Dois mil e oitocentos reais. | E quanto a gente tinha pedido?
+f-outra | gnao | | | | O que o Beto propôs para a horta? | Um galinheiro e uma cisterna para guardar água da chuva. | E a primeira, deu certo?
+f-dele | ce3 | cercafim | | reopened | Quem fez a cerca? | Foi o Beto, com madeira que ele tinha em casa. | E ela continua de pé?

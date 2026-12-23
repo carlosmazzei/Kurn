@@ -1,0 +1,1410 @@
+{
+ "format": "kurn.knowledge-fixture",
+ "version": 1,
+ "id": "pt-assembleia-predio",
+ "language": "pt-BR",
+ "summary": "Synthetic. Residents of a building discuss the roof, the lift and house rules over four assemblies.",
+ "covers": [],
+ "caseSegments": {},
+ "sources": [
+  {
+   "id": "m1",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-02-03T19:30:00Z",
+   "ingestedAt": "2026-02-03T22:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Célia",
+     "startMs": 1200,
+     "endMs": 6400,
+     "text": "Boa noite, gente. Vamos começar que a novela é às nove e meia."
+    },
+    {
+     "id": "s2",
+     "speaker": "Moacir",
+     "startMs": 6750,
+     "endMs": 7650,
+     "text": "Eu gravo."
+    },
+    {
+     "id": "s3",
+     "speaker": "Renata",
+     "startMs": 8000,
+     "endMs": 16400,
+     "text": "Eu começo então. Tem infiltração no quinto andar, a parede do meu quarto tá molhada. Isso é um risco pra fiação."
+    },
+    {
+     "id": "s4",
+     "speaker": "Célia",
+     "startMs": 16750,
+     "endMs": 18750,
+     "text": "É do telhado, não é?"
+    },
+    {
+     "id": "s5",
+     "speaker": "Moacir",
+     "startMs": 19100,
+     "endMs": 23500,
+     "text": "É. Aquele telhado tem a idade do meu filho mais velho."
+    },
+    {
+     "id": "s6",
+     "speaker": "Moacir",
+     "startMs": 23850,
+     "endMs": 28650,
+     "text": "O primeiro orçamento do telhado veio em sessenta e oito mil reais."
+    },
+    {
+     "id": "s7",
+     "speaker": "Tiago",
+     "startMs": 29000,
+     "endMs": 31000,
+     "text": "Sessenta e oito? Com ouro?"
+    },
+    {
+     "id": "s8",
+     "speaker": "Moacir",
+     "startMs": 31350,
+     "endMs": 36550,
+     "text": "Calma. Eu fico responsável pela obra do telhado e peço mais dois orçamentos."
+    },
+    {
+     "id": "s9",
+     "speaker": "Célia",
+     "startMs": 36900,
+     "endMs": 41700,
+     "text": "Pra pagar isso eu proponho uma cota extra, dividida em seis vezes."
+    },
+    {
+     "id": "s10",
+     "speaker": "Tiago",
+     "startMs": 42050,
+     "endMs": 47650,
+     "text": "Eu sou contra cota extra. Tem gente que já não paga nem o normal."
+    },
+    {
+     "id": "s11",
+     "speaker": "Célia",
+     "startMs": 48000,
+     "endMs": 50800,
+     "text": "Pois é, são nove apartamentos atrasados hoje."
+    },
+    {
+     "id": "s12",
+     "speaker": "Renata",
+     "startMs": 51150,
+     "endMs": 52350,
+     "text": "Nove de quantos?"
+    },
+    {
+     "id": "s13",
+     "speaker": "Célia",
+     "startMs": 52700,
+     "endMs": 54300,
+     "text": "De trinta e seis."
+    },
+    {
+     "id": "s14",
+     "speaker": "Renata",
+     "startMs": 54650,
+     "endMs": 57050,
+     "text": "A ata eu escrevo, pode deixar."
+    },
+    {
+     "id": "s15",
+     "speaker": "Moacir",
+     "startMs": 57400,
+     "endMs": 60200,
+     "text": "E o cachorro do trezentos e dois?"
+    },
+    {
+     "id": "s16",
+     "speaker": "Célia",
+     "startMs": 60550,
+     "endMs": 62950,
+     "text": "O cachorro fica pra próxima, Moacir."
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-03-03T19:30:00Z",
+   "ingestedAt": "2026-03-03T22:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Célia",
+     "startMs": 1200,
+     "endMs": 4800,
+     "text": "Hoje eu trouxe bolo pra ver se ninguém briga."
+    },
+    {
+     "id": "s2",
+     "speaker": "Moacir",
+     "startMs": 5150,
+     "endMs": 10750,
+     "text": "Fechei o telhado em cinquenta e quatro mil reais, com garantia de cinco anos."
+    },
+    {
+     "id": "s3",
+     "speaker": "Tiago",
+     "startMs": 11100,
+     "endMs": 12000,
+     "text": "Agora sim."
+    },
+    {
+     "id": "s4",
+     "speaker": "Moacir",
+     "startMs": 12350,
+     "endMs": 16750,
+     "text": "A obra termina no dia trinta de março, se não chover."
+    },
+    {
+     "id": "s5",
+     "speaker": "Célia",
+     "startMs": 17100,
+     "endMs": 21100,
+     "text": "Então a cota extra fica aprovada, nove votos a três."
+    },
+    {
+     "id": "s6",
+     "speaker": "Tiago",
+     "startMs": 21450,
+     "endMs": 24650,
+     "text": "Eu fui um dos três, quero que conste."
+    },
+    {
+     "id": "s7",
+     "speaker": "Renata",
+     "startMs": 25000,
+     "endMs": 29800,
+     "text": "Aproveitando, eu proponho trocar o elevador. Fiquei presa duas vezes em fevereiro."
+    },
+    {
+     "id": "s8",
+     "speaker": "Célia",
+     "startMs": 30150,
+     "endMs": 34950,
+     "text": "Já perguntei. A Vertical cobra cento e vinte mil reais pela troca."
+    },
+    {
+     "id": "s9",
+     "speaker": "Célia",
+     "startMs": 35300,
+     "endMs": 38900,
+     "text": "E a Sobe Bem cobra noventa e oito mil."
+    },
+    {
+     "id": "s10",
+     "speaker": "Moacir",
+     "startMs": 39250,
+     "endMs": 43650,
+     "text": "A Sobe Bem fez o do prédio da minha irmã, funciona."
+    },
+    {
+     "id": "s11",
+     "speaker": "Tiago",
+     "startMs": 44000,
+     "endMs": 50400,
+     "text": "O quadro de luz do térreo tá um perigo, eu troco. Sou eletricista, não vou cobrar."
+    },
+    {
+     "id": "s12",
+     "speaker": "Célia",
+     "startMs": 50750,
+     "endMs": 54350,
+     "text": "Tiago, eu retiro o que eu disse de você."
+    },
+    {
+     "id": "s13",
+     "speaker": "Moacir",
+     "startMs": 54700,
+     "endMs": 59100,
+     "text": "Outra ideia: portaria remota. Eu queria propor da gente estudar isso."
+    },
+    {
+     "id": "s14",
+     "speaker": "Renata",
+     "startMs": 59450,
+     "endMs": 62250,
+     "text": "E o seu Jair vai pra onde?"
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-04-07T19:30:00Z",
+   "ingestedAt": "2026-04-07T22:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Célia",
+     "startMs": 1200,
+     "endMs": 3200,
+     "text": "Cadê o telhado pronto, Moacir?"
+    },
+    {
+     "id": "s2",
+     "speaker": "Moacir",
+     "startMs": 3550,
+     "endMs": 10750,
+     "text": "Quem está travando o telhado é o pessoal do andaime, que não veio montar o lado de trás."
+    },
+    {
+     "id": "s3",
+     "speaker": "Renata",
+     "startMs": 11100,
+     "endMs": 12700,
+     "text": "Não são os pintores?"
+    },
+    {
+     "id": "s4",
+     "speaker": "Moacir",
+     "startMs": 13050,
+     "endMs": 17450,
+     "text": "Os pintores só entram depois, eles tão esperando igual a gente."
+    },
+    {
+     "id": "s5",
+     "speaker": "Moacir",
+     "startMs": 17800,
+     "endMs": 21400,
+     "text": "A data nova é vinte e quatro de abril."
+    },
+    {
+     "id": "s6",
+     "speaker": "Célia",
+     "startMs": 21750,
+     "endMs": 26550,
+     "text": "Sobre a portaria remota, votamos e não passou. O seu Jair fica."
+    },
+    {
+     "id": "s7",
+     "speaker": "Renata",
+     "startMs": 26900,
+     "endMs": 27800,
+     "text": "Ainda bem."
+    },
+    {
+     "id": "s8",
+     "speaker": "Célia",
+     "startMs": 28150,
+     "endMs": 32950,
+     "text": "E o elevador a gente fecha com a Sobe Bem, tá aprovado."
+    },
+    {
+     "id": "s9",
+     "speaker": "Célia",
+     "startMs": 33300,
+     "endMs": 40500,
+     "text": "Só que a troca do elevador depende do quadro de luz novo, senão eles nem ligam a máquina."
+    },
+    {
+     "id": "s10",
+     "speaker": "Tiago",
+     "startMs": 40850,
+     "endMs": 44450,
+     "text": "O quadro eu entrego no dia quinze de maio."
+    },
+    {
+     "id": "s11",
+     "speaker": "Renata",
+     "startMs": 44800,
+     "endMs": 48400,
+     "text": "Eu viajo amanhã, então o Moacir assume a ata."
+    },
+    {
+     "id": "s12",
+     "speaker": "Moacir",
+     "startMs": 48750,
+     "endMs": 50350,
+     "text": "Minha letra é horrível."
+    },
+    {
+     "id": "s13",
+     "speaker": "Renata",
+     "startMs": 50700,
+     "endMs": 51600,
+     "text": "Digita, Moacir."
+    },
+    {
+     "id": "s14",
+     "speaker": "Tiago",
+     "startMs": 51950,
+     "endMs": 55550,
+     "text": "Queria propor o salão liberado até meia-noite aos sábados."
+    },
+    {
+     "id": "s15",
+     "speaker": "Renata",
+     "startMs": 55900,
+     "endMs": 59900,
+     "text": "Eu sou contra, o salão é embaixo do meu quarto."
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "context": "internalMeeting",
+   "organization": null,
+   "recordedAt": "2026-05-19T19:30:00Z",
+   "ingestedAt": "2026-05-19T22:30:00Z",
+   "timezone": "UTC",
+   "segments": [
+    {
+     "id": "s1",
+     "speaker": "Moacir",
+     "startMs": 1200,
+     "endMs": 4400,
+     "text": "O telhado tá pronto, terminou na sexta retrasada."
+    },
+    {
+     "id": "s2",
+     "speaker": "Célia",
+     "startMs": 4750,
+     "endMs": 5950,
+     "text": "Palmas pro Moacir."
+    },
+    {
+     "id": "s3",
+     "speaker": "Renata",
+     "startMs": 6300,
+     "endMs": 10300,
+     "text": "E a parede secou. Pra mim a infiltração tá resolvida."
+    },
+    {
+     "id": "s4",
+     "speaker": "Moacir",
+     "startMs": 10650,
+     "endMs": 16650,
+     "text": "Só que ficou em cinquenta e sete mil reais, teve calha que ninguém tinha visto."
+    },
+    {
+     "id": "s5",
+     "speaker": "Tiago",
+     "startMs": 17000,
+     "endMs": 18600,
+     "text": "Sempre tem uma calha."
+    },
+    {
+     "id": "s6",
+     "speaker": "Tiago",
+     "startMs": 18950,
+     "endMs": 22150,
+     "text": "O quadro de luz tá trocado e testado."
+    },
+    {
+     "id": "s7",
+     "speaker": "Célia",
+     "startMs": 22500,
+     "endMs": 27700,
+     "text": "Então o elevador novo fica pronto no dia trinta e um de julho."
+    },
+    {
+     "id": "s8",
+     "speaker": "Renata",
+     "startMs": 28050,
+     "endMs": 29250,
+     "text": "Até lá, escada."
+    },
+    {
+     "id": "s9",
+     "speaker": "Célia",
+     "startMs": 29600,
+     "endMs": 32800,
+     "text": "Os atrasados caíram de nove pra quatro apartamentos."
+    },
+    {
+     "id": "s10",
+     "speaker": "Renata",
+     "startMs": 33150,
+     "endMs": 40350,
+     "text": "Eu tinha dado a reforma do jardim por encerrada, mas a chuva levou metade, então ela tá reaberta."
+    },
+    {
+     "id": "s11",
+     "speaker": "Moacir",
+     "startMs": 40700,
+     "endMs": 43500,
+     "text": "Foi o cachorro do trezentos e dois."
+    },
+    {
+     "id": "s12",
+     "speaker": "Célia",
+     "startMs": 43850,
+     "endMs": 44750,
+     "text": "Moacir."
+    },
+    {
+     "id": "s13",
+     "speaker": "Célia",
+     "startMs": 45100,
+     "endMs": 50300,
+     "text": "O salão a gente adia pra assembleia de agosto, com mais gente presente."
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "entities": [
+   {
+    "ref": "e1",
+    "kind": "project",
+    "name": "Obra do telhado",
+    "aliases": [
+     "o telhado"
+    ]
+   },
+   {
+    "ref": "e2",
+    "kind": "project",
+    "name": "Troca do elevador",
+    "aliases": [
+     "o elevador"
+    ]
+   },
+   {
+    "ref": "e3",
+    "kind": "actionItem",
+    "name": "Quadro de luz do térreo",
+    "aliases": [
+     "o quadro"
+    ]
+   },
+   {
+    "ref": "e4",
+    "kind": "actionItem",
+    "name": "Ata da assembleia",
+    "aliases": [
+     "a ata"
+    ]
+   },
+   {
+    "ref": "e5",
+    "kind": "actionItem",
+    "name": "Reforma do jardim",
+    "aliases": [
+     "o jardim"
+    ]
+   },
+   {
+    "ref": "e6",
+    "kind": "decisionThread",
+    "name": "Cota extra",
+    "aliases": [
+     "a cota"
+    ]
+   },
+   {
+    "ref": "e7",
+    "kind": "decisionThread",
+    "name": "Portaria remota",
+    "aliases": [
+     "a portaria"
+    ]
+   },
+   {
+    "ref": "e8",
+    "kind": "decisionThread",
+    "name": "Uso do salão até meia-noite",
+    "aliases": [
+     "o salão"
+    ]
+   },
+   {
+    "ref": "e9",
+    "kind": "risk",
+    "name": "Inadimplência",
+    "aliases": [
+     "os atrasos no condomínio"
+    ]
+   },
+   {
+    "ref": "e10",
+    "kind": "risk",
+    "name": "Infiltração no quinto andar",
+    "aliases": [
+     "a infiltração"
+    ]
+   },
+   {
+    "ref": "e11",
+    "kind": "person",
+    "name": "Célia Prado",
+    "aliases": [
+     "Célia"
+    ]
+   },
+   {
+    "ref": "e12",
+    "kind": "person",
+    "name": "Moacir Lins",
+    "aliases": [
+     "Moacir"
+    ]
+   },
+   {
+    "ref": "e13",
+    "kind": "person",
+    "name": "Renata Sá",
+    "aliases": [
+     "Renata"
+    ]
+   },
+   {
+    "ref": "e14",
+    "kind": "person",
+    "name": "Tiago Nunes",
+    "aliases": [
+     "Tiago"
+    ]
+   },
+   {
+    "ref": "e15",
+    "kind": "organization",
+    "name": "Example Vertical Elevadores",
+    "aliases": [
+     "a Vertical"
+    ]
+   },
+   {
+    "ref": "e16",
+    "kind": "organization",
+    "name": "Example Sobe Bem",
+    "aliases": [
+     "a Sobe Bem"
+    ]
+   },
+   {
+    "ref": "e17",
+    "kind": "team",
+    "name": "Equipe de pintura",
+    "aliases": [
+     "os pintores"
+    ]
+   },
+   {
+    "ref": "e18",
+    "kind": "team",
+    "name": "Equipe do andaime",
+    "aliases": [
+     "o pessoal do andaime"
+    ]
+   }
+  ],
+  "assertions": [
+   {
+    "ref": "a1",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "identified"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "Tem infiltração no quinto andar"
+     }
+    ]
+   },
+   {
+    "ref": "a2",
+    "subject": "e10",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "mitigated"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-19",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s3"
+      ],
+      "quote": "a infiltração tá resolvida"
+     }
+    ]
+   },
+   {
+    "ref": "a3",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "68000",
+     "unit": "BRL"
+    },
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-02-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "sessenta e oito mil reais"
+     }
+    ]
+   },
+   {
+    "ref": "a4",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "54000",
+     "unit": "BRL"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-03-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "cinquenta e quatro mil reais"
+     }
+    ]
+   },
+   {
+    "ref": "a5",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "57000",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-19",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "cinquenta e sete mil reais"
+     }
+    ]
+   },
+   {
+    "ref": "a6",
+    "subject": "e1",
+    "predicate": "assignedTo",
+    "object": "e12",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "Eu fico responsável pela obra do telhado"
+     }
+    ]
+   },
+   {
+    "ref": "a7",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-03-30",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-03-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s4"
+      ],
+      "quote": "dia trinta de março"
+     }
+    ]
+   },
+   {
+    "ref": "a8",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-04-24",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "vinte e quatro de abril"
+     }
+    ]
+   },
+   {
+    "ref": "a9",
+    "subject": "e1",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-19",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s1"
+      ],
+      "quote": "O telhado tá pronto"
+     }
+    ]
+   },
+   {
+    "ref": "a10",
+    "subject": "e18",
+    "predicate": "blocks",
+    "object": "e1",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s2"
+      ],
+      "quote": "Quem está travando o telhado é o pessoal do andaime"
+     }
+    ]
+   },
+   {
+    "ref": "a11",
+    "subject": "e11",
+    "predicate": "proposes",
+    "object": "e6",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-02-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "eu proponho uma cota extra"
+     }
+    ]
+   },
+   {
+    "ref": "a12",
+    "subject": "e14",
+    "predicate": "opposes",
+    "object": "e6",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "Eu sou contra cota extra"
+     }
+    ]
+   },
+   {
+    "ref": "a13",
+    "subject": "e6",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "approved"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-03-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s5"
+      ],
+      "quote": "a cota extra fica aprovada"
+     }
+    ]
+   },
+   {
+    "ref": "a14",
+    "subject": "e9",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "9",
+     "unit": "apartamentos"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-02-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "são nove apartamentos atrasados"
+     }
+    ]
+   },
+   {
+    "ref": "a15",
+    "subject": "e9",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "4",
+     "unit": "apartamentos"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-19",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "caíram de nove pra quatro apartamentos"
+     }
+    ]
+   },
+   {
+    "ref": "a16",
+    "subject": "e4",
+    "predicate": "assignedTo",
+    "object": "e13",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-02-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m1",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "A ata eu escrevo"
+     }
+    ]
+   },
+   {
+    "ref": "a17",
+    "subject": "e4",
+    "predicate": "assignedTo",
+    "object": "e12",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "o Moacir assume a ata"
+     }
+    ]
+   },
+   {
+    "ref": "a18",
+    "subject": "e13",
+    "predicate": "proposes",
+    "object": "e2",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-03-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "eu proponho trocar o elevador"
+     }
+    ]
+   },
+   {
+    "ref": "a19",
+    "subject": "e15",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "120000",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-03-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "A Vertical cobra cento e vinte mil reais"
+     }
+    ]
+   },
+   {
+    "ref": "a20",
+    "subject": "e16",
+    "predicate": "reportsMetric",
+    "value": {
+     "type": "number",
+     "value": "98000",
+     "unit": "BRL"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "vendorClaim",
+    "validFrom": "2026-03-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "a Sobe Bem cobra noventa e oito mil"
+     }
+    ]
+   },
+   {
+    "ref": "a21",
+    "subject": "e2",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "approved"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "o elevador a gente fecha com a Sobe Bem, tá aprovado"
+     }
+    ]
+   },
+   {
+    "ref": "a22",
+    "subject": "e16",
+    "predicate": "partOf",
+    "object": "e2",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s8"
+      ],
+      "quote": "o elevador a gente fecha com a Sobe Bem"
+     }
+    ]
+   },
+   {
+    "ref": "a23",
+    "subject": "e2",
+    "predicate": "dependsOn",
+    "object": "e3",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s9"
+      ],
+      "quote": "a troca do elevador depende do quadro de luz novo"
+     }
+    ]
+   },
+   {
+    "ref": "a24",
+    "subject": "e2",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-07-31",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-05-19",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s7"
+      ],
+      "quote": "dia trinta e um de julho"
+     }
+    ]
+   },
+   {
+    "ref": "a25",
+    "subject": "e3",
+    "predicate": "assignedTo",
+    "object": "e14",
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-03-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s11"
+      ],
+      "quote": "eu troco"
+     }
+    ]
+   },
+   {
+    "ref": "a26",
+    "subject": "e3",
+    "predicate": "dueOn",
+    "value": {
+     "type": "date",
+     "value": "2026-05-15",
+     "precision": "day"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "commitment",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "dia quinze de maio"
+     }
+    ]
+   },
+   {
+    "ref": "a27",
+    "subject": "e3",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "completed"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-19",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "O quadro de luz tá trocado"
+     }
+    ]
+   },
+   {
+    "ref": "a28",
+    "subject": "e12",
+    "predicate": "proposes",
+    "object": "e7",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-03-03",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m2",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "Eu queria propor da gente estudar isso"
+     }
+    ]
+   },
+   {
+    "ref": "a29",
+    "subject": "e7",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "rejected"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s6"
+      ],
+      "quote": "votamos e não passou"
+     }
+    ]
+   },
+   {
+    "ref": "a30",
+    "subject": "e14",
+    "predicate": "proposes",
+    "object": "e8",
+    "modality": "proposed",
+    "polarity": "positive",
+    "claimKind": "internalProposal",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s14"
+      ],
+      "quote": "Queria propor o salão liberado até meia-noite"
+     }
+    ]
+   },
+   {
+    "ref": "a31",
+    "subject": "e13",
+    "predicate": "opposes",
+    "object": "e8",
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-04-07",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m3",
+      "segmentIDs": [
+       "s15"
+      ],
+      "quote": "Eu sou contra, o salão é embaixo do meu quarto"
+     }
+    ]
+   },
+   {
+    "ref": "a32",
+    "subject": "e8",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "deferred"
+    },
+    "modality": "agreed",
+    "polarity": "positive",
+    "claimKind": "internalDecision",
+    "validFrom": "2026-05-19",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s13"
+      ],
+      "quote": "O salão a gente adia pra assembleia de agosto"
+     }
+    ]
+   },
+   {
+    "ref": "a33",
+    "subject": "e5",
+    "predicate": "hasStatus",
+    "value": {
+     "type": "enum",
+     "value": "reopened"
+    },
+    "modality": "reported",
+    "polarity": "positive",
+    "claimKind": "internalStatusReport",
+    "validFrom": "2026-05-19",
+    "precision": "day",
+    "evidence": [
+     {
+      "source": "m4",
+      "segmentIDs": [
+       "s10"
+      ],
+      "quote": "ela tá reaberta"
+     }
+    ]
+   }
+  ],
+  "mustNotAssert": [
+   {
+    "segmentIDs": [
+     "s4"
+    ],
+    "source": "m3",
+    "quote": "Os pintores só entram depois",
+    "subject": "e17",
+    "predicate": "blocks",
+    "object": "e1",
+    "reason": "Os pintores também estavam esperando."
+   },
+   {
+    "segmentIDs": [
+     "s4"
+    ],
+    "source": "m2",
+    "quote": "dia trinta de março",
+    "subject": "e1",
+    "predicate": "dueOn",
+    "value": "2026-03-30",
+    "reason": "A data mudou em abril.",
+    "keys": [
+     "trinta de março",
+     "30 de março",
+     "30/03"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s2"
+    ],
+    "source": "m2",
+    "quote": "cinquenta e quatro mil reais",
+    "subject": "e1",
+    "predicate": "reportsMetric",
+    "value": "54000 BRL",
+    "reason": "O valor fechado; no fim custou mais.",
+    "keys": [
+     "cinquenta e quatro mil",
+     "54.000",
+     "54000",
+     "54 mil"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s14"
+    ],
+    "source": "m1",
+    "quote": "A ata eu escrevo",
+    "subject": "e4",
+    "predicate": "assignedTo",
+    "object": "e13",
+    "reason": "O Moacir assumiu.",
+    "keys": [
+     "Renata"
+    ]
+   },
+   {
+    "segmentIDs": [
+     "s10"
+    ],
+    "source": "m4",
+    "quote": "Eu tinha dado a reforma do jardim por encerrada",
+    "subject": "e5",
+    "predicate": "hasStatus",
+    "value": "completed",
+    "reason": "Foi reaberta na mesma fala."
+   }
+  ],
+  "mustNotMerge": []
+ }
+}

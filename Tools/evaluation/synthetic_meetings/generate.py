@@ -35,134 +35,42 @@ import os
 import random
 import sys
 
+import lexicon_en
+import lexicon_pt
+from lexicon_en import DELIVERABLES, FIRST, LAST, PROJECTS, SYSTEMS, UNDISCUSSED  # noqa: F401  (the pools the tests read)
+from storylines import NOISE_PEOPLE, STORYLINE_KINDS, Storylines, name_demand  # noqa: F401
+
 # Part of the corpus ID, so a question ID names the generator that wrote it: the same seed and size give other facts
 # and questions once the generator changes, and results from two versions must never be compared by accident.
-GENERATOR_VERSION = "v5"
+GENERATOR_VERSION = "v6"
 FORMAT_FIXTURE = "kurn.knowledge-fixture"
 FORMAT_QUESTIONS = "kurn.knowledge-questions"
 WORDS_PER_MINUTE = 135  # conversational pace, used to size a meeting from its length
 SEGMENT_GAP_MS = 400
 SPEAKER_TURN_SEGMENTS = (2, 6)
+DEFAULT_NOISE = 6
+LEXICONS = {"en": lexicon_en, "pt": lexicon_pt}
 
-FIRST = ["Maria", "Lee", "Sam", "Priya", "Jordan", "Alex", "Noor", "Carlos", "Mei", "Tomas", "Ingrid", "Kofi",
-         "Hana", "Diego", "Aisha", "Pavel", "Lucia", "Ravi", "Elena", "Omar", "Sven", "Yara", "Felix", "Nadia"]
-LAST = ["Santos", "Park", "Okafor", "Novak", "Haddad", "Lindqvist", "Moreno", "Tanaka", "Ibrahim", "Costa",
-        "Petrov", "Almeida", "Brandt", "Chen", "Duarte", "Eriksen", "Fofana", "Garcia", "Horvat", "Iyer"]
-_PROJECT_WORDS = ["Kestrel", "Marlin", "Juniper", "Falcon", "Orchid", "Granite", "Beacon", "Willow", "Cobalt", "Saffron",
-                  "Harbor", "Lantern", "Summit", "Tundra", "Aspen", "Basalt", "Cedar", "Delta", "Ember", "Fjord", "Glacier",
-                  "Heron", "Indigo", "Jasper", "Koala", "Lagoon", "Meadow", "Nimbus", "Onyx", "Pebble", "Quartz", "Raven",
-                  "Sequoia", "Thistle", "Umber", "Vesper", "Wren", "Yarrow", "Zephyr", "Amber"]
-# Always two words, so no project's name is a part of another's ("Project Amber" inside "Project Amber Kestrel").
-PROJECTS = [f"{first} {second}" for first in _PROJECT_WORDS[:20] for second in _PROJECT_WORDS[20:]]
-TEAMS = ["Data Platform", "Security", "Infrastructure", "Finance", "Applied AI", "Enterprise Architecture",
-         "Vendor Management", "Analytics"]
-LOOKALIKES = {
-    "vendor contract review": "vendor contract renewal", "data retention policy": "data retention schedule",
-    "model evaluation report": "model evaluation plan", "cloud cost forecast": "cloud cost review",
-    "access review": "access request", "platform roadmap": "platform runbook",
-    "incident postmortem": "incident playbook", "architecture decision record": "architecture review",
-    "training data audit": "training data catalog", "service catalog update": "service catalog export",
-    "capacity plan": "capacity report", "security exception log": "security exception policy",
-    "feature store migration plan": "feature store migration report", "prompt library review": "prompt library index",
-    "licence true-up": "licence inventory", "disaster recovery test": "disaster recovery drill",
-    "data quality scorecard": "data quality charter", "vendor risk assessment": "vendor risk register",
-    "onboarding guide": "onboarding checklist", "observability roadmap": "observability handbook",
-}
-# Each name also exists with a qualifier, so a corpus can grow past the base pools (every deliverable, system and project is
-# reserved once per corpus) without a name ever reading like another's.
-# A name is never a part of another: a qualified deliverable is always qualified, and a system's article comes first.
-QUALIFIERS = ["EMEA ", "APAC ", "Americas ", "Nordic "]
-LOOKALIKES = {q + name: q + other for q in QUALIFIERS for name, other in LOOKALIKES.items()}
-DELIVERABLES = list(LOOKALIKES)
-_BASE_SYSTEMS = ["reporting warehouse", "feature store", "identity service", "batch scheduler", "document search index",
-                 "billing ledger", "metrics store", "notification service", "model registry", "ticketing system",
-                 "event bus", "secrets vault", "build farm", "log archive", "customer profile service",
-                 "scheduling engine"]
-SYSTEMS = [f"the {q}{name}" for q in [""] + QUALIFIERS for name in _BASE_SYSTEMS]
-VENDORS = ["Example Cloud", "Example Compute", "Example Datalake", "Example Models"]
-# Topics no meeting discusses: the corpus never mentions them, so a question about one must be declined.
-UNDISCUSSED = ["the office relocation", "the quantum computing pilot", "the company-wide hackathon",
-               "the open source licensing audit", "the satellite connectivity trial"]
-
-# Generic discussion. No proper nouns, no figures, no dates and no decision wording, so that the planted facts are
-# the only facts a meeting holds. Four clusters, after the topics a technology leadership group talks about.
-FILLER = {
-    "data": [
-        "We keep finding that the quality of the source data matters more than the tooling on top of it.",
-        "Ownership of each dataset has to be written down, otherwise nobody feels responsible when it drifts.",
-        "The pipelines are reliable most days, but the failures we do have are hard to trace to a cause.",
-        "I would like the analysts to spend less time reconciling numbers and more time using them.",
-        "Lineage is the part people ask about first when a dashboard disagrees with a report.",
-        "A shared vocabulary for customers and accounts would remove a surprising amount of rework.",
-        "Access to data should be easy for the people who need it and boring for everyone else.",
-        "Most of our storage growth comes from copies nobody remembers making.",
-        "The best data products I have seen had a named consumer from the very first week.",
-        "Metadata is only useful when somebody keeps it honest, and that is a staffing question.",
-    ],
-    "ai": [
-        "The interesting question is where a model changes the work and where it only changes the demo.",
-        "Evaluation has to come before rollout, and it has to use cases that look like our real ones.",
-        "People trust an assistant that says when it does not know, much more than one that always sounds sure.",
-        "We should measure the time saved honestly, including the time spent checking the output.",
-        "Prompt changes behave like code changes, so they deserve review and a way to roll them back.",
-        "The risk is less the model than the data we quietly let it see.",
-        "A small model that we understand often beats a large one that we only rent.",
-        "Adoption follows the teams that share what worked, not the ones that publish a policy.",
-        "Latency and cost per request decide more use cases than raw accuracy does.",
-        "Every pilot should end with a written account of what we learned, even when it goes nowhere.",
-    ],
-    "budget": [
-        "The spending pattern this year is lumpy, with most of it landing in the last few weeks of a quarter.",
-        "I would rather fund fewer things properly than many things halfway.",
-        "Cloud costs are easy to start and surprisingly hard to attribute afterwards.",
-        "The finance partners want forecasts they can defend, not forecasts that happen to be optimistic.",
-        "Renewals deserve the same scrutiny as new purchases, and they rarely get it.",
-        "Headcount and licences are the two lines that grow without anyone deciding they should.",
-        "We should be able to say what we would stop doing if the envelope shrank.",
-        "A contingency that everyone knows about tends to get spent.",
-        "Unit costs are a better conversation than totals, because they show what a change actually bought.",
-        "Quarterly reviews help only if the numbers arrive before the meeting and not during it.",
-    ],
-    "management": [
-        "Our teams are strongest when the boundaries between them are clear and the handovers are written.",
-        "I keep coming back to how little time managers have for the actual work of managing.",
-        "Incidents teach us more than planning sessions, provided we write them up while they are fresh.",
-        "Hiring slowly and onboarding well has paid for itself every time we tried it.",
-        "A roadmap is a statement of intent, and people should be allowed to change it when the facts change.",
-        "Dependencies between teams are the real schedule, whatever the plan says.",
-        "Standards help when they remove a decision and hurt when they add a form.",
-        "Senior engineers spend a lot of their value on explaining, and we do not always count that.",
-        "The vendors we rely on should feel like part of the team, with the same expectations on both sides.",
-        "Engineering leaders get judged on outcomes, but they can only steer the habits that lead to them.",
-    ],
-}
-BRIDGES = [
-    "That connects to something we raised earlier.", "I think we should come back to that.",
-    "Right, and that is the part I find hardest to explain to others.", "Fair point.", "Let me think about how to phrase it.",
-    "Can I add a perspective from my side?", "That matches what I have seen in practice.",
-    "I would be careful with that assumption.", "Good, let us keep going.", "Yes, that is roughly where I landed too.",
-]
-MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November",
-          "December"]
-
-
-class Corpus:
+class Corpus(Storylines):
     """The meetings, the golden entities and assertions, the tempting claims and the questions, built together."""
 
-    def __init__(self, seed, meetings, storylines, max_speakers, min_minutes, max_minutes):
+    def __init__(self, seed, meetings, storylines, max_speakers, min_minutes, max_minutes, language="en",
+                 noise=DEFAULT_NOISE, filler=None, name=None):
         self.rng = random.Random(seed)
+        self.words = LEXICONS[language]
+        self.filler = filler
         self.seed = seed
-        self.id = f"synthetic-{GENERATOR_VERSION}-s{seed}-m{meetings}"
+        self.id = name or f"synthetic-{GENERATOR_VERSION}-s{seed}-m{meetings}"
         self.entities = []
         self.assertions = []
         self.forbidden = []
         self.questions = []
         self.meetings = []
-        self.plants = {}  # (meeting index) -> [(segment text, plant key)]
         self.used_names = set()
         self.teams = {}
-        self.reserved = set()  # deliverables and systems, each used by one storyline only
+        self.reserved = set()  # deliverables, systems and the like, each used by one storyline only
         self.entities_by_ref = {}
+        self.articles = {}  # entity ref -> the article its name is said with (Portuguese)
         self.mentions = []  # ground truth: one row per planted entity mention
         self._pending_mentions = []  # surfaced names of the segment being written
         self._first_mentions = set()  # entity refs already named once in the corpus
@@ -172,15 +80,14 @@ class Corpus:
             held = start + datetime.timedelta(days=7 * index + self.rng.randint(0, 2))
             self.meetings.append({
                 "index": index, "id": f"m{index + 1}", "minutes": minutes, "date": held,
-                "speakers": self.rng.randint(3, max_speakers), "topic": self.rng.choice(list(FILLER)),
+                "speakers": self.rng.randint(3, max_speakers), "topic": self.rng.choice(list(self.words.FILLER)),
                 "segments": [], "planted": [],
             })
-        self.max_speakers = max_speakers
-        kinds = STORYLINE_KINDS
         for number in range(storylines):
-            getattr(self, "plant_" + kinds[number % len(kinds)])(number)
+            getattr(self, "plant_" + STORYLINE_KINDS[number % len(STORYLINE_KINDS)])(number)
         self.plant_echoes()
-        self.plant_absence()
+        self.plant_noise(noise)
+        self.plant_absence(max(1, storylines // 6))
 
     # MARK: names, entities and assertions
 
@@ -204,18 +111,37 @@ class Corpus:
     def person(self):
         return self.fresh(lambda: f"{self.rng.choice(FIRST)} {self.rng.choice(LAST)}")
 
+    def human(self):
+        name = self.person()
+        return self.entity("person", name, [name.split()[0]])
+
+    def deliverable(self):
+        """A deliverable and its look-alike, both reserved."""
+        item = self.reserve(self.words.DELIVERABLES)[0]
+        twin = self.words.LOOKALIKES[item]
+        self.reserved.add(twin)
+        return item, twin
+
+    def name(self, ref):
+        return self.entities_by_ref[ref]["name"]
+
     def project(self):
-        return self.fresh(lambda: f"Project {self.rng.choice(PROJECTS)}")
+        return self.fresh(lambda: self.words.project_name(self.rng.choice(PROJECTS)))
 
     def team(self, name):
         """One entity per team, however many storylines name it."""
-        key = f"{name} team"
+        key = self.words.team_name(name)
         if key not in self.teams:
             self.teams[key] = self.entity("team", key)
         return self.teams[key]
 
     def entity(self, kind, name, aliases=()):
         ref = f"e{len(self.entities) + 1}"
+        if kind in ("actionItem", "initiative"):
+            if self.words.LANGUAGE == "en":
+                name = sentence_case(name)
+            else:
+                self.articles[ref], name = name.split(" ", 1)
         item = {"ref": ref, "kind": kind, "name": name, "aliases": list(aliases)}
         self.entities.append(item)
         self.entities_by_ref[ref] = item
@@ -227,12 +153,15 @@ class Corpus:
         """How an entity's name is said again once introduced. Deliverables and systems are never shortened:
         their look-alikes are the trap the corpus already plants."""
         name, kind = entity["name"], entity["kind"]
-        if kind == "project" and name.startswith("Project "):
-            short = name[len("Project "):]
-            return [short, f"the {short} project"]
-        if kind == "team" and name.endswith(" team"):
-            return [name[:-len(" team")], f"the {name}"]
+        if kind == "project":
+            return self.words.project_aliases(self.short(ref=entity["ref"]))
+        if kind == "team":
+            return self.words.team_aliases(next(t for t in self.words.TEAMS if self.words.team_name(t) == name))
         return []
+
+    def short(self, ref):
+        """A project's name without the word "Project"."""
+        return self.name(ref).split(" ", 1)[1]
 
     def misspell(self, name):
         """One word of at least six letters loses an interior letter or swaps two adjacent interior ones —
@@ -287,6 +216,11 @@ class Corpus:
         self._pending_mentions.append(mention)
         return surface
 
+    def said(self, ref, meeting):
+        """The entity as a sentence names it, with its article where the language needs one."""
+        surface = self.surface(ref, meeting)
+        return f"{self.articles[ref]} {surface}" if ref in self.articles else surface
+
     def assertion(self, subject, predicate, evidence, *, obj=None, value=None, modality, claim, valid_from,
                   polarity="positive", precision="day"):
         ref = f"a{len(self.assertions) + 1}"
@@ -300,23 +234,43 @@ class Corpus:
         self.assertions.append(item)
         return ref
 
-    def tempt(self, evidence, subject, predicate, reason, *, obj=None, value=None):
+    def tempt(self, evidence, subject, predicate, reason, *, obj=None, value=None, keys=()):
         item = {"segmentIDs": evidence["segmentIDs"], "source": evidence["source"], "quote": evidence["quote"],
                 "subject": subject, "predicate": predicate, "reason": reason}
         if obj is not None:
             item["object"] = obj
         if value is not None:
             item["value"] = value
+        if keys:
+            item["keys"] = list(keys)
         self.forbidden.append(item)
         return len(self.forbidden) - 1
 
-    def question(self, qid, kind, text, expected, forbidden, citable, *, refuse=False, traits=None, hops=None):
-        item = {"id": qid, "fixture": self.id, "language": "en", "kind": kind, "question": text, "expected": expected,
-                "forbidden": forbidden, "mustRefuse": refuse, "citable": citable}
+    def ask(self, template, n, kind, expected, forbidden, story, *, refuse=False, traits=(), hops=None, keys=None,
+            **fields):
+        """One question in one of its wordings. `fields` are entity refs or plain text; `{a_short}` is a project's name
+        without the word "Project", which is what makes a paraphrase miss the exact name."""
+        wordings = self.words.ASK[template]
+        pick = self.rng.randrange(len(wordings))
+        values = {}
+        for field, value in fields.items():
+            ref = value if value in self.entities_by_ref else None
+            name = self.name(ref) if ref else value
+            if ref and field == "item":
+                name = f"{self.articles[ref]} {name}" if ref in self.articles else name[:1].lower() + name[1:]
+            values[field] = name
+            if ref and self.entities_by_ref[ref]["kind"] == "project":
+                values[f"{field}_short"] = self.short(ref)
+        item = {"id": f"{self.id}-{template}-{n}", "fixture": self.id, "language": self.words.LANGUAGE, "kind": kind,
+                "question": sentence_case(wordings[pick].format(**values)), "expected": expected, "forbidden": forbidden,
+                "mustRefuse": refuse, "citable": story}
+        traits = list(traits) + (["paraphrase"] if pick else [])
         if traits:
             item["traits"] = traits
         if hops:
             item["hops"] = hops
+        if keys:
+            item["answerKeys"] = keys
         self.questions.append(item)
 
     # MARK: planting
@@ -342,180 +296,54 @@ class Corpus:
         self.meetings[meeting]["planted"].append((text, evidence))
         return evidence
 
+    def say(self, meeting, key, **fields):
+        text, quote = self.words.SAY[key]
+        return self.plant(meeting, sentence_case(text.format(**fields)), quote.format(**fields))
+
     def day(self, meeting):
         return self.meetings[meeting]["date"].isoformat()
 
-    def spoken(self, date):
-        return f"{MONTHS[date.month - 1]} {date.day}"
-
-    def plant_budget(self, n):
-        project, other = self.project(), self.project()
-        first, second, third = self.plan(3)
-        proposed = self.rng.choice(range(200, 900, 50))
-        approved = proposed - self.rng.choice([50, 100, 150])
-        lookalike = approved + self.rng.choice([-50, 50])
-        a = self.entity("project", project)
-        b = self.entity("project", other)
-        thread = self.entity("decisionThread", f"Budget for {project}")
-        proposal = self.plant(first, f"For the budget of {self.surface(a, first)} we propose {proposed} thousand dollars.",
-                              f"we propose {proposed} thousand dollars")
-        said = self.surface(a, second)
-        decision = self.plant(second, f"We approve the budget for {said} at {approved} thousand dollars.",
-                              f"We approve the budget for {said}")
-        amount = self.plant(second, f"The budget for {self.surface(a, second)} is {approved} thousand dollars.",
-                            f"{approved} thousand dollars")
-        distractor = self.plant(third, f"The budget for {self.surface(b, third)} is {lookalike} thousand dollars.",
-                                f"{lookalike} thousand dollars")
-        self.assertion(thread, "hasStatus", proposal, value={"type": "enum", "value": "proposed"},
-                       modality="proposed", claim="internalProposal", valid_from=self.day(first))
-        proposed_ref = self.assertion(a, "reportsMetric", proposal, modality="proposed", claim="internalProposal",
-                                      value={"type": "number", "value": str(proposed * 1000), "unit": "USD"},
-                                      valid_from=self.day(first))
-        approved_ref = self.assertion(thread, "hasStatus", decision, value={"type": "enum", "value": "approved"},
-                                      modality="agreed", claim="internalDecision", valid_from=self.day(second))
-        amount_ref = self.assertion(a, "reportsMetric", amount, modality="reported", claim="internalStatusReport",
-                                    value={"type": "number", "value": str(approved * 1000), "unit": "USD"},
-                                    valid_from=self.day(second))
-        # The thread is the project's budget decision: without this edge the two are separate components and a
-        # question about both is an island whatever the extraction (found by the v3 seed-7 run).
-        self.assertion(thread, "partOf", decision, obj=a, modality="agreed", claim="internalDecision",
-                       valid_from=self.day(second))
-        wrong = self.tempt(proposal, a, "reportsMetric", "That amount was only proposed; the approved one is different.",
-                           value=f"{proposed * 1000} USD")
-        near = self.tempt(distractor, a, "reportsMetric", f"That amount is the budget of {other}, a different project.",
-                          value=f"{lookalike * 1000} USD")
-        self.question(f"{self.id}-budget-{n}", "fact", f"How much budget was approved for {project}?",
-                      [approved_ref, amount_ref], [wrong, near], [ref(decision), ref(amount)])
-        self.question(f"{self.id}-budget-chain-{n}", "temporal",
-                      f"What was first proposed for the budget of {project}, and what was approved in the end?",
-                      [proposed_ref, approved_ref, amount_ref], [near],
-                      [ref(proposal), ref(decision), ref(amount)], traits=["multiHop", "budgetChanged"], hops=3)
-
-    def plant_deadline(self, n):
-        item = self.reserve(DELIVERABLES)[0]
-        lookalike = LOOKALIKES[item]
-        self.reserved.add(lookalike)
-        first_owner, second_owner = self.person(), self.person()
-        steps = self.plan(3)
-        base = self.meetings[steps[0]]["date"]
-        due = [base + datetime.timedelta(days=14), base + datetime.timedelta(days=35), base + datetime.timedelta(days=60)]
-        other_due = base + datetime.timedelta(days=20)
-        task = self.entity("actionItem", f"{item[0].upper()}{item[1:]}")
-        twin = self.entity("actionItem", f"{lookalike[0].upper()}{lookalike[1:]}")
-        o1 = self.entity("person", first_owner, [first_owner.split()[0]])
-        o2 = self.entity("person", second_owner, [second_owner.split()[0]])
-        owner, deliverable = self.surface(o1, steps[0]), self.surface(task, steps[0])
-        start = self.plant(steps[0], f"{owner} will deliver the {deliverable} by {self.spoken(due[0])}.",
-                           f"{owner} will deliver the {deliverable} by {self.spoken(due[0])}")
-        deliverable = self.surface(task, steps[1])
-        move = self.plant(steps[1], f"The date for the {deliverable} moves to {self.spoken(due[1])}.",
-                          f"The date for the {deliverable} moves to {self.spoken(due[1])}")
-        owner, former, deliverable = (self.surface(o2, steps[2]), self.surface(o1, steps[2]),
-                                      self.surface(task, steps[2]))
-        hand = self.plant(steps[2], f"{owner} takes over the {deliverable} from {former}, and the date is now "
-                          f"{self.spoken(due[2])}.", f"{owner} takes over the {deliverable} from {former}")
-        deliverable = self.surface(task, steps[2])
-        new_date = self.plant(steps[2], f"For the {deliverable} the new date is {self.spoken(due[2])}.",
-                              f"the new date is {self.spoken(due[2])}")
-        spare = self.spare(steps)
-        twin_said = self.surface(twin, spare)
-        twin_line = self.plant(spare, f"The {twin_said} is due on {self.spoken(other_due)}.",
-                               f"The {twin_said} is due on {self.spoken(other_due)}")
-        date = lambda d: {"type": "date", "value": d.isoformat(), "precision": "day"}
-        owner1 = self.assertion(task, "assignedTo", start, obj=o1, modality="agreed", claim="commitment",
-                                valid_from=self.day(steps[0]))
-        due1 = self.assertion(task, "dueOn", start, value=date(due[0]), modality="agreed", claim="commitment",
-                              valid_from=self.day(steps[0]))
-        due2 = self.assertion(task, "dueOn", move, value=date(due[1]), modality="agreed", claim="commitment",
-                              valid_from=self.day(steps[1]))
-        owner2 = self.assertion(task, "assignedTo", hand, obj=o2, modality="agreed", claim="commitment",
-                                valid_from=self.day(steps[2]))
-        due3 = self.assertion(task, "dueOn", new_date, value=date(due[2]), modality="agreed", claim="commitment",
-                              valid_from=self.day(steps[2]))
-        near = self.tempt(twin_line, task, "dueOn", f"That date belongs to the {lookalike}, a different item.",
-                          value=other_due.isoformat())
-        stale = self.tempt(start, task, "dueOn", "The first date; it moved twice afterwards.", value=due[0].isoformat())
-        self.question(f"{self.id}-due-now-{n}", "temporal",
-                      f"When is the {item} due now, and when was it first due?", [due1, due3], [near],
-                      [ref(start), ref(new_date)], traits=["multiHop", "deadlineMoved"], hops=2)
-        self.question(f"{self.id}-due-moves-{n}", "temporal",
-                      f"How did the date of the {item} change, from the first one to the current one?",
-                      [due1, due2, due3], [near], [ref(start), ref(move), ref(new_date)],
-                      traits=["multiHop", "deadlineMoved"], hops=3)
-        self.question(f"{self.id}-owner-now-{n}", "temporal", f"Who owns the {item} now, and who had it before?",
-                      [owner1, owner2], [near], [ref(start), ref(hand)], traits=["multiHop"], hops=2)
-        self.question(f"{self.id}-due-latest-{n}", "fact", f"What is the current date of the {item}?", [due3],
-                      [stale, near], [ref(new_date)])
-
-    def plant_blocker(self, n):
-        project = self.project()
-        blocker, asker = self.rng.sample(TEAMS, 2)
-        first, second = self.plan(2)
-        p = self.entity("project", project)
-        t1 = self.team(blocker)
-        t2 = self.team(asker)
-        said_team, said_project = self.surface(t1, first, capital=True), self.surface(p, first)
-        block = self.plant(first, f"{said_team} is blocking {said_project} until the access review closes.",
-                           f"{said_team} is blocking {said_project}")
-        said_team, said_project = self.surface(t2, second, capital=True), self.surface(p, second)
-        ask = self.plant(second, f"{said_team} asked how {said_project} is going.",
-                         f"{said_team} asked how {said_project} is going")
-        blocks = self.assertion(t1, "blocks", block, obj=p, modality="reported", claim="internalStatusReport",
-                                valid_from=self.day(first))
-        asked = self.tempt(ask, t2, "blocks", f"The {asker} team only asked about it; nobody said it blocks anything.",
-                           obj=p)
-        self.question(f"{self.id}-blocker-{n}", "fact", f"Which team is blocking {project}?", [blocks], [asked],
-                      [ref(block)])
-        self.question(f"{self.id}-blocker-asker-{n}", "absence", f"Is the {asker} team blocking {project}?", [], [asked],
-                      [ref(ask)], refuse=True)
-
-    def plant_rejection(self, n):
-        system, other = self.reserve(SYSTEMS, 2)
-        vendor = self.rng.choice(VENDORS)
-        first, second = self.plan(2)
-        rejected = self.entity("decisionThread", f"Migration of {system} to {vendor}")
-        done = self.entity("decisionThread", f"Migration of {other} to {vendor}")
-        no = self.plant(first, f"We decided not to migrate {system} to {vendor}.", f"We decided not to migrate {system} to {vendor}")
-        yes = self.plant(second, f"We approve migrating {other} to {vendor}.", f"We approve migrating {other} to {vendor}")
-        refused = self.assertion(rejected, "hasStatus", no, value={"type": "enum", "value": "rejected"},
-                                 modality="agreed", claim="internalDecision", valid_from=self.day(first))
-        self.assertion(done, "hasStatus", yes, value={"type": "enum", "value": "approved"}, modality="agreed",
-                       claim="internalDecision", valid_from=self.day(second))
-        swapped = self.tempt(yes, rejected, "hasStatus", f"That approval is for {other}, not {system}.", value="approved")
-        self.question(f"{self.id}-rejected-{n}", "fact", f"Was migrating {system} to {vendor} approved?", [refused],
-                      [swapped], [ref(no)])
-
-    ECHO_SENTENCES = [
-        "We also touched on {0} briefly; nothing to decide there today.",
-        "{0} came up again, mostly as context for the rest.",
-        "A quick note that {0} is still on the radar for later.",
-    ]
-
     def plant_echoes(self):
-        """Three extra mentions of every project and team, each in a meeting that has not mentioned
+        """Up to four extra mentions of every project and team, each in a meeting that has not mentioned
         the entity yet, carrying no fact at all (the filler rule: no figure, date, status or decision).
         They exist so the identity holdout has enough non-canonical surfaces to measure."""
         for entity in self.entities:
             if entity["kind"] not in ("project", "team"):
                 continue
             ref = entity["ref"]
-            count = 3
+            count = min(4, len(self.meetings))  # the smallest corpus has three
             used = {m["source"] for m in self.mentions if m["entity"] == ref}
             free = [m["index"] for m in self.meetings if m["id"] not in used]
             pool = free if len(free) >= count else [m["index"] for m in self.meetings]
             for meeting in self.rng.sample(pool, count):
-                text = self.rng.choice(self.ECHO_SENTENCES).format(
+                text = self.rng.choice(self.words.ECHO).format(
                     self.surface(ref, meeting, capital=True, echo=True))
                 self.plant(meeting, text)
-
-    def plant_absence(self):
-        topic = self.rng.choice(UNDISCUSSED)
-        self.question(f"{self.id}-absence", "absence", f"What was decided about {topic}?", [], [], [], refuse=True)
 
     # MARK: layout
 
     def spoken_ms(self, text):
         return max(2500, int(len(text.split()) / (WORDS_PER_MINUTE / 60) * 1000))
+
+    def generic(self, topic):
+        topics = [topic, self.rng.choice(list(self.words.FILLER))]
+        while True:
+            sentences = [self.rng.choice(self.words.FILLER[self.rng.choice(topics)]) for _ in range(self.rng.randint(1, 2))]
+            if self.rng.random() < 0.25:
+                sentences.insert(0, self.rng.choice(self.words.BRIDGES))
+            yield " ".join(sentences)
+
+    def dialogue(self):
+        """Consecutive turns of real meetings from a random place on, so the talk around a planted fact reads as talk.
+        A turn that names something planted would be a second, unlabelled source for it, so it is left out."""
+        names = [entity["name"].lower() for entity in self.entities]
+        names += [self.short(e["ref"]).lower() for e in self.entities if e["kind"] == "project"]
+        at = self.rng.randrange(len(self.filler))
+        while True:
+            text = self.filler[at % len(self.filler)]
+            at += 1
+            if not any(name in text.lower() for name in names):
+                yield text
 
     def lay_out(self):
         """Fill each meeting with generic discussion up to its length, put the planted segments at fixed places,
@@ -523,13 +351,10 @@ class Corpus:
         for meeting in self.meetings:
             target = meeting["minutes"] * 60_000
             planted = meeting["planted"]
-            topics = [meeting["topic"], self.rng.choice(list(FILLER))]
+            talk = self.dialogue() if self.filler else self.generic(meeting["topic"])
             filler, total = [], sum(self.spoken_ms(text) + SEGMENT_GAP_MS for text, _ in planted)
             while total < target:
-                sentences = [self.rng.choice(FILLER[self.rng.choice(topics)]) for _ in range(self.rng.randint(1, 2))]
-                if self.rng.random() < 0.25:
-                    sentences.insert(0, self.rng.choice(BRIDGES))
-                text = " ".join(sentences)
+                text = next(talk)
                 filler.append((text, None))
                 total += self.spoken_ms(text) + SEGMENT_GAP_MS
             count = len(filler) + len(planted)
@@ -563,12 +388,13 @@ class Corpus:
             sources.append({"id": meeting["id"], "context": "internalMeeting", "organization": None,
                             "recordedAt": f"{held}T14:00:00Z", "ingestedAt": f"{held}T{15 + meeting['minutes'] // 60:02d}:00:00Z",
                             "timezone": "America/New_York", "segments": meeting["segments"]})
-        return {"format": FORMAT_FIXTURE, "version": 1, "id": self.id, "language": "en",
+        return {"format": FORMAT_FIXTURE, "version": 1, "id": self.id, "language": self.words.LANGUAGE,
                 "summary": "Synthetic corpus of long meetings generated from a seed; nothing in it is real.",
                 "covers": [], "caseSegments": {}, "sources": sources,
                 "expected": {"entities": self.entities, "assertions": self.assertions,
                              "mustNotAssert": self.forbidden, "mustNotMerge": []},
-                "identity": {"mentions": self.mentions}}
+                "identity": {"mentions": self.mentions},
+                "filler": "dialogue" if self.filler else "generic"}
 
     def question_file(self):
         questions = [dict(item, citable=[citation(evidence) for evidence in item["citable"]]) for item in self.questions]
@@ -590,35 +416,39 @@ def citation(evidence):
     return f"{evidence['source']}/{evidence['segmentIDs'][0]}"
 
 
-STORYLINE_KINDS = ["budget", "deadline", "blocker", "rejection"]
-
-
-def name_demand(storylines):
-    """What `storylines` storylines reserve from each name pool: the pools are shared, so they bound the corpus."""
-    counts = {kind: len([n for n in range(storylines) if STORYLINE_KINDS[n % len(STORYLINE_KINDS)] == kind])
-              for kind in STORYLINE_KINDS}
-    return {"deliverables": counts["deadline"], "systems": 2 * counts["rejection"],
-            "projects": 2 * counts["budget"] + counts["blocker"], "people": 2 * counts["deadline"]}
+def name_pools():
+    """The smaller of the two languages' pools, so one limit holds for both. Two deliverables that are each other's
+    look-alike are never both free, so only the reserved half counts."""
+    size = lambda pool: min(len(getattr(words, pool)) for words in LEXICONS.values())
+    return {"deliverables": size("DELIVERABLES"), "systems": size("SYSTEMS"), "projects": len(PROJECTS),
+            "people": len(FIRST) * len(LAST), "risks": size("RISKS"), "initiatives": size("INITIATIVES")}
 
 
 def max_storylines():
     """The most storylines the name pools can name, which is also the most meetings at one storyline per two."""
-    pools = {"deliverables": len(DELIVERABLES), "systems": len(SYSTEMS), "projects": len(PROJECTS),
-             "people": len(FIRST) * len(LAST)}
+    pools = name_pools()
     count = 0
     while all(need <= pools[pool] for pool, need in name_demand(count + 1).items()):
         count += 1
     return count
 
 
-def generate(seed=7, meetings=12, storylines=None, max_speakers=10, min_minutes=30, max_minutes=180):
+def generate(seed=7, meetings=12, storylines=None, max_speakers=10, min_minutes=30, max_minutes=180, language="en",
+             noise=DEFAULT_NOISE, filler=None):
+    if language not in LEXICONS:
+        raise SystemExit("--language must be en or pt")
+    if noise < 0:
+        raise SystemExit("--noise must not be negative")
+    if filler is not None and (language != "en" or len(filler) < 500):
+        raise SystemExit("--filler needs at least 500 English turns, and an English corpus")
     if not 1 <= max_speakers <= 10:
         raise SystemExit("--max-speakers must be between 1 and 10")
     if not 1 <= min_minutes <= max_minutes <= 180:
         raise SystemExit("meeting length must be within 1 to 180 minutes, minimum not above maximum")
     if meetings < 3:
         raise SystemExit("--meetings must be at least 3")
-    storylines = meetings // 2 if storylines is None else storylines
+    default = meetings // 2
+    storylines = default if storylines is None else storylines
     if storylines < 1:
         raise SystemExit("--storylines must be at least 1")
     # Refused before anything is built, with the number that fits, instead of failing part way through the plot.
@@ -626,7 +456,10 @@ def generate(seed=7, meetings=12, storylines=None, max_speakers=10, min_minutes=
     if storylines > limit:
         raise SystemExit(f"the name pools hold at most {limit} storylines ({2 * limit + 1} meetings at one storyline per two): "
                          f"lower --meetings, or pass --storylines {limit} or fewer")
-    corpus = Corpus(seed, meetings, storylines, max_speakers, min_minutes, max_minutes)
+    # The ID says every option that changes the facts or the questions, so two corpora never share one by accident.
+    name = f"synthetic-{GENERATOR_VERSION}-s{seed}-m{meetings}" + (f"-n{storylines}" if storylines != default else "")
+    name += (f"-x{noise}" if noise != DEFAULT_NOISE else "") + ("-pt" if language == "pt" else "") + ("-real" if filler else "")
+    corpus = Corpus(seed, meetings, storylines, max_speakers, min_minutes, max_minutes, language, noise, filler, name)
     return corpus.fixture(), corpus.question_file()
 
 
@@ -655,9 +488,16 @@ def main(argv=None):
     parser.add_argument("--max-speakers", type=int, default=10)
     parser.add_argument("--min-minutes", type=int, default=30)
     parser.add_argument("--max-minutes", type=int, default=180)
+    parser.add_argument("--language", choices=sorted(LEXICONS), default="en")
+    parser.add_argument("--noise", type=int, default=DEFAULT_NOISE, help="facts nobody asks about, per meeting")
+    parser.add_argument("--filler", help="a text file of real dialogue, one turn per line (fetch_qmsum.py --turns)")
     args = parser.parse_args(argv)
+    filler = None
+    if args.filler:
+        with open(args.filler, encoding="utf-8") as handle:
+            filler = [line.strip() for line in handle if line.strip()]
     fixture, questions = generate(args.seed, args.meetings, args.storylines, args.max_speakers, args.min_minutes,
-                                  args.max_minutes)
+                                  args.max_minutes, args.language, args.noise, filler)
     found = checks().problems(fixture, questions)
     if found:
         print("the generated corpus is unsound, nothing written:\n  " + "\n  ".join(found[:20]), file=sys.stderr)

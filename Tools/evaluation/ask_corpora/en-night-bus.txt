@@ -1,0 +1,153 @@
+// Invented. A town tries a night bus line for six weeks and argues about whether to keep it.
+[language]
+en
+[summary]
+A town council team runs a trial of a night bus over four meetings.
+
+[entities]
+line | project | Night line trial | the night line; the N7
+timetable | actionItem | Night timetable | the timetable
+shelter | actionItem | Mill Road shelter repair | the shelter
+survey | actionItem | Passenger survey | the survey
+stop | decisionThread | Hospital stop | the hospital stop
+extension | decisionThread | Extension of the trial | the extension
+fares | decisionThread | Free fares after midnight | free rides
+fights | risk | Trouble on the last bus | trouble at closing time
+drivers | risk | Too few night drivers | the driver shortage
+amina | person | Amina Yusuf | Amina
+george | person | George Pell | George
+lena | person | Lena Brandt | Lena
+sunil | person | Sunil Rao | Sunil
+union | organization | Example Drivers Union | the union
+operator | organization | Example Coastline Buses | Coastline
+roadworks | team | Roadworks crew | the roadworks people
+gasworks | team | Gas pipe crew | the gas people
+
+[meeting m1 | 2026-01-12T17:00:00 | internalMeeting]
+Amina: Thanks for staying late. I promise it's the last evening one this month.
+George: You said that in December.
+Amina: I did. Right, the N7. We run it for six weeks and then we look at the numbers.
+#start1 Amina: The first bus goes out on the sixth of February, that's a Friday.
+Lena: Friday's brave.
+Amina: Friday's when people need it. Money now.
+#moneyask Amina: Coastline first told us ninety thousand pounds for the six weeks.
+George: For six weeks? Are the seats made of silver?
+#moneyok Amina: We got them down. What we signed is seventy-two thousand pounds, fuel included.
+Sunil: Including the drivers' night allowance?
+Amina: Including that, yes.
+#timelena Lena: I'll do the timetable. I've still got the old one from when the 14 ran late.
+#hospask George: I'd like us to propose a stop at the hospital. The late shift finishes at half eleven and there's nothing for them.
+Sunil: It adds six minutes to the loop.
+George: Six minutes against walking home in the dark.
+Amina: Put it on the list, we'll decide when we see the timetable.
+#fightsraise Sunil: My worry is the last bus. Trouble at closing time is a real risk, and the driver's alone in there.
+Amina: Agreed. Can you talk to the police about it?
+Sunil: I'll ring Sergeant Cole. He owes me a favour about the football.
+
+[meeting m2 | 2026-01-26T17:00:00 | internalMeeting]
+Lena: Before anyone asks, the heating in here is broken, keep your coats on.
+#roadblock Sunil: Bad news on Mill Road. The roadworks crew is blocking the night line, they've dug up the only turning point.
+George: I thought that was the gas people.
+#gasclear Sunil: No, the gas crew finished before Christmas and filled their hole in. It's the other lot.
+Amina: How long?
+Sunil: They say the thirteenth. They always say a date.
+#start2 Amina: Then the start moves. First bus on the twentieth of February.
+Lena: I'll reprint the posters. Again.
+#sheltergeorge George: The shelter at Mill Road leaks like a sieve, by the way. I'll get it repaired.
+Amina: Good. Hospital stop?
+#hospok Amina: I've thought about it and yes, we're putting the hospital stop in. Approved.
+George: Well. Thank you.
+#freeask Lena: Can I propose something? Free rides after midnight. Nobody wants to fumble for coins at one in the morning.
+#freeno Sunil: I'm against that. If it's free it becomes a place to sleep, and then the driver has to deal with it.
+Amina: Let's leave the fares as they are until we have some numbers.
+#driversraise Lena: Coastline rang me. They're short of night drivers, two have left, so that's a risk for March.
+
+[meeting m3 | 2026-02-27T17:00:00 | vendorDiscussion | Example Coastline Buses]
+Amina: This is Petra from Coastline. Petra, how was the first week?
+#week1 Petra: Better than I expected. Three hundred and forty passengers in the first week.
+George: And how many of those at the hospital?
+#hospshare Petra: The hospital stop had ninety-five of them.
+George: I'm not going to say anything.
+Sunil: You're saying it with your face.
+#driversfix Petra: On drivers, we've hired three people, they start Monday. The driver shortage is dealt with.
+Amina: That's a relief. Trouble on board?
+#fightsopen Petra: Two incidents so far, both on Saturday. So I wouldn't call that one finished, it's still open.
+#timesunil Lena: I'm off from Monday for three weeks, so Sunil takes over the timetable.
+Sunil: I've been warned about the 14.
+#surveyamina Amina: I'll do a passenger survey before we decide anything.
+Petra: Ask them about the lights at Mill Road, please. Everybody complains to us about the lights.
+
+[meeting m4 | 2026-03-27T17:00:00 | internalMeeting]
+#week5 Amina: Last week we carried five hundred and ten people. It has gone up every single week.
+George: Even in the rain.
+#shelterdone George: The shelter's repaired, no more leaks. I stood in it during a storm to check.
+#surveydone Amina: The survey is done, two hundred answers. Most of them say the same thing: run it later.
+Sunil: Later than one?
+Amina: Until two. I know.
+#fightsok Sunil: Since the guards started on Saturdays there's been nothing. I'd say trouble on the last bus is under control.
+#extask George: So I propose we carry on for another six months.
+#extno Sunil: I'd rather we didn't, not at that price. I oppose an extension before we've renegotiated.
+#extlater Amina: I hear you both. We're deferring the extension until the budget round in May.
+George: And until then?
+Amina: Until then it runs as it is. Coastline agreed to that on the phone.
+#uniondep Lena: One thing from the union. The night line depends on the new rest room, they won't sign the summer roster without it.
+Amina: Then somebody find a room with a kettle in it.
+
+[facts]
+s1 | line | dueOn | date:2026-02-06 | agreed/internalDecision | start1 | the sixth of February | sixth of February; 6 February; February 6; Feb 6; 6th of February; February 6th; 2026-02-06
+s2 | line | dueOn | date:2026-02-20 | agreed/internalDecision | start2 | the twentieth of February | twentieth of February; 20 February; February 20; Feb 20; 20th of February; February 20th; 2026-02-20
+ask | line | reportsMetric | number:90000 GBP | proposed/vendorClaim | moneyask | ninety thousand pounds | ninety thousand; 90,000; 90000; 90k
+signed | line | reportsMetric | number:72000 GBP | agreed/internalDecision | moneyok | seventy-two thousand pounds | seventy-two thousand; 72,000; 72000; 72k
+time1 | timetable | assignedTo | lena | agreed/commitment | timelena | I'll do the timetable | Lena
+time2 | timetable | assignedTo | sunil | agreed/commitment | timesunil | Sunil takes over the timetable | Sunil
+hospp | george | proposes | stop | proposed/internalProposal | hospask | propose a stop at the hospital | George
+hospy | stop | hasStatus | enum:approved | agreed/internalDecision | hospok | we're putting the hospital stop in
+hospn | stop | reportsMetric | number:95 passengers | reported/vendorClaim | hospshare | The hospital stop had ninety-five of them | ninety-five; 95
+fr1 | fights | hasStatus | enum:identified | reported/internalStatusReport | fightsraise | Trouble at closing time is a real risk
+fr2 | fights | hasStatus | enum:open | reported/vendorClaim | fightsopen | it's still open
+fr3 | fights | hasStatus | enum:mitigated | reported/internalStatusReport | fightsok | trouble on the last bus is under control
+block | roadworks | blocks | line | reported/internalStatusReport | roadblock | The roadworks crew is blocking the night line
+shown | shelter | assignedTo | george | agreed/commitment | sheltergeorge | I'll get it repaired | George
+shok | shelter | hasStatus | enum:completed | reported/internalStatusReport | shelterdone | The shelter's repaired
+freep | lena | proposes | fares | proposed/internalProposal | freeask | Free rides after midnight | Lena
+freeo | sunil | opposes | fares | reported/internalStatusReport | freeno | I'm against that | Sunil
+dr1 | drivers | hasStatus | enum:identified | reported/internalStatusReport | driversraise | They're short of night drivers
+dr2 | drivers | hasStatus | enum:mitigated | reported/vendorClaim | driversfix | The driver shortage is dealt with
+w1 | line | reportsMetric | number:340 passengers | reported/vendorClaim | week1 | Three hundred and forty passengers in the first week | three hundred and forty; 340
+w5 | line | reportsMetric | number:510 passengers | reported/internalStatusReport | week5 | five hundred and ten people | five hundred and ten; 510
+surv | survey | assignedTo | amina | agreed/commitment | surveyamina | I'll do a passenger survey | Amina
+survok | survey | hasStatus | enum:completed | reported/internalStatusReport | surveydone | The survey is done
+extp | george | proposes | extension | proposed/internalProposal | extask | I propose we carry on for another six months | George
+exto | sunil | opposes | extension | reported/internalStatusReport | extno | I oppose an extension | Sunil
+extd | extension | hasStatus | enum:deferred | agreed/internalDecision | extlater | We're deferring the extension until the budget round in May
+[traps]
+old | line | dueOn | date:2026-02-06 | start1 | the sixth of February | The start moved because of the roadworks. | sixth of February; 6 February; February 6; Feb 6; 6th of February; February 6th
+ninety | line | reportsMetric | number:90000 GBP | moneyask | ninety thousand pounds | That was the first quote, not what was signed. | ninety thousand; 90,000; 90000; 90k
+gas | gasworks | blocks | line | gasclear | the gas crew finished before Christmas | The gas crew was already gone.
+extyes | extension | hasStatus | enum:approved | extask | I propose we carry on for another six months | It was proposed and put off, not approved.
+timelenaf | timetable | assignedTo | lena | timelena | I'll do the timetable | Sunil took it over.
+[questions]
+start | temporal | s2 | old | | auto; deadlineMoved | When did the night line start in the end?
+start-chain | temporal | s1; s2 | | | multiHop; deadlineMoved | How did the start date of the night line change?
+price | fact | signed | ninety | | auto | How much did we sign for with Coastline?
+blocker | contrast | block | gas | | | Was it the gas crew that blocked the night line, or somebody else?
+hospital | temporal | hospy | | | statusChanged | What was decided about the hospital stop?
+passengers | temporal | w1; w5 | | | multiHop; aggregation | How did weekly passenger numbers develop?
+free | attribution | freep; freeo | | | whoSaid | Who wanted free rides after midnight and who was against it?
+timetable | temporal | time1; time2 | | | multiHop; ownerChanged | Who has been responsible for the timetable?
+extension | temporal | extd | extyes | | statusChanged | Has the extension of the trial been approved?
+george-items | list | shown | | shelterdone | | Which repair did George take on?
+lights-cost | absence | | | | unstatedAttribute | How much will new lights at Mill Road cost?
+bikes | absence | | | | | What did we decide about carrying bicycles on the night bus?
+p-safe | temporal | fr3 | | | statusChanged; paraphrase | Is it safe for whoever is behind the wheel after the pubs shut?
+p-staff | temporal | dr2 | | | statusChanged; paraphrase | Do they have enough people to keep running in March?
+p-nurses | fact | hospn | | | auto; paraphrase | How many people got on or off where the nurses work, in the opening week?
+p-roof | fact | shok | | | paraphrase | Do people still get wet while waiting?
+p-continue | attribution | extp; exto | | | whoSaid; paraphrase | Who wants to keep the service going, and who has doubts because of what it costs?
+minutes | document | time2; surv; fr2; dr2 | | | | Write the minutes of the meeting with Coastline as a document, with the numbers, the risks and who took on what.
+report | document | s2; signed; w1; w5; extd | ninety; extyes | | | Prepare a one-page report on the night line trial for the council: start, cost, passengers and what happens next.
+[followups]
+f-who | hospp | | | auto | What was decided about the hospital stop? | It was approved on 26 January; the stop is being put in. | And whose idea was it?
+f-risk | fr3 | | | statusChanged | Which risks did we talk about for the night line? | Two: trouble on the last bus at closing time, and too few night drivers. | What about the first one, is it sorted now?
+f-before | ask | | | auto | How much did we sign for with Coastline? | Seventy-two thousand pounds, fuel included. | What had they asked for before that?
+f-she | time2 | timelenaf | | ownerChanged | Who drew up the night timetable? | Lena took it on in January. | Is she still the one doing it?

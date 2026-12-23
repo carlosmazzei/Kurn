@@ -1,6 +1,6 @@
 //
 //  TranscriptChunkerTests.swift
-//  KurnTests
+//  KurnCoreTests
 //
 //  Pure tests for the transcript windowing that feeds the semantic index:
 //  passage sizing, absolute-timestamp offsetting, and dominant-speaker
@@ -8,9 +8,8 @@
 //
 
 import Foundation
-import KurnCore
 import Testing
-@testable import Kurn
+@testable import KurnCore
 
 struct TranscriptChunkerTests {
 

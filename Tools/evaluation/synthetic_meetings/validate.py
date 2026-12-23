@@ -16,6 +16,11 @@ ALLOWED = {
     ("assignedTo", "actionItem", "person"),
     ("blocks", "team", "project"),
     ("partOf", "decisionThread", "project"),
+    ("dependsOn", "project", "project"),
+    ("hasStatus", "risk", "enum"),
+    ("hasStatus", "actionItem", "enum"),
+    ("proposes", "person", "initiative"),
+    ("opposes", "person", "initiative"),
 }
 MODALITIES = {"proposed", "agreed", "reported"}
 MAX_SPEAKERS = 10
@@ -99,6 +104,12 @@ def problems(fixture, questions, filler_free_of=()):
         if mention["form"] == "alias" and mention["surface"] not in entity["aliases"]:
             found.append(f"identity {index}: alias form is not in {mention['entity']}'s aliases")
 
+    held = {source["id"]: source["recordedAt"][:10] for source in fixture["sources"]}
+    for item in assertions.values():
+        value = item.get("value") or {}
+        if value.get("type") == "date" and any(value["value"] < held.get(e["source"], "") for e in item["evidence"]):
+            found.append(f"{item['ref']}: a date already past when it was said")
+
     for index, item in enumerate(forbidden):
         if item["subject"] not in entities:
             found.append(f"forbidden {index}: unknown subject")
@@ -126,6 +137,9 @@ def problems(fixture, questions, filler_free_of=()):
                 found.append(f"{question['id']}: unresolvable citation {citation}")
         if question["mustRefuse"] and not question["expected"] and question["citable"] == [] and question["forbidden"]:
             found.append(f"{question['id']}: declines with a forbidden claim but cites nothing")
+        for ref, keys in question.get("answerKeys", {}).items():
+            if ref not in question["expected"] or not keys or not all(key.strip() for key in keys):
+                found.append(f"{question['id']}: answer key for {ref}")
         if not question["expected"] and not question["mustRefuse"]:
             found.append(f"{question['id']}: nothing expected and no refusal")
 
@@ -138,7 +152,8 @@ def problems(fixture, questions, filler_free_of=()):
     for (source, segment_id), segment in segments.items():
         if (source, segment_id) in planted:
             continue
-        if re.search(r"\d", segment["text"]):
+        # Real dialogue has figures of its own; only the generated talk promises none.
+        if fixture.get("filler", "generic") == "generic" and re.search(r"\d", segment["text"]):
             found.append(f"{source}/{segment_id}: a figure in generic discussion")
         for name in names:
             if name.lower() in segment["text"].lower():

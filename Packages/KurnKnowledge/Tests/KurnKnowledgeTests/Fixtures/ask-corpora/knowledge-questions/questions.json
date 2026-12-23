@@ -1,0 +1,5440 @@
+{
+ "format": "kurn.knowledge-questions",
+ "version": 1,
+ "summary": "Synthetic. Questions over the written meetings of Tools/evaluation/ask_corpora.",
+ "questions": [
+  {
+   "id": "en-clinic-move-budget",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "How much money do we actually have for relocating?",
+   "expected": [
+    "a2"
+   ],
+   "forbidden": [
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s3",
+    "m1/s6",
+    "m6/s3"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a2": [
+     "forty-eight thousand",
+     "48,000",
+     "48000",
+     "48k",
+     "48.000",
+     "48 thousand"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-budget-chain",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "What did Rita ask the board for, and what did they give her?",
+   "expected": [
+    "a1",
+    "a2"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s6",
+    "m2/s3",
+    "m6/s3"
+   ],
+   "traits": [
+    "multiHop",
+    "budgetChanged"
+   ]
+  },
+  {
+   "id": "en-clinic-move-spent",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "How much of the move budget has been spent?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s3",
+    "m2/s3"
+   ],
+   "answerKeys": {
+    "a3": [
+     "forty-four thousand",
+     "44,000",
+     "44000",
+     "44k",
+     "44.000",
+     "44 thousand"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-move-date",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "What day are we changing buildings?",
+   "expected": [
+    "a4"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s12"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a4": [
+     "thirtieth of May",
+     "30 May",
+     "May 30",
+     "30th of May",
+     "May 30th",
+     "2026-05-30"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-vendor",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "Which company did we pick for the online appointments?",
+   "expected": [
+    "a10"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s12",
+    "m1/s14",
+    "m2/s10",
+    "m1/s15"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-vendor-price",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "list",
+   "question": "What did each booking vendor cost per month?",
+   "expected": [
+    "a11",
+    "a12"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s10",
+    "m2/s12"
+   ]
+  },
+  {
+   "id": "en-clinic-move-slotly-sides",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Who wanted Slotly and who didn't?",
+   "expected": [
+    "a7",
+    "a8"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s14",
+    "m1/s15"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "en-clinic-move-leaflet-dates",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How did the deadline for the patient leaflet change over time?",
+   "expected": [
+    "a14",
+    "a15",
+    "a17"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s21",
+    "m3/s3",
+    "m4/s8",
+    "m5/s2"
+   ],
+   "traits": [
+    "multiHop",
+    "deadlineMoved"
+   ]
+  },
+  {
+   "id": "en-clinic-move-leaflet-owner",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who started on the leaflet and who finished it?",
+   "expected": [
+    "a13",
+    "a16"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s19",
+    "m4/s7",
+    "m4/s8"
+   ],
+   "traits": [
+    "multiHop"
+   ]
+  },
+  {
+   "id": "en-clinic-move-leaflet-done",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Is the leaflet ready?",
+   "expected": [
+    "a18"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s2",
+    "m4/s8"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "en-clinic-move-portal-date",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "When does the booking portal go live?",
+   "expected": [
+    "a20"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s5",
+    "m6/s11"
+   ],
+   "answerKeys": {
+    "a20": [
+     "fifteenth of June",
+     "15 June",
+     "June 15",
+     "15th of June",
+     "June 15th",
+     "2026-06-15"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-portal-depends",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "relation",
+   "question": "Why couldn't the online booking start straight away?",
+   "expected": [
+    "a19"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s14",
+    "m5/s4"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-scan-progress",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How has the scanning of the paper records progressed from meeting to meeting?",
+   "expected": [
+    "a21",
+    "a22",
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s16",
+    "m3/s17",
+    "m5/s4"
+   ],
+   "traits": [
+    "multiHop",
+    "aggregation"
+   ]
+  },
+  {
+   "id": "en-clinic-move-blocker",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "contrast",
+   "question": "Was the landlord the one delaying the move in April, or was it somebody else?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s6",
+    "m3/s9",
+    "m4/s10"
+   ]
+  },
+  {
+   "id": "en-clinic-move-privacy",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Do we still need to worry about patient data leaking when it's sent to the vendor?",
+   "expected": [
+    "a25"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s5",
+    "m2/s18"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-mei-items",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "list",
+   "question": "Besides the leaflet, what did Mei take on for the move?",
+   "expected": [
+    "a27",
+    "a28"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s12",
+    "m3/s19",
+    "m6/s10",
+    "m4/s7"
+   ],
+   "traits": [
+    "aggregation"
+   ]
+  },
+  {
+   "id": "en-clinic-move-saturday",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Are we going to open on Saturdays?",
+   "expected": [
+    "a30"
+   ],
+   "forbidden": [
+    5
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s2",
+    "m3/s14"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "en-clinic-move-kiosk",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Who brought up the check-in kiosk, and who spoke against it?",
+   "expected": [
+    "a32",
+    "a33"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s14",
+    "m4/s15"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "en-clinic-move-training",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who is training the front desk now, and who was meant to do it first?",
+   "expected": [
+    "a34",
+    "a35"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s20",
+    "m5/s9",
+    "m5/s8"
+   ],
+   "traits": [
+    "multiHop"
+   ]
+  },
+  {
+   "id": "en-clinic-move-training-date",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "When is the reception training?",
+   "expected": [
+    "a36"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s9"
+   ]
+  },
+  {
+   "id": "en-clinic-move-survey",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Can we consider the waiting room survey closed?",
+   "expected": [
+    "a38"
+   ],
+   "forbidden": [
+    6
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s14",
+    "m4/s17"
+   ],
+   "traits": [
+    "reopened"
+   ]
+  },
+  {
+   "id": "en-clinic-move-lift",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Will the elevator work on moving day?",
+   "expected": [
+    "a40"
+   ],
+   "forbidden": [
+    7
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s5",
+    "m5/s10"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-helpers",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "conflict",
+   "question": "How many people are helping on moving day?",
+   "expected": [
+    "a42",
+    "a43"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s7",
+    "m6/s8"
+   ],
+   "traits": [
+    "disagreement"
+   ],
+   "answerKeys": {
+    "a42": [
+     "eleven",
+     "11"
+    ],
+    "a43": [
+     "nine",
+     "9"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-lease",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "What happened with the lease?",
+   "expected": [
+    "a6"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s7",
+    "m1/s11"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "en-clinic-move-chair-cost",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "absence",
+   "question": "How much will the dental chair cost?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "en-clinic-move-insurance",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "absence",
+   "question": "What did we decide about insurance for the move?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": []
+  },
+  {
+   "id": "en-clinic-move-priya-replacement",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "absence",
+   "question": "Who is replacing Priya permanently?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-spent",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "What did relocating end up costing us so far?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s3"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a3": [
+     "forty-four thousand",
+     "44,000",
+     "44000",
+     "44k",
+     "44.000",
+     "44 thousand"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-p-helpers",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "How many volunteers can we count on to carry things?",
+   "expected": [
+    "a43"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s8"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a43": [
+     "nine",
+     "9"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-p-electric",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "relation",
+   "question": "Who is delaying our relocation?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s6"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-saturday",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "Did we agree to see patients at the weekend?",
+   "expected": [
+    "a30"
+   ],
+   "forbidden": [
+    5
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s2",
+    "m3/s14"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-fridge",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "Who is responsible for keeping the vaccines cold while they are transported?",
+   "expected": [
+    "a27"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s12"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a27": [
+     "fridge"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-p-phone",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "If the main number goes down, do we have another way for patients to call us?",
+   "expected": [
+    "a29"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s10"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-scan",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How far along is turning the old patient files into digital ones?",
+   "expected": [
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s4"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-lease",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "fact",
+   "question": "Is the rental contract for the new building settled?",
+   "expected": [
+    "a6"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s7"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-kiosk",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Whose idea was the machine where patients register themselves, and who disliked it?",
+   "expected": [
+    "a32",
+    "a33"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s14",
+    "m4/s15"
+   ],
+   "traits": [
+    "whoSaid",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-p-course",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who ended up teaching the receptionists?",
+   "expected": [
+    "a35"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s9",
+    "m2/s20"
+   ],
+   "traits": [
+    "ownerChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-clinic-move-minutes",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "document",
+   "question": "Put together a short document on where the building move stands: date, helpers, what is in the way and when the leaflet is due.",
+   "expected": [
+    "a4",
+    "a42",
+    "a26",
+    "a17"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s12",
+    "m6/s7",
+    "m3/s6",
+    "m4/s8"
+   ]
+  },
+  {
+   "id": "en-clinic-move-f-then",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "followup",
+   "question": "And what had we asked for?",
+   "expected": [
+    "a1"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s6"
+   ],
+   "earlier": {
+    "question": "How much money do we have for the move?",
+    "answer": "Forty-eight thousand euros, approved by the board."
+   },
+   "answerKeys": {
+    "a1": [
+     "sixty thousand",
+     "60,000",
+     "60000",
+     "60k",
+     "60.000"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-f-it",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "followup",
+   "question": "Who took care of ordering it?",
+   "expected": [
+    "a28"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s19"
+   ],
+   "earlier": {
+    "question": "Do we have a spare phone line?",
+    "answer": "Yes, it is in and it works."
+   },
+   "answerKeys": {
+    "a28": [
+     "phone line",
+     "spare line"
+    ]
+   }
+  },
+  {
+   "id": "en-clinic-move-f-vendor",
+   "fixture": "en-clinic-move",
+   "language": "en",
+   "kind": "followup",
+   "question": "What does it cost a month?",
+   "expected": [
+    "a12"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s10"
+   ],
+   "earlier": {
+    "question": "Which booking vendor did we choose?",
+    "answer": "Bookwell."
+   },
+   "answerKeys": {
+    "a12": [
+     "hundred and forty",
+     "140"
+    ]
+   }
+  },
+  {
+   "id": "en-game-patch-patch-date",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "temporal",
+   "question": "What release date did we finally promise the players for the patch?",
+   "expected": [
+    "a8"
+   ],
+   "forbidden": [
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s6",
+    "m1/s9"
+   ],
+   "traits": [
+    "deadlineMoved"
+   ],
+   "answerKeys": {
+    "a8": [
+     "eighteenth of May",
+     "18 May",
+     "May 18",
+     "18th of May",
+     "May 18th",
+     "2026-05-18"
+    ]
+   }
+  },
+  {
+   "id": "en-game-patch-patch-blocker",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "contrast",
+   "question": "Was the art team holding up the patch, or was it someone else?",
+   "expected": [
+    "a17"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s3",
+    "m2/s5"
+   ]
+  },
+  {
+   "id": "en-game-patch-save-owner",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "fact",
+   "question": "Who owns the save bug?",
+   "expected": [
+    "a2"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s7"
+   ],
+   "answerKeys": {
+    "a2": [
+     "Dev"
+    ]
+   }
+  },
+  {
+   "id": "en-game-patch-save-now",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Is the save bug fixed for good?",
+   "expected": [
+    "a6"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9",
+    "m3/s4"
+   ],
+   "traits": [
+    "reopened"
+   ]
+  },
+  {
+   "id": "en-game-patch-reports",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How did the number of save reports change after the patch?",
+   "expected": [
+    "a3",
+    "a4"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s5",
+    "m3/s3"
+   ],
+   "traits": [
+    "multiHop",
+    "aggregation"
+   ]
+  },
+  {
+   "id": "en-game-patch-refund-count",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "fact",
+   "question": "How many copies were refunded?",
+   "expected": [
+    "a13"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s5"
+   ],
+   "answerKeys": {
+    "a13": [
+     "hundred and eighteen",
+     "118"
+    ]
+   }
+  },
+  {
+   "id": "en-game-patch-discount",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Who proposed the winter price cut and who opposed it?",
+   "expected": [
+    "a15",
+    "a16"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s14",
+    "m1/s15"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "en-game-patch-music",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who worked on the harbour music, and in what order?",
+   "expected": [
+    "a21",
+    "a22"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s11",
+    "m3/s7"
+   ],
+   "traits": [
+    "multiHop",
+    "ownerChanged"
+   ]
+  },
+  {
+   "id": "en-game-patch-backup-date",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How did the deadline for the cloud backup move?",
+   "expected": [
+    "a19",
+    "a20"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s10",
+    "m4/s6"
+   ],
+   "traits": [
+    "multiHop",
+    "deadlineMoved"
+   ]
+  },
+  {
+   "id": "en-game-patch-console-price",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "fact",
+   "question": "What price did we agree for the console version?",
+   "expected": [
+    "a27"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s2",
+    "m3/s11"
+   ],
+   "answerKeys": {
+    "a27": [
+     "forty-one thousand",
+     "41,000",
+     "41000",
+     "41k"
+    ]
+   }
+  },
+  {
+   "id": "en-game-patch-console-needs",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "relation",
+   "question": "What has to be ready before the console version can ship?",
+   "expected": [
+    "a30"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s5"
+   ]
+  },
+  {
+   "id": "en-game-patch-dev-items",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "list",
+   "question": "What has Dev taken responsibility for?",
+   "expected": [
+    "a2",
+    "a18"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s7",
+    "m2/s8"
+   ],
+   "traits": [
+    "aggregation"
+   ]
+  },
+  {
+   "id": "en-game-patch-team-size",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "absence",
+   "question": "How many people does Lantern put on the console version?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "en-game-patch-merch",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "absence",
+   "question": "What did we decide about selling T-shirts?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": []
+  },
+  {
+   "id": "en-game-patch-p-progress",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Can people still lose everything they've done in the game?",
+   "expected": [
+    "a6"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9",
+    "m3/s4"
+   ],
+   "traits": [
+    "reopened",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-game-patch-p-sail",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "fact",
+   "question": "Will players get to steer their own vessel?",
+   "expected": [
+    "a25"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s9"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-game-patch-p-sorry",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "fact",
+   "question": "Have we told our customers we regret what happened?",
+   "expected": [
+    "a11"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s7"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-game-patch-p-moneyback",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Are people still asking for their money back?",
+   "expected": [
+    "a14"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s6"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-game-patch-p-song",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who ended up composing the soundtrack for the docks?",
+   "expected": [
+    "a22"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s7",
+    "m2/s11"
+   ],
+   "traits": [
+    "ownerChanged",
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a22": [
+     "Ruth"
+    ]
+   }
+  },
+  {
+   "id": "en-game-patch-p-platform",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "fact",
+   "question": "When could someone play this on their TV?",
+   "expected": [
+    "a29"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s4"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a29": [
+     "thirtieth of October",
+     "30 October",
+     "October 30",
+     "30th of October",
+     "October 30th",
+     "2026-10-30"
+    ]
+   }
+  },
+  {
+   "id": "en-game-patch-postmortem",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "document",
+   "question": "Write a post-mortem of the lost saves as a document: what happened, how many reports, when it was patched and where it stands today.",
+   "expected": [
+    "a3",
+    "a9",
+    "a4",
+    "a6"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s5",
+    "m3/s1",
+    "m3/s3",
+    "m4/s9",
+    "m3/s4"
+   ]
+  },
+  {
+   "id": "en-game-patch-plan",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "document",
+   "question": "Draft a short plan for the console version with its price, dates and what it depends on.",
+   "expected": [
+    "a20",
+    "a27",
+    "a29",
+    "a30"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s6",
+    "m4/s2",
+    "m4/s4",
+    "m4/s5",
+    "m3/s11"
+   ]
+  },
+  {
+   "id": "en-game-patch-f-first",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "followup",
+   "question": "What was their first offer?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s11"
+   ],
+   "earlier": {
+    "question": "What price did we agree for the console version?",
+    "answer": "Forty-one thousand dollars, with us doing the testing."
+   },
+   "answerKeys": {
+    "a26": [
+     "fifty-five thousand",
+     "55,000",
+     "55000",
+     "55k"
+    ]
+   }
+  },
+  {
+   "id": "en-game-patch-f-boat",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "followup",
+   "question": "Who had suggested it?",
+   "expected": [
+    "a24"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s12"
+   ],
+   "earlier": {
+    "question": "Are we building the sailing boat?",
+    "answer": "No, Iris turned it down for this year on 20 May."
+   },
+   "answerKeys": {
+    "a24": [
+     "Marco"
+    ]
+   }
+  },
+  {
+   "id": "en-game-patch-f-him",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "followup",
+   "question": "And now, what is he doing?",
+   "expected": [
+    "a31"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s12"
+   ],
+   "earlier": {
+    "question": "What did Marco work on in May?",
+    "answer": "He started the harbour music, then handed it to Ruth because of his wrist."
+   }
+  },
+  {
+   "id": "en-game-patch-f-when",
+   "fixture": "en-game-patch",
+   "language": "en",
+   "kind": "followup",
+   "question": "And if that's done in time, when do we get it?",
+   "expected": [
+    "a29"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s4"
+   ],
+   "earlier": {
+    "question": "What has to be ready before the console version can ship?",
+    "answer": "The cloud save backup; the platform insists on it."
+   },
+   "answerKeys": {
+    "a29": [
+     "thirtieth of October",
+     "30 October",
+     "October 30",
+     "30th of October",
+     "October 30th",
+     "2026-10-30"
+    ]
+   }
+  },
+  {
+   "id": "en-night-bus-start",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "temporal",
+   "question": "When did the night line start in the end?",
+   "expected": [
+    "a2"
+   ],
+   "forbidden": [
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s7",
+    "m1/s4"
+   ],
+   "traits": [
+    "deadlineMoved"
+   ],
+   "answerKeys": {
+    "a2": [
+     "twentieth of February",
+     "20 February",
+     "February 20",
+     "Feb 20",
+     "20th of February",
+     "February 20th",
+     "2026-02-20"
+    ]
+   }
+  },
+  {
+   "id": "en-night-bus-start-chain",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How did the start date of the night line change?",
+   "expected": [
+    "a1",
+    "a2"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s4",
+    "m2/s7"
+   ],
+   "traits": [
+    "multiHop",
+    "deadlineMoved"
+   ]
+  },
+  {
+   "id": "en-night-bus-price",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "fact",
+   "question": "How much did we sign for with Coastline?",
+   "expected": [
+    "a4"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s9",
+    "m1/s7"
+   ],
+   "answerKeys": {
+    "a4": [
+     "seventy-two thousand",
+     "72,000",
+     "72000",
+     "72k"
+    ]
+   }
+  },
+  {
+   "id": "en-night-bus-blocker",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "contrast",
+   "question": "Was it the gas crew that blocked the night line, or somebody else?",
+   "expected": [
+    "a13"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s2",
+    "m2/s4"
+   ]
+  },
+  {
+   "id": "en-night-bus-hospital",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "temporal",
+   "question": "What was decided about the hospital stop?",
+   "expected": [
+    "a8"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s11"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "en-night-bus-passengers",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How did weekly passenger numbers develop?",
+   "expected": [
+    "a20",
+    "a21"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s2",
+    "m4/s1"
+   ],
+   "traits": [
+    "multiHop",
+    "aggregation"
+   ]
+  },
+  {
+   "id": "en-night-bus-free",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Who wanted free rides after midnight and who was against it?",
+   "expected": [
+    "a16",
+    "a17"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s13",
+    "m2/s14"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "en-night-bus-timetable",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who has been responsible for the timetable?",
+   "expected": [
+    "a5",
+    "a6"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s12",
+    "m3/s10"
+   ],
+   "traits": [
+    "multiHop",
+    "ownerChanged"
+   ]
+  },
+  {
+   "id": "en-night-bus-extension",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Has the extension of the trial been approved?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s10",
+    "m4/s8"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "en-night-bus-george-items",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "list",
+   "question": "Which repair did George take on?",
+   "expected": [
+    "a14"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s9",
+    "m4/s3"
+   ]
+  },
+  {
+   "id": "en-night-bus-lights-cost",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "absence",
+   "question": "How much will new lights at Mill Road cost?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "en-night-bus-bikes",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "absence",
+   "question": "What did we decide about carrying bicycles on the night bus?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": []
+  },
+  {
+   "id": "en-night-bus-p-safe",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Is it safe for whoever is behind the wheel after the pubs shut?",
+   "expected": [
+    "a12"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s7"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-night-bus-p-staff",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Do they have enough people to keep running in March?",
+   "expected": [
+    "a19"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s7"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-night-bus-p-nurses",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "fact",
+   "question": "How many people got on or off where the nurses work, in the opening week?",
+   "expected": [
+    "a9"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s4"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a9": [
+     "ninety-five",
+     "95"
+    ]
+   }
+  },
+  {
+   "id": "en-night-bus-p-roof",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "fact",
+   "question": "Do people still get wet while waiting?",
+   "expected": [
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s3"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-night-bus-p-continue",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Who wants to keep the service going, and who has doubts because of what it costs?",
+   "expected": [
+    "a24",
+    "a25"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s8",
+    "m4/s9"
+   ],
+   "traits": [
+    "whoSaid",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-night-bus-minutes",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "document",
+   "question": "Write the minutes of the meeting with Coastline as a document, with the numbers, the risks and who took on what.",
+   "expected": [
+    "a6",
+    "a22",
+    "a11",
+    "a19"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s10",
+    "m3/s12",
+    "m3/s9",
+    "m3/s7"
+   ]
+  },
+  {
+   "id": "en-night-bus-report",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "document",
+   "question": "Prepare a one-page report on the night line trial for the council: start, cost, passengers and what happens next.",
+   "expected": [
+    "a2",
+    "a4",
+    "a20",
+    "a21",
+    "a26"
+   ],
+   "forbidden": [
+    1,
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s7",
+    "m1/s9",
+    "m3/s2",
+    "m4/s1",
+    "m4/s10",
+    "m1/s7",
+    "m4/s8"
+   ]
+  },
+  {
+   "id": "en-night-bus-f-who",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "followup",
+   "question": "And whose idea was it?",
+   "expected": [
+    "a7"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s13"
+   ],
+   "earlier": {
+    "question": "What was decided about the hospital stop?",
+    "answer": "It was approved on 26 January; the stop is being put in."
+   },
+   "answerKeys": {
+    "a7": [
+     "George"
+    ]
+   }
+  },
+  {
+   "id": "en-night-bus-f-risk",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "followup",
+   "question": "What about the first one, is it sorted now?",
+   "expected": [
+    "a12"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s7"
+   ],
+   "earlier": {
+    "question": "Which risks did we talk about for the night line?",
+    "answer": "Two: trouble on the last bus at closing time, and too few night drivers."
+   },
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "en-night-bus-f-before",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "followup",
+   "question": "What had they asked for before that?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s7"
+   ],
+   "earlier": {
+    "question": "How much did we sign for with Coastline?",
+    "answer": "Seventy-two thousand pounds, fuel included."
+   },
+   "answerKeys": {
+    "a3": [
+     "ninety thousand",
+     "90,000",
+     "90000",
+     "90k"
+    ]
+   }
+  },
+  {
+   "id": "en-night-bus-f-she",
+   "fixture": "en-night-bus",
+   "language": "en",
+   "kind": "followup",
+   "question": "Is she still the one doing it?",
+   "expected": [
+    "a6"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s10",
+    "m1/s12"
+   ],
+   "earlier": {
+    "question": "Who drew up the night timetable?",
+    "answer": "Lena took it on in January."
+   },
+   "traits": [
+    "ownerChanged"
+   ]
+  },
+  {
+   "id": "en-observatory-app-users",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How has the number of people using the beta grown?",
+   "expected": [
+    "a1",
+    "a2",
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s4",
+    "m3/s4",
+    "m5/s14"
+   ],
+   "traits": [
+    "multiHop",
+    "aggregation"
+   ]
+  },
+  {
+   "id": "en-observatory-app-users-now",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "How many people have the beta now?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s14",
+    "m3/s4"
+   ],
+   "answerKeys": {
+    "a3": [
+     "eleven hundred",
+     "1,100",
+     "1100",
+     "1.100"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-crash",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Is the crash on older phones fixed?",
+   "expected": [
+    "a8"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s10",
+    "m3/s2",
+    "m5/s8"
+   ],
+   "traits": [
+    "reopened"
+   ]
+  },
+  {
+   "id": "en-observatory-app-crash-owner",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "Who is dealing with the bug that closes the app when the phone is turned?",
+   "expected": [
+    "a5"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s9",
+    "m1/s10"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a5": [
+     "Felix"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-launch",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "When does the app launch?",
+   "expected": [
+    "a19"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9",
+    "m2/s7",
+    "m5/s12"
+   ],
+   "answerKeys": {
+    "a19": [
+     "seventeenth of April",
+     "17 April",
+     "April 17",
+     "17th of April",
+     "April 17th",
+     "2026-04-17"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-launch-moved",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "What was the first launch date, and what is it now?",
+   "expected": [
+    "a18",
+    "a19"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s7",
+    "m4/s9",
+    "m5/s12",
+    "m4/s5"
+   ],
+   "traits": [
+    "multiHop",
+    "deadlineMoved"
+   ]
+  },
+  {
+   "id": "en-observatory-app-blocker",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "contrast",
+   "question": "In February, was the design group blocking the app or was it someone else?",
+   "expected": [
+    "a22"
+   ],
+   "forbidden": [
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s5",
+    "m3/s8",
+    "m4/s3"
+   ]
+  },
+  {
+   "id": "en-observatory-app-map-owner",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "relation",
+   "question": "Where does the app's sky quality data come from, and who runs it?",
+   "expected": [
+    "a20",
+    "a21"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s13"
+   ],
+   "traits": [
+    "multiHop",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-map-limit",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "How often can we query the council's map in a day?",
+   "expected": [
+    "a24"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s5",
+    "m4/s3"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a24": [
+     "five thousand",
+     "5,000",
+     "5000",
+     "5.000"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-map-open",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Can we use the light pollution map again?",
+   "expected": [
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s3",
+    "m3/s5"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "en-observatory-app-grant",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "How much grant money did we actually get?",
+   "expected": [
+    "a28",
+    "a29"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s3",
+    "m3/s11",
+    "m5/s6"
+   ]
+  },
+  {
+   "id": "en-observatory-app-grant-chain",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How much did Carla apply for, and how much was approved?",
+   "expected": [
+    "a27",
+    "a28"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s11",
+    "m5/s3"
+   ],
+   "traits": [
+    "multiHop",
+    "budgetChanged"
+   ]
+  },
+  {
+   "id": "en-observatory-app-hosting",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Is the hosting bill still a risk?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s6",
+    "m3/s9",
+    "m5/s3"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "en-observatory-app-ads",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Who suggested advertising, and who refused it?",
+   "expected": [
+    "a11",
+    "a12"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s16",
+    "m1/s17"
+   ],
+   "traits": [
+    "whoSaid",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-red-mode",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Whose idea was the red night mode?",
+   "expected": [
+    "a9"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s13",
+    "m5/s13"
+   ],
+   "traits": [
+    "whoSaid"
+   ],
+   "answerKeys": {
+    "a9": [
+     "Hana"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-translation-dates",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "When was the Spanish translation due at first, and what did that change to?",
+   "expected": [
+    "a13",
+    "a14"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s19",
+    "m3/s14",
+    "m5/s11"
+   ],
+   "traits": [
+    "multiHop",
+    "deadlineMoved"
+   ]
+  },
+  {
+   "id": "en-observatory-app-translation",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Is the Spanish version finished?",
+   "expected": [
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s11",
+    "m3/s14"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "en-observatory-app-press",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who is writing the press note now, and who had it before?",
+   "expected": [
+    "a30",
+    "a31"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s18",
+    "m5/s16",
+    "m5/s15",
+    "m3/s17"
+   ],
+   "traits": [
+    "multiHop"
+   ]
+  },
+  {
+   "id": "en-observatory-app-felix-items",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "list",
+   "question": "What has Felix taken on?",
+   "expected": [
+    "a5",
+    "a31",
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s9",
+    "m5/s16",
+    "m4/s8",
+    "m5/s10",
+    "m5/s15"
+   ],
+   "traits": [
+    "aggregation"
+   ]
+  },
+  {
+   "id": "en-observatory-app-seats",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "How big is the audience the planetarium can take?",
+   "expected": [
+    "a16"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s3",
+    "m2/s5"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a16": [
+     "hundred and eighty",
+     "180"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-members-claim",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "attribution",
+   "question": "Who said an evening brought five hundred new members, and was it for us?",
+   "expected": [
+    "a17"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s10"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "en-observatory-app-android",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "absence",
+   "question": "Did we decide whether to make a tablet version?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": []
+  },
+  {
+   "id": "en-observatory-app-fee",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "absence",
+   "question": "How much is the planetarium charging us for the dome?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "en-observatory-app-icons",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "absence",
+   "question": "Who is drawing the new icon set?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-funding",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "How much funding did we actually receive?",
+   "expected": [
+    "a28"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s3",
+    "m3/s11"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a28": [
+     "nine thousand",
+     "9,000",
+     "9000",
+     "9k",
+     "9.000"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-p-testers",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "How many people are trying the unreleased version these days?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s14"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a3": [
+     "eleven hundred",
+     "1,100",
+     "1100",
+     "1.100"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-p-release",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "When can the public finally download it?",
+   "expected": [
+    "a19"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9",
+    "m2/s7"
+   ],
+   "traits": [
+    "deadlineMoved",
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a19": [
+     "seventeenth of April",
+     "17 April",
+     "April 17",
+     "17th of April",
+     "April 17th",
+     "2026-04-17"
+    ]
+   }
+  },
+  {
+   "id": "en-observatory-app-p-night",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "relation",
+   "question": "Can testers already switch to the screen colours that protect their night vision?",
+   "expected": [
+    "a10"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s13"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-spanish",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "Can someone who doesn't speak English use it yet?",
+   "expected": [
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s11"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-server",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Are we still afraid the server costs will ruin us?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s6"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-journalists",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Who is preparing the text for journalists?",
+   "expected": [
+    "a31"
+   ],
+   "forbidden": [
+    5
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s16",
+    "m3/s18"
+   ],
+   "traits": [
+    "ownerChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-council",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "relation",
+   "question": "Which outside body was stopping us from releasing?",
+   "expected": [
+    "a22"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s5"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-bug",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "temporal",
+   "question": "Is the problem on old handsets really gone?",
+   "expected": [
+    "a8"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s10",
+    "m3/s2"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-p-stars",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "fact",
+   "question": "Who is going to change how the list of stars gets stored?",
+   "expected": [
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s8"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "en-observatory-app-update",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "document",
+   "question": "Write a one-page update for our partners as a document: the grant, the new launch date and the state of the map.",
+   "expected": [
+    "a28",
+    "a19",
+    "a23"
+   ],
+   "forbidden": [
+    3,
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s3",
+    "m4/s9",
+    "m4/s3",
+    "m3/s11",
+    "m2/s7"
+   ]
+  },
+  {
+   "id": "en-observatory-app-f-asked",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "followup",
+   "question": "How much had we hoped for?",
+   "expected": [
+    "a27"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s11"
+   ],
+   "earlier": {
+    "question": "How much did the grant bring in?",
+    "answer": "Nine thousand pounds, approved."
+   }
+  },
+  {
+   "id": "en-observatory-app-f-count",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "followup",
+   "question": "And how many were there at the start?",
+   "expected": [
+    "a1"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s4"
+   ],
+   "earlier": {
+    "question": "How many people have the beta now?",
+    "answer": "Eleven hundred."
+   }
+  },
+  {
+   "id": "en-observatory-app-f-press",
+   "fixture": "en-observatory-app",
+   "language": "en",
+   "kind": "followup",
+   "question": "Did that stay with her?",
+   "expected": [
+    "a31"
+   ],
+   "forbidden": [
+    5
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s16",
+    "m3/s18"
+   ],
+   "earlier": {
+    "question": "Who was going to write the press note?",
+    "answer": "Hana offered to."
+   },
+   "traits": [
+    "ownerChanged"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-telhado-custo",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto custou o telhado no final?",
+   "expected": [
+    "a5"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s4",
+    "m2/s2"
+   ],
+   "answerKeys": {
+    "a5": [
+     "cinquenta e sete mil",
+     "57.000",
+     "57000",
+     "57 mil"
+    ]
+   }
+  },
+  {
+   "id": "pt-assembleia-predio-telhado-valores",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Como o valor do telhado foi mudando?",
+   "expected": [
+    "a3",
+    "a4",
+    "a5"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s6",
+    "m2/s2",
+    "m4/s4"
+   ],
+   "traits": [
+    "multiHop",
+    "budgetChanged"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-telhado-data",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Para quando ficou a nova data do telhado?",
+   "expected": [
+    "a8"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s5",
+    "m2/s4"
+   ],
+   "traits": [
+    "deadlineMoved"
+   ],
+   "answerKeys": {
+    "a8": [
+     "vinte e quatro de abril",
+     "24 de abril",
+     "24/04",
+     "2026-04-24"
+    ]
+   }
+  },
+  {
+   "id": "pt-assembleia-predio-telhado-trava",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "contrast",
+   "question": "Os pintores estavam atrasando o telhado ou era outra equipe?",
+   "expected": [
+    "a10"
+   ],
+   "forbidden": [
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s2",
+    "m3/s4"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-cota",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quem propôs a cota extra e quem foi contra?",
+   "expected": [
+    "a11",
+    "a12"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s9",
+    "m1/s10"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-cota-votada",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "A cota extra foi aprovada?",
+   "expected": [
+    "a13"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s5"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-elevador-precos",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "list",
+   "question": "Quanto cobrou cada empresa de elevador?",
+   "expected": [
+    "a19",
+    "a20"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s8",
+    "m2/s9"
+   ],
+   "traits": [
+    "aggregation"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-elevador-depende",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "relation",
+   "question": "A troca do elevador depende de quê?",
+   "expected": [
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s9"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-ata",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quem ficou com a ata em cada momento?",
+   "expected": [
+    "a16",
+    "a17"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s14",
+    "m3/s11"
+   ],
+   "traits": [
+    "multiHop",
+    "ownerChanged"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-atrasados",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Como evoluiu o número de apartamentos atrasados?",
+   "expected": [
+    "a14",
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s11",
+    "m4/s9"
+   ],
+   "traits": [
+    "multiHop",
+    "aggregation"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-portaria",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "O que deu a votação da portaria remota?",
+   "expected": [
+    "a29"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s6"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-jardim",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "A reforma do jardim terminou?",
+   "expected": [
+    "a33"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s10"
+   ],
+   "traits": [
+    "reopened"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-cachorro",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "O que ficou decidido sobre o cachorro do 302?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": []
+  },
+  {
+   "id": "pt-assembleia-predio-jair-salario",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "Quanto o seu Jair recebe por mês?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-p-molhado",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Ainda tem umidade no apartamento da Renata?",
+   "expected": [
+    "a2"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s3"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-p-festa",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Já dá para fazer festa até mais tarde no fim de semana?",
+   "expected": [
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s13"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-p-porteiro",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Vão substituir o porteiro por câmeras?",
+   "expected": [
+    "a29"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s6"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-p-eletrica",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quem se ofereceu para mexer na parte elétrica de graça?",
+   "expected": [
+    "a25"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s11"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a25": [
+     "Tiago"
+    ]
+   }
+  },
+  {
+   "id": "pt-assembleia-predio-p-subir",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Até quando a gente vai ter que subir a pé?",
+   "expected": [
+    "a24"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s7"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a24": [
+     "trinta e um de julho",
+     "31 de julho",
+     "31/07",
+     "2026-07-31"
+    ]
+   }
+  },
+  {
+   "id": "pt-assembleia-predio-p-devedores",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quantos vizinhos ainda estão devendo?",
+   "expected": [
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a15": [
+     "quatro apartamentos",
+     "4 apartamentos"
+    ]
+   }
+  },
+  {
+   "id": "pt-assembleia-predio-ata-maio",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "document",
+   "question": "Escreva a ata da assembleia de maio como documento, com o que foi concluído, as datas e o que ficou para depois.",
+   "expected": [
+    "a9",
+    "a5",
+    "a27",
+    "a24",
+    "a32"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s1",
+    "m4/s4",
+    "m4/s6",
+    "m4/s7",
+    "m4/s13",
+    "m4/s10"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-aviso",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "document",
+   "question": "Prepare um comunicado para os moradores sobre a troca do elevador: empresa, valor, prazo e o que precisava ficar pronto antes.",
+   "expected": [
+    "a21",
+    "a20",
+    "a24",
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s8",
+    "m2/s9",
+    "m4/s7",
+    "m3/s9"
+   ]
+  },
+  {
+   "id": "pt-assembleia-predio-f-empresa",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E com qual delas a gente fechou?",
+   "expected": [
+    "a22"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s8"
+   ],
+   "earlier": {
+    "question": "Quanto cobrou cada empresa de elevador?",
+    "answer": "A Vertical pediu cento e vinte mil e a outra, noventa e oito mil reais."
+   },
+   "answerKeys": {
+    "a22": [
+     "Sobe Bem"
+    ]
+   }
+  },
+  {
+   "id": "pt-assembleia-predio-f-quem",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "De quem tinha sido a ideia?",
+   "expected": [
+    "a28"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s13"
+   ],
+   "earlier": {
+    "question": "O que deu a votação da portaria remota?",
+    "answer": "Não passou; o seu Jair continua."
+   },
+   "answerKeys": {
+    "a28": [
+     "Moacir"
+    ]
+   }
+  },
+  {
+   "id": "pt-assembleia-predio-f-antes",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E quanto tinha sido combinado?",
+   "expected": [
+    "a4"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s2"
+   ],
+   "earlier": {
+    "question": "Quanto custou o telhado no final?",
+    "answer": "Cinquenta e sete mil reais, por causa de uma calha."
+   },
+   "answerKeys": {
+    "a4": [
+     "cinquenta e quatro mil",
+     "54.000",
+     "54000",
+     "54 mil"
+    ]
+   }
+  },
+  {
+   "id": "pt-assembleia-predio-f-ela",
+   "fixture": "pt-assembleia-predio",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E depois que ela viajou?",
+   "expected": [
+    "a17"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s11",
+    "m1/s14"
+   ],
+   "earlier": {
+    "question": "Quem escreve a ata das assembleias?",
+    "answer": "A Renata se ofereceu em fevereiro."
+   },
+   "traits": [
+    "ownerChanged"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-custo-aprovado",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto foi aprovado para a reforma da câmara fria?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s3",
+    "m1/s8",
+    "m2/s2"
+   ],
+   "answerKeys": {
+    "a3": [
+     "vinte e oito mil e quinhentos",
+     "28.500",
+     "28500",
+     "28,5 mil"
+    ]
+   }
+  },
+  {
+   "id": "pt-cooperativa-queijo-custo-chain",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quanto se estimou para a reforma, quanto foi aprovado e quanto custou no fim?",
+   "expected": [
+    "a2",
+    "a3",
+    "a4"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s8",
+    "m2/s3",
+    "m4/s4",
+    "m2/s2"
+   ],
+   "traits": [
+    "multiHop",
+    "budgetChanged"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-custo-final",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto a gente acabou pagando para consertar a geladeira grande?",
+   "expected": [
+    "a4"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s4",
+    "m2/s3",
+    "m4/s2"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a4": [
+     "vinte e nove mil e duzentos",
+     "29.200",
+     "29200",
+     "29,2 mil"
+    ]
+   }
+  },
+  {
+   "id": "pt-cooperativa-queijo-trava",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "contrast",
+   "question": "Eram os pedreiros que estavam atrasando a reforma, ou era outra equipe?",
+   "expected": [
+    "a18"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s8",
+    "m2/s10",
+    "m3/s5"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-transporte",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quem vai fazer as entregas a partir de maio?",
+   "expected": [
+    "a13",
+    "a14"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s6",
+    "m1/s13",
+    "m2/s11"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-transporte-lados",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quem queria mudar de transportadora e quem achava melhor esperar?",
+   "expected": [
+    "a11",
+    "a12"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s13",
+    "m1/s14"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-frete",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "list",
+   "question": "Quanto cada transportadora cobra por peça?",
+   "expected": [
+    "a15",
+    "a16"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s11",
+    "m2/s13"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-atrasos",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantas vezes a Ligeiro entregou fora do prazo?",
+   "expected": [
+    "a17"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s13",
+    "m2/s11"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a17": [
+     "onze",
+     "11"
+    ]
+   }
+  },
+  {
+   "id": "pt-cooperativa-queijo-rota-data",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quando começa a rota nova?",
+   "expected": [
+    "a20"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s8",
+    "m3/s8"
+   ],
+   "answerKeys": {
+    "a20": [
+     "onze de maio",
+     "11 de maio",
+     "11/05",
+     "11/5",
+     "2026-05-11"
+    ]
+   }
+  },
+  {
+   "id": "pt-cooperativa-queijo-rota-mudou",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Como mudou a data de início da nova rota de entregas?",
+   "expected": [
+    "a19",
+    "a20"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s8",
+    "m4/s8"
+   ],
+   "traits": [
+    "multiHop",
+    "deadlineMoved"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-rota-depende",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "relation",
+   "question": "O que precisava ficar pronto antes de o caminhão novo começar a buscar?",
+   "expected": [
+    "a21"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s9"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-compressor",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Qual era o prazo do compressor e para quando ficou?",
+   "expected": [
+    "a7",
+    "a8"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s10",
+    "m2/s5"
+   ],
+   "traits": [
+    "multiHop",
+    "deadlineMoved"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-planilha",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quem está anotando a temperatura agora, e quem fazia isso antes?",
+   "expected": [
+    "a9",
+    "a10"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s11",
+    "m3/s12",
+    "m3/s11"
+   ],
+   "traits": [
+    "multiHop",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-rotulo",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "O rótulo novo está pronto?",
+   "expected": [
+    "a30"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s11",
+    "m4/s10"
+   ],
+   "traits": [
+    "reopened"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-loja",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quem sugeriu a loja na estrada e quem não quis por enquanto?",
+   "expected": [
+    "a31",
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s16",
+    "m2/s17"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-energia",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Se acabar a luz de noite, a gente ainda corre perigo?",
+   "expected": [
+    "a25"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s7",
+    "m3/s3"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-lote",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "O lote de abril foi perdido?",
+   "expected": [
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s6",
+    "m1/s4"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-davi-itens",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "list",
+   "question": "O que ficou na mão do Davi nesse período?",
+   "expected": [
+    "a27",
+    "a10"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s16",
+    "m3/s12",
+    "m2/s15"
+   ],
+   "traits": [
+    "aggregation"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-selo",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quando é a visita do fiscal para o selo?",
+   "expected": [
+    "a33"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s14",
+    "m3/s14"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-exportacao",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "O que decidimos sobre exportar queijo?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": []
+  },
+  {
+   "id": "pt-cooperativa-queijo-gerador-preco",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "Quanto custou o gerador?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-motorista",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "Qual é o nome do motorista da Rota da Serra?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-inauguracao",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quando o novo trajeto de entregas começa a funcionar?",
+   "expected": [
+    "a20"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s8",
+    "m3/s8"
+   ],
+   "traits": [
+    "deadlineMoved",
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a20": [
+     "onze de maio",
+     "11 de maio",
+     "11/05",
+     "11/5",
+     "2026-05-11"
+    ]
+   }
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-atraso-obra",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "relation",
+   "question": "Por culpa de quem a obra da câmara fria não anda?",
+   "expected": [
+    "a18"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s8",
+    "m2/s10"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-inspecao",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quando vem a inspeção do certificado?",
+   "expected": [
+    "a33"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s14"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-embalagem",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "A embalagem nova está pronta para usar?",
+   "expected": [
+    "a30"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s11",
+    "m4/s10"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-varejo",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quem quer vender direto para o público e quem acha que ainda é cedo?",
+   "expected": [
+    "a31",
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s16",
+    "m2/s17"
+   ],
+   "traits": [
+    "whoSaid",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-frete-novo",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto vamos pagar por unidade para a empresa nova levar os queijos?",
+   "expected": [
+    "a16"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s11"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-perda",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "A produção daquele mês acabou no lixo?",
+   "expected": [
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s6"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-agua",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Já temos o resultado do exame de potabilidade?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s15"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-maquina",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Até quando a máquina de refrigeração precisa chegar?",
+   "expected": [
+    "a8"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s5"
+   ],
+   "traits": [
+    "deadlineMoved",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-p-prejuizo",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantos queijos estavam ameaçados?",
+   "expected": [
+    "a1"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s6"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a1": [
+     "seiscentas e vinte",
+     "620"
+    ]
+   }
+  },
+  {
+   "id": "pt-cooperativa-queijo-relatorio",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "document",
+   "question": "Escreva um relatório em documento para os cooperados sobre a reforma da câmara e a rota nova: custo, situação, data e preço do frete.",
+   "expected": [
+    "a4",
+    "a5",
+    "a20",
+    "a16"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s4",
+    "m4/s2",
+    "m4/s8",
+    "m2/s11",
+    "m3/s8"
+   ]
+  },
+  {
+   "id": "pt-cooperativa-queijo-f-estim",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E qual era a primeira estimativa?",
+   "expected": [
+    "a2"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s8"
+   ],
+   "earlier": {
+    "question": "Quanto custou a reforma da câmara no final?",
+    "answer": "Vinte e nove mil e duzentos reais."
+   }
+  },
+  {
+   "id": "pt-cooperativa-queijo-f-frete",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E a transportadora antiga?",
+   "expected": [
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s11"
+   ],
+   "earlier": {
+    "question": "Quanto a Rota da Serra cobra por peça?",
+    "answer": "Três reais e sessenta."
+   }
+  },
+  {
+   "id": "pt-cooperativa-queijo-f-ela",
+   "fixture": "pt-cooperativa-queijo",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "Ainda é ela que anota?",
+   "expected": [
+    "a10"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s12"
+   ],
+   "earlier": {
+    "question": "Quem começou a planilha de temperatura?",
+    "answer": "A Inês."
+   },
+   "traits": [
+    "ownerChanged"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-verba",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Com quanto a prefeitura vai ajudar a gente?",
+   "expected": [
+    "a2"
+   ],
+   "forbidden": [
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s2",
+    "m1/s7",
+    "m6/s4"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a2": [
+     "onze mil",
+     "11 mil",
+     "11.000",
+     "11000"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-verba-pedida",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quanto foi pedido para a prefeitura e quanto saiu de fato?",
+   "expected": [
+    "a1",
+    "a2"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s7",
+    "m2/s2",
+    "m6/s4"
+   ],
+   "traits": [
+    "multiHop",
+    "budgetChanged"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-gasto",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto já foi gasto com a feira?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s4",
+    "m2/s2"
+   ],
+   "answerKeys": {
+    "a3": [
+     "nove mil e quatrocentos",
+     "9.400",
+     "9400",
+     "9,4 mil"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-data",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Que dia vai ser a feira?",
+   "expected": [
+    "a5"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s8",
+    "m1/s10",
+    "m3/s7"
+   ],
+   "answerKeys": {
+    "a5": [
+     "nove de maio",
+     "9 de maio",
+     "09/05",
+     "9/5",
+     "2026-05-09"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-data-mudou",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "A data da feira mudou? De quando para quando?",
+   "expected": [
+    "a4",
+    "a5"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s10",
+    "m3/s8",
+    "m3/s7"
+   ],
+   "traits": [
+    "multiHop",
+    "deadlineMoved"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-trava",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "contrast",
+   "question": "Em março, era a equipe de vigilância que estava travando a feira ou era outra?",
+   "expected": [
+    "a22"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s3",
+    "m3/s6",
+    "m5/s2"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-alvara",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "A autorização para usar a praça já saiu?",
+   "expected": [
+    "a7"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s2",
+    "m3/s3",
+    "m2/s5"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-cartaz-datas",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quais foram todos os prazos do cartaz?",
+   "expected": [
+    "a10",
+    "a11",
+    "a12"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s17",
+    "m4/s2",
+    "m5/s5",
+    "m6/s2"
+   ],
+   "traits": [
+    "multiHop",
+    "deadlineMoved"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-cartaz-dono",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quem ficou com o cartaz e quem estava com ele antes?",
+   "expected": [
+    "a8",
+    "a9"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s15",
+    "m5/s5",
+    "m5/s4"
+   ],
+   "traits": [
+    "multiHop"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-cartaz-pronto",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "O cartaz já está pronto?",
+   "expected": [
+    "a13"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s2",
+    "m5/s5"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-cerveja",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quem deu a ideia de vender cerveja e quem não quis?",
+   "expected": [
+    "a14",
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s18",
+    "m1/s19"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-som",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto custa o equipamento de áudio?",
+   "expected": [
+    "a17"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s8",
+    "m2/s7"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a17": [
+     "oitocentos",
+     "800"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-otavio-itens",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "list",
+   "question": "O que o Otávio assumiu ou propôs para a feira?",
+   "expected": [
+    "a25",
+    "a23"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s8",
+    "m2/s14",
+    "m6/s10"
+   ],
+   "traits": [
+    "aggregation"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-bia-site",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quem está montando a página de inscrição?",
+   "expected": [
+    "a18"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s11",
+    "m2/s9"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a18": [
+     "Bia"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-site-depende",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "relation",
+   "question": "Por que o site não podia abrir logo?",
+   "expected": [
+    "a19"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s12",
+    "m2/s9"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-inscricoes",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Como evoluiu o número de inscrições no site?",
+   "expected": [
+    "a20",
+    "a21"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s4",
+    "m6/s7"
+   ],
+   "traits": [
+    "multiHop",
+    "aggregation"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-inscricoes-fim",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantos expositores se inscreveram no total?",
+   "expected": [
+    "a21"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s7",
+    "m4/s4"
+   ],
+   "answerKeys": {
+    "a21": [
+     "cinquenta e duas",
+     "52"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-barracas",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantas barracas foram reservadas?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [
+    5
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9",
+    "m6/s8"
+   ],
+   "answerKeys": {
+    "a26": [
+     "quarenta",
+     "40"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-lista",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "A lista de voluntários está fechada?",
+   "expected": [
+    "a28"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s11",
+    "m4/s11"
+   ],
+   "traits": [
+    "reopened"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-chuva",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "E se chover no dia, o que acontece?",
+   "expected": [
+    "a30"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s7",
+    "m1/s5"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-furto",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "O risco de furto dos livros raros foi resolvido?",
+   "expected": [
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s9",
+    "m4/s6"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-publico",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "conflict",
+   "question": "Quantos visitantes a gente espera este ano?",
+   "expected": [
+    "a33",
+    "a34"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s14",
+    "m5/s15"
+   ],
+   "traits": [
+    "disagreement"
+   ],
+   "answerKeys": {
+    "a33": [
+     "três mil",
+     "3 mil",
+     "3.000",
+     "3000"
+    ],
+    "a34": [
+     "dois mil",
+     "2 mil",
+     "2.000",
+     "2000"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-publico-passado",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quantas pessoas foram à feira no ano passado, e quem disse isso?",
+   "expected": [
+    "a35"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s10"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-vagas",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantas pessoas cabem na oficina do seu Otávio?",
+   "expected": [
+    "a24"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s10"
+   ],
+   "answerKeys": {
+    "a24": [
+     "vinte vagas",
+     "20 vagas"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-ingresso",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "A gente decidiu cobrar ingresso?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": []
+  },
+  {
+   "id": "pt-feira-livros-seguro",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "O que ficou combinado sobre o seguro da praça?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": []
+  },
+  {
+   "id": "pt-feira-livros-grafica-preco",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "Quanto a gráfica cobrou pelos cartazes?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-dia",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quando vai ser o evento, afinal?",
+   "expected": [
+    "a5"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s8",
+    "m1/s10"
+   ],
+   "traits": [
+    "deadlineMoved",
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a5": [
+     "nove de maio",
+     "9 de maio",
+     "09/05",
+     "9/5",
+     "2026-05-09"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-p-divulgacao",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quem acabou responsável pelo material de divulgação?",
+   "expected": [
+    "a9"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s5",
+    "m1/s15"
+   ],
+   "traits": [
+    "ownerChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-gasto",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto do dinheiro já foi embora?",
+   "expected": [
+    "a3"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s4"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a3": [
+     "nove mil e quatrocentos",
+     "9.400",
+     "9400",
+     "9,4 mil"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-p-publico",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "conflict",
+   "question": "Quanta gente a gente espera receber?",
+   "expected": [
+    "a33",
+    "a34"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s14",
+    "m5/s15"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-bebida",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quem sugeriu bebida alcoólica no evento e quem não gostou da ideia?",
+   "expected": [
+    "a14",
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s18",
+    "m1/s19"
+   ],
+   "traits": [
+    "whoSaid",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-encadernar",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantas pessoas cabem na aula de fazer capa de livro?",
+   "expected": [
+    "a24"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m6/s10"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a24": [
+     "vinte vagas",
+     "20 vagas"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-p-roubo",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Ainda precisamos nos preocupar com gente levando livro sem pagar?",
+   "expected": [
+    "a32"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s9"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-ajudantes",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Ainda dá para alguém se oferecer para ajudar?",
+   "expected": [
+    "a28"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m5/s11",
+    "m4/s11"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-emperra",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "relation",
+   "question": "Que órgão está impedindo a gente de seguir em frente?",
+   "expected": [
+    "a22"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s3",
+    "m3/s6"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-p-tendas",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantas tendas vão ser montadas na praça?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [
+    5
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a26": [
+     "quarenta",
+     "40"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-resumo",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "document",
+   "question": "Monte um documento de resumo da feira para a prefeitura, com a data, a verba aprovada, o alvará e o número de barracas.",
+   "expected": [
+    "a5",
+    "a2",
+    "a7",
+    "a26"
+   ],
+   "forbidden": [
+    2,
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s8",
+    "m2/s2",
+    "m5/s2",
+    "m4/s9",
+    "m1/s10",
+    "m1/s7"
+   ]
+  },
+  {
+   "id": "pt-feira-livros-f-verba",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E quanto a gente tinha pedido?",
+   "expected": [
+    "a1"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s7"
+   ],
+   "earlier": {
+    "question": "Quanto a prefeitura liberou para a feira?",
+    "answer": "Onze mil reais."
+   }
+  },
+  {
+   "id": "pt-feira-livros-f-som",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E vai custar quanto?",
+   "expected": [
+    "a17"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s8"
+   ],
+   "earlier": {
+    "question": "Quem cuida do som?",
+    "answer": "A Dandara."
+   },
+   "answerKeys": {
+    "a17": [
+     "oitocentos",
+     "800"
+    ]
+   }
+  },
+  {
+   "id": "pt-feira-livros-f-insc",
+   "fixture": "pt-feira-livros",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E na contagem anterior?",
+   "expected": [
+    "a20"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s4"
+   ],
+   "earlier": {
+    "question": "Quantas inscrições o site tem?",
+    "answer": "Cinquenta e duas."
+   }
+  },
+  {
+   "id": "pt-horta-escola-verba",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quanto a diretoria liberou para a horta?",
+   "expected": [
+    "a2"
+   ],
+   "forbidden": [
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s1",
+    "m1/s3"
+   ],
+   "answerKeys": {
+    "a2": [
+     "dois mil e oitocentos",
+     "2.800",
+     "2800"
+    ]
+   }
+  },
+  {
+   "id": "pt-horta-escola-plantio",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Para que dia ficou marcado o plantio?",
+   "expected": [
+    "a4"
+   ],
+   "forbidden": [
+    2
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s6",
+    "m1/s6"
+   ],
+   "traits": [
+    "deadlineMoved"
+   ],
+   "answerKeys": {
+    "a4": [
+     "vinte e dois de maio",
+     "22 de maio",
+     "22/05",
+     "2026-05-22"
+    ]
+   }
+  },
+  {
+   "id": "pt-horta-escola-trava",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "contrast",
+   "question": "Foi a nutrição que travou a horta ou foi outra equipe?",
+   "expected": [
+    "a6"
+   ],
+   "forbidden": [
+    1
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s3",
+    "m2/s5"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-galinhas",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "attribution",
+   "question": "Quem queria as galinhas e quem não queria?",
+   "expected": [
+    "a12",
+    "a13"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s9",
+    "m1/s10"
+   ],
+   "traits": [
+    "whoSaid"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-turmas",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Como mudou o número de turmas inscritas?",
+   "expected": [
+    "a17",
+    "a18"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s9",
+    "m3/s10"
+   ],
+   "traits": [
+    "multiHop",
+    "aggregation"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-cerca",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Podemos considerar a cerca terminada?",
+   "expected": [
+    "a9"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s12",
+    "m3/s5"
+   ],
+   "traits": [
+    "reopened"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-composteira",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Quem cuidava da composteira e quem cuida agora?",
+   "expected": [
+    "a19",
+    "a20"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s10",
+    "m4/s13"
+   ],
+   "traits": [
+    "multiHop",
+    "ownerChanged"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-caramujo",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "O problema dos caramujos acabou?",
+   "expected": [
+    "a24"
+   ],
+   "forbidden": [
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s5"
+   ],
+   "traits": [
+    "statusChanged"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-colheita",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quantos quilos deu a primeira colheita?",
+   "expected": [
+    "a28"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s9"
+   ],
+   "answerKeys": {
+    "a28": [
+     "quarenta e seis quilos",
+     "46 quilos",
+     "46 kg"
+    ]
+   }
+  },
+  {
+   "id": "pt-horta-escola-beto-propos",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "list",
+   "question": "O que o Beto propôs para a horta?",
+   "expected": [
+    "a12",
+    "a25"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s9",
+    "m3/s6"
+   ],
+   "traits": [
+    "aggregation"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-adubo",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "Quanto custou a terra adubada?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": [],
+   "traits": [
+    "unstatedAttribute"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-visita",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "absence",
+   "question": "Que dia os pais vão visitar a horta?",
+   "expected": [],
+   "forbidden": [],
+   "mustRefuse": true,
+   "citable": []
+  },
+  {
+   "id": "pt-horta-escola-p-almoco",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "As crianças já podem comer no almoço o que plantaram?",
+   "expected": [
+    "a16"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s6"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-p-estiagem",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Ainda corremos o risco de as plantas morrerem de sede?",
+   "expected": [
+    "a22"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s4"
+   ],
+   "traits": [
+    "statusChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-p-ferias",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Quem organizou os turnos de cuidado enquanto não havia aula?",
+   "expected": [
+    "a29"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s11"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a29": [
+     "Joana"
+    ]
+   }
+  },
+  {
+   "id": "pt-horta-escola-p-reservatorio",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Qual era o preço do reservatório para guardar chuva?",
+   "expected": [
+    "a26"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m3/s7"
+   ],
+   "traits": [
+    "paraphrase"
+   ],
+   "answerKeys": {
+    "a26": [
+     "mil e novecentos",
+     "1.900",
+     "1900"
+    ]
+   }
+  },
+  {
+   "id": "pt-horta-escola-p-aves",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "fact",
+   "question": "Vamos criar aves na escola?",
+   "expected": [
+    "a14"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s10"
+   ],
+   "traits": [
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-p-restos",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "temporal",
+   "question": "Com quem fica agora a parte de transformar restos de comida em adubo?",
+   "expected": [
+    "a20"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s13"
+   ],
+   "traits": [
+    "ownerChanged",
+    "paraphrase"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-relatorio",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "document",
+   "question": "Faça um relatório da horta para a diretoria em um documento: verba, plantio, turmas, colheita e merenda.",
+   "expected": [
+    "a2",
+    "a5",
+    "a18",
+    "a28",
+    "a16"
+   ],
+   "forbidden": [
+    0
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m2/s1",
+    "m3/s2",
+    "m3/s10",
+    "m4/s9",
+    "m4/s6",
+    "m1/s3"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-pendencias",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "document",
+   "question": "Crie um documento com o que ainda está pendente na horta depois da reunião de agosto e quem cuida da composteira.",
+   "expected": [
+    "a9",
+    "a24",
+    "a20"
+   ],
+   "forbidden": [
+    3,
+    4
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s12",
+    "m4/s5",
+    "m4/s13",
+    "m3/s5"
+   ]
+  },
+  {
+   "id": "pt-horta-escola-f-ideia",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "Quem deu essa ideia?",
+   "expected": [
+    "a15"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s13"
+   ],
+   "earlier": {
+    "question": "A verdura da horta vai para a merenda?",
+    "answer": "Sim, foi aprovada em agosto, depois do laudo."
+   },
+   "answerKeys": {
+    "a15": [
+     "Nadir"
+    ]
+   }
+  },
+  {
+   "id": "pt-horta-escola-f-pedido",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E quanto a gente tinha pedido?",
+   "expected": [
+    "a1"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m1/s3"
+   ],
+   "earlier": {
+    "question": "Quanto a diretoria liberou para a horta?",
+    "answer": "Dois mil e oitocentos reais."
+   },
+   "answerKeys": {
+    "a1": [
+     "três mil e quinhentos",
+     "3.500",
+     "3500"
+    ]
+   }
+  },
+  {
+   "id": "pt-horta-escola-f-outra",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E a primeira, deu certo?",
+   "expected": [
+    "a14"
+   ],
+   "forbidden": [],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s10"
+   ],
+   "earlier": {
+    "question": "O que o Beto propôs para a horta?",
+    "answer": "Um galinheiro e uma cisterna para guardar água da chuva."
+   }
+  },
+  {
+   "id": "pt-horta-escola-f-dele",
+   "fixture": "pt-horta-escola",
+   "language": "pt-BR",
+   "kind": "followup",
+   "question": "E ela continua de pé?",
+   "expected": [
+    "a9"
+   ],
+   "forbidden": [
+    3
+   ],
+   "mustRefuse": false,
+   "citable": [
+    "m4/s12",
+    "m3/s5"
+   ],
+   "earlier": {
+    "question": "Quem fez a cerca?",
+    "answer": "Foi o Beto, com madeira que ele tinha em casa."
+   },
+   "traits": [
+    "reopened"
+   ]
+  }
+ ]
+}

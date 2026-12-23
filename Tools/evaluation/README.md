@@ -1,7 +1,9 @@
 > Looking to compare pipeline configurations (cleanup on/off, diarizer, ASR
 > engine) instead of scoring one hypothesis at a time, or to run this
 > unattended in CI? That's `public_datasets/` — this file is specifically
-> about your own recordings, which cannot leave your machine.
+> about your own recordings, which cannot leave your machine. Asking questions
+> over meetings is measured apart: `ask_corpora/`, `synthetic_meetings/` and
+> `ask_report.py` (CLAUDE.md, "Ask evaluation (K7.0)").
 
 # Measuring accuracy on your own recordings
 
