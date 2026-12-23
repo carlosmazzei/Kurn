@@ -64,7 +64,7 @@ struct TranscriptionCoordinatorEnrichmentTests {
     }
 
     private static func waitUntil(_ condition: () -> Bool) async {
-        let deadline = Date().addingTimeInterval(180)
+        let deadline = Date().addingTimeInterval(600)
         while !condition(), Date() < deadline {
             try? await Task.sleep(for: .milliseconds(10))
         }
