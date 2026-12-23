@@ -2061,6 +2061,9 @@
 "operation.outcome.failed" = "Non completato";
 "operation.outcome.not_run" = "Non aggiornato";
 "operation.outcome.cancelled" = "Interrotto";
+"operation.outcome.succeeded.model_download" = "Modello pronto";
+"operation.outcome.failed.model_download" = "Download del modello non riuscito";
+"operation.outcome.cancelled.model_download" = "Download annullato";
 "operation.outcome.dismiss" = "Chiudi";
 
 /* OF2: batch results */

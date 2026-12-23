@@ -33,7 +33,8 @@ extension View {
         consent: CloudTranscriptionConsentController,
         settings: AppSettings,
         providers: [AIProvider],
-        downloads: ModelDownloadController
+        downloads: ModelDownloadController,
+        onDecline: @escaping () -> Void
     ) -> some View {
         kurnDialog(
             isPresented: Binding(
@@ -53,7 +54,10 @@ extension View {
                 )
             },
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel"),
-            secondaryAction: { consent.cancel() }
+            secondaryAction: {
+                consent.cancel()
+                onDecline()
+            }
         )
     }
 }

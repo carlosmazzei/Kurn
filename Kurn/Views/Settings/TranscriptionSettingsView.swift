@@ -32,7 +32,7 @@ struct TranscriptionSettingsView: View {
     @State private var mode: TranscriptionSettingsMode = .advanced
     /// A preset mid-application, waiting on consent dialogs: re-driven from
     /// `advancePending` as the settings it gates actually change.
-    @State private var pendingPreset: TranscriptionPreset?
+    @State private var pendingPreset: (target: TranscriptionPreset, previous: TranscriptionPipelineChoice)?
     /// Set when a cloud preset is tapped while its provider has no key —
     /// mirrors how the Whisper engine row greys out instead of switching.
     @State private var missingKeyProvider: AIProvider?
@@ -74,6 +74,14 @@ struct TranscriptionSettingsView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .accessibilityIdentifier("settings.transcription.mode")
+            .disabled(downloads.isDownloading)
+
+            if let section = FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel),
+               section != .live {
+                ModelDownloadFeedback(downloads: downloads)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+            }
 
             if mode == .simple {
                 TranscriptionPresetsView(
@@ -81,6 +89,7 @@ struct TranscriptionSettingsView: View {
                 ) { preset in
                     apply(preset)
                 }
+                .disabled(downloads.isDownloading)
             } else {
                 Form {
                     recognitionSection
@@ -92,7 +101,7 @@ struct TranscriptionSettingsView: View {
             }
         }
         .navigationTitle(NSLocalizedString("settings.transcription", comment: "Transcription"))
-        .modelDownloadAlerts(downloads, settings: settings)
+        .modelDownloadAlerts(downloads, settings: settings, onDecline: cancelPendingPreset)
         .presetMissingKeyAlert(provider: $missingKeyProvider)
         .onAppear {
             if TranscriptionPreset.current(settings: settings) != nil { mode = .simple }
@@ -101,7 +110,8 @@ struct TranscriptionSettingsView: View {
             consent: cloudConsent,
             settings: settings,
             providers: transcriptionProviders,
-            downloads: downloads
+            downloads: downloads,
+            onDecline: cancelPendingPreset
         )
         .onAppear { cloudConsent.presentIfNeeded(settings: settings) }
         .onChange(of: settings.transcriptionProviderID) { _, _ in advancePending() }
@@ -114,34 +124,23 @@ struct TranscriptionSettingsView: View {
         // download applies them in its success block before clearing), so
         // the chain would stall without a resume once the download ends.
         .onChange(of: downloads.isDownloading) { _, downloading in
-            if !downloading { advancePending() }
-        }
-        .onChange(of: cloudConsent.isPresented) { was, presented in
-            // why: a dismissed upload-consent dialog whose field never
-            // landed means the user declined — retire the preset so an
-            // unrelated Advanced edit can't resume it later.
-            if was && !presented { clearPendingIfCloudStepUnmet() }
-        }
-        .onChange(of: anyDownloadPromptPresented) { was, presented in
-            // why: same for a download-consent prompt dismissed without a
-            // download starting — the pending preset must not stay live.
-            if was && !presented && !downloads.isDownloading { clearPendingIfDownloadStepUnmet() }
+            guard !downloading else { return }
+            if case .succeeded? = downloads.downloadOutcome?.state {
+                advancePending()
+            } else {
+                cancelPendingPreset()
+            }
         }
         .onChange(of: mode) { _, new in
             // why: switching to Advanced is an explicit "hand-tune" gesture;
             // a preset still waiting on consent must not keep firing there.
-            if new == .advanced { pendingPreset = nil }
+            if new == .advanced { cancelPendingPreset() }
         }
-    }
-
-    /// Whether any of `ModelDownloadController`'s consent prompts is shown —
-    /// the preset chain can trigger any of them depending on which gated
-    /// step it reaches.
-    private var anyDownloadPromptPresented: Bool {
-        downloads.showingFluidAudioModelConsent || downloads.showingBatchASRConsent
-            || downloads.showingDiarizationConsent || downloads.showingSherpaOnnxConsent
-            || downloads.showingVADConsent || downloads.showingWhisperCppConsent
-            || downloads.showingWhisperCppModelChoice
+        .onDisappear {
+            guard pendingPreset != nil else { return }
+            downloads.cancelDownload()
+            cancelPendingPreset()
+        }
     }
 
     // MARK: - Recognition
@@ -259,9 +258,6 @@ struct TranscriptionSettingsView: View {
                 FluidAudioASRSettingsControls()
             }
 
-            if FluidAudioModelPresentation.downloadSection(for: downloads.downloadingModel) == .transcription {
-                ModelDownloadProgressRow(progress: downloads.downloadProgress, onCancel: downloads.cancelDownload)
-            }
         } header: {
             Text(NSLocalizedString("settings.recognition", comment: "Recognition"))
         }
@@ -421,9 +417,6 @@ struct TranscriptionSettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
-            if FluidAudioModelPresentation.downloadSection(for: downloads.downloadingModel) == .diarization {
-                ModelDownloadProgressRow(progress: downloads.downloadProgress, onCancel: downloads.cancelDownload)
-            }
         } header: {
             Text(NSLocalizedString("settings.who_spoke", comment: "Who spoke"))
         }
@@ -462,13 +455,15 @@ private extension TranscriptionSettingsView {
     /// `ModelDownloadController`'s download consent, and FluidAudio/VAD
     /// engines through their deferred-download pending state.
     private func apply(_ preset: TranscriptionPreset) {
+        guard pendingPreset == nil, !downloads.isDownloading else { return }
         let choice = preset.choice(for: settings.defaultLanguage)
         if let providerID = choice.cloudProviderID,
            !transcriptionProviders.contains(where: { $0.id == providerID }) {
             missingKeyProvider = settings.providers.first(where: { $0.id == providerID })
             return
         }
-        pendingPreset = preset
+        downloads.error = nil
+        pendingPreset = (preset, TranscriptionPipelineChoice(settings: settings, includingInactive: true))
         advancePending()
     }
 
@@ -478,14 +473,13 @@ private extension TranscriptionSettingsView {
     /// engines — the FluidAudio engine interception reuses the already-set
     /// model — then diarization and VAD. When every gated field matches, the
     /// ungated leftovers (cloud model, preprocessing) land and the preset is
-    /// done. If a dialog was cancelled, the field never changed and the
-    /// preset stays pending-but-inert until the user picks again.
+    /// done. Declining a step restores the previous pipeline selections.
     private func advancePending() {
-        guard let preset = pendingPreset, !downloads.isDownloading else { return }
+        guard let preset = pendingPreset?.target, !downloads.isDownloading else { return }
         let choice = preset.choice(for: settings.defaultLanguage)
         switch TranscriptionPreset.nextUnmetStep(
             target: choice,
-            current: currentPipelineChoice()
+            current: TranscriptionPipelineChoice(settings: settings, includingInactive: true)
         ) {
         case .cloudProvider:
             if let providerID = choice.cloudProviderID {
@@ -527,49 +521,13 @@ private extension TranscriptionSettingsView {
             settings.pipeline.preprocessingEngine = choice.preprocessing
             pendingPreset = nil
         }
+        if downloads.error != nil { cancelPendingPreset() }
     }
 
-    /// The pipeline as configured, but with the raw stored transcription
-    /// provider — `TranscriptionPipelineChoice(settings:)` masks it unless the
-    /// engine is already remote, which would keep a cloud preset stuck on the
-    /// provider step before the engine ever switches.
-    private func currentPipelineChoice() -> TranscriptionPipelineChoice {
-        var choice = TranscriptionPipelineChoice(settings: settings)
-        choice.cloudProviderID = settings.transcriptionProviderID
-        return choice
-    }
-
-    /// A dismissed audio-upload dialog means the pending cloud step was
-    /// declined when its field still differs from the preset's target.
-    private func clearPendingIfCloudStepUnmet() {
-        guard let preset = pendingPreset else { return }
-        let choice = preset.choice(for: settings.defaultLanguage)
-        let step = TranscriptionPreset.nextUnmetStep(
-            target: choice,
-            current: currentPipelineChoice()
-        )
-        if step == .cloudProvider || (step == .engine && choice.engine == .whisperAPI) {
-            pendingPreset = nil
-        }
-    }
-
-    /// A dismissed download-consent prompt means the pending step was
-    /// declined when it is the still-unmet one (every download-gated step —
-    /// models, on-device engines — maps to one of those prompts).
-    private func clearPendingIfDownloadStepUnmet() {
-        guard let preset = pendingPreset else { return }
-        let choice = preset.choice(for: settings.defaultLanguage)
-        switch TranscriptionPreset.nextUnmetStep(
-            target: choice,
-            current: currentPipelineChoice()
-        ) {
-        case .asrModel, .diarizationModel, .diarization, .vad:
-            pendingPreset = nil
-        case .engine where choice.engine != .whisperAPI:
-            pendingPreset = nil
-        default:
-            break
-        }
+    private func cancelPendingPreset() {
+        guard let previous = pendingPreset?.previous else { return }
+        pendingPreset = nil
+        previous.restoreSelections(in: settings)
     }
 
 }

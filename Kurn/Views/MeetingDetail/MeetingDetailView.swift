@@ -240,7 +240,7 @@ struct MeetingDetailView: View {
             if !enabled, tab == .knowledge { tab = .summary }
         }
         .toolbar { toolbarContent }
-        .modelDownloadAlerts(downloads, settings: settings) { showingNetworkSettings = true }
+        .modelDownloadAlerts(downloads, settings: settings)
     }
 
     /// Sheets, alerts and confirmation dialogs layered over `base` — the

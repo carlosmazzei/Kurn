@@ -130,6 +130,43 @@ final class SettingsFlowUITests: FlowUITestCase {
 
     // MARK: - Transcription
 
+    func testCancellingASecondPresetDownloadKeepsThePreviousPreset() {
+        app.terminate()
+        app.launchArguments += ["UI-Testing-PresetDownloads", "-settings.defaultLanguage", "portuguese"]
+        app.launch()
+        openSettingsScreen("settings.link.transcription")
+
+        let simple = app.buttons["Simple"]
+        XCTAssertTrue(simple.waitForExistence(timeout: 5))
+        simple.tap()
+        let basic = app.buttons["settings.preset.basic"]
+        XCTAssertTrue(scrollUntilExists(basic))
+        scrollIntoSafeArea(basic)
+        basic.tap()
+        XCTAssertTrue(basic.wait(for: \.isSelected, toEqual: true, timeout: 5))
+
+        let onDevice = app.buttons["settings.preset.bestOnDevice"]
+        for _ in 0..<5 where !onDevice.isHittable { app.swipeDown() }
+        XCTAssertTrue(onDevice.isHittable)
+        let consent = app.buttons["dialog.primary"]
+        XCTAssertTrue(tap(onDevice, until: consent))
+        XCTAssertTrue(app.staticTexts["dialog.message"].label.contains("Nemotron Unified"))
+        consent.tap()
+        let nextConsent = app.staticTexts["dialog.message"]
+        XCTAssertTrue(waitUntil(nextConsent, "label CONTAINS 'Nemotron 3'", timeout: 10))
+        consent.tap()
+
+        let cancel = app.buttons["settings.model_download.cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        XCTAssertTrue(anyElement("operation.outcome.running").exists)
+        XCTAssertTrue(tap(cancel, until: app.staticTexts["Download cancelled"]))
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+
+        XCTAssertTrue(scrollUntilExists(basic))
+        XCTAssertTrue(basic.isSelected)
+        XCTAssertFalse(onDevice.isSelected)
+    }
+
     func testDecliningAModelDownloadKeepsTheCurrentEngine() {
         openSettingsScreen("settings.link.transcription")
 

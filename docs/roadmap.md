@@ -467,6 +467,14 @@ or a problem with the applicable recovery action. The queue reports the final st
 The published count includes facts carried forward by a new extraction. A fact-by-fact comparison would be needed
 to report what changed from the previous result. Backfill, reopening and on-device VoiceOver remain part of OF3.
 
+**PR 6a progress.** Model downloads publish progress and a terminal result through `OperationOutcome`, and
+record preparation, transfer, compilation and completion under one run ID when the downloader reports those
+phases. Progress and Cancel are visible in Simple and Advanced transcription settings, Recording and the
+Transcript tab. Declining consent starts no transfer. Cancelling a preset step or dismissing the screen during
+its application restores the previous selections. A permission already granted and a model already installed
+remain available. Simulator coverage exercises cancelling the second model of a preset after the first finishes.
+Check airplane mode, insufficient space and VoiceOver on a physical device before marking 6a complete.
+
 #### C · Simplify frequent tasks and preserve customization (P1)
 
 **PR 7 · Compare prototypes (U1, U2b).** Test the current bottom bar against a variant with predictable return
@@ -522,9 +530,8 @@ registered in `Tools/operation_registry.json`. Open items:
   field on `Recording`, so a SwiftData schema version.
 - **Translation (OF2.5).** It keeps its one-line "Translating to…" row (one request, no stages to count) and no
   completion capsule.
-- **Operations not on the contract (OF2.6).** Model downloads (`ModelDownloadController` has its own consent, progress
-  and error flow, and records no `OperationScope`), playback enhancement (progress, error and scope exist, no
-  outcome banner), OCR page progress, auto-tag, semantic reindex and bulk export. Move each onto `OperationOutcome` and
+- **Operations not on the contract (OF2.6).** Playback enhancement (progress, error and scope exist, no outcome
+  banner), OCR page progress, auto-tag, semantic reindex and bulk export. Move each onto `OperationOutcome` and
   the registry when it is next touched; do not rewrite one without a device to check it on.
 - **"Elapsed when > 10 s"** in the shared status row, and "Open Health" plus the current meeting title during a
   backfill run (OF2.2).

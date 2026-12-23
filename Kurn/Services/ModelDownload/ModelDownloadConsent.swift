@@ -11,7 +11,7 @@
 import Foundation
 import KurnCore
 
-enum ModelDownloadPhase: Sendable, Equatable {
+enum ModelDownloadPhase: String, Sendable {
     case preparing
     case downloading
     case compiling
@@ -119,6 +119,7 @@ struct ModelDownloadConsent {
             return restriction
         }
         if let resource = ResourceGuard.appErrorIfResourceFailure(error) { return resource }
+        if let urlError = error as? URLError { return .networkError(urlError) }
         return .modelDownloadFailed(error.localizedDescription)
     }
 }

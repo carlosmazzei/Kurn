@@ -3,6 +3,7 @@ import SwiftUI
 struct FluidAudioModelDownloadConsent: ViewModifier {
     @Bindable var downloads: ModelDownloadController
     let settings: AppSettings
+    let onDecline: () -> Void
 
     func body(content: Content) -> some View {
         content.kurnDialog(
@@ -17,13 +18,20 @@ struct FluidAudioModelDownloadConsent: ViewModifier {
             primaryTitle: NSLocalizedString("settings.model_download.allow", comment: ""),
             primaryAction: { downloads.confirmFluidAudioModel(settings: settings) },
             secondaryTitle: NSLocalizedString("common.cancel", comment: ""),
-            secondaryAction: { downloads.cancelFluidAudioModel() }
+            secondaryAction: {
+                downloads.cancelFluidAudioModel()
+                onDecline()
+            }
         )
     }
 }
 
 extension View {
-    func fluidAudioModelDownloadConsent(_ downloads: ModelDownloadController, settings: AppSettings) -> some View {
-        modifier(FluidAudioModelDownloadConsent(downloads: downloads, settings: settings))
+    func fluidAudioModelDownloadConsent(
+        _ downloads: ModelDownloadController,
+        settings: AppSettings,
+        onDecline: @escaping () -> Void
+    ) -> some View {
+        modifier(FluidAudioModelDownloadConsent(downloads: downloads, settings: settings, onDecline: onDecline))
     }
 }

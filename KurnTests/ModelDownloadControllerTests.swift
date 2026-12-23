@@ -246,6 +246,7 @@ struct ModelDownloadControllerTests {
             #expect(h.controller.pendingLanguageDetectionEngine == .fluidAudioLID)
 
             h.controller.confirmBatchASR(settings: h.settings)
+            let operationID = try #require(h.controller.downloadOutcome?.operationID)
             #expect(h.controller.downloadingModel == .onDeviceASR)
             #expect(h.controller.downloadProgress == ModelDownloadStatus(fractionCompleted: 0, phase: .preparing))
             await h.awaitDownloadSettled()
@@ -256,6 +257,8 @@ struct ModelDownloadControllerTests {
             #expect(h.controller.pendingTranscriptionEngine == nil)
             #expect(h.controller.pendingLanguageDetectionEngine == nil)
             #expect(h.controller.downloadProgress == nil)
+            #expect(h.controller.downloadOutcome?.operationID == operationID)
+            #expect(h.controller.downloadOutcome?.state == .succeeded)
         }
     }
 
@@ -268,14 +271,18 @@ struct ModelDownloadControllerTests {
             h.controller.confirmBatchASR(settings: h.settings)
             await h.awaitDownloadSettled()
 
-            guard case .networkPolicyRestricted = h.controller.error else {
-                Issue.record("expected networkPolicyRestricted, got \(String(describing: h.controller.error))")
+            guard case .networkPolicyRestricted = h.controller.downloadFailure else {
+                Issue.record("expected networkPolicyRestricted")
                 return
             }
             #expect(!h.settings.pipeline.fluidAudioBatchASRModelsConsented)
             #expect(h.settings.pipeline.transcriptionEngine == before)
             #expect(h.controller.pendingTranscriptionEngine == nil)
             #expect(!h.controller.isDownloading)
+            #expect(h.controller.downloadOutcome?.state == .failed(code: "network_policy_restricted"))
+            h.controller.dismissDownloadOutcome()
+            #expect(h.controller.downloadOutcome == nil)
+            #expect(h.controller.downloadFailure == nil)
         }
     }
 
@@ -287,8 +294,8 @@ struct ModelDownloadControllerTests {
             h.controller.confirmVAD(settings: h.settings)
             await h.awaitDownloadSettled()
 
-            guard case .modelDownloadFailed = h.controller.error else {
-                Issue.record("expected modelDownloadFailed, got \(String(describing: h.controller.error))")
+            guard case .modelDownloadFailed = h.controller.downloadFailure else {
+                Issue.record("expected modelDownloadFailed")
                 return
             }
             #expect(!h.settings.pipeline.fluidAudioVADModelsConsented)
@@ -319,7 +326,7 @@ struct ModelDownloadControllerTests {
 
     // MARK: - Cancellation and policy
 
-    @Test func cancelDownloadIsSilentAndLeavesTheFeatureOff() async throws {
+    @Test func cancelDownloadReportsCancellationAndLeavesTheFeatureOff() async throws {
         try await withScopedDefaults { h in
             h.downloader.holdUntilCancelled()
             h.controller.setLiveTranscriptionEnabled(true, settings: h.settings)
@@ -335,6 +342,8 @@ struct ModelDownloadControllerTests {
             await h.awaitDownloadSettled()
 
             #expect(h.controller.error == nil)
+            #expect(h.controller.downloadFailure == nil)
+            #expect(h.controller.downloadOutcome?.state == .cancelled)
             #expect(!h.settings.pipeline.fluidAudioASRModelsConsented)
             #expect(!h.settings.capture.liveTranscriptionEnabled)
             #expect(h.controller.downloadProgress == nil)

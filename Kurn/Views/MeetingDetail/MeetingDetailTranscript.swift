@@ -17,6 +17,9 @@ extension MeetingDetailView {
     var transcriptTab: some View {
         let transcribed = sortedRecordings.filter { $0.transcript?.segments.isEmpty == false }
         VStack(alignment: .leading, spacing: 12) {
+            if FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel) == .diarization {
+                ModelDownloadFeedback(downloads: downloads) { showingNetworkSettings = true }
+            }
             ForEach(sortedRecordings, id: \.id) { recording in
                 if recording.transcript?.isSegmentsDataCorrupted == true {
                     transcriptCorruptedBanner

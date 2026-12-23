@@ -10,6 +10,10 @@
     {
       "operation": "post_transcription",
       "coordinator": "Kurn/Application/PostTranscriptionWork.swift"
+    },
+    {
+      "operation": "model_download",
+      "coordinator": "Kurn/ViewModels/ModelDownload/ModelDownloadController.swift"
     }
   ]
 }

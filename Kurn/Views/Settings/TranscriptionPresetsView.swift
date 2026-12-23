@@ -102,6 +102,7 @@ struct TranscriptionPresetCard: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .disabled(action == nil)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }

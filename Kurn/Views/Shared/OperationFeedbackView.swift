@@ -20,6 +20,7 @@ struct OperationFeedbackBanner: View {
     let onDismiss: () -> Void
     /// Tries again; offered on a result that stays (a failure or a stop the person can act on).
     var onRetry: (() -> Void)?
+    var failureDetail: String?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -63,7 +64,7 @@ struct OperationFeedbackBanner: View {
     }
 
     private func capsule(_ outcome: OperationOutcome, presentation: OperationOutcomePresentation) -> some View {
-        let reason = OperationFeedbackText.detail(for: outcome)
+        let reason = failureDetail ?? OperationFeedbackText.detail(for: outcome)
         return HStack(alignment: .center, spacing: 10) {
             Image(systemName: Self.symbol(for: presentation.tone))
                 .foregroundStyle(Self.color(for: presentation.tone))
@@ -108,7 +109,12 @@ struct OperationFeedbackBanner: View {
         guard let outcome, !outcome.isRunning else { return }
         let presentation = OperationOutcomePresentation(outcome)
         if let tone = presentation.hapticTone { Self.haptic(for: tone) }
-        AccessibilityNotification.Announcement(OperationFeedbackText.announcement(for: outcome)).post()
+        let announcement = if presentation.staysOnScreen, let failureDetail {
+            OperationFeedbackText.title(for: outcome) + ". " + failureDetail
+        } else {
+            OperationFeedbackText.announcement(for: outcome)
+        }
+        AccessibilityNotification.Announcement(announcement).post()
         guard !presentation.staysOnScreen else { return }
         try? await Task.sleep(for: .seconds(presentation.displaySeconds))
         if !Task.isCancelled { onDismiss() }

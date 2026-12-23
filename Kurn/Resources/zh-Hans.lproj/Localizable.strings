@@ -2061,6 +2061,9 @@
 "operation.outcome.failed" = "未完成";
 "operation.outcome.not_run" = "未更新";
 "operation.outcome.cancelled" = "已停止";
+"operation.outcome.succeeded.model_download" = "模型已就绪";
+"operation.outcome.failed.model_download" = "模型下载失败";
+"operation.outcome.cancelled.model_download" = "下载已取消";
 "operation.outcome.dismiss" = "关闭";
 
 /* OF2: batch results */

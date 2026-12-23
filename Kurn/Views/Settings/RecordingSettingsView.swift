@@ -27,7 +27,7 @@ struct RecordingSettingsView: View {
             playbackSection
         }
         .navigationTitle(NSLocalizedString("settings.recording", comment: "Recording"))
-        .modelDownloadAlerts(downloads, settings: settings) { showingNetworkSettings = true }
+        .modelDownloadAlerts(downloads, settings: settings)
         .navigationDestination(isPresented: $showingNetworkSettings) {
             TranscriptionSettingsView()
         }
@@ -101,8 +101,8 @@ struct RecordingSettingsView: View {
             )
             .disabled(downloads.isDownloading)
             FluidAudioLiveSettingsControls()
-            if FluidAudioModelPresentation.downloadSection(for: downloads.downloadingModel) == .live {
-                ModelDownloadProgressRow(progress: downloads.downloadProgress, onCancel: downloads.cancelDownload)
+            if FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel) == .live {
+                ModelDownloadFeedback(downloads: downloads) { showingNetworkSettings = true }
             }
         } header: {
             Text(NSLocalizedString("settings.recording_section_live_transcription", comment: "Live Transcription"))

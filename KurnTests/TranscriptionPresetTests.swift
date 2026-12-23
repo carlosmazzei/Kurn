@@ -96,6 +96,32 @@ struct TranscriptionPresetTests {
     }
 
     @MainActor
+    @Test func restoringSelectionsKeepsStoredModelsAndGrantedPermissions() throws {
+        let suite = "preset-rollback-\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(cloudStore: InMemoryCloudKeyValueStore(), defaults: defaults)
+        settings.pipeline.transcriptionEngine = .appleSpeech
+        settings.pipeline.fluidAudioASRModel = .parakeetV3
+        settings.pipeline.fluidAudioDiarizationModel = .pyannote
+        settings.transcriptionProviderID = AIProvider.openAI.id
+        let previous = TranscriptionPipelineChoice(settings: settings, includingInactive: true)
+
+        settings.pipeline.fluidAudioASRModel = .nemotronUnified
+        settings.pipeline.fluidAudioDiarizationModel = .nemotron3
+        settings.transcriptionProviderID = AIProvider.elevenLabs.id
+        settings.recordCloudTranscriptionConsent(for: .elevenLabs)
+        settings.pipeline.fluidAudioASRModelConsents.insert(FluidAudioASRModel.nemotronUnified.rawValue)
+        let modelConsents = settings.pipeline.fluidAudioASRModelConsents
+
+        previous.restoreSelections(in: settings)
+
+        #expect(TranscriptionPipelineChoice(settings: settings, includingInactive: true) == previous)
+        #expect(settings.hasCloudTranscriptionConsent(for: .elevenLabs))
+        #expect(settings.pipeline.fluidAudioASRModelConsents == modelConsents)
+    }
+
+    @MainActor
     @Test func bestQualityPresetMatchesWithStaleFluidModelsStored() throws {
         let defaults = try #require(UserDefaults(suiteName: "preset-best-\(UUID())"))
         let settings = AppSettings(defaults: defaults)

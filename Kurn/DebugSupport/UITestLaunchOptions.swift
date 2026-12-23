@@ -54,5 +54,20 @@ enum UITestLaunchOptions {
         suite.addSuite(named: UserDefaults.argumentDomain)
         return suite
     }
+
+    @MainActor
+    static func modelDownloads(arguments: [String] = ProcessInfo.processInfo.arguments) -> ModelDownloadController? {
+        guard arguments.contains("UI-Testing-PresetDownloads") else { return nil }
+        return ModelDownloadController(
+            downloader: { set, _, onProgress in
+                onProgress(.init(fractionCompleted: 0.5, phase: .downloading))
+                if set == .fluidAudioDiarization(.nemotron3) {
+                    try await Task.sleep(for: .seconds(3_600))
+                }
+            },
+            isFluidAudioASRInstalled: { _ in false },
+            isFluidAudioDiarizationInstalled: { _ in false }
+        )
+    }
 }
 #endif

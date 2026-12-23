@@ -103,6 +103,9 @@ struct KurnApp: App {
     init() {
         #if DEBUG
         UITestLaunchOptions.apply()
+        if let scriptedDownloads = UITestLaunchOptions.modelDownloads() {
+            _downloads = State(initialValue: scriptedDownloads)
+        }
         #endif
         // KurnCore has no `os` dependency (it needs to build on Linux), so it
         // exposes this seam instead of logging directly. Wired once, here,
