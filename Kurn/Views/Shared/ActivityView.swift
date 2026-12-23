@@ -10,9 +10,11 @@ import UIKit
 
 struct ActivityView: UIViewControllerRepresentable {
     let items: [Any]
+    var cleansUpFiles = true
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        guard cleansUpFiles else { return controller }
         let fileURLs = items.compactMap { $0 as? URL }.filter { $0.isFileURL }
         controller.completionWithItemsHandler = { _, _, _, _ in
             // Each exported file lives in its own UUID-named temp

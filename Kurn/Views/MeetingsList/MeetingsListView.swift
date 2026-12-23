@@ -316,10 +316,7 @@ struct MeetingsListView: View {
             ActivityView(items: item.urls)
         }
         .sheet(isPresented: $showingBulkExport) {
-            MeetingBulkExportView(meetings: selectedMeetings) { urls in
-                listSelection.end()
-                shareItem = ShareItem(urls: urls)
-            }
+            MeetingBulkExportView(meetings: selectedMeetings)
         }
         .sheet(item: $movingMeeting) { meeting in
             FolderPickerView(meeting: meeting)

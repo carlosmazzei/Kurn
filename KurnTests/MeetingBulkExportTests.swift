@@ -77,7 +77,6 @@ struct MeetingBulkExportTests {
         #expect(export.exportItems().isEmpty)
         #expect(export.clipboardText().isEmpty)
         #expect(export.fileCount == 0)
-        #expect(export.shareButtonTitle == NSLocalizedString("share.share_action", comment: ""))
     }
 
     @Test func filePerMeetingNamesEachFileByDateAndTitle() {
@@ -97,7 +96,6 @@ struct MeetingBulkExportTests {
         #expect(items[0].markdown.contains("kickoff words"))
         #expect(items[1].markdown.contains("retro words"))
         #expect(export.fileCount == 2)
-        #expect(export.shareButtonTitle == "\(NSLocalizedString("share.share_action", comment: "")) (2)")
     }
 
     @Test func excludedPartsAreLeftOutOfEachDocument() {

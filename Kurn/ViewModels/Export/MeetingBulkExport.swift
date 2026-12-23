@@ -69,14 +69,6 @@ struct MeetingBulkExport {
         )
     }
 
-    /// "Share" alone while nothing can be exported, "Share (3)" with the
-    /// number of files otherwise — see `MeetingShareSelection.shareButtonTitle`.
-    var shareButtonTitle: String {
-        let share = NSLocalizedString("share.share_action", comment: "Share")
-        let count = fileCount
-        return count > 0 ? "\(share) (\(count))" : share
-    }
-
     /// How many files `exportItems()` will produce, without building them —
     /// the title is read on every render and the documents carry whole
     /// transcripts.

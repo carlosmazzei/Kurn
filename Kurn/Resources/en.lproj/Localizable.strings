@@ -1012,6 +1012,14 @@
 "bulk_export.grouping.per_meeting.detail" = "Each meeting becomes its own file, named by date and title — one note per meeting in an Obsidian vault.";
 "bulk_export.grouping.single.detail" = "All meetings in one file, each under its own heading with its summary and transcript.";
 "bulk_export.combined_title" = "Meetings (%d)";
+"bulk_export.prepare" = "Prepare files";
+"bulk_export.ready_count" = "Files ready: %d";
+"bulk_export.failed_count" = "Files that couldn’t be prepared: %d";
+"bulk_export.retry_failed" = "Retry failed files";
+"bulk_export.write_failed" = "Couldn’t write the file.";
+"bulk_export.storage_full" = "Free up storage, then try again.";
+"bulk_export.change_options" = "Change export options";
+"bulk_export.cancelled" = "File preparation stopped.";
 
 /* Chat sources, agent steps and artifacts */
 "chat.sources.title" = "Sources";

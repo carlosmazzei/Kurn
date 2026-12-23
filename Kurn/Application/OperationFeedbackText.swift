@@ -17,6 +17,9 @@ enum OperationFeedbackText {
 
     /// The headline: a step while running, the result once it ended.
     static func title(for outcome: OperationOutcome) -> String {
+        if outcome.operation == "bulk_export", outcome.isRunning {
+            return NSLocalizedString("share.exporting", comment: "Preparing files")
+        }
         if outcome.operation == "model_download" {
             switch outcome.state {
             case .succeeded:

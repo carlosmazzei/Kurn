@@ -1012,6 +1012,14 @@
 "bulk_export.grouping.per_meeting.detail" = "每个会议各成一个文件，以日期和标题命名——在 Obsidian 中每个会议一条笔记。";
 "bulk_export.grouping.single.detail" = "所有会议合并到一个文件，每个会议在各自标题下附有摘要和转录。";
 "bulk_export.combined_title" = "会议（%d）";
+"bulk_export.prepare" = "准备文件";
+"bulk_export.ready_count" = "已准备好的文件：%d";
+"bulk_export.failed_count" = "准备失败的文件：%d";
+"bulk_export.retry_failed" = "重试失败的文件";
+"bulk_export.write_failed" = "无法写入文件。";
+"bulk_export.storage_full" = "请释放存储空间后重试。";
+"bulk_export.change_options" = "更改导出选项";
+"bulk_export.cancelled" = "文件准备已停止。";
 
 /* Chat sources, agent steps and artifacts */
 "chat.sources.title" = "来源";

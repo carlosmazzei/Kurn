@@ -475,6 +475,15 @@ its application restores the previous selections. A permission already granted a
 remain available. Simulator coverage exercises cancelling the second model of a preset after the first finishes.
 Check airplane mode, insufficient space and VoiceOver on a physical device before marking 6a complete.
 
+**PR 6b progress.** Bulk export reports file preparation separately from iOS sharing. The review lists the
+files ready to share and the failed files. Retry keeps the ready files and writes only failed items from
+the original selection and format. A combined export is one file, so it is retried as a unit. Cancelling
+preparation removes the files made by that attempt. Closing iOS sharing returns to the review, and closing
+the export keeps the library selection. The registry links preparation progress and its result to one run ID.
+Local tests cover partial success, retry and cancellation. The simulator verifies that closing iOS sharing
+keeps the prepared files available in the review.
+Verify real low-storage conditions and large batches with VoiceOver on device.
+
 #### C · Simplify frequent tasks and preserve customization (P1)
 
 **PR 7 · Compare prototypes (U1, U2b).** Test the current bottom bar against a variant with predictable return
@@ -531,7 +540,7 @@ registered in `Tools/operation_registry.json`. Open items:
 - **Translation (OF2.5).** It keeps its one-line "Translating to…" row (one request, no stages to count) and no
   completion capsule.
 - **Operations not on the contract (OF2.6).** Playback enhancement (progress, error and scope exist, no outcome
-  banner), OCR page progress, auto-tag, semantic reindex and bulk export. Move each onto `OperationOutcome` and
+  banner), OCR page progress, auto-tag and semantic reindex. Move each onto `OperationOutcome` and
   the registry when it is next touched; do not rewrite one without a device to check it on.
 - **"Elapsed when > 10 s"** in the shared status row, and "Open Health" plus the current meeting title during a
   backfill run (OF2.2).
