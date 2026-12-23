@@ -16,5 +16,7 @@ let package = Package(
     targets: [
         .target(name: "CryptoKit", dependencies: [.product(name: "Crypto", package: "swift-crypto")]),
         .target(name: "Kurn", dependencies: shared),
-        .executableTarget(name: "asklocal", dependencies: shared + ["Kurn", "CryptoKit"])
+        .target(name: "LineModel", dependencies: [.product(name: "AgentHarness", package: "AgentHarness")]),
+        .executableTarget(name: "asklocal", dependencies: shared + ["Kurn", "CryptoKit", "LineModel"]),
+        .testTarget(name: "LineModelTests", dependencies: ["LineModel", .product(name: "AgentHarness", package: "AgentHarness")])
     ])
