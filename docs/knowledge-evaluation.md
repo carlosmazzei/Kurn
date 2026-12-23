@@ -32,9 +32,9 @@ questions of the written corpus, `claude-sonnet-5-5` answering, `claude-opus-5-6
 | `knowledge_plus_sources` | one speaker a passage, meeting ID only | 15/20 | 12/20 | 3.5 | 44,125 |
 | `knowledge_plus_sources` | each turn's speaker, title and day | 15/20 | 15/20 | 3.5 | 43,602 |
 
-Answers naming a meeting by a shortened ID fell from 14 of 40 to 1. Correctness did not move: most answers still marked wrong state
-every expected fact and fail on extra statements the judge counted as unsupported, some of which the transcript supports, so that
-count needs checking by hand before it is read as an app error. One run a side, 20 questions from three series.
+Answers naming a meeting by a shortened ID fell from 14 of 40 to 1. Correctness did not move: all but one of the answers marked
+wrong in the second run state every expected fact and lose the mark for a false statement beside it, often that the sources do not
+say something they do say. One run a side, 20 questions from three series.
 
 ## Search for Ask, without a model
 
