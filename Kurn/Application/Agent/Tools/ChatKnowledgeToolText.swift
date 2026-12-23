@@ -117,7 +117,25 @@ enum ChatKnowledgeToolText {
         let line = "meeting \(read.entry.fact.source.meetingID.uuidString) | \(title.text)"
             + " | assertion \(read.entry.fact.id.uuidString) | \(claim.text) | \(qualifiers(read.entry.fact.qualifiers))"
             + "\n\(timestamp(read.evidence.startMs))–\(timestamp(read.evidence.endMs)) \(speaker): \"\(quote.text)\""
-        return Rendered(text: line, omittedScalars: title.omittedScalars + claim.omittedScalars + quote.omittedScalars)
+        let whole = wholeTurns(read)
+        return Rendered(text: ([line] + whole.map(\.text)).joined(separator: "\n"),
+                        omittedScalars: title.omittedScalars + claim.omittedScalars + quote.omittedScalars
+                            + whole.reduce(0) { $0 + $1.omittedScalars })
+    }
+
+    /// The cited segments as they were said, when the quote is only part of them: a claim quotes the words it rests on
+    /// ("fifty-seven thousand"), and a model that sees no more reports that nobody said why.
+    private static func wholeTurns(_ read: KnowledgeEvidenceRead) -> [Rendered] {
+        let cited = Set(read.evidence.segmentIDs)
+        let segments = read.segments.filter { cited.contains($0.id.uuidString.lowercased()) }
+        let said = segments.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.joined(separator: " ")
+        guard !segments.isEmpty, said != read.evidence.quote.trimmingCharacters(in: .whitespacesAndNewlines) else { return [] }
+        return [Rendered(text: "said in full:")] + segments.map { segment in
+            let speaker = ChatSourceToolText.field(segment.speakerLabel, limit: 100)
+            let text = ChatSourceToolText.renderedField(segment.text, limit: 2000)
+            return Rendered(text: "\(ChatSourceToolText.timestamp(segment.startTime)) \(speaker): \(text.text)",
+                            omittedScalars: text.omittedScalars)
+        }
     }
 
     /// Subject, predicate and object (or value) in the claim's stated direction, `NOT` first when

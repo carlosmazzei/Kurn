@@ -863,8 +863,10 @@ only while the prompt, tools and search are unchanged. `Tools/evaluation/ask_rep
 language and trait with 95% Wilson intervals (`Answered`: everything asked is there; `Correct`: and nothing beside it is false), and compares variants or runs question by question (exact McNemar).
 
 **A check without a simulator or a key.** `Tools/evaluation/ask_local` runs the `sources` and `knowledge_plus_sources` variants on
-Linux through the `claude` command line: `sync.py` copies the app's tools, prompts and grading from the checkout, so a change to them is
-measured before the paid run. Its agent loop is not `NativeHarness`, so its figures are compared only with each other (its README).
+Linux: AgentHarness runs the app's own tools and prompts (`sync.py` copies them from the checkout) and `LineModel`, an `AgentModel` over a
+line protocol, asks a generator for each turn. The generator is the `claude` command line, so a run counts against the plan it is signed in
+to; another vendor is one Python class. A change to a prompt or a tool is measured there before the paid run. Its figures are compared
+only with each other (its README says what differs from the app).
 
 **`knowledge_extracted`** (by name only: one paid extraction per meeting) answers over what `KnowledgeExtractionService` compiled from the
 same meetings (`KnowledgeAskEvalExtraction`: recording order, earlier entities offered, linked by `KnowledgeAutomaticLinking`) instead of
@@ -4531,7 +4533,7 @@ On a day (evolution), Compare and Contexts (lanes).
 
 Ask can read canonical knowledge through read-only tools (`Application/Agent/Tools/ChatKnowledgeTools`):
 `search_knowledge`, `get_entity` (an entity's page), `get_timeline` (claims by stated time, undated last),
-`get_evidence` (one cited passage) and the structure tools of `ChatKnowledgeTools+Structure`: `resolve_entity`,
+`get_evidence` (one cited passage, and the whole turn when the quote is only part of it) and the structure tools of `ChatKnowledgeTools+Structure`: `resolve_entity`,
 `get_graph`, `compare_state`, `list_open_actions`, `list_contexts` and `get_context`. They read through `ChatKnowledgeSource`, the same authorized,
 evidence-checked read the Knowledge reader shows (`KnowledgeCompilationCoordinator.readKnowledgeBrowser`),
 never a second store, and answer in `ChatSourceToolText`'s compact form (`ChatKnowledgeToolText`): one line per
@@ -4610,8 +4612,8 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   adds a `knowledge_policy` section last, where a patch adding or removing it replays it
   (`HarnessChatService.knowledgePolicy`): query knowledge first, keep modality/negation, cite through evidence, call
   `get_coverage` for the meetings it answers from and use the offered source tools for meetings not compiled, stale,
-  not fully examined or without knowledge; a missing fact is reported as absent from the compiled knowledge, never as
-  never said; the transcript wins a disagreement. K7.6 adds routing by question kind to the same section: local → `resolve_entity` + `get_context_pack`; temporal → `get_context_pack` with `at`, `compare_state`, `get_timeline`, `trace_influence`, `as_of`; open work → `list_open_actions`; links → `get_graph`; global → communities; verbatim wording or gaps → transcript tools. Automatic redirects for non-person kinds stay off: nothing enables them before the K0.4 holdout meets the auto-merge precision target, so every link is still a human review decision.
+  not fully examined or without knowledge; a reason, decision or later change knowledge does not show is looked for in the
+  transcript before it is called missing, and only without transcript tools reported as absent from the compiled knowledge; the transcript wins a disagreement. K7.6 adds routing by question kind to the same section: local → `resolve_entity` + `get_context_pack`; temporal → `get_context_pack` with `at`, `compare_state`, `get_timeline`, `trace_influence`, `as_of`; open work → `list_open_actions`; links → `get_graph`; global → communities; verbatim wording or gaps → transcript tools. Automatic redirects for non-person kinds stay off: nothing enables them before the K0.4 holdout meets the auto-merge precision target, so every link is still a human review decision.
 - **Knowledge egress (K6.1)**: the `knowledge-network` rule in `Tools/check_static_policy.py` rejects `URLSession`,
   `URLRequest`, `LLMHTTP`, `ProviderHTTPTransport`, `NWConnection` and CloudKit/iCloud key-value stores in Knowledge
   code (`Application/Knowledge/`, `ChatKnowledgeTools*`, `Views/Knowledge/`, KurnCore

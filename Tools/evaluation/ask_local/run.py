@@ -1,43 +1,19 @@
-"""One local Ask evaluation: the app's tools and prompts, answered and judged through the `claude` CLI. See README.md."""
+"""One local Ask evaluation: the app's tools and prompts, answered and judged through AgentHarness and the `claude` CLI. See README.md."""
 import argparse
 import concurrent.futures as futures
 import json
-import os
 import subprocess
-import tempfile
 from pathlib import Path
+
+from channel import drive
+from claude_cli import ClaudeCLI, generate
 
 HERE = Path(__file__).resolve().parent
 BINARY = str(HERE / ".build/debug/asklocal")
-ENVIRONMENT = {**os.environ, "ENABLE_TOOL_SEARCH": "false", "MCP_TIMEOUT": "60000"}
 
 
 def tool(*arguments):
     return subprocess.run([BINARY, *map(str, arguments)], capture_output=True, text=True, check=True).stdout
-
-
-def claude(prompt, system, model, server=None, turns=None):
-    """One headless call that sees only this prompt: no built-in tool, setting, memory or project file."""
-    with tempfile.TemporaryDirectory() as folder:
-        system_file = Path(folder, "system.txt")
-        system_file.write_text(system, encoding="utf-8")
-        empty = Path(folder, "empty")
-        empty.mkdir()
-        command = ["claude", "-p", "--model", model, "--system-prompt-file", str(system_file), "--tools", "",
-                   "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands",
-                   "--no-session-persistence", "--output-format", "json"]
-        if server:
-            command += ["--mcp-config", json.dumps({"mcpServers": {"kurn": server}}), "--allowedTools", "mcp__kurn"]
-        if turns:
-            command += ["--max-turns", str(turns)]
-        done = subprocess.run(command, input=prompt, capture_output=True, text=True, cwd=empty, env=ENVIRONMENT, timeout=560)
-    try:
-        reply = json.loads(done.stdout)
-    except ValueError:
-        raise RuntimeError(f"exit={done.returncode} {done.stdout[-300:]} {done.stderr[-300:]}") from None
-    if reply.get("is_error"):
-        raise RuntimeError(str(reply.get("result") or reply.get("subtype"))[:300])
-    return reply
 
 
 def load(path):
@@ -62,7 +38,7 @@ def summaries(options, pool, plan):
     path, costs = options.out / "summaries.json", options.out / "cost.json"
     kept, cost = load(path), load(costs)
     todo = [s for s in plan["summaries"] if s["title"] not in kept]
-    for title, reply in finished(pool, [(s["title"], lambda s=s: claude(s["user"], s["system"], options.model)) for s in todo]):
+    for title, reply in finished(pool, [(s["title"], lambda s=s: generate(s["user"], s["system"], options.model)) for s in todo]):
         kept[title], cost["summary/" + title] = reply["result"], reply.get("total_cost_usd", 0)
         save(path, kept)
         save(costs, cost)
@@ -70,17 +46,13 @@ def summaries(options, pool, plan):
 
 
 def ask(options, question, variant):
-    written, log = options.out / "summaries.json", options.out / f"logs/{variant}-{question}.json"
-    made = json.loads(tool("setup", options.corpus, question, variant, written))
-    server = {"command": BINARY, "args": ["serve", str(options.corpus), question, variant, str(written), str(log)]}
-    reply = claude(made["prompt"], made["system"], options.model, server, int(made["maxTurns"]))
-    run, usage = load(log), reply["usage"]
+    command = [BINARY, "ask", str(options.corpus), question, variant, str(options.out / "summaries.json"), options.model]
+    run = drive(command, ClaudeCLI(options.model), options.out / f"logs/{variant}-{question}.json")
     documents = [f"# {d['title']}\n\n{d['markdown']}" for d in run["documents"]]
     return {
-        "question": question, "variant": variant, "text": "\n\n".join(filter(None, [reply["result"], *documents])),
-        "tools": [c["name"] + ("!" if c["failed"] else "") for c in run["calls"]],
-        "input": sum(usage.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")),
-        "output": usage["output_tokens"], "cost": reply.get("total_cost_usd"), "documents": len(documents), "model": options.model,
+        "question": question, "variant": variant, "text": "\n\n".join(filter(None, [run["text"], *documents])),
+        "tools": [c["name"] + ("!" if c["failed"] else "") for c in run["calls"]], "stop": run["stop"],
+        "input": run["input"], "output": run["output"], "cost": run["cost"], "documents": len(documents), "model": options.model,
     }
 
 
@@ -93,7 +65,7 @@ def answer(options, pool, plan):
         for _, row in finished(pool, [(key, lambda key=key: ask(options, *key)) for key in todo]):
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
             out.flush()
-            print(row["variant"], row["question"], len(row["tools"]), "calls", row["input"], "tokens in", flush=True)
+            print(row["variant"], row["question"], len(row["tools"]), "calls", row["input"], "tokens in", row["stop"], flush=True)
 
 
 def judge(options, pool, _):
@@ -105,7 +77,7 @@ def judge(options, pool, _):
         return [json.loads(line) for line in lines]
 
     needed = [row for row in grade() if "needs" in row]
-    for key, reply in finished(pool, [(r["needs"], lambda r=r: claude(r["prompt"], r["system"], options.judge)) for r in needed]):
+    for key, reply in finished(pool, [(r["needs"], lambda r=r: generate(r["prompt"], r["system"], options.judge)) for r in needed]):
         verdicts[key], cost["judge/" + key] = reply["result"], reply.get("total_cost_usd", 0)
         save(kept, verdicts)
         save(costs, cost)

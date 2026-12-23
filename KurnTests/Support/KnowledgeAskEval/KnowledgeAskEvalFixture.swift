@@ -147,6 +147,20 @@ struct KnowledgeAskEvalFixture {
         return KnowledgeWikiSnapshot(revision: 1, entities: entities, facts: facts)
     }
 
+    /// The transcript segment ID evidence cites in the app, for a segment of the fixture.
+    func segmentID(_ source: String, _ segment: String) -> String {
+        Self.uuid("\(id)/segment/\(source)/\(segment)").uuidString.lowercased()
+    }
+
+    private func transcript(of meeting: UUID) -> [TranscriptSegment] {
+        sources.filter { sourceIDs[$0.id] == meeting }.flatMap { source in
+            source.segments.map {
+                TranscriptSegment(id: Self.uuid("\(id)/segment/\(source.id)/\($0.id)"), speakerLabel: $0.speaker ?? "Speaker",
+                                  startTime: Double($0.startMs) / 1_000, endTime: Double($0.endMs) / 1_000, text: $0.text)
+            }
+        }
+    }
+
     private func fact(_ assertion: Assertion) throws -> KnowledgeWikiSnapshot.Fact {
         guard let subject = entityIDs[assertion.subject], let identity = factIDs[assertion.ref],
               let predicate = KnowledgePredicate(rawValue: assertion.predicate),
@@ -166,7 +180,7 @@ struct KnowledgeAskEvalFixture {
             }
             let cited = source.segments.filter { item.segmentIDs.contains($0.id) }
             return .init(id: Self.uuid("\(id)/evidence/\(assertion.ref)/\(item.source)/\(item.segmentIDs.joined(separator: ","))"),
-                         recordingID: recording, segmentIDs: item.segmentIDs, quote: item.quote,
+                         recordingID: recording, segmentIDs: cited.map { segmentID(item.source, $0.id) }, quote: item.quote,
                          startMs: cited.map(\.startMs).min() ?? 0, endMs: cited.map(\.endMs).max() ?? 0,
                          attributedSpeaker: cited.first?.speaker ?? "Speaker")
         }
@@ -189,7 +203,8 @@ struct KnowledgeAskEvalFixture {
                 throw KnowledgeWikiStoreError.scopeDenied
             }
             cited = KnowledgeEvidenceRead(entry: entry, evidence: evidence, meetingTitle: title(of: entry.fact.source.meetingID),
-                                          fileName: "synthetic.m4a", transcriptFingerprint: id, segments: [])
+                                          fileName: "synthetic.m4a", transcriptFingerprint: id,
+                                          segments: transcript(of: entry.fact.source.meetingID))
         }
         return try KnowledgeBrowserRead(
             meetingIDs: meetingIDs, wiki: wiki,

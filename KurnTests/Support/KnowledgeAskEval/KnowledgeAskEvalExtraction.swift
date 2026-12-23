@@ -102,7 +102,8 @@ enum KnowledgeAskEvalExtraction {
                 let evidence = claim.evidence.enumerated().compactMap { position, cited -> KnowledgeWikiSnapshot.Evidence? in
                     let spoken = cited.segmentIDs.compactMap { saved.segments[$0].flatMap { segments[$0] } }
                     guard let first = spoken.first, let last = spoken.last else { return nil }
-                    return .init(id: identity("\(claim.ref)/evidence/\(position)"), recordingID: meeting, segmentIDs: spoken.map(\.id),
+                    return .init(id: identity("\(claim.ref)/evidence/\(position)"), recordingID: meeting,
+                                 segmentIDs: spoken.map { fixture.segmentID(source.id, $0.id) },
                                  quote: cited.quote, startMs: first.startMs, endMs: last.endMs,
                                  attributedSpeaker: first.speaker ?? "Speaker")
                 }

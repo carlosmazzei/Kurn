@@ -1,8 +1,8 @@
 # Ask evaluation on Linux, without an API key
 
 `.github/workflows/knowledge-ask-eval.yml` is the reference: it runs the app's own chat on a simulator and pays the
-provider's API. This is the quick check before it. It needs neither macOS nor a key: the answers and the grading go through
-the `claude` command line, so they count against whatever plan or account that command is signed in to.
+provider's API. This is the quick check before it. It needs neither macOS nor a key: the answers and the grading are written
+by the `claude` command line, so they count against whatever plan or account that command is signed in to.
 
 ```bash
 cd Tools/evaluation/ask_local
@@ -14,17 +14,34 @@ python3 ../ask_report.py /tmp/ask/results.jsonl
 
 Everything is kept in `--out`, and a step does only what is missing there, so a run that was cut off resumes. To measure a
 change to a tool or a prompt, run `sync.py` and `swift build` again, copy only `summaries.json` to a new folder and run
-`answer` and `judge` there: both runs then answer over the same summaries. `logs/` holds what each tool call returned.
+`all` there: both runs then answer over the same summaries. `logs/` holds every request and reply.
 
-## What is the app's and what is not
+## How it is put together
 
-`sync.py` copies the chat's tools, system prompt, summary prompt, fixture reader, judge prompt and scorer from the checkout
-(git-ignored here) and stops when a part it cuts has moved. The passages and the lexical search are KurnCore's.
+```
+run.py ── channel.py ──(JSON lines)── asklocal: NativeHarness ── the app's tools, prompt and limits
+              │                                    └─ LineModel: AgentModel
+              └─ generator: claude_cli.ClaudeCLI
+```
 
-- The agent loop is the command line's, not `NativeHarness`: no compaction, budget extension or prompt-cache policy.
-- `Sources/asklocal/main.swift` stands in for `LibraryChatSourceReader` and the evaluation's own question loop.
+- **`LineModel`** (Swift, depends on AgentHarness only) is an `AgentModel` over a line channel. The harness keeps every
+  decision: budgets, running tools, declined confirmations, the wrap-up turn.
+- **`channel.py`** runs the harness process and passes each request to a generator: an object with `turn(request)`,
+  `cost()` and `close()`. It knows no vendor.
+- **`claude_cli.py`** is the only generator so far. The command line runs its own tool loop, so it is given a tool server
+  that holds each call until the harness has run it. Another vendor is another class beside it.
+- **`sync.py`** copies the chat's tools, system prompt, summary prompt, fixture reader, judge prompt and scorer from the
+  checkout (git-ignored here) and stops when a part it cuts has moved.
+
+Tests: `swift test` here (`LineModel` under `NativeHarness`) and `Tools/tests/test_ask_local.py` (the channel and the command
+line's loop against a stand-in, in every CI run).
+
+## What still differs from the app
+
+- An earlier exchange is given as text, and the prompt is not refreshed after a document changes.
+- A run long enough to compact its context fails: the command line's conversation cannot be rewritten.
+- Vendor wire formats, retries and prompt-cache marks are the command line's.
 - Search is lexical only, and `knowledge_plus_sources` reads the fixture's golden claims, as in the workflow.
-- An earlier exchange is given as text, and replacing a document is always declined.
 
 So compare runs of this tool with each other, never with the workflow's numbers. Use synthetic corpora only: the text is
 sent to the model.
