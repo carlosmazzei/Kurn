@@ -32,7 +32,7 @@ extension KnowledgeAskEvalRunner {
     /// What the judge reads, and so what its quotes are checked against.
     static func judgedTranscript(for question: KnowledgeAskEvalFiles.Question, fixture: KnowledgeAskEvalFixture)
         -> (text: String, isExcerpt: Bool) {
-        fixture.judgeTranscript(for: question, maximumCharacters: maximumTranscriptCharacters)
+        fixture.judgeTranscript(for: question, maximumCharacters: maximumJudgeCharacters)
     }
 
     static func judgePrompt(_ question: KnowledgeAskEvalFiles.Question, answer: String, fixture: KnowledgeAskEvalFixture) -> String {

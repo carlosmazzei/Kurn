@@ -845,7 +845,7 @@ fails `Tools/tests/test_ask_corpora.py`); a follow-up is asked after the exchang
 (`earlier`), and a `document` question is graded on the document the run wrote as well as its reply (`documents=` counts them); neither is
 part of the search measure; two of the series also have a long version, over an hour a meeting, with the same labelled lines and questions, and six more
 corpora were written long by another model (`ask_corpora/long`, compiled on demand with `build.py --long`; the CI tests check
-that they compile, and no run measures them); `golden` is the hard-case fixtures; `generated` is below. All use `kurn.knowledge-fixture`.
+that they compile, and `corpus: written_long` asks their 301 questions); `golden` is the hard-case fixtures; `generated` is below. All use `kurn.knowledge-fixture`.
 
 **Search is measured without a model, in every CI run.** `AskRetrievalTests` (KurnKnowledge, Linux) asks the lexical half of the
 app's own search — `TranscriptChunker` passages and the Knowledge search index — every written question and prints `[ask-retrieval]` hit@10,
@@ -893,7 +893,7 @@ verbatim, whose reference does not resolve, whose shape the predicate registry w
 planted entity or carries a figure. The workflow's `corpus_meetings` and `corpus_seed` inputs generate it and point
 `KURN_ASK_EVAL_CORPUS` at it; only the paid run reads that variable, so the offline tests keep the committed fixtures. A
 transcript past 350,000 characters is no prompt: `full_transcript` is skipped for it (`skipped=transcript_too_long`), nothing is
-sent and the variant is left out of the `common` group (`common_group_excludes=`); the judge then reads the segments every
+sent and the variant is left out of the `common` group (`common_group_excludes=`). Past 40,000 (`maximumJudgeCharacters`; a series of hour-long meetings is some 300,000) the judge reads the segments every
 claim of that question rests on (`KnowledgeAskEvalFixture.judgeTranscript`: its golden evidence, tempting spans and citable
 passages) instead of the corpus. The knowledge tools read at most 16 meetings at once (`ChatKnowledgeGate`), so
 a corpus of more is refused before any paid call (`refused=knowledge_scope_over_16_meetings`, also recorded as a test issue so the run
