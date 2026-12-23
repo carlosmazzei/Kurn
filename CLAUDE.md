@@ -106,7 +106,8 @@ Search uses transcript-enabled meetings only; listing masks disallowed availabil
 and tools with no eligible meeting are omitted. Tool results are compact plain text
 (`ChatSourceToolText`), not JSON: one `id | title | … | readable: …` line per source,
 passages as `[m:ss] Speaker: text` (rounded, `h:mm:ss` past an hour — the transcript's own
-`clockDisplay` form) under a `meeting <id>:` header written once per run,
+`clockDisplay` form) under a `meeting <id>:` header written once per run
+(a search result's header adds the meeting's title and day, which the answer has to name),
 and a final `page: … of N; next offset: n` (or `end`) line. Per-item JSON keys, quoting and
 a meeting ID on every passage cost ~45% of a transcript page, and seconds made the model
 convert to the `[mm:ss]` it must cite. Tool schemas and arguments stay JSON (vendor wire
@@ -860,6 +861,10 @@ judge prompt). `replay_run` reuses them, so a run that was cut off resumes and a
 `replay_only` forbids any call and runs in `evals-open` with no key. A record does not know the app code that produced it: replay answers
 only while the prompt, tools and search are unchanged. `Tools/evaluation/ask_report.py` turns records into tables by variant, kind,
 language and trait with 95% Wilson intervals, and compares variants or runs question by question (exact McNemar).
+
+**A check without a simulator or a key.** `Tools/evaluation/ask_local` runs the `sources` and `knowledge_plus_sources` variants on
+Linux through the `claude` command line: `sync.py` copies the app's tools, prompts and grading from the checkout, so a change to them is
+measured before the paid run. Its agent loop is not `NativeHarness`, so its figures are compared only with each other (its README).
 
 **`knowledge_extracted`** (by name only: one paid extraction per meeting) answers over what `KnowledgeExtractionService` compiled from the
 same meetings (`KnowledgeAskEvalExtraction`: recording order, earlier entities offered, linked by `KnowledgeAutomaticLinking`) instead of
@@ -2913,7 +2918,8 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
 `FluidAudioModelStore`), and chat is the agent harness over the cloud providers.
 
 - **Indexing.** After a transcript is persisted, `TranscriptChunker` (KurnCore) splits it
-  into short passages (absolute meeting timestamps + dominant speaker),
+  into short passages (absolute meeting timestamps + dominant speaker; a passage joins several people's turns, so the chat's
+  search reads them back from the transcript with `ChatSourcePassage.attributingTurns` rather than showing it under one name),
   `SemanticIndexService` embeds them off-main, and `SemanticIndexCoordinator`
   (`Application/`, `@MainActor`, app-wide, built by `AppComposition`) persists them as `SemanticChunk`
   rows. Indexing is automatic after transcription completion and a low-priority

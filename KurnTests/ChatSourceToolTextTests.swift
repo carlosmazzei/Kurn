@@ -44,6 +44,18 @@ import KurnCore
         ])
     }
 
+    @Test func aSearchHitNamesItsMeetingAndEverySpeaker() {
+        let id = UUID()
+        let transcript = [ChatSourcePassage(meetingID: id, timestamp: 39, speaker: "Ana", text: "It works."),
+                          ChatSourcePassage(meetingID: id, timestamp: 44, speaker: "Bo", text: "I'll replace the board.")]
+        let hit = ChatSourcePassage(meetingID: id, timestamp: 39, speaker: "Ana", text: "It works. I'll replace the board.")
+            .attributingTurns(from: transcript)
+        let source = ChatSource(id: id, title: "Plan\nning", date: Date(timeIntervalSince1970: 0), duration: 60)
+        #expect(ChatSourceToolText.renderedPassages([hit], sources: [id: source]).map(\.text) == [
+            "meeting \(id.uuidString) | Plan ning | 1970-01-01:", "[0:39] Ana: It works.", "[0:44] Bo: I'll replace the board."
+        ])
+    }
+
     @Test func sourceLines() {
         let id = UUID()
         let date = Date(timeIntervalSince1970: 0)

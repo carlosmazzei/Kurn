@@ -50,24 +50,31 @@ final class LibraryChatSourceReader: ChatSourceReader {
         guard !selected.isEmpty else { return [] }
         let ids = Set(selected.map(\.id))
         let candidates = selected.flatMap { $0.semanticChunks.map(\.searchCandidate) }
-        return try await retrieve(query, candidates, min(max(limit, 1), 100))
-            .filter { ids.contains($0.meetingID) }.map {
-                ChatSourcePassage(meetingID: $0.meetingID, timestamp: $0.start, speaker: $0.speakerLabel, text: $0.text)
-            }
+        let hits = try await retrieve(query, candidates, min(max(limit, 1), 100)).filter { ids.contains($0.meetingID) }
+        let found = Set(hits.map(\.meetingID))
+        let transcripts = Dictionary(uniqueKeysWithValues: selected.filter { found.contains($0.id) }.map { ($0.id, passages(of: $0)) })
+        return hits.map {
+            ChatSourcePassage(meetingID: $0.meetingID, timestamp: $0.start, speaker: $0.speakerLabel, text: $0.text)
+                .attributingTurns(from: transcripts[$0.meetingID] ?? [])
+        }
     }
 
     func readTranscript(meetingID: UUID, offset: Int, limit: Int) async throws -> ChatTranscriptPage {
         guard scope.parts(for: meetingID).contains(.transcript), let meeting = try meeting(meetingID) else {
             return ChatTranscriptPage(passages: [], total: 0)
         }
-        let passages = meeting.recordings.sorted { $0.recordedAt < $1.recordedAt }.flatMap { recording in
-            (recording.transcript?.segments ?? []).map {
-                ChatSourcePassage(meetingID: meetingID, timestamp: meeting.startOffset(of: recording) + $0.startTime,
-                                  speaker: $0.speakerLabel, text: $0.text)
-            }
-        }
+        let passages = passages(of: meeting)
         return ChatTranscriptPage(passages: Array(passages.dropFirst(max(0, offset)).prefix(min(max(limit, 0), 50))),
                                   total: passages.count)
+    }
+
+    private func passages(of meeting: Meeting) -> [ChatSourcePassage] {
+        meeting.recordings.sorted { $0.recordedAt < $1.recordedAt }.flatMap { recording in
+            let offset = meeting.startOffset(of: recording)
+            return (recording.transcript?.segments ?? []).map {
+                ChatSourcePassage(meetingID: meeting.id, timestamp: offset + $0.startTime, speaker: $0.speakerLabel, text: $0.text)
+            }
+        }
     }
 
     func readSummary(meetingID: UUID) async throws -> String? {

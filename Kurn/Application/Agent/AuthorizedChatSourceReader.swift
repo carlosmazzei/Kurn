@@ -74,6 +74,7 @@ final class AuthorizedChatSourceReader: ChatSourceReader {
         for id in meetingIDs { _ = try require(id) }
         return hits.filter { meetingIDs.contains($0.meetingID) }.map {
             ChatSourcePassage(meetingID: $0.meetingID, timestamp: $0.start, speaker: $0.speakerLabel, text: $0.text)
+                .attributingTurns(from: sources[$0.meetingID]?.passages ?? [])
         }
     }
 
