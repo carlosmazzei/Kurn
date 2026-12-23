@@ -290,7 +290,9 @@ enum ChatKnowledgeTools {
         case "get_evidence":
             properties = ["assertionID": uuid, "evidenceID": uuid]
             required = [.string("assertionID"), .string("evidenceID")]
-            description = "Read the transcript passage one claim cites: meeting, speaker, time and verbatim quote."
+            description = "Read the transcript passage one claim cites: meeting, speaker, time and verbatim quote, and what was said in "
+                + "full when the quote is only part of it. The quotes other tools show are such parts: a reason or a condition "
+                + "said beside one appears only here or in the transcript."
         case "get_coverage":
             properties["meetingID"] = uuid
             description = "Read how much of each selected recording the latest knowledge compilation examined, "

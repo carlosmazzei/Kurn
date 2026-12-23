@@ -20,6 +20,23 @@ Add a run here when it changes a decision; a partial or failed dispatch is not w
 produced by a different generator version (`GENERATOR_VERSION` in the corpus ID) or a different judge
 are not comparable and say so.
 
+## 2026-12-23 — Knowledge that sends the model to the transcript (local run, under AgentHarness)
+
+`Tools/evaluation/ask_local` now runs `NativeHarness`, so these rows are not comparable with the ones below. Same 20 questions, models
+and summaries; `knowledge_plus_sources` only, the one variant the change touches.
+
+| | Answered | Correct | Correct and cited | Tool calls | Input tokens |
+| --- | --- | --- | --- | --- | --- |
+| before | 20/20 | 15/20 | 14/20 | 3.5 | 46,448 |
+| after | 20/20 | 18/20 | 17/20 | 3.2 | 43,427 |
+
+Answers saying the meetings do not tell something they do tell went from 5 to 2. Two causes: `get_evidence` showed only the words a claim
+quotes ("fifty-seven thousand") and not the turn, where the reason was, and the policy told the model to report a missing fact "in those
+words" instead of looking in the transcript. For scale, `sources` scored 18/20 before.
+
+Tried and dropped: a general instruction not to say something is missing before reading the transcripts. In `sources`, the variant it was
+meant for, two wordings each left 3 such answers of 20, against none without it. One run a side: read the direction, not the size.
+
 ## 2026-12-23 — Ask search results that name the meeting and each speaker (local run)
 
 `Tools/evaluation/ask_local` (not `NativeHarness`, lexical search, golden knowledge: compare only the two rows of a variant), 20
