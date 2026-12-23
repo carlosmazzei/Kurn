@@ -533,6 +533,8 @@ struct KnowledgeAskEvalTests {
     /// The paid run (`KnowledgeAskEvalRun` reads the inputs), or the free one over a saved run's records.
     @Test(.enabled(if: isEnabled), .timeLimit(.minutes(120)))
     func theModelAnswersTheGoldenQuestions() async throws {
-        try await KnowledgeAskEvalRun(environment: Self.environment)?.run()
+        guard let scored = try await KnowledgeAskEvalRun(environment: Self.environment)?.run(), !scored.isEmpty else { return }
+        // A run whose every call was refused measured nothing: it must not read as a finished evaluation.
+        #expect(scored.values.contains { !$0.isEmpty }, "No question was scored; the [ask-eval] failed= lines say why")
     }
 }
