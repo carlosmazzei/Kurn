@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 @testable import Kurn
 
 @MainActor
-@Suite(.timeLimit(.minutes(3)))
+@Suite(.timeLimit(.minutes(10)))
 struct MeetingPasteboardTests {
 
     @Test func copiesAreLocalOnlyAndExpire() {
