@@ -28,6 +28,7 @@ extension MeetingDetailView {
             .buttonStyle(.plain)
             .accessibilityHint(NSLocalizedString("detail.attachments.open_hint", comment: "Opens the document"))
             .accessibilityIdentifier("detail.attachments.row")
+            .accessibilityFocused($deleteFocus, equals: .attachment(attachment.id))
             .swipeableCardRow(position: .init(index: index, count: rowCount))
             .swipeActions(edge: .trailing) {
                 Button(role: .destructive) { attachments.requestDelete(attachment) } label: {
@@ -77,6 +78,23 @@ extension MeetingDetailView {
         .buttonStyle(.plain)
         .disabled(attachments.isImporting)
         .accessibilityIdentifier("detail.attachments.add")
+        .accessibilityFocused($deleteFocus, equals: .addAttachment)
+    }
+
+    func cancelAttachmentDelete() {
+        if let id = attachments.pendingDelete?.id { deleteFocus = .attachment(id) }
+    }
+
+    func confirmAttachmentDelete() {
+        guard let id = attachments.pendingDelete?.id else { return }
+        let items = meeting.sortedAttachments
+        let index = items.firstIndex { $0.id == id }
+        let next = index.flatMap { items.dropFirst($0 + 1).first ?? items.prefix($0).last }
+        if attachments.confirmDelete(context: modelContext) {
+            deleteFocus = next.map { .attachment($0.id) } ?? .addAttachment
+        } else {
+            deleteFocus = .attachment(id)
+        }
     }
 }
 
@@ -87,7 +105,8 @@ extension View {
     /// out of view.
     func attachmentDeleteDialog(
         attachments: MeetingAttachmentsViewModel,
-        modelContext: ModelContext
+        onConfirm: @escaping () -> Void,
+        onCancel: @escaping () -> Void
     ) -> some View {
         kurnDialog(
             isPresented: Binding(
@@ -96,15 +115,16 @@ extension View {
             ),
             iconSystemName: "trash.circle.fill",
             iconTint: Theme.warning,
-            title: NSLocalizedString("detail.attachments.delete_confirm.title", comment: "Delete attachment confirmation"),
-            message: String(
-                format: NSLocalizedString("detail.attachments.delete_confirm.message", comment: "Delete attachment message"),
+            title: String(
+                format: NSLocalizedString("meetings.delete.confirm_titled", comment: "Delete a named item?"),
                 attachments.pendingDelete?.displayName ?? ""
             ),
-            primaryTitle: NSLocalizedString("common.delete", comment: "Delete"),
+            message: NSLocalizedString("detail.attachments.delete_confirm.loss", comment: "What deleting an attachment removes"),
+            primaryTitle: NSLocalizedString("detail.attachments.delete_confirm.action", comment: "Delete PDF"),
             primaryRole: .destructive,
-            primaryAction: { attachments.confirmDelete(context: modelContext) },
-            secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
+            primaryAction: onConfirm,
+            secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel"),
+            secondaryAction: onCancel
         )
     }
 }

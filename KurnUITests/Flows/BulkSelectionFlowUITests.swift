@@ -98,6 +98,9 @@ final class BulkSelectionFlowUITests: FlowUITestCase {
         let delete = app.buttons["meetings.selection.delete"]
         let dialogTitle = app.staticTexts["dialog.title"]
         XCTAssertTrue(tap(delete, until: dialogTitle), "Bulk delete must confirm first")
+        XCTAssertEqual(dialogTitle.label, "Delete selected meetings (2)?")
+        XCTAssertEqual(app.buttons["dialog.primary"].label, "Delete 2")
+        XCTAssertTrue(app.staticTexts["dialog.message"].label.contains("permanently deleted"))
         app.buttons["dialog.secondary"].tap()
         XCTAssertTrue(dialogTitle.waitForNonExistence(timeout: 5))
         XCTAssertTrue(selectedTitle(2).exists, "Cancelling the delete must keep the selection")

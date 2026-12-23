@@ -133,6 +133,7 @@ extension MeetingsListView {
         .accessibilityLabel(NSLocalizedString("meetings.list_actions", comment: "List options"))
         .accessibilityValue(filter.isActive ? "\(filter.activeCount)" : "")
         .accessibilityIdentifier("meetings.actions")
+        .accessibilityFocused($deleteFocus, equals: .listActions)
     }
 
     private var filterMenuButton: some View {

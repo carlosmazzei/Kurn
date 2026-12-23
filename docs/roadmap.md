@@ -452,6 +452,16 @@ microphone access and opening Audio after a persisted capture needs recovery. St
 permission denial and return from Settings, keyboard and AX5 reachability, lock and interruption. Measure
 finalization latency before deciding how to display progress while the synchronous stop completes.
 
+**PR 4 progress.** Discard names the meeting, recording deletion uses the same number shown in Audio, and PDF
+deletion names the document. Single and bulk meeting confirmations explain which content is erased. The app
+sets accessibility focus on the source control when cancelling, and on a surviving row or action after an
+in-place delete. The confirmation scrolls when its text and actions exceed the available height. If the delete
+fails to save, the app rolls back the row changes and restores the staged files. If discarding an active
+recording fails after capture stops, dismissing the error opens Audio for recovery. Local tests cover keeping
+a recording, cancelling or confirming attachment and bulk deletion, preserving files after failed saves,
+and reaching both confirmation buttons at AX5. Verify spoken focus and navigation after returning from
+meeting detail with VoiceOver on a physical device.
+
 **PR 5 progress.** The meeting's Knowledge tab shows published facts, an empty extraction result, a confirmed stop
 or a problem with the applicable recovery action. The queue reports the final status and code of the submitted job.
 The published count includes facts carried forward by a new extraction. A fact-by-fact comparison would be needed

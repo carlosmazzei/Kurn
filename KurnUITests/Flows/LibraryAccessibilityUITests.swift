@@ -53,5 +53,33 @@ final class LibraryAccessibilityUITests: XCTestCase {
         last.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["tab.recordings"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Planning session 24"].firstMatch.exists)
+
+        let more = app.buttons["detail.more"]
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.tap()
+        XCTAssertTrue(app.buttons["detail.share"].waitForExistence(timeout: 5))
+        let delete = app.buttons["detail.meeting.delete"]
+        // At AX5 the native menu scrolls and only exposes nearby actions.
+        let menuBottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.65, dy: 0.58))
+        let menuTop = app.coordinate(withNormalizedOffset: CGVector(dx: 0.65, dy: 0.19))
+        for _ in 0..<5 where !delete.isHittable {
+            menuBottom.press(forDuration: 0.05, thenDragTo: menuTop)
+        }
+        XCTAssertTrue(delete.isHittable, app.debugDescription)
+        delete.tap()
+        let title = app.staticTexts["dialog.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.label.contains("Planning session 24"))
+
+        let cancel = app.buttons["dialog.secondary"]
+        let confirm = app.buttons["dialog.primary"]
+        if !cancel.isHittable { title.swipeUp() }
+        XCTAssertTrue(cancel.isHittable)
+        XCTAssertTrue(confirm.isHittable)
+        XCTAssertTrue(app.frame.contains(cancel.frame))
+        XCTAssertTrue(app.frame.contains(confirm.frame))
+        cancel.tap()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Planning session 24"].firstMatch.exists)
     }
 }

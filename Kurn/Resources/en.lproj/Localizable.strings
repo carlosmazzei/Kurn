@@ -1002,7 +1002,7 @@
 "meetings.selection.deselect_all" = "Deselect All";
 "meetings.selection.export" = "Export";
 "meetings.bulk_delete.confirm" = "Delete selected meetings (%d)?";
-"meetings.bulk_delete.message" = "Their recordings, transcripts, summaries and attachments will be permanently deleted.";
+"meetings.bulk_delete.message" = "The recordings, photos, transcripts, summaries, attachments and conversations in these meetings will be permanently deleted.";
 "bulk_export.title" = "Export Meetings";
 "bulk_export.include" = "Include";
 "bulk_export.availability" = "Meetings with content to export: %d of %d.";
@@ -1746,8 +1746,8 @@
 "privacy.cloud.audio" = "Audio upload";
 
 /* G1 destructive action confirmations */
-"detail.attachments.delete_confirm.title" = "Delete Document?";
-"detail.attachments.delete_confirm.message" = "“%@” will be permanently removed from this meeting.";
+"detail.attachments.delete_confirm.action" = "Delete PDF";
+"detail.attachments.delete_confirm.loss" = "This removes the attached copy and its extracted text from the meeting.";
 "settings.semantic_clear_confirm.title" = "Clear Semantic Search Index?";
 "settings.semantic_clear_confirm.message" = "The local semantic search index will be removed. You can rebuild it on this device at any time without deleting your meetings.";
 /* Folder icon accessibility labels */
@@ -1773,7 +1773,7 @@
 "meetings.empty.filtered.title" = "No meetings match";
 "meetings.empty.filtered.subtitle" = "Change the filters or the chips above.";
 "meetings.delete.confirm_titled" = "Delete \"%@\"?";
-"meetings.delete.message" = "The recording, transcript and summaries of this meeting will be erased from this device.";
+"meetings.delete.message" = "The recordings, photos, transcripts, summaries, attachments and conversations in this meeting will be permanently deleted.";
 "meetings.bulk_delete.action" = "Delete %d";
 "meetings.quick.all" = "All";
 "meetings.quick.favorites" = "Favorites";
@@ -1832,7 +1832,8 @@
 "detail.recording.actions" = "Recording actions";
 "detail.recording.delete" = "Delete recording";
 "detail.recording.delete_confirm.title" = "Delete this recording?";
-"detail.recording.delete_confirm.message" = "Its audio and transcript will be erased. Summaries already written are kept.";
+"detail.recording.delete_confirm.message" = "The audio, transcript and photos from this recording will be permanently deleted. Existing summaries are kept.";
+"detail.recording.delete_confirm.numbered" = "Delete recording %d?";
 "detail.recording.add" = "Add recording";
 "detail.attachments.reading" = "Reading “%@”…";
 "detail.read_aloud.title" = "Reading the summary";
@@ -2025,8 +2026,8 @@
 "tag.search_or_create" = "Search or create a tag";
 "attach.recent" = "Recent";
 "folder.name_section" = "Name";
-"recorder.discard.confirm.title" = "Discard this recording?";
-"recorder.discard.confirm.message" = "Its audio so far will be deleted from this device. Stopping instead keeps it.";
+"recorder.discard.confirm.named" = "Discard the recording for “%@”?";
+"recorder.discard.confirm.message" = "The audio and photos captured so far will be deleted. Stop recording to save them.";
 "recorder.discard.confirm.keep" = "Keep recording";
 "recorder.mic.builtin_forced_hint" = "Always Use iPhone Microphone is on in Settings";
 "knowledge.update.title" = "Updating Knowledge";

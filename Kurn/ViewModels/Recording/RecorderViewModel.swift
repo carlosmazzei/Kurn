@@ -588,20 +588,48 @@ final class RecorderViewModel {
         didSaveRecording = true
     }
 
-    func cancel() {
+    @discardableResult
+    func cancel() -> Bool {
+        // Save pending edits before the delete can require a rollback.
+        if activeRecording != nil, modelContext.hasChanges {
+            do {
+                try lifecycleSaver.save(modelContext)
+            } catch {
+                self.error = .persistenceFailed(error.localizedDescription)
+                return false
+            }
+        }
         cancellationRequested = true
         dismissMicChoices()
         stopLiveTranscription()
-        recorder.cancel()
-        if let recording = activeRecording {
+        defer { finishExternalRecordingState() }
+        guard let recording = activeRecording else {
+            recorder.cancel()
+            return true
+        }
+        // Stop writing before staging the files. Keep the captured bytes in
+        // the journal until the deletion of the owning row is durable.
+        let result = recorder.stop()
+        if result == nil { recorder.cancel() }
+        let fileNames = [recording.fileName] + (result?.photos ?? []).map(\.fileName)
+        let failure = RecordingOperationJournal.performDelete(fileNames: fileNames) {
             modelContext.delete(recording)
             do {
                 try lifecycleSaver.save(modelContext)
-                activeRecording = nil
+                return nil
             } catch {
-                self.error = .persistenceFailed(error.localizedDescription)
+                modelContext.rollback()
+                return .persistenceFailed(error.localizedDescription)
             }
         }
-        finishExternalRecordingState()
+        if let failure {
+            finalizeCapture(recording, result: result, forcedReason: .interruptedDuringFinalization)
+            recordingNeedsRecovery = true
+            finishAfterErrorDismissal = true
+            error = failure
+            return false
+        }
+        activeRecording = nil
+        return true
     }
 }

@@ -1002,7 +1002,7 @@
 "meetings.selection.deselect_all" = "取消全选";
 "meetings.selection.export" = "导出";
 "meetings.bulk_delete.confirm" = "删除所选会议（%d）？";
-"meetings.bulk_delete.message" = "它们的录音、转录、摘要和附件将被永久删除。";
+"meetings.bulk_delete.message" = "这些会议中的录音、照片、转录、摘要、附件和对话将被永久删除。";
 "bulk_export.title" = "导出会议";
 "bulk_export.include" = "包含";
 "bulk_export.availability" = "有可导出内容的会议：%d / %d。";
@@ -1746,8 +1746,8 @@
 "privacy.cloud.audio" = "音频上传";
 
 /* G1 destructive action confirmations */
-"detail.attachments.delete_confirm.title" = "删除文档？";
-"detail.attachments.delete_confirm.message" = "“%@”将从此会议中永久移除。";
+"detail.attachments.delete_confirm.action" = "删除 PDF";
+"detail.attachments.delete_confirm.loss" = "此会议中的附件副本及其提取的文字将被移除。";
 "settings.semantic_clear_confirm.title" = "清除语义搜索索引？";
 "settings.semantic_clear_confirm.message" = "本地语义搜索索引将被移除。你可以随时在此设备上重建索引，不会删除你的会议。";
 /* Folder icon accessibility labels */
@@ -1773,7 +1773,7 @@
 "meetings.empty.filtered.title" = "没有符合条件的会议";
 "meetings.empty.filtered.subtitle" = "更改筛选条件或上方的选项。";
 "meetings.delete.confirm_titled" = "删除“%@”？";
-"meetings.delete.message" = "此会议的录音、转写和摘要将从本设备中删除。";
+"meetings.delete.message" = "此会议中的录音、照片、转录、摘要、附件和对话将被永久删除。";
 "meetings.bulk_delete.action" = "删除 %d";
 "meetings.quick.all" = "全部";
 "meetings.quick.favorites" = "收藏";
@@ -1832,7 +1832,8 @@
 "detail.recording.actions" = "录音操作";
 "detail.recording.delete" = "删除录音";
 "detail.recording.delete_confirm.title" = "删除此录音？";
-"detail.recording.delete_confirm.message" = "其音频与转写文本将被删除，已生成的摘要会保留。";
+"detail.recording.delete_confirm.message" = "此录音的音频、转录和照片将被永久删除。现有摘要会保留。";
+"detail.recording.delete_confirm.numbered" = "删除录音 %d？";
 "detail.recording.add" = "添加录音";
 "detail.attachments.reading" = "正在读取“%@”…";
 "detail.read_aloud.title" = "正在朗读摘要";
@@ -2025,8 +2026,8 @@
 "tag.search_or_create" = "搜索或创建标签";
 "attach.recent" = "最近";
 "folder.name_section" = "名称";
-"recorder.discard.confirm.title" = "放弃这段录音？";
-"recorder.discard.confirm.message" = "到目前为止的音频将从此设备删除。改为停止则会保留它。";
+"recorder.discard.confirm.named" = "放弃“%@”的录音？";
+"recorder.discard.confirm.message" = "已录制的音频和已拍摄的照片将被删除。停止录音即可保存它们。";
 "recorder.discard.confirm.keep" = "继续录音";
 "recorder.mic.builtin_forced_hint" = "设置中已开启“始终使用 iPhone 麦克风”";
 "knowledge.update.title" = "正在更新知识";

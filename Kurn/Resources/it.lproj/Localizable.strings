@@ -1002,7 +1002,7 @@
 "meetings.selection.deselect_all" = "Deseleziona tutto";
 "meetings.selection.export" = "Esporta";
 "meetings.bulk_delete.confirm" = "Eliminare le riunioni selezionate (%d)?";
-"meetings.bulk_delete.message" = "Le loro registrazioni, trascrizioni, riepiloghi e allegati verranno eliminati definitivamente.";
+"meetings.bulk_delete.message" = "Registrazioni, foto, trascrizioni, riepiloghi, allegati e conversazioni di queste riunioni verranno eliminati definitivamente.";
 "bulk_export.title" = "Esporta riunioni";
 "bulk_export.include" = "Includi";
 "bulk_export.availability" = "Riunioni con contenuto da esportare: %d su %d.";
@@ -1746,8 +1746,8 @@
 "privacy.cloud.audio" = "Invio audio";
 
 /* G1 destructive action confirmations */
-"detail.attachments.delete_confirm.title" = "Eliminare il documento?";
-"detail.attachments.delete_confirm.message" = "“%@” verrà rimosso definitivamente da questa riunione.";
+"detail.attachments.delete_confirm.action" = "Elimina PDF";
+"detail.attachments.delete_confirm.loss" = "La copia allegata e il testo estratto verranno rimossi dalla riunione.";
 "settings.semantic_clear_confirm.title" = "Cancellare l’indice di ricerca semantica?";
 "settings.semantic_clear_confirm.message" = "L’indice locale di ricerca semantica verrà rimosso. Puoi ricostruirlo su questo dispositivo in qualsiasi momento senza eliminare le riunioni.";
 /* Folder icon accessibility labels */
@@ -1773,7 +1773,7 @@
 "meetings.empty.filtered.title" = "Nessuna riunione corrisponde";
 "meetings.empty.filtered.subtitle" = "Modifica i filtri o le opzioni qui sopra.";
 "meetings.delete.confirm_titled" = "Eliminare \"%@\"?";
-"meetings.delete.message" = "La registrazione, la trascrizione e i riepiloghi di questa riunione verranno eliminati da questo dispositivo.";
+"meetings.delete.message" = "Registrazioni, foto, trascrizioni, riepiloghi, allegati e conversazioni di questa riunione verranno eliminati definitivamente.";
 "meetings.bulk_delete.action" = "Elimina %d";
 "meetings.quick.all" = "Tutte";
 "meetings.quick.favorites" = "Preferite";
@@ -1832,7 +1832,8 @@
 "detail.recording.actions" = "Azioni della registrazione";
 "detail.recording.delete" = "Elimina registrazione";
 "detail.recording.delete_confirm.title" = "Eliminare questa registrazione?";
-"detail.recording.delete_confirm.message" = "Il suo audio e la sua trascrizione verranno cancellati. I riepiloghi già scritti vengono mantenuti.";
+"detail.recording.delete_confirm.message" = "L’audio, la trascrizione e le foto di questa registrazione verranno eliminati definitivamente. I riepiloghi esistenti verranno conservati.";
+"detail.recording.delete_confirm.numbered" = "Eliminare la registrazione %d?";
 "detail.recording.add" = "Aggiungi registrazione";
 "detail.attachments.reading" = "Lettura di «%@»…";
 "detail.read_aloud.title" = "Lettura del riepilogo";
@@ -2025,8 +2026,8 @@
 "tag.search_or_create" = "Cerca o crea un tag";
 "attach.recent" = "Recenti";
 "folder.name_section" = "Nome";
-"recorder.discard.confirm.title" = "Eliminare questa registrazione?";
-"recorder.discard.confirm.message" = "L’audio registrato finora verrà cancellato dal dispositivo. Interrompere, invece, lo conserva.";
+"recorder.discard.confirm.named" = "Eliminare la registrazione di «%@»?";
+"recorder.discard.confirm.message" = "L’audio e le foto acquisiti finora verranno eliminati. Interrompi la registrazione per salvarli.";
 "recorder.discard.confirm.keep" = "Continua a registrare";
 "recorder.mic.builtin_forced_hint" = "L’opzione Usa sempre il microfono dell’iPhone è attiva in Impostazioni";
 "knowledge.update.title" = "Aggiornamento di Conoscenza";

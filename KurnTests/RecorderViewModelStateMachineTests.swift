@@ -426,6 +426,29 @@ struct RecorderViewModelStateMachineTests {
         #expect(harness.engine.calls.isEmpty)
     }
 
+    @Test func failedDiscardKeepsTheCapturedAudioAndOpensRecoveryAfterTheError() async throws {
+        let harness = try Harness(failSaveOnCall: 4)
+        await harness.viewModel.startRecording()
+        let fileName = try #require(try harness.recordings().first?.fileName)
+        let url = AudioFileStore.recordingsDirectoryURL.appendingPathComponent(fileName)
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data([1, 2, 3]).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        harness.viewModel.meetingTitle = "Recovery session"
+
+        #expect(!harness.viewModel.cancel())
+        #expect(harness.viewModel.state == .idle)
+        #expect(harness.viewModel.error?.logCode == AppError.persistenceFailed("").logCode)
+        #expect(try Data(contentsOf: url) == Data([1, 2, 3]))
+        #expect(try harness.recordings().first?.captureState == .recoveryNeeded)
+        #expect(harness.meeting.title == "Recovery session")
+        #expect(!harness.viewModel.didSaveRecording)
+
+        harness.viewModel.dismissError()
+        #expect(harness.viewModel.didSaveRecording)
+        #expect(harness.viewModel.recordingNeedsRecovery)
+    }
+
     @Test func meetingTitleEditsWriteThroughToTheMeeting() throws {
         let harness = try Harness()
 

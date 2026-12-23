@@ -40,10 +40,12 @@ extension MeetingsListView {
     }
 
     func deleteSelectedMeetings() {
-        pendingBulkDelete = false
+        let nextFocus = focusAfterDeleting(Set(selectedMeetings.map(\.id)))
         do throws(AppError) {
             try listSelection.deleteSelected(from: filtered, using: MeetingLibrary(context: modelContext))
+            deleteFocus = nextFocus
         } catch {
+            deleteFocus = .bulkDelete
             saveError = error
         }
     }
@@ -133,6 +135,7 @@ extension MeetingsListView {
         .tint(Theme.destructive)
         .disabled(selectedMeetings.isEmpty)
         .accessibilityIdentifier("meetings.selection.delete")
+        .accessibilityFocused($deleteFocus, equals: .bulkDelete)
     }
 }
 
@@ -141,7 +144,8 @@ extension View {
     func bulkDeleteDialog(
         isPresented: Binding<Bool>,
         count: Int,
-        onConfirm: @escaping () -> Void
+        onConfirm: @escaping () -> Void,
+        onCancel: @escaping () -> Void
     ) -> some View {
         kurnDialog(
             isPresented: isPresented,
@@ -159,7 +163,7 @@ extension View {
             primaryRole: .destructive,
             primaryAction: onConfirm,
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel"),
-            secondaryAction: { isPresented.wrappedValue = false }
+            secondaryAction: onCancel
         )
     }
 }

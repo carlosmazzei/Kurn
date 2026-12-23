@@ -278,11 +278,17 @@ extension MeetingDetailView {
     }
 
     func deleteRecording(_ recording: Recording) {
+        let id = recording.id
+        let recordings = sortedRecordings
+        let index = recordings.firstIndex { $0.id == id }
+        let next = index.flatMap { recordings.dropFirst($0 + 1).first ?? recordings.prefix($0).last }
         if player.loadedFileName == recording.fileName { player.stop() }
         enhancement.cancel(recording)
         do throws(AppError) {
             try MeetingLibrary(context: modelContext).deleteRecording(recording)
+            deleteFocus = next.map { .recording($0.id) } ?? .addRecording
         } catch {
+            deleteFocus = .recording(id)
             actionError = error
         }
     }

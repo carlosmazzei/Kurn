@@ -24,6 +24,15 @@ final class RecordingFlowUITests: XCTestCase {
 
         let minimize = app.buttons["recorder.minimize"]
         XCTAssertTrue(minimize.wait(for: \.isEnabled, toEqual: true, timeout: 15))
+        app.buttons["recorder.discard"].tap()
+        let discardTitle = app.staticTexts["dialog.title"]
+        XCTAssertTrue(discardTitle.waitForExistence(timeout: 5))
+        XCTAssertTrue(discardTitle.label.hasPrefix("Discard the recording for"))
+        XCTAssertTrue(app.staticTexts["dialog.message"].label.contains("Stop recording to save them"))
+        let keepRecording = app.buttons["dialog.secondary"]
+        XCTAssertEqual(keepRecording.label, "Keep recording")
+        keepRecording.tap()
+        XCTAssertTrue(discardTitle.waitForNonExistence(timeout: 5))
         minimize.tap()
         let pause = app.buttons["recorder.mini.pause"]
         XCTAssertTrue(pause.waitForExistence(timeout: 10))

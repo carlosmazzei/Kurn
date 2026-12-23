@@ -95,6 +95,12 @@ struct MeetingsListView: View {
     @State var listSelection = MeetingListSelection()
     @State var showingBulkExport = false
     @State var pendingBulkDelete = false
+    @AccessibilityFocusState var deleteFocus: DeleteFocus?
+    enum DeleteFocus: Hashable {
+        case meeting(UUID)
+        case bulkDelete
+        case listActions
+    }
     /// Selection-mode bulk actions: move every selected meeting to a folder,
     /// or toggle tags on all of them at once.
     @State var bulkMoving = false
@@ -367,13 +373,14 @@ struct MeetingsListView: View {
         .task(id: searchText) { await runSemanticSearch() }
         .meetingDeleteDialog(
             pending: $pendingDelete,
-            saveError: $saveError,
-            modelContext: modelContext
+            onConfirm: deleteMeeting,
+            onCancel: { deleteFocus = .meeting($0.id) }
         )
         .bulkDeleteDialog(
             isPresented: $pendingBulkDelete,
             count: listSelection.selected(from: visible).count,
-            onConfirm: deleteSelectedMeetings
+            onConfirm: deleteSelectedMeetings,
+            onCancel: { deleteFocus = .bulkDelete }
         )
         .errorAlert($saveError)
     }
@@ -434,6 +441,7 @@ extension MeetingsListView {
         .accessibilityLabel(MeetingCard(meeting: meeting, showsDate: showsDate).accessibilitySummary)
         .accessibilityAddTraits(listSelection.isSelected(meeting.id) ? .isSelected : [])
         .accessibilityIdentifier("meetingCard")
+        .accessibilityFocused($deleteFocus, equals: .meeting(meeting.id))
         .listRowBackground(MeetingRowBackground(position: position))
         .listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets())

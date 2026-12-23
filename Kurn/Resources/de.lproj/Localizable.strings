@@ -1002,7 +1002,7 @@
 "meetings.selection.deselect_all" = "Auswahl aufheben";
 "meetings.selection.export" = "Exportieren";
 "meetings.bulk_delete.confirm" = "Ausgewählte Meetings (%d) löschen?";
-"meetings.bulk_delete.message" = "Ihre Aufnahmen, Transkripte, Zusammenfassungen und Anhänge werden dauerhaft gelöscht.";
+"meetings.bulk_delete.message" = "Aufnahmen, Fotos, Transkripte, Zusammenfassungen, Anhänge und Unterhaltungen dieser Meetings werden dauerhaft gelöscht.";
 "bulk_export.title" = "Meetings exportieren";
 "bulk_export.include" = "Einschließen";
 "bulk_export.availability" = "Meetings mit exportierbarem Inhalt: %d von %d.";
@@ -1746,8 +1746,8 @@
 "privacy.cloud.audio" = "Audio-Upload";
 
 /* G1 destructive action confirmations */
-"detail.attachments.delete_confirm.title" = "Dokument löschen?";
-"detail.attachments.delete_confirm.message" = "„%@“ wird dauerhaft aus dieser Besprechung entfernt.";
+"detail.attachments.delete_confirm.action" = "PDF löschen";
+"detail.attachments.delete_confirm.loss" = "Die angehängte Kopie und ihr extrahierter Text werden aus dem Meeting entfernt.";
 "settings.semantic_clear_confirm.title" = "Semantischen Suchindex löschen?";
 "settings.semantic_clear_confirm.message" = "Der lokale semantische Suchindex wird entfernt. Du kannst ihn jederzeit auf diesem Gerät neu aufbauen, ohne deine Besprechungen zu löschen.";
 /* Folder icon accessibility labels */
@@ -1773,7 +1773,7 @@
 "meetings.empty.filtered.title" = "Keine passenden Meetings";
 "meetings.empty.filtered.subtitle" = "Ändere die Filter oder die Optionen oben.";
 "meetings.delete.confirm_titled" = "\"%@\" löschen?";
-"meetings.delete.message" = "Aufnahme, Transkript und Zusammenfassungen dieses Meetings werden von diesem Gerät gelöscht.";
+"meetings.delete.message" = "Aufnahmen, Fotos, Transkripte, Zusammenfassungen, Anhänge und Unterhaltungen dieses Meetings werden dauerhaft gelöscht.";
 "meetings.bulk_delete.action" = "%d löschen";
 "meetings.quick.all" = "Alle";
 "meetings.quick.favorites" = "Favoriten";
@@ -1832,7 +1832,8 @@
 "detail.recording.actions" = "Aktionen für die Aufnahme";
 "detail.recording.delete" = "Aufnahme löschen";
 "detail.recording.delete_confirm.title" = "Diese Aufnahme löschen?";
-"detail.recording.delete_confirm.message" = "Ihr Audio und ihr Transkript werden gelöscht. Bereits erstellte Zusammenfassungen bleiben erhalten.";
+"detail.recording.delete_confirm.message" = "Audio, Transkript und Fotos dieser Aufnahme werden dauerhaft gelöscht. Vorhandene Zusammenfassungen bleiben erhalten.";
+"detail.recording.delete_confirm.numbered" = "Aufnahme %d löschen?";
 "detail.recording.add" = "Aufnahme hinzufügen";
 "detail.attachments.reading" = "„%@“ wird gelesen …";
 "detail.read_aloud.title" = "Zusammenfassung wird vorgelesen";
@@ -2025,8 +2026,8 @@
 "tag.search_or_create" = "Tag suchen oder erstellen";
 "attach.recent" = "Zuletzt";
 "folder.name_section" = "Name";
-"recorder.discard.confirm.title" = "Diese Aufnahme verwerfen?";
-"recorder.discard.confirm.message" = "Das bisher aufgenommene Audio wird vom Gerät gelöscht. Stoppen behält es dagegen.";
+"recorder.discard.confirm.named" = "Aufnahme für „%@“ verwerfen?";
+"recorder.discard.confirm.message" = "Das bisher aufgenommene Audio und die Fotos werden gelöscht. Beende die Aufnahme, um sie zu speichern.";
 "recorder.discard.confirm.keep" = "Weiter aufnehmen";
 "recorder.mic.builtin_forced_hint" = "Immer iPhone-Mikrofon verwenden ist in den Einstellungen aktiviert";
 "knowledge.update.title" = "Wissen wird aktualisiert";

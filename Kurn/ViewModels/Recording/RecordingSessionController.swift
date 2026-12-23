@@ -146,8 +146,8 @@ final class RecordingSessionController {
     /// Discards the session: deletes the in-progress recording (if any) and
     /// ends the session.
     func discard() {
+        if viewModel?.cancel() == false { return }
         startTask?.cancel()
-        viewModel?.cancel()
         end()
     }
 

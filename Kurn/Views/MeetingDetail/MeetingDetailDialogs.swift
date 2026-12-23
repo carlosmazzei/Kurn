@@ -20,6 +20,7 @@ extension MeetingDetailView {
             try MeetingLibrary(context: modelContext).deleteMeeting(meeting)
             dismiss()
         } catch {
+            deleteFocus = .more
             actionError = error
         }
     }
@@ -80,7 +81,8 @@ extension View {
     func detailDeleteMeetingDialog(
         isPresented: Binding<Bool>,
         meetingTitle: String,
-        onConfirm: @escaping () -> Void
+        onConfirm: @escaping () -> Void,
+        onCancel: @escaping () -> Void
     ) -> some View {
         kurnDialog(
             isPresented: isPresented,
@@ -88,10 +90,11 @@ extension View {
             iconTint: Theme.destructive,
             title: String(format: NSLocalizedString("meetings.delete.confirm_titled", comment: "Delete meeting confirmation"), meetingTitle),
             message: NSLocalizedString("meetings.delete.message", comment: "Delete meeting message"),
-            primaryTitle: NSLocalizedString("common.delete", comment: "Delete"),
+            primaryTitle: NSLocalizedString("meetings.delete", comment: "Delete meeting"),
             primaryRole: .destructive,
             primaryAction: onConfirm,
-            secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
+            secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel"),
+            secondaryAction: onCancel
         )
     }
 

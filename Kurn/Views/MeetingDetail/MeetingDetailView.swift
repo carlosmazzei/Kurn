@@ -122,6 +122,14 @@ struct MeetingDetailView: View {
     /// Set from a recording row's actions menu, context menu or swipe action;
     /// drives the delete-recording confirmation dialog.
     @State var pendingDeleteRecording: Recording?
+    @AccessibilityFocusState var deleteFocus: DeleteFocus?
+    enum DeleteFocus: Hashable {
+        case attachment(UUID)
+        case addAttachment
+        case recording(UUID)
+        case addRecording
+        case more
+    }
     /// Set when the user picks "Re-transcribe all" from the menu. Not
     /// `private` — `MeetingDetailToolbar.swift` needs it.
     @State var pendingRetranscribeAll = false
@@ -311,10 +319,20 @@ struct MeetingDetailView: View {
             .detailDeleteMeetingDialog(
                 isPresented: $pendingDeleteMeeting,
                 meetingTitle: meeting.title,
-                onConfirm: deleteMeetingAndDismiss
+                onConfirm: deleteMeetingAndDismiss,
+                onCancel: { deleteFocus = .more }
             )
-            .recordingDeleteDialog(pending: $pendingDeleteRecording) { deleteRecording($0) }
-            .attachmentDeleteDialog(attachments: attachments, modelContext: modelContext)
+            .recordingDeleteDialog(
+                pending: $pendingDeleteRecording,
+                recordings: sortedRecordings,
+                onConfirm: deleteRecording,
+                onCancel: { deleteFocus = .recording($0.id) }
+            )
+            .attachmentDeleteDialog(
+                attachments: attachments,
+                onConfirm: confirmAttachmentDelete,
+                onCancel: cancelAttachmentDelete
+            )
             .detailRetranscribeAllDialog(isPresented: $pendingRetranscribeAll, onConfirm: retranscribeAll)
     }
 
@@ -432,6 +450,7 @@ struct MeetingDetailView: View {
                     onStopTranscription: { stopTranscription(recording) },
                     onStartTranscription: { startTranscription(recording) },
                     onRetryCaptureRecovery: { retryCaptureRecovery(recording) },
+                    deleteFocus: $deleteFocus,
                     onRequestDelete: { pendingDeleteRecording = recording }
                 )
                 .swipeableCardRow(position: .init(index: index, count: rowCount))
@@ -464,55 +483,6 @@ struct MeetingDetailView: View {
         .scrollContentBackground(.hidden)
     }
 
-    /// The recording currently loaded into `player`, if any — drives the
-    /// grouped player card under the Recordings section.
-    private var loadedRecording: Recording? {
-        guard let fileName = player.loadedFileName else { return nil }
-        return sortedRecordings.first { $0.fileName == fileName }
-    }
-
-    /// Elapsed/remaining, the scrub slider and the transport row for the
-    /// recording being played — playback logic stays in `player`.
-    private func playerCard(_ recording: Recording) -> some View {
-        MeetingPlayerCard(
-            player: player,
-            recordingDuration: recording.duration,
-            enhancementProgress: enhancement.progress(for: recording),
-            onTogglePlay: { togglePlay(recording) },
-            onToggleEnhancement: { toggleEnhancement(recording) }
-        )
-    }
-
-    /// Last row of the Recordings group: starts a new segment, or — while a
-    /// recording runs minimized — says so and re-opens it, since a second
-    /// capture cannot start alongside it.
-    private var addRecordingRow: some View {
-        Button { recordingSession.begin(meeting: meeting) } label: {
-            HStack(spacing: 8) {
-                Image(systemName: recordingSession.isActive ? "waveform" : "plus")
-                    .foregroundStyle(recordingSession.isActive ? Theme.record : Theme.link)
-                    .accessibilityHidden(true)
-                Text(addSegmentTitle)
-                    .font(Theme.body)
-                    .foregroundStyle(recordingSession.isActive ? Theme.record : Theme.link)
-                Spacer()
-            }
-        }
-        .accessibilityHint(recordingSession.isActive
-            ? NSLocalizedString("recorder.mini.hint", comment: "Opens the full recorder")
-            : "")
-    }
-
-    private var addSegmentTitle: String {
-        if recordingSession.isRecording(into: meeting) {
-            return NSLocalizedString("detail.recording_in_progress", comment: "Recording in progress")
-        }
-        if recordingSession.isActive {
-            return NSLocalizedString("detail.open_active_recording", comment: "Another meeting is being recorded; opens it")
-        }
-        return NSLocalizedString("detail.recording.add", comment: "Add recording")
-    }
-
     // MARK: - Section picker
 
     /// These are view modes of one meeting, not top-level
@@ -542,6 +512,58 @@ struct MeetingDetailView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).padding(.top, 60)
+    }
+}
+
+private extension MeetingDetailView {
+    /// The recording currently loaded into `player`, if any — drives the
+    /// grouped player card under the Recordings section.
+    var loadedRecording: Recording? {
+        guard let fileName = player.loadedFileName else { return nil }
+        return sortedRecordings.first { $0.fileName == fileName }
+    }
+
+    /// Elapsed/remaining, the scrub slider and the transport row for the
+    /// recording being played — playback logic stays in `player`.
+    func playerCard(_ recording: Recording) -> some View {
+        MeetingPlayerCard(
+            player: player,
+            recordingDuration: recording.duration,
+            enhancementProgress: enhancement.progress(for: recording),
+            onTogglePlay: { togglePlay(recording) },
+            onToggleEnhancement: { toggleEnhancement(recording) }
+        )
+    }
+
+    /// Last row of the Recordings group: starts a new segment, or — while a
+    /// recording runs minimized — says so and re-opens it, since a second
+    /// capture cannot start alongside it.
+    var addRecordingRow: some View {
+        Button { recordingSession.begin(meeting: meeting) } label: {
+            HStack(spacing: 8) {
+                Image(systemName: recordingSession.isActive ? "waveform" : "plus")
+                    .foregroundStyle(recordingSession.isActive ? Theme.record : Theme.link)
+                    .accessibilityHidden(true)
+                Text(addSegmentTitle)
+                    .font(Theme.body)
+                    .foregroundStyle(recordingSession.isActive ? Theme.record : Theme.link)
+                Spacer()
+            }
+        }
+        .accessibilityHint(recordingSession.isActive
+            ? NSLocalizedString("recorder.mini.hint", comment: "Opens the full recorder")
+            : "")
+        .accessibilityFocused($deleteFocus, equals: .addRecording)
+    }
+
+    var addSegmentTitle: String {
+        if recordingSession.isRecording(into: meeting) {
+            return NSLocalizedString("detail.recording_in_progress", comment: "Recording in progress")
+        }
+        if recordingSession.isActive {
+            return NSLocalizedString("detail.open_active_recording", comment: "Another meeting is being recorded; opens it")
+        }
+        return NSLocalizedString("detail.recording.add", comment: "Add recording")
     }
 }
 

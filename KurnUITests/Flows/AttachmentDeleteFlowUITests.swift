@@ -29,6 +29,9 @@ final class AttachmentDeleteFlowUITests: FlowUITestCase {
         XCTAssertTrue(tap(delete, until: title), "Deleting an attachment must ask first")
         let cancel = app.buttons["dialog.secondary"]
         let confirm = app.buttons["dialog.primary"]
+        XCTAssertTrue(title.label.contains("Q3 Roadmap.pdf"))
+        XCTAssertEqual(confirm.label, "Delete PDF")
+        XCTAssertTrue(app.staticTexts["dialog.message"].label.contains("extracted text"))
         XCTAssertTrue(cancel.isHittable, "Cancel must be reachable without scrolling")
         XCTAssertTrue(confirm.isHittable, "Delete must be reachable without scrolling")
         XCTAssertTrue(app.frame.contains(confirm.frame), "Dialog must sit inside the visible window")

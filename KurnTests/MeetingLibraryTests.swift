@@ -135,10 +135,19 @@ struct MeetingLibraryTests {
         defer { try? FileManager.default.removeItem(at: file.url) }
         context.insert(Recording(meeting: meeting, fileName: file.name, duration: 5))
         try context.save()
+        let meetingID = meeting.id
+        let kept = try library.createMeeting(title: "Planning")
+        kept.title = "Updated planning"
 
-        let failing = MeetingLibrary(context: context, persist: { _ in .persistenceFailed("disk") })
+        let failing = MeetingLibrary(context: context, persist: { context in
+            context.deletedModelsArray.isEmpty ? context.saveOrError() : .persistenceFailed("disk")
+        })
         #expect(throws: AppError.self) { try failing.deleteMeetings([meeting]) }
-        #expect(FileManager.default.fileExists(atPath: file.url.path))
+        #expect(try Data(contentsOf: file.url) == Data([0x00, 0x01, 0x02, 0x03]))
+        #expect(try context.fetch(FetchDescriptor<Meeting>()).contains { $0.id == meetingID })
+        #expect(meeting.recordings.map(\.fileName) == [file.name])
+        #expect(kept.title == "Updated planning")
+        #expect(!context.hasChanges)
     }
 
     @Test func recordingCaptureInProgressCoversOnlyTheLiveStates() {

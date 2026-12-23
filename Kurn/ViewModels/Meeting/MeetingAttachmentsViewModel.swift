@@ -83,19 +83,23 @@ final class MeetingAttachmentsViewModel {
         pendingDelete = nil
     }
 
-    func confirmDelete(context: ModelContext) {
-        guard let attachment = pendingDelete else { return }
+    @discardableResult
+    func confirmDelete(context: ModelContext) -> Bool {
+        guard let attachment = pendingDelete else { return false }
         pendingDelete = nil
-        delete(attachment, context: context)
+        return delete(attachment, context: context)
     }
 
     /// Deletes `attachment`, closing its preview first when it is the one open.
-    func delete(_ attachment: MeetingAttachment, context: ModelContext) {
+    @discardableResult
+    func delete(_ attachment: MeetingAttachment, context: ModelContext) -> Bool {
         if previewURL == attachment.fileURL { previewURL = nil }
         do throws(AppError) {
             try makeLibrary(context).deleteAttachment(attachment)
+            return true
         } catch {
             self.error = error
+            return false
         }
     }
 }

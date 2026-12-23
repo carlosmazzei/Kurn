@@ -240,6 +240,7 @@ enum KurnDialogActionRole: Equatable {
 /// constrained for Kurn's settings flows.
 struct KurnDialogModifier: ViewModifier {
     @Binding var isPresented: Bool
+    @AccessibilityFocusState private var titleFocused: Bool
     let iconSystemName: String
     let iconTint: Color
     let title: String
@@ -252,6 +253,7 @@ struct KurnDialogModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .accessibilityHidden(isPresented)
             .overlay {
                 if isPresented {
                     ZStack {
@@ -261,6 +263,7 @@ struct KurnDialogModifier: ViewModifier {
 
                         dialog
                             .padding(.horizontal, 24)
+                            .padding(.vertical, 12)
                     }
                     .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     .zIndex(100)
@@ -272,6 +275,30 @@ struct KurnDialogModifier: ViewModifier {
     }
 
     private var dialog: some View {
+        ViewThatFits(in: .vertical) {
+            dialogContent
+                .fixedSize(horizontal: false, vertical: true)
+            ScrollView {
+                dialogContent
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: 380, alignment: .leading)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Theme.separator, lineWidth: 1)
+        )
+        .shadow(color: .black.opacity(0.24), radius: 22, x: 0, y: 12)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) {
+            guard secondaryTitle != nil else { return }
+            cancel()
+        }
+    }
+
+    private var dialogContent: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top, spacing: 12) {
                 ZStack {
@@ -289,12 +316,16 @@ struct KurnDialogModifier: ViewModifier {
                         .font(Theme.headline)
                         .foregroundStyle(Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier("dialog.title")
+                        .accessibilityFocused($titleFocused)
+                        .onAppear { titleFocused = true }
                     if !message.isEmpty {
                         Text(message)
                             .font(Theme.footnote)
                             .foregroundStyle(Theme.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("dialog.message")
                     }
                 }
             }
@@ -313,16 +344,6 @@ struct KurnDialogModifier: ViewModifier {
                 }
             }
         }
-        .padding(18)
-        .frame(maxWidth: 380, alignment: .leading)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Theme.separator, lineWidth: 1)
-        )
-        .shadow(color: .black.opacity(0.24), radius: 22, x: 0, y: 12)
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isModal)
     }
 
     private func primaryButton(singleLine: Bool) -> some View {
@@ -346,12 +367,14 @@ struct KurnDialogModifier: ViewModifier {
                 role: .normal,
                 isPrimary: false,
                 singleLine: singleLine
-            ) {
-                secondaryAction()
-                isPresented = false
-            }
+            ) { cancel() }
             .accessibilityIdentifier("dialog.secondary")
         }
+    }
+
+    private func cancel() {
+        secondaryAction()
+        isPresented = false
     }
 
     /// `singleLine` keeps the title unwrapped and reports its full width, so
@@ -371,14 +394,14 @@ struct KurnDialogModifier: ViewModifier {
             ? (role == .destructive ? Color.white : Theme.onInk)
             : Theme.textPrimary
 
-        return Button(action: action) {
+        return Button(role: role == .destructive ? .destructive : nil, action: action) {
             Text(title)
                 // White text on `Theme.accentFill` (#D92B21) measures 4.86:1 in
                 // both appearances; `Theme.onInk` (systemBackground) on
                 // `Theme.ink` (label) is ≥ 15:1 — both clear the 4.5:1 WCAG AA
                 // floor at every size.
                 .font(isPrimary ? .system(.subheadline, design: .default, weight: .bold) : Theme.footnoteEmphasized)
-                .lineLimit(singleLine ? 1 : 2)
+                .lineLimit(singleLine ? 1 : nil)
                 .fixedSize(horizontal: singleLine, vertical: true)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12)
