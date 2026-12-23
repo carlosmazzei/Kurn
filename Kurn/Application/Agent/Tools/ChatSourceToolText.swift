@@ -104,19 +104,37 @@ enum ChatSourceToolText {
         return "Unknown argument: \(unknown.joined(separator: ", ")). Allowed: \(allowed.sorted().joined(separator: ", "))."
     }
 
-    static func renderedPassages(_ passages: [ChatSourcePassage]) -> [Rendered] {
+    /// With `sources`, the heading also gives the meeting's title and day: an answer has to name the meeting, and an ID
+    /// means nothing to the person. A search passage that joins several segments is one line per turn, each with its own
+    /// speaker and time.
+    static func renderedPassages(_ passages: [ChatSourcePassage], sources: [UUID: ChatSource] = [:]) -> [Rendered] {
         var lines: [Rendered] = []
         var current: UUID?
         for passage in passages {
             if passage.meetingID != current {
-                lines.append(Rendered(text: "meeting \(passage.meetingID.uuidString):"))
+                lines.append(heading(passage.meetingID, source: sources[passage.meetingID]))
                 current = passage.meetingID
             }
-            let speaker = renderedField(passage.speaker, limit: 100)
-            let excerpt = renderedField(passage.text)
-            lines.append(Rendered(text: "\(timestamp(passage.timestamp)) \(speaker.text): \(excerpt.text)",
-                                  omittedScalars: speaker.omittedScalars + excerpt.omittedScalars))
+            guard !passage.turns.isEmpty else {
+                lines.append(spoken(at: passage.timestamp, by: passage.speaker, passage.text))
+                continue
+            }
+            lines += passage.turns.map { spoken(at: $0.timestamp, by: $0.speaker, $0.text) }
         }
         return lines
+    }
+
+    private static func heading(_ meeting: UUID, source: ChatSource?) -> Rendered {
+        guard let source else { return Rendered(text: "meeting \(meeting.uuidString):") }
+        let title = renderedField(source.title, limit: 200)
+        return Rendered(text: "meeting \(meeting.uuidString) | \(title.text) | \(date(source.date).prefix(10)):",
+                        omittedScalars: title.omittedScalars)
+    }
+
+    private static func spoken(at time: Double, by speaker: String, _ text: String) -> Rendered {
+        let speaker = renderedField(speaker, limit: 100)
+        let excerpt = renderedField(text)
+        return Rendered(text: "\(timestamp(time)) \(speaker.text): \(excerpt.text)",
+                        omittedScalars: speaker.omittedScalars + excerpt.omittedScalars)
     }
 }

@@ -71,7 +71,8 @@ public enum ChatSourceTools {
                              hour). A transcript page may end inside a passage: pass BOTH next offset and textOffset
                              from its page line to recover the unread suffix. textOffset counts Unicode scalars of the text as returned
                              (code framing and braces already replaced by spaces, < > shown as ‹ ›), not of the original.
-                             Passages appear under "meeting <id>:"; clipped metadata fields end with [truncated].
+                             Passages appear under "meeting <id>:"; search adds the meeting's title and day there, and a hit
+                             is one line per speaker turn, so it can take several lines. Clipped metadata fields end with [truncated].
                              """,
                              inputSchema: .object(["type": .string("object"), "properties": .object(properties),
                                                    "required": .array(required), "additionalProperties": .bool(false)]))
@@ -151,8 +152,11 @@ public enum ChatSourceTools {
             let searchable = existing.filter { parts[$0]?.contains(.transcript) == true }
             let hits = searchable.isEmpty ? [] : try await reader.search(query: query, meetingIDs: searchable, limit: 100)
             let ranked = Array(hits.filter { searchable.contains($0.meetingID) }.prefix(100))
+            let named = Dictionary(uniqueKeysWithValues: sources.map { ($0.id, $0) })
             let result = lineOutput(header: "search results (best first):", items: page(ranked, params: params),
-                              total: ranked.count, offset: params.offset, render: ChatSourceToolText.renderedPassages)
+                                    total: ranked.count, offset: params.offset) {
+                ChatSourceToolText.renderedPassages($0, sources: named)
+            }
             let metrics = result.metrics.merging([.searchResultLimit: 100, .searchWindowFull: ranked.count >= 100 ? 1 : 0]) { _, new in new }
             return AgentToolOutput(content: result.content, summary: result.summary, metrics: metrics)
         }

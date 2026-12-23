@@ -36,7 +36,8 @@ struct ChatToolTelemetryTests {
         #expect(metadata.metrics[.returnedItems] == 1)
         let search = try #require(tools.first { $0.spec.name == "search" })
         let preview = try await search.execute(.object(["query": .string("facts")]))
-        #expect(preview.metrics[.omittedScalars] == 550)
+        // 600 of the meeting title in the heading, 50 of the speaker and 500 of the text.
+        #expect(preview.metrics[.omittedScalars] == 1_150)
         #expect(preview.metrics[.searchResultLimit] == 100)
         #expect(preview.metrics[.searchWindowFull] == 0)
     }

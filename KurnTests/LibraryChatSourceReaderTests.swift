@@ -97,6 +97,32 @@ struct LibraryChatSourceReaderTests {
         #expect(unknownAttachment == nil)
     }
 
+    @Test func aSearchHitThatJoinsSpeakersGivesEachTheirOwnWords() async throws {
+        let context = ModelContext(TestModelContainer.make())
+        let meeting = Meeting(title: "Meeting")
+        context.insert(meeting)
+        let recording = Recording(meeting: meeting, fileName: "source.m4a", duration: 60)
+        context.insert(recording)
+        let segments = [TranscriptSegment(speakerLabel: "Ana", startTime: 2, endTime: 5, text: "It works, we checked it twice."),
+                        TranscriptSegment(speakerLabel: "Bo", startTime: 6, endTime: 9, text: "I'll replace the board.")]
+        context.insert(Transcript(recording: recording, segments: segments))
+        let chunk = try #require(TranscriptChunker.chunk([.init(recordingID: recording.id, offset: 0, segments: segments)]).first)
+        context.insert(SemanticChunk(meeting: meeting, recordingID: recording.id, text: chunk.text, startTime: chunk.startTime,
+                                     endTime: chunk.endTime, speakerLabel: chunk.speakerLabel, vector: [], modelIdentifier: "test"))
+        try context.save()
+        let live = LibraryChatSourceReader(context: context, scope: ChatSourceScope(kind: .library), search: { _, candidates, _ in
+            candidates.map { .init(chunkID: $0.chunkID, meetingID: $0.meetingID, recordingID: $0.recordingID, text: $0.text,
+                                   start: $0.start, end: $0.end, speakerLabel: $0.speakerLabel, score: 1) }
+        })
+        let readers: [any ChatSourceReader] = [live, try live.authorizedSnapshot()]
+        for reader in readers {
+            let hits = try await reader.search(query: "board", meetingIDs: [meeting.id], limit: 10)
+            #expect(hits.first?.speaker == "Ana")
+            #expect(hits.first?.turns.map(\.speaker) == ["Ana", "Bo"])
+            #expect(hits.first?.turns.map(\.timestamp) == [2, 6])
+        }
+    }
+
     @Test func hybridRetrievalReceivesOnlyScopedSnapshotsAndPropagatesErrors() async throws {
         let context = ModelContext(TestModelContainer.make())
         let selected = meeting(context)

@@ -20,6 +20,22 @@ Add a run here when it changes a decision; a partial or failed dispatch is not w
 produced by a different generator version (`GENERATOR_VERSION` in the corpus ID) or a different judge
 are not comparable and say so.
 
+## 2026-12-23 — Ask search results that name the meeting and each speaker (local run)
+
+`Tools/evaluation/ask_local` (not `NativeHarness`, lexical search, golden knowledge: compare only the two rows of a variant), 20
+questions of the written corpus, `claude-sonnet-5-5` answering, `claude-opus-5-6` judging, both runs over the same summaries.
+
+| Variant | Search results | Correct | Correct and cited | Tool calls | Input tokens |
+| --- | --- | --- | --- | --- | --- |
+| `sources` | one speaker a passage, meeting ID only | 15/20 | 9/20 | 2.6 | 18,030 |
+| `sources` | each turn's speaker, title and day | 15/20 | 14/20 | 2.6 | 18,679 |
+| `knowledge_plus_sources` | one speaker a passage, meeting ID only | 15/20 | 12/20 | 3.5 | 44,125 |
+| `knowledge_plus_sources` | each turn's speaker, title and day | 15/20 | 15/20 | 3.5 | 43,602 |
+
+Answers naming a meeting by a shortened ID fell from 14 of 40 to 1. Correctness did not move: all but one of the answers marked
+wrong in the second run state every expected fact and lose the mark for a false statement beside it, often that the sources do not
+say something they do say. One run a side, 20 questions from three series.
+
 ## Search for Ask, without a model
 
 The lexical half of the app's search only (BM25 over the app's passages; the embedding half needs a device), so these are a
