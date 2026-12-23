@@ -1019,7 +1019,7 @@ q28 | attribution | f_zbbopp | |  | auto; whoSaid; paraphrase | Who objected to 
 q29 | attribution | f_zbbaprov | t_zbbopen | | auto; whoSaid | Who formally approved the zero-based budgeting proposal at the December workshop?
 q30 | list | f_erpdone; f_faxdone; f_audok; f_accfim | |  | aggregation; statusChanged | List the major close, systems, and audit milestones that reached completed status by the January executive review.
 q31 | list | f_biwrej; f_aidef; f_zbbaprov | |  | aggregation; paraphrase | Summarize the final outcome of all three FY2027 process proposals: biweekly soft closes, AI cash forecasting, and zero-based budgeting.
-q32 | absence | |  | | unstatedAttribute | What cap percentage did the team decide on for the FY2027 operations manager discretionary bonus pool formula?
+q32 | absence | | | m1bon1; m2bon2; m3bon3 | unstatedAttribute | What cap percentage did the team decide on for the FY2027 operations manager discretionary bonus pool formula?
 q33 | absence | |  | | unstatedAttribute; paraphrase | What maximum executive severance payout multiplier is specified in Meridian Logistics Group's corporate bylaws?
 q34 | absence | |  | | unstatedAttribute; paraphrase | What annual base salary does Claire Bennett earn as VP of Finance and Corporate Controller?
 q35 | document | f_icmit; f_audok; f_accfim; f_due3; f_resok; f_cycopen; f_closeready | t_res1; t_res2; t_due1; t_due2 | | aggregation | Draft a concise executive readiness memo for the Board Audit Committee summarizing the January 14 status of the FY2026 close, covering intercompany risk, audit fieldwork, vendor accruals, final reserve pool, target date, and open re-forecast cadence.

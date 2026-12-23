@@ -869,7 +869,7 @@ q30 | attribution | f_horand | |  | paraphrase | Quem defendeu o número de sess
 q31 | list | f_encrej; f_miniad; f_offaprov | |  | paraphrase | Liste o destino final das três grandes propostas criativas ou de formato discutidas para o projeto (encenações, minissérie e narração em off).
 q32 | list | f_dono1; f_dono2; f_arq1 | |  | paraphrase | Quem ocupou a responsabilidade pelas autorizações de imagem dos entrevistados e pelo licenciamento dos cinejornais históricos ao longo do projeto?
 q33 | absence | |  | |  | Qual é o valor do cachê da diretora Helena Vasconcelos neste documentário?
-q34 | absence | |  | | paraphrase | Qual estratégia a produtora aprovou para inscrever o filme em festivais internacionais de cinema?
+q34 | absence | | | m1fest1; m2fest2; m3fest3 | paraphrase | Qual estratégia a produtora aprovou para inscrever o filme em festivais internacionais de cinema?
 q35 | document | f_orc1; f_orc2; f_orc3; f_prazo1; f_prazo2; f_prazo3; f_docready | |  | paraphrase | Prepare um resumo executivo da evolução de orçamento, prazos e status final do documentário Trilhos de Ferro e Poeira.
 q36 | document | f_bloqreal; f_droneok; f_concmit; f_arqok; f_arqreab; f_arqfim; f_horraf; f_horand; f_horaberto | |  | paraphrase | Elabore um balanço dos principais riscos, bloqueios, reaberturas e divergências numéricas enfrentados pela equipe nas quatro reuniões.
 [followups]

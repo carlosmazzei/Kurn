@@ -330,6 +330,13 @@ struct KnowledgeAskEvalTests {
         #expect(!KnowledgeAskEvalRunner.judgePrompt(narrow, answer: "Yes.", fixture: short).contains("excerpts"))
     }
 
+    @Test func aSeriesOfHourLongMeetingsIsAPromptForTheModelButNotForEveryVerdict() throws {
+        let series = try Self.plantedFixture(meetings: 4, filler: 70_000)
+        #expect(KnowledgeAskEvalRunner.transcriptFits(series))
+        let prompt = KnowledgeAskEvalRunner.judgePrompt(try Self.plantedQuestion(citable: ["m1/s2"]), answer: "Yes.", fixture: series)
+        #expect(prompt.contains("Transcript excerpts") && prompt.contains("The budget is approved.") && prompt.count < 5_000)
+    }
+
     static func plantedQuestion(citable: [String], keys: String = "") throws -> KnowledgeAskEvalFiles.Question {
         let cited = citable.map { "\"\($0)\"" }.joined(separator: ",")
         return try JSONDecoder().decode(KnowledgeAskEvalFiles.Question.self, from: Data("""

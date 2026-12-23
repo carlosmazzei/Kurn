@@ -27,7 +27,8 @@ the same meetings at about the length of a real one: `pt-assembleia-predio` (hel
 `pt-cooperativa-queijo` (video calls, about 75 minutes each), at 130 words a minute. Every labelled line of the short
 version must be in the long one word for word, so the facts, traps and questions are shared; `drop.txt` names the
 questions the added talk would answer differently. `python3 build.py --long --out <folder>` compiles them; the output is
-not committed, the tests only check that it compiles, and `KURN_ASK_RETRIEVAL=<folder>` measures search over it.
+not committed, the tests only check that it compiles, `KURN_ASK_RETRIEVAL=<folder>` measures search over it and the Ask evaluation asks it with
+`corpus: written_long`.
 
 `long/<series>.txt` are corpora written long from the start, by another model that was given `PROMPT.md`, so that not
 every text comes from one writer: three in Portuguese and three in English, four meetings of 86 to 90 minutes each, 40
