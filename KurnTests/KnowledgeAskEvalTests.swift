@@ -127,6 +127,25 @@ struct KnowledgeAskEvalTests {
         #expect(summary.contains("summary variant=knowledge group=all questions=1"))
     }
 
+    @Test func cacheReportingDistinguishesMissingFromColdAndAggregatesReportedUsage() {
+        let expectation = KnowledgeAnswerScorer.Expectation(expected: [], forbidden: [], mustRefuse: true, citable: [])
+        let score = KnowledgeAnswerScorer.score(.init(stated: [], refused: true, cited: []), against: expectation, resolvable: [])
+        func observation(_ usage: AgentUsage) -> KnowledgeAskEvalRunner.Observation {
+            .init(variant: .knowledge, questionID: "q1", kind: "fact", score: score, toolCalls: 0, stop: "completed",
+                  answerTokens: usage, judgeTokens: AgentUsage())
+        }
+        let unreported = observation(AgentUsage(inputTokens: 1_000))
+        let cold = observation(AgentUsage(inputTokens: 100, cacheReadTokens: 0, cacheWriteTokens: 80))
+        let warm = observation(AgentUsage(inputTokens: 300, cacheReadTokens: 200))
+        #expect(!KnowledgeAskEvalRunner.line(unreported).contains("cache_read"))
+        #expect(KnowledgeAskEvalRunner.line(cold).contains("cache_read_tokens=0 cache_read_reported=1/1"))
+        #expect(KnowledgeAskEvalRunner.line(cold).contains("cache_read_ratio=0.0000"))
+        let summary = KnowledgeAskEvalRunner.efficiency([unreported, cold, warm])
+        #expect(summary.contains("cache_read_tokens=200 cache_read_reported=2/3"))
+        #expect(summary.contains("cache_write_tokens=80 cache_write_reported=1/3"))
+        #expect(summary.contains("cache_read_ratio=0.5000"))
+    }
+
     @Test func workflowInputsAreReadStrictlyAndBlankMeansAll() throws {
         #expect(try KnowledgeAskEvalRunner.variants(from: "") == KnowledgeAskEvalRunner.Variant.defaults)
         #expect(!KnowledgeAskEvalRunner.Variant.defaults.contains(.extracted), "a paid extraction is asked for by name")

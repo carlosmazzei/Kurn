@@ -18,6 +18,7 @@ public struct NativeHarness: Sendable {
     var inputQueue: AgentInputQueue?
     var systemPromptRefresh: (@Sendable () async -> String?)?
     var promptCacheKey: String?
+    var stableSystemPrefix: String?
     var compactsFirst = false
     private let diagnosticSink: @Sendable (AgentDiagnostic) -> Void
 
@@ -111,8 +112,14 @@ public struct NativeHarness: Sendable {
     /// (a conversation's identity): Anthropic gets `cache_control` breakpoints, OpenAI Responses a
     /// `prompt_cache_key`. Summary requests are left out; their prefix is not reused.
     public func cachingPrompts(key: String) -> Self {
+        cachingPrompts(key: key, stableSystemPrefix: nil)
+    }
+
+    /// Splits the Anthropic system prompt when it starts with this exact prefix and a blank line.
+    public func cachingPrompts(key: String, stableSystemPrefix: String?) -> Self {
         var copy = self
         copy.promptCacheKey = key
+        copy.stableSystemPrefix = stableSystemPrefix
         return copy
     }
 
@@ -193,10 +200,19 @@ public struct NativeHarness: Sendable {
 
     struct TurnSettings {
         var systemPrompt: String
+        var systemPromptBlocks: [String]?
         let tools: [AgentToolSpec]
         var outputBudget: AgentOutputBudget
         var maxOutputTokens: Int { outputBudget.tokens }
         var allowsToolCalls = true
+    }
+
+    private func systemPromptBlocks(_ prompt: String) -> [String]? {
+        guard let prefix = stableSystemPrefix, !prefix.isEmpty,
+              let remainder = prompt.range(of: prefix + "\n\n", options: [.anchored, .literal]),
+              remainder.upperBound != prompt.endIndex else { return nil }
+        let boundary = prompt.index(remainder.upperBound, offsetBy: -2)
+        return [String(prompt[..<boundary]), String(prompt[boundary...])]
     }
 
     struct NormalizedToolCall {
@@ -229,7 +245,7 @@ public struct NativeHarness: Sendable {
         state.allowedToolCalls = limits.maxToolCalls
         let specs = tools.map(\.spec)
         var reason = AgentRunStopReason.turnLimit
-        var settings = TurnSettings(systemPrompt: systemPrompt, tools: specs,
+        var settings = TurnSettings(systemPrompt: systemPrompt, systemPromptBlocks: systemPromptBlocks(systemPrompt), tools: specs,
                                     outputBudget: AgentOutputBudget(requested: maxOutputTokens, policy: compactor.policy))
         if compactsFirst {
             try await compact(settings, state: &state, events: events, trace: trace, force: true)
@@ -278,6 +294,7 @@ public struct NativeHarness: Sendable {
             }
             if let refreshed = await systemPromptRefresh?(), refreshed != settings.systemPrompt {
                 settings.systemPrompt = refreshed
+                settings.systemPromptBlocks = systemPromptBlocks(refreshed)
                 trace.record(.systemPromptRefreshed)
             }
             // Steering enters after the whole tool batch, before the next request.
@@ -346,8 +363,11 @@ public struct NativeHarness: Sendable {
                         events: AsyncThrowingStream<AgentEvent, Error>.Continuation,
                         trace: AgentTraceEmitter) async throws -> AgentModelStopReason? {
         trace.record(.wrapUpStarted)
-        var wrapUp = TurnSettings(systemPrompt: settings.systemPrompt + "\n\n" + Self.wrapUpInstruction,
-                                  tools: settings.tools, outputBudget: settings.outputBudget, allowsToolCalls: false)
+        let instruction = "\n\n" + Self.wrapUpInstruction
+        var wrapUp = settings
+        wrapUp.systemPrompt += instruction
+        wrapUp.systemPromptBlocks?.append(instruction)
+        wrapUp.allowsToolCalls = false
         guard let response = try await modelTurn(&wrapUp, state: &state, events: events, trace: trace) else { return nil }
         try Task.checkCancellation()
         state.finalText = response.text

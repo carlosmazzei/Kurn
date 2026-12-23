@@ -34,7 +34,8 @@ extension NativeHarness {
                 let raw = try await model.streamTurn(
                     AgentTurnRequest(systemPrompt: settings.systemPrompt, messages: state.context,
                                      tools: settings.tools, maxOutputTokens: settings.maxOutputTokens,
-                                     allowsToolCalls: settings.allowsToolCalls).identified(requestIdentity)
+                                     allowsToolCalls: settings.allowsToolCalls,
+                                     systemPromptBlocks: settings.systemPromptBlocks).identified(requestIdentity)
                         .caching(key: promptCacheKey)
                 ) { stream.consume($0) }
                 response = try stream.complete(raw)

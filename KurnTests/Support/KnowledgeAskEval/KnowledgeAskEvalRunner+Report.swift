@@ -44,6 +44,7 @@ extension KnowledgeAskEvalRunner {
             + " tool_calls=\(observation.toolCalls) stop=\(observation.stop)"
             + (observation.toolNames.isEmpty ? "" : " tools=\(observation.toolNames.joined(separator: ","))")
             + " input_tokens=\(observation.answerTokens.inputTokens) output_tokens=\(observation.answerTokens.outputTokens)"
+            + cacheMetrics([observation.answerTokens])
             + " judge_input_tokens=\(observation.judgeTokens.inputTokens) judge_output_tokens=\(observation.judgeTokens.outputTokens)"
             + (observation.estimatedCostUSD.map { " cost_usd=\(String(format: "%.4f", $0))" } ?? "")
             + (observation.failureClass.map { " failure_class=\($0.rawValue)" } ?? "")
@@ -76,6 +77,7 @@ extension KnowledgeAskEvalRunner {
         let calls = observations.map(\.toolCalls).reduce(0, +)
         var text = " avg_tool_calls=\(String(format: "%.1f", Double(calls) / Double(count)))"
             + " avg_input_tokens=\(input / count) avg_output_tokens=\(output / count)"
+            + cacheMetrics(observations.map(\.answerTokens))
         // The answer being right and its citations leading to the evidence are two results: one number for both hid which failed.
         let correct = observations.filter(\.score.isCorrect)
         text += " correct=\(correct.count) correct_cited=\(observations.filter(\.score.isCorrectAndCited).count)"
@@ -84,6 +86,20 @@ extension KnowledgeAskEvalRunner {
             let total = costs.reduce(0, +)
             text += " cost_usd=\(String(format: "%.4f", total))"
             if !correct.isEmpty { text += " cost_per_correct_usd=\(String(format: "%.4f", total / Double(correct.count)))" }
+        }
+        return text
+    }
+
+    private static func cacheMetrics(_ usages: [AgentUsage]) -> String {
+        let reads = usages.compactMap(\.cacheReadTokens)
+        let writes = usages.compactMap(\.cacheWriteTokens)
+        let readInput = usages.filter { $0.cacheReadTokens != nil }.reduce(0) { $0 + $1.inputTokens }
+        let read = reads.reduce(0, +)
+        var text = ""
+        if !reads.isEmpty { text += " cache_read_tokens=\(read) cache_read_reported=\(reads.count)/\(usages.count)" }
+        if !writes.isEmpty { text += " cache_write_tokens=\(writes.reduce(0, +)) cache_write_reported=\(writes.count)/\(usages.count)" }
+        if readInput > 0 {
+            text += " cache_read_ratio=\(String(format: "%.4f", locale: Locale(identifier: "en_US_POSIX"), Double(read) / Double(readInput)))"
         }
         return text
     }

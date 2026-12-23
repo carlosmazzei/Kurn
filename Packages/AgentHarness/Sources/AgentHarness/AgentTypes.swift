@@ -86,6 +86,8 @@ public enum AgentModelStopReason: Codable, Sendable, Equatable {
 
 public struct AgentTurnRequest: Sendable, Equatable {
     public let systemPrompt: String
+    /// Optional Anthropic wire split of the same text. Only the first two blocks get breakpoints.
+    public let systemPromptBlocks: [String]?
     public let messages: [AgentMessage]
     public let tools: [AgentToolSpec]
     public let maxOutputTokens: Int
@@ -104,8 +106,10 @@ public struct AgentTurnRequest: Sendable, Equatable {
 
     public init(systemPrompt: String, messages: [AgentMessage], tools: [AgentToolSpec], maxOutputTokens: Int,
                 allowsToolCalls: Bool = true, contextOmittedCharacters: Int = 0,
-                serializedToolOmittedCharacters: Int = 0, fittedHistoryOmittedCharacters: Int = 0) {
+                serializedToolOmittedCharacters: Int = 0, fittedHistoryOmittedCharacters: Int = 0,
+                systemPromptBlocks: [String]? = nil) {
         self.systemPrompt = systemPrompt
+        self.systemPromptBlocks = systemPromptBlocks
         self.messages = messages
         self.tools = tools
         self.maxOutputTokens = maxOutputTokens

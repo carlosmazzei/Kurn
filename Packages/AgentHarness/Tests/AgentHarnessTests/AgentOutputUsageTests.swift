@@ -48,6 +48,18 @@ struct AgentOutputUsageTests {
         #expect(usage.outputTokens == 40)
         #expect(usage.cacheReadTokens == 800)
         #expect(usage.cacheWriteTokens == (format == .anthropic ? 50 : nil))
+        let metrics = try accumulator.response().diagnosticMetrics
+        #expect(metrics[.cacheReadTokens] == 800)
+        #expect(metrics[.cacheWriteTokens] == (format == .anthropic ? 50 : nil))
+    }
+
+    @Test func diagnosticCacheCountersDistinguishReportedZeroFromMissing() {
+        let unreported = AgentTurnResponse(text: "", usage: AgentUsage(inputTokens: 10))
+        #expect(unreported.diagnosticMetrics[.cacheReadTokens] == nil)
+        #expect(unreported.diagnosticMetrics[.cacheWriteTokens] == nil)
+        let cold = AgentTurnResponse(text: "", usage: AgentUsage(inputTokens: 10, cacheReadTokens: 0, cacheWriteTokens: 10))
+        #expect(cold.diagnosticMetrics[.cacheReadTokens] == 0)
+        #expect(cold.diagnosticMetrics[.cacheWriteTokens] == 10)
     }
 
     @Test func unreportedCountsStayUnknownWhenUsagesAreAdded() throws {
