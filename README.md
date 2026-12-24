@@ -166,7 +166,7 @@ send data only to the configured provider.
 - Optionally transcribes with a cloud Whisper-compatible API using chunked
   uploads for longer recordings. The transcription provider (OpenAI —
   `whisper-1`, `gpt-4o-transcribe`, or `gpt-4o-mini-transcribe` — Groq,
-  ElevenLabs Scribe, or a custom OpenAI-compatible endpoint) is chosen
+  ElevenLabs Scribe, OpenRouter, or a custom OpenAI-compatible endpoint) is chosen
   independently of the summary provider.
 - Runs speaker diarization with a choice of three on-device engines — a
   lightweight built-in heuristic, FluidAudio's neural engine, or sherpa-onnx's
@@ -353,6 +353,7 @@ Supported summary providers:
 - Anthropic
 - Google AI
 - Groq
+- OpenRouter
 
 ElevenLabs is also a built-in provider, but transcription-only — it has no
 chat/summarize route, so it never appears as a summary provider choice.
@@ -379,6 +380,8 @@ Cloud features require user-provided API keys.
   (Groq serves `whisper-large-v3`).
 - ElevenLabs key: usable for Whisper-compatible transcription only (Scribe,
   `scribe_v1`), including its own native speaker diarization — no summary use.
+- OpenRouter key: summaries, chat, Whisper-compatible transcription
+  (`openai/whisper-1`) and Read Aloud through OpenRouter's `vendor/model` names.
 - API keys are stored in the Keychain; saving a key is an explicit action with
   a typed success/failure outcome rather than a silent write.
 - Non-secret preferences are stored in `UserDefaults`.
@@ -463,7 +466,7 @@ Kurn is designed to avoid a backend service controlled by the app.
 - watchOS 10.0 or newer for the Watch app.
 - An iOS simulator or a physical iPhone/iPad.
 - Optional: a paired Apple Watch or watchOS simulator for Watch remote control.
-- Optional: API keys for OpenAI, Anthropic, Google AI, Groq, or ElevenLabs.
+- Optional: API keys for OpenAI, Anthropic, Google AI, Groq, OpenRouter, or ElevenLabs.
 
 ## Getting Started
 

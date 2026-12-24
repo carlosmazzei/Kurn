@@ -13,13 +13,12 @@ struct ProviderModelMetadataService: Sendable {
 
     func refresh(provider: AIProvider, model: String, force: Bool = false) async throws -> AgentMetadataRefresh {
         try Task.checkCancellation()
-        let host = URLComponents(string: provider.baseURLString)?.host?.lowercased()
         guard !model.isEmpty, ![.appleOnDevice, .elevenLabs].contains(provider.kind) else { return .unsupported }
         // Detail routes also report capabilities, so cached limits alone are not a fresh answer there.
         let reportsCapabilities = [.anthropic, .googleGemini].contains(provider.kind)
         if !force && windows.hasFreshCompleteLimits(for: provider, model: model)
             && (!reportsCapabilities || windows.capabilitiesAreFresh(for: provider, model: model)) { return .cacheFresh }
-        guard !(provider.kind == .openAICompatible && host == "api.openai.com") else { return .unsupported }
+        guard !(provider.kind == .openAICompatible && provider.compatibleVendor == .openAI) else { return .unsupported }
         let key = apiKey ?? keychain.value(for: provider.keychainAccount) ?? ""
         guard !key.isEmpty else { return .unavailable }
         let identity = ProviderMetadataCoordinator.Identity(store: ObjectIdentifier(windows), provider: provider.id, kind: provider.kind,
@@ -27,7 +26,7 @@ struct ProviderModelMetadataService: Sendable {
         let status = await coordinator.run(identity: identity) {
             if !force && !windows.refreshIsDue(for: provider, model: model) { return .deferred }
             AppLog.generation.atNotice.notice("model_metadata_refresh phase=started")
-            let result = await fetch(provider: provider, model: model, key: key, host: host)
+            let result = await fetch(provider: provider, model: model, key: key)
             windows.recordRefresh(for: provider, model: model)
             AppLog.generation.atNotice.notice("model_metadata_refresh outcome=\(result.rawValue, privacy: .public)")
             return result
@@ -36,7 +35,7 @@ struct ProviderModelMetadataService: Sendable {
         return status
     }
 
-    private func fetch(provider: AIProvider, model: String, key: String, host: String?) async -> AgentMetadataRefresh {
+    private func fetch(provider: AIProvider, model: String, key: String) async -> AgentMetadataRefresh {
         do {
             let value: AgentModelLimits
             switch provider.kind {
@@ -61,7 +60,7 @@ struct ProviderModelMetadataService: Sendable {
                 windows.recordCapabilities(AgentReportedCapabilities(
                     canonicalModelID: result.requestID == requested ? nil : result.requestID, reasoning: result.thinking),
                     provider: provider, model: model)
-            case .openAICompatible where host == "api.groq.com":
+            case .openAICompatible where provider.compatibleVendor == .groq:
                 let request = try detailRequest(provider: provider, model: model, key: key)
                 let (data, _) = try await LLMHTTP.sendValidated(request, session: session)
                 let result = try JSONDecoder().decode(OpenAIModelListResponse.Model.self, from: data)

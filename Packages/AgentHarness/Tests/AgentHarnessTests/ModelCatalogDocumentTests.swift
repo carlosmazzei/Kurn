@@ -171,3 +171,11 @@ struct ModelCatalogDocumentTests {
             == .invalidProvider("acme"))
     }
 }
+
+@Suite struct ModelCatalogAggregatorNameTests {
+    @Test func aDottedClaudeNameFromAnAggregatorMatchesTheVendorsEntry() {
+        #expect(ModelCatalog.pricing(for: "anthropic/claude-sonnet-5.5") == ModelCatalog.pricing(for: "claude-sonnet-5-5"))
+        #expect(ModelContextWindows.knownWindow(forModel: "anthropic/claude-sonnet-5.5")
+            == ModelContextWindows.knownWindow(forModel: "claude-sonnet-5-5"))
+    }
+}

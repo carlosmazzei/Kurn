@@ -63,7 +63,8 @@ public enum TranscriptionRequestFields {
     /// family instead of denylisting `gpt-4o*` keeps a model name never seen
     /// before on the plain `json` format.
     public static func supportsVerboseJSON(_ model: String) -> Bool {
-        model.lowercased().hasPrefix("whisper")
+        // The name may carry a vendor prefix (OpenRouter's `openai/whisper-1`).
+        (model.split(separator: "/").last ?? "").lowercased().hasPrefix("whisper")
     }
 
     /// An OpenAI-compatible `/audio/transcriptions` upload. Word timestamps are

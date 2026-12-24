@@ -7,7 +7,7 @@ enum BundledModelCatalog {
 {
   "format": "kurn.model-catalog",
   "schema": 1,
-  "version": "2026-12-13",
+  "version": "2026-12-24",
   "providers": {
     "openAI": {
       "defaultModel": "gpt-6.1-terra",
@@ -31,6 +31,17 @@ enum BundledModelCatalog {
         "qwen/qwen3.8-27b",
         "whisper-large-v3",
         "whisper-large-v3-turbo"
+      ]
+    },
+    "openRouter": {
+      "defaultModel": "openai/gpt-6.1-terra",
+      "fallbackModels": [
+        "openai/gpt-6.1-terra",
+        "openai/whisper-1",
+        "openai/whisper-large-v3",
+        "openai/whisper-large-v3-turbo",
+        "openai/gpt-4o-transcribe",
+        "openai/gpt-4o-mini-transcribe"
       ]
     },
     "elevenLabs": {

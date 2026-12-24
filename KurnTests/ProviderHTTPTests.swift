@@ -335,6 +335,20 @@ struct ProviderHTTPTests {
         #expect(models.contains("llama-3.3-70b-versatile"))
     }
 
+    @Test func openRouterModelsAsksForTheWholeCatalogWithoutBatchVariants() async throws {
+        MockURLProtocol.enqueue([
+            MockURLProtocol.json([
+                "data": [["id": "openai/gpt-6.1-terra"], ["id": "openai/gpt-6.1-terra:batch"]]
+            ])
+        ])
+        let service = ProviderModelsService(session: MockURLProtocol.session(), apiKey: "or-secret")
+        let models = try await service.models(for: .openRouter)
+        #expect(models == ["openai/gpt-6.1-terra"])
+
+        let request = try #require(MockURLProtocol.lastRequest)
+        #expect(request.url?.absoluteString == "https://openrouter.ai/api/v1/models?limit=1000")
+    }
+
     @Test func openAIModelsDoesNotFallBackOn403() async throws {
         MockURLProtocol.enqueue([
             MockURLProtocol.json(["error": ["message": "Invalid auth"]], status: 401)
@@ -629,6 +643,21 @@ struct ProviderHTTPTests {
     }
 
     // Streaming transport failures, exercised through `streamSummary`.
+
+    @Test(arguments: [
+        #"{"error":{"code":429,"message":"Slow down"},"choices":[{"delta":{"content":""},"finish_reason":"error"}]}"#,
+        #"{"choices":[{"delta":{},"finish_reason":"error"}]}"#
+    ])
+    func anErrorInsideAChatCompletionsStreamIsNeverAPartialSummary(failure: String) async {
+        MockURLProtocol.enqueue([
+            .success(status: 200, body: sseBody([#"{"choices":[{"delta":{"content":"Half"}}]}"#, failure]), headers: [:])
+        ])
+        let provider = OpenAIProvider(provider: .openRouter, apiKey: "or", model: "openai/gpt-6.1-terra",
+                                      session: MockURLProtocol.session())
+        await #expect(throws: AppError.self) {
+            _ = try await provider.streamSummary(systemPrompt: "s", userPrompt: "q") { _ in }
+        }
+    }
 
     @Test func streamedEmptyResponseThrows() async {
         MockURLProtocol.enqueue([

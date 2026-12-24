@@ -4,9 +4,10 @@ extension AgentWireFormat {
     static let omittedThinking = "[Thinking omitted: replay is unsupported or belongs to a different model]"
     static let omittedImage = "[Image omitted: unsupported by this message role or API]"
 
-    func contentParts(_ message: AgentContentMessage, model: String) -> [JSONValue] {
+    func contentParts(_ message: AgentContentMessage, model: String, omitsThinking: Bool = false) -> [JSONValue] {
         let compatible = AgentReplayProjection(format: self, model: model).compatible(message)
-        return message.blocks.compactMap { block in
+        // Replayed reasoning travels beside the content (`reasoning_details`), not as parts.
+        return Self.parts(of: message, omitsThinking: omitsThinking).compactMap { block in
             switch block.content {
             case .text(let text, let signature):
                 if self == .gemini {
@@ -48,8 +49,16 @@ extension AgentWireFormat {
         }
     }
 
+    private static func parts(of message: AgentContentMessage, omitsThinking: Bool) -> [AgentContentBlock] {
+        guard omitsThinking else { return message.blocks }
+        return message.blocks.filter { if case .thinking = $0.content { return false }; return true }
+    }
+
     func openAIContent(_ message: AgentContentMessage, model: String) -> JSONValue {
-        var value: [String: JSONValue] = ["role": .string(message.role.rawValue), "content": .array(contentParts(message, model: model))]
+        let reasoning = AgentChatReasoning.replay(message, format: self, model: model)
+        var value: [String: JSONValue] = ["role": .string(message.role.rawValue),
+            "content": .array(contentParts(message, model: model, omitsThinking: !reasoning.isEmpty))]
+        if !reasoning.isEmpty { value["reasoning_details"] = .array(reasoning) }
         if !message.toolCalls.isEmpty {
             value["tool_calls"] = .array(message.toolCalls.map { call in
                 .object(["id": .string(call.id), "type": .string("function"),

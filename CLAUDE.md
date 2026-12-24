@@ -2430,8 +2430,15 @@ error, not a runtime one. `ProviderFactory` is the single place that resolves a 
 + Keychain and throws `AppError.noAPIKey` when a cloud key is missing or
 `AppError.onDeviceModelUnavailable` when the on-device model can't run. Vendor
 API shapes are modeled by `AIProviderKind` (`openAICompatible`, `anthropic`,
-`googleGemini`, `elevenLabs`, `appleOnDevice`); Groq reuses the OpenAI-compatible
-client. `.elevenLabs` (`Providers/ElevenLabsProvider.swift`) is its own shape
+`googleGemini`, `elevenLabs`, `appleOnDevice`); Groq and OpenRouter reuse the OpenAI-compatible
+client. What a service behind that shape does differently (default transcription and speech models,
+voices and limits, JSON mode, listing query and unrequestable variants) is one `CompatibleVendor`
+(`Models/CompatibleVendor.swift`), resolved from the endpoint's host: add a service there, not an
+`id` check elsewhere. Aggregator IDs are `vendor/model` (the catalogs and `supportsVerboseJSON` match
+the last component).
+OpenRouter's `reasoning_details` are merged from the Chat Completions stream (`AgentChatReasoning`),
+kept in the message's replay metadata with the model that was asked for, and sent back to that model
+only, with tool-call IDs renamed like the calls. `.elevenLabs` (`Providers/ElevenLabsProvider.swift`) is its own shape
 (`xi-api-key` auth, Scribe speech-to-text) and is **transcription-only** — it
 has no chat/summarize route, so `AIProvider.supportsSummarization` is false only
 for this kind (true for every other kind, including on-device), and it's

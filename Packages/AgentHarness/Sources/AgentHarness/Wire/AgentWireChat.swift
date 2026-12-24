@@ -14,7 +14,9 @@ extension AgentWireState {
         responseID = value["id"].string ?? responseID
         guard let choice = value["choices"].array.first(where: { ($0["index"].int ?? 0) == 0 }) else { return }
         let fragment = choice["delta"]
-        if let thinking = fragment["reasoning_content"].string ?? fragment["reasoning"].string {
+        try AgentChatReasoning.merge(fragment["reasoning_details"].array, into: &chatReasoningDetails)
+        if let thinking = fragment["reasoning_content"].string ?? fragment["reasoning"].string
+            ?? Self.reasoningDetailsText(fragment["reasoning_details"]) {
             let slot = chatTextSlot(thinking: true)
             try text(thinking, slot: slot, thinking: true)
         }
@@ -53,6 +55,14 @@ extension AgentWireState {
             : ["tool_calls", "function_call"].contains(reason) ? .toolUse : .other(reason)
         if stopReason != .maxTokens { try finishCalls() }
         terminal = true
+    }
+
+    /// OpenRouter's structured reasoning, read only when a delta carries no
+    /// reasoning string so the same text is never taken twice. Encrypted
+    /// entries have nothing to show.
+    private static func reasoningDetailsText(_ details: JSONValue) -> String? {
+        let text = details.array.compactMap { $0["text"].string ?? $0["summary"].string }.joined()
+        return text.isEmpty ? nil : text
     }
 
     private mutating func chatTextSlot(thinking: Bool) -> Int {

@@ -5,9 +5,8 @@
 //  Which providers can read text aloud, and with what. Keyed off
 //  `AIProviderKind` like the other capability flags (`supportsTranscription`,
 //  `supportsSummarization`), so a custom provider of a speaking kind inherits
-//  the capability — only Groq, whose OpenAI-compatible speech route serves a
-//  different model family with a 200-character request cap, is special-cased
-//  by id, the same way `defaultTranscriptionModel` already treats it.
+//  the capability. Services behind the OpenAI shape that serve other models,
+//  voices or limits (Groq, OpenRouter) are described by `CompatibleVendor`.
 //
 //  Voices and models are *suggestions*, not a closed set: vendors add voices
 //  far faster than this app ships, so Settings offers these and still accepts
@@ -57,11 +56,9 @@ extension AIProvider {
         return api == .system || keychain.hasValue(for: keychainAccount)
     }
 
-    private var isGroq: Bool { id == AIProvider.groq.id }
-
     var defaultSpeechModel: String {
         switch speechSynthesisAPI {
-        case .openAISpeech: return isGroq ? "canopylabs/orpheus-v1-english" : "gpt-4o-mini-tts"
+        case .openAISpeech: return compatibleVendor.speechModels.first ?? ""
         case .elevenLabs: return "eleven_multilingual_v2"
         case .geminiTTS: return "gemini-2.5-flash-preview-tts"
         case .system, nil: return ""
@@ -71,9 +68,7 @@ extension AIProvider {
     var suggestedSpeechModels: [String] {
         switch speechSynthesisAPI {
         case .openAISpeech:
-            return isGroq
-                ? ["canopylabs/orpheus-v1-english", "canopylabs/orpheus-arabic-saudi"]
-                : ["gpt-4o-mini-tts", "tts-1", "tts-1-hd"]
+            return compatibleVendor.speechModels
         case .elevenLabs:
             return ["eleven_multilingual_v2", "eleven_flash_v2_5", "eleven_turbo_v2_5", "eleven_v3"]
         case .geminiTTS:
@@ -88,10 +83,7 @@ extension AIProvider {
     var suggestedSpeechVoices: [SpeechVoiceOption] {
         switch speechSynthesisAPI {
         case .openAISpeech:
-            let names = isGroq
-                ? ["troy", "austin", "daniel", "autumn", "diana", "hannah"]
-                : ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse"]
-            return names.map { SpeechVoiceOption(id: $0, name: $0.capitalized) }
+            return compatibleVendor.speechVoices.map { SpeechVoiceOption(id: $0, name: $0.capitalized) }
         case .elevenLabs:
             return [
                 SpeechVoiceOption(id: "JBFqnCBsd6RMkjVDRZzb", name: "George"),
@@ -121,7 +113,7 @@ extension AIProvider {
     /// its value only sets how finely skip and progress move.
     var maxSpeechCharacters: Int {
         switch speechSynthesisAPI {
-        case .openAISpeech: return isGroq ? 200 : 4_000
+        case .openAISpeech: return compatibleVendor.maxSpeechCharacters
         case .elevenLabs: return 4_000
         case .geminiTTS: return 1_500
         case .system: return 1_200

@@ -49,3 +49,21 @@ import Testing
         #expect(small["thinking"] == .null)
     }
 }
+
+@Suite struct AgentChatReasoningDetailsTests {
+    @Test(arguments: [
+        #"{"reasoning_details":[{"type":"reasoning.text","text":"Why"}]}"#,
+        #"{"reasoning_details":[{"type":"reasoning.summary","summary":"Why"}]}"#,
+        #"{"reasoning":"Why","reasoning_details":[{"type":"reasoning.text","text":"Why"}]}"#
+    ])
+    func openRouterReasoningIsShownOnce(delta: String) throws {
+        let accumulator = AgentWireAccumulator(format: .openAI)
+        _ = try accumulator.consume(#"{"choices":[{"index":0,"delta":\#(delta)}]}"#)
+        _ = try accumulator.consume(#"{"choices":[{"index":0,"delta":{"content":"Done"},"finish_reason":"stop"}]}"#)
+        let thinking = try accumulator.response().message?.blocks.compactMap { block -> String? in
+            if case .thinking(let text, _, _, _) = block.content { return text }
+            return nil
+        }
+        #expect(thinking == ["Why"])
+    }
+}

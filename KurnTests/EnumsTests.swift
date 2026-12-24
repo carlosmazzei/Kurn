@@ -109,6 +109,31 @@ struct EnumsTests {
         #expect(AIProvider.elevenLabs.defaultTranscriptionModel == "scribe_v1")
     }
 
+    @Test func openRouterIsABuiltInCompatibleProviderWithPrefixedModels() {
+        let provider = AIProvider.openRouter
+        #expect(AIProvider.defaultProviders.contains(provider))
+        #expect(provider.kind == .openAICompatible)
+        #expect(provider.baseURLString == "https://openrouter.ai/api/v1")
+        #expect(provider.keychainAccount == KeychainKey.openRouter.rawValue)
+        #expect(provider.supportsSummarization && provider.supportsTranscription)
+        #expect(provider.defaultModel == "openai/gpt-6.1-terra")
+        #expect(provider.defaultTranscriptionModel == "openai/whisper-1")
+        #expect(provider.fallbackModels.contains(provider.defaultTranscriptionModel))
+        #expect(provider.defaultSpeechModel == "elevenlabs/eleven-multilingual-v2")
+        #expect(provider.suggestedSpeechModels.contains(provider.defaultSpeechModel))
+        #expect(provider.defaultSpeechVoice == "george")
+    }
+
+    @Test func aCustomProviderGetsTheDefaultsOfTheServiceItPointsAt() {
+        let custom = AIProvider.custom(displayName: "Mine", kind: .openAICompatible,
+                                       baseURLString: "https://OpenRouter.ai/api/v1")
+        #expect(custom.compatibleVendor == .openRouter)
+        #expect(custom.defaultTranscriptionModel == "openai/whisper-1")
+        #expect(custom.defaultSpeechVoice == "george")
+        #expect(CompatibleVendor(baseURLString: "https://example.com/v1") == .generic)
+        #expect(CompatibleVendor(baseURLString: "https://openrouter.ai.example.com/v1") == .generic)
+    }
+
     @Test func elevenLabsFallbackModelsAreTheScribeBatchModels() {
         #expect(AIProvider.elevenLabs.fallbackModels == ["scribe_v1", "scribe_v2", "scribe_v3"])
         #expect(AIProvider.elevenLabs.fallbackModels.contains(AIProvider.elevenLabs.defaultTranscriptionModel))

@@ -9,9 +9,11 @@ extension LLMHTTP {
         session: URLSession,
         format: AgentWireFormat,
         identity: AgentRequestIdentity? = nil,
+        requestedModel: String? = nil,
         onEvent: @escaping @Sendable (AgentModelEvent) -> Void
     ) async throws -> AgentTurnResponse {
-        let accumulator = AgentWireAccumulator(format: format, requestID: identity?.id ?? UUID().uuidString)
+        let accumulator = AgentWireAccumulator(format: format, requestID: identity?.id ?? UUID().uuidString,
+                                               requestedModel: requestedModel)
         let retryAfter = RetryAfterBox()
         do {
             try await streamSSE(request, session: session, policy: .interactive(totalDeadline: chatTimeout),
