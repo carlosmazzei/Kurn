@@ -21,18 +21,18 @@ struct ChatStepTimelineView: View {
         let activity = ChatActivityPresentation(steps: steps)
         if live != nil || !activity.isEmpty {
             let summary = activity.summary(duration: duration, documentTitles: documentTitles, localize: localize)
+                ?? (activity.entries.isEmpty ? localize("chat.activity.reply") : nil)
             VStack(alignment: .leading, spacing: 8) {
                 if let live {
                     liveHeader(live, activity: activity)
                 } else if let summary {
                     summaryButton(summary)
                 }
-                // With no line to head it (narration or technical details only), it stays open.
+                // Narration without an activity summary stays readable in place.
                 if live != nil ? expanded : expanded || summary == nil {
                     timeline(activity)
                 }
             }
-            .accessibilityIdentifier("chat.steps")
         }
     }
 
@@ -135,6 +135,7 @@ struct ChatStepTimelineView: View {
         }
         // A disclosure label takes the app's tint; technical detail stays neutral.
         .tint(Theme.textTertiary)
+        .accessibilityIdentifier("chat.activity.technical")
     }
 }
 

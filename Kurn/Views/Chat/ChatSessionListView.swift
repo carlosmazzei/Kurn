@@ -126,6 +126,8 @@ struct ChatSessionListView: View {
                         .accessibilityHidden(true)
                 }
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(session.id == currentSessionID ? .isSelected : [])

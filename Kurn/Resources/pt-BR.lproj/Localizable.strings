@@ -1093,6 +1093,7 @@
 "chat.artifact.save" = "Salvar como documento";
 "chat.artifact.update" = "Atualizar documento salvo";
 "chat.artifact.saved" = "Salvo";
+"chat.artifact.open_saved" = "Abrir documento salvo";
 "chat.artifact.preview" = "Pré-visualizar documento";
 "chat.artifact.export" = "Exportar";
 "chat.artifact.copy" = "Copiar Markdown";
@@ -1160,6 +1161,7 @@
 "chat.activity.writing" = "Escrevendo…";
 "chat.activity.tokens" = "%@ tokens";
 "chat.activity.details" = "Detalhes";
+"chat.activity.reply" = "Atividade da resposta";
 "chat.activity.narration" = "Observação";
 "chat.activity.reasoning.hint" = "Mostra ou oculta o raciocínio";
 "chat.activity.tool.hint" = "Mostra os argumentos e o resultado";

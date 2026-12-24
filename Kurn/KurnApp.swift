@@ -399,6 +399,9 @@ struct KurnApp: App {
                 return container
             }
             ScreenshotSeedData.seed(into: container.mainContext)
+            if ProcessInfo.processInfo.arguments.contains("UI-Testing-AskReview") {
+                try AskReviewSeed.seed(in: container.mainContext)
+            }
             if ProcessInfo.processInfo.arguments.contains("UI-Testing-LongLibrary") {
                 try ScreenshotSeedData.appendOlderMeetings(into: container.mainContext)
             }

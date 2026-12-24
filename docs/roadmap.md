@@ -529,6 +529,15 @@ and reaching the last player control at AX5. When an AX5 confirmation needs more
 scrolls while the actions stay visible. Verify summary heading navigation and player controls with
 VoiceOver on device.
 
+**PR 10 progress.** Ask keeps Sources on its own row while typing and shows the response phase beside
+Stop. Historical replies with only technical steps open through a Reply Activity disclosure. Artifact
+cards offer explicit Preview, Save or Update actions and let readers open the saved document. A
+document search can be cleared from its empty state, and creation leads to provider setup when the
+selected provider cannot create documents. iPhone and iPad simulator checks opened Sources while
+typing, kept the draft, and reopened a legacy conversation with its selected source and steps. Both
+also previewed and saved its artifact and opened the saved document. Verify citation navigation and
+the interrupted reply and draft recovery sequence in the full flow.
+
 **PR 12 progress.** Simple mode names the profile being prepared above the profile cards and keeps the
 download phase, percentage and Cancel visible there. The previously active profile stays selected
 until all required models and settings are ready. Simulator tests used controlled downloads to verify

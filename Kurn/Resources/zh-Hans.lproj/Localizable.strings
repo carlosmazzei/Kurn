@@ -1093,6 +1093,7 @@
 "chat.artifact.save" = "保存为文档";
 "chat.artifact.update" = "更新已保存的文档";
 "chat.artifact.saved" = "已保存";
+"chat.artifact.open_saved" = "打开已保存的文稿";
 "chat.artifact.preview" = "预览文档";
 "chat.artifact.export" = "导出";
 "chat.artifact.copy" = "复制 Markdown";
@@ -1160,6 +1161,7 @@
 "chat.activity.writing" = "正在撰写…";
 "chat.activity.tokens" = "%@ 个 token";
 "chat.activity.details" = "详细信息";
+"chat.activity.reply" = "回复活动";
 "chat.activity.narration" = "备注";
 "chat.activity.reasoning.hint" = "显示或隐藏推理过程";
 "chat.activity.tool.hint" = "显示参数和结果";
