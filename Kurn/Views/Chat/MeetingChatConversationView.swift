@@ -63,7 +63,7 @@ struct MeetingChatConversationView: View {
                 // No agent-capable provider: the notice is the whole state —
                 // no conversation, and the composer below is not rendered at
                 // all (not even disabled).
-                ChatArtifactProviderNotice(meetingTitle: meeting?.title)
+                ChatArtifactProviderNotice(settings: settings, meetingTitle: meeting?.title)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if !settings.semanticSearchEnabled {
                 disabledState
@@ -137,7 +137,7 @@ struct MeetingChatConversationView: View {
         // and model the chat uses now (`MeetingChatViewModel.resumeInterruptedRun`).
         .onChange(of: vm.interruptedResume?.runID) { _, runID in
             guard runID != nil, canChat, sourceValidation == nil else { return }
-            let provider = settings.aiProvider
+            guard let provider = settings.chatProvider else { return }
             vm.resumeInterruptedRun(provider: provider, model: settings.summaryModel(for: provider))
         }
     }
@@ -519,8 +519,8 @@ struct MeetingChatConversationView: View {
             && sourceValidation == nil
     }
 
-    /// Chat runs only on providers with agent support; on-device shows the cloud-provider notice.
-    private var usesHarness: Bool { settings.aiProvider.kind.supportsAgentChat }
+    /// Chat runs only on providers with agent support; without one, the notice offers the choice.
+    private var usesHarness: Bool { settings.chatProvider != nil }
 
     private var resolvedMeetingIDs: Set<UUID> {
         Set(SourceScopeResolver.resolve(vm.scope, meetings: sourceMeetings, tags: sourceTags, folders: sourceFolders).meetings.map(\.id))
@@ -572,14 +572,13 @@ struct MeetingChatConversationView: View {
 
     private func sendQuestion(_ question: String) {
         guard canChat, sourceValidation == nil else { return }
-        let provider = settings.aiProvider
+        guard let provider = settings.chatProvider else { return }
         vm.send(question: question, provider: provider, model: settings.summaryModel(for: provider))
     }
 
     @discardableResult
     private func askAgain(_ turnID: UUID, text: String) -> Bool {
-        guard canChat, sourceValidation == nil else { return false }
-        let provider = settings.aiProvider
+        guard canChat, sourceValidation == nil, let provider = settings.chatProvider else { return false }
         return vm.askAgain(turnID, text: text, provider: provider, model: settings.summaryModel(for: provider))
     }
 }

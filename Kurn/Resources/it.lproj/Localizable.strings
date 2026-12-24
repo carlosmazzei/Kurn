@@ -824,7 +824,7 @@
 "chat.model_chip" = "Modello: %@";
 "chat.model.title" = "Modello e ragionamento";
 "chat.model.choose.hint" = "Sceglie il modello e quanto ragiona";
-"chat.model.shared" = "Chiedi usa lo stesso modello dei riepiloghi.";
+"chat.model.shared" = "Chiedi e i riepiloghi usano lo stesso modello di ogni provider.";
 "chat.model.list_failed" = "Impossibile elencare i modelli del provider; vengono mostrati quelli noti.";
 "chat.reasoning.title" = "Ragionamento";
 "chat.reasoning.automatic" = "Predefinito del provider";
@@ -1822,6 +1822,10 @@
 "chat.provider.subtitle" = "Le risposte usano la trascrizione e citano il tempo di ogni riga. Al provider vengono inviate solo le fonti che scegli.";
 "chat.provider.subtitle.meeting" = "Questa conversazione è limitata a «%1$@»: le risposte usano la sua trascrizione e citano il tempo di ogni riga. Al provider vengono inviate solo le fonti che scegli.";
 "chat.provider.setup" = "Configura provider";
+"chat.provider.choose.title" = "Chi risponde in Chiedi?";
+"chat.provider.choose.subtitle" = "La tua domanda e brani delle fonti scelte vengono inviati al provider. I riepiloghi mantengono la loro impostazione.";
+"chat.provider.use" = "Usa %@";
+"chat.provider.section" = "Provider";
 "detail.summary.writing" = "scrittura…";
 "detail.summary.today_at" = "Oggi %1$@";
 "detail.summary.of_meeting" = "Riepiloghi di questa riunione";

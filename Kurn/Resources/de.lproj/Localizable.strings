@@ -824,7 +824,7 @@
 "chat.model_chip" = "Modell: %@";
 "chat.model.title" = "Modell und Denken";
 "chat.model.choose.hint" = "Wählt das Modell und wie viel es nachdenkt";
-"chat.model.shared" = "Fragen verwendet dasselbe Modell wie die Zusammenfassungen.";
+"chat.model.shared" = "„Fragen“ und Zusammenfassungen nutzen dasselbe Modell je Anbieter.";
 "chat.model.list_failed" = "Die Modelle des Anbieters konnten nicht geladen werden; bekannte Modelle werden angezeigt.";
 "chat.reasoning.title" = "Denken";
 "chat.reasoning.automatic" = "Standard des Anbieters";
@@ -1822,6 +1822,10 @@
 "chat.provider.subtitle" = "Antworten nutzen das Transkript und zitieren die Zeit jeder Zeile. Nur die von dir gewählten Quellen werden an den Anbieter gesendet.";
 "chat.provider.subtitle.meeting" = "Diese Unterhaltung ist auf «%1$@» begrenzt — Antworten nutzen dessen Transkript und zitieren die Zeit jeder Zeile. Nur die von dir gewählten Quellen werden an den Anbieter gesendet.";
 "chat.provider.setup" = "Anbieter einrichten";
+"chat.provider.choose.title" = "Wer antwortet bei „Fragen“?";
+"chat.provider.choose.subtitle" = "Deine Frage und Passagen aus den gewählten Quellen werden an den Anbieter gesendet. Zusammenfassungen behalten ihre eigene Einstellung.";
+"chat.provider.use" = "%@ verwenden";
+"chat.provider.section" = "Anbieter";
 "detail.summary.writing" = "wird geschrieben…";
 "detail.summary.today_at" = "Heute %1$@";
 "detail.summary.of_meeting" = "Zusammenfassungen dieser Besprechung";

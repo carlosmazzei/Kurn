@@ -117,9 +117,15 @@ without throwing. `SourceScopeResolver` shares transcribed-only selection with
 the document composer; `LibraryChatSourceReader` snapshots SwiftData sources and
 uses existing hybrid search, summary rendering and stored attachment text. Wiki
 reads require opt-in. `MeetingChatViewModel` runs every question through
-`HarnessChatService`; chat needs a provider with an `AgentModel`, so with Apple's on-device
-model (or another non-agent provider) the chat shows `ChatArtifactProviderNotice` and the
-composer is disabled. The earlier retrieval chat (`MeetingChatService`) was removed.
+`HarnessChatService`; chat needs a provider with an `AgentModel`. Who answers is
+`AppSettings.chatProvider` (`AppSettings+ChatProvider`): the provider picked in Ask
+(`settings.chatProviderID`), else the summary provider, whichever can chat, has a key and holds the
+on-request grant. Without one (Apple's on-device model for summaries and nothing picked)
+`ChatArtifactProviderNotice` offers one button per keyed agent provider (picking one is its
+on-request grant and changes nothing for summaries), or provider settings when none has a key, and
+the composer is not shown. The model sheet switches the provider too when more than one is keyed;
+each provider's model is shared with summaries. Removing the provider or all its permissions
+forgets the pick. The earlier retrieval chat (`MeetingChatService`) was removed.
 `ChatSourceScopeEditor` locks meeting selection to one ID or allows library scope
 editing. `AgentRunTrace` reduces events to Codable structured steps and live usage.
 The adapter removes knowledge from global and override parts when `knowledgeEnabled` is off.
@@ -130,7 +136,7 @@ selections/global parts/per-meeting overrides; scope edits persist for the next 
 `ChatSourcePresentation` shares knowledge gating and validation with the adapter; invalid
 scopes disable Send/Retry and show inline guidance. The adapter retains a localized,
 defensive validation error for sources removed after UI validation. The selector is
-hidden for Apple on-device and other non-agent providers, which cannot chat.
+hidden while Ask has no provider.
 `ChatStepTimelineView` shows a reply's activity as one block, closed by default, while it runs and after
 (`ChatActivityPresentation` groups and words it). Running, its one line names the call under way ("Reading
 transcript of Kickoff") with the elapsed time and tokens (`ChatRunStatusLine`, which also heads the run before the
@@ -181,7 +187,7 @@ resolves it before the run, refuses a model known to lack tools (`chat.model.too
 records it in the context resolution and the run-start entry (`AgentRunBranch.capabilities`); the
 context step lists it. `OpenAIProvider.agentReasoningEffort` is the single source of the effort sent.
 The chat's reasoning level (`AppSettings.chatReasoningLevel`, nil = the vendor's default) is chosen with the
-model in the composer's model chip (`ChatModelChip`/`ChatModelSheet`, `ChatModelPickerViewModel`; the chat
+provider and model in the composer's model chip (`ChatModelChip`/`ChatModelSheet`, `ChatModelPickerViewModel`; the chat
 shares its model with summaries). AgentHarness's `AgentReasoningLevel` maps it per vendor in
 `AgentWireFormat.requestProjection(reasoning:)`: Responses `reasoning.effort` plus `summary: auto` (visible
 reasoning), Chat Completions `reasoning_effort`, Anthropic `thinking` and Gemini `thinkingConfig` with
@@ -3635,7 +3641,7 @@ directly; when on, it opens the source picker or reader. Ask opens the library
 conversation in its existing sheet (`MeetingChatView(meeting: nil)`, the
 app-owned conversation; provider/source validation, history, draft and artifact
 behaviour are unchanged, and it is offered even with semantic search off, while
-a provider without agent support still disables the composer); Documents pushes
+without an agent provider the chat offers the choice instead of the composer); Documents pushes
 `DocumentsListView` with its artifact detail/create flows. No chat/provider
 capability is enabled by navigation. The list hosts the recording mini bar as
 before, and so do the Knowledge and Ask sheets that cover it

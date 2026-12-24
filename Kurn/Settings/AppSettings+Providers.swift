@@ -75,6 +75,7 @@ extension AppSettings {
     func removeProvider(_ provider: AIProvider) {
         guard !provider.isBuiltIn else { return }
         providers.removeAll { $0.id == provider.id }
+        if chatProviderID == provider.id { chatProviderID = nil }
         summaryModels[provider.id] = nil
         setKnowledgeModel(nil, for: provider)
         transcriptionModels[provider.id] = nil

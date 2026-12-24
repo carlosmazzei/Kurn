@@ -2,14 +2,14 @@ import AgentHarness
 import SwiftUI
 
 /// The composer's model chip: the model answering, its reasoning level and the context in use.
-/// Tapping it opens `ChatModelSheet` to choose the configured provider's model and the level.
+/// Tapping it opens `ChatModelSheet` to choose who answers, the model and the level.
 struct ChatModelChip: View {
     let settings: AppSettings
     let gauge: ChatContextGauge?
     var isEnabled = true
     @State private var showingChoice = false
 
-    private var provider: AIProvider { settings.aiProvider }
+    private var provider: AIProvider { settings.chatProvider ?? settings.aiProvider }
     private var model: String { settings.summaryModel(for: provider) }
 
     private var label: String {
@@ -48,7 +48,7 @@ struct ChatModelChip: View {
             if let gauge { ChatContextGaugeView(gauge: gauge) }
         }
         .sheet(isPresented: $showingChoice) {
-            ChatModelSheet(settings: settings, provider: provider)
+            ChatModelSheet(settings: settings)
         }
     }
 }
@@ -79,38 +79,44 @@ struct ChatContextGaugeView: View {
     }
 }
 
-/// The configured provider's models and the reasoning level, as a sheet over the chat.
+/// Who answers in Ask, that provider's models and the reasoning level, as a sheet over the chat.
 struct ChatModelSheet: View {
     let settings: AppSettings
-    let provider: AIProvider
     @State private var picker: ChatModelPickerViewModel
     @Environment(\.dismiss) private var dismiss
 
-    init(settings: AppSettings, provider: AIProvider) {
+    init(settings: AppSettings) {
         self.settings = settings
-        self.provider = provider
-        _picker = State(initialValue: ChatModelPickerViewModel(provider: provider, current: settings.summaryModel(for: provider)))
+        _picker = State(initialValue: Self.picker(for: settings))
     }
 
+    private var provider: AIProvider { settings.chatProvider ?? settings.aiProvider }
     private var model: String { settings.summaryModel(for: provider) }
+
+    private static func picker(for settings: AppSettings) -> ChatModelPickerViewModel {
+        let provider = settings.chatProvider ?? settings.aiProvider
+        return ChatModelPickerViewModel(provider: provider, current: settings.summaryModel(for: provider))
+    }
 
     var body: some View {
         NavigationStack {
             List {
-                Section {
-                    ForEach(picker.models, id: \.self) { candidate in
-                        Button { settings.setSummaryModel(candidate, for: provider) } label: {
-                            HStack {
-                                Text(candidate).foregroundStyle(Theme.textPrimary)
-                                Spacer()
-                                if candidate == model {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(Theme.link)
-                                        .accessibilityHidden(true)
-                                }
+                if settings.chatProviderChoices.count > 1 {
+                    Section {
+                        ForEach(settings.chatProviderChoices) { candidate in
+                            choiceRow(candidate.displayName, isSelected: candidate.id == provider.id) {
+                                settings.chooseChatProvider(candidate)
                             }
                         }
-                        .accessibilityAddTraits(candidate == model ? .isSelected : [])
+                    } header: {
+                        Text(NSLocalizedString("chat.provider.section", comment: "Who answers"))
+                    }
+                }
+                Section {
+                    ForEach(picker.models, id: \.self) { candidate in
+                        choiceRow(candidate, isSelected: candidate == model) {
+                            settings.setSummaryModel(candidate, for: provider)
+                        }
                     }
                     if picker.isLoading {
                         ProgressView().frame(maxWidth: .infinity)
@@ -153,8 +159,26 @@ struct ChatModelSheet: View {
                         .accessibilityIdentifier("chat.model.done")
                 }
             }
-            .task { await picker.refresh(current: model) }
+            .task(id: provider.id) {
+                if picker.provider.id != provider.id { picker = Self.picker(for: settings) }
+                await picker.refresh(current: model)
+            }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    private func choiceRow(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title).foregroundStyle(Theme.textPrimary)
+                Spacer()
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(Theme.link)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
