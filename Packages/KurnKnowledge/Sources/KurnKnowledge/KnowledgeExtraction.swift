@@ -80,10 +80,12 @@ public enum KnowledgeExtractionError: String, Error, Sendable {
 extension KnowledgeExtraction {
     /// Strict decoding with partial acceptance (user decision, 2026-11-22).
     /// Whole-pass rejections — the reply cannot be trusted: unknown fields or
-    /// vocabularies, duplicate or unresolved refs, coverage outside the
-    /// supplied segments, and any fabricated, stitched or misattributed quote.
-    /// Discarded individually — the fact is well-formed and cited but breaks a
-    /// domain rule: a predicate/kind/value mismatch, an inferred modality where
+    /// vocabularies outside an assertion, most assertions malformed, duplicate
+    /// or unresolved refs, coverage outside the supplied segments, and any
+    /// fabricated, stitched or misattributed quote in a well-formed assertion.
+    /// Discarded individually — a malformed assertion among well-formed ones
+    /// (`KnowledgeExtractionShape.keepingWellFormedFacts`), or one that is
+    /// well-formed and cited but breaks a domain rule: a predicate/kind/value mismatch, an inferred modality where
     /// an explicit statement is required, an unsupported authority status, an
     /// invalid date, and events that are inconsistent or point at a discarded
     /// assertion. Use `decodeReport` to learn how many were dropped.
@@ -102,9 +104,11 @@ extension KnowledgeExtraction {
         -> (extraction: Self, discardedAssertions: Int, discardedEvents: Int) {
         guard data.count <= 2_000_000 else { throw KnowledgeExtractionError.responseTooLarge }
         do {
-            try KnowledgeExtractionShape.check(data)
-            let result = try JSONDecoder().decode(Self.self, from: data)
-            return try result.resolvingKnownEntities(knownEntities).validated(segments: segments)
+            let reply = KnowledgeExtractionShape.keepingWellFormedFacts(data)
+            try KnowledgeExtractionShape.check(reply.data)
+            let result = try JSONDecoder().decode(Self.self, from: reply.data)
+            let report = try result.resolvingKnownEntities(knownEntities).validated(segments: segments)
+            return (report.extraction, report.discardedAssertions + reply.assertions, report.discardedEvents + reply.events)
         } catch let error as KnowledgeExtractionError {
             throw error
         } catch {

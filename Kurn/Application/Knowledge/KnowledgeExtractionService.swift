@@ -276,7 +276,8 @@ struct KnowledgeExtractionService: Sendable {
             } catch let error as KnowledgeExtractionError {
                 // Structural path only (schema key names and indices), never
                 // model text — safe to log publicly and to send in the repair.
-                let location = KnowledgeExtractionShape.diagnose(data) ?? Self.decodingPath(data) ?? "content"
+                let isStructural = [.invalidSchema, .invalidJSON].contains(error)
+                let location = (isStructural ? KnowledgeExtractionShape.diagnose(data) ?? Self.decodingPath(data) : nil) ?? "content"
                 onRejection?(error.rawValue, location)
                 AppLog.knowledge.atError.error("knowledge extraction pass rejected attempt=\(attempt + 1, privacy: .public) elapsed=\(elapsed, privacy: .public)s replyBytes=\(data.count, privacy: .public) code=\(error.rawValue, privacy: .public) at=\(location, privacy: .public)")
                 guard attempt == 0 else { throw error }
