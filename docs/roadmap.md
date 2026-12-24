@@ -481,9 +481,10 @@ pass to decide PR 8.
 | **11 · Knowledge reader** | Distinguish the meeting's facts from the library's selected sources. Lead with search and evidence, and test grouping timeline, comparison, communities and relations under Explore. On entity pages, label generated notes and the claims supporting them. Preserve readable facts during extraction. | From a meeting, open a claim and seek to its audio evidence. Run Update Knowledge and distinguish extracting, no new facts, blocked and failed states. Run `KnowledgeUpdateLayoutUITests` plus the library and timeline flows. |
 | **12 · Settings and customization** | Remeasure `KnowledgeSettingsView` per U1.8 after the article section removal. Group the remaining extraction, scope and export controls where the review demonstrates friction. Keep consent and reset consequences visible. In Transcription, expose the active preset and Custom state, with engine and model under Advanced. | Find Knowledge scope and export without assistance. Change a transcription default, find the advanced engine, cancel a download and verify the previous working selection and cloud permissions. |
 
-**PR 8 progress.** The library puts filters and the active sort beside the quick chips. Clear filters
-resets the quick chip and the ad hoc rules while retaining the query, folder and sort. Save as Smart
-Folder stores the rules from the Filters panel. Its confirmation appears in the list. Search results
+**PR 8 progress.** Filters and sort stay in the list options menu, whose icon fills and counts the rules
+while a filter is on. A second row of buttons under the quick chips repeated that menu and was removed
+after review. Clear all and Save as Smart Folder are in the Filters sheet, and the list confirms the save. While the search
+field is active the system hides that menu, so sorting or filtering means leaving search. Search results
 have a dedicated Clear Search action, and an empty library still offers the first recording.
 Simulator tests on iPhone and iPad verified that returning from a meeting keeps the Inbox, query,
 duration sort and prior row reachable. On iPad, Library reopens the collapsed sidebar during an
