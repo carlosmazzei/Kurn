@@ -25,6 +25,7 @@ public struct AgentDiagnostic: Codable, Sendable, Equatable {
         case contextTokens, thresholdTokens, retainedTokens, afterTokens, forced
         case turnIndex, toolCalls, maxToolCalls, maxTurns, blockedCalls, callOrdinal
         case inputTokens, outputTokens, maxOutputTokens, messageCount, toolCount, durationMs
+        case cacheReadTokens, cacheWriteTokens
         case availableScalars, returnedScalars, hasMore, isError
         case omittedCharacters
         case omittedScalars, omittedItems, deferredScalars, deferredItems

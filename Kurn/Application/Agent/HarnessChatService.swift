@@ -185,7 +185,7 @@ struct HarnessChatService {
             }
             // The conversation's identity keys the vendor's prompt cache: every request of a run, and
             // the conversation's later runs, resend the same stable prefix.
-            .cachingPrompts(key: sessionID)
+            .cachingPrompts(key: sessionID, stableSystemPrefix: Self.instructions)
         let authorization = ChatRunAuthorization(scope: effective, meetingIDs: ids, model: "\(provider.id):\(modelIdentifier)")
         // Canonical replay (NH06) when the conversation's runs are known; otherwise plain text.
         let replayed = replay?.messages(for: authorization) ?? history.map {

@@ -62,7 +62,13 @@ struct LiveProviderSmokeTests {
         }
         let model = Self.environment["KURN_LIVE_SMOKE_\(target.name.uppercased())_MODEL"]
             .flatMap { $0.isEmpty ? nil : $0 } ?? target.provider.defaultModel
+        let cacheKey = UUID().uuidString
+        let instructions = "You are a calculator. Always use the add tool to add numbers."
+        let reference = (1...512).map { "\($0). The add tool returns an authoritative integer result." }.joined(separator: "\n")
+        let stablePrefix = "\(instructions)\n\nCache probe \(cacheKey). The following reference is redundant:\n\(reference)"
+        let system = stablePrefix + "\n\nReturn the tool's result as given."
         let harness = NativeHarness(model: Self.client(target, key: key, model: model), limits: AgentLimits(maxTurns: 4, maxToolCalls: 4))
+            .cachingPrompts(key: cacheKey, stableSystemPrefix: stablePrefix)
         let clock = ContinuousClock()
         let started = clock.now
         // First content is the first streamed block of any kind (reasoning or a tool call
@@ -72,7 +78,7 @@ struct LiveProviderSmokeTests {
         var firstText: Duration?
         var toolCalls = 0
         var outcome: AgentRunOutcome?
-        for try await event in harness.run(systemPrompt: "You are a calculator. Always use the add tool to add numbers.",
+        for try await event in harness.run(systemPrompt: system,
                                            history: [], prompt: "What is 17 plus 25? Use the tool, then reply with the number only.",
                                            tools: [Self.addTool], maxOutputTokens: 1_024) {
             switch event {
@@ -81,6 +87,13 @@ struct LiveProviderSmokeTests {
                 firstText = firstText ?? started.duration(to: clock.now)
             case .modelContent: firstContent = firstContent ?? started.duration(to: clock.now)
             case .toolFinished(_, _, _, let isError): toolCalls += 1; #expect(!isError)
+            case .diagnostic(let diagnostic) where diagnostic.kind == .requestFinished:
+                let metrics = diagnostic.metrics
+                print("[live-smoke] provider=\(target.name) model=\(model)"
+                      + " turn_index=\(metrics[.turnIndex] ?? 0) request_ms=\(metrics[.durationMs].map(String.init) ?? "unreported")"
+                      + " input_tokens=\(metrics[.inputTokens].map(String.init) ?? "unreported")"
+                      + " cache_read_tokens=\(metrics[.cacheReadTokens].map(String.init) ?? "unreported")"
+                      + " cache_write_tokens=\(metrics[.cacheWriteTokens].map(String.init) ?? "unreported")")
             case .runFinished(let finished): outcome = finished
             default: break
             }
@@ -92,7 +105,8 @@ struct LiveProviderSmokeTests {
               + " first_text_ms=\(firstText.map(Self.milliseconds).map(String.init) ?? "none")"
               + " total_ms=\(Self.milliseconds(total)) tool_calls=\(toolCalls) stop=\(finished.stopReason.rawValue)"
               + " input_tokens=\(finished.totalUsage.inputTokens) output_tokens=\(finished.totalUsage.outputTokens)"
-              + " cache_read_tokens=\(finished.totalUsage.cacheReadTokens.map(String.init) ?? "unreported")")
+              + " cache_read_tokens=\(finished.totalUsage.cacheReadTokens.map(String.init) ?? "unreported")"
+              + " cache_write_tokens=\(finished.totalUsage.cacheWriteTokens.map(String.init) ?? "unreported")")
         #expect(finished.stopReason == .completed)
         #expect(toolCalls >= 1)
         #expect(finished.finalText.contains("1042"))

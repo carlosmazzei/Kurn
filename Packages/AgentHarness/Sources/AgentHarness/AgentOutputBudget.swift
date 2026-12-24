@@ -83,6 +83,8 @@ extension AgentTurnResponse {
             metrics[.inputTokens] = usage.inputTokens
             metrics[.outputTokens] = usage.outputTokens
             metrics[.reasoningTokens] = usage.reasoningTokens
+            metrics[.cacheReadTokens] = usage.cacheReadTokens
+            metrics[.cacheWriteTokens] = usage.cacheWriteTokens
         }
         if let message {
             metrics[.contentBlocks] = message.blocks.count
