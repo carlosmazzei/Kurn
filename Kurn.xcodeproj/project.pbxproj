@@ -147,6 +147,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Support/KnowledgeTestRows.swift,
+				Support/TranscriptionCheckpointFixture.swift,
 			);
 			target = AA40000000000000000000B1 /* KurnSwiftDataTests */;
 		};
