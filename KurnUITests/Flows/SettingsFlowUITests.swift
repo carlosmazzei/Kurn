@@ -130,6 +130,36 @@ final class SettingsFlowUITests: FlowUITestCase {
 
     // MARK: - Transcription
 
+    func testLocalProfileShowsItsFirstDownloadInSimple() {
+        app.terminate()
+        app.launchArguments += ["UI-Testing-PresetDownloads", "UI-Testing-HoldFirstPresetDownload",
+                                "-settings.defaultLanguage", "portuguese"]
+        app.launch()
+        openSettingsScreen("settings.link.transcription")
+        let simple = app.buttons["Simple"]
+        XCTAssertTrue(simple.waitForExistence(timeout: 5))
+        simple.tap()
+        let profile = app.buttons["settings.preset.bestOnDevice"]
+        XCTAssertTrue(scrollUntilExists(profile))
+        scrollIntoSafeArea(profile)
+        let consent = app.buttons["dialog.primary"]
+        XCTAssertTrue(tap(profile, until: consent))
+        consent.tap()
+
+        let cancel = app.buttons["settings.model_download.cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        XCTAssertTrue(cancel.isHittable)
+        XCTAssertTrue(simple.isSelected)
+        XCTAssertTrue(app.staticTexts["settings.preset.preparing"].label.contains("Best on device"))
+        let progress = anyElement("operation.outcome.running")
+        XCTAssertTrue(waitUntil(progress, "label CONTAINS '50%'"))
+        XCTAssertFalse(profile.isSelected)
+
+        XCTAssertTrue(tap(cancel, until: app.staticTexts["Download cancelled"]))
+        XCTAssertTrue(app.staticTexts["settings.preset.preparing"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(simple.isSelected)
+    }
+
     func testCancellingASecondPresetDownloadKeepsThePreviousPreset() {
         app.terminate()
         app.launchArguments += ["UI-Testing-PresetDownloads", "-settings.defaultLanguage", "portuguese"]
@@ -159,6 +189,8 @@ final class SettingsFlowUITests: FlowUITestCase {
         let cancel = app.buttons["settings.model_download.cancel"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 5))
         XCTAssertTrue(anyElement("operation.outcome.running").exists)
+        XCTAssertTrue(simple.isSelected)
+        XCTAssertTrue(app.staticTexts["settings.preset.preparing"].exists)
         XCTAssertTrue(tap(cancel, until: app.staticTexts["Download cancelled"]))
         XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
 

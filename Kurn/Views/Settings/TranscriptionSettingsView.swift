@@ -23,6 +23,12 @@ enum TranscriptionSettingsMode: String, CaseIterable, Identifiable {
 }
 
 struct TranscriptionSettingsView: View {
+    private struct PendingPreset {
+        let target: TranscriptionPreset
+        let previous: TranscriptionPipelineChoice
+        let previousPreset: TranscriptionPreset?
+    }
+
     @Environment(AppSettings.self) private var settings
     @Environment(ModelDownloadController.self) private var downloads
     @State private var cloudConsent = CloudTranscriptionConsentController()
@@ -32,7 +38,7 @@ struct TranscriptionSettingsView: View {
     @State private var mode: TranscriptionSettingsMode = .advanced
     /// A preset mid-application, waiting on consent dialogs: re-driven from
     /// `advancePending` as the settings it gates actually change.
-    @State private var pendingPreset: (target: TranscriptionPreset, previous: TranscriptionPipelineChoice)?
+    @State private var pendingPreset: PendingPreset?
     /// Set when a cloud preset is tapped while its provider has no key —
     /// mirrors how the Whisper engine row greys out instead of switching.
     @State private var missingKeyProvider: AIProvider?
@@ -76,20 +82,15 @@ struct TranscriptionSettingsView: View {
             .accessibilityIdentifier("settings.transcription.mode")
             .disabled(downloads.isDownloading)
 
-            if let section = FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel),
-               section != .live {
-                ModelDownloadFeedback(downloads: downloads)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
-            }
+            transcriptionDownloadFeedback
 
             if mode == .simple {
                 TranscriptionPresetsView(
-                    current: TranscriptionPreset.current(settings: settings)
+                    current: currentPreset
                 ) { preset in
                     apply(preset)
                 }
-                .disabled(downloads.isDownloading)
+                .disabled(pendingPreset != nil || downloads.isDownloading)
             } else {
                 Form {
                     recognitionSection
@@ -140,6 +141,37 @@ struct TranscriptionSettingsView: View {
             guard pendingPreset != nil else { return }
             downloads.cancelDownload()
             cancelPendingPreset()
+        }
+    }
+
+    private var currentPreset: TranscriptionPreset? {
+        if let pendingPreset { return pendingPreset.previousPreset }
+        return TranscriptionPreset.current(settings: settings)
+    }
+
+    @ViewBuilder
+    private var transcriptionDownloadFeedback: some View {
+        if mode == .simple, let pendingPreset {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(String(
+                    format: NSLocalizedString("settings.preset.preparing", comment: "Preparing the selected profile"),
+                    pendingPreset.target.title
+                ))
+                .font(Theme.subheadlineEmphasized)
+                .foregroundStyle(Theme.textPrimary)
+                .accessibilityIdentifier("settings.preset.preparing")
+                if downloads.isDownloading {
+                    ModelDownloadFeedback(downloads: downloads)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+        } else if let section = FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel),
+                  section != .live {
+            ModelDownloadFeedback(downloads: downloads)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
         }
     }
 
@@ -463,7 +495,11 @@ private extension TranscriptionSettingsView {
             return
         }
         downloads.error = nil
-        pendingPreset = (preset, TranscriptionPipelineChoice(settings: settings, includingInactive: true))
+        pendingPreset = PendingPreset(
+            target: preset,
+            previous: TranscriptionPipelineChoice(settings: settings, includingInactive: true),
+            previousPreset: TranscriptionPreset.current(settings: settings)
+        )
         advancePending()
     }
 
