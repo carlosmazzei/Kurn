@@ -97,6 +97,8 @@ struct MeetingDetailView: View {
     /// The Documents section's state. Not `private` —
     /// `MeetingDetailAttachments.swift` and the toolbar need it.
     @State var attachments = MeetingAttachmentsViewModel()
+    /// "Import audio" state (the Audio tab and the overflow menu).
+    @State var audioImport = MeetingAudioImportViewModel()
     /// Not `private` — `MeetingDetailToolbar.swift` needs it.
     @State var showingEdit = false
     /// Opened from a transcription failure the large-transfer policy caused,
@@ -255,6 +257,10 @@ struct MeetingDetailView: View {
                 Task { await attachments.importPicked(result, into: meeting, context: modelContext) }
             }
             .quickLookPreview($attachments.previewURL)
+            .audioImporter(
+                audioImport, into: meeting, context: modelContext,
+                bitRate: settings.capture.audioQuality.bitRate
+            )
             .errorAlert($attachments.error)
             .sheet(isPresented: $showingShareSelection) {
                 MeetingShareSelectionView(meeting: meeting, preselectedSummary: selectedSummary) { urls in
@@ -406,7 +412,7 @@ struct MeetingDetailView: View {
             Text(NSLocalizedString("detail.recordings", comment: "Recordings")).cardSectionHeader()
             // Recordings and the "add" row form one card group; each row draws
             // its own surface so a swiped card moves whole.
-            let rowCount = sortedRecordings.count + 1
+            let rowCount = sortedRecordings.count + 2
             ForEach(Array(sortedRecordings.enumerated()), id: \.element.id) { index, recording in
                 RecordingSegmentRow(
                     recording: recording,
@@ -431,6 +437,8 @@ struct MeetingDetailView: View {
                 }
             }
             addRecordingRow
+                .swipeableCardRow(position: .init(index: rowCount - 2, count: rowCount))
+            importAudioRow
                 .swipeableCardRow(position: .init(index: rowCount - 1, count: rowCount))
 
             if let loaded = loadedRecording {

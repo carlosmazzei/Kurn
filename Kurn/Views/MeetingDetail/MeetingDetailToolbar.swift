@@ -88,6 +88,10 @@ extension MeetingDetailView {
                         }
                         .disabled(isAutoTagging)
                     }
+                    Button { audioImport.requestImport() } label: {
+                        Label(NSLocalizedString("audio_import.action", comment: "Import audio"), systemImage: "square.and.arrow.down")
+                    }
+                    .disabled(audioImport.isImporting)
                     Button { attachments.requestImport() } label: {
                         Label(NSLocalizedString("detail.attachments.add", comment: "Add PDF"), systemImage: "doc.badge.plus")
                     }

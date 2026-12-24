@@ -17,6 +17,7 @@ struct ContentView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.modelContext) private var modelContext
     @Environment(IncomingFileInbox.self) private var incomingFiles
+    @Environment(AppSettings.self) private var settings
     @State private var selection: LibrarySelection = .allMeetings
 
     var body: some View {
@@ -37,7 +38,11 @@ struct ContentView: View {
             get: { incomingFiles.hasPendingFiles },
             set: { if !$0 { incomingFiles.finish() } }
         )) {
-            AttachToMeetingView(files: incomingFiles.pendingFiles, modelContext: modelContext) {
+            AttachToMeetingView(
+                files: incomingFiles.pendingFiles,
+                modelContext: modelContext,
+                bitRate: settings.capture.audioQuality.bitRate
+            ) {
                 incomingFiles.finish()
             }
         }

@@ -142,7 +142,7 @@ struct AttachmentViewModelTests {
         let budget = try library.createMeeting(title: "Budget review")
         let hiring = try library.createMeeting(title: "Hiring sync", notes: "budget for two roles")
         let standup = try library.createMeeting(title: "Standup")
-        let viewModel = AttachToMeetingViewModel(files: [], modelContext: context)
+        let viewModel = AttachToMeetingViewModel(files: [], modelContext: context, bitRate: 48_000)
         let all = [budget, hiring, standup]
 
         #expect(viewModel.matchingMeetings(all).map(\.title) == all.map(\.title))
@@ -155,7 +155,7 @@ struct AttachmentViewModelTests {
         defer { removeStoredFiles(of: meeting) }
         let source = try PDFFixtures.makePDF(pages: ["Targets"], name: "Targets.pdf")
         defer { PDFFixtures.remove(source) }
-        let viewModel = AttachToMeetingViewModel(files: [source], modelContext: context)
+        let viewModel = AttachToMeetingViewModel(files: [source], modelContext: context, bitRate: AudioQuality.standard.bitRate)
         #expect(!viewModel.isFinished)
 
         await viewModel.attach(to: meeting)
@@ -170,7 +170,7 @@ struct AttachmentViewModelTests {
         let (meeting, context) = try makeMeeting()
         let source = try PDFFixtures.makeNonPDF()
         defer { PDFFixtures.remove(source) }
-        let viewModel = AttachToMeetingViewModel(files: [source], modelContext: context)
+        let viewModel = AttachToMeetingViewModel(files: [source], modelContext: context, bitRate: AudioQuality.standard.bitRate)
 
         await viewModel.attach(to: meeting)
 
@@ -182,7 +182,7 @@ struct AttachmentViewModelTests {
         let context = ModelContext(TestModelContainer.make())
         let source = try PDFFixtures.makePDF(pages: ["Roadmap"], name: "Roadmap 2027.pdf")
         defer { PDFFixtures.remove(source) }
-        let viewModel = AttachToMeetingViewModel(files: [source], modelContext: context)
+        let viewModel = AttachToMeetingViewModel(files: [source], modelContext: context, bitRate: AudioQuality.standard.bitRate)
 
         await viewModel.attachToNewMeeting()
 
@@ -197,7 +197,7 @@ struct AttachmentViewModelTests {
         let context = ModelContext(TestModelContainer.make())
         let source = try PDFFixtures.makeNonPDF()
         defer { PDFFixtures.remove(source) }
-        let viewModel = AttachToMeetingViewModel(files: [source], modelContext: context)
+        let viewModel = AttachToMeetingViewModel(files: [source], modelContext: context, bitRate: AudioQuality.standard.bitRate)
 
         await viewModel.attachToNewMeeting()
 
@@ -211,7 +211,11 @@ struct AttachmentViewModelTests {
         let failing = MeetingLibrary(context: context, persist: { _ in .persistenceFailed("disk") })
         let viewModel = AttachToMeetingViewModel(
             files: [URL(fileURLWithPath: "/tmp/agenda.pdf")],
-            importer: MeetingAttachmentImporter(library: failing)
+            importer: MeetingFileImporter(
+                library: failing,
+                attachments: MeetingAttachmentImporter(library: failing),
+                audio: MeetingAudioImporter(library: failing)
+            )
         )
 
         await viewModel.attachToNewMeeting()

@@ -90,31 +90,6 @@ struct MeetingAttachmentImporter {
         return report
     }
 
-    /// Imports `sources` into a meeting created for them and named after the
-    /// first file. The meeting is deleted again when none of the files made
-    /// it in, so a failed share leaves no empty meeting behind; it is `nil`
-    /// in the result then. A failed deletion returns the retained meeting and
-    /// reports the compensation failure instead.
-    func importPDFsIntoNewMeeting(from sources: [URL]) async -> (meeting: Meeting?, report: Report) {
-        let title = sources.first.map { $0.deletingPathExtension().lastPathComponent } ?? ""
-        let meeting: Meeting
-        do throws(AppError) {
-            meeting = try library.createMeeting(title: title)
-        } catch {
-            return (nil, Report(firstFailure: error))
-        }
-        var report = await importPDFs(from: sources, into: meeting)
-        guard report.importedCount == 0 else { return (meeting, report) }
-        do throws(AppError) {
-            try library.discardNewMeeting(meeting)
-            return (nil, report)
-        } catch {
-            record(OperationID(), stage: "rollback", outcome: .failed, startedAt: Date(), code: "rollback_failed")
-            report.firstFailure = error
-            return (meeting, report)
-        }
-    }
-
     @discardableResult
     func importPDF(from source: URL, into meeting: Meeting) async throws(AppError) -> MeetingAttachment {
         let operationID = OperationID()

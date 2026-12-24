@@ -70,6 +70,10 @@ send data only to the configured provider.
 - Save a filter as a Smart Folder that dynamically lists matching meetings.
 - View folder analytics: meeting counts, durations, status breakdown, tag
   distribution, and top speakers.
+- Import audio recorded elsewhere — from a meeting, from the meetings list, or
+  shared from another app such as Voice Memos or Files — as a recording segment
+  to transcribe like any other (M4A, MP3, WAV and the other formats iOS reads;
+  Ogg/Opus voice notes are not supported).
 - Attach PDFs to a meeting — from inside it, or shared from another app — so
   summaries use them together with the transcript and photos.
 - Keep several summaries of one meeting (one per template and provider) and

@@ -268,10 +268,15 @@ struct MeetingAttachmentImporterTests {
             return saves == 2 ? .persistenceFailed("injected") : context.saveOrError()
         })
         let capture = ReliabilityEventCapture()
-        let importer = MeetingAttachmentImporter(library: library, recordEvent: capture.record)
+        let importer = MeetingFileImporter(
+            library: library,
+            attachments: MeetingAttachmentImporter(library: library, recordEvent: capture.record),
+            audio: MeetingAudioImporter(library: library, recordEvent: capture.record),
+            recordEvent: capture.record
+        )
         let source = try PDFFixtures.makeNonPDF()
         defer { PDFFixtures.remove(source) }
-        let (meeting, report) = await importer.importPDFsIntoNewMeeting(from: [source])
+        let (meeting, report) = await importer.importFilesIntoNewMeeting(from: [source])
         let retained = try #require(meeting)
         #expect(report.importedCount == 0)
         #expect(report.firstFailure?.logCode == AppError.persistenceFailed("").logCode)
@@ -313,8 +318,8 @@ struct MeetingAttachmentImporterTests {
         let broken = try PDFFixtures.makeNonPDF()
         defer { [good, broken].forEach(PDFFixtures.remove) }
 
-        let (meeting, report) = await MeetingAttachmentImporter(context: context)
-            .importPDFsIntoNewMeeting(from: [good, broken])
+        let (meeting, report) = await MeetingFileImporter(context: context, bitRate: AudioQuality.standard.bitRate)
+            .importFilesIntoNewMeeting(from: [good, broken])
 
         let created = try #require(meeting)
         defer { cleanUp(created) }

@@ -117,9 +117,7 @@ struct RecordingCompactor: Sendable {
         let inputSampleRate = source.processingFormat.sampleRate
         let inputDuration = Double(source.length) / inputSampleRate
 
-        // Never upsample: a recording captured over a narrowband Bluetooth route
-        // is already below the storage rate, and resampling up would cost bytes.
-        let outputSampleRate = min(AudioRecorderService.storageSampleRate, inputSampleRate)
+        let outputSampleRate = SpeechAudioEncoder.outputSampleRate(forInput: inputSampleRate)
 
         let tempURL = FileManager.default.temporaryDirectory
             .appendingPathComponent("kurn_compact_\(UUID().uuidString).m4a")
@@ -177,11 +175,11 @@ struct RecordingCompactor: Sendable {
         outputSampleRate: Double,
         expectedDuration: TimeInterval
     ) async throws -> Bool {
-        // `write` must return before anything reads `destination`: it owns the
+        // `encode` must return before anything reads `destination`: it owns the
         // `AVAudioFile`, and an AAC container is only finalized when that object
         // deallocates. Verifying while it is still alive reads a half-written
         // file and rejects every compaction.
-        let renderedFrames = try await write(
+        let renderedFrames = try await encoder().encode(
             from: source,
             to: destination,
             outputSampleRate: outputSampleRate
@@ -197,75 +195,21 @@ struct RecordingCompactor: Sendable {
             return false
         }
 
-        return verify(destination, against: expectedDuration)
+        guard SpeechAudioEncoder.decodesToExpectedLength(destination, expectedDuration: expectedDuration) else {
+            AppLog.recorder.atError.error("compact: result is unreadable or short; discarding")
+            return false
+        }
+        return true
     }
 
-    /// Render `source` into a new AAC file at `destination`, returning the frames
-    /// written. Scoped as its own function so the `AVAudioFile` is released — and
-    /// the container finalized — by the time it returns.
-    private func write(
-        from source: URL,
-        to destination: URL,
-        outputSampleRate: Double
-    ) async throws -> AVAudioFramePosition {
-        let failure = AppError.audioError(
-            NSLocalizedString("error.audio_compaction", comment: "Recording could not be compacted")
-        )
-        guard let outputFormat = OfflineAudioRenderer.monoFormat(sampleRate: outputSampleRate) else {
-            throw failure
-        }
-
-        let outFile = try Self.openForWriting(
-            destination,
-            sampleRate: outputSampleRate,
-            bitRate: targetBitRate
-        )
-
-        // No DSP chain: compaction must not alter the audio beyond the resample
-        // and re-encode. In particular it must not apply the ASR cleanup chain —
-        // the diarizer reads this file and depends on natural timbre.
-        let renderer = OfflineAudioRenderer(
-            outputFormat: outputFormat,
-            failure: failure,
+    private func encoder() -> SpeechAudioEncoder {
+        SpeechAudioEncoder(
+            targetBitRate: targetBitRate,
+            failure: .audioError(
+                NSLocalizedString("error.audio_compaction", comment: "Recording could not be compacted")
+            ),
             logLabel: "compact"
         )
-
-        return try await renderer.render(url: source) { buffer in
-            try Task.checkCancellation()
-            try outFile.write(from: buffer)
-        }
-    }
-
-    /// Open the output file, falling back to the codec's own bit rate if it
-    /// rejects the requested one.
-    ///
-    /// AAC's valid bit rates depend on the sample rate, and a recording captured
-    /// over a narrowband Bluetooth route is re-encoded at 16kHz — where the
-    /// encoder refuses a rate it accepts happily at 24kHz, throwing out of
-    /// `AVAudioFile`'s initializer. `AudioRecorderService.beginEngine` carries the
-    /// same fallback for the same reason. The codec's own choice for a low sample
-    /// rate is at or below what we asked for, so the size win survives.
-    private static func openForWriting(
-        _ url: URL,
-        sampleRate: Double,
-        bitRate: Int
-    ) throws -> AVAudioFile {
-        var settings: [String: Any] = [
-            AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
-            AVSampleRateKey: sampleRate,
-            AVNumberOfChannelsKey: 1,
-            AVEncoderBitRateKey: bitRate,
-            AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
-        ]
-        do {
-            return try AVAudioFile(forWriting: url, settings: settings)
-        } catch {
-            AppLog.recorder.atInfo.info("compact: encoder rejected \(bitRate, privacy: .public)bps at \(sampleRate, privacy: .public)Hz; letting the codec choose")
-            // The failed attempt can leave a stub behind.
-            try? FileManager.default.removeItem(at: url)
-            settings.removeValue(forKey: AVEncoderBitRateKey)
-            return try AVAudioFile(forWriting: url, settings: settings)
-        }
     }
 
     /// How many frames a render may come up short by and still be accepted. The
@@ -275,26 +219,5 @@ struct RecordingCompactor: Sendable {
     /// meeting. Real truncation loses far more than either.
     private static func renderedFrameTolerance(_ expectedFrames: Double) -> Double {
         max(expectedFrames * 0.02, 4096)
-    }
-
-    /// Independently re-open the written file and check it decodes to about the
-    /// right length. This catches a container that was never finalized, which the
-    /// frame count above cannot see.
-    private func verify(_ url: URL, against expectedDuration: TimeInterval) -> Bool {
-        guard let written = try? AVAudioFile(forReading: url),
-              written.processingFormat.sampleRate > 0 else {
-            AppLog.recorder.atError.error("compact: result is not readable; discarding")
-            return false
-        }
-        let writtenDuration = Double(written.length) / written.processingFormat.sampleRate
-        // Tolerant on the low side only, and not tighter than a fraction of a
-        // second: AAC adds encoder priming/padding, which on a short clip is a
-        // measurable share of the duration without anything being wrong.
-        let allowedShortfall = max(expectedDuration * 0.02, 0.5)
-        guard writtenDuration >= expectedDuration - allowedShortfall else {
-            AppLog.recorder.atError.error("compact: result is \(writtenDuration, privacy: .public)s vs expected \(expectedDuration, privacy: .public)s; discarding")
-            return false
-        }
-        return true
     }
 }

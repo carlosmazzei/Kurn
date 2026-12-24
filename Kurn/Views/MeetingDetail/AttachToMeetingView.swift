@@ -2,10 +2,9 @@
 //  AttachToMeetingView.swift
 //  Kurn
 //
-//  The sheet a PDF shared into Kurn from another app opens on: pick the
-//  meeting it belongs to — or start a new one named after the file — and it
-//  is attached there, to be read alongside the transcript and photos by the
-//  meeting's next summary. Presented by `ContentView` while
+//  The sheet a PDF or audio file shared into Kurn opens on: pick the meeting it
+//  belongs to — or start a new one named after the file — and it is added
+//  there, a PDF as an attachment and audio as a recording segment. Presented by `ContentView` while
 //  `IncomingFileInbox` holds files; `onFinished` empties the inbox (deleting
 //  its copies) whichever way the sheet closes. Every decision lives in
 //  `AttachToMeetingViewModel`; this file only renders it.
@@ -23,8 +22,8 @@ struct AttachToMeetingView: View {
     @State private var viewModel: AttachToMeetingViewModel
     @State private var selectedMeeting: Meeting?
 
-    init(files: [URL], modelContext: ModelContext, onFinished: @escaping () -> Void) {
-        _viewModel = State(initialValue: AttachToMeetingViewModel(files: files, modelContext: modelContext))
+    init(files: [URL], modelContext: ModelContext, bitRate: Int, onFinished: @escaping () -> Void) {
+        _viewModel = State(initialValue: AttachToMeetingViewModel(files: files, modelContext: modelContext, bitRate: bitRate))
         self.onFinished = onFinished
     }
 
@@ -61,7 +60,9 @@ struct AttachToMeetingView: View {
             }
             .overlay {
                 if viewModel.isImporting {
-                    ProgressView(NSLocalizedString("detail.attachments.adding", comment: "Adding PDF"))
+                    ProgressView(viewModel.includesAudio
+                        ? NSLocalizedString("audio_import.importing", comment: "Importing audio")
+                        : NSLocalizedString("detail.attachments.adding", comment: "Adding PDF"))
                         .padding(20)
                         .background(
                             reduceTransparency ? AnyShapeStyle(Theme.surface) : AnyShapeStyle(.regularMaterial),
@@ -86,7 +87,9 @@ struct AttachToMeetingView: View {
                 Button {
                     Task { await viewModel.attachToNewMeeting() }
                 } label: {
-                    Label(NSLocalizedString("attach.new_meeting", comment: "New meeting"), systemImage: "plus")
+                    Label(viewModel.includesAudio
+                        ? NSLocalizedString("attach.new_meeting.audio", comment: "New meeting with this audio")
+                        : NSLocalizedString("attach.new_meeting", comment: "New meeting"), systemImage: "plus")
                         .foregroundStyle(Theme.link)
                 }
                 .accessibilityIdentifier("attach.new_meeting")
@@ -132,7 +135,7 @@ struct AttachToMeetingView: View {
     /// the file size when the sandbox copy lets us stat it.
     private func fileCard(_ file: URL) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "doc.text")
+            Image(systemName: ImportableFileKind(url: file) == .audio ? "waveform" : "doc.text")
                 .font(.title3)
                 .foregroundStyle(Theme.textSecondary)
                 .frame(width: 44, height: 52)
@@ -165,7 +168,9 @@ struct AttachToMeetingView: View {
                 systemImage: "checkmark.circle.fill"
             )
         } description: {
-            Text(NSLocalizedString("attach.done.message", comment: "The document will be used in the summary"))
+            Text(viewModel.includesAudio
+                ? NSLocalizedString("attach.done.message.audio", comment: "Transcribe the audio from the meeting")
+                : NSLocalizedString("attach.done.message", comment: "The document will be used in the summary"))
         }
     }
 }

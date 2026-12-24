@@ -100,6 +100,10 @@ extension MeetingsListView {
             Section {
                 filterMenuButton
                 selectButton
+                Button { showingAudioImporter = true } label: {
+                    Label(NSLocalizedString("audio_import.action", comment: "Import audio"), systemImage: "square.and.arrow.down")
+                }
+                .accessibilityIdentifier("meetings.import_audio")
             }
             Section {
                 Menu {

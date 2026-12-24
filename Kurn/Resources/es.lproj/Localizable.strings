@@ -2122,3 +2122,12 @@
 "recorder.alert.paused.body" = "El sistema detuvo el micrófono. Abre Kurn para seguir grabando.";
 "recorder.alert.saved.title" = "Grabación guardada";
 "recorder.alert.saved.body" = "El sistema iba a suspender Kurn, así que la grabación se guardó. Abre Kurn para añadir un nuevo segmento.";
+
+"audio_import.action" = "Importar audio";
+"audio_import.importing" = "Importando audio…";
+"error.audio_import" = "No se pudo importar el audio: %@";
+"audio_import.error.unreadable" = "Kurn no puede leer este archivo como audio.";
+"audio_import.error.too_short" = "Este archivo no tiene audio.";
+"audio_import.error.incomplete" = "No se pudo convertir el audio por completo.";
+"attach.new_meeting.audio" = "Nueva reunión con este audio";
+"attach.done.message.audio" = "Abre la reunión y transcríbelo en la pestaña Audio.";
