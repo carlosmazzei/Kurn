@@ -35,6 +35,34 @@ struct MeetingKnowledgeViewModelTests {
         #expect(throws: KnowledgeWikiStoreError.scopeDenied) { try MeetingKnowledgeRead(meetingID: UUID(), wiki: wiki) }
     }
 
+    @Test func anEntityPageRowNamesTheOtherSideOfAnIncomingClaimAndMarksNegation() throws {
+        let team = KnowledgeWikiSnapshot.Entity(id: UUID(), kind: .team, name: "Example team")
+        let portal = KnowledgeWikiSnapshot.Entity(id: UUID(), kind: .project, name: "Example portal")
+        let meetingID = UUID()
+        let evidence = KnowledgeWikiSnapshot.Evidence(id: UUID(), recordingID: UUID(), segmentIDs: ["s1"],
+            quote: "The team does not block the portal.", startMs: 0, endMs: 1_000, attributedSpeaker: "Speaker 1")
+        let fact = KnowledgeWikiSnapshot.Fact(id: UUID(), subjectID: team.id, predicate: .blocks, objectID: portal.id,
+            qualifiers: .init(modality: .proposed, polarity: .negative, claimKind: .internalStatusReport, authority: .attributed,
+                              confidence: .medium, review: .machineExtracted),
+            source: .init(meetingID: meetingID, recordedAt: Date(), evidence: [evidence]))
+        let read = try MeetingKnowledgeRead(meetingID: meetingID,
+            wiki: .init(revision: 1, entities: [team, portal], facts: [fact]))
+        let entry = try #require(read.contributions.first?.entries.first)
+
+        let outgoing = MeetingKnowledgeClaimPresentation.pageRow(entry, pageID: team.id)
+        #expect(outgoing.label != nil)
+        #expect(outgoing.value == portal.name)
+
+        let incoming = MeetingKnowledgeClaimPresentation.pageRow(entry, pageID: portal.id)
+        #expect(incoming.label == nil)
+        #expect(incoming.value == MeetingKnowledgeClaimPresentation.sentence(entry))
+        #expect(incoming.value.contains(team.name))
+
+        let tag = MeetingKnowledgeClaimPresentation.tag(entry)
+        #expect(tag?.contains(NSLocalizedString("detail.knowledge.negated", comment: "")) == true)
+        #expect(tag?.contains(NSLocalizedString("knowledge.modality.proposed", comment: "")) == true)
+    }
+
     @Test func disabledAndFailedReadsNeverKeepOldNamesOrCounts() async throws {
         let model = MeetingKnowledgeViewModel()
         let data = try read()

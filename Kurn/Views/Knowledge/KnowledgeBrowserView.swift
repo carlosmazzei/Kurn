@@ -258,7 +258,7 @@ struct KnowledgeBrowserView: View {
             case .evidence:
                 KnowledgeEvidenceDetailView(
                     source: source, isPlaying: model.isPlaying, isLoadingAudio: model.isLoadingAudio,
-                    currentTime: model.currentTime, duration: model.duration, playbackRate: model.playbackRate,
+                    currentTime: model.currentTime, duration: model.duration, playbackRate: model.playbackRate, audioError: model.audioError,
                     onSeek: { model.seekAudio(to: $0) }, onSkip: { model.skipAudio(by: $0) },
                     onCycleRate: { model.cycleRate() }
                 ) {
