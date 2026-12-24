@@ -338,7 +338,7 @@ struct MeetingCard: View {
     /// "+N" — only rendered when the meeting has either.
     @ViewBuilder
     private var classifiers: some View {
-        let visibleTags = Array(meeting.tags.prefix(3))
+        let visibleTags = Array(meeting.orderedTags.prefix(3))
         let overflowCount = max(0, meeting.tags.count - visibleTags.count)
         if meeting.folder != nil || !meeting.tags.isEmpty {
             FlowLayout(horizontalSpacing: 10, verticalSpacing: 4) {

@@ -90,7 +90,7 @@ struct MeetingDetailHeader: View {
 
     @ViewBuilder
     private var chips: some View {
-        let namedSpeakers = meeting.speakers.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
+        let namedSpeakers = meeting.orderedSpeakers.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
         if !namedSpeakers.isEmpty || meeting.folder != nil || !meeting.tags.isEmpty {
             FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
                 ForEach(namedSpeakers) { speaker in
@@ -105,7 +105,7 @@ struct MeetingDetailHeader: View {
                         Text(folder.name)
                     }
                 }
-                ForEach(meeting.tags) { tag in
+                ForEach(meeting.orderedTags) { tag in
                     outlinedChip {
                         Circle().fill(Color(hex: tag.colorHex)).frame(width: 6, height: 6)
                     } label: {

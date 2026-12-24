@@ -39,7 +39,7 @@ final class LibraryChatSourceReader: ChatSourceReader {
         try meetings().map { meeting in
             let parts = scope.parts(for: meeting.id)
             return ChatSource(id: meeting.id, title: meeting.title, date: meeting.createdAt, duration: meeting.totalDuration,
-                              tags: meeting.tags.map(\.name), folder: meeting.folder?.name,
+                              tags: meeting.orderedTags.map(\.name), folder: meeting.folder?.name,
                               availability: ChatSourceAvailability(summary: parts.contains(.summary) && meeting.latestSummary != nil,
                                                                    attachments: parts.contains(.attachments) && !meeting.attachments.isEmpty))
         }
