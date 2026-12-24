@@ -12,6 +12,7 @@ struct ChatArtifactCard: View {
     @Environment(\.modelContext) private var context
     @Query private var documents: [GeneratedDocument]
     @State private var showingPreview = false
+    @State private var openedDocument: GeneratedDocument?
     @State private var shareItem: ShareItem?
     @State private var error: AppError?
 
@@ -33,24 +34,18 @@ struct ChatArtifactCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button { showingPreview = true } label: {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(artifact.title, systemImage: "doc.text")
-                        .font(.headline)
-                    Text(ChatArtifactPresentation.version(reference, latest: artifact,
-                                                         localize: { NSLocalizedString($0, comment: "Artifact version") }))
-                        .font(.caption)
-                    MarkdownText(ChatArtifactPresentation.preview(artifact))
-                        .font(.subheadline)
-                        .lineLimit(4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .foregroundStyle(.primary)
-                .contentShape(Rectangle())
+            VStack(alignment: .leading, spacing: 8) {
+                Label(artifact.title, systemImage: "doc.text")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Text(ChatArtifactPresentation.version(reference, latest: artifact,
+                                                     localize: { NSLocalizedString($0, comment: "Artifact version") }))
+                    .font(.caption)
+                MarkdownText(ChatArtifactPresentation.preview(artifact))
+                    .font(.subheadline)
+                    .lineLimit(4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(artifact.title + ", " + NSLocalizedString("chat.artifact.preview", comment: "Preview"))
-            .accessibilityIdentifier("chat.artifact.\(artifact.id.uuidString)")
             actions
         }
         .padding(14)
@@ -92,13 +87,41 @@ struct ChatArtifactCard: View {
         .sheet(item: Binding(get: { showingPreview ? nil : shareItem }, set: { shareItem = $0 })) {
             ActivityView(items: $0.urls)
         }
+        .sheet(item: $openedDocument) { document in
+            NavigationStack {
+                DocumentDetailView(document: document)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(NSLocalizedString("common.done", comment: "Done")) { openedDocument = nil }
+                        }
+                    }
+            }
+        }
         .errorAlert($error)
     }
 
     private var actions: some View {
         VStack(alignment: .leading, spacing: 8) {
-            saveButton
-            HStack(spacing: 20) {
+            FlowLayout(horizontalSpacing: 16, verticalSpacing: 2) {
+                Button { showingPreview = true } label: {
+                    Label(NSLocalizedString("chat.artifact.preview", comment: "Preview"), systemImage: "eye")
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("chat.artifact.\(artifact.id.uuidString)")
+                if action == .saved, let document = documents.first {
+                    Button { openedDocument = document } label: {
+                        Label(NSLocalizedString("chat.artifact.open_saved", comment: "Open saved document"),
+                              systemImage: "checkmark.circle")
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityIdentifier("chat.artifact.open_saved")
+                } else {
+                    saveButton
+                }
+            }
+            FlowLayout(horizontalSpacing: 16, verticalSpacing: 4) {
                 exportMenu
                 copyButton
                 if let undo {
@@ -116,11 +139,16 @@ struct ChatArtifactCard: View {
 
     private var saveButton: some View {
         Button {
-            do { _ = try ChatArtifactStore(context: context).save(artifactID: artifact.id, session: session) }
-            catch { self.error = (error as? AppError) ?? .persistenceFailed(error.localizedDescription) }
+            do {
+                _ = try ChatArtifactStore(context: context).save(artifactID: artifact.id, session: session)
+            } catch {
+                self.error = (error as? AppError) ?? .persistenceFailed(error.localizedDescription)
+            }
         } label: {
             Label(NSLocalizedString(action.rawValue, comment: "Save artifact"),
                   systemImage: action == .saved ? "checkmark.circle" : "square.and.arrow.down")
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .disabled(action == .saved)
         .accessibilityIdentifier("chat.artifact.save.\(artifact.id.uuidString)")
@@ -130,8 +158,12 @@ struct ChatArtifactCard: View {
         Menu {
             ForEach(DocumentExport.formats, id: \.self) { format in
                 Button(format.title) {
-                    do { shareItem = ShareItem(urls: [try DocumentExport.file(title: artifact.title, markdown: artifact.markdown, format: format)]) }
-                    catch { self.error = .persistenceFailed(error.localizedDescription) }
+                    do {
+                        let url = try DocumentExport.file(title: artifact.title, markdown: artifact.markdown, format: format)
+                        shareItem = ShareItem(urls: [url])
+                    } catch {
+                        self.error = .persistenceFailed(error.localizedDescription)
+                    }
                 }
             }
         } label: {

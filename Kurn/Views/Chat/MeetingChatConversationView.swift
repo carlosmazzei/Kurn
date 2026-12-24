@@ -29,6 +29,7 @@ struct MeetingChatConversationView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The composer's text, held by the view model so it outlives this view and the process (A68).
     private var input: String {
@@ -142,13 +143,7 @@ struct MeetingChatConversationView: View {
         }
     }
 
-    /// "New conversation" and "History" — mirrors Claude's own chat history
-    /// affordances: start fresh, or reopen a saved one. Shown regardless of
-    /// `canChat` so past conversations stay reachable even if semantic search
-    /// is currently off or unindexed.
-    /// "History" leading, the conversation menu trailing. "New conversation"
-    /// is the menu's first item; the Sources control lives in the composer as
-    /// a chip beside the model chip.
+    /// History stays available when semantic search is off.
     @ToolbarContentBuilder
     private var historyToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
@@ -158,6 +153,7 @@ struct MeetingChatConversationView: View {
                 Image(systemName: "clock.arrow.circlepath")
             }
             .accessibilityLabel(NSLocalizedString("chat.history.button", comment: "Open chat history"))
+            .accessibilityIdentifier("chat.history.open")
         }
         ToolbarItem(placement: .topBarTrailing) {
             ChatConversationMenu(vm: vm, shareItem: $shareItem, showingImporter: $showingImporter)
@@ -336,13 +332,9 @@ struct MeetingChatConversationView: View {
 
     // MARK: - Composer
 
-    /// Inset glass card, two rows: the text field across the top, then a
-    /// row with the model chip on the left and the send/stop control on
-    /// the right — the field gets the card's full width instead of sharing
-    /// a line with the button.
     private var composer: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if usesHarness, let sourceValidation { ChatSourceValidationView(validation: sourceValidation) }
+            if let sourceValidation { ChatSourceValidationView(validation: sourceValidation) }
             if vm.editingQuestionID != nil { editingBanner }
             if !vm.queued.isEmpty {
                 ChatQueuedInputView(queued: vm.queued,
@@ -354,17 +346,27 @@ struct MeetingChatConversationView: View {
                 text: $vm.draft,
                 axis: .vertical
             )
-            .lineLimit(1...5)
+            .lineLimit(1...(inputFocused ? 3 : 5))
             .textFieldStyle(.plain)
             .focused($inputFocused)
             .accessibilityIdentifier("chat.input")
             .disabled(!canChat)
 
-            HStack(spacing: 10) {
-                if canQueue {
+            if separateSourcesRow { sourcesChip }
+            if canQueue {
+                FlowLayout(horizontalSpacing: 8, verticalSpacing: 4) {
                     queueButtons
+                }
+            }
+            HStack(spacing: 10) {
+                if vm.isResponding {
+                    Text(vm.phase.statusText(retryDelaySeconds: vm.runProgress.retryDelaySeconds))
+                        .font(Theme.footnote)
+                        .foregroundStyle(Theme.textSecondary)
+                        .lineLimit(2)
+                        .accessibilityIdentifier("chat.composer.status")
                 } else {
-                    if usesHarness { sourcesChip }
+                    if !separateSourcesRow { sourcesChip }
                     modelChip
                 }
                 Spacer(minLength: 0)
@@ -377,6 +379,10 @@ struct MeetingChatConversationView: View {
         .kurnComposerSurface(cornerRadius: 26)
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
+    }
+
+    private var separateSourcesRow: Bool {
+        inputFocused || dynamicTypeSize.isAccessibilitySize || vm.isResponding
     }
 
     /// Shown while a saved question is being edited: sending asks it again in its place.
@@ -421,16 +427,16 @@ struct MeetingChatConversationView: View {
         input = input.isEmpty ? draft : input + "\n\n" + draft
     }
 
-    /// The Sources control, moved out of the nav bar into the composer row:
-    /// a chip with the same sheet, identifier and accessibility label it had
-    /// as a toolbar button.
     private var sourcesChip: some View {
-        Button { showingSources = true } label: {
+        Button {
+            dismissKeyboard()
+            showingSources = true
+        } label: {
             HStack(spacing: 6) {
                 Image(systemName: "books.vertical")
                     .accessibilityHidden(true)
                 Text(sourceSummary)
-                    .lineLimit(1)
+                    .lineLimit(separateSourcesRow ? 2 : 1)
             }
             .font(.caption)
             .foregroundStyle(Theme.textSecondary)
@@ -438,10 +444,13 @@ struct MeetingChatConversationView: View {
             .padding(.vertical, 6)
             .frame(minHeight: 30)
             .background(Theme.fill, in: Capsule())
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(vm.isResponding)
-        .accessibilityLabel(NSLocalizedString("chat.sources.title", comment: "Sources") + ": " + sourceSummary)
+        .accessibilityLabel(NSLocalizedString("chat.sources.title", comment: "Sources"))
+        .accessibilityValue(sourceSummary)
         .accessibilityIdentifier("chat.sources.open")
     }
 

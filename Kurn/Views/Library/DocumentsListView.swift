@@ -23,6 +23,7 @@ struct DocumentsListView: View {
     @State private var selectedDocument: GeneratedDocument?
     @State private var pendingDelete: GeneratedDocument?
     @State private var saveError: AppError?
+    private var canCreate: Bool { settings.aiProvider.kind.supportsAgentChat }
 
     private var filteredDocuments: [GeneratedDocument] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -38,12 +39,13 @@ struct DocumentsListView: View {
     // the window-level `securityCover(…)` in `KurnApp`.
     var body: some View {
         List {
+            let shown = filteredDocuments
             if documents.isEmpty {
                 // One empty state, the same shape the Summary and Knowledge tabs
                 // use — with an agent-capable provider it offers Ask and the
                 // writer footnote; without one it offers provider setup with
                 // the reason instead of a second stacked empty state.
-                if settings.aiProvider.kind.supportsAgentChat {
+                if canCreate {
                     MeetingGenerateEmptyState(
                         systemImage: "doc.text",
                         title: NSLocalizedString("documents.empty.title", comment: "No documents"),
@@ -69,8 +71,15 @@ struct DocumentsListView: View {
                     )
                     .clearListRow()
                 }
+            } else if shown.isEmpty {
+                VStack(spacing: 4) {
+                    ContentUnavailableView.search(text: searchText)
+                    Button(NSLocalizedString("meetings.search.clear", comment: "Clear search")) { searchText = "" }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("documents.search.clear")
+                }
+                .clearListRow()
             } else {
-                let shown = filteredDocuments
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, document in
                     Button { selectedDocument = document } label: {
                         documentRow(document)
@@ -98,11 +107,20 @@ struct DocumentsListView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             if returnsToLibrary { LibraryDestinationExit(returnsToLibrary: true) { dismiss() } }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showingCreate = true } label: {
-                    Label(NSLocalizedString("documents.new", comment: "New document"), systemImage: "plus")
+            if !documents.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        if canCreate { showingCreate = true } else { showingProviderSettings = true }
+                    } label: {
+                        Label(
+                            canCreate ? NSLocalizedString("documents.new", comment: "New document")
+                                : NSLocalizedString("chat.provider.setup", comment: "Set up provider"),
+                            systemImage: canCreate ? "plus" : "gearshape"
+                        )
+                    }
+                    .accessibilityHint(canCreate ? "" : NSLocalizedString("documents.needs_provider", comment: "Provider cannot create documents"))
+                    .accessibilityIdentifier("documents.new")
                 }
-                .accessibilityIdentifier("documents.new")
             }
         }
         .safeAreaInset(edge: .bottom) {

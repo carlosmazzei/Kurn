@@ -117,6 +117,82 @@ final class ShareAndChatFlowUITests: FlowUITestCase {
 
     // MARK: - Chat
 
+    func testAskSourcesStayReachableWhileTypingAndKeepDraft() {
+        launchAskReview()
+        let input = anyElement("chat.input")
+        XCTAssertTrue(input.waitForExistence(timeout: 10))
+        input.tap()
+        input.typeText("Review the plan")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        let sources = app.buttons["chat.sources.open"]
+        XCTAssertTrue(sources.isHittable)
+        XCTAssertGreaterThanOrEqual(sources.frame.height, 44)
+        let done = app.buttons["chat.sources.done"]
+        XCTAssertTrue(tap(sources, until: done))
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(input.value as? String, "Review the plan")
+    }
+
+    func testSavedConversationReopensWithSourcesAndCanSaveItsDocument() {
+        launchAskReview()
+        let history = app.buttons["chat.history.open"]
+        let session = app.buttons.containing(.staticText, identifier: "Saved planning conversation").firstMatch
+        XCTAssertTrue(tap(history, until: session))
+        XCTAssertTrue(tap(session, until: app.staticTexts["Here are the planning notes."]))
+        let sources = app.buttons["chat.sources.open"]
+        XCTAssertTrue(waitUntil(sources, "value CONTAINS '1 meeting'"))
+
+        let activity = app.buttons["chat.activity.summary"].firstMatch
+        let details = app.buttons.matching(NSPredicate(
+            format: "identifier == %@ OR label == %@", "chat.activity.technical", "Details"
+        )).firstMatch
+        XCTAssertTrue(scrollUntilExists(activity))
+        XCTAssertFalse(details.exists)
+        XCTAssertTrue(tap(activity, until: details))
+        details.tap()
+        XCTAssertTrue(app.staticTexts["Origin not recorded"].waitForExistence(timeout: 5))
+
+        let preview = app.buttons["Preview document"].firstMatch
+        revealChatAction(preview)
+        let done = app.buttons["chat.artifact.preview.done"]
+        XCTAssertTrue(tap(preview, until: done))
+        done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+
+        let save = app.buttons["Save as document"].firstMatch
+        revealChatAction(save)
+        let saved = app.buttons["chat.artifact.open_saved"]
+        XCTAssertTrue(tap(save, until: saved))
+        revealChatAction(saved)
+        XCTAssertTrue(tap(saved, until: app.navigationBars["Planning notes"]))
+    }
+
+    private func revealChatAction(_ action: XCUIElement) {
+        let input = anyElement("chat.input")
+        let top = app.navigationBars["Ask"].frame.maxY
+        let bottom = input.frame.minY - 18
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let centerX = input.frame.midX - app.frame.minX
+        let start = origin.withOffset(CGVector(dx: centerX, dy: bottom - app.frame.minY - 12))
+        let end = origin.withOffset(CGVector(dx: centerX, dy: top - app.frame.minY + 28))
+        for _ in 0..<5 where !action.isHittable || action.frame.maxY > bottom {
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        XCTAssertTrue(action.isHittable)
+        XCTAssertLessThanOrEqual(action.frame.maxY, bottom)
+    }
+
+    private func launchAskReview() {
+        app.terminate()
+        app.launchArguments += ["UI-Testing-AskReview", "-settings.aiProvider", "anthropic",
+                                "-settings.semanticSearchEnabled", "YES"]
+        app.launch()
+        let ask = app.buttons["root.destination.ask"]
+        XCTAssertTrue(ask.waitForExistence(timeout: 10))
+        ask.tap()
+    }
+
     func testAskWithoutACloudProviderShowsTheNoticeAndDisablesTheComposer() {
         let ask = app.buttons["root.destination.ask"]
         XCTAssertTrue(ask.waitForExistence(timeout: 10))
@@ -134,5 +210,12 @@ final class ShareAndChatFlowUITests: FlowUITestCase {
         XCTAssertFalse(send.waitForExistence(timeout: 3), "Composer must be absent without a cloud provider")
         let input = anyElement("chat.input")
         XCTAssertFalse(input.exists, "Composer input must be absent without a cloud provider")
+    }
+
+    func testDocumentsOffersProviderSetupAtBlockedCreation() {
+        let documents = app.buttons["root.destination.documents"]
+        let setup = app.buttons["chat.artifact.provider.settings"]
+        XCTAssertTrue(tap(documents, until: setup))
+        XCTAssertTrue(tap(setup, until: anyElement("settings.providers.form")))
     }
 }
