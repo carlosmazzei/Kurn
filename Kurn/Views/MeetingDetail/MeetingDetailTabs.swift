@@ -99,9 +99,7 @@ struct TranscriptTab: View {
 
     private var sortedSpeakers: [Speaker] {
         let spoken = spokenLabels
-        return meeting.speakers
-            .filter { spoken.contains($0.label) }
-            .sorted { $0.label < $1.label }
+        return meeting.orderedSpeakers.filter { spoken.contains($0.label) }
     }
 
     var body: some View {

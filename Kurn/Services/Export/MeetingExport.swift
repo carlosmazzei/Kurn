@@ -118,7 +118,7 @@ enum MeetingExport {
             duration: meeting.totalDuration > 0 ? meeting.totalDuration.clockDisplay : nil,
             properties: ExportDocument.Properties(
                 date: meeting.createdAt,
-                tags: meeting.tags.map(\.name),
+                tags: meeting.orderedTags.map(\.name),
                 folderPath: meeting.folder.map(folderPath),
                 isFavorite: meeting.isFavorite
             ),

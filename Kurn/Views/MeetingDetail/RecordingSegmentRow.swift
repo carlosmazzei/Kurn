@@ -363,7 +363,7 @@ struct RecordingSegmentRow: View {
             Button {
                 pendingRetranscribe = recording
             } label: {
-                Label(NSLocalizedString("detail.retranscribe", comment: "Re-transcribe"), systemImage: "arrow.clockwise")
+                Label(NSLocalizedString("detail.retranscribe", comment: "Re-transcribe"), systemImage: "text.alignleft")
             }
         }
         Toggle(isOn: Binding(
