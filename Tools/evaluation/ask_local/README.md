@@ -17,6 +17,11 @@ change to a tool or a prompt, run `sync.py` and `swift build` again, copy only `
 `all` there: both runs then answer over the same summaries. While shaping a change, run `--half tune`; measure the result once on
 `--half check`, the questions it was not shaped on. `logs/` holds every request and reply.
 
+`--variants extracted_plus_sources` answers over what the app's own extraction finds in the meetings instead of over the
+golden claims: `KnowledgeExtractionService` compiles each meeting in recording order (one paid completion or more a meeting),
+offered the entities of the earlier ones and linked by the automatic rules. `extractions/` keeps every result, and
+`extraction.json` says how much of the golden claims was found, by predicate.
+
 ## How it is put together
 
 ```
@@ -31,8 +36,10 @@ run.py ── channel.py ──(JSON lines)── asklocal: NativeHarness ──
   `cost()` and `close()`. It knows no vendor.
 - **`claude_cli.py`** is the only generator so far. The command line runs its own tool loop, so it is given a tool server
   that holds each call until the harness has run it. Another vendor is another class beside it.
-- **`sync.py`** copies the chat's tools, system prompt, summary prompt, fixture reader, judge prompt and scorer from the
-  checkout (git-ignored here) and stops when a part it cuts has moved.
+  `Completions` beside it answers the extraction's requests: one completion each, no tools and no thinking, as the app sends them.
+- **`sync.py`** copies the chat's tools, system prompt, summary prompt, extraction service, fixture reader, judge prompt and
+  scorer from the checkout (git-ignored here) and stops when a part it cuts has moved. `Sources/AppLog` accepts the
+  extraction's log messages and drops them.
 
 Tests: `swift test` here (`LineModel` under `NativeHarness`) and `Tools/tests/test_ask_local.py` (the channel and the command
 line's loop against a stand-in, in every CI run).
@@ -42,7 +49,7 @@ line's loop against a stand-in, in every CI run).
 - An earlier exchange is given as text, and the prompt is not refreshed after a document changes.
 - A run long enough to compact its context fails: the command line's conversation cannot be rewritten.
 - Vendor wire formats, retries and prompt-cache marks are the command line's.
-- Search is lexical only, and `knowledge_plus_sources` reads the fixture's golden claims, as in the workflow.
+- Search is lexical only. `knowledge_plus_sources` reads the fixture's golden claims, as in the workflow.
 
 So compare runs of this tool with each other, never with the workflow's numbers. Use synthetic corpora only: the text is
 sent to the model.

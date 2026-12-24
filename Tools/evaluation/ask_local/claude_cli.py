@@ -26,11 +26,11 @@ def command(model, folder, system):
             "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]
 
 
-def generate(prompt, system, model):
+def generate(prompt, system, model, limits=None):
     """One reply without tools: `result` and `total_cost_usd` are what a caller reads."""
     with tempfile.TemporaryDirectory() as folder:
         done = subprocess.run([*command(model, folder, system), "--output-format", "json"], input=prompt, text=True,
-                              capture_output=True, cwd=Path(folder, "empty"), env=ENVIRONMENT, timeout=560)
+                              capture_output=True, cwd=Path(folder, "empty"), env={**ENVIRONMENT, **(limits or {})}, timeout=900)
     try:
         reply = json.loads(done.stdout)
     except ValueError:
@@ -38,6 +38,32 @@ def generate(prompt, system, model):
     if reply.get("is_error"):
         raise RuntimeError(str(reply.get("result") or reply.get("subtype"))[:300])
     return reply
+
+
+class Completions:
+    """A generator for requests that are one completion each, with the app's own output limit and no thinking."""
+
+    def __init__(self, model):
+        self.model, self.spent = model, 0
+
+    def turn(self, request):
+        limits = {"CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(int(request["maxOutputTokens"])), "MAX_THINKING_TOKENS": "0"}
+        try:
+            reply = generate(request["user"], request["system"], self.model, limits)
+        except RuntimeError as error:
+            if "output token maximum" in str(error):
+                return {"truncated": True}
+            raise
+        self.spent += reply.get("total_cost_usd", 0)
+        usage = reply.get("usage", {})
+        read = sum(usage.get(k, 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+        return {"text": reply["result"], "input": read, "output": usage.get("output_tokens", 0)}
+
+    def cost(self):
+        return self.spent
+
+    def close(self):
+        pass
 
 
 class ToolServer:

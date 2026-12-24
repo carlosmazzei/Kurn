@@ -35,10 +35,23 @@ case "plan": // corpus limit -> the questions the pipeline would take, and the s
         }
     }
     try write(.object(["questions": .array(chosen.map { .object(["id": .string($0.id), "fixture": .string($0.fixture)]) }), "summaries": .array(summaries)]))
-case "ask": // corpus question variant summaries model -> model requests, then the outcome
-    let item = question(arguments[3])
-    let made = try await setup(try fixture(item.fixture), variant: arguments[4], summaries: load(arguments[5]))
+case "extract": // corpus fixture model records -> completion requests, then how much of the golden claims was found
     do {
+        let made = try fixture(arguments[3])
+        let compiled = try await extracted(made, model: arguments[4], records: arguments[5], isReplayOnly: false)
+        try write(.object(["outcome": .object(["lines": .array(compiled.lines(fixture: made.id).map { .string($0) }),
+                                               "failed": .array(compiled.failedMeetings.map { .string($0) })])]))
+    } catch {
+        try write(.object(["failure": .string("\(error)")]))
+    }
+case "ask": // corpus question variant summaries model [extraction records] -> model requests, then the outcome
+    let item = question(arguments[3])
+    do {
+        var held = try fixture(item.fixture)
+        if arguments[4] == "extracted_plus_sources" {
+            held.extracted = try await extracted(held, model: arguments[6], records: arguments[7], isReplayOnly: true)
+        }
+        let made = try await setup(held, variant: arguments[4], summaries: load(arguments[5]))
         try write(.object(["outcome": try await ask(item, made, model: arguments[6])]))
     } catch {
         try write(.object(["failure": .string("\(error)")]))

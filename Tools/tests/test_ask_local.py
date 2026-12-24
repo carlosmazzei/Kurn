@@ -107,6 +107,18 @@ class AskLocalTests(unittest.TestCase):
         self.assertEqual(channel.drive([sys.executable, self.harness], generator), {"text": "hi Q", "cost": None})
         self.assertTrue(generator.closed)
 
+    def test_a_completion_reports_its_usage_and_a_cut_reply_as_one(self):
+        replies = [{"result": "{}", "total_cost_usd": 0.25, "usage": {"input_tokens": 2, "cache_creation_input_tokens": 8, "output_tokens": 3}},
+                   RuntimeError("Claude's response exceeded the 16384 output token maximum."), RuntimeError("limit reached")]
+        generator, request = claude_cli.Completions("m"), {"system": "S", "user": "U", "maxOutputTokens": 16384.0}
+        with mock.patch.object(claude_cli, "generate", side_effect=replies) as generate:
+            self.assertEqual(generator.turn(request), {"text": "{}", "input": 10, "output": 3})
+            self.assertEqual(generate.call_args.args[3]["CLAUDE_CODE_MAX_OUTPUT_TOKENS"], "16384")
+            self.assertEqual(generator.turn(request), {"truncated": True})
+            with self.assertRaises(RuntimeError):
+                generator.turn(request)
+        self.assertEqual(generator.cost(), 0.25)
+
     def test_a_question_stays_in_the_same_half_in_every_run(self):
         halves = [run.half(f"question-{index}") for index in range(200)]
         self.assertEqual(run.half("en-clinic-move-lease"), "tune")

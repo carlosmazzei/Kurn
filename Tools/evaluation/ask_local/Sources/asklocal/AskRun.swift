@@ -17,7 +17,7 @@ struct Setup {
 @MainActor
 func setup(_ fixture: KnowledgeAskEvalFixture, variant: String, summaries: [String: String]) async throws -> Setup {
     let reader = FixtureReader(fixture, summaries: summaries), workspace = ChatDocumentWorkspace(), provider = AIProvider.anthropic
-    let offersKnowledge = variant == "knowledge_plus_sources"
+    let offersKnowledge = variant != "sources"
     let scope = ChatSourceScope(kind: .meetings, selectedIDs: fixture.meetingIDs,
                                 parts: offersKnowledge ? [.transcript, .summary, .attachments, .knowledge] : [.transcript, .summary])
     let today = fixture.today

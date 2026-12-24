@@ -870,7 +870,7 @@ only with each other (its README says what differs from the app).
 
 **`knowledge_extracted`** (by name only: one paid extraction per meeting) answers over what `KnowledgeExtractionService` compiled from the
 same meetings (`KnowledgeAskEvalExtraction`: recording order, earlier entities offered, linked by `KnowledgeAutomaticLinking`) instead of
-the golden claims. `KnowledgeExtractionScorer` prints extraction recall by predicate, and a claim the extraction missed is what makes the
+the golden claims; `ask_local` has it beside the transcripts as `extracted_plus_sources`. `KnowledgeExtractionScorer` prints extraction recall by predicate, and a claim the extraction missed is what makes the
 `extraction` failure class possible. `KnowledgeAskEvalRun` holds the inputs and the loop.
 
 **Real meetings never enter the repository.** `Tools/evaluation/anonymize/anonymize.py` (stdlib Python, tested in
