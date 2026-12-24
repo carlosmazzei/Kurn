@@ -7,10 +7,12 @@ import subprocess
 from pathlib import Path
 
 from channel import drive
-from claude_cli import ClaudeCLI, generate
+from claude_cli import ClaudeCLI, Completions, generate
 
 HERE = Path(__file__).resolve().parent
 BINARY = str(HERE / ".build/debug/asklocal")
+# knowledge_plus_sources over what the app's extraction found in the same meetings instead of over the golden claims.
+EXTRACTED = "extracted_plus_sources"
 
 
 def tool(*arguments):
@@ -50,8 +52,33 @@ def summaries(options, pool, plan):
     print(len(kept), "summaries")
 
 
-def ask(options, question, variant):
-    command = [BINARY, "ask", str(options.corpus), question, variant, str(options.out / "summaries.json"), options.model]
+def records(options, fixture):
+    return options.out / f"extractions/{fixture}.json"
+
+
+def extract(options, pool, plan):
+    """What the app's own extraction holds of each series: its meetings in order, the series side by side."""
+    if EXTRACTED not in options.variants.split(","):
+        return
+    costs, report = options.out / "cost.json", {}
+    (options.out / "extractions").mkdir(exist_ok=True)
+
+    def compile_series(name):
+        command = [BINARY, "extract", str(options.corpus), name, options.model, str(records(options, name))]
+        return drive(command, Completions(options.model), options.out / f"logs/extraction-{name}.json")
+
+    for name, made in finished(pool, [(n, lambda n=n: compile_series(n)) for n in sorted({q["fixture"] for q in plan["questions"]})]):
+        report[name] = made["lines"]
+        cost = load(costs)
+        cost["extraction/" + name] = cost.get("extraction/" + name, 0) + made["cost"]
+        save(costs, cost)
+        print("\n".join(made["lines"]), "failed:", made["failed"], flush=True)
+    save(options.out / "extraction.json", report)
+
+
+def ask(options, question, variant, fixture):
+    command = [BINARY, "ask", str(options.corpus), question, variant, str(options.out / "summaries.json"), options.model,
+               str(records(options, fixture))]
     run = drive(command, ClaudeCLI(options.model), options.out / f"logs/{variant}-{question}.json")
     documents = [f"# {d['title']}\n\n{d['markdown']}" for d in run["documents"]]
     return {
@@ -65,7 +92,7 @@ def answer(options, pool, plan):
     path = options.out / "answers.jsonl"
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
     have = {(row["question"], row["variant"]) for row in rows}
-    todo = [(q["id"], v) for q in plan["questions"] for v in options.variants.split(",") if (q["id"], v) not in have]
+    todo = [(q["id"], v, q["fixture"]) for q in plan["questions"] for v in options.variants.split(",") if (q["id"], v) not in have]
     with path.open("a", encoding="utf-8") as out:
         for _, row in finished(pool, [(key, lambda key=key: ask(options, *key)) for key in todo]):
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -94,7 +121,7 @@ def judge(options, pool, _):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=["summaries", "answer", "judge", "all"])
+    parser.add_argument("step", choices=["summaries", "extract", "answer", "judge", "all"])
     parser.add_argument("--corpus", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--model", required=True, help="writes the summaries and the answers")
@@ -104,7 +131,7 @@ def main():
     parser.add_argument("--variants", default="sources,knowledge_plus_sources")
     parser.add_argument("--jobs", type=int, default=6)
     options = parser.parse_args()
-    unknown = set(options.variants.split(",")) - {"sources", "knowledge_plus_sources"}
+    unknown = set(options.variants.split(",")) - {"sources", "knowledge_plus_sources", EXTRACTED}
     if unknown:
         parser.error(f"unknown variant: {', '.join(sorted(unknown))}")
     options.corpus, options.out = options.corpus.resolve(), options.out.resolve()
@@ -112,7 +139,7 @@ def main():
     plan = json.loads(tool("plan", options.corpus, options.limit))
     if options.half:
         plan["questions"] = [q for q in plan["questions"] if half(q["id"]) == options.half]
-    steps = {"summaries": summaries, "answer": answer, "judge": judge}
+    steps = {"summaries": summaries, "extract": extract, "answer": answer, "judge": judge}
     with futures.ThreadPoolExecutor(options.jobs) as pool:
         for name in steps if options.step == "all" else [options.step]:
             steps[name](options, pool, plan)
