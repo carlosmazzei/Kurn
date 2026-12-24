@@ -1950,6 +1950,7 @@
 "settings.section.titles" = "标题";
 "settings.templates.new" = "新建";
 "settings.preset.custom" = "自定义";
+"settings.preset.preparing" = "正在准备配置 %@…";
 "settings.preset.custom_subtitle" = "您在“高级”中的自定义设置";
 "settings.preset.english" = "会议（英语）";
 "settings.preset.who_spoke" = "说话人";

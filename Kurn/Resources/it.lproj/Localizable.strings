@@ -1950,6 +1950,7 @@
 "settings.section.titles" = "Titoli";
 "settings.templates.new" = "Nuovo";
 "settings.preset.custom" = "Personalizzato";
+"settings.preset.preparing" = "Preparazione del profilo %@…";
 "settings.preset.custom_subtitle" = "Le tue impostazioni in Avanzate";
 "settings.preset.english" = "Riunioni (inglese)";
 "settings.preset.who_spoke" = "Chi ha parlato";
