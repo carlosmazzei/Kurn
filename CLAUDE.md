@@ -3169,7 +3169,7 @@ meetings with a scope chip instead of a "Choose sources" empty state. See
   pass is kept (`decodeReport` returns the counts; the service logs them). An omitted `aliases` reads as none. The
   prompt labels segments `s1…sN` per pass and the service maps them back to the
   real IDs before validation; the extraction's output budget follows the model
-  catalog's output limit (32k cap), thinking included. On Anthropic the extraction is
+  catalog's output limit (32k cap; 64k on Anthropic), thinking included. On Anthropic the extraction is
   streamed (`AnthropicProvider.chat` with `requiresCompleteJSON`, under `HTTPPolicy.streamingSummary`),
   because every non-streaming Messages call clamps `max_tokens` to
   `AnthropicTextRequest.nonStreamingMaxOutputTokens` (16,384, KurnProviders): the vendor rejects
