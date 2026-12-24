@@ -403,7 +403,7 @@ private struct MeetingFactRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("knowledge.openEntity")
-            if let tag {
+            if let tag = MeetingKnowledgeClaimPresentation.tag(entry) {
                 Text(tag)
                     .font(Theme.caption2Emphasized).foregroundStyle(Theme.textSecondary)
             }
@@ -430,20 +430,6 @@ private struct MeetingFactRow: View {
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 12)
-    }
-
-    /// Non-plain assertions only: a tentative/inferred modality tag and a
-    /// "Negated" tag — a reported positive fact carries no badge.
-    private var tag: String? {
-        var parts: [String] = []
-        if KnowledgeTemporalReducer.tentative.contains(entry.fact.qualifiers.modality)
-            || entry.fact.qualifiers.modality == .inferred {
-            parts.append(NSLocalizedString("knowledge.modality." + entry.fact.qualifiers.modality.rawValue, comment: "Claim modality"))
-        }
-        if entry.fact.qualifiers.polarity == .negative {
-            parts.append(NSLocalizedString("detail.knowledge.negated", comment: "Negated claim"))
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
 

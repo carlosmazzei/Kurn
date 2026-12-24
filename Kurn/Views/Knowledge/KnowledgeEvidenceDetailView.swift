@@ -8,6 +8,7 @@ struct KnowledgeEvidenceDetailView: View {
     var currentTime: TimeInterval = 0
     var duration: TimeInterval = 0
     var playbackRate: Float = 1
+    var audioError: AppError?
     var onSeek: (TimeInterval) -> Void = { _ in }
     var onSkip: (TimeInterval) -> Void = { _ in }
     var onCycleRate: () -> Void = {}
@@ -67,6 +68,12 @@ struct KnowledgeEvidenceDetailView: View {
                 positionIdentifier: "knowledge.browser.position", playIdentifier: "knowledge.browser.play",
                 onSeek: onSeek, onSkip: onSkip, onTogglePlay: onPlay, onCycleRate: onCycleRate
             )
+            if let audioError {
+                Text(verbatim: audioError.localizedDescription)
+                    .font(Theme.footnote).foregroundStyle(Theme.destructive)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("knowledge.browser.audioError")
+            }
         }
         .padding(14)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

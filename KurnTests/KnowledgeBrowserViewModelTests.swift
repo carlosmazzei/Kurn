@@ -17,7 +17,12 @@ struct KnowledgeBrowserViewModelTests {
         var playbackRate: Float = 1
         func cycleRate() { playbackRate = 1.5 }
         var onLoad: (() -> Void)?
-        func load(fileName: String, title: String?, subtitle: String?, enhanced: Bool) async throws { loads += 1; onLoad?() }
+        var loadError: (any Error)?
+        func load(fileName: String, title: String?, subtitle: String?, enhanced: Bool) async throws {
+            loads += 1
+            onLoad?()
+            if let loadError { throw loadError }
+        }
         func seek(to time: TimeInterval) { position = time; currentTime = time }
         func play() { plays += 1; isPlaying = true }
         func pause() { isPlaying = false }
@@ -139,6 +144,20 @@ struct KnowledgeBrowserViewModelTests {
         await model.playEvidence(isEnabled: { enabled }, reader: { read })
         #expect(audio.plays == 0 && !audio.isPlaying)
         #expect(model.state == .unavailable)
+    }
+
+    @Test func aRecordingThatCannotBeOpenedKeepsTheEvidenceOnScreen() async throws {
+        let read = try fixture(), selected = try selection(read)
+        let audio = Audio(), model = KnowledgeBrowserViewModel(audio: audio)
+        audio.loadError = AppError.audioError("unreadable")
+        await model.load(meetingIDs: read.meetingIDs, selection: selected, isEnabled: { true }, reader: { read })
+        await model.playEvidence(isEnabled: { true }, reader: { read })
+        #expect(audio.plays == 0)
+        #expect(model.audioError?.localizedDescription == AppError.audioError("unreadable").localizedDescription)
+        #expect(model.state == .loaded(read))
+        audio.loadError = nil
+        await model.playEvidence(isEnabled: { true }, reader: { read })
+        #expect(audio.plays == 1 && model.audioError == nil)
     }
 
     @Test func changedOrDeniedEvidenceAfterAudioSetupCannotPlay() async throws {
