@@ -139,7 +139,7 @@ struct KurnApp: App {
         let bootCoordinator = KurnApp.makeBootCoordinator()
         _boot = State(initialValue: bootCoordinator)
         #if DEBUG
-        let settings = AppSettings(defaults: UITestLaunchOptions.settingsDefaults())
+        let settings = UITestLaunchOptions.makeSettings()
         #else
         let settings = AppSettings()
         #endif
