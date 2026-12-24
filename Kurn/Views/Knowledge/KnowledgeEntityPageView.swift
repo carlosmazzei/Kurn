@@ -154,22 +154,18 @@ struct KnowledgeEntityPageView: View {
 
     @ViewBuilder
     private func factRow(_ entry: KnowledgeWikiPage.Entry) -> some View {
-        let proposed = entry.fact.qualifiers.modality == .proposed || entry.fact.qualifiers.modality == .hypothetical
-        let predicate = NSLocalizedString("knowledge.predicate." + entry.fact.predicate.rawValue, comment: "Claim predicate")
-        let source = sourceLine(entry)
+        let tentative = KnowledgeTemporalReducer.tentative.contains(entry.fact.qualifiers.modality)
+        let row = MeetingKnowledgeClaimPresentation.pageRow(entry, pageID: page.entity.id)
         let content = VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: predicate).font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-            Text(verbatim: factValueText(entry))
-                .font(proposed ? Theme.body.italic() : Theme.body.weight(.medium))
-                .foregroundStyle(proposed ? Theme.textSecondary : Theme.textPrimary)
-                .accessibilityIdentifier("knowledge.browser.claim")
-            HStack(spacing: 4) {
-                Text(verbatim: source).font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-                if proposed {
-                    Text(verbatim: "· " + NSLocalizedString("knowledge.modality." + entry.fact.qualifiers.modality.rawValue, comment: "Claim modality"))
-                        .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-                }
+            if let label = row.label {
+                Text(verbatim: label).font(Theme.footnote).foregroundStyle(Theme.textSecondary)
             }
+            Text(verbatim: row.value)
+                .font(tentative ? Theme.body.italic() : Theme.body.weight(.medium))
+                .foregroundStyle(tentative ? Theme.textSecondary : Theme.textPrimary)
+                .accessibilityIdentifier("knowledge.browser.claim")
+            Text(verbatim: [sourceLine(entry), MeetingKnowledgeClaimPresentation.tag(entry)].compactMap { $0 }.joined(separator: " · "))
+                .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14).padding(.vertical, 12)
@@ -188,15 +184,6 @@ struct KnowledgeEntityPageView: View {
         } else {
             content
         }
-    }
-
-    /// The fact's object alone ("Open"); the page is the subject and the
-    /// label line names the predicate. Falls back to the full claim text when
-    /// the fact carries no object.
-    private func factValueText(_ entry: KnowledgeWikiPage.Entry) -> String {
-        if let object = entry.object?.name { return object }
-        if let value = entry.fact.value { return MeetingKnowledgeClaimPresentation.valueText(value) }
-        return MeetingKnowledgeClaimPresentation.text(entry)
     }
 
     /// "<meeting title> · m:ss" — where this fact was said.

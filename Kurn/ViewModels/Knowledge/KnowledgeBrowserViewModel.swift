@@ -1,4 +1,5 @@
 import Foundation
+import KurnCore
 import Observation
 
 @MainActor
@@ -7,6 +8,9 @@ final class KnowledgeBrowserViewModel {
     typealias Reader = @MainActor () async throws -> KnowledgeBrowserRead
     private(set) var state: KnowledgeBrowserLoadState = .idle
     private(set) var isLoadingAudio = false
+    /// The cited recording could not be opened. The evidence stays on screen:
+    /// only the audio failed, not the right to read it.
+    private(set) var audioError: AppError?
     @ObservationIgnored private var requestID = UUID()
     @ObservationIgnored private let audio: any KnowledgeEvidenceAudio
 
@@ -22,6 +26,7 @@ final class KnowledgeBrowserViewModel {
     func invalidate() {
         requestID = UUID()
         state = .idle
+        audioError = nil
         audio.stop()
     }
 
@@ -59,13 +64,20 @@ final class KnowledgeBrowserViewModel {
         // A paused passage resumes where it was. Loading resets the player, so
         // the position is read before the recording is authorized again.
         let resume = audio.currentTime
+        audioError = nil
         do {
             let before = try await reader()
             guard requestID == request, !Task.isCancelled, isEnabled(), before.meetingIDs == read.meetingIDs,
                   before.selectedEvidence == source else { refusePlayback(request: request); return }
             // The adapter withholds transport registration during setup. Keep
             // source names out of system metadata too.
-            try await audio.load(fileName: source.fileName, title: nil, subtitle: nil, enhanced: false)
+            do {
+                try await audio.load(fileName: source.fileName, title: nil, subtitle: nil, enhanced: false)
+            } catch {
+                audio.stop()
+                if requestID == request { audioError = error as? AppError ?? .audioError(error.localizedDescription) }
+                return
+            }
             let after = try await reader()
             guard requestID == request, !Task.isCancelled, isEnabled(), after.meetingIDs == read.meetingIDs,
                   after.selectedEvidence == source else { refusePlayback(request: request); return }

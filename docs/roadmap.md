@@ -512,6 +512,14 @@ typing, kept the draft, and reopened a legacy conversation with its selected sou
 also previewed and saved its artifact and opened the saved document. Verify citation navigation and
 the interrupted reply and draft recovery sequence in the full flow.
 
+**PR 11 progress.** The reader already opens with search and groups Timeline, Communities, Relations and
+Review under Explore. A simulator walkthrough on iPhone found two errors on entity pages, now fixed: a claim
+pointing at the page read as the entity acting on itself, and negated or disputed claims looked like plain
+facts. A cited recording that cannot be opened now keeps the evidence on screen with the audio error. From
+the meeting, a claim's timestamp played its recording, and a failed update kept the earlier facts readable.
+Still to check: the label on generated notes (the fixtures have none), the no-new-facts and blocked states on
+screen, iPad and VoiceOver.
+
 **PR 12 progress.** Simple mode names the profile being prepared above the profile cards and keeps the
 download phase, percentage and Cancel visible there. The previously active profile stays selected
 until all required models and settings are ready. Simulator tests used controlled downloads to verify

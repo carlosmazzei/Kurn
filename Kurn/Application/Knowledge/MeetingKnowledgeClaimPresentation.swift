@@ -23,6 +23,30 @@ enum MeetingKnowledgeClaimPresentation {
             entry.subject.name, predicate, object)
     }
 
+    /// What a row on an entity page says. The page is the subject of most of its
+    /// facts, so those read as "predicate / object". A fact pointing at the page
+    /// from another entity reads as the whole sentence: its object is the page
+    /// itself, which would otherwise say the entity blocks itself.
+    static func pageRow(_ entry: KnowledgeWikiPage.Entry, pageID: UUID) -> (label: String?, value: String) {
+        guard entry.subject.id == pageID else { return (nil, sentence(entry)) }
+        let label = NSLocalizedString("knowledge.predicate." + entry.fact.predicate.rawValue, comment: "Claim predicate")
+        return (label, entry.object?.name ?? entry.fact.value.map(valueText) ?? sentence(entry))
+    }
+
+    /// Tags for what is not a plain reported fact: a tentative or inferred
+    /// modality, and negation.
+    static func tag(_ entry: KnowledgeWikiPage.Entry) -> String? {
+        var parts: [String] = []
+        let modality = entry.fact.qualifiers.modality
+        if KnowledgeTemporalReducer.tentative.contains(modality) || modality == .inferred {
+            parts.append(NSLocalizedString("knowledge.modality." + modality.rawValue, comment: "Claim modality"))
+        }
+        if entry.fact.qualifiers.polarity == .negative {
+            parts.append(NSLocalizedString("detail.knowledge.negated", comment: "Negated claim"))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     static func valueText(_ value: KnowledgeTypedValue) -> String {
         switch value {
         case let .string(text): text
