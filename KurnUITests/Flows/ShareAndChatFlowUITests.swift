@@ -153,7 +153,10 @@ final class ShareAndChatFlowUITests: FlowUITestCase {
         details.tap()
         XCTAssertTrue(app.staticTexts["Origin not recorded"].waitForExistence(timeout: 5))
 
-        let preview = app.buttons["Preview document"].firstMatch
+        // The document card itself opens the preview.
+        let preview = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "chat.artifact.", "Planning notes"
+        )).firstMatch
         revealChatAction(preview)
         let done = app.buttons["chat.artifact.preview.done"]
         XCTAssertTrue(tap(preview, until: done))

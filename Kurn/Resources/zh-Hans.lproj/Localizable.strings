@@ -1097,6 +1097,7 @@
 "chat.artifact.preview" = "预览文档";
 "chat.artifact.export" = "导出";
 "chat.artifact.copy" = "复制 Markdown";
+"chat.artifact.actions" = "文稿操作";
 "chat.artifact.version" = "v%d";
 "chat.artifact.version.current" = "v%d（当前 v%d）";
 "documents.chat.provenance" = "在提问中生成 · v%d";
