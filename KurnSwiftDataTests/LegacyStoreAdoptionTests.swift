@@ -1,6 +1,6 @@
 //
 //  LegacyStoreAdoptionTests.swift
-//  KurnTests
+//  KurnSwiftDataTests
 //
 //  The versioned-schema baseline (CLAUDE.md, "Durability & recovery") calls
 //  for committed fixtures proving the oldest supported released store layout
@@ -46,6 +46,9 @@ import SwiftData
 import Testing
 @testable import Kurn
 
+// Frozen schemas share entity names with the live classes, so these never run beside another container:
+// see `SwiftDataConcurrencySensitiveTests`.
+extension SwiftDataConcurrencySensitiveTests {
 @MainActor
 struct LegacyStoreAdoptionTests {
 
@@ -491,4 +494,5 @@ struct LegacyStoreAdoptionTests {
 
         try context.save()
     }
+}
 }

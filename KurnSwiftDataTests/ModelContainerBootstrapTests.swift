@@ -1,6 +1,6 @@
 //
 //  ModelContainerBootstrapTests.swift
-//  KurnTests
+//  KurnSwiftDataTests
 //
 //  Proves the `ModelContainerFactory` seam: a construction failure
 //  propagates through `ModelContainerBootstrap.makeStore` rather than being
@@ -23,6 +23,9 @@ import SwiftData
 import Testing
 @testable import Kurn
 
+// Frozen schemas share entity names with the live classes, so these never run beside another container:
+// see `SwiftDataConcurrencySensitiveTests`.
+extension SwiftDataConcurrencySensitiveTests {
 struct ModelContainerBootstrapTests {
 
     @Test func propagatesFactoryFailureRatherThanSucceeding() {
@@ -179,4 +182,5 @@ struct KurnModelGraphTests {
         let graphIdentifiers = Set(KurnModelGraph.currentModels.map { ObjectIdentifier($0) })
         #expect(versionedIdentifiers == graphIdentifiers)
     }
+}
 }

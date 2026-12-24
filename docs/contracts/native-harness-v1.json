@@ -71,7 +71,7 @@
           "symbol": "repeatedProviderIDsGetDistinctLocalInvocationsAndCorrelatedResults"
         },
         {
-          "path": "KurnTests/SchemaV5MigrationTests.swift",
+          "path": "KurnSwiftDataTests/SchemaV5MigrationTests.swift",
           "symbol": "realV5DiskUpgradeConversionAndRepeatedReopenPreserveIdentityScopeArtifactsAndBytes"
         },
         {
@@ -347,7 +347,7 @@
           "symbol": "graphKeepsSiblingsAndSelectsAnOlderLeafIndependentlyOfAppendOrder"
         },
         {
-          "path": "KurnTests/SchemaV5MigrationTests.swift",
+          "path": "KurnSwiftDataTests/SchemaV5MigrationTests.swift",
           "symbol": "realV5DiskUpgradeConversionAndRepeatedReopenPreserveIdentityScopeArtifactsAndBytes"
         },
         {

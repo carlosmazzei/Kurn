@@ -1,11 +1,11 @@
 //
 //  SchemaV7MigrationTests.swift
-//  KurnTests
+//  KurnSwiftDataTests
 //
 //  V8 (1.7.0) adds `KnowledgePageProjection`, one rebuildable entity page per
 //  scope. A store written by the frozen V7 graph must open through the
 //  migration plan with its meetings and canonical knowledge intact, start with
-//  no page rows, accept them, and reopen with them. "Delete all data" removes them.
+//  no page rows, accept them, and reopen with them.
 //
 
 import Foundation
@@ -15,6 +15,9 @@ import SwiftData
 import Testing
 @testable import Kurn
 
+// Frozen schemas share entity names with the live classes, so these never run beside another container:
+// see `SwiftDataConcurrencySensitiveTests`.
+extension SwiftDataConcurrencySensitiveTests {
 @MainActor
 struct SchemaV7MigrationTests {
     @Test func realV7DiskUpgradeKeepsKnowledgeAndAcceptsPageRows() throws {
@@ -64,17 +67,6 @@ struct SchemaV7MigrationTests {
         #expect(!v7Names.contains("KnowledgePageProjection"))
         let added = Set(Schema(versionedSchema: KurnSchemaV8.self).entities.map(\.name)).subtracting(v7Names)
         #expect(added == ["KnowledgePageProjection"])
-    }
-
-    @Test func deleteAllDataRemovesPageRows() throws {
-        let container = TestModelContainer.make()
-        let context = ModelContext(container)
-        context.insert(KnowledgePageProjection(
-            scopeKey: "scope-a", entityID: UUID(), claimDigest: "abc", pageData: Data("{}".utf8)
-        ))
-        try context.save()
-        try LibraryEraser.eraseModels(in: context)
-        #expect(try context.fetchCount(FetchDescriptor<KnowledgePageProjection>()) == 0)
     }
 
     // MARK: - Fixture
@@ -225,4 +217,5 @@ struct SchemaV7MigrationTests {
         ))
         return meeting
     }
+}
 }

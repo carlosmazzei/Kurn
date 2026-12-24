@@ -1,6 +1,6 @@
 //
 //  SchemaV6MigrationTests.swift
-//  KurnTests
+//  KurnSwiftDataTests
 //
 //  V7 (1.6.0) adds the Knowledge Engine's canonical layer. A store written by
 //  the frozen V6 graph — every V6 entity, the canonical harness rows included —
@@ -16,6 +16,9 @@ import SwiftData
 import Testing
 @testable import Kurn
 
+// Frozen schemas share entity names with the live classes, so these never run beside another container:
+// see `SwiftDataConcurrencySensitiveTests`.
+extension SwiftDataConcurrencySensitiveTests {
 @MainActor
 struct SchemaV6MigrationTests {
     private struct Seeded {
@@ -223,4 +226,5 @@ struct SchemaV6MigrationTests {
         ))
         return meeting
     }
+}
 }

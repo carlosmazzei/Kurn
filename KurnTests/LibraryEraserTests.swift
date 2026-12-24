@@ -49,6 +49,17 @@ struct LibraryEraserTests {
         #expect(try context.fetchCount(FetchDescriptor<SmartFolder>()) == 1)
     }
 
+    @Test func deleteAllDataRemovesPageRows() throws {
+        let container = TestModelContainer.make()
+        let context = ModelContext(container)
+        context.insert(KnowledgePageProjection(
+            scopeKey: "scope-a", entityID: UUID(), claimDigest: "abc", pageData: Data("{}".utf8)
+        ))
+        try context.save()
+        try LibraryEraser.eraseModels(in: context)
+        #expect(try context.fetchCount(FetchDescriptor<KnowledgePageProjection>()) == 0)
+    }
+
     @Test func eraseModelsIsSafeToRepeat() throws {
         let container = TestModelContainer.make()
         let context = ModelContext(container)

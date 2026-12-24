@@ -2989,7 +2989,9 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   `KurnSchemaV8Models.swift`, `KurnSchemaV8LibraryModels.swift`, `KurnSchemaV8HarnessModels.swift` and
   `KurnSchemaV8KnowledgeModels.swift`; its stage is custom (`KurnSchemaV9Removal`): before the entity goes
   it deletes every article and every job of the retired `meetingArticle` kind, and `SchemaV8MigrationTests`
-  writes a V8 store with both and opens it through the plan. The next model change means: edit the live
+  writes a V8 store with both and opens it through the plan. Suites that open a frozen schema live in
+  `KurnSwiftDataTests`, serialized: beside a live container SwiftData can mix up two classes of one entity name and end the
+  process. The next model change means: edit the live
   class, add a new schema listing live classes, freeze V9, add the stage, and bump
   `KurnModelGraph.currentSchemaVersion` (which backup metadata records).
 

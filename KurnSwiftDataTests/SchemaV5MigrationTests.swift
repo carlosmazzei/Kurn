@@ -5,6 +5,9 @@ import SwiftData
 import Testing
 @testable import Kurn
 
+// Frozen schemas share entity names with the live classes, so these never run beside another container:
+// see `SwiftDataConcurrencySensitiveTests`.
+extension SwiftDataConcurrencySensitiveTests {
 @MainActor
 struct SchemaV5MigrationTests {
     private func writeV5(_ url: URL, sessionID: UUID, turnID: UUID, artifact: ChatDocumentArtifact) throws -> Data {
@@ -170,4 +173,5 @@ struct SchemaV5MigrationTests {
         #expect(Set(KurnModelGraph.schema.entities.map(\.name)).isSuperset(of: old.entities.map(\.name).filter { $0 != "WikiArticle" }))
         #expect(KurnSchemaV6.versionIdentifier == Schema.Version(1, 5, 0))
     }
+}
 }

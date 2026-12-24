@@ -8,13 +8,19 @@
 //  contained sub-suites, unlike two independent top-level `@Suite(.serialized)`
 //  types, which still run concurrently *with each other*).
 //
-//  Kept as defence in depth, not as a fix for anything currently known to
-//  be broken. Most suites below open a real `ModelContainer`, and a
+//  For most suites this is defence in depth. Most of the suites below open a real `ModelContainer`, and a
 //  container's lifetime is process-wide state; serializing them keeps that
 //  churn from overlapping, which makes any future failure here reproducible
 //  and attributable instead of order-dependent. Scheduling-sensitive actor
 //  gate tests share this isolated process so the general suite cannot starve
 //  their concurrent child tasks; their deadlines and assertions stay intact.
+//
+//  One overlap is known to be broken: a container over a frozen schema beside
+//  one over the live classes. They share entity names, and since V9 removed
+//  `Meeting.wikiArticle` SwiftData can write a live row through a frozen
+//  `Meeting` (`NSUnknownKeyException`, "not key value coding-compliant for the
+//  key wikiArticle"), which ends the process. Every suite that opens a frozen
+//  schema therefore belongs here, never in `KurnTests`.
 //
 //  Historical note, because it cost several days. CI repeatedly crashed
 //  here with:
