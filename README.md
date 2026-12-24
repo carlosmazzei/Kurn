@@ -295,7 +295,9 @@ Knowledge is measured separately, on invented meetings only, in
 [`docs/knowledge-evaluation.md`](docs/knowledge-evaluation.md). Over a generated
 library, Ask answered about four times as many questions fully correctly through
 the Knowledge tools as through the transcript and summary tools, at under half the
-cost per correct answer (two vendors, two seeds, 2026-12-13); exact-name and
+cost per correct answer (two vendors, two seeds, 2026-12-13). Since 2026-12-24
+that knowledge arrives with the transcript search instead of through separate
+tools; the same file has those measurements. Exact-name and
 exact-alias identity links made no false positive in 600 negative pairs. Those
 runs measure retrieval and identity, not extraction accuracy on real speech, and
 ordering is the finding, not a single count.

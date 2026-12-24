@@ -2938,7 +2938,7 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   matching plus semantically-relevant meetings the substring pass missed.
 - **Chat.** `MeetingChatViewModel` + `MeetingChatView` drive an agent conversation
   (`HarnessChatService`, see "Agent harness") whose source tools read transcripts,
-  summaries and attachments (and knowledge, through its own tools) and search with
+  summaries and attachments (compiled knowledge joins the search, see "Knowledge in Ask") and search with
   `SemanticSearchService.hybridSearch` (dense `NLContextualEmbedding` cosine + BM25,
   fused with Reciprocal Rank Fusion). BM25 compares `HybridSearchRanking.terms` (KurnCore, shared with the Knowledge search): accent-folded words plus the first five letters of
   longer ones; common words are kept, since dropping them measured worse. The search tools' `query` description
@@ -4529,9 +4529,20 @@ On a day (evolution), Compare and Contexts (lanes).
   every folded claim and passage stays citable.
 - Not yet: graph performance targets measured on a physical device.
 
-### Knowledge tools for Ask (K5.1)
+### Knowledge in Ask (K5.1)
 
-Ask can read canonical knowledge through read-only tools (`Application/Agent/Tools/ChatKnowledgeTools`):
+**Knowledge joins the transcript search.** `ChatKnowledgeRun.resolve` decides once per run how it reaches compiled knowledge
+(`ChatKnowledgeAccess`). A run that may search a transcript (`.search`, the usual one) gets no knowledge tool and no brief: the first page of
+`search` ends with the compiled facts about what the query names (`ChatKnowledgeFacts`: up to 4 entities found by `KnowledgeSearchIndex`,
+the 8 latest claims of each, oldest first, within 2,000 bytes an entity and 8,000 in all), each with its stated date, modality, meeting
+and the whole turn it rests on (`KnowledgeBrowserRead.citedTurns`, read only with `quotingTurns: true` and timed from the start of the
+meeting like the transcript tools). A turn the page already shows reads `(above)`, a meeting whose transcript the run may not read is
+quoted only in the claim's own words, and a refused or failed read adds one line and never fails the search. `knowledgeSearchPolicy` says
+how to read them. The separate tools were offered beside the search before and made answers worse: 26,000 characters of schemas and a
+policy resent with every request, and claims shown without the reason said next to them (`docs/knowledge-evaluation.md`, 2026-12-24).
+
+**Its own tools remain where there is no transcript to search**: a run whose sources are knowledge only (`.tools`, below) and a library past 16
+meetings (`.library`, K8.4). The knowledge-only run reads canonical knowledge through read-only tools (`Application/Agent/Tools/ChatKnowledgeTools`):
 `search_knowledge`, `get_entity` (an entity's page), `get_timeline` (claims by stated time, undated last),
 `get_evidence` (one cited passage, and the whole turn when the quote is only part of it) and the structure tools of `ChatKnowledgeTools+Structure`: `resolve_entity`,
 `get_graph`, `compare_state`, `list_open_actions`, `list_contexts` and `get_context`. They read through `ChatKnowledgeSource`, the same authorized,
@@ -4541,7 +4552,7 @@ item with the IDs the model passes back, vocabulary raw values (modality, polari
 state, stated validity), each name and quote clipped to one line, a `page:` line and a final `revision:` line.
 
 - **Sending knowledge to the model that answers is `answerSynthesis`** under the default-deny policy
-  (ADR-008). `ChatKnowledgeGate` offers the tools only when the feature is on, the source controls allow
+  (ADR-008). `ChatKnowledgeGate` offers knowledge, in either form, only when the feature is on, the source controls allow
   1–16 of the run's meetings, and `KnowledgePolicyEvaluator` allows the operation for the run's provider: for a
   cloud provider the policy must name it, cover the sources' classification and have the person's consent.
   `ChatKnowledgeSource(coordinator:)` reads that consent from the provider's on-request grant in the
@@ -4598,7 +4609,7 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   classification, and carries no names or quotes. The counts say how much the latest compilation read, not how
   accurate it was; the description tells the model to check it before saying something was not discussed.
 - **Knowledge is a chat source part (K5.3)**: `ChatSourcePart.knowledge` is in `ChatSourceScope.defaultParts`, and
-  `HarnessChatService` offers the knowledge tools only for meetings whose effective parts select it, before
+  `ChatKnowledgeRun` considers only meetings whose effective parts select it, before
   `ChatKnowledgeGate` authorizes them; the part is removed with the feature off (`effectiveScope(knowledgeEnabled:)`)
   and hidden from `ChatSourceSheet`. It is never a readable part of the source tools. A scope saved without the
   `knowledgeSelectable` marker (before K5.3) gains it wherever parts were selected, so old chats keep offering
@@ -4608,7 +4619,7 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   each summarizes), labelled as not evidence, or says the page has none. `trace_influence` (KurnKnowledge `KnowledgeInfluenceTrace`) lists, in stated order, every claim about
   or naming an entity, the earlier claims on the same subject and predicate each replaces, its meeting, speakers and
   evidence IDs.
-- **Knowledge-first query policy (K5.2)**: when a run offers the knowledge tools, `HarnessChatService.system(knowledge:)`
+- **Knowledge-first query policy (K5.2)**: when a run offers these tools, `HarnessChatService.system(knowledge:)`
   adds a `knowledge_policy` section last, where a patch adding or removing it replays it
   (`HarnessChatService.knowledgePolicy`): query knowledge first, keep modality/negation, cite through evidence, call
   `get_coverage` for the meetings it answers from and use the offered source tools for meetings not compiled, stale,
@@ -4616,7 +4627,7 @@ state, stated validity), each name and quote clipped to one line, a `page:` line
   transcript before it is called missing, and only without transcript tools reported as absent from the compiled knowledge; the transcript wins a disagreement. K7.6 adds routing by question kind to the same section: local → `resolve_entity` + `get_context_pack`; temporal → `get_context_pack` with `at`, `compare_state`, `get_timeline`, `trace_influence`, `as_of`; open work → `list_open_actions`; links → `get_graph`; global → communities; verbatim wording or gaps → transcript tools. Automatic redirects for non-person kinds stay off: nothing enables them before the K0.4 holdout meets the auto-merge precision target, so every link is still a human review decision.
 - **Knowledge egress (K6.1)**: the `knowledge-network` rule in `Tools/check_static_policy.py` rejects `URLSession`,
   `URLRequest`, `LLMHTTP`, `ProviderHTTPTransport`, `NWConnection` and CloudKit/iCloud key-value stores in Knowledge
-  code (`Application/Knowledge/`, `ChatKnowledgeTools*`, `Views/Knowledge/`, KurnCore
+  code (`Application/Knowledge/`, `Application/Agent/ChatKnowledge*` and its tools, `Views/Knowledge/`, KurnCore
   `Knowledge/`); its only egress is the provider call admitted by the policy and the consent ledger.
 - **Knowledge export (K6.2)**: `KnowledgeCompilationCoordinator.exportKnowledge` authorizes `.export` before the
   browser read and again with the read's classifications, then encodes KurnKnowledge `KnowledgeExportBundle` (format

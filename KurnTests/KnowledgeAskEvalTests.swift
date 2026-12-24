@@ -494,7 +494,7 @@ struct KnowledgeAskEvalTests {
         let library = try KnowledgeAskEvalLibrary(fixture)
         let runner = KnowledgeAskEvalRunner(model: ChatAgentModel(), judge: ChatAgentModel())
         let expectations: [(KnowledgeAskEvalRunner.Variant, readsSources: Bool, readsKnowledge: Bool)] = [
-            (.sources, true, false), (.knowledge, false, true), (.combined, true, true),
+            (.sources, true, false), (.knowledge, false, true), (.combined, true, false),
         ]
         for (variant, readsSources, readsKnowledge) in expectations {
             let scope = try #require(KnowledgeAskEvalRunner.scope(for: variant, meetings: fixture.meetingIDs))
@@ -504,6 +504,8 @@ struct KnowledgeAskEvalTests {
             let names = Set(run.tools.map(\.spec.name))
             #expect(names.contains("read_transcript") == readsSources, "\(variant.rawValue): transcript tool")
             #expect(names.contains("search_knowledge") == readsKnowledge, "\(variant.rawValue): knowledge tool")
+            // With transcripts to search, knowledge arrives with the search instead of through tools of its own.
+            #expect(run.system.text.contains(HarnessChatService.knowledgeSearchPolicy) == (variant == .combined))
             #expect(names.contains("create_document"), "\(variant.rawValue): the document tools the chat always has")
         }
     }

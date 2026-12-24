@@ -8,6 +8,7 @@ class KnowledgeEgressTests(unittest.TestCase):
         rule = RULES_BY_NAME["knowledge-network"]
         for path in ("Kurn/Application/Knowledge/KnowledgeStore.swift",
                      "Kurn/Application/Agent/Tools/ChatKnowledgeTools.swift",
+                     "Kurn/Application/Agent/ChatKnowledgeRun.swift",
                      "Kurn/Views/Knowledge/KnowledgeGraphView.swift",
                      "Kurn/Views/Knowledge/MeetingKnowledgeView.swift",
                      "Packages/KurnKnowledge/Sources/KurnKnowledge/KnowledgePolicy.swift"):

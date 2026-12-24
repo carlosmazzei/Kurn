@@ -20,6 +20,32 @@ Add a run here when it changes a decision; a partial or failed dispatch is not w
 produced by a different generator version (`GENERATOR_VERSION` in the corpus ID) or a different judge
 are not comparable and say so.
 
+## 2026-12-24 — Knowledge that arrives with the transcript search (local run)
+
+A chat that can search transcripts no longer gets the separate knowledge tools: `search` ends its first page with the compiled facts about
+what the query names. Same models and golden claims as the entry below, one run each; the two rows of the short series marked "before" are
+that entry's.
+
+| Short series, 255 questions | Correct | Correct and cited | Tool calls | Input tokens | Cost |
+| --- | --- | --- | --- | --- | --- |
+| `sources` | 226 (89%) | 207 | 2.5 | 17,299 | $5.10 |
+| `knowledge_plus_sources`, before | 209 (82%) | 190 | 2.9 | 41,916 | $6.69 |
+| `knowledge_plus_sources`, now | 237 (93%) | 228 | 1.7 | 18,270 | $4.98 |
+
+| Eight long series (about an hour or more a meeting), 100 questions | Correct | Correct and cited | Tool calls | Input tokens | Cost |
+| --- | --- | --- | --- | --- | --- |
+| `sources` | 94 | 79 | 3.1 | 29,733 | $4.33 |
+| `knowledge_plus_sources`, now | 99 | 94 | 2.0 | 25,815 | $3.83 |
+
+What holds: against the old tools, 38 questions only the new form got right and 10 only the old one (p = 0.0001); against `sources`,
+answers right *with a citation that leads to the evidence*, 33 v 12 (p = 0.003) on the short series and 15 v 0 (p < 0.001) on the long
+ones. What is not established: being merely right more often than `sources` (19 v 8, p = 0.05; 5 v 0, p = 0.06).
+
+The design was tuned on half of the short questions; the other half scored 117 v 111 of 127. Limits: golden claims, so what extraction
+misses is not in these figures; on long meetings the judge reads the excerpts the claims rest on, so a false statement about the rest can
+pass; costs are priced from tokens, and time per answer was not measured. The runs predate a fix that keeps a fact's "(above)" from
+pointing at a passage cut from an overflowing page. Lists are the one kind where the old tools stayed ahead (8 v 7 of 10).
+
 ## 2026-12-23 — All 255 written questions, with and without Knowledge (local run)
 
 `Tools/evaluation/ask_local` at the state of the entry below: the eight short series, `claude-sonnet-5-5` answering, `claude-opus-5-6`

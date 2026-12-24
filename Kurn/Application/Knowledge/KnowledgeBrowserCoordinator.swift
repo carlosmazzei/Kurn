@@ -4,9 +4,10 @@ import KurnKnowledge
 
 extension KnowledgeCompilationCoordinator {
     func readKnowledgeBrowser(meetingIDs: Set<UUID>, selection: KnowledgeEvidenceSelection? = nil,
-                              entityID: UUID? = nil) async throws -> KnowledgeBrowserRead {
+                              entityID: UUID? = nil, quotingTurns: Bool = false) async throws -> KnowledgeBrowserRead {
         let store = await jobQueue.writer()
-        return try await store.browserRead(meetingIDs: meetingIDs, selection: selection, entityID: entityID, authorization: { [weak self] in
+        return try await store.browserRead(meetingIDs: meetingIDs, selection: selection, entityID: entityID,
+                                           quotingTurns: quotingTurns, authorization: { [weak self] in
             guard let self else {
                 return KnowledgeSourceAuthorization(featureEnabled: false, meetingIDs: [], policies: [], sourceClassifications: [])
             }

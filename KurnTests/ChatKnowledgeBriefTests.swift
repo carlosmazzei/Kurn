@@ -116,23 +116,23 @@ struct ChatKnowledgeBriefTests {
 
     @Test func theSectionFollowsThePolicyAndOnlyWhenKnowledgeIsOffered() throws {
         let locale = Locale(identifier: "en_US")
-        let with = try HarnessChatService.system(artifacts: [], knowledge: true, brief: "Knowledge brief: one.", now: now,
+        let with = try HarnessChatService.system(artifacts: [], knowledge: .tools, brief: "Knowledge brief: one.", now: now,
                                                  timeZone: .gmt, locale: locale)
         #expect(with.sections.map(\.name) == ["instructions", "user_context", "documents", "knowledge_policy", "knowledge_brief"])
         #expect(with.sections[4].text == "Knowledge brief: one.")
         // No knowledge tools, no brief: it would describe tools the model does not have.
-        let without = try HarnessChatService.system(artifacts: [], knowledge: false, brief: "Knowledge brief: one.", now: now,
+        let without = try HarnessChatService.system(artifacts: [], knowledge: .none, brief: "Knowledge brief: one.", now: now,
                                                     timeZone: .gmt, locale: locale)
         #expect(!without.sections.map(\.name).contains("knowledge_brief"))
         // A run with knowledge but no brief keeps the previous prompt exactly.
-        let plain = try HarnessChatService.system(artifacts: [], knowledge: true, now: now, timeZone: .gmt, locale: locale)
+        let plain = try HarnessChatService.system(artifacts: [], knowledge: .tools, now: now, timeZone: .gmt, locale: locale)
         #expect(plain.sections.map(\.name) == ["instructions", "user_context", "documents", "knowledge_policy"])
     }
 
     @Test func aChangedBriefPatchesOnlyItsOwnSectionSoTheStablePrefixKeepsItsCache() throws {
         let locale = Locale(identifier: "en_US")
         func prompt(_ brief: String?) throws -> AgentSystemPrompt {
-            try HarnessChatService.system(artifacts: [], knowledge: true, brief: brief, now: now, timeZone: .gmt, locale: locale)
+            try HarnessChatService.system(artifacts: [], knowledge: .tools, brief: brief, now: now, timeZone: .gmt, locale: locale)
         }
         let first = try prompt("Knowledge brief: revision 1."), second = try prompt("Knowledge brief: revision 2.")
         #expect(first.patch(to: second).changes.map(\.name) == ["knowledge_brief"])
