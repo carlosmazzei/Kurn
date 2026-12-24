@@ -268,6 +268,7 @@ struct MeetingDetailView: View {
                 bitRate: settings.capture.audioQuality.bitRate
             )
             .errorAlert($attachments.error)
+            .errorAlert($audioImport.error)
             .sheet(item: $shareScope) { scope in
                 MeetingShareSelectionView(meeting: meeting, preselectedSummary: selectedSummary, scope: scope) { urls in
                     shareItem = ShareItem(urls: urls)
