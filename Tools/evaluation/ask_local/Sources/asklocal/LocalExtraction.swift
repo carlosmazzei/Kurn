@@ -1,7 +1,6 @@
 import AgentHarness
 import Foundation
 import KurnCore
-import KurnProviders
 import LineModel
 @testable import Kurn
 
@@ -16,7 +15,7 @@ struct LineLLM: LLMProvider {
     func chat(systemPrompt: String, messages: [ChatMessage], options: TextGenerationOptions) async throws -> String {
         try write(.object([
             "system": .string(systemPrompt), "user": .string(messages.map(\.content).joined(separator: "\n\n")),
-            "maxOutputTokens": .number(Double(min(options.maxOutputTokens, AnthropicTextRequest.nonStreamingMaxOutputTokens))),
+            "maxOutputTokens": .number(Double(options.maxOutputTokens)),
         ]))
         struct Reply: Decodable { let text: String?, truncated: Bool?, input: Int?, output: Int? }
         guard let line = readLine() else { throw CancellationError() }

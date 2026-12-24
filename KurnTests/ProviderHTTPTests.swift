@@ -628,7 +628,7 @@ struct ProviderHTTPTests {
         Data((payloads.map { "data: \($0)\n\n" }.joined() + "data: [DONE]\n\n").utf8)
     }
 
-    // Streaming transport failures, exercised through `streamSummary` (the only streamed text route).
+    // Streaming transport failures, exercised through `streamSummary`.
 
     @Test func streamedEmptyResponseThrows() async {
         MockURLProtocol.enqueue([
