@@ -13,43 +13,54 @@ import XCTest
 
 final class LibraryFlowUITests: FlowUITestCase {
 
-    func testActiveFilterCanBeSavedAndClearedFromTheList() {
-        let filters = app.buttons["meetings.filters.inline"]
+    func testActiveFilterCanBeSavedAndClearedFromTheFiltersSheet() {
+        let actions = app.buttons["meetings.actions"]
+        let menuFilters = app.buttons["meetings.filters"]
         let withSummary = app.buttons["With summary"]
         let show = app.buttons["filter.apply"]
         let showSidebar = app.buttons["meetings.library.show_sidebar"]
         let inbox = app.buttons["library.bucket.inbox"]
-        XCTAssertTrue(filters.waitForExistence(timeout: 10))
+        XCTAssertTrue(actions.waitForExistence(timeout: 10))
         if showSidebar.exists {
             showSidebar.tap()
             XCTAssertTrue(waitUntil(inbox, "hittable == true"))
         }
-        XCTAssertTrue(tap(filters, until: show))
+        XCTAssertTrue(tap(actions, until: menuFilters))
+        XCTAssertTrue(tap(menuFilters, until: show))
         XCTAssertTrue(scrollUntilExists(withSummary))
         scrollIntoSafeArea(withSummary)
         withSummary.tap()
         show.tap()
 
-        let summary = app.staticTexts["meetings.filters.summary"]
-        XCTAssertTrue(summary.waitForExistence(timeout: 5))
-        XCTAssertEqual(summary.label, "With summary")
+        // The menu button carries the number of active rules.
+        XCTAssertTrue(waitUntil(actions, "value == '1'"))
         let noSummary = app.buttons["No summary"]
         noSummary.tap()
         XCTAssertTrue(app.staticTexts["No meetings match"].waitForExistence(timeout: 5))
 
+        XCTAssertTrue(tap(actions, until: menuFilters))
+        XCTAssertTrue(tap(menuFilters, until: show))
+        let save = app.buttons["Save as Smart Folder"]
+        XCTAssertTrue(scrollUntilExists(save))
+        scrollIntoSafeArea(save)
         let name = app.textFields["smart_folder.save.name"]
-        XCTAssertTrue(tap(app.buttons["meetings.filters.save"], until: name))
-        XCTAssertTrue(app.staticTexts["Smart folders save the rules from Filters. Search, quick filters, folders and sort apply to the current list."].exists)
+        XCTAssertTrue(tap(save, until: name))
         name.tap()
         name.typeText("With decisions")
         app.buttons["smart_folder.save.confirm"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["meetings.filters.saved"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(noSummary.isSelected, "Saving the structured rules keeps the current quick filter")
 
-        let card = app.buttons["meetingCard"].firstMatch
-        XCTAssertTrue(tap(app.buttons["meetings.filters.clear"], until: card))
-        XCTAssertTrue(app.buttons["All"].isSelected)
-        XCTAssertFalse(summary.exists)
+        XCTAssertTrue(tap(actions, until: menuFilters))
+        XCTAssertTrue(tap(menuFilters, until: show))
+        let clear = app.buttons["Clear all filters"]
+        XCTAssertTrue(scrollUntilExists(clear))
+        scrollIntoSafeArea(clear)
+        clear.tap()
+        show.tap()
+        XCTAssertTrue(waitUntil(actions, "value == ''"))
+        app.buttons["All"].tap()
+        XCTAssertTrue(app.buttons["meetingCard"].firstMatch.waitForExistence(timeout: 5))
 
         let library = app.buttons["meetings.library"]
         let saved = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "With decisions")).firstMatch
@@ -78,6 +89,14 @@ final class LibraryFlowUITests: FlowUITestCase {
         XCTAssertTrue(waitUntil(inbox, "hittable == true"))
         inbox.tap()
 
+        // Sort first: while the search field is active the system hides the list options menu.
+        let actions = app.buttons["meetings.actions"]
+        let sort = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Sort")).firstMatch
+        let longest = app.buttons["Longest first"]
+        XCTAssertTrue(tap(actions, until: sort))
+        XCTAssertTrue(tap(sort, until: longest))
+        longest.tap()
+
         let search = app.searchFields["Search meetings"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
@@ -90,11 +109,6 @@ final class LibraryFlowUITests: FlowUITestCase {
 
         search.tap()
         search.typeText("Planning session\n")
-        let sort = app.buttons["meetings.sort.inline"]
-        let longest = app.buttons["Longest first"]
-        XCTAssertTrue(tap(sort, until: longest))
-        longest.tap()
-        XCTAssertTrue(waitUntil(sort, "label CONTAINS 'Longest first'"))
 
         let row = app.buttons.matching(identifier: "meetingCard")
             .matching(NSPredicate(format: "label BEGINSWITH %@", "Planning session 14")).firstMatch
@@ -125,10 +139,6 @@ final class LibraryFlowUITests: FlowUITestCase {
             XCTAssertTrue(inbox.isSelected)
             XCTAssertTrue(row.isHittable)
         }
-        for _ in 0..<12 where !sort.isHittable { app.swipeDown() }
-        XCTAssertTrue(sort.isHittable)
-        XCTAssertGreaterThan(sort.frame.width, 80, "The sort label should have room beside its icon")
-        XCTAssertTrue(sort.label.contains("Longest first"))
     }
 
     // MARK: - Tags
