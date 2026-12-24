@@ -294,8 +294,7 @@ final class ReadAloudController: NSObject {
 
     private func activateAudioSession() async throws {
         do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-            try await AudioSessionActivation.setActive(true)
+            try await AudioSessionActivation.activateSpokenAudio()
             holdsAudioSession = true
         } catch {
             throw AppError.audioError(error.localizedDescription)

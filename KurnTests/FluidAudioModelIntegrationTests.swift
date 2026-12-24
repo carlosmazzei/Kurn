@@ -143,6 +143,7 @@ struct FluidAudioModelIntegrationTests {
             harness.controller.confirmFluidAudioModel(settings: harness.settings)
             #expect(harness.script.calls.isEmpty)
             #expect(!harness.controller.showingFluidAudioModelConsent)
+            #expect(harness.controller.downloadOutcome == nil)
             harness.script.fail(with: AppError.networkPolicyRestricted)
             harness.controller.selectFluidAudioASRModel(.phonon2, settings: harness.settings)
             harness.controller.confirmFluidAudioModel(settings: harness.settings)
@@ -150,7 +151,8 @@ struct FluidAudioModelIntegrationTests {
             #expect(harness.settings.pipeline.fluidAudioASRModel == .parakeetV3)
             #expect(harness.settings.pipeline.fluidAudioASRModelConsents.isEmpty)
             #expect(harness.controller.pendingFluidAudioSelection == nil)
-            guard case .networkPolicyRestricted = harness.controller.error else {
+            #expect(harness.controller.downloadOutcome?.state == .failed(code: "network_policy_restricted"))
+            guard case .networkPolicyRestricted = harness.controller.downloadFailure else {
                 Issue.record("expected policy error")
                 return
             }

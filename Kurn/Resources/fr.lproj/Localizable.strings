@@ -226,7 +226,7 @@
 "recorder.storage_unknown" = "Impossible de vérifier l’espace disponible. L’enregistrement continuera ; surveillez le stockage de l’appareil.";
 "recorder.storage_low" = "Durée d’enregistrement restante estimée : %@. Libérez de l’espace ou arrêtez pour conserver l’enregistrement.";
 "recorder.partial_saved" = "Un enregistrement partiel a été sauvegardé après un échec de capture audio. Vérifiez l’espace disponible avant de recommencer.";
-"recorder.partial_saved.recoverable" = "L'enregistrement s'est arrêté avant d'être fermé correctement, mais l'audio a été conservé. Ouvrez Réglages › Santé et récupération pour le récupérer.";
+"recorder.partial_saved.recoverable" = "L’enregistrement n’a pas pu être finalisé. Essayez de le récupérer dans Audio.";
 "recorder.recovery_failed" = "L’enregistrement est toujours indisponible. L’audio a été conservé afin de réessayer la récupération.";
 "recorder.title" = "Nouvel Enregistrement";
 "recorder.discard" = "Supprimer";
@@ -257,7 +257,7 @@
 "photo.delete.confirm" = "Supprimer cette photo ?";
 "photo.delete.message" = "Son texte reconnu et toute référence dans le résumé seront également supprimés.";
 "recorder.permission.title" = "Kurn a besoin du micro";
-"recorder.permission.message" = "Autorisez l’accès au micro dans les Réglages de l’iPhone pour enregistrer des réunions.";
+"recorder.permission.message" = "Autorisez l’accès au micro dans Réglages, puis revenez et touchez Réessayer.";
 "recorder.live_listening" = "Écoute…";
 "recorder.live_loading" = "Préparation de la transcription en direct…";
 "recorder.live_unavailable" = "Transcription en direct indisponible.";
@@ -270,6 +270,7 @@
 "recorder.mic.headset" = "Casque";
 "recorder.mic.usb" = "Microphone USB";
 "recorder.mini.paused" = "En pause";
+"recorder.mini.stopped" = "Enregistrement arrêté";
 "recorder.mini.accessibility_label" = "%1$@, %2$@, %3$@";
 "recorder.mini.hint" = "Ouvre l’enregistreur.";
 "detail.recording_in_progress" = "Enregistrement en cours…";
@@ -281,6 +282,7 @@
 "meeting.default_title" = "Réunion – %@";
 "meetings.record" = "Enregistrer";
 "meetings.search" = "Rechercher des réunions";
+"meetings.search.clear" = "Effacer la recherche";
 "filter.all" = "Toutes";
 "filter.today" = "Aujourd'hui";
 "filter.this_week" = "Cette semaine";
@@ -364,7 +366,9 @@
 "smart_folder.title" = "Dossiers intelligents";
 "smart_folder.name" = "Nom du dossier intelligent";
 "smart_folder.save" = "Enregistrer comme Dossier Intelligent";
+"smart_folder.save_scope" = "Les dossiers intelligents enregistrent les règles de Filtres. La recherche, les filtres rapides, le dossier et le tri s’appliquent à la liste actuelle.";
 "smart_folder.save_error" = "Impossible d'enregistrer le dossier intelligent.";
+"smart_folder.saved" = "Dossier intelligent « %@ » enregistré.";
 "settings.auto_tagging" = "Étiquetage automatique";
 "settings.auto_tagging_footer" = "Suggérer des tags après la transcription à l'aide du fournisseur d'IA configuré.";
 "tag.auto_suggest" = "Suggérer des tags";
@@ -424,10 +428,10 @@
 "phase.knowledge.publishing" = "Publication";
 "detail.knowledge.update" = "Mettre à jour les Connaissances";
 "detail.knowledge.updating" = "Connaissances · mise à jour…";
-"knowledge.updated.fact.one" = "%d nouveau fait";
-"knowledge.updated.fact.other" = "%d nouveaux faits";
-"knowledge.updated_empty" = "Aucun nouveau fait — le modèle n’a trouvé aucune affirmation";
-"knowledge.updated_none" = "Aucun nouveau fait";
+"knowledge.updated.fact.one" = "%d fait publié";
+"knowledge.updated.fact.other" = "%d faits publiés";
+"knowledge.updated_empty" = "Aucun fait trouvé dans cette transcription.";
+"knowledge.updated_none" = "Aucun fait publié.";
 "knowledge.updated_rejected" = "Sortie rejetée par le contrôle d’intégrité";
 
 /* Formulaire de réunion */
@@ -810,7 +814,6 @@
 "error.wiki_deferred.recording" = "La mise à jour des Connaissances attend la fin de l'enregistrement en cours.";
 "error.wiki_deferred.no_transcript" = "Il n'y a pas encore de transcription dont extraire des connaissances.";
 "error.wiki_deferred.last_attempt_failed" = "La dernière tentative a échoué.";
-"knowledge.last_attempt_failed" = "Dernière tentative échouée : %@";
 "error.title_generation" = "Impossible de générer le titre de la réunion : %@";
 "error.embedding_no_model" = "Aucun modèle d'embedding sur l'appareil n'est disponible pour cet appareil.";
 "error.embedding_no_assets" = "Impossible de télécharger le modèle de langue sur l'appareil.";
@@ -1002,7 +1005,7 @@
 "meetings.selection.deselect_all" = "Tout désélectionner";
 "meetings.selection.export" = "Exporter";
 "meetings.bulk_delete.confirm" = "Supprimer les réunions sélectionnées (%d) ?";
-"meetings.bulk_delete.message" = "Leurs enregistrements, transcriptions, résumés et pièces jointes seront définitivement supprimés.";
+"meetings.bulk_delete.message" = "Les enregistrements, photos, transcriptions, résumés, pièces jointes et conversations de ces réunions seront définitivement supprimés.";
 "bulk_export.title" = "Exporter les réunions";
 "bulk_export.include" = "Inclure";
 "bulk_export.availability" = "Réunions avec du contenu à exporter : %d sur %d.";
@@ -1012,6 +1015,14 @@
 "bulk_export.grouping.per_meeting.detail" = "Chaque réunion devient un fichier, nommé d’après sa date et son titre — une note par réunion dans Obsidian.";
 "bulk_export.grouping.single.detail" = "Toutes les réunions dans un seul fichier, chacune sous son propre titre avec son résumé et sa transcription.";
 "bulk_export.combined_title" = "Réunions (%d)";
+"bulk_export.prepare" = "Préparer les fichiers";
+"bulk_export.ready_count" = "Fichiers prêts : %d";
+"bulk_export.failed_count" = "Fichiers non préparés : %d";
+"bulk_export.retry_failed" = "Réessayer les fichiers en échec";
+"bulk_export.write_failed" = "Impossible d’écrire le fichier.";
+"bulk_export.storage_full" = "Libérez de l’espace de stockage, puis réessayez.";
+"bulk_export.change_options" = "Modifier les options d’exportation";
+"bulk_export.cancelled" = "La préparation des fichiers a été arrêtée.";
 
 /* Chat sources, agent steps and artifacts */
 "chat.sources.title" = "Sources";
@@ -1425,7 +1436,8 @@
 "knowledge.browser.export_failed" = "Impossible d’exporter les Connaissances";
 "knowledge.browser.narrative" = "Notes";
 "knowledge.browser.narrative_note" = "Généré à partir des faits ci-dessous ; vérifiez-les avant de vous y fier.";
-"knowledge.browser.narrative_sources" = "Basé sur %d faits";
+"knowledge.browser.narrative_sources.one" = "Basé sur %d fait";
+"knowledge.browser.narrative_sources.other" = "Basé sur %d faits";
 "knowledge.browser.ask_entity" = "Demander à propos de cette page";
 "knowledge.browser.ask_draft" = "Que savons-nous de %@ ?";
 "knowledge.browser.page" = "Section de la page";
@@ -1747,8 +1759,8 @@
 "privacy.cloud.audio" = "Envoi audio";
 
 /* G1 destructive action confirmations */
-"detail.attachments.delete_confirm.title" = "Supprimer le document ?";
-"detail.attachments.delete_confirm.message" = "« %@ » sera définitivement supprimé de cette réunion.";
+"detail.attachments.delete_confirm.action" = "Supprimer le PDF";
+"detail.attachments.delete_confirm.loss" = "La copie jointe et son texte extrait seront retirés de la réunion.";
 "settings.semantic_clear_confirm.title" = "Effacer l’index de recherche sémantique ?";
 "settings.semantic_clear_confirm.message" = "L’index local de recherche sémantique sera supprimé. Vous pouvez le reconstruire sur cet appareil à tout moment sans supprimer vos réunions.";
 /* Folder icon accessibility labels */
@@ -1772,9 +1784,10 @@
 "folder.icon.tag" = "Étiquette";
 "meetings.empty.record_first" = "Enregistrez votre première réunion";
 "meetings.empty.filtered.title" = "Aucune réunion ne correspond";
+"meetings.empty.scope" = "Aucune réunion dans cette vue";
 "meetings.empty.filtered.subtitle" = "Modifiez les filtres ou les options ci-dessus.";
 "meetings.delete.confirm_titled" = "Supprimer « %@ » ?";
-"meetings.delete.message" = "L'enregistrement, la transcription et les résumés de cette réunion seront effacés de cet appareil.";
+"meetings.delete.message" = "Les enregistrements, photos, transcriptions, résumés, pièces jointes et conversations de cette réunion seront définitivement supprimés.";
 "meetings.bulk_delete.action" = "Supprimer %d";
 "meetings.quick.all" = "Toutes";
 "meetings.quick.favorites" = "Favorites";
@@ -1833,7 +1846,8 @@
 "detail.recording.actions" = "Actions de l'enregistrement";
 "detail.recording.delete" = "Supprimer l'enregistrement";
 "detail.recording.delete_confirm.title" = "Supprimer cet enregistrement ?";
-"detail.recording.delete_confirm.message" = "Son audio et sa transcription seront effacés. Les résumés déjà rédigés sont conservés.";
+"detail.recording.delete_confirm.message" = "L’audio, la transcription et les photos de cet enregistrement seront définitivement supprimés. Les résumés existants seront conservés.";
+"detail.recording.delete_confirm.numbered" = "Supprimer l’enregistrement %d ?";
 "detail.recording.add" = "Ajouter un enregistrement";
 "detail.attachments.reading" = "Lecture de « %@ »…";
 "detail.read_aloud.title" = "Lecture du résumé";
@@ -2026,12 +2040,14 @@
 "tag.search_or_create" = "Rechercher ou créer un tag";
 "attach.recent" = "Récentes";
 "folder.name_section" = "Nom";
-"recorder.discard.confirm.title" = "Supprimer cet enregistrement ?";
-"recorder.discard.confirm.message" = "L’audio enregistré jusqu’ici sera effacé de l’appareil. Arrêter, au contraire, le conserve.";
+"recorder.discard.confirm.named" = "Supprimer l’enregistrement de « %@ » ?";
+"recorder.discard.confirm.message" = "L’audio et les photos déjà capturés seront supprimés. Arrêtez l’enregistrement pour les conserver.";
 "recorder.discard.confirm.keep" = "Continuer l’enregistrement";
 "recorder.mic.builtin_forced_hint" = "L’option Toujours utiliser le micro de l’iPhone est activée dans Réglages";
 "knowledge.update.title" = "Mise à jour des Connaissances";
 "knowledge.update.failed_title" = "La mise à jour des Connaissances a échoué";
+"knowledge.update.stopped" = "Mise à jour des connaissances arrêtée";
+"knowledge.update.blocked" = "Mise à jour des connaissances bloquée";
 "knowledge.updated.discarded.one" = "%d écarté";
 "knowledge.updated.discarded.other" = "%d écartés";
 
@@ -2059,6 +2075,9 @@
 "operation.outcome.failed" = "Non terminé";
 "operation.outcome.not_run" = "Non mis à jour";
 "operation.outcome.cancelled" = "Arrêté";
+"operation.outcome.succeeded.model_download" = "Modèle prêt";
+"operation.outcome.failed.model_download" = "Échec du téléchargement du modèle";
+"operation.outcome.cancelled.model_download" = "Téléchargement annulé";
 "operation.outcome.dismiss" = "Fermer";
 
 /* OF2: batch results */

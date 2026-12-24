@@ -11,12 +11,14 @@
 import SwiftData
 import SwiftUI
 
-/// Floating capsule at the bottom of every detail tab — one button that
-/// opens `MeetingAskSheet`.
-struct MeetingAskBar: View {
+/// Floating Ask action shared by meeting detail and Knowledge pages.
+struct AskBar: View {
+    var prompt = NSLocalizedString("detail.ask.placeholder", comment: "Ask about this meeting")
+    var accessibilityID = "detail.ask"
     let action: () -> Void
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Button(action: action) {
@@ -24,10 +26,10 @@ struct MeetingAskBar: View {
                 Image(systemName: "sparkles")
                     .foregroundStyle(Theme.textSecondary)
                     .accessibilityHidden(true)
-                Text(NSLocalizedString("detail.ask.placeholder", comment: "Ask about this meeting"))
+                Text(dynamicTypeSize.isAccessibilitySize ? NSLocalizedString("chat.ask.title", comment: "Ask") : prompt)
                     .font(Theme.body)
                     .foregroundStyle(Theme.textSecondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.up")
                     .font(.system(size: 15, weight: .bold))
@@ -38,7 +40,8 @@ struct MeetingAskBar: View {
             }
             .padding(.leading, 16)
             .padding(.trailing, 7)
-            .frame(height: 52)
+            .padding(.vertical, 7)
+            .frame(minHeight: 52)
             .frame(maxWidth: .infinity)
             .background {
                 if reduceTransparency {
@@ -52,8 +55,8 @@ struct MeetingAskBar: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("detail.ask")
-        .accessibilityLabel(NSLocalizedString("detail.ask.placeholder", comment: "Ask about this meeting"))
+        .accessibilityIdentifier(accessibilityID)
+        .accessibilityLabel(prompt)
         .padding(.horizontal, 14)
         .padding(.bottom, 6)
     }
@@ -63,6 +66,7 @@ struct MeetingAskBar: View {
 struct MeetingAskSheet: View {
     /// The meeting to ask about; `nil` asks across the whole library.
     let meeting: Meeting?
+    var returnsToLibrary = false
     /// Per-meeting scope only: taps a cited `[m:ss]` to seek the transcript.
     var onJumpToTime: ((TimeInterval) -> Void)?
 
@@ -86,9 +90,7 @@ struct MeetingAskSheet: View {
             .navigationTitle(NSLocalizedString("chat.ask.title", comment: "Ask"))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
-                }
+                LibraryDestinationExit(returnsToLibrary: returnsToLibrary) { dismiss() }
             }
         }
         .hostsRecordingMiniBarInSheet()

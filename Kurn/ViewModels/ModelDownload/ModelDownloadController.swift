@@ -22,14 +22,18 @@ import KurnCore
 @MainActor
 @Observable
 final class ModelDownloadController {
+    nonisolated static let operationName = "model_download"
 
-    /// Which FluidAudio model set is currently downloading (`nil` when idle), so
+    /// Which model set is currently downloading (`nil` when idle), so
     /// toggles/pickers can't be re-triggered mid-download and the matching
     /// section can surface a progress indicator.
     var downloadingModel: ModelSet?
 
     /// Byte-level progress and current FluidAudio download phase.
     var downloadProgress: ModelDownloadStatus?
+    private(set) var downloadOutcome: OperationOutcome?
+    private(set) var downloadOutcomeModel: ModelSet?
+    private(set) var downloadFailure: AppError?
 
     /// Downloaded model entries, refreshed when Storage appears and after any
     /// download or deletion.
@@ -38,9 +42,7 @@ final class ModelDownloadController {
     /// Model entry awaiting a delete confirmation, if any.
     var pendingModelDeletion: ModelStore.InstalledModel?
 
-    /// Surfaced only if a consented download actually fails — the consent flags
-    /// themselves are set after success, so a failure leaves the feature off and
-    /// the consent dialog available to retry.
+    /// Validation errors from choosing a model or engine.
     var error: AppError?
 
     // MARK: - Consent dialogs
@@ -97,6 +99,7 @@ final class ModelDownloadController {
     ) async throws -> Void
 
     private let downloader: Downloader
+    private let recordsInstallation: Bool
     private let isWhisperCppInstalled: (WhisperCppModel) -> Bool
     let isFluidAudioASRInstalled: (FluidAudioASRModel) -> Bool
     let isFluidAudioDiarizationInstalled: (FluidAudioDiarizationModel) -> Bool
@@ -104,16 +107,18 @@ final class ModelDownloadController {
     let isAutomaticFluidAudioLiveInstalled: () -> Bool
 
     init(
-        downloader: @escaping Downloader = { set, policy, onProgress in
-            try await ModelDownloadConsent.download(set, policy: policy, onProgress: onProgress)
-        },
+        downloader: Downloader? = nil,
         isWhisperCppInstalled: @escaping (WhisperCppModel) -> Bool = WhisperCppModelDownloader.isInstalled,
         isFluidAudioASRInstalled: @escaping (FluidAudioASRModel) -> Bool = FluidAudioModelAvailability.isASRInstalled,
         isFluidAudioDiarizationInstalled: @escaping (FluidAudioDiarizationModel) -> Bool = FluidAudioModelAvailability.isDiarizationInstalled,
         isFluidAudioUnifiedStreamingInstalled: @escaping () -> Bool = FluidAudioModelAvailability.isUnifiedStreamingInstalled,
         isAutomaticFluidAudioLiveInstalled: @escaping () -> Bool = { FluidAudioModelAvailability.automaticLive }
     ) {
-        self.downloader = downloader
+        self.downloader = downloader ?? { set, policy, onProgress in
+            try await ModelDownloadConsent.download(set, policy: policy, onProgress: onProgress)
+        }
+        // A scripted download exercises the flow without installing or verifying files.
+        self.recordsInstallation = downloader == nil
         self.isWhisperCppInstalled = isWhisperCppInstalled
         self.isFluidAudioASRInstalled = isFluidAudioASRInstalled
         self.isFluidAudioDiarizationInstalled = isFluidAudioDiarizationInstalled
@@ -344,53 +349,77 @@ final class ModelDownloadController {
         cleanup: @escaping @MainActor () -> Void = {}
     ) {
         guard !isDownloading else { return }
+        let scope = OperationScope.begin(Self.operationName)
         downloadingModel = set
-        downloadProgress = ModelDownloadStatus(fractionCompleted: 0, phase: .preparing)
+        downloadOutcomeModel = set
+        downloadFailure = nil
+        error = nil
+        publishProgress(.init(fractionCompleted: 0, phase: .preparing), scope: scope)
         activeDownloadTask = Task { [self] in
             let background = BackgroundActivity()
             background.begin(name: "ai.kurn.modelDownload")
             defer { background.end() }
+            let state: OperationOutcome.State
             do {
                 try Task.checkCancellation()
-                let before = ModelStore.snapshot()
+                let before = recordsInstallation ? ModelStore.snapshot() : nil
                 try await downloader(set, policy) { status in
                     Task { @MainActor in
-                        guard self.downloadingModel == set else { return }
-                        self.downloadProgress = status
+                        guard self.downloadOutcome?.operationID == scope.id,
+                              self.downloadOutcome?.isRunning == true else { return }
+                        self.publishProgress(status, scope: scope)
                     }
                 }
                 try Task.checkCancellation()
-                ModelStore.recordDownload(for: group, before: before)
-                // H7 PR 16: whisper.cpp/sherpa-onnx already probed and
-                // recorded their own verification inside `downloader.fetch`'s
-                // caller (`WhisperCppModelDownloader`/`SherpaOnnxModelDownloader`)
-                // — a coarser group-level record here would just be a stray,
-                // unread entry for those. For the four FluidAudio-backed
-                // sets, `ModelDownloadConsent.download` just above already
-                // loaded the model as an unavoidable part of succeeding
-                // (CoreML compilation is how those sets download), so a
-                // successful return here already *is* a passed health
-                // probe — recording it is all that's left to do.
-                if !group.isSelfVerifying {
-                    ModelStore.recordVerification(for: set, group: group)
+                if let before {
+                    ModelStore.recordDownload(for: group, before: before)
+                    // whisper.cpp and sherpa-onnx record their own health probe.
+                    // FluidAudio loads its models as part of a successful download.
+                    if !group.isSelfVerifying {
+                        ModelStore.recordVerification(for: set, group: group)
+                    }
                 }
                 onSuccess()
-            } catch is CancellationError {
-                // Silent — the user asked for this. `ModelFileDownloader`
-                // keeps resume data for whatever transfer was in flight, so
-                // re-triggering the same consent flow continues rather than
-                // restarting from byte zero (H7 PR 15).
-            } catch let appError as AppError {
-                self.error = appError
+                scope.succeed()
+                state = .succeeded
+            } catch where Task.isCancelled || error is CancellationError {
+                scope.cancel()
+                state = .cancelled
             } catch {
-                self.error = .modelDownloadFailed(error.localizedDescription)
+                let failure = (error as? AppError)
+                    ?? (error as? URLError).map(AppError.networkError)
+                    ?? .modelDownloadFailed(error.localizedDescription)
+                downloadFailure = failure
+                scope.fail(code: failure.logCode)
+                state = .failed(code: failure.logCode)
             }
             cleanup()
+            downloadOutcome = OperationOutcome(
+                operation: scope.operation, state: state, operationID: scope.id, finishedAt: Date()
+            )
             downloadingModel = nil
             downloadProgress = nil
             activeDownloadTask = nil
             refreshInstalledModels()
         }
+    }
+
+    private func publishProgress(_ progress: ModelDownloadStatus, scope: OperationScope) {
+        if downloadProgress?.phase != progress.phase { scope.step(progress.phase.rawValue) }
+        let fraction = progress.fractionCompleted.isFinite ? min(1, max(0, progress.fractionCompleted)) : 0
+        downloadProgress = ModelDownloadStatus(fractionCompleted: fraction, phase: progress.phase)
+        downloadOutcome = OperationOutcome(
+            operation: scope.operation,
+            state: .running(step: nil, completed: Int((fraction * 100).rounded()), total: 100),
+            operationID: scope.id
+        )
+    }
+
+    func dismissDownloadOutcome() {
+        guard downloadOutcome?.isRunning == false else { return }
+        downloadOutcome = nil
+        downloadOutcomeModel = nil
+        downloadFailure = nil
     }
 
     /// Cancel the in-flight download, if any. `ModelFileDownloader` captures

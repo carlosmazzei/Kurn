@@ -31,6 +31,13 @@ enum UITestLaunchOptions {
     private static let ax5Value = UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue
     private static let defaultValue = UIContentSizeCategory.large.rawValue
 
+    static var usesLibraryReturnExperiment: Bool {
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("UI-Testing-LibraryReturnExperiment")
+            && arguments.contains("UI-Testing-Screenshots")
+            && arguments.contains(resetDefaults)
+    }
+
     @MainActor
     static func apply(arguments: [String] = ProcessInfo.processInfo.arguments) {
         if arguments.contains(disableAnimations) {
@@ -53,6 +60,21 @@ enum UITestLaunchOptions {
         }
         suite.addSuite(named: UserDefaults.argumentDomain)
         return suite
+    }
+
+    @MainActor
+    static func modelDownloads(arguments: [String] = ProcessInfo.processInfo.arguments) -> ModelDownloadController? {
+        guard arguments.contains("UI-Testing-PresetDownloads") else { return nil }
+        return ModelDownloadController(
+            downloader: { set, _, onProgress in
+                onProgress(.init(fractionCompleted: 0.5, phase: .downloading))
+                if set == .fluidAudioDiarization(.nemotron3) {
+                    try await Task.sleep(for: .seconds(3_600))
+                }
+            },
+            isFluidAudioASRInstalled: { _ in false },
+            isFluidAudioDiarizationInstalled: { _ in false }
+        )
     }
 }
 #endif

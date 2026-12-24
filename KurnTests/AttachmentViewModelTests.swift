@@ -128,9 +128,13 @@ struct AttachmentViewModelTests {
             MeetingLibrary(context: context, persist: { _ in .persistenceFailed("disk") })
         })
 
-        viewModel.delete(attachment, context: context)
+        let attachmentID = attachment.id
+        viewModel.requestDelete(attachment)
+        #expect(!viewModel.confirmDelete(context: context))
 
         #expect(viewModel.error?.logCode == AppError.persistenceFailed("").logCode)
+        #expect(viewModel.pendingDelete == nil)
+        #expect(meeting.sortedAttachments.map(\.id) == [attachmentID])
         #expect(FileManager.default.fileExists(atPath: attachment.fileURL.path))
     }
 

@@ -204,7 +204,7 @@ struct RecordingMiniBar: View {
                             .lineLimit(1)
                         Text(statusText)
                             .font(Theme.caption)
-                            .foregroundStyle(isPaused ? Theme.warning : Theme.record)
+                            .foregroundStyle(isPaused ? Theme.warning : vm.state == .recording ? Theme.record : Theme.textSecondary)
                     }
                     Spacer(minLength: 8)
                 }
@@ -250,6 +250,7 @@ struct RecordingMiniBar: View {
                 )
             }
             .accessibilityIdentifier("recorder.mini.pause")
+            .disabled(vm.state == .idle)
 
             Button {
                 AppLog.recorderUI.atInfo.info("UI: mini bar stop tapped, state=\(String(describing: vm.state), privacy: .public)")
@@ -269,6 +270,7 @@ struct RecordingMiniBar: View {
                 Label(NSLocalizedString("recorder.stop", comment: "Stop"), systemImage: "stop.fill")
             }
             .accessibilityIdentifier("recorder.mini.stop")
+            .disabled(vm.state == .idle)
         }
         .padding(.leading, 16)
         .padding(.trailing, 8)
@@ -288,7 +290,7 @@ struct RecordingMiniBar: View {
                 .font(Theme.bodyEmphasized)
                 .foregroundStyle(Theme.warning)
                 .accessibilityHidden(true)
-        } else {
+        } else if vm.state == .recording {
             PulsingDot(color: Theme.record)
                 .accessibilityHidden(true)
         }
@@ -296,7 +298,8 @@ struct RecordingMiniBar: View {
 
     /// Second line, in words plus elapsed time: "Recording · 04:13".
     private var statusText: String {
-        String(
+        if vm.state == .idle { return statusWord }
+        return String(
             format: NSLocalizedString(
                 isPaused ? "recorder.mini.paused_elapsed" : "recorder.mini.recording_elapsed",
                 comment: "Mini recorder bar: state with elapsed time"
@@ -307,7 +310,10 @@ struct RecordingMiniBar: View {
 
     /// The state word alone, for the VoiceOver label's composed phrase.
     private var statusWord: String {
-        isPaused
+        if vm.state == .idle {
+            return NSLocalizedString("recorder.mini.stopped", comment: "Recording stopped")
+        }
+        return isPaused
             ? NSLocalizedString("recorder.mini.paused", comment: "Mini recorder bar: paused")
             : NSLocalizedString("recorder.mini.recording", comment: "Mini recorder bar: recording")
     }

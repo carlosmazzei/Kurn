@@ -132,6 +132,7 @@ extension MeetingDetailView {
                     } label: {
                         Label(NSLocalizedString("meetings.delete", comment: "Delete meeting"), systemImage: "trash")
                     }
+                    .accessibilityIdentifier("detail.meeting.delete")
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
@@ -143,6 +144,7 @@ extension MeetingDetailView {
                 NSLocalizedString("detail.more", comment: "More")
             ])
             .accessibilityIdentifier("detail.more")
+            .accessibilityFocused($deleteFocus, equals: .more)
         }
     }
 }

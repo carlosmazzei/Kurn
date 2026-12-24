@@ -34,6 +34,15 @@ struct SmartFolderTests {
         #expect(fetched.first?.filter.hasSummary == true)
     }
 
+    @Test func failedSaveDoesNotLeaveAnUnsavedSmartFolderInTheList() throws {
+        let context = makeContext()
+        let library = MeetingLibrary(context: context, persist: { _ in .persistenceFailed("disk") })
+        #expect(throws: AppError.self) {
+            try library.createSmartFolder(name: "Today", filter: MeetingFilter(dateRange: .today))
+        }
+        #expect(try context.fetch(FetchDescriptor<SmartFolder>()).isEmpty)
+    }
+
     @Test func smartFolderMatchesMeetingsByTag() throws {
         let context = makeContext()
         let tag = Kurn.Tag(name: "Work")

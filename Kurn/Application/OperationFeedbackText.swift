@@ -17,6 +17,21 @@ enum OperationFeedbackText {
 
     /// The headline: a step while running, the result once it ended.
     static func title(for outcome: OperationOutcome) -> String {
+        if outcome.operation == "bulk_export", outcome.isRunning {
+            return NSLocalizedString("share.exporting", comment: "Preparing files")
+        }
+        if outcome.operation == "model_download" {
+            switch outcome.state {
+            case .succeeded:
+                return NSLocalizedString("operation.outcome.succeeded.model_download", comment: "Model ready")
+            case .failed:
+                return NSLocalizedString("operation.outcome.failed.model_download", comment: "Model download failed")
+            case .cancelled:
+                return NSLocalizedString("operation.outcome.cancelled.model_download", comment: "Model download cancelled")
+            default:
+                break
+            }
+        }
         let presentation = OperationOutcomePresentation(outcome)
         let specific = NSLocalizedString("\(presentation.titleKey).\(outcome.operation)", value: missing, comment: "Operation headline")
         let format = specific == missing

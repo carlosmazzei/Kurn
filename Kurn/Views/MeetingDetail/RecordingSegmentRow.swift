@@ -27,6 +27,7 @@ struct RecordingSegmentRow: View {
     let onStopTranscription: () -> Void
     let onStartTranscription: () -> Void
     let onRetryCaptureRecovery: () -> Void
+    let deleteFocus: AccessibilityFocusState<MeetingDetailView.DeleteFocus?>.Binding
     let onRequestDelete: () -> Void
 
     private var isLoaded: Bool { player.loadedFileName == recording.fileName }
@@ -334,6 +335,7 @@ struct RecordingSegmentRow: View {
         }
         .accessibilityLabel(NSLocalizedString("detail.recording.actions", comment: "Recording actions"))
         .accessibilityIdentifier("recording.actions")
+        .accessibilityFocused(deleteFocus, equals: .recording(recording.id))
     }
 
     /// Shared by the trailing ⋯ menu and the long-press context menu.
@@ -368,24 +370,32 @@ extension View {
     /// all three ask once at the root of `MeetingDetailView`.
     func recordingDeleteDialog(
         pending: Binding<Recording?>,
-        onConfirm: @escaping (Recording) -> Void
+        recordings: [Recording],
+        onConfirm: @escaping (Recording) -> Void,
+        onCancel: @escaping (Recording) -> Void
     ) -> some View {
-        kurnDialog(
+        let index = recordings.firstIndex { $0.id == pending.wrappedValue?.id }
+        return kurnDialog(
             isPresented: Binding(
                 get: { pending.wrappedValue != nil },
                 set: { if !$0 { pending.wrappedValue = nil } }
             ),
             iconSystemName: "trash.circle.fill",
             iconTint: Theme.destructive,
-            title: NSLocalizedString("detail.recording.delete_confirm.title", comment: "Delete recording confirmation"),
+            title: index.map {
+                String(format: NSLocalizedString("detail.recording.delete_confirm.numbered", comment: "Delete recording N?"), $0 + 1)
+            } ?? NSLocalizedString("detail.recording.delete_confirm.title", comment: "Delete recording confirmation"),
             message: NSLocalizedString("detail.recording.delete_confirm.message", comment: "Delete recording message"),
-            primaryTitle: NSLocalizedString("common.delete", comment: "Delete"),
+            primaryTitle: NSLocalizedString("detail.recording.delete", comment: "Delete recording"),
             primaryRole: .destructive,
             primaryAction: {
                 guard let recording = pending.wrappedValue else { return }
                 onConfirm(recording)
             },
-            secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
+            secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel"),
+            secondaryAction: {
+                if let recording = pending.wrappedValue { onCancel(recording) }
+            }
         )
     }
 }

@@ -103,6 +103,9 @@ struct KurnApp: App {
     init() {
         #if DEBUG
         UITestLaunchOptions.apply()
+        if let scriptedDownloads = UITestLaunchOptions.modelDownloads() {
+            _downloads = State(initialValue: scriptedDownloads)
+        }
         #endif
         // KurnCore has no `os` dependency (it needs to build on Linux), so it
         // exposes this seam instead of logging directly. Wired once, here,
@@ -392,7 +395,13 @@ struct KurnApp: App {
                 migrationPlan: KurnModelGraph.migrationPlan,
                 configurations: [configuration]
             )
+            if ProcessInfo.processInfo.arguments.contains("UI-Testing-EmptyLibrary") {
+                return container
+            }
             ScreenshotSeedData.seed(into: container.mainContext)
+            if ProcessInfo.processInfo.arguments.contains("UI-Testing-LongLibrary") {
+                try ScreenshotSeedData.appendOlderMeetings(into: container.mainContext)
+            }
             if ProcessInfo.processInfo.arguments.contains("UI-Testing-KnowledgeFixture") {
                 try AppSettings(defaults: UITestLaunchOptions.settingsDefaults()).resetKnowledgeControls()
                 try KnowledgeMeetingSeed.seed(container: container)

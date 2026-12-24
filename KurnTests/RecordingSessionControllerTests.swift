@@ -24,6 +24,11 @@ struct RecordingSessionControllerTests {
     @MainActor
     private final class PrepareLog {
         var calls: [RecorderViewModel] = []
+        var permissionGranted: Bool
+
+        init(permissionGranted: Bool) {
+            self.permissionGranted = permissionGranted
+        }
     }
 
     @MainActor
@@ -36,13 +41,19 @@ struct RecordingSessionControllerTests {
 
         var prepared: [RecorderViewModel] { log.calls }
 
-        init(permissionGranted: Bool = true) throws {
+        init(
+            permissionGranted: Bool = true,
+            finalizer: StubRecordingFileFinalizer = .init(result: FinalizedRecordingFile(duration: 4, fileSize: 2_048))
+        ) throws {
             let container = TestModelContainer.make()
             let context = container.mainContext
             let meeting = Meeting(title: "Session")
             context.insert(meeting)
             try context.save()
-            let log = PrepareLog()
+            let log = PrepareLog(permissionGranted: permissionGranted)
+            let microphonePermission: @Sendable () async -> Bool = { [weak log] in
+                await log?.permissionGranted ?? false
+            }
             self.container = container
             self.context = context
             self.meeting = meeting
@@ -60,11 +71,9 @@ struct RecordingSessionControllerTests {
                             engine: FakeAudioCaptureEngine(),
                             sink: FakeAudioSinkWriting(),
                             stallInterval: 3_600,
-                            microphonePermission: { permissionGranted }
+                            microphonePermission: microphonePermission
                         ),
-                        fileFinalizer: StubRecordingFileFinalizer(
-                            result: FinalizedRecordingFile(duration: 4, fileSize: 2_048)
-                        ),
+                        fileFinalizer: finalizer,
                         lifecycleSaver: ScriptedRecordingLifecycleSaver()
                     )
                 },
@@ -229,6 +238,21 @@ struct RecordingSessionControllerTests {
         #expect(try harness.recordings().isEmpty)
     }
 
+    @Test func retryUsesTheExistingMeetingAfterMicrophonePermissionIsGranted() async throws {
+        let harness = try Harness(permissionGranted: false)
+        defer { harness.cleanUp() }
+        let viewModel = try await harness.beginRecording()
+        #expect(viewModel.permissionDenied)
+        #expect(try harness.recordings().isEmpty)
+
+        harness.log.permissionGranted = true
+        await viewModel.startRecording()
+
+        #expect(!viewModel.permissionDenied)
+        #expect(harness.controller.isRecording(into: harness.meeting))
+        #expect(try harness.recordings().count == 1)
+    }
+
     // MARK: - End
 
     @Test func stoppingFromTheMiniBarEndsTheSessionOnceSaved() async throws {
@@ -246,6 +270,27 @@ struct RecordingSessionControllerTests {
         #expect(!harness.controller.isExpanded)
         #expect(harness.controller.meeting == nil)
         #expect(try harness.recordings().first?.captureState == .ready)
+        let destination = try #require(harness.controller.consumeLastCapture())
+        #expect(destination.meeting.id == harness.meeting.id)
+        #expect(!destination.needsRecovery)
+        #expect(harness.controller.consumeLastCapture() == nil)
+    }
+
+    @Test func acknowledgingCaptureFailureOpensTheMeetingForRecovery() async throws {
+        let harness = try Harness(finalizer: .init(failure: RecordingFileFinalizationError.unreadable))
+        let viewModel = try await harness.beginRecording()
+
+        #expect(!viewModel.stopAndSave())
+        harness.controller.finishIfSaved()
+        #expect(harness.controller.lastCapture == nil)
+        #expect(harness.controller.isActive)
+
+        viewModel.dismissError()
+        harness.controller.finishIfSaved()
+        let destination = try #require(harness.controller.consumeLastCapture())
+        #expect(destination.meeting.id == harness.meeting.id)
+        #expect(destination.needsRecovery)
+        #expect(try harness.recordings().first?.captureState == .recoveryNeeded)
     }
 
     @Test func discardDeletesTheInProgressRecordingAndEndsTheSession() async throws {

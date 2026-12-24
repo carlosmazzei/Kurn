@@ -4,12 +4,20 @@
   "comment": "OF0: every coordinator listed here both publishes an OperationOutcome the person can see and records its operation through OperationScope (the reliability event). Add an operation here in the same change that adds it.",
   "operations": [
     {
+      "operation": "bulk_export",
+      "coordinator": "Kurn/ViewModels/Export/MeetingBulkExportViewModel.swift"
+    },
+    {
       "operation": "knowledge_backfill",
       "coordinator": "Kurn/Application/Knowledge/KnowledgeSettingsCoordinator+Batch.swift"
     },
     {
       "operation": "post_transcription",
       "coordinator": "Kurn/Application/PostTranscriptionWork.swift"
+    },
+    {
+      "operation": "model_download",
+      "coordinator": "Kurn/ViewModels/ModelDownload/ModelDownloadController.swift"
     }
   ]
 }

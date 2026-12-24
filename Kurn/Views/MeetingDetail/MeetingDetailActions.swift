@@ -190,12 +190,6 @@ extension MeetingDetailView {
         }
     }
 
-    /// Whether this meeting can be compiled into Knowledge now: a transcript to
-    /// read and a Knowledge provider that can run.
-    var canUpdateKnowledge: Bool {
-        hasAnyTranscript && (settings.knowledgeProvider?.isUsable ?? false)
-    }
-
     /// "Update knowledge": a forced explicit recompile of this meeting's
     /// facts — the same request the Knowledge tab's Update button issues, with
     /// the coordinator's progress/result/failure state driving the tab's rows.
@@ -284,11 +278,17 @@ extension MeetingDetailView {
     }
 
     func deleteRecording(_ recording: Recording) {
+        let id = recording.id
+        let recordings = sortedRecordings
+        let index = recordings.firstIndex { $0.id == id }
+        let next = index.flatMap { recordings.dropFirst($0 + 1).first ?? recordings.prefix($0).last }
         if player.loadedFileName == recording.fileName { player.stop() }
         enhancement.cancel(recording)
         do throws(AppError) {
             try MeetingLibrary(context: modelContext).deleteRecording(recording)
+            deleteFocus = next.map { .recording($0.id) } ?? .addRecording
         } catch {
+            deleteFocus = .recording(id)
             actionError = error
         }
     }

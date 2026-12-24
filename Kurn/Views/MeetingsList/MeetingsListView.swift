@@ -46,6 +46,7 @@ struct MeetingsListView: View {
     @State private var pendingDelete: Meeting?
     /// Pushed meeting detail (item-based so cards have no disclosure chevron).
     @State private var selectedMeeting: Meeting?
+    @State private var savedCaptureMeetingID: UUID?
     /// Set by the context-menu "Rename" action; presents `MeetingFormView`.
     @State private var editingMeeting: Meeting?
     /// Set by the context-menu "Share" action; presents `ActivityView`.
@@ -54,7 +55,7 @@ struct MeetingsListView: View {
     /// Best semantic hit per meeting for the current query, filled by a debounced
     /// task. Empty when the query is empty or the feature is off, so the list
     /// falls back to plain substring matching.
-    @State private var semanticHits: [SemanticSearchService.Hit] = []
+    @State private var semanticResults: (query: String, hits: [SemanticSearchService.Hit])?
     /// Presents the library-wide "Ask" chat sheet.
     @State var showingAsk = false
     /// Pushes the generated-document library from the shared bottom toolbar.
@@ -70,6 +71,7 @@ struct MeetingsListView: View {
     /// there updates this list without a sheet round-trip. On compact width
     /// `ContentView` still owns the state, just with no sidebar column reading it.
     @Binding var selection: LibrarySelection
+    var onShowLibrarySidebar: (() -> Void)?
     /// Meetings the Knowledge sheet opens on, for deterministic UI-test
     /// captures; empty in the app, where the person chooses them.
     var initialKnowledgeSourceIDs: Set<UUID> = []
@@ -81,6 +83,8 @@ struct MeetingsListView: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @State var showingSidebar = false
     @State var showingFilterBar = false
+    @State var showingSmartFolderSave = false
+    @State var savedSmartFolderName: String?
     /// Set when the context-menu "Move to folder…" action is invoked; presents
     /// `FolderPickerView` against the chosen meeting.
     @State private var movingMeeting: Meeting?
@@ -94,6 +98,12 @@ struct MeetingsListView: View {
     @State var listSelection = MeetingListSelection()
     @State var showingBulkExport = false
     @State var pendingBulkDelete = false
+    @AccessibilityFocusState var deleteFocus: DeleteFocus?
+    enum DeleteFocus: Hashable {
+        case meeting(UUID)
+        case bulkDelete
+        case listActions
+    }
     /// Selection-mode bulk actions: move every selected meeting to a folder,
     /// or toggle tags on all of them at once.
     @State var bulkMoving = false
@@ -149,30 +159,35 @@ struct MeetingsListView: View {
 
     var filtered: [Meeting] {
         let base = scoped
-        guard !searchText.isEmpty else { return settings.meetingsSortOrder.apply(to: base) }
+        let query = searchQuery
+        guard !query.isEmpty else { return settings.meetingsSortOrder.apply(to: base) }
 
-        let substring = base.filter { $0.matches(search: searchText) }
-        // Augment with semantically-relevant meetings the substring pass missed,
-        // in descending relevance. When the feature is off or nothing was
-        // embedded yet, `semanticHits` is empty and this is a no-op.
-        guard settings.semanticSearchEnabled, !semanticHits.isEmpty else {
+        let substring = base.filter { $0.matches(search: query) }
+        // Add relevant meetings the substring pass missed, in descending
+        // relevance, once the results for this query are ready.
+        guard settings.semanticSearchEnabled, let results = semanticResults,
+              results.query == query, !results.hits.isEmpty else {
             return settings.meetingsSortOrder.apply(to: substring)
         }
         let substringIDs = Set(substring.map(\.id))
         let byID = Dictionary(base.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let semanticOnly = semanticHits.compactMap { hit -> Meeting? in
+        let semanticOnly = results.hits.compactMap { hit -> Meeting? in
             guard !substringIDs.contains(hit.meetingID) else { return nil }
             return byID[hit.meetingID]
         }
         return settings.meetingsSortOrder.apply(to: substring) + semanticOnly
     }
 
+    private var searchQuery: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// Debounced semantic search: embed the query once and keep the best hit per
     /// meeting. Runs off the substring path so typing stays instant.
     private func runSemanticSearch() async {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = searchQuery
         guard settings.semanticSearchEnabled, !query.isEmpty else {
-            semanticHits = []
+            semanticResults = nil
             return
         }
         // Debounce so we don't embed on every keystroke.
@@ -181,7 +196,7 @@ struct MeetingsListView: View {
 
         let candidates = scoped.flatMap { $0.semanticChunks.map(\.searchCandidate) }
         guard !candidates.isEmpty else {
-            semanticHits = []
+            semanticResults = nil
             return
         }
         do {
@@ -189,9 +204,9 @@ struct MeetingsListView: View {
                 query: query, in: candidates, limit: 30, minScore: Self.semanticMinScore
             )
             guard !Task.isCancelled else { return }
-            semanticHits = Self.boundedHits(SemanticSearchService.bestPerMeeting(hits))
+            semanticResults = (query, Self.boundedHits(SemanticSearchService.bestPerMeeting(hits)))
         } catch {
-            semanticHits = []
+            if !Task.isCancelled { semanticResults = nil }
         }
     }
 
@@ -234,14 +249,14 @@ struct MeetingsListView: View {
             // No chips on the true first-use empty state; they stay whenever
             // meetings exist but a filter/search/chip hides them all.
             if !meetings.isEmpty {
-                quickChips
+                libraryFilterControls
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             }
 
             if visible.isEmpty {
-                emptyState
+                libraryEmptyState(libraryIsEmpty: meetings.isEmpty, query: searchQuery) { searchText = "" }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else if usesDayGrouping {
@@ -294,10 +309,17 @@ struct MeetingsListView: View {
             NavigationStack { SettingsView() }
         }
         .navigationDestination(item: $selectedMeeting) { meeting in
-            MeetingDetailView(meeting: meeting)
+            MeetingDetailView(meeting: meeting, showSavedCapture: savedCaptureMeetingID == meeting.id)
         }
-        .navigationDestination(isPresented: $showingDocuments) {
+        .onChange(of: selectedMeeting?.id) { _, id in
+            if savedCaptureMeetingID != id { savedCaptureMeetingID = nil }
+        }
+        .navigationDestination(isPresented: usesLibraryReturnExperiment ? .constant(false) : $showingDocuments) {
             DocumentsListView()
+        }
+        .sheet(isPresented: usesLibraryReturnExperiment ? $showingDocuments : .constant(false)) {
+            NavigationStack { DocumentsListView(returnsToLibrary: true) }
+                .hostsRecordingMiniBarInSheet()
         }
         .sheet(item: $editingMeeting) { meeting in
             NavigationStack { MeetingFormView(meeting: meeting) }
@@ -306,10 +328,7 @@ struct MeetingsListView: View {
             ActivityView(items: item.urls)
         }
         .sheet(isPresented: $showingBulkExport) {
-            MeetingBulkExportView(meetings: selectedMeetings) { urls in
-                listSelection.end()
-                shareItem = ShareItem(urls: urls)
-            }
+            MeetingBulkExportView(meetings: selectedMeetings)
         }
         .sheet(item: $movingMeeting) { meeting in
             FolderPickerView(meeting: meeting)
@@ -330,11 +349,18 @@ struct MeetingsListView: View {
         .sheet(isPresented: $showingFilterBar) {
             FilterBarView(filter: $filter, matchCount: matchCount(for:))
         }
+        .sheet(isPresented: $showingSmartFolderSave) {
+            SmartFolderSaveSheet(filter: filter) { name in
+                savedSmartFolderName = name
+                AccessibilityNotification.Announcement(smartFolderSavedText(name)).post()
+            }
+        }
         .sheet(isPresented: $showingAsk) {
-            MeetingAskSheet(meeting: nil)
+            MeetingAskSheet(meeting: nil, returnsToLibrary: usesLibraryReturnExperiment)
         }
         .sheet(isPresented: $showingKnowledge) {
-            KnowledgeLibraryDestination(meetingIDs: $knowledgeSourceIDs).hostsRecordingMiniBarInSheet()
+            KnowledgeLibraryDestination(meetingIDs: $knowledgeSourceIDs, returnsToLibrary: usesLibraryReturnExperiment)
+                .hostsRecordingMiniBarInSheet()
         }
         .task(id: initialKnowledgeSourceIDs) {
             guard !initialKnowledgeSourceIDs.isEmpty else { return }
@@ -344,29 +370,38 @@ struct MeetingsListView: View {
         .onChange(of: settings.knowledgeEnabled) { _, enabled in
             if !enabled { knowledgeSourceIDs = [] }
         }
-        // A stopped-and-kept recording opens its meeting on the Audio tab:
+        // A kept capture opens its meeting on the Audio tab:
         // pushed from here when the detail isn't already on screen, and
         // switched live through the tab memory when it is.
-        .onChange(of: session.lastSavedMeeting?.id) { _, _ in
-            guard let meeting = session.consumeLastSavedMeeting() else { return }
+        .onChange(of: session.lastCapture?.meeting.id) { _, _ in
+            guard let (meeting, needsRecovery) = session.consumeLastCapture() else { return }
+            savedCaptureMeetingID = needsRecovery ? nil : meeting.id
             tabMemory?.set(.recordings, for: meeting.id)
             if selectedMeeting?.id != meeting.id {
                 selectedMeeting = meeting
             }
-            AccessibilityNotification.Announcement(
-                NSLocalizedString("recorder.saved_announcement", comment: "Announced when a recording finishes saving")
-            ).post()
+            if !needsRecovery {
+                AccessibilityNotification.Announcement(
+                    NSLocalizedString("recorder.saved_announcement", comment: "Announced when a recording finishes saving")
+                ).post()
+            }
         }
-        .task(id: searchText) { await runSemanticSearch() }
+        .task(id: searchQuery) { await runSemanticSearch() }
+        .task(id: savedSmartFolderName) {
+            guard savedSmartFolderName != nil else { return }
+            do { try await Task.sleep(for: .seconds(4)) } catch { return }
+            savedSmartFolderName = nil
+        }
         .meetingDeleteDialog(
             pending: $pendingDelete,
-            saveError: $saveError,
-            modelContext: modelContext
+            onConfirm: deleteMeeting,
+            onCancel: { deleteFocus = .meeting($0.id) }
         )
         .bulkDeleteDialog(
             isPresented: $pendingBulkDelete,
             count: listSelection.selected(from: visible).count,
-            onConfirm: deleteSelectedMeetings
+            onConfirm: deleteSelectedMeetings,
+            onCancel: { deleteFocus = .bulkDelete }
         )
         .errorAlert($saveError)
     }
@@ -381,10 +416,9 @@ struct MeetingsListView: View {
 
 extension MeetingsListView {
 
-    /// The quick-filter chips that replaced the old date row: one line of
-    /// All / Favorites / No summary, ink when selected.
+    /// Wrap whole chips when larger text or translated labels need more room.
     var quickChips: some View {
-        HStack(spacing: 8) {
+        FlowLayout(horizontalSpacing: Theme.Spacing.s, verticalSpacing: Theme.Spacing.s) {
             ForEach(MeetingQuickFilter.allCases) { option in
                 FilterChip(
                     title: option.title,
@@ -394,7 +428,6 @@ extension MeetingsListView {
                     quickFilter = option
                 }
             }
-            Spacer(minLength: 0)
         }
     }
 
@@ -429,6 +462,7 @@ extension MeetingsListView {
         .accessibilityLabel(MeetingCard(meeting: meeting, showsDate: showsDate).accessibilitySummary)
         .accessibilityAddTraits(listSelection.isSelected(meeting.id) ? .isSelected : [])
         .accessibilityIdentifier("meetingCard")
+        .accessibilityFocused($deleteFocus, equals: .meeting(meeting.id))
         .listRowBackground(MeetingRowBackground(position: position))
         .listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets())
@@ -550,45 +584,5 @@ extension MeetingsListView {
             return day.formatted(.dateTime.weekday(.wide).month(.wide).day())
         }
         return day.formatted(.dateTime.weekday(.wide).month(.wide).day().year())
-    }
-
-    /// (a) Nothing at all → invite the first recording; (b) meetings exist but
-    /// a chip, the filters or the search hide every one.
-    @ViewBuilder
-    private var emptyState: some View {
-        if meetings.isEmpty {
-            ContentUnavailableView {
-                Label(
-                    NSLocalizedString("meetings.empty.title", comment: "No meetings"),
-                    systemImage: "waveform"
-                )
-            } description: {
-                Text(NSLocalizedString("meetings.empty.subtitle", comment: ""))
-            } actions: {
-                // Shares `RecordingActionButton`'s create-and-begin path but
-                // not its chrome: glassProminent stretches to fill the
-                // actions column, so this one is capped to a fixed height.
-                Button {
-                    saveError = RecordingActionButton.createAndBeginRecording(
-                        context: modelContext, settings: settings, session: session
-                    )
-                } label: {
-                    Text(NSLocalizedString("meetings.empty.record_first", comment: "Record your first meeting"))
-                        .frame(height: 44)
-                        .padding(.horizontal, 24)
-                }
-                .buttonStyle(.glassProminent)
-                .tint(Theme.record)
-                .fixedSize()
-            }
-        } else if !searchText.isEmpty {
-            ContentUnavailableView.search(text: searchText)
-        } else {
-            ContentUnavailableView(
-                NSLocalizedString("meetings.empty.filtered.title", comment: "No meetings match"),
-                systemImage: "line.3.horizontal.decrease.circle",
-                description: Text(NSLocalizedString("meetings.empty.filtered.subtitle", comment: ""))
-            )
-        }
     }
 }

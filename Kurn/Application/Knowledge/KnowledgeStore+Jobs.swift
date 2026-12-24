@@ -9,7 +9,11 @@ extension KnowledgeStore {
     }
 
     func jobState(id: UUID) throws -> KnowledgeJobState? {
-        try KnowledgeQueueRows.state(id: id, container: modelContainer)
+        try jobStatus(id: id)?.state
+    }
+
+    func jobStatus(id: UUID) throws -> (state: KnowledgeJobState, code: String?)? {
+        try KnowledgeQueueRows.status(id: id, container: modelContainer)
     }
 
     func eraseJobs(kind: KnowledgeJobKind, createdBefore: Date) throws {

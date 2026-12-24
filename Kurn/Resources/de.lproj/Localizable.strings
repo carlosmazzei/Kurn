@@ -226,7 +226,7 @@
 "recorder.storage_unknown" = "Der verfügbare Speicher konnte nicht geprüft werden. Die Aufnahme wird fortgesetzt; überwachen Sie den Gerätespeicher.";
 "recorder.storage_low" = "Geschätzte verbleibende Aufnahmezeit: %@. Geben Sie Speicher frei oder stoppen Sie, um die Aufnahme zu behalten.";
 "recorder.partial_saved" = "Nach einem Fehler bei der Audioaufnahme wurde eine Teilaufnahme gespeichert. Prüfen Sie den freien Speicher, bevor Sie erneut aufnehmen.";
-"recorder.partial_saved.recoverable" = "Die Aufnahme wurde beendet, bevor sie sauber abgeschlossen werden konnte, aber das Audio wurde behalten. Öffne Einstellungen › Zustand & Wiederherstellung, um es wiederherzustellen.";
+"recorder.partial_saved.recoverable" = "Die Aufnahme konnte nicht abgeschlossen werden. Versuche, sie unter Audio wiederherzustellen.";
 "recorder.recovery_failed" = "Die Aufnahme ist weiterhin nicht verfügbar. Das Audio wurde für einen erneuten Wiederherstellungsversuch erhalten.";
 "recorder.title" = "Neue Aufnahme";
 "recorder.discard" = "Verwerfen";
@@ -257,7 +257,7 @@
 "photo.delete.confirm" = "Dieses Foto löschen?";
 "photo.delete.message" = "Der erkannte Text und alle Verweise darauf in der Zusammenfassung werden ebenfalls entfernt.";
 "recorder.permission.title" = "Kurn benötigt das Mikrofon";
-"recorder.permission.message" = "Erlaube den Mikrofonzugriff in den iPhone-Einstellungen, um Meetings aufzunehmen.";
+"recorder.permission.message" = "Erlaube den Mikrofonzugriff in den Einstellungen. Kehre zurück und tippe auf Erneut versuchen.";
 "recorder.live_listening" = "Hört zu…";
 "recorder.live_loading" = "Live-Transkription wird vorbereitet…";
 "recorder.live_unavailable" = "Live-Transkription nicht verfügbar.";
@@ -270,6 +270,7 @@
 "recorder.mic.headset" = "Headset";
 "recorder.mic.usb" = "USB-Mikrofon";
 "recorder.mini.paused" = "Pausiert";
+"recorder.mini.stopped" = "Aufnahme beendet";
 "recorder.mini.accessibility_label" = "%1$@, %2$@, %3$@";
 "recorder.mini.hint" = "Öffnet den Rekorder.";
 "detail.recording_in_progress" = "Aufnahme läuft …";
@@ -281,6 +282,7 @@
 "meeting.default_title" = "Meeting – %@";
 "meetings.record" = "Aufnehmen";
 "meetings.search" = "Meetings suchen";
+"meetings.search.clear" = "Suche löschen";
 "filter.all" = "Alle";
 "filter.today" = "Heute";
 "filter.this_week" = "Diese Woche";
@@ -364,7 +366,9 @@
 "smart_folder.title" = "Intelligente Ordner";
 "smart_folder.name" = "Name des intelligenten Ordners";
 "smart_folder.save" = "Als Intelligenten Ordner speichern";
+"smart_folder.save_scope" = "Intelligente Ordner speichern die Regeln unter „Filter“. Suche, Schnellfilter, Ordner und Sortierung gelten für die aktuelle Liste.";
 "smart_folder.save_error" = "Der intelligente Ordner konnte nicht gespeichert werden.";
+"smart_folder.saved" = "Intelligenter Ordner „%@“ gespeichert.";
 "settings.auto_tagging" = "Auto-Tagging";
 "settings.auto_tagging_footer" = "Schlägt nach der Transkription Tags mithilfe des konfigurierten KI-Anbieters vor.";
 "tag.auto_suggest" = "Tags vorschlagen";
@@ -424,10 +428,10 @@
 "phase.knowledge.publishing" = "Wird veröffentlicht";
 "detail.knowledge.update" = "Wissen aktualisieren";
 "detail.knowledge.updating" = "Wissen · wird aktualisiert…";
-"knowledge.updated.fact.one" = "%d neuer Fakt";
-"knowledge.updated.fact.other" = "%d neue Fakten";
-"knowledge.updated_empty" = "Keine neuen Fakten — das Modell hat keine Aussagen gefunden";
-"knowledge.updated_none" = "Keine neuen Fakten";
+"knowledge.updated.fact.one" = "%d Fakt veröffentlicht";
+"knowledge.updated.fact.other" = "%d Fakten veröffentlicht";
+"knowledge.updated_empty" = "In diesem Transkript wurden keine Fakten gefunden.";
+"knowledge.updated_none" = "Keine Fakten veröffentlicht.";
 "knowledge.updated_rejected" = "Ausgabe von der Integritätsprüfung abgelehnt";
 
 /* Meeting-Formular */
@@ -810,7 +814,6 @@
 "error.wiki_deferred.recording" = "Die Wissen-Aktualisierung wartet, während eine Aufnahme läuft.";
 "error.wiki_deferred.no_transcript" = "Es gibt noch kein Transkript, aus dem Wissen gewonnen werden könnte.";
 "error.wiki_deferred.last_attempt_failed" = "Der letzte Versuch ist fehlgeschlagen.";
-"knowledge.last_attempt_failed" = "Letzter Versuch fehlgeschlagen: %@";
 "error.title_generation" = "Der Meeting-Titel konnte nicht generiert werden: %@";
 "error.embedding_no_model" = "Für dieses Gerät ist kein Embedding-Modell verfügbar.";
 "error.embedding_no_assets" = "Das Sprachmodell konnte nicht auf das Gerät geladen werden.";
@@ -1002,7 +1005,7 @@
 "meetings.selection.deselect_all" = "Auswahl aufheben";
 "meetings.selection.export" = "Exportieren";
 "meetings.bulk_delete.confirm" = "Ausgewählte Meetings (%d) löschen?";
-"meetings.bulk_delete.message" = "Ihre Aufnahmen, Transkripte, Zusammenfassungen und Anhänge werden dauerhaft gelöscht.";
+"meetings.bulk_delete.message" = "Aufnahmen, Fotos, Transkripte, Zusammenfassungen, Anhänge und Unterhaltungen dieser Meetings werden dauerhaft gelöscht.";
 "bulk_export.title" = "Meetings exportieren";
 "bulk_export.include" = "Einschließen";
 "bulk_export.availability" = "Meetings mit exportierbarem Inhalt: %d von %d.";
@@ -1012,6 +1015,14 @@
 "bulk_export.grouping.per_meeting.detail" = "Jedes Meeting wird eine eigene Datei, benannt nach Datum und Titel – eine Notiz pro Meeting in Obsidian.";
 "bulk_export.grouping.single.detail" = "Alle Meetings in einer Datei, jedes unter eigener Überschrift mit Zusammenfassung und Transkript.";
 "bulk_export.combined_title" = "Meetings (%d)";
+"bulk_export.prepare" = "Dateien vorbereiten";
+"bulk_export.ready_count" = "Bereite Dateien: %d";
+"bulk_export.failed_count" = "Nicht vorbereitete Dateien: %d";
+"bulk_export.retry_failed" = "Fehlgeschlagene Dateien erneut vorbereiten";
+"bulk_export.write_failed" = "Die Datei konnte nicht geschrieben werden.";
+"bulk_export.storage_full" = "Gib Speicherplatz frei und versuche es erneut.";
+"bulk_export.change_options" = "Exportoptionen ändern";
+"bulk_export.cancelled" = "Die Dateivorbereitung wurde abgebrochen.";
 
 /* Chat sources, agent steps and artifacts */
 "chat.sources.title" = "Quellen";
@@ -1425,7 +1436,8 @@
 "knowledge.browser.export_failed" = "Wissen konnte nicht exportiert werden";
 "knowledge.browser.narrative" = "Notizen";
 "knowledge.browser.narrative_note" = "Aus den folgenden Fakten erstellt; prüfe sie, bevor du dich darauf verlässt.";
-"knowledge.browser.narrative_sources" = "Basierend auf %d Fakten";
+"knowledge.browser.narrative_sources.one" = "Basierend auf %d Fakt";
+"knowledge.browser.narrative_sources.other" = "Basierend auf %d Fakten";
 "knowledge.browser.ask_entity" = "Zu dieser Seite fragen";
 "knowledge.browser.ask_draft" = "Was wissen wir über %@?";
 "knowledge.browser.page" = "Seitenbereich";
@@ -1747,8 +1759,8 @@
 "privacy.cloud.audio" = "Audio-Upload";
 
 /* G1 destructive action confirmations */
-"detail.attachments.delete_confirm.title" = "Dokument löschen?";
-"detail.attachments.delete_confirm.message" = "„%@“ wird dauerhaft aus dieser Besprechung entfernt.";
+"detail.attachments.delete_confirm.action" = "PDF löschen";
+"detail.attachments.delete_confirm.loss" = "Die angehängte Kopie und ihr extrahierter Text werden aus dem Meeting entfernt.";
 "settings.semantic_clear_confirm.title" = "Semantischen Suchindex löschen?";
 "settings.semantic_clear_confirm.message" = "Der lokale semantische Suchindex wird entfernt. Du kannst ihn jederzeit auf diesem Gerät neu aufbauen, ohne deine Besprechungen zu löschen.";
 /* Folder icon accessibility labels */
@@ -1772,9 +1784,10 @@
 "folder.icon.tag" = "Tag";
 "meetings.empty.record_first" = "Nimm dein erstes Meeting auf";
 "meetings.empty.filtered.title" = "Keine passenden Meetings";
+"meetings.empty.scope" = "Keine Meetings in dieser Ansicht";
 "meetings.empty.filtered.subtitle" = "Ändere die Filter oder die Optionen oben.";
 "meetings.delete.confirm_titled" = "\"%@\" löschen?";
-"meetings.delete.message" = "Aufnahme, Transkript und Zusammenfassungen dieses Meetings werden von diesem Gerät gelöscht.";
+"meetings.delete.message" = "Aufnahmen, Fotos, Transkripte, Zusammenfassungen, Anhänge und Unterhaltungen dieses Meetings werden dauerhaft gelöscht.";
 "meetings.bulk_delete.action" = "%d löschen";
 "meetings.quick.all" = "Alle";
 "meetings.quick.favorites" = "Favoriten";
@@ -1833,7 +1846,8 @@
 "detail.recording.actions" = "Aktionen für die Aufnahme";
 "detail.recording.delete" = "Aufnahme löschen";
 "detail.recording.delete_confirm.title" = "Diese Aufnahme löschen?";
-"detail.recording.delete_confirm.message" = "Ihr Audio und ihr Transkript werden gelöscht. Bereits erstellte Zusammenfassungen bleiben erhalten.";
+"detail.recording.delete_confirm.message" = "Audio, Transkript und Fotos dieser Aufnahme werden dauerhaft gelöscht. Vorhandene Zusammenfassungen bleiben erhalten.";
+"detail.recording.delete_confirm.numbered" = "Aufnahme %d löschen?";
 "detail.recording.add" = "Aufnahme hinzufügen";
 "detail.attachments.reading" = "„%@“ wird gelesen …";
 "detail.read_aloud.title" = "Zusammenfassung wird vorgelesen";
@@ -2026,12 +2040,14 @@
 "tag.search_or_create" = "Tag suchen oder erstellen";
 "attach.recent" = "Zuletzt";
 "folder.name_section" = "Name";
-"recorder.discard.confirm.title" = "Diese Aufnahme verwerfen?";
-"recorder.discard.confirm.message" = "Das bisher aufgenommene Audio wird vom Gerät gelöscht. Stoppen behält es dagegen.";
+"recorder.discard.confirm.named" = "Aufnahme für „%@“ verwerfen?";
+"recorder.discard.confirm.message" = "Das bisher aufgenommene Audio und die Fotos werden gelöscht. Beende die Aufnahme, um sie zu speichern.";
 "recorder.discard.confirm.keep" = "Weiter aufnehmen";
 "recorder.mic.builtin_forced_hint" = "Immer iPhone-Mikrofon verwenden ist in den Einstellungen aktiviert";
 "knowledge.update.title" = "Wissen wird aktualisiert";
 "knowledge.update.failed_title" = "Wissen-Aktualisierung fehlgeschlagen";
+"knowledge.update.stopped" = "Wissensaktualisierung gestoppt";
+"knowledge.update.blocked" = "Wissensaktualisierung blockiert";
 "knowledge.updated.discarded.one" = "%d verworfen";
 "knowledge.updated.discarded.other" = "%d verworfen";
 
@@ -2059,6 +2075,9 @@
 "operation.outcome.failed" = "Nicht abgeschlossen";
 "operation.outcome.not_run" = "Nicht aktualisiert";
 "operation.outcome.cancelled" = "Angehalten";
+"operation.outcome.succeeded.model_download" = "Modell bereit";
+"operation.outcome.failed.model_download" = "Modelldownload fehlgeschlagen";
+"operation.outcome.cancelled.model_download" = "Download abgebrochen";
 "operation.outcome.dismiss" = "Schließen";
 
 /* OF2: batch results */

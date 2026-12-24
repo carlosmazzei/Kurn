@@ -94,8 +94,7 @@ final class AudioPlayerService: NSObject {
             // `.spokenAudio` is what tells the system this is speech rather than
             // music: it ducks other audio correctly, and CarPlay and AirPods
             // apply their speech-tuned behaviour to it.
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-            try await AudioSessionActivation.setActive(true)
+            try await AudioSessionActivation.activateSpokenAudio()
             // `AVAudioPlayer`'s initializer and `prepareToPlay()` both touch
             // `AVAudioSession` internally (the same synchronous, blocking check
             // `AudioSessionActivation` exists for above), so building the player

@@ -15,24 +15,38 @@ extension TranscriptionPipelineChoice {
     /// model only while its engine uses it — a stale stored model must not
     /// stop a preset that ignores the field from matching.
     @MainActor
-    init(settings: AppSettings) {
+    init(settings: AppSettings, includingInactive: Bool = false) {
         engine = settings.pipeline.transcriptionEngine
         // `asrModel` is only live while the Parakeet engine runs it; any
         // other engine leaves the stored pick inert, so it compares as `nil`.
-        asrModel = settings.pipeline.transcriptionEngine == .fluidAudioParakeet
+        asrModel = includingInactive || settings.pipeline.transcriptionEngine == .fluidAudioParakeet
             ? settings.pipeline.fluidAudioASRModel : nil
         diarization = settings.pipeline.diarizationEngine
-        diarizationModel = settings.pipeline.diarizationEngine == .fluidAudio
+        diarizationModel = includingInactive || settings.pipeline.diarizationEngine == .fluidAudio
             ? settings.pipeline.fluidAudioDiarizationModel : nil
         preprocessing = settings.pipeline.preprocessingEngine
         vad = settings.pipeline.vadEngine
-        if settings.pipeline.transcriptionEngine == .whisperAPI {
+        if includingInactive || settings.pipeline.transcriptionEngine == .whisperAPI {
             cloudProviderID = settings.transcriptionProviderID
             cloudModel = settings.transcriptionModel(for: settings.transcriptionProvider)
         } else {
             cloudProviderID = nil
             cloudModel = nil
         }
+    }
+
+    /// Restores selections after a preset stops mid-application. A downloaded
+    /// model and any permission already granted can still be used later.
+    @MainActor
+    func restoreSelections(in settings: AppSettings) {
+        let pipeline = settings.pipeline
+        pipeline.transcriptionEngine = engine
+        pipeline.diarizationEngine = diarization
+        pipeline.preprocessingEngine = preprocessing
+        pipeline.vadEngine = vad
+        if let asrModel { pipeline.fluidAudioASRModel = asrModel }
+        if let diarizationModel { pipeline.fluidAudioDiarizationModel = diarizationModel }
+        if let cloudProviderID { settings.transcriptionProviderID = cloudProviderID }
     }
 }
 

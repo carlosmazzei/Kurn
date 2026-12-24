@@ -18,6 +18,14 @@ import SwiftUI
 
 extension MeetingsListView {
 
+    var usesLibraryReturnExperiment: Bool {
+        #if DEBUG
+        UITestLaunchOptions.usesLibraryReturnExperiment
+        #else
+        false
+        #endif
+    }
+
     @ToolbarContentBuilder
     var listToolbar: some ToolbarContent {
         if listSelection.isActive {
@@ -45,9 +53,18 @@ extension MeetingsListView {
     /// separated by a flexible spacer from the standalone Record button.
     @ToolbarContentBuilder
     private var bottomDestinationsToolbar: some ToolbarContent {
-        // On iPad-regular width the sidebar column already shows the library.
+        // Compact layouts use the folder sheet. A collapsed iPad sidebar can
+        // be reopened from here, including while search occupies its header.
         if horizontalSizeClass != .regular {
             ToolbarItem(placement: .bottomBar) { libraryButton(showsTitle: false) }
+        } else if let onShowLibrarySidebar {
+            ToolbarItem(placement: .bottomBar) {
+                Button(action: onShowLibrarySidebar) {
+                    Label(NSLocalizedString("meetings.bucket", comment: "Library"), systemImage: "sidebar.leading")
+                }
+                .tint(Theme.ink)
+                .accessibilityIdentifier("meetings.library.show_sidebar")
+            }
         }
         ToolbarItem(placement: .bottomBar) { destinationButton(.knowledge) { showingKnowledge = true } }
         ToolbarItem(placement: .bottomBar) { destinationButton(.ask) { showingAsk = true } }
@@ -103,17 +120,7 @@ extension MeetingsListView {
             }
             Section {
                 Menu {
-                    Picker(
-                        NSLocalizedString("meetings.sort", comment: "Sort"),
-                        selection: Binding(
-                            get: { settings.meetingsSortOrder },
-                            set: { settings.meetingsSortOrder = $0 }
-                        )
-                    ) {
-                        ForEach(MeetingsSortOrder.allCases) { order in
-                            Label(order.displayName, systemImage: order.systemImage).tag(order)
-                        }
-                    }
+                    sortPicker
                 } label: {
                     Label {
                         Text(NSLocalizedString("meetings.sort", comment: "Sort"))
@@ -133,6 +140,21 @@ extension MeetingsListView {
         .accessibilityLabel(NSLocalizedString("meetings.list_actions", comment: "List options"))
         .accessibilityValue(filter.isActive ? "\(filter.activeCount)" : "")
         .accessibilityIdentifier("meetings.actions")
+        .accessibilityFocused($deleteFocus, equals: .listActions)
+    }
+
+    var sortPicker: some View {
+        Picker(
+            NSLocalizedString("meetings.sort", comment: "Sort"),
+            selection: Binding(
+                get: { settings.meetingsSortOrder },
+                set: { settings.meetingsSortOrder = $0 }
+            )
+        ) {
+            ForEach(MeetingsSortOrder.allCases) { order in
+                Label(order.displayName, systemImage: order.systemImage).tag(order)
+            }
+        }
     }
 
     private var filterMenuButton: some View {

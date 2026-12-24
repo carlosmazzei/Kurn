@@ -70,17 +70,18 @@ struct ModelDownloadConsentTests {
         }
     }
 
-    @Test func anythingElseIsADownloadFailure() {
+    @Test func anOfflineErrorKeepsItsNetworkReason() {
         let offline = ModelDownloadConsent.downloadFailure(
             for: URLError(.notConnectedToInternet), policy: .wifiOnly, snapshot: Self.wifi
         )
         let other = ModelDownloadConsent.downloadFailure(
             for: Unexpected(), policy: .wifiOnly, snapshot: Self.wifi
         )
-        guard case .modelDownloadFailed = offline, case .modelDownloadFailed = other else {
-            Issue.record("expected a plain download failure")
+        guard case .networkError(let urlError) = offline, case .modelDownloadFailed = other else {
+            Issue.record("expected an offline error and a generic download failure")
             return
         }
+        #expect(urlError.code == .notConnectedToInternet)
     }
 
     // MARK: - Network gate

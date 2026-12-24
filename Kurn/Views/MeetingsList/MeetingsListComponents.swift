@@ -10,6 +10,51 @@ import KurnCore
 import LocalAuthentication
 import SwiftUI
 
+struct FirstRecordingPrompt: View {
+    let start: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let title = NSLocalizedString("meetings.empty.title", comment: "No meetings")
+        let explanation = Text(NSLocalizedString("meetings.empty.subtitle", comment: ""))
+        if dynamicTypeSize.isAccessibilitySize {
+            // Keep the action above the longer explanation when it fills a screen.
+            VStack(spacing: 16) {
+                Text(title).font(Theme.headline).accessibilityAddTraits(.isHeader)
+                recordButton
+                explanation.foregroundStyle(Theme.textSecondary)
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+        } else {
+            ContentUnavailableView {
+                Label(title, systemImage: "waveform")
+            } description: {
+                explanation
+            } actions: {
+                recordButton
+            }
+        }
+    }
+
+    private var recordButton: some View {
+        let title = NSLocalizedString("meetings.empty.record_first", comment: "Record your first meeting")
+        return Button(action: start) {
+            ViewThatFits(in: .horizontal) {
+                Text(title).fixedSize()
+                Text(NSLocalizedString("meetings.record", comment: "Record"))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(minHeight: 44)
+            .padding(.horizontal, 24)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(Theme.record)
+        .accessibilityLabel(title)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// The lock screen, rendered by `SecurityCoverView` in the cover window that
 /// sits above the whole app. Offers a retry button when the user cancels the
 /// prompt or biometrics fail. Only when the device has no passcode configured

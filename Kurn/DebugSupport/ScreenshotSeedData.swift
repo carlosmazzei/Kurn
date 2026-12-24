@@ -28,6 +28,16 @@ import SwiftData
 
 @MainActor
 enum ScreenshotSeedData {
+    /// A predictable last row for scrolling tests, older than all screenshot meetings.
+    static func appendOlderMeetings(into context: ModelContext) throws {
+        let start = Date().addingTimeInterval(-30 * 86_400)
+        for index in 1...24 {
+            let date = start.addingTimeInterval(-Double(index) * 600)
+            context.insert(Meeting(title: "Planning session \(index)", createdAt: date))
+        }
+        try context.save()
+    }
+
     static func seed(into context: ModelContext, text: ScreenshotSeedText = .current()) {
         seedRoadmapMeeting(into: context, text: text)
         seedDesignReviewMeeting(into: context, text: text)

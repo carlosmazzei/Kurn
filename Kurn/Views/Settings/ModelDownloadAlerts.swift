@@ -17,26 +17,24 @@ import SwiftUI
 struct ModelDownloadAlerts: ViewModifier {
     @Bindable var downloads: ModelDownloadController
     let settings: AppSettings
-    /// Offered on a download the large-transfer policy refused. `nil` on the
-    /// Transcription screen, where the switches are already on screen.
-    var onOpenNetworkSettings: (() -> Void)?
+    let onDecline: () -> Void
 
     func body(content: Content) -> some View {
         content
             .modelDownloadDialog(
                 isPresented: $downloads.showingASRConsent,
                 onConfirm: { downloads.confirmLiveTranscriptionASR(settings: settings) },
-                onCancel: { downloads.clearPendingFluidAudioSelection(for: .liveTranscriptionASR) }
+                onCancel: { decline { downloads.clearPendingFluidAudioSelection(for: .liveTranscriptionASR) } }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingBatchASRConsent,
                 onConfirm: { downloads.confirmBatchASR(settings: settings) },
-                onCancel: { downloads.cancelBatchASR() }
+                onCancel: { decline(downloads.cancelBatchASR) }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingDiarizationConsent,
                 onConfirm: { downloads.confirmDiarization(settings: settings) },
-                onCancel: { downloads.cancelDiarization() }
+                onCancel: { decline(downloads.cancelDiarization) }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingSherpaOnnxConsent,
@@ -44,12 +42,12 @@ struct ModelDownloadAlerts: ViewModifier {
                 // and a different vendor than the shared FluidAudio message.
                 messageKey: "settings.model_download.message_sherpa_onnx",
                 onConfirm: { downloads.confirmSherpaOnnx(settings: settings) },
-                onCancel: { downloads.cancelSherpaOnnx() }
+                onCancel: { decline(downloads.cancelSherpaOnnx) }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingVADConsent,
                 onConfirm: { downloads.confirmVAD(settings: settings) },
-                onCancel: { downloads.cancelVAD() }
+                onCancel: { decline(downloads.cancelVAD) }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingWhisperCppConsent,
@@ -57,7 +55,7 @@ struct ModelDownloadAlerts: ViewModifier {
                 // from elsewhere and are much larger, so it gets its own text.
                 messageKey: "settings.model_download.message_whisper_cpp",
                 onConfirm: { downloads.confirmWhisperCpp(settings: settings) },
-                onCancel: { downloads.cancelWhisperCpp() }
+                onCancel: { decline(downloads.cancelWhisperCpp) }
             )
             // Picking the engine has to also pick a size, since the size picker
             // only appears once whisper.cpp *is* the selected engine — i.e. after
@@ -73,13 +71,18 @@ struct ModelDownloadAlerts: ViewModifier {
                     }
                 }
                 Button(NSLocalizedString("common.cancel", comment: "Cancel"), role: .cancel) {
-                    downloads.cancelWhisperCpp()
+                    decline(downloads.cancelWhisperCpp)
                 }
             } message: {
                 Text(NSLocalizedString("settings.model_download.message_whisper_cpp", comment: ""))
             }
-            .fluidAudioModelDownloadConsent(downloads, settings: settings)
-            .errorAlert($downloads.error, onOpenNetworkSettings: onOpenNetworkSettings)
+            .fluidAudioModelDownloadConsent(downloads, settings: settings, onDecline: onDecline)
+            .errorAlert($downloads.error)
+    }
+
+    private func decline(_ cancel: () -> Void) {
+        cancel()
+        onDecline()
     }
 
     /// Size to download, or a note that it's already on disk — so the cost of
@@ -94,49 +97,72 @@ struct ModelDownloadAlerts: ViewModifier {
 
 extension View {
     /// Attach the model-download consent dialogs and failure alert.
-    /// `onOpenNetworkSettings` adds an Open Settings action to a download the
-    /// large-transfer policy refused (see `errorAlert`).
     func modelDownloadAlerts(
         _ downloads: ModelDownloadController,
         settings: AppSettings,
-        onOpenNetworkSettings: (() -> Void)? = nil
+        onDecline: @escaping () -> Void = {}
     ) -> some View {
         modifier(ModelDownloadAlerts(
             downloads: downloads,
             settings: settings,
-            onOpenNetworkSettings: onOpenNetworkSettings
+            onDecline: onDecline
         ))
     }
 }
 
-/// Download indicator backed by FluidAudio's byte-level progress reporting.
-struct ModelDownloadProgressRow: View {
+struct ModelDownloadFeedback: View {
+    let downloads: ModelDownloadController
+    var onOpenNetworkSettings: (() -> Void)?
+
+    var body: some View {
+        if let outcome = downloads.downloadOutcome {
+            if outcome.isRunning {
+                ModelDownloadProgressRow(progress: downloads.downloadProgress, onCancel: downloads.cancelDownload)
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    OperationFeedbackBanner(
+                        outcome: outcome,
+                        onDismiss: downloads.dismissDownloadOutcome,
+                        failureDetail: downloads.downloadFailure?.errorDescription
+                    )
+                    if case .networkPolicyRestricted? = downloads.downloadFailure, let onOpenNetworkSettings {
+                        Button(action: onOpenNetworkSettings) {
+                            Text(NSLocalizedString("error.network_policy_restricted.open_settings", comment: "Open network transfer settings"))
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Download indicator backed by the downloaders' progress and compile phase.
+private struct ModelDownloadProgressRow: View {
     let progress: ModelDownloadStatus?
-    /// H7 PR 15: `nil` renders no cancel button (the row's previous shape),
-    /// so a screen only needs to pass this once `ModelDownloadController`
-    /// has something to cancel.
-    var onCancel: (() -> Void)?
+    let onCancel: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
-            HStack {
-                Text(phaseLabel)
-                    .foregroundStyle(Theme.textSecondary)
-                Spacer()
-                if let progress {
-                    Text(progress.fractionCompleted, format: .percent.precision(.fractionLength(0)))
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.textSecondary)
-                }
-                if let onCancel {
-                    Button(role: .cancel) {
-                        onCancel()
-                    } label: {
-                        Text(NSLocalizedString("common.cancel", comment: "Cancel"))
-                            .font(.footnote.weight(.semibold))
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(phaseLabel)
+                    if let progress {
+                        Text(progress.fractionCompleted, format: .percent.precision(.fractionLength(0)))
+                            .monospacedDigit()
                     }
-                    .buttonStyle(.borderless)
                 }
+                .foregroundStyle(Theme.textSecondary)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("operation.outcome.running")
+                Spacer()
+                Button(role: .cancel, action: onCancel) {
+                    Text(NSLocalizedString("common.cancel", comment: "Cancel"))
+                        .font(.footnote.weight(.semibold))
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("settings.model_download.cancel")
             }
             if let progress {
                 ProgressView(value: progress.fractionCompleted)

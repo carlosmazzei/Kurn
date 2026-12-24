@@ -2,16 +2,13 @@
 //  MeetingBulkExportViewModelTests.swift
 //  KurnTests
 //
-//  The bulk export screen's state: sharing writes one file per planned item
-//  off the main actor, a failure becomes the screen's error, nothing is
-//  written when nothing is exportable, and Copy All reaches the pasteboard.
-//  File writing and the pasteboard are injected, so no file or pasteboard is
-//  touched.
+//  Bulk file preparation, selective retries, cleanup and the copy action.
 //
 
 import Foundation
 import KurnCore
 import SwiftData
+import Synchronization
 import Testing
 @testable import Kurn
 
@@ -47,18 +44,20 @@ struct MeetingBulkExportViewModelTests {
         return meeting
     }
 
-    @Test func shareWritesOneFilePerPlannedItem() async {
+    @Test func preparationWritesOneFilePerPlannedItem() async {
         let meetings = [summarizedMeeting("Kickoff"), summarizedMeeting("Retro")]
         let model = MeetingBulkExportViewModel(
             meetings: meetings,
             writeFile: { item, _ in URL(fileURLWithPath: "/tmp/\(item.suggestedName).md") }
         )
-        #expect(model.canShare)
+        #expect(model.canPrepare)
 
-        let urls = await model.share()
-        #expect(urls?.count == 2)
-        #expect(!model.isExporting)
-        #expect(model.error == nil)
+        await model.prepare()
+
+        #expect(model.preparedURLs.count == 2)
+        #expect(!model.isPreparing)
+        #expect(model.outcome?.state == .succeeded)
+        #expect(!model.canPrepare)
     }
 
     @Test func singleFileGroupingWritesOneFile() async {
@@ -68,36 +67,98 @@ struct MeetingBulkExportViewModelTests {
         )
         model.export.grouping = .singleFile
         model.export.format = .pdf
-        #expect(await model.share()?.count == 1)
+        await model.prepare()
+        #expect(model.preparedURLs.count == 1)
+        #expect(model.outcome?.state == .succeeded)
     }
 
-    @Test func aWriteFailureBecomesTheScreenError() async {
-        let model = MeetingBulkExportViewModel(
-            meetings: [summarizedMeeting("Kickoff")],
-            writeFile: { _, _ in throw WriteFailure() }
-        )
-        #expect(await model.share() == nil)
-        #expect(model.error != nil)
-        #expect(!model.isExporting)
-    }
-
-    @Test func aPartialWriteFailureRemovesTheWrittenFilesAndRecordsFailure() async throws {
-        let meetings = [summarizedMeeting("First"), summarizedMeeting("Second")]
-        let firstName = try #require(MeetingBulkExport(meetings: meetings).exportItems().first?.suggestedName)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: url) }
-        let capture = ReliabilityEventCapture()
+    @Test func mixedBatchKeepsPreparedFilesAndRetriesOnlyTheFailure() async throws {
+        let meetings = [summarizedMeeting("First"), summarizedMeeting("Second"), summarizedMeeting("Third")]
+        let failedName = try #require(MeetingBulkExport(meetings: meetings).exportItems().dropFirst().first?.suggestedName)
+        let writes = Mutex<[String: Int]>([:])
         let model = MeetingBulkExportViewModel(meetings: meetings, writeFile: { item, _ in
-            guard item.suggestedName == firstName else { throw WriteFailure() }
-            try Data("fixture".utf8).write(to: url)
-            return url
+            let count = writes.withLock { counts in
+                counts[item.suggestedName, default: 0] += 1
+                return counts[item.suggestedName, default: 0]
+            }
+            if item.suggestedName == failedName, count == 1 { throw CocoaError(.fileWriteOutOfSpace) }
+            return try ExportTemporaryFile.write(markdown: "fixture", suggestedName: item.suggestedName)
         })
-        #expect(await model.share(recordEvent: capture.record) == nil)
-        #expect(!FileManager.default.fileExists(atPath: url.path))
-        #expect(model.error != nil)
-        #expect(!model.isExporting)
-        #expect(capture.recorded.map(\.outcome) == [.failed])
-        #expect(capture.recorded.first?.code == "write_failed")
+        defer { model.discardPreparedFiles() }
+
+        await model.prepare()
+        let prepared = model.preparedURLs
+        #expect(prepared.count == 2)
+        #expect(prepared.allSatisfy { FileManager.default.fileExists(atPath: $0.path) })
+        #expect(model.failedFiles.map(\.item.suggestedName) == [failedName])
+        #expect(model.outcome?.state == .partial(.init(done: 2, failed: 1, reasons: ["storage_full"])))
+
+        await model.prepare(retryingFailures: true)
+
+        #expect(model.preparedURLs.count == 3)
+        #expect(Set(prepared).isSubset(of: Set(model.preparedURLs)))
+        #expect(model.failedFiles.isEmpty)
+        #expect(model.outcome?.state == .succeeded)
+        #expect(writes.withLock { $0.filter { $0.value > 1 } } == [failedName: 2])
+
+        let exported = model.preparedURLs
+        model.discardPreparedFiles()
+        #expect(exported.allSatisfy { !FileManager.default.fileExists(atPath: $0.deletingLastPathComponent().path) })
+    }
+
+    @Test func aWriteFailurePublishesTheReasonAndRunID() async {
+        let capture = ReliabilityEventCapture()
+        capture.install()
+        defer { capture.uninstall() }
+        let model = MeetingBulkExportViewModel(meetings: [summarizedMeeting("First")], writeFile: { _, _ in
+            throw WriteFailure()
+        })
+
+        await model.prepare()
+
+        #expect(model.preparedURLs.isEmpty)
+        #expect(model.failedFiles.count == 1)
+        #expect(model.outcome?.state == .failed(code: "write_failed"))
+        #expect(!model.isPreparing)
+        let events = capture.recorded.filter { $0.operationID == model.outcome?.operationID }
+        #expect(events.map(\.outcome) == [.started, .failed])
+        #expect(events.last?.code == "write_failed")
+    }
+
+    @Test func cancellingARetryKeepsTheEarlierFilesAndTheFailedItem() async throws {
+        let meetings = [summarizedMeeting("First"), summarizedMeeting("Second")]
+        let failedName = try #require(MeetingBulkExport(meetings: meetings).exportItems().last?.suggestedName)
+        let retryURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: retryURL) }
+        let attempted = Mutex(false)
+        let gate = BlockingWorkGate()
+        let model = MeetingBulkExportViewModel(meetings: meetings, writeFile: { item, _ in
+            guard item.suggestedName == failedName else {
+                return try ExportTemporaryFile.write(markdown: "kept", suggestedName: item.suggestedName)
+            }
+            let isRetry = attempted.withLock {
+                let previous = $0
+                $0 = true
+                return previous
+            }
+            guard isRetry else { throw WriteFailure() }
+            try Data("discarded".utf8).write(to: retryURL)
+            gate.block()
+            return retryURL
+        })
+        defer { model.discardPreparedFiles() }
+        await model.prepare()
+        let earlierURL = try #require(model.preparedURLs.first)
+
+        let retry = Task { await model.prepare(retryingFailures: true) }
+        gate.cancelWhenStarted(retry)
+        await retry.value
+
+        #expect(model.outcome?.state == .cancelled)
+        #expect(model.preparedURLs == [earlierURL])
+        #expect(model.failedFiles.map(\.item.suggestedName) == [failedName])
+        #expect(FileManager.default.fileExists(atPath: earlierURL.path))
+        #expect(!FileManager.default.fileExists(atPath: retryURL.path))
     }
 
     @Test func cancellationDuringAWriteRemovesItsFileAndStopsTheBatch() async throws {
@@ -106,51 +167,50 @@ struct MeetingBulkExportViewModelTests {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: url) }
         let gate = BlockingWorkGate()
-        let capture = ReliabilityEventCapture()
         let model = MeetingBulkExportViewModel(meetings: meetings, writeFile: { item, _ in
             #expect(item.suggestedName == firstName)
             try Data("fixture".utf8).write(to: url)
-            if item.suggestedName == firstName { gate.block() }
+            gate.block()
             #expect(Task.isCancelled)
             return url
         })
-        let work = Task { await model.share(recordEvent: capture.record) }
+        let work = Task { await model.prepare() }
         gate.cancelWhenStarted(work)
-        #expect(await work.value == nil)
+        await work.value
         #expect(!FileManager.default.fileExists(atPath: url.path))
-        #expect(model.error == nil)
-        #expect(!model.isExporting)
-        #expect(capture.recorded.map(\.outcome) == [.cancelled])
+        #expect(model.files.isEmpty)
+        #expect(model.outcome?.state == .cancelled)
     }
 
-    @Test func cancellationBeforeSharingWritesNothing() async {
-        let capture = ReliabilityEventCapture()
+    @Test func cancellationBeforePreparationWritesNothing() async {
         let model = MeetingBulkExportViewModel(meetings: [summarizedMeeting("First")], writeFile: { _, _ in
             Issue.record("cancelled exports must not write")
             throw WriteFailure()
         })
-        let work = Task { await model.share(recordEvent: capture.record) }
+        let work = Task { await model.prepare() }
         work.cancel()
-        #expect(await work.value == nil)
-        #expect(model.error == nil)
-        #expect(capture.recorded.map(\.outcome) == [.cancelled])
+        await work.value
+        #expect(model.outcome?.state == .cancelled)
     }
 
-    @Test func aCleanupFailureIsRecordedSeparatelyFromTheWriteFailure() async throws {
-        let meetings = [summarizedMeeting("First"), summarizedMeeting("Second")]
-        let firstName = try #require(MeetingBulkExport(meetings: meetings).exportItems().first?.suggestedName)
+    @Test func aCleanupFailureIsRecorded() async {
         let url = URL(fileURLWithPath: "/fixture/export.md")
         let fileSystem = FakeFileSystem()
         fileSystem.failRemoval(of: url)
         let capture = ReliabilityEventCapture()
-        let model = MeetingBulkExportViewModel(meetings: meetings, writeFile: { item, _ in
-            guard item.suggestedName == firstName else { throw WriteFailure() }
-            return url
-        })
-        #expect(await model.share(fileSystem: fileSystem, recordEvent: capture.record) == nil)
+        capture.install()
+        defer { capture.uninstall() }
+        let model = MeetingBulkExportViewModel(
+            meetings: [summarizedMeeting("First")], writeFile: { _, _ in url }
+        )
+        await model.prepare()
+        let id = model.outcome?.operationID
+
+        model.discardPreparedFiles(fileSystem: fileSystem)
+
+        #expect(model.files.isEmpty)
         #expect(fileSystem.removalAttempts == [url])
-        #expect(capture.recorded.map(\.code) == ["cleanup_failed", "write_failed"])
-        #expect(Set(capture.recorded.map(\.operationID)).count == 1)
+        #expect(capture.recorded.filter { $0.operationID == id }.last?.code == "cleanup_failed")
     }
 
     @Test func nothingExportableWritesNothing() async {
@@ -163,9 +223,9 @@ struct MeetingBulkExportViewModelTests {
                 return URL(fileURLWithPath: "/tmp/x")
             }
         )
-        #expect(!model.canShare)
-        #expect(await model.share() == nil)
-        #expect(model.error == nil)
+        #expect(!model.canPrepare)
+        await model.prepare()
+        #expect(model.outcome == nil)
     }
 
     @Test func copyAllPutsEveryMeetingOnThePasteboardAndConfirms() {

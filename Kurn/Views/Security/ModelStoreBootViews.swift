@@ -185,6 +185,7 @@ struct ModelStoreRecoveryView: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
+                    .accessibilityIdentifier("storeRecovery.salvageResult")
             }
         }
     }

@@ -40,7 +40,12 @@ enum ExportTemporaryFile {
             .appendingPathComponent(directoryPrefix + UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent(fileName(for: suggestedName, fileExtension: fileExtension))
-        try data.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
+        do {
+            try data.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
+        } catch {
+            try? FileManager.default.removeItem(at: directory)
+            throw error
+        }
         RecordingProtection.apply(to: url)
         return url
     }

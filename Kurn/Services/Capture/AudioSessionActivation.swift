@@ -2,8 +2,8 @@
 //  AudioSessionActivation.swift
 //  Kurn
 //
-//  The one call `AVAudioSession` itself documents as synchronous and
-//  blocking: `setActive(_:options:)`. iOS 27 added a completion-handler async
+//  Keep synchronous audio-session activation and playback configuration off
+//  the caller's actor. iOS 27 added a completion-handler async
 //  variant (`activate(options:completionHandler:)`), but the app's floor is
 //  iOS 26.0 and the project does not branch on `#available` for a pre-26
 //  fallback, so that API is out of reach.
@@ -20,6 +20,14 @@
 import AVFoundation
 
 enum AudioSessionActivation {
+    /// Category changes can also block while the shared session is active.
+    @concurrent
+    static func activateSpokenAudio() async throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback, mode: .spokenAudio)
+        try session.setActive(true)
+    }
+
     static func setActive(
         _ active: Bool,
         options: AVAudioSession.SetActiveOptions = []

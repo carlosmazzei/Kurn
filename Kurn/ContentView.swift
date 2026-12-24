@@ -18,6 +18,7 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(IncomingFileInbox.self) private var incomingFiles
     @State private var selection: LibrarySelection = .allMeetings
+    @State private var libraryColumnVisibility: NavigationSplitViewVisibility = .automatic
 
     var body: some View {
         Group {
@@ -46,11 +47,16 @@ struct ContentView: View {
     private var appNavigation: some View {
         Group {
             if horizontalSizeClass == .regular {
-                NavigationSplitView {
+                NavigationSplitView(columnVisibility: $libraryColumnVisibility) {
                     FolderSidebarView(selection: $selection)
                 } detail: {
                     NavigationStack {
-                        MeetingsListView(selection: $selection)
+                        MeetingsListView(
+                            selection: $selection,
+                            onShowLibrarySidebar: libraryColumnVisibility == .detailOnly
+                                ? { libraryColumnVisibility = .all }
+                                : nil
+                        )
                     }
                 }
             } else {

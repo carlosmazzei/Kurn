@@ -7,14 +7,14 @@ import SwiftUI
 struct MeetingKnowledgeView: View {
     let meeting: Meeting
     let state: MeetingKnowledgeState
-    /// Whether the meeting can be compiled now (a transcript and a Knowledge provider).
-    let canUpdate: Bool
+    let hasTranscript: Bool
     let onRefresh: () -> Void
     /// Seek the recording a piece of evidence came from (recording-relative seconds).
     let onSeek: (UUID, TimeInterval) -> Void
     @Environment(KnowledgeCompilationCoordinator.self) private var coordinator
     @Environment(AppSettings.self) private var settings
     @State private var selectedEntityID: UUID?
+    @State private var showingSettings = false
     /// The last loaded read, kept while a refresh re-reads the store so the
     /// tab never drops to the loading placeholder and back (the flicker on
     /// "Update knowledge").
@@ -61,6 +61,9 @@ struct MeetingKnowledgeView: View {
         }
         .sheet(isPresented: Binding(get: { selectedEntityID != nil }, set: { if !$0 { selectedEntityID = nil } })) {
             if let selectedEntityID { KnowledgeBrowserView(meetingIDs: [meeting.id], initialEntityID: selectedEntityID) }
+        }
+        .sheet(isPresented: $showingSettings) {
+            NavigationStack { SettingsView() }
         }
     }
 
@@ -114,7 +117,7 @@ struct MeetingKnowledgeView: View {
                         TimelineView(.periodic(from: .now, by: 1)) { context in
                             Text("\(percent)% · " + updateStatusLine(progress, title: title, at: context.date))
                                 .font(Theme.footnote).monospacedDigit().foregroundStyle(Theme.textSecondary)
-                                .lineLimit(1)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         ProgressView(value: progress.fraction).tint(Theme.ink)
                     }
@@ -148,6 +151,7 @@ struct MeetingKnowledgeView: View {
     /// cancellable generation.
     private var stopUpdateButton: some View {
         GenerationCancelButton { coordinator.stopUpdate(meetingID: meeting.id) }
+            .disabled(coordinator.progress(for: meeting.id) == nil)
             .accessibilityIdentifier("knowledge.stop")
     }
 
@@ -159,36 +163,60 @@ struct MeetingKnowledgeView: View {
         return ([title].compactMap { $0 } + [model, "\(elapsed)s"]).joined(separator: " · ")
     }
 
-    /// What the just-finished compile published, briefly — a real count, the
-    /// honest "the model found nothing" note, or nothing when it was a
-    /// no-op replay that committed no new assertions.
+    /// The count published by the completed extraction or a confirmed stop.
     @ViewBuilder
     private var compileResultNote: some View {
-        if let result = coordinator.result(for: meeting.id) {
-            // "12 new facts · 2 discarded · 18,204 tokens · ≈$0.04" — the
+        if !isUpdateRunning, let result = coordinator.result(for: meeting.id) {
+            // "12 facts published · 2 discarded · 18,204 tokens · ≈$0.04" — the
             // chat's usage caption format for the tokens and cost.
-            let headline = result.factCount > 0
-                ? knowledgeCountText("knowledge.updated.fact", result.factCount)
-                : NSLocalizedString(result.modelEmpty ? "knowledge.updated_empty" : "knowledge.updated_none",
-                                    comment: "No new facts")
+            let headline = resultHeadline(result)
             let discarded = result.discardedFacts > 0
                 ? [knowledgeCountText("knowledge.updated.discarded", result.discardedFacts)] : []
             let usage = result.usage.map {
                 [MeetingChatTurnView.usageCaptionText(usage: $0, costUSD: result.costUSD, elapsedSeconds: nil)]
             } ?? []
             Text(([headline] + discarded + usage).joined(separator: " · "))
-            .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-            .transition(.opacity)
+                .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
+                .accessibilityIdentifier("knowledge.update.result")
+                .transition(.opacity)
+        } else if !isUpdateRunning, coordinator.lastStoppedUpdateMeetingID == meeting.id {
+            Text(stoppedMessage)
+                .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
+                .accessibilityIdentifier("knowledge.update.stopped")
         }
+    }
+
+    private func resultHeadline(_ result: KnowledgeCompilationResult) -> String {
+        if result.factCount > 0 { return knowledgeCountText("knowledge.updated.fact", result.factCount) }
+        return NSLocalizedString(result.modelEmpty ? "knowledge.updated_empty" : "knowledge.updated_none",
+                                 comment: "No facts found or published")
+    }
+
+    private var stoppedMessage: String {
+        NSLocalizedString("knowledge.update.stopped", comment: "The user stopped the Knowledge update")
     }
 
     /// The last explicit update's refusal, in the Audio tab's failed-row shape, with a retry.
     @ViewBuilder
     private var statusRow: some View {
-        if let reason = lastCompileErrorText {
-            KnowledgeFailureRow(
-                title: NSLocalizedString("knowledge.update.failed_title", comment: "Failure title"),
-                reason: reason, retry: updateKnowledge)
+        if !isUpdateRunning, let problem = lastUpdateProblem {
+            let opensSettings = problem.action == .openSettings
+            KnowledgeUpdateProblemRow(
+                title: problem.blocked
+                    ? NSLocalizedString("knowledge.update.blocked", comment: "Update could not start")
+                    : NSLocalizedString("knowledge.update.failed_title", comment: "Failure title"),
+                reason: problem.reason,
+                action: problemAction(problem.action),
+                opensSettings: opensSettings,
+                blocked: problem.blocked)
+        }
+    }
+
+    private func problemAction(_ action: AppErrorRecoveryAction?) -> (() -> Void)? {
+        switch action {
+        case .openSettings: return { showingSettings = true }
+        case .retry: return updateKnowledge
+        default: return nil
         }
     }
 
@@ -247,17 +275,25 @@ struct MeetingKnowledgeView: View {
 
     /// A meeting with no facts yet: what the Knowledge tab holds and the action that extracts it.
     private var emptyState: some View {
-        MeetingGenerateEmptyState(
+        let provider = settings.knowledgeProvider
+        let providerAvailable = provider.map { coordinator.providerIsUsable($0) } ?? false
+        let openSettings = hasTranscript && !providerAvailable
+        let description = hasTranscript
+            ? NSLocalizedString("detail.knowledge.no_page_detail", comment: "What Knowledge holds")
+            : AppError.wikiGenerationDeferred(reason: "no_transcript").localizedDescription
+        let action = problemAction(openSettings ? .openSettings : .retry)
+        return MeetingGenerateEmptyState(
             systemImage: "book",
             title: NSLocalizedString("detail.knowledge.no_page", comment: "No wiki yet"),
             // `knowledge.header` rides on the description while the
             // counters line is hidden — the identifier stays findable.
-            description: NSLocalizedString("detail.knowledge.no_page_detail", comment: "What Knowledge holds"),
+            description: description,
             descriptionIdentifier: "knowledge.header",
-            actionTitle: canUpdate ? NSLocalizedString("detail.knowledge.update", comment: "Update knowledge") : nil,
-            actionIdentifier: "knowledge.generateNotes",
+            actionTitle: openSettings ? NSLocalizedString("settings.title", comment: "Settings")
+                : hasTranscript ? NSLocalizedString("detail.knowledge.update", comment: "Update knowledge") : nil,
+            actionIdentifier: openSettings ? "knowledge.update.settings" : "knowledge.generateNotes",
             footnote: knowledgeModelNudge,
-            action: updateKnowledge
+            action: action
         )
     }
 
@@ -279,20 +315,23 @@ struct MeetingKnowledgeView: View {
     /// The most recent explicit compile refusal for this meeting — surfaced
     /// identically whether the request came from the tab or the ⋯ menu, and
     /// an integrity-gate rejection reads as its own sentence.
-    private var lastCompileErrorText: String? {
+    private struct UpdateProblem {
+        let reason: String
+        let action: AppErrorRecoveryAction?
+        let blocked: Bool
+    }
+
+    private var lastUpdateProblem: UpdateProblem? {
         guard coordinator.lastExplicitFailure?.meetingID == meeting.id,
               let code = coordinator.lastExplicitFailure?.code else { return nil }
-        let isDeferredReason = KnowledgeJobDeferred.Reason(rawValue: code) != nil
-            || code == "no_transcript" || code == "last_attempt_failed"
+        let blocked = KnowledgeJobDeferred.Reason(rawValue: code) != nil || code == "no_transcript" || code == "source_not_ready"
+        let error = AppError.wikiGenerationDeferred(reason: code)
         let description = if KnowledgeExtractionError(rawValue: code) != nil {
             NSLocalizedString("knowledge.updated_rejected", comment: "Integrity check rejected output")
-        } else if isDeferredReason {
-            AppError.wikiGenerationDeferred(reason: code).errorDescription
-                ?? AppError.wikiGenerationDeferred(reason: code).localizedDescription
         } else {
-            KnowledgeFailureReason.message(forCode: code)
+            error.localizedDescription
         }
-        return String(format: NSLocalizedString("knowledge.last_attempt_failed", comment: "Inline failure reason"), description)
+        return UpdateProblem(reason: description, action: error.recoveryAction, blocked: blocked)
     }
 
     /// "Update knowledge" — a forced explicit recompile with real progress.
@@ -334,6 +373,13 @@ struct MeetingKnowledgeView: View {
         defer { updateInFlight = false }
         let outcome = await coordinator.compile(meetingID: meeting.id, trigger: .explicit, force: true)
         if outcome != .deferred { onRefresh() }
+        if let problem = lastUpdateProblem {
+            AccessibilityNotification.Announcement(problem.reason).post()
+        } else if coordinator.lastStoppedUpdateMeetingID == meeting.id {
+            AccessibilityNotification.Announcement(stoppedMessage).post()
+        } else if outcome == .completed, let result = coordinator.result(for: meeting.id) {
+            AccessibilityNotification.Announcement(resultHeadline(result)).post()
+        }
     }
 }
 
@@ -399,34 +445,37 @@ private struct MeetingFactRow: View {
     }
 }
 
-/// A failed knowledge update: title, the reason in the
-/// destructive colour and an icon-only retry, in a grouped card — the Audio
-/// tab's failed-row shape.
-private struct KnowledgeFailureRow: View {
+/// Explains why an update stopped and exposes the relevant recovery action.
+private struct KnowledgeUpdateProblemRow: View {
     let title: String
     let reason: String
-    let retry: (() -> Void)?
+    let action: (() -> Void)?
+    let opensSettings: Bool
+    let blocked: Bool
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
-                Text(reason).font(Theme.footnote).foregroundStyle(Theme.destructive)
+                Text(reason).font(Theme.footnote).foregroundStyle(blocked ? Theme.textSecondary : Theme.destructive)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if let retry {
-                Button(action: retry) {
-                    Image(systemName: "arrow.clockwise")
+            if let action {
+                Button(action: action) {
+                    Image(systemName: opensSettings ? "gearshape" : "arrow.clockwise")
                         .font(Theme.bodyEmphasized).foregroundStyle(Theme.ink)
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(NSLocalizedString("detail.try_again", comment: "Try again"))
-                .accessibilityIdentifier("knowledge.retry")
+                .accessibilityLabel(opensSettings ? NSLocalizedString("settings.title", comment: "Settings")
+                    : NSLocalizedString("detail.try_again", comment: "Try again"))
+                .accessibilityIdentifier(opensSettings ? "knowledge.update.settings" : "knowledge.retry")
             }
         }
         .padding(16)
         .background(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).fill(Theme.surface))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("knowledge.update.problem")
     }
 }

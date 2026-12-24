@@ -63,10 +63,12 @@ final class BulkSelectionFlowUITests: FlowUITestCase {
         pickFirst(2)
         XCTAssertTrue(export.isEnabled)
 
+        let prepare = app.buttons["bulk_export.prepare"]
         let share = app.buttons["bulk_export.share_button"]
-        XCTAssertTrue(tap(export, until: share, timeout: 10), "Bulk export sheet did not open")
-        XCTAssertTrue(share.isEnabled, "Seeded meetings have summaries and transcripts to export")
-        XCTAssertTrue(share.label.hasSuffix("(2)"), "One file per meeting by default, got \(share.label)")
+        XCTAssertTrue(tap(export, until: prepare, timeout: 10), "Bulk export sheet did not open")
+        XCTAssertTrue(prepare.isEnabled, "Seeded meetings have summaries and transcripts to export")
+        XCTAssertTrue(prepare.label.hasSuffix("(2)"), "One file per meeting by default, got \(prepare.label)")
+        XCTAssertFalse(share.exists)
 
         // Segmented-picker segments carry no identifiers of their own;
         // `bulk_export.grouping.single` is the en string.
@@ -81,10 +83,26 @@ final class BulkSelectionFlowUITests: FlowUITestCase {
         }
         XCTAssertLessThan(singleFile.frame.maxY, barTop.frame.minY, "Grouping segment is still under the share bar")
         singleFile.tap()
-        XCTAssertTrue(waitUntil(share, "label ENDSWITH '(1)'"), "Single file should export one file, got \(share.label)")
+        XCTAssertTrue(waitUntil(prepare, "label ENDSWITH '(1)'"), "Single file should prepare one file, got \(prepare.label)")
+        XCTAssertTrue(tap(prepare, until: share))
+        XCTAssertTrue(share.label.hasSuffix("(1)"))
+        let ready = app.staticTexts["operation.outcome.succeeded"]
+        XCTAssertTrue(ready.waitForExistence(timeout: 5))
+        XCTAssertEqual(ready.label, "Files ready: 1")
+
+        let closeShare = app.buttons["header.closeButton"].firstMatch
+        XCTAssertTrue(tap(share, until: closeShare, timeout: 10), app.debugDescription)
+        closeShare.tap()
+        XCTAssertTrue(closeShare.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(ready.waitForExistence(timeout: 5), "Closing iOS sharing keeps the prepared files")
+        XCTAssertTrue(share.isEnabled)
+
+        let changeOptions = app.buttons["bulk_export.change_options"]
+        XCTAssertTrue(tap(changeOptions, until: prepare))
+        XCTAssertFalse(share.exists, "Changing options discards the old preparation")
 
         app.buttons["bulk_export.cancel"].tap()
-        XCTAssertTrue(share.waitForNonExistence(timeout: 5), "Bulk export sheet did not dismiss")
+        XCTAssertTrue(prepare.waitForNonExistence(timeout: 5), "Bulk export sheet did not dismiss")
 
         // Cancelling the export keeps the selection; Done leaves selection mode.
         XCTAssertTrue(selectedTitle(2).exists)
@@ -98,6 +116,9 @@ final class BulkSelectionFlowUITests: FlowUITestCase {
         let delete = app.buttons["meetings.selection.delete"]
         let dialogTitle = app.staticTexts["dialog.title"]
         XCTAssertTrue(tap(delete, until: dialogTitle), "Bulk delete must confirm first")
+        XCTAssertEqual(dialogTitle.label, "Delete selected meetings (2)?")
+        XCTAssertEqual(app.buttons["dialog.primary"].label, "Delete 2")
+        XCTAssertTrue(app.staticTexts["dialog.message"].label.contains("permanently deleted"))
         app.buttons["dialog.secondary"].tap()
         XCTAssertTrue(dialogTitle.waitForNonExistence(timeout: 5))
         XCTAssertTrue(selectedTitle(2).exists, "Cancelling the delete must keep the selection")

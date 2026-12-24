@@ -39,6 +39,10 @@ final class KnowledgeSettingsUITests: XCTestCase {
         let cost = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Estimated provider fees: $0.00")).firstMatch
         for _ in 0..<5 where !cost.isHittable { app.swipeUp() }
         XCTAssertTrue(cost.exists)
+        let start = app.buttons["knowledge.settings.start"]
+        for _ in 0..<4 where !start.isHittable { app.swipeUp() }
+        XCTAssertTrue(start.isHittable)
+        XCTAssertEqual(start.label, "Start compilation")
         capture(app, named: "knowledge-settings-backfill-preview")
     }
 

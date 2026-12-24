@@ -156,11 +156,11 @@ struct KnowledgeOlderMeetingsView: View {
                 .accessibilityIdentifier("knowledge.settings.plan")
             Text(costText)
             if plan.requiresRebuild { Text(KnowledgeSettingsCopy.text("recompile_required")) }
+            let canStart = !plan.pending.isEmpty && !plan.requiresRebuild && !controls.isPaused && management.canCompile && !isRunning
             Button(KnowledgeSettingsCopy.text("start")) { confirming = true }
-                .buttonStyle(.glassProminent)
-                .tint(Theme.ink)
-                .disabled(plan.pending.isEmpty || plan.requiresRebuild || controls.isPaused || !management.canCompile || isRunning)
-                .accessibilityIdentifier("knowledge.settings.start")
+            .inkProminent()
+            .disabled(!canStart)
+            .accessibilityIdentifier("knowledge.settings.start")
             if controls.isPaused { Text(KnowledgeSettingsCopy.text("paused_hint")) }
             if !management.canCompile { Text(OnDeviceModelAvailability.unavailableReason ?? KnowledgeSettingsCopy.text("unavailable")) }
         } header: {

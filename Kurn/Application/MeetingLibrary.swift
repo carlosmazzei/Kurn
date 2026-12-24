@@ -344,7 +344,10 @@ struct MeetingLibrary {
             filter: filter
         )
         context.insert(smartFolder)
-        try save()
+        if let failure = persist(context) {
+            context.delete(smartFolder)
+            throw failure
+        }
         return smartFolder
     }
 
@@ -390,9 +393,14 @@ struct MeetingLibrary {
     }
 
     private func journaledDelete(fileNames: [String], mutation: () -> Void) throws(AppError) {
+        // Establish a save point so rolling back a failed delete preserves
+        // pending edits, such as the title of another meeting.
+        if context.hasChanges, let failure = persist(context) { throw failure }
         let failure = RecordingOperationJournal.performDelete(fileNames: fileNames) {
             mutation()
-            return persist(context)
+            let failure = persist(context)
+            if failure != nil { context.rollback() }
+            return failure
         }
         if let failure { throw failure }
     }

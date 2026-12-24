@@ -45,6 +45,7 @@ private struct RecorderContent: View {
     @State private var showingPhotoCapture = false
     /// Discarding a real recording deletes its audio, so it asks first.
     @State private var confirmingDiscard = false
+    @AccessibilityFocusState private var discardFocused: Bool
     @Environment(\.openURL) private var openURL
     /// Fixed 20 Hz drive for the waveform scroll — the same cadence as the
     /// recorder's metering tick.
@@ -66,13 +67,15 @@ private struct RecorderContent: View {
                     headerLine
                     titleField
                         .padding(.top, 4)
-                    startingIndicator
                     // The timer, state line and waveform are centred as one
                     // block under the left-aligned header, as in the prototype.
                     VStack(spacing: 0) {
                         timer
-                        statusLine
-                            .padding(.top, 6)
+                        if vm.state == .idle {
+                            startingIndicator
+                        } else {
+                            statusLine.padding(.top, 6)
+                        }
                         waveform
                             .padding(.top, 40)
                     }
@@ -142,6 +145,7 @@ private struct RecorderContent: View {
                 // capsule; the destructive role alone leaves it white here.
                 .tint(hasRecordingInProgress ? Theme.destructive : Theme.ink)
                 .accessibilityIdentifier("recorder.discard")
+                .accessibilityFocused($discardFocused)
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
                 // Photo — a photo needs an active recording to attach its
@@ -191,12 +195,16 @@ private struct RecorderContent: View {
             isPresented: $confirmingDiscard,
             iconSystemName: "trash.fill",
             iconTint: Theme.destructive,
-            title: NSLocalizedString("recorder.discard.confirm.title", comment: "Discard recording?"),
+            title: String(
+                format: NSLocalizedString("recorder.discard.confirm.named", comment: "Discard the recording for a named meeting?"),
+                vm.titleOrProvisional
+            ),
             message: NSLocalizedString("recorder.discard.confirm.message", comment: "Discard recording explanation"),
             primaryTitle: NSLocalizedString("recorder.discard", comment: "Discard the in-progress recording"),
             primaryRole: .destructive,
             primaryAction: { session.discard() },
-            secondaryTitle: NSLocalizedString("recorder.discard.confirm.keep", comment: "Keep recording")
+            secondaryTitle: NSLocalizedString("recorder.discard.confirm.keep", comment: "Keep recording"),
+            secondaryAction: { discardFocused = true }
         )
         .confirmationDialog(
             NSLocalizedString("recorder.choose_mic.title", comment: "Choose microphone"),
@@ -548,7 +556,14 @@ private extension RecorderContent {
                         .padding(.vertical, 12)
                         .background(Theme.ink, in: Capsule())
                 }
+                .disabled(vm.isStarting)
                 .padding(.top, 6)
+                Button(NSLocalizedString("detail.try_again", comment: "Try again")) {
+                    session.retryMicrophonePermission()
+                }
+                .foregroundStyle(.white)
+                .disabled(vm.isStarting)
+                .accessibilityIdentifier("recorder.permission.retry")
                 Spacer()
             }
             .frame(maxWidth: .infinity)

@@ -38,11 +38,11 @@ enum KnowledgeQueueRows {
             envelope: state.isFinal ? nil : try envelope(job))
     }
 
-    static func state(id: UUID, container: ModelContainer) throws -> KnowledgeJobState? {
+    static func status(id: UUID, container: ModelContainer) throws -> (state: KnowledgeJobState, code: String?)? {
         let context = context(container)
         guard let row = try context.fetch(FetchDescriptor<KnowledgeJob>(predicate: #Predicate { $0.id == id })).first else { return nil }
         guard let state = KnowledgeJobState(rawValue: row.stateRaw) else { throw KnowledgeQueueError.unreadableCheckpoint }
-        return state
+        return (state, row.lastErrorCode)
     }
 
     static func erase(kind: KnowledgeJobKind, createdBefore: Date, container: ModelContainer) throws {
