@@ -1669,6 +1669,8 @@
 "knowledge.settings.auto_links" = "自动关联同名条目";
 "knowledge.settings.auto_links_footer" = "在你的会议中，名称和类型完全相同的条目——或其中一方已有的别名——将不经审核直接关联；人物永远不会被自动关联。每个自动关联都会列在“审核”中，并且可以撤销。";
 "knowledge.settings.provider" = "处理提供商";
+"knowledge.settings.same_model" = "与摘要和聊天使用相同模型";
+"knowledge.settings.model_detail" = "知识的大部分费用来自阅读会议。较小的模型费用更低，但可能找到的事实较少。提问仍使用摘要和聊天的模型来回答。";
 "knowledge.settings.unavailable" = "设备端处理不可用";
 "knowledge.settings.use_local" = "使用设备端处理";
 "knowledge.settings.cloud_title" = "在云端编译知识？";

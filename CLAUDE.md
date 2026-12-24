@@ -3768,7 +3768,7 @@ or network call; physical-device and wider-layout release checks remain open.
 
 **Layout (settings review, 2026-12-14).** Settings → Knowledge is organised by task, top to bottom: the switch plus a status
 line (`KnowledgeSettingsStatus`: off / compiling n of m / paused / on with or without automatic updates), *New
-recordings* (automatic, pause), *Write with* (the Knowledge provider), *Which meetings* (scope with "n of m meetings" and
+recordings* (automatic, pause), *Write with* (the Knowledge provider and, for a cloud one, its model), *Which meetings* (scope with "n of m meetings" and
 the link to `KnowledgeOlderMeetingsView`), *Whole library*, *Links and export* and *Delete Knowledge*. The per-meeting
 article's section (*Meeting pages*, its own switch, writer and bulk actions) was removed with the article. The older-meetings batch is its own screen with
 numbered steps (choose, preview, start) whose progress, result and spinners (`KnowledgeSettingsViewModel.runningAction`,
@@ -3779,7 +3779,10 @@ Settings → Knowledge (`KnowledgeSettingsView`) exposes the separate, off-by-de
 opt-in future-transcription trigger, a compilation pause, on-device provider,
 source scope/exclusions, explicit batch preview/confirmation, segment coverage
 and page rebuilding. Turning Knowledge on never enumerates older meetings or
-starts a backfill. The summary provider remains independent; canonical cloud
+starts a backfill. The summary provider remains independent, and so can the model:
+`AppSettings.knowledgeModel(for:)` is the provider's summary model until the person turns "Same model as summaries and
+chat" off and picks one, which extraction and page notes then use while Ask keeps the summary model. Changing it marks
+no compiled meeting out of date; canonical cloud
 processing is still refused even under an injected permissive policy. Its UI
 control and corporate-policy administration remain future reviewed work.
 

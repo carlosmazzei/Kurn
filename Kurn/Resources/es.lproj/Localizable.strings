@@ -1669,6 +1669,8 @@
 "knowledge.settings.auto_links" = "Vincular automáticamente las entradas con el mismo nombre";
 "knowledge.settings.auto_links_footer" = "Las entradas con exactamente el mismo nombre y tipo en tus reuniones —o un alias que una de ellas ya lleva— se vinculan sin revisión; las personas nunca se vinculan automáticamente. Cada vínculo automático aparece en Revisar y se puede deshacer.";
 "knowledge.settings.provider" = "Proveedor de procesamiento";
+"knowledge.settings.same_model" = "Mismo modelo que resúmenes y chat";
+"knowledge.settings.model_detail" = "La lectura de las reuniones concentra la mayor parte del coste de Conocimiento. Un modelo más pequeño cuesta menos, pero puede encontrar menos hechos. Preguntar sigue respondiendo con el modelo de los resúmenes y el chat.";
 "knowledge.settings.unavailable" = "El procesamiento local no está disponible";
 "knowledge.settings.use_local" = "Usar procesamiento local";
 "knowledge.settings.cloud_title" = "¿Compilar Conocimiento en la nube?";

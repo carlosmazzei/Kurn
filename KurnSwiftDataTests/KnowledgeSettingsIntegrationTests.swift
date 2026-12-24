@@ -143,6 +143,12 @@ struct KnowledgeSettingsIntegrationTests {
         let admitted = try #require(f.compiler.narrativeModel(classifications: [.internal]))
         #expect(admitted.provider == .openAI)
         #expect(f.compiler.narrativeModel(classifications: [.restricted]) == nil)
+        // A model of its own is the one authorized; work captured under the summary model is obsolete.
+        let shared = f.settings.summaryModel(for: .openAI)
+        _ = try f.compiler.hostAuthorization(provider: .openAI, model: shared)
+        f.settings.setKnowledgeModel("example-small", for: .openAI)
+        _ = try f.compiler.hostAuthorization(provider: .openAI, model: "example-small")
+        #expect(throws: KnowledgeWorkObsolete.providerChanged) { try f.compiler.hostAuthorization(provider: .openAI, model: shared) }
     }
 
     @Test func exclusionsInvalidatePreviewAndEveryReaderBeforeReturningContent() async throws {
