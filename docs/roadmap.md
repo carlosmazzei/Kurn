@@ -222,33 +222,6 @@ silently create reminders — which is precisely the pattern `AutoTagConfirmView
 already establishes for suggested tags. Reuse it rather than inventing a second
 review flow.
 
-#### F6 · Import audio recorded elsewhere
-
-|                |                                                                       |
-| -------------- | --------------------------------------------------------------------- |
-| **Couples to** | New extension target · `RecordingProtection` · `OfflineAudioRenderer` |
-| **Invariant**  | Compatible — a file comes in, nothing goes out                        |
-| **Effort**     | Medium                                                                |
-
-Kurn can only transcribe what Kurn recorded: there is no Share Extension, no
-Action Extension, no document picker. But plenty of meetings are captured by
-something else — the system voice recorder, a conferencing tool's export, a file
-a colleague sent.
-
-The pipeline already starts from a file: `TranscriptionService.transcribe` works
-from a `Recording`'s `.m4a`. Import is mostly creating the `Meeting` and
-`Recording` and landing the file in `Documents/Recordings/` through
-`RecordingProtection` — and through the same `RecordingCaptureState` /
-`RecordingFileFinalizer` contract a capture uses, since every consumer gates on
-`Recording.isReadyForConsumption`.
-
-**The format trap.** 24 kHz mono AAC is guaranteed for the app's own files, not
-for imports. `RecordingCompactor`, `Recording.effectiveBitRate` and the offline
-render path all assume the app's encoding. Either normalize on ingest —
-`OfflineAudioRenderer` already performs exactly this kind of render — or make
-tolerance of foreign formats an explicit, tested requirement at each of those
-points. Choosing neither is how a silent corruption bug gets shipped.
-
 ### Evaluate
 
 Good ideas carrying a condition, a disproportionate cost, or an unresolved
@@ -527,7 +500,8 @@ Available original recordings, photos and PDFs appear as explicit choices in the
 handoff to the system. Simulator tests exercised opening audio from a timestamp, adjusting playback
 and reaching the last player control at AX5. When an AX5 confirmation needs more room, its message
 scrolls while the actions stay visible. Verify summary heading navigation and player controls with
-VoiceOver on device.
+VoiceOver on device. The Add recording, Import audio and Add PDF rows respond across their whole
+width; check by hand that both Files pickers open and that an import reports its errors.
 
 **PR 10 progress.** Ask keeps Sources on its own row while typing and shows the response phase beside
 Stop. Historical replies with only technical steps open through a Reply Activity disclosure. Artifact
@@ -804,8 +778,7 @@ stay on device and leave only through an explicit share.
 2. **F2 · Meeting glossary.** Its WER effect is measurable, and the pure half is verifiable on Linux. It can run in
    parallel with the Knowledge work: they share no code.
 3. **F4 · Calendar context.** Feeds F2 real names and supplies the candidate names cross-meeting voice matching lacks.
-4. **F5 · Reminders and F6 · Import.** Independent of each other and of the rest; slot them in as room appears. F6
-   widens the capture surface, so it lands with the same fault-injection discipline as capture itself.
+4. **F5 · Reminders.** Independent of the rest; slot it in as room appears.
 5. **UI and operation feedback.** Follow the [UI review delivery sequence](#ui-review-delivery-sequence).
    Measure current tasks, protect capture and recovery, validate navigation and customization prototypes,
    then ship approved changes by flow and verify on hardware. Baseline work can start alongside earlier tracks.
