@@ -1681,6 +1681,8 @@
 "knowledge.settings.auto_links" = "Collega automaticamente le voci con lo stesso nome";
 "knowledge.settings.auto_links_footer" = "Le voci con esattamente lo stesso nome e tipo nei tuoi meeting — o un alias che una di esse porta già — vengono collegate senza revisione; le persone non vengono mai collegate automaticamente. Ogni collegamento automatico è elencato in Revisione e può essere annullato.";
 "knowledge.settings.provider" = "Fornitore di elaborazione";
+"knowledge.settings.same_model" = "Stesso modello di riassunti e chat";
+"knowledge.settings.model_detail" = "La lettura delle riunioni è la parte più costosa di Conoscenza. Un modello più piccolo costa meno, ma può trovare meno fatti. Chiedi continua a rispondere con il modello di riassunti e chat.";
 "knowledge.settings.unavailable" = "L’elaborazione locale non è disponibile";
 "knowledge.settings.use_local" = "Usa elaborazione locale";
 "knowledge.settings.cloud_title" = "Compilare Conoscenza nel cloud?";

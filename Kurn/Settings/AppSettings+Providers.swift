@@ -76,6 +76,7 @@ extension AppSettings {
         guard !provider.isBuiltIn else { return }
         providers.removeAll { $0.id == provider.id }
         summaryModels[provider.id] = nil
+        setKnowledgeModel(nil, for: provider)
         transcriptionModels[provider.id] = nil
         if aiProviderID == provider.id {
             isRepointingSelection = true

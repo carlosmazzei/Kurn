@@ -237,7 +237,7 @@ final class KnowledgeCompilationCoordinator {
         guard rebuildGeneration == nil || trigger == .explicit else { throw KnowledgeStoreError.invalidJob }
         guard !force || trigger == .explicit else { throw KnowledgeStoreError.invalidJob }
         guard let provider = settings.knowledgeProvider else { throw KnowledgeJobDeferred(reason: .providerUnavailable) }
-        let model = settings.summaryModel(for: provider)
+        let model = settings.knowledgeModel(for: provider)
         _ = try hostAuthorization(provider: provider, model: model)
         return (provider, model)
     }
@@ -266,7 +266,7 @@ final class KnowledgeCompilationCoordinator {
     /// over the pages' classifications. Checked once when generation starts.
     func narrativeModel(classifications: [KnowledgeClassification]) -> LLMProvider? {
         guard let provider = settings.knowledgeProvider, isProviderUsable(provider) else { return nil }
-        let model = settings.summaryModel(for: provider)
+        let model = settings.knowledgeModel(for: provider)
         guard let auth = try? hostAuthorization(provider: provider, model: model) else { return nil }
         let destination: KnowledgeDestination = provider.kind == .appleOnDevice ? .onDevice : .remote(providerID: provider.id)
         let request = KnowledgeProcessingRequest(operation: .pageNarrative, destination: destination,
@@ -280,7 +280,7 @@ final class KnowledgeCompilationCoordinator {
         guard settings.knowledgeEnabled else { throw KnowledgeJobDeferred(reason: .featureDisabled) }
         guard let controls = settings.knowledgeControls else { throw KnowledgeJobDeferred(reason: .policyDenied) }
         guard !controls.isPaused else { throw KnowledgeJobDeferred(reason: .paused) }
-        guard settings.knowledgeProvider == provider, settings.summaryModel(for: provider) == model else { throw KnowledgeWorkObsolete.providerChanged }
+        guard settings.knowledgeProvider == provider, settings.knowledgeModel(for: provider) == model else { throw KnowledgeWorkObsolete.providerChanged }
         // Independent of even an injected permissive policy: transcript
         // content reaches a cloud provider only under its automatic grant.
         guard settings.allowsCloud(provider, for: .automatic) else { throw KnowledgeJobDeferred(reason: .cloudReviewRequired) }

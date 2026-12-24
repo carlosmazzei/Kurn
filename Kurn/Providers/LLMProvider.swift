@@ -50,20 +50,24 @@ struct TextGenerationOptions: Sendable, Equatable {
     }
 
     /// The extraction's output budget follows the model's published output
-    /// limit (`modelOutputLimit`, from the model catalog) up to a 32k cap, so
+    /// limit (`modelOutputLimit`, from the model catalog) up to a cap, so
     /// a long meeting is not cut and re-split at a fixed 8k; the deadline grows
-    /// with it (300 s per 8k-equivalent, at most 600 s). On-device keeps its clamp.
+    /// with it (300 s per 8k-equivalent, at most 600 s). The cap is 32k for a
+    /// buffered request and 64k on Anthropic, whose extraction is streamed: a
+    /// small model can think past 32k before it answers. On-device keeps its clamp.
     static func knowledgeExtraction(for provider: AIProvider, modelOutputLimit: Int? = nil) -> Self {
         if provider.kind == .appleOnDevice {
             return Self(maxOutputTokens: FoundationModelsProvider.clampedOutputTokens(document.maxOutputTokens),
                         timeout: document.timeout, requiresCompleteJSON: true)
         }
-        let output = modelOutputLimit.map { min(knowledgeExtractionOutputCap, $0) } ?? document.maxOutputTokens
+        let cap = provider.kind == .anthropic ? streamedKnowledgeExtractionOutputCap : knowledgeExtractionOutputCap
+        let output = modelOutputLimit.map { min(cap, $0) } ?? document.maxOutputTokens
         let timeout = min(600, document.timeout * max(1, Double(output) / Double(document.maxOutputTokens) / 2))
         return Self(maxOutputTokens: output, timeout: timeout, requiresCompleteJSON: true)
     }
 
     static let knowledgeExtractionOutputCap = 32_768
+    static let streamedKnowledgeExtractionOutputCap = 65_536
 
     static let chat = Self(
         maxOutputTokens: LLMHTTP.chatMaxOutputTokens,

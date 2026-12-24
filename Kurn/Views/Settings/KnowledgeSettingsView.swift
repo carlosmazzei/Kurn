@@ -109,7 +109,12 @@ struct KnowledgeSettingsView: View {
                     ForEach(knowledgeProviders) { Text(verbatim: $0.displayName).tag($0.id) }
                 }
                 .accessibilityIdentifier("knowledge.settings.provider")
-            } header: { Text(KnowledgeSettingsCopy.text("section_write")) }
+                if let provider = settings.knowledgeProvider, provider.kind != .appleOnDevice { modelRows(provider) }
+            } header: {
+                Text(KnowledgeSettingsCopy.text("section_write"))
+            } footer: {
+                if settings.knowledgeProvider?.kind != .appleOnDevice { Text(KnowledgeSettingsCopy.text("model_detail")) }
+            }
             Section {
                 NavigationLink {
                     KnowledgeScopeSettingsView(controls: controls)
@@ -161,6 +166,22 @@ struct KnowledgeSettingsView: View {
         }
     }
 
+    /// Knowledge follows the model of summaries and chat until the person gives it one of its own.
+    @ViewBuilder
+    private func modelRows(_ provider: AIProvider) -> some View {
+        Toggle(KnowledgeSettingsCopy.text("same_model"), isOn: Binding(
+            get: { !settings.hasOwnKnowledgeModel(for: provider) },
+            set: { settings.setKnowledgeModel($0 ? nil : settings.summaryModel(for: provider), for: provider) }
+        ))
+        .accessibilityIdentifier("knowledge.settings.same_model")
+        if settings.hasOwnKnowledgeModel(for: provider) {
+            SummaryModelPicker(settings: settings, provider: provider, selection: Binding(
+                get: { settings.knowledgeModel(for: provider) },
+                set: { settings.setKnowledgeModel($0, for: provider) }
+            ))
+        }
+    }
+
     /// "3 of 12 meetings" — how much of the library Knowledge may read, on the row that opens the editor.
     private func scopeValue(_ controls: KnowledgeControls) -> String {
         String(format: KnowledgeSettingsCopy.text("scope_value"),
@@ -174,7 +195,7 @@ struct KnowledgeSettingsView: View {
     private var knowledgeProviders: [AIProvider] {
         settings.providers.filter {
             $0.kind == .appleOnDevice
-                || ($0.supportsSummarization && settings.credentials.hasKey(for: $0) && !settings.summaryModel(for: $0).isEmpty)
+                || ($0.supportsSummarization && settings.credentials.hasKey(for: $0) && !settings.knowledgeModel(for: $0).isEmpty)
         }
     }
 

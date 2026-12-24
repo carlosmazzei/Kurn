@@ -59,6 +59,7 @@ extension AppSettings {
         static let usageStats = "settings.usageStats"
         static let semanticSearchEnabled = "settings.semanticSearchEnabled"
         static let knowledgeEnabled = "settings.knowledgeEnabled"
+        static let knowledgeModels = "settings.knowledgeModels"
         static let knowledgeExportEnabled = "settings.knowledgeExportEnabled"
         static let knowledgeAutomaticExactLinks = "settings.knowledgeAutomaticExactLinks"
         static let correctionEnabled = "settings.correctionEnabled"

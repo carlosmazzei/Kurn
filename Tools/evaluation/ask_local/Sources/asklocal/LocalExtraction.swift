@@ -1,7 +1,6 @@
 import AgentHarness
 import Foundation
 import KurnCore
-import KurnProviders
 import LineModel
 @testable import Kurn
 
@@ -16,7 +15,7 @@ struct LineLLM: LLMProvider {
     func chat(systemPrompt: String, messages: [ChatMessage], options: TextGenerationOptions) async throws -> String {
         try write(.object([
             "system": .string(systemPrompt), "user": .string(messages.map(\.content).joined(separator: "\n\n")),
-            "maxOutputTokens": .number(Double(min(options.maxOutputTokens, AnthropicTextRequest.nonStreamingMaxOutputTokens))),
+            "maxOutputTokens": .number(Double(options.maxOutputTokens)),
         ]))
         struct Reply: Decodable { let text: String?, truncated: Bool?, input: Int?, output: Int? }
         guard let line = readLine() else { throw CancellationError() }
@@ -38,6 +37,8 @@ final class KnowledgeAskEvalRecords {
     private var saved: [String: Entry] = [:]
     /// A step that is not saved is refused instead of asked for.
     private let isReplayOnly: Bool
+    /// Refused steps. The shared code reads one as a meeting whose extraction failed, which this is not.
+    private(set) var unrecorded = 0
 
     init(_ path: String, isReplayOnly: Bool) throws {
         file = URL(fileURLWithPath: path)
@@ -51,7 +52,10 @@ final class KnowledgeAskEvalRecords {
 
     func extraction(_ key: String, make: () async throws -> KnowledgeAskEvalExtraction.Saved) async throws -> KnowledgeAskEvalExtraction.Saved {
         if saved[key] == nil {
-            guard !isReplayOnly else { throw KnowledgeAskEvalRunner.EvalError.notRecorded }
+            guard !isReplayOnly else {
+                unrecorded += 1
+                throw KnowledgeAskEvalRunner.EvalError.notRecorded
+            }
             do {
                 saved[key] = Entry(made: try await make())
             } catch let error as CancellationError {
@@ -75,6 +79,8 @@ func print(_ items: Any...) {
 @MainActor
 func extracted(_ fixture: KnowledgeAskEvalFixture, model: String, records path: String, isReplayOnly: Bool) async throws
     -> KnowledgeAskEvalExtraction.Compiled {
-    try await KnowledgeAskEvalExtraction.compile(fixture, llm: LineLLM(), provider: .anthropic, model: model,
-                                                 records: try KnowledgeAskEvalRecords(path, isReplayOnly: isReplayOnly))
+    let records = try KnowledgeAskEvalRecords(path, isReplayOnly: isReplayOnly)
+    let compiled = try await KnowledgeAskEvalExtraction.compile(fixture, llm: LineLLM(), provider: .anthropic, model: model, records: records)
+    guard records.unrecorded == 0 else { throw KnowledgeAskEvalRunner.EvalError.notRecorded }
+    return compiled
 }

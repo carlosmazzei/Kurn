@@ -11,6 +11,7 @@ import AgentHarness
 import Foundation
 import KurnCore
 import KurnProviders
+import os
 
 struct AnthropicProvider: LLMProvider {
     let provider: AIProvider
@@ -66,25 +67,10 @@ struct AnthropicProvider: LLMProvider {
                                                systemPrompt: systemPrompt, userPrompt: userPrompt, stream: true)
         )
 
-        let accumulator = StreamingAccumulator()
-        let finish = FinishReasonRecorder()
-        try await LLMHTTP.streamSSE(
-            request,
-            session: session,
-            policy: .streamingSummary,
-            retriesBeforeFirstPayload: true
-        ) { payload in
-            guard let event = try Self.decodeEvent(from: payload) else { return }
-            // `message_delta` carries the stop reason once generation ends.
-            finish.record(event.delta?.stopReason)
-            guard event.type == "content_block_delta", event.delta?.type == "text_delta",
-                  let delta = event.delta?.text, !delta.isEmpty else { return }
-            accumulator.append(delta)
-            onDelta(delta)
-        }
+        let reply = try await stream(request, onDelta: onDelta)
         return try LLMHTTP.summaryResult(
-            streamedText: accumulator.value,
-            truncated: finish.value == "max_tokens",
+            streamedText: reply.text,
+            truncated: reply.stopReason == "max_tokens",
             emptyMessage: "empty Anthropic response"
         )
     }
@@ -98,13 +84,18 @@ struct AnthropicProvider: LLMProvider {
     ) async throws -> String {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
         let options = options.resolved(forModel: model)
+        // Structured extraction streams: a buffered request is clamped below the
+        // budget the extraction plans its blocks with, and the model's thinking
+        // counts toward that limit, so long replies came back cut.
+        let streams = options.requiresCompleteJSON
 
         let request = try makeRequest(
             timeout: options.timeout,
             body: AnthropicTextRequest.chat(model: model, maxOutputTokens: options.maxOutputTokens,
                                             requiresCompleteJSON: options.requiresCompleteJSON,
-                                            systemPrompt: systemPrompt, turns: messages.map(\.textTurn))
+                                            systemPrompt: systemPrompt, turns: messages.map(\.textTurn), stream: streams)
         )
+        if streams { return try await streamedText(request) }
 
         let (data, _) = try await LLMHTTP.sendValidated(request, session: session)
         TokenUsageRecording.record(responseBody: data)
@@ -116,6 +107,39 @@ struct AnthropicProvider: LLMProvider {
             isTruncated: { $0.stopReason == "max_tokens" },
             extractContent: { Self.text(from: $0) }
         )
+    }
+
+    /// The whole text of a streamed reply. A stream that ends without saying why
+    /// was cut in transit: its text is not handed on as if it were complete.
+    private func streamedText(_ request: URLRequest) async throws -> String {
+        let reply = try await stream(request) { _ in }
+        if let usage = reply.usage { TokenUsageRecording.sink?.add(usage) }
+        guard let stopReason = reply.stopReason else {
+            throw AppError.networkError(URLError(.networkConnectionLost))
+        }
+        guard stopReason != "max_tokens" else { throw AppError.generationTruncated }
+        let text = reply.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { throw AppError.decodingError("empty Anthropic response") }
+        return text
+    }
+
+    /// Receives one streamed reply, bounded by silence rather than by length.
+    private func stream(
+        _ request: URLRequest,
+        onDelta: @escaping @Sendable (String) -> Void
+    ) async throws -> StreamedReply {
+        let reply = OSAllocatedUnfairLock(initialState: StreamedReply())
+        try await LLMHTTP.streamSSE(
+            request,
+            session: session,
+            policy: .streamingSummary,
+            retriesBeforeFirstPayload: true
+        ) { payload in
+            guard let event = try Self.decodeEvent(from: payload) else { return }
+            reply.withLock { $0.apply(event) }
+            if let text = event.textDelta { onDelta(text) }
+        }
+        return reply.withLock { $0 }
     }
 
     /// One decoded SSE event. Anthropic's stream carries several event types
@@ -210,7 +234,48 @@ private struct StreamEvent: Decodable {
     struct ErrorInfo: Decodable {
         let message: String
     }
+    struct Usage: Decodable {
+        let inputTokens: Int?
+        let outputTokens: Int?
+
+        enum CodingKeys: String, CodingKey {
+            case inputTokens = "input_tokens"
+            case outputTokens = "output_tokens"
+        }
+    }
+    struct Message: Decodable {
+        let usage: Usage?
+    }
     let type: String
     let delta: Delta?
     let error: ErrorInfo?
+    let usage: Usage?
+    let message: Message?
+
+    /// A non-empty piece of the reply's text; nil for thinking and every other event.
+    var textDelta: String? {
+        guard type == "content_block_delta", delta?.type == "text_delta", let text = delta?.text, !text.isEmpty else { return nil }
+        return text
+    }
+}
+
+/// What a stream has said so far. `message_start` counts the input and
+/// `message_delta` the output so far, thinking included.
+private struct StreamedReply: Sendable {
+    private(set) var text = ""
+    private(set) var stopReason: String?
+    private var inputTokens: Int?
+    private var outputTokens: Int?
+
+    var usage: TokenUsage? {
+        guard let inputTokens, let outputTokens else { return nil }
+        return TokenUsage(promptTokens: inputTokens, completionTokens: outputTokens)
+    }
+
+    mutating func apply(_ event: StreamEvent) {
+        if let delta = event.textDelta { text += delta }
+        stopReason = event.delta?.stopReason ?? stopReason
+        inputTokens = event.message?.usage?.inputTokens ?? inputTokens
+        outputTokens = event.usage?.outputTokens ?? outputTokens
+    }
 }

@@ -64,8 +64,8 @@ def extract(options, pool, plan):
     (options.out / "extractions").mkdir(exist_ok=True)
 
     def compile_series(name):
-        command = [BINARY, "extract", str(options.corpus), name, options.model, str(records(options, name))]
-        return drive(command, Completions(options.model), options.out / f"logs/extraction-{name}.json")
+        command = [BINARY, "extract", str(options.corpus), name, options.extractor, str(records(options, name))]
+        return drive(command, Completions(options.extractor), options.out / f"logs/extraction-{name}.json")
 
     for name, made in finished(pool, [(n, lambda n=n: compile_series(n)) for n in sorted({q["fixture"] for q in plan["questions"]})]):
         report[name] = made["lines"]
@@ -78,7 +78,7 @@ def extract(options, pool, plan):
 
 def ask(options, question, variant, fixture):
     command = [BINARY, "ask", str(options.corpus), question, variant, str(options.out / "summaries.json"), options.model,
-               str(records(options, fixture))]
+               str(records(options, fixture)), options.extractor]
     run = drive(command, ClaudeCLI(options.model), options.out / f"logs/{variant}-{question}.json")
     documents = [f"# {d['title']}\n\n{d['markdown']}" for d in run["documents"]]
     return {
@@ -125,6 +125,7 @@ def main():
     parser.add_argument("--corpus", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--model", required=True, help="writes the summaries and the answers")
+    parser.add_argument("--extractor", help="extracts the claims of extracted_plus_sources; --model when left out")
     parser.add_argument("--judge", required=True)
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--half", choices=["tune", "check"], help="tune a change on one half of the questions, then check it on the other")
@@ -134,6 +135,7 @@ def main():
     unknown = set(options.variants.split(",")) - {"sources", "knowledge_plus_sources", EXTRACTED}
     if unknown:
         parser.error(f"unknown variant: {', '.join(sorted(unknown))}")
+    options.extractor = options.extractor or options.model
     options.corpus, options.out = options.corpus.resolve(), options.out.resolve()
     (options.out / "logs").mkdir(parents=True, exist_ok=True)
     plan = json.loads(tool("plan", options.corpus, options.limit))

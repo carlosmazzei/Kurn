@@ -79,6 +79,7 @@ extension AppSettings {
         knowledgeEnabled = false
         knowledgeExportEnabled = false
         knowledgeAutomaticExactLinks = false
+        knowledgeModels = [:]
         var controls = KnowledgeControls()
         controls.generation = UUID().uuidString
         let data = try controls.encoded()
@@ -88,5 +89,33 @@ extension AppSettings {
     var knowledgeProvider: AIProvider? {
         guard let controls = knowledgeControls else { return nil }
         return providers.first { $0.id == controls.providerID }
+    }
+
+    /// The model Knowledge reads meetings with, per provider, where the person chose one. Observable by hand like the
+    /// toggles above.
+    private(set) var knowledgeModels: [String: String] {
+        get {
+            access(keyPath: \.knowledgeModels)
+            return defaults.decoded([String: String].self, forKey: Keys.knowledgeModels) ?? [:]
+        }
+        set {
+            withMutation(keyPath: \.knowledgeModels) {
+                if let data = try? JSONEncoder().encode(newValue) { defaults.set(data, forKey: Keys.knowledgeModels) }
+            }
+        }
+    }
+
+    /// Whether Knowledge has its own model on this provider instead of following the one of summaries and chat.
+    func hasOwnKnowledgeModel(for provider: AIProvider) -> Bool { knowledgeModels[provider.id]?.isEmpty == false }
+
+    /// The model of extraction and page notes: the person's choice, else the provider's summary model.
+    func knowledgeModel(for provider: AIProvider) -> String {
+        if let own = knowledgeModels[provider.id], !own.isEmpty { return own }
+        return summaryModel(for: provider)
+    }
+
+    /// nil (or an empty name) follows the summary model again. Knowledge already compiled is not marked out of date.
+    func setKnowledgeModel(_ model: String?, for provider: AIProvider) {
+        knowledgeModels[provider.id] = model.flatMap { $0.isEmpty ? nil : $0 }
     }
 }

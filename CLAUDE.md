@@ -3169,12 +3169,13 @@ meetings with a scope chip instead of a "Choose sources" empty state. See
   pass is kept (`decodeReport` returns the counts; the service logs them). An omitted `aliases` reads as none. The
   prompt labels segments `s1…sN` per pass and the service maps them back to the
   real IDs before validation; the extraction's output budget follows the model
-  catalog's output limit (32k cap) — except on Anthropic, where every
-  non-streaming Messages call clamps `max_tokens` to
+  catalog's output limit (32k cap; 64k on Anthropic), thinking included. On Anthropic the extraction is
+  streamed (`AnthropicProvider.chat` with `requiresCompleteJSON`, under `HTTPPolicy.streamingSummary`),
+  because every non-streaming Messages call clamps `max_tokens` to
   `AnthropicTextRequest.nonStreamingMaxOutputTokens` (16,384, KurnProviders): the vendor rejects
   a buffered request whose output could run past ten minutes (a 400 at
-  `max_tokens` > ~21,333 for a 128k-output model); streaming calls are
-  unaffected.
+  `max_tokens` > ~21,333 for a 128k-output model). A stream that ends without a stop
+  reason is a lost connection, never a complete reply.
   `Application/Knowledge/KnowledgeExtractionService` is value-in/value-out: K1.6b
   composes it through `KnowledgeCompilationCoordinator`. It accepts an injected `LLMProvider`, `ContextBudget` and live
   authorization callback. Full context goes first when it fits; otherwise
@@ -3767,7 +3768,7 @@ or network call; physical-device and wider-layout release checks remain open.
 
 **Layout (settings review, 2026-12-14).** Settings → Knowledge is organised by task, top to bottom: the switch plus a status
 line (`KnowledgeSettingsStatus`: off / compiling n of m / paused / on with or without automatic updates), *New
-recordings* (automatic, pause), *Write with* (the Knowledge provider), *Which meetings* (scope with "n of m meetings" and
+recordings* (automatic, pause), *Write with* (the Knowledge provider and, for a cloud one, its model), *Which meetings* (scope with "n of m meetings" and
 the link to `KnowledgeOlderMeetingsView`), *Whole library*, *Links and export* and *Delete Knowledge*. The per-meeting
 article's section (*Meeting pages*, its own switch, writer and bulk actions) was removed with the article. The older-meetings batch is its own screen with
 numbered steps (choose, preview, start) whose progress, result and spinners (`KnowledgeSettingsViewModel.runningAction`,
@@ -3778,7 +3779,10 @@ Settings → Knowledge (`KnowledgeSettingsView`) exposes the separate, off-by-de
 opt-in future-transcription trigger, a compilation pause, on-device provider,
 source scope/exclusions, explicit batch preview/confirmation, segment coverage
 and page rebuilding. Turning Knowledge on never enumerates older meetings or
-starts a backfill. The summary provider remains independent; canonical cloud
+starts a backfill. The summary provider remains independent, and so can the model:
+`AppSettings.knowledgeModel(for:)` is the provider's summary model until the person turns "Same model as summaries and
+chat" off and picks one, which extraction and page notes then use while Ask keeps the summary model. Changing it marks
+no compiled meeting out of date; canonical cloud
 processing is still refused even under an injected permissive policy. Its UI
 control and corporate-policy administration remain future reviewed work.
 

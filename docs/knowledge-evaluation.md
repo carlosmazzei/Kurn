@@ -20,6 +20,123 @@ Add a run here when it changes a decision; a partial or failed dispatch is not w
 produced by a different generator version (`GENERATOR_VERSION` in the corpus ID) or a different judge
 are not comparable and say so.
 
+## Where it stands (2026-12-24)
+
+Every row is explained in the entry it comes from. "Local" is `Tools/evaluation/ask_local`: the app's prompts and tools under
+`AgentHarness`, lexical search only, `claude-sonnet-5-5` answering and `claude-opus-5-6` judging. One run each.
+
+| Question | Measured | Result |
+| --- | --- | --- |
+| Does Knowledge make Ask right more often? | local, 255 short and 100 long questions | not established: 226 → 237 of 255 (p = 0.05), 94 → 99 of 100 (p = 0.06), over golden claims |
+| Does it make the citations lead to the evidence? | same | yes: 207 → 228 (p = 0.003) and 79 → 94 (p < 0.001); over what the app extracts, 79 → 91 (p = 0.004) |
+| Does it make answers cheaper? | same | no: about the same per answer, plus the extraction, once per meeting |
+| What does the extraction find? | 32 long meetings, 288 golden claims | 274 (95%) with `claude-sonnet-5-5` at $0.32 a meeting, 241 (84%) with `claude-haiku-5-5` at $0.04 |
+| Does search find the passage? | every CI run, no model | when worded alike, 0.982 of the time in the first ten; paraphrased, 0.298 |
+| Do the automatic identity links make mistakes? | paid runs, two vendors, two seeds | 0 false positives in 600 negative pairs |
+| Is Ask faster with Knowledge? | — | not measured: only that it calls fewer tools (2.5 → 1.7 and 3.1 → 2.0) |
+
+**No paid Ask run has produced a score since 2026-12-13.** Both dispatches on `main` failed: 51011808668 (2026-12-22) never got a macOS
+runner, and in 51313794211 (2026-12-23) the provider refused all 40 answers (`provider_api`) while the job itself ended green. So
+nothing measured after that date used the app on a simulator, its embedding search, or a second vendor.
+
+## 2026-12-24 — The local runs by kind of question, language and series
+
+The same answers as the entries below, split. Each cell is right / right with a citation that leads to the evidence. The groups are
+small: use them to choose what to look at next, not as findings.
+
+**Short series, 255 questions.** "Before" and "now" are `knowledge_plus_sources` with the separate knowledge tools and with the facts
+that arrive with the search.
+
+| Kind | Questions | `sources` | Knowledge, before | Knowledge, now |
+| --- | --- | --- | --- | --- |
+| absence | 20 | 20 / 20 | 17 / 17 | 19 / 19 |
+| attribution | 17 | 15 / 13 | 16 / 15 | 17 / 17 |
+| conflict | 3 | 3 / 2 | 3 / 3 | 3 / 2 |
+| contrast | 8 | 7 / 7 | 8 / 8 | 7 / 7 |
+| document | 12 | 11 / 4 | 6 / 4 | 12 / 8 |
+| fact | 60 | 58 / 57 | 54 / 50 | 57 / 56 |
+| follow-up | 28 | 25 / 24 | 24 / 21 | 26 / 26 |
+| list | 10 | 6 / 3 | 8 / 5 | 7 / 7 |
+| relation | 11 | 7 / 7 | 9 / 9 | 8 / 7 |
+| temporal | 86 | 74 / 70 | 64 / 58 | 81 / 79 |
+| *paraphrased (any kind)* | 84 | 73 / 69 | 68 / 67 | 76 / 72 |
+| *English* | 128 | 110 / 103 | 103 / 89 | 119 / 116 |
+| *Portuguese* | 127 | 116 / 104 | 106 / 101 | 118 / 112 |
+
+**Long series, 100 questions**, ten of each kind.
+
+| Kind | `sources` | Golden claims | Extracted, Sonnet | Extracted, Haiku |
+| --- | --- | --- | --- | --- |
+| absence | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
+| attribution | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
+| conflict | 10 / 7 | 10 / 10 | 10 / 10 | 10 / 9 |
+| contrast | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
+| document | 7 / 1 | 10 / 7 | 9 / 5 | 9 / 3 |
+| fact | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
+| follow-up | 10 / 10 | 10 / 10 | 10 / 10 | 10 / 10 |
+| list | 8 / 5 | 9 / 9 | 9 / 8 | 9 / 7 |
+| relation | 9 / 7 | 10 / 9 | 10 / 10 | 10 / 10 |
+| temporal | 10 / 9 | 10 / 9 | 10 / 8 | 10 / 8 |
+| *paraphrased (44)* | 40 / 31 | 44 / 41 | 44 / 41 | 44 / 40 |
+| *English (50)* | 47 / 41 | 49 / 46 | 48 / 45 | 48 / 44 |
+| *Portuguese (50)* | 47 / 38 | 50 / 48 | 50 / 46 | 50 / 43 |
+
+- **Documents are the weakest kind everywhere**, and by their citations: a requested document is usually right and often does not say
+  where each statement comes from.
+- **The two answers still wrong over an extraction are the same two** (`en-field-study` 30 and 35) with either extractor, and the first is
+  wrong with golden claims and with `sources` too. They are not extraction misses alone.
+- The 100 questions are balanced by kind and language, not by series: `pt-pronto-atendimento` has one and `en-appliance-recall` 32.
+
+**Golden claims found by the extraction, by series** (the same passage; in brackets, also the same predicate):
+
+| Series, four meetings each | Claims | Sonnet | Haiku, 64k |
+| --- | --- | --- | --- |
+| `en-appliance-recall` | 37 | 37 (35) | 35 (34) |
+| `en-budget-close` | 37 | 37 (34) | 36 (31) |
+| `en-field-study` | 37 | 36 (34) | 28 (27) |
+| `pt-assembleia-predio-long` | 33 | 29 (27) | 24 (22) |
+| `pt-cooperativa-queijo-long` | 33 | 29 (23) | 24 (19) |
+| `pt-documentario` | 37 | 34 (34) | 34 (33) |
+| `pt-pagamentos` | 37 | 37 (31) | 33 (28) |
+| `pt-pronto-atendimento` | 37 | 35 (33) | 27 (24) |
+| **all** | 288 | 274 (251) | 241 (218) |
+
+**Extraction and thinking**, golden claims found of 288 and meetings lost of 32:
+
+| Extractor | Thinking off | Low effort | Default effort |
+| --- | --- | --- | --- |
+| `claude-sonnet-5-5` | 221, none lost | | 274, none lost |
+| `claude-haiku-5-5`, 16k output limit | 231, 2 lost | 157, 10 lost | 5, 31 lost |
+| `claude-haiku-5-5`, 64k, streamed | | | 241, 3 lost |
+
+The app sends no thinking setting, so the default column is what a person gets.
+
+## 2026-12-24 — A smaller model for the extraction, once its reply is streamed (local run)
+
+The entry below found `claude-haiku-5-5` unusable for extraction because its replies were cut at 16,384 tokens. The app now streams the
+extraction on Anthropic with up to 65,536. Same 32 long meetings and 100 questions, one run each; `claude-sonnet-5-5` answers and
+`claude-opus-5-6` judges in every row.
+
+| Extraction by | Golden claims found, of 288 | Meetings lost | Replies cut | Repairs | Cost |
+| --- | --- | --- | --- | --- | --- |
+| `claude-haiku-5-5`, 16k | 5 | 31 | 63 of 87 | | |
+| `claude-haiku-5-5`, 32k | 212 (74%) | 4 | 16 of 96 | 11 | $1.67 |
+| `claude-haiku-5-5`, 64k | 241 (84%) | 3 | 0 of 81 | 17 | $1.23 |
+| `claude-sonnet-5-5` | 274 (95%) | 0 | 0 of 67 | 2 | $10.30 |
+
+| Answers | Correct | Correct and cited | Tool calls | Input tokens | Cost of the answers |
+| --- | --- | --- | --- | --- | --- |
+| `sources` | 94 | 79 | 3.1 | 29,733 | $4.33 |
+| over Haiku's extraction | 98 | 87 | 2.1 | 25,976 | $4.05 |
+| over Sonnet's extraction | 98 | 91 | 2.0 | 24,996 | $4.32 |
+
+**What it says.** Extraction at an eighth of the price, $0.04 a meeting instead of $0.32, and no fewer right answers. Right with a leading
+citation, Haiku's extraction is 0 v 4 against Sonnet's (p = 0.13) and 11 v 3 against `sources` (p = 0.06): neither is established by one
+run. What is left to fix is the three lost meetings: a citation that did not match the transcript, or an invalid shape, twice in a row.
+
+**Limits.** Sonnet's row was measured under the 16k limit, which it never reached. The longest reply had 45,565 tokens, thinking included,
+and the slowest took 157 seconds of the 900 allowed.
+
 ## 2026-12-24 — The same questions over what the app really extracts (local run)
 
 The 100 questions over the eight long series again, with `KnowledgeExtractionService` compiling the 32 meetings (`claude-sonnet-5-5`)
@@ -44,7 +161,7 @@ refusing the pass, which is a separate change from this entry's code.
 **Thinking matters to extraction.** The app sends no thinking setting, so the model thinks at the API's default effort. A first run of
 this entry had thinking off by mistake: with the same shape repair it found 221 of 288, and it answered 98 and 89 of 100.
 
-**A smaller model is not worth it yet.** `claude-haiku-5-5` under the app's 16,384-token output limit, which thinking counts toward: at its
+**A smaller model was not usable yet** (it is since the entry above). `claude-haiku-5-5` under the app's 16,384-token output limit, which thinking counts toward: at its
 default effort 31 of the 32 meetings failed on cut replies (5 of 288 claims found); at low effort 10 failed (157 of 288).
 
 ## 2026-12-24 — Knowledge that arrives with the transcript search (local run)
@@ -295,6 +412,10 @@ the framing-word strip and `debug_names` remain as defensive measures. Extractio
 2/16 and 1/16 meetings with `unknown_topics` 203 and 210 (before the topic sentence of #607).
 
 ## Extraction reliability
+
+**Since 2026-12-24** a malformed fact is dropped alone and the Anthropic extraction streams up to 64k tokens. Over 32 long written meetings no
+meeting was lost with `claude-sonnet-5-5` and 3 with `claude-haiku-5-5` (local runs, first entries of this file). `gpt-6.1-terra` has not been measured
+again. What follows is the state before that, on the generated corpus.
 
 On 30-minute to 3-hour synthetic meetings, extraction failed schema validation (`invalid_schema`) on
 4/16 meetings under `gpt-6.1-terra`, 4/16 under `claude-haiku-5-5` and 1/16 under `claude-sonnet-5-5`, and

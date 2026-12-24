@@ -292,15 +292,24 @@ also re-scored with the reference tools (Whisper's normalizers, `meeteval`,
 published results.
 
 Knowledge is measured separately, on invented meetings only, in
-[`docs/knowledge-evaluation.md`](docs/knowledge-evaluation.md). Over a generated
-library, Ask answered about four times as many questions fully correctly through
-the Knowledge tools as through the transcript and summary tools, at under half the
-cost per correct answer (two vendors, two seeds, 2026-12-13). Since 2026-12-24
-that knowledge arrives with the transcript search instead of through separate
-tools; the same file has those measurements. Exact-name and
-exact-alias identity links made no false positive in 600 negative pairs. Those
-runs measure retrieval and identity, not extraction accuracy on real speech, and
-ordering is the finding, not a single count.
+[`docs/knowledge-evaluation.md`](docs/knowledge-evaluation.md). Where it stands
+on 2026-12-24, with one model answering and one run each:
+
+| 100 questions over 32 meetings of an hour or more | Right | Right, with a citation that leads to the evidence | Tools called per question |
+| --- | --- | --- | --- |
+| Transcripts and summaries only | 94 | 79 | 3.1 |
+| With the Knowledge the app extracted | 98 | 91 | 2.0 |
+
+- **What Knowledge adds is the citations.** Being right more often is not
+  established by these runs, and neither is a lower bill: the answers cost about
+  the same, and extracting each meeting costs once more ($0.32 with the larger
+  model measured, $0.04 with the smaller one).
+- **The extraction** found 95% of the facts the meetings were written around with
+  the larger model and 84% with the smaller one.
+- **Identity links** by exact name or alias made no false positive in 600
+  negative pairs.
+- Not measured yet: how long an answer takes, real meetings, and a second vendor
+  since Knowledge began arriving with the transcript search.
 
 Every recorded run, the full per-configuration tables, and what the numbers do
 and do not mean live in

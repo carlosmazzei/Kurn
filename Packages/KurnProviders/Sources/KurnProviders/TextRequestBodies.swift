@@ -65,24 +65,27 @@ public enum AnthropicTextRequest {
         return body
     }
 
-    /// A buffered chat, document or extraction request. Anthropic takes the
-    /// system prompt as a top-level field, so system turns are left out of the
-    /// message list.
+    /// A chat, document or extraction request. Anthropic takes the system prompt
+    /// as a top-level field, so system turns are left out of the message list.
+    /// Like a summary, only the buffered form is clamped.
     public static func chat(
         model: String,
         maxOutputTokens: Int,
         requiresCompleteJSON: Bool,
         systemPrompt: String,
-        turns: [TextTurn]
+        turns: [TextTurn],
+        stream: Bool
     ) -> [String: Any] {
-        [
+        var body: [String: Any] = [
             "model": model,
-            "max_tokens": nonStreamingMaxTokens(maxOutputTokens),
+            "max_tokens": stream ? maxOutputTokens : nonStreamingMaxTokens(maxOutputTokens),
             "system": systemField(systemPrompt, requiresCompleteJSON: requiresCompleteJSON),
             "messages": turns
                 .filter { $0.role != .system }
                 .map { ["role": $0.role.rawValue, "content": $0.content] }
         ]
+        if stream { body["stream"] = true }
+        return body
     }
 
     /// Structured extraction repeats one long system prompt for every block of

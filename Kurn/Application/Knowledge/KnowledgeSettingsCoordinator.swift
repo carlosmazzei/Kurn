@@ -149,7 +149,7 @@ final class KnowledgeSettingsCoordinator {
     func read(meetingIDs: Set<UUID>) async throws -> KnowledgeBackfillRead {
         guard let provider = settings.knowledgeProvider else { throw KnowledgeSettingsError.unavailable }
         let store = await compilation.jobQueue.writer()
-        return try await store.backfillRead(meetingIDs: meetingIDs, provider: provider, model: settings.summaryModel(for: provider),
+        return try await store.backfillRead(meetingIDs: meetingIDs, provider: provider, model: settings.knowledgeModel(for: provider),
                                             authorization: { [weak self] in
             await self?.compilation.browserReadAuthorization(meetingIDs: meetingIDs)
                 ?? KnowledgeSourceAuthorization(featureEnabled: false, meetingIDs: [], policies: [], sourceClassifications: [])
