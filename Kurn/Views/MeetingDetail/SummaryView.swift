@@ -47,6 +47,7 @@ struct SummaryView: View {
             if !section.title.isEmpty {
                 markdownInlineText(section.title)
                     .font(.system(.title3, weight: .bold))
+                    .accessibilityAddTraits(.isHeader)
             }
             if !section.body.isEmpty {
                 MarkdownText(section.body)

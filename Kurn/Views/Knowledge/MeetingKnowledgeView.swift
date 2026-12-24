@@ -4,10 +4,11 @@ import SwiftUI
 
 /// The meeting Knowledge tab: the extracted knowledge is the content — each fact
 /// once, grouped by section kind, with its quote and a seek chip.
-struct MeetingKnowledgeView: View {
+struct MeetingKnowledgeView<Header: View>: View {
     let meeting: Meeting
     let state: MeetingKnowledgeState
     let hasTranscript: Bool
+    @ViewBuilder let header: () -> Header
     let onRefresh: () -> Void
     /// Seek the recording a piece of evidence came from (recording-relative seconds).
     let onSeek: (UUID, TimeInterval) -> Void
@@ -24,10 +25,11 @@ struct MeetingKnowledgeView: View {
     @State private var updateStartedAt = Date()
 
     /// The section order the tab shows — specific kinds first, generic claims last.
-    private static let sectionOrder: [KnowledgeWikiPage.Kind] = [.decisions, .actions, .risks, .questions, .metrics, .claims]
+    private static var sectionOrder: [KnowledgeWikiPage.Kind] { [.decisions, .actions, .risks, .questions, .metrics, .claims] }
 
     var body: some View {
         ScrollView {
+            header()
             VStack(alignment: .leading, spacing: 16) {
                 if case let .loaded(read) = shownState, !read.contributions.isEmpty {
                     headerRow(read)

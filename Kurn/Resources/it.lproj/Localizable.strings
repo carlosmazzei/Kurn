@@ -470,6 +470,7 @@
 "detail.summary.model_missing" = "Nessun modello di riassunto selezionato";
 "detail.summary.new" = "Nuovo Riassunto";
 "detail.summary.untitled" = "Riassunto";
+"detail.summary.share_title" = "Condividi riepilogo";
 "detail.summary.generate" = "Genera riepilogo";
 "detail.summary.draft.title" = "Bozza: formattata al termine";
 "detail.summary.delete_confirm.message" = "Gli altri riepiloghi e la trascrizione vengono mantenuti.";
@@ -780,6 +781,7 @@
 "share.select.transcripts" = "Trascrizioni";
 "share.copy" = "Copia";
 "share.copy_all" = "Copia tutto";
+"share.copy_text" = "Copia il testo selezionato";
 "share.share_action" = "Condividi";
 "share.format.picker" = "Formato";
 "share.format.standard" = "Markdown";

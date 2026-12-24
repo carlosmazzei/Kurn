@@ -2,11 +2,9 @@
 //  MeetingShareSelectionView.swift
 //  Kurn
 //
-//  Lets the user choose which of a meeting's transcripts and summaries to
-//  share or copy, and in which format (Markdown, Obsidian, PDF, Word, HTML or
-//  plain text). Each selected item is exported as its own file; sharing hands
-//  the resulting URLs back to the caller to drive the iOS share sheet with
-//  multiple attachments at once.
+//  Lets the user select transcripts and summaries to export, and explicitly
+//  include original recordings, photos and PDFs. Sharing hands the resulting
+//  file URLs back to the caller to open the iOS share sheet.
 //
 
 import SwiftUI
@@ -14,7 +12,6 @@ import KurnCore
 import UIKit
 
 struct MeetingShareSelectionView: View {
-    let meeting: Meeting
     let onShare: ([URL]) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -24,10 +21,14 @@ struct MeetingShareSelectionView: View {
     @State private var shareError: AppError?
     @State private var isExporting = false
 
-    init(meeting: Meeting, preselectedSummary: Summary?, onShare: @escaping ([URL]) -> Void) {
-        self.meeting = meeting
+    init(
+        meeting: Meeting, preselectedSummary: Summary?, scope: MeetingShareSelection.Scope,
+        onShare: @escaping ([URL]) -> Void
+    ) {
         self.onShare = onShare
-        _selection = State(initialValue: MeetingShareSelection(meeting: meeting, preselectedSummary: preselectedSummary))
+        _selection = State(initialValue: MeetingShareSelection(
+            meeting: meeting, preselectedSummary: preselectedSummary, scope: scope
+        ))
     }
 
     private var sortedSummaries: [Summary] { selection.sortedSummaries }
@@ -65,24 +66,9 @@ struct MeetingShareSelectionView: View {
                         }
                     }
                 }
-                Section {
-                    FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
-                        ForEach(MeetingExportFormat.allCases, id: \.self) { option in
-                            FilterChip(
-                                title: option.title,
-                                isSelected: selection.format == option
-                            ) {
-                                selection.format = option
-                            }
-                        }
-                    }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier("share.format_picker")
-                } header: {
-                    Text(NSLocalizedString("share.format.picker", comment: "Format"))
-                } footer: {
-                    Text(selection.format.explanation)
-                        .accessibilityIdentifier("share.format_explanation")
+                sourceSections(selection.sourceFiles)
+                if !sortedSummaries.isEmpty || !transcribedRecordings.isEmpty {
+                    formatSection
                 }
             }
             .navigationTitle(NSLocalizedString("share.select.title", comment: "Share"))
@@ -103,6 +89,25 @@ struct MeetingShareSelectionView: View {
         .presentationDetents([.medium, .large])
     }
 
+    private var formatSection: some View {
+        Section {
+            FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+                ForEach(MeetingExportFormat.allCases, id: \.self) { option in
+                    FilterChip(title: option.title, isSelected: selection.format == option) {
+                        selection.format = option
+                    }
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("share.format_picker")
+        } header: {
+            Text(NSLocalizedString("share.format.picker", comment: "Format"))
+        } footer: {
+            Text(selection.format.explanation)
+                .accessibilityIdentifier("share.format_explanation")
+        }
+    }
+
     private var actionBar: some View {
         HStack(spacing: 12) {
             Button {
@@ -112,8 +117,8 @@ struct MeetingShareSelectionView: View {
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.glass)
-            .disabled(!hasSelection)
-            .accessibilityLabel(NSLocalizedString("share.copy_all", comment: "Copy All"))
+            .disabled(!selection.hasDocumentSelection || isExporting)
+            .accessibilityLabel(NSLocalizedString("share.copy_text", comment: "Copy selected text"))
             .accessibilityIdentifier("share.copy_all")
 
             Button {
@@ -167,9 +172,27 @@ struct MeetingShareSelectionView: View {
                 }
                 Spacer()
             }
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func sourceSections(_ sources: [MeetingShareSelection.SourceFile]) -> some View {
+        ForEach(MeetingShareSelection.SourceFile.SourceKind.allCases, id: \.self) { kind in
+            let files = sources.filter { $0.kind == kind }
+            if !files.isEmpty {
+                Section(kind.title) {
+                    ForEach(files) { file in
+                        selectableRow(title: file.title, subtitle: file.subtitle, isSelected: selection.isSelected(file)) {
+                            selection.toggle(file)
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private func copyAll() {
@@ -186,13 +209,21 @@ struct MeetingShareSelectionView: View {
     /// Builds the documents here, on the main actor where the meeting lives,
     /// then renders and writes the files in the background.
     private func performShare() {
+        guard hasSelection, !isExporting else { return }
         let items = selection.exportItems()
-        guard !items.isEmpty, !isExporting else { return }
+        let sources: [URL]
+        do {
+            sources = try selection.selectedSourceURLs()
+        } catch {
+            shareError = .audioError(error.localizedDescription)
+            return
+        }
+        guard !items.isEmpty || !sources.isEmpty else { return }
         let pageSize = ExportPageSize.preferred(forRegion: Locale.current.region?.identifier)
         isExporting = true
         Task {
             let result = await Task.detached(priority: .userInitiated) {
-                Result { try items.map { try $0.writeTemporaryFile(pageSize: pageSize) } }
+                Result { try items.map { try $0.writeTemporaryFile(pageSize: pageSize) } + sources }
             }.value
             isExporting = false
             switch result {

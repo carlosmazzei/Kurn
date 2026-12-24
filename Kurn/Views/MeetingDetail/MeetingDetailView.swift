@@ -22,6 +22,7 @@ struct MeetingDetailView: View {
     @Query var queriedRecordings: [Recording]
 
     @Environment(\.modelContext) var modelContext
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(AppSettings.self) var settings
     /// Only for the diarization-model prompt in the transcript's warning banner.
     @Environment(ModelDownloadController.self) var downloads
@@ -108,7 +109,7 @@ struct MeetingDetailView: View {
     @State var showingNetworkSettings = false
     @State var showingTemplatePicker = false
     @State var shareItem: ShareItem?
-    @State var showingShareSelection = false
+    @State var shareScope: MeetingShareSelection.Scope?
     /// Which of `meeting.summaries` is currently shown in the Summary tab.
     /// Falls back to the newest summary when nil or no longer present.
     @State var selectedSummaryID: UUID?
@@ -173,13 +174,7 @@ struct MeetingDetailView: View {
     /// (CI's slower compiler timed out here).
     private var base: some View {
         VStack(spacing: 0) {
-            // The same full header on every mode (user decision): date, duration,
-            // language and the participant/folder/tag chips never disappear
-            // when switching to Transcript, Audio or Knowledge.
-            MeetingDetailHeader(meeting: meeting, expanded: true, duration: totalDuration)
-            sectionPicker
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+            if !dynamicTypeSize.isAccessibilitySize { detailHeader }
             tabContent
         }
         // The summary/transcript/wiki tabs read on the white "paper" surface;
@@ -273,8 +268,8 @@ struct MeetingDetailView: View {
                 bitRate: settings.capture.audioQuality.bitRate
             )
             .errorAlert($attachments.error)
-            .sheet(isPresented: $showingShareSelection) {
-                MeetingShareSelectionView(meeting: meeting, preselectedSummary: selectedSummary) { urls in
+            .sheet(item: $shareScope) { scope in
+                MeetingShareSelectionView(meeting: meeting, preselectedSummary: selectedSummary, scope: scope) { urls in
                     shareItem = ShareItem(urls: urls)
                 }
             }
@@ -369,10 +364,12 @@ struct MeetingDetailView: View {
             recordingsList
         case .transcript:
             ScrollView {
+                scrollableDetailHeader
                 transcriptTab.padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
             }
         case .summary:
             ScrollView {
+                scrollableDetailHeader
                 SummaryTab(
                     meeting: meeting,
                     settings: settings,
@@ -387,13 +384,14 @@ struct MeetingDetailView: View {
                     selectedSummaryID: selectedSummaryID,
                     hasAnyTranscript: hasAnyTranscript,
                     onGenerate: { generateSummary() },
+                    onGoToAudio: { tab = .recordings },
                     onCancel: { cancelSummary() },
                     onSelectSummary: { selectedSummaryID = $0.id },
                     onDeleteSummary: { pendingDeleteSummary = $0 },
                     onTranslateSummary: { pendingTranslateSummary = $0 },
                     onCancelTranslateSummary: { cancelTranslateSummary() },
                     onCompare: { showingCompare = true },
-                    onShare: { showingShareSelection = true },
+                    onShare: { shareScope = .summary },
                     onCopySummary: { MeetingPasteboard.copy(SummaryService.markdownText(from: $0.sections)) },
                     onShowPhoto: allPhotos.isEmpty ? nil : { showPhoto(atMeetingRelativeTime: $0) }
                 )
@@ -405,7 +403,7 @@ struct MeetingDetailView: View {
         case .knowledge:
             if settings.knowledgeEnabled {
                 MeetingKnowledgeView(meeting: meeting, state: meetingKnowledge.presentation(for: meeting.id),
-                    hasTranscript: hasAnyTranscript, onRefresh: {
+                    hasTranscript: hasAnyTranscript, header: { scrollableDetailHeader }, onRefresh: {
                         meetingKnowledge.invalidate()
                         knowledgeRefresh += 1
                     }, onSeek: seekEvidence)
@@ -430,6 +428,9 @@ struct MeetingDetailView: View {
 
     private var recordingsList: some View {
         List {
+            if dynamicTypeSize.isAccessibilitySize {
+                detailHeader.clearListRow(insets: EdgeInsets())
+            }
             if showSavedCapture {
                 Label(NSLocalizedString("recorder.saved_announcement", comment: "Recording saved"), systemImage: "checkmark.circle")
                     .font(Theme.footnote)
@@ -496,7 +497,7 @@ struct MeetingDetailView: View {
     /// These are view modes of one meeting, not top-level
     /// destinations, so they get a segmented control rather than a bottom bar —
     /// which leaves the bottom edge free for the floating Ask bar.
-    private var sectionPicker: some View {
+    var sectionPicker: some View {
         Picker(NSLocalizedString("detail.section", comment: "Meeting section"), selection: $tab) {
             ForEach(Tab.visible(knowledgeEnabled: settings.knowledgeEnabled), id: \.self) { value in
                 Image(systemName: value.systemImage)

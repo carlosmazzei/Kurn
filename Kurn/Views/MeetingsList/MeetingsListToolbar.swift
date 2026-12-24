@@ -104,8 +104,9 @@ extension MeetingsListView {
                 .labelStyle(LibraryLabelStyle(showsTitle: showsTitle))
         }
         .tint(Theme.ink)
-        .accessibilityLabel(NSLocalizedString("meetings.bucket", comment: "Library"))
-        .accessibilityValue(selectionTitle)
+        .accessibilityLabel(Text(
+            "\(NSLocalizedString("meetings.bucket", comment: "Library")), \(selectionTitle)"
+        ))
         .accessibilityIdentifier("meetings.library")
     }
 

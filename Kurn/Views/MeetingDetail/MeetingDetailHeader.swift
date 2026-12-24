@@ -11,6 +11,21 @@
 import KurnCore
 import SwiftUI
 
+extension MeetingDetailView {
+    var detailHeader: some View {
+        VStack(spacing: 0) {
+            MeetingDetailHeader(meeting: meeting, expanded: true, duration: totalDuration)
+            sectionPicker.padding(.horizontal, 20).padding(.bottom, 12)
+        }
+    }
+
+    @ViewBuilder
+    var scrollableDetailHeader: some View {
+        // At accessibility sizes the full header can take most of the screen.
+        if dynamicTypeSize.isAccessibilitySize { detailHeader }
+    }
+}
+
 struct MeetingDetailHeader: View {
     let meeting: Meeting
     /// Full form (Summary tab) vs collapsed title-only form (other tabs).

@@ -470,6 +470,7 @@
 "detail.summary.model_missing" = "Nenhum modelo de resumo selecionado";
 "detail.summary.new" = "Novo Resumo";
 "detail.summary.untitled" = "Resumo";
+"detail.summary.share_title" = "Compartilhar resumo";
 "detail.summary.generate" = "Gerar resumo";
 "detail.summary.draft.title" = "Rascunho — formatado ao concluir";
 "detail.summary.delete_confirm.message" = "Os outros resumos e a transcrição são mantidos.";
@@ -780,6 +781,7 @@
 "share.select.transcripts" = "Transcrições";
 "share.copy" = "Copiar";
 "share.copy_all" = "Copiar Tudo";
+"share.copy_text" = "Copiar texto selecionado";
 "share.share_action" = "Compartilhar";
 "share.format.picker" = "Formato";
 "share.format.standard" = "Markdown";

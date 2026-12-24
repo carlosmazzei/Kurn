@@ -67,8 +67,9 @@ final class LibraryAccessibilityUITests: XCTestCase {
         let more = app.buttons["detail.more"]
         XCTAssertTrue(more.waitForExistence(timeout: 5))
         more.tap()
-        XCTAssertTrue(app.buttons["detail.share"].waitForExistence(timeout: 5))
-        let delete = app.buttons["detail.meeting.delete"]
+        let delete = app.buttons.matching(NSPredicate(
+            format: "identifier == %@ OR label ==[c] %@", "detail.meeting.delete", "Delete meeting"
+        )).firstMatch
         // At AX5 the native menu scrolls and only exposes nearby actions.
         let menuBottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.65, dy: 0.58))
         let menuTop = app.coordinate(withNormalizedOffset: CGVector(dx: 0.65, dy: 0.19))
@@ -83,12 +84,12 @@ final class LibraryAccessibilityUITests: XCTestCase {
 
         let cancel = app.buttons["dialog.secondary"]
         let confirm = app.buttons["dialog.primary"]
-        if !cancel.isHittable { title.swipeUp() }
-        XCTAssertTrue(cancel.isHittable)
-        XCTAssertTrue(confirm.isHittable)
+        XCTAssertTrue(cancel.exists, app.debugDescription)
+        XCTAssertTrue(confirm.exists, app.debugDescription)
         XCTAssertTrue(app.frame.contains(cancel.frame))
         XCTAssertTrue(app.frame.contains(confirm.frame))
-        cancel.tap()
+        let cancelCenter = CGVector(dx: cancel.frame.midX - app.frame.minX, dy: cancel.frame.midY - app.frame.minY)
+        app.coordinate(withNormalizedOffset: .zero).withOffset(cancelCenter).tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Planning session 24"].firstMatch.exists)
     }

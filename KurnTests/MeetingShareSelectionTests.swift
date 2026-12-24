@@ -92,6 +92,50 @@ struct MeetingShareSelectionTests {
         #expect(selection.exportItems().isEmpty)
     }
 
+    @Test func summaryEntryPreselectsOnlyTheRequestedSummary() {
+        addRecording(at: 0)
+        let selected = addSummary(template: "General", at: 0)
+        addSummary(template: "Standup", at: 10)
+
+        let selection = MeetingShareSelection(meeting: meeting, preselectedSummary: selected, scope: .summary)
+
+        #expect(selection.selectionCount == 1)
+        #expect(selection.selectedRecordingIDs.isEmpty)
+        #expect(selection.selectedSourceIDs.isEmpty)
+        #expect(selection.exportItems().map(\.suggestedName) == ["Sprint Planning-summary-General"])
+    }
+
+    @Test func originalFilesRequireOptInAndReportIfASelectedFileDisappears() throws {
+        let recording = addRecording(at: 0, transcribed: false)
+        recording.fileName = AudioFileStore.fileName(meetingID: meeting.id)
+        let photo = MeetingPhoto(id: recording.id, recording: recording, fileName: "\(UUID()).jpg", capturedAt: 2)
+        let attachment = MeetingAttachment(
+            meeting: meeting, fileName: AttachmentFileStore.fileName(meetingID: meeting.id), displayName: "Agenda.pdf"
+        )
+        context.insert(photo)
+        context.insert(attachment)
+        _ = try AudioFileStore.ensureRecordingsDirectory()
+        _ = try PhotoFileStore.ensurePhotosDirectory()
+        _ = try AttachmentFileStore.ensureAttachmentsDirectory()
+        let urls = [recording.fileURL, photo.fileURL, attachment.fileURL]
+        defer { urls.forEach { try? FileManager.default.removeItem(at: $0) } }
+        for url in urls { try Data([1]).write(to: url) }
+
+        var selection = MeetingShareSelection(meeting: meeting, preselectedSummary: nil)
+        let files = selection.sourceFiles
+        #expect(files.map(\.kind) == [.recording, .photo, .attachment])
+        #expect(!selection.hasSelection)
+        #expect(try selection.selectedSourceURLs().isEmpty)
+
+        for file in files.suffix(2) { selection.toggle(file) }
+        #expect(selection.hasSelection)
+        #expect(!selection.hasDocumentSelection)
+        #expect(try selection.selectedSourceURLs() == Array(urls.suffix(2)))
+
+        try FileManager.default.removeItem(at: attachment.fileURL)
+        #expect(throws: CocoaError.self) { try selection.selectedSourceURLs() }
+    }
+
     // MARK: - Ordering
 
     @Test func summariesAreNewestFirstAndTranscriptsKeepMeetingNumbering() {

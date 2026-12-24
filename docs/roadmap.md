@@ -518,6 +518,22 @@ active search. At AX5, the simulator tests reached the list controls and opened 
 long list while a recording was minimized. Verify VoiceOver on physical devices. The destination
 choice remains part of the PR 7 participant comparison.
 
+**PR 9 progress.** The detail keeps the full meeting header and scrolls it with the content at
+accessibility text sizes. New Summary lives in the Summary tab,
+Re-transcribe All in Transcript, and Add PDF in Audio. Empty Summary and Transcript lead to Audio.
+Transcript timestamps load the recording and expose a route to its playback slider. Summary section
+titles are accessibility headings. Sharing from the summary starts with that summary selected.
+Available original recordings, photos and PDFs appear as explicit choices in the share sheet before
+handoff to the system. Simulator tests exercised opening audio from a timestamp, adjusting playback
+and reaching the last player control at AX5. When an AX5 confirmation needs more room, its message
+scrolls while the actions stay visible. Verify summary heading navigation and player controls with
+VoiceOver on device.
+
+**PR 12 progress.** Simple mode names the profile being prepared above the profile cards and keeps the
+download phase, percentage and Cancel visible there. The previously active profile stays selected
+until all required models and settings are ready. Simulator tests used controlled downloads to verify
+that cancelling either model restores the previous selections and shows the result in Simple.
+
 After PR 7, land each approved flow independently where possible. PR 11 uses the feedback behavior from PR 5,
 and PR 12 relies on the cancellation tests in PR 6a. Apply U1.6 wording in all seven locales and U2–U4 checks
 to each touched screen. Introduce the static checks above incrementally as the shared conventions settle.
