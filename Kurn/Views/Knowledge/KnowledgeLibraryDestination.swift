@@ -15,6 +15,7 @@ struct KnowledgeLibraryDestination: View {
     }
 
     @Binding var meetingIDs: Set<UUID>
+    var returnsToLibrary = false
     @Query(sort: \Meeting.createdAt, order: .reverse) private var meetings: [Meeting]
     @Environment(AppSettings.self) private var settings
     @Environment(\.dismiss) private var dismiss
@@ -57,7 +58,7 @@ struct KnowledgeLibraryDestination: View {
                     meetingTitles: Dictionary(libraryMeetings.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first }),
                     omittedMeetings: allowedMeetings.count - libraryMeetings.count,
                     onChooseSources: { readsWholeLibrary = false },
-                    onDone: { dismiss() })
+                    onDone: { dismiss() }, returnsToLibrary: returnsToLibrary)
             } else if meetingIDs.isEmpty {
                 NavigationStack {
                     ContentUnavailableView {
@@ -69,15 +70,13 @@ struct KnowledgeLibraryDestination: View {
                     .knowledgeReadingSurface()
                     .navigationTitle(KnowledgeBrowserCopy.text("title"))
                     .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
-                        }
+                        LibraryDestinationExit(returnsToLibrary: returnsToLibrary) { dismiss() }
                     }
                 }
             } else {
                 KnowledgeBrowserView(meetingIDs: meetingIDs, showsDone: true, scopeLabel: scopeLabel,
                                      onChooseSources: { activeSheet = .sources },
-                                     onOpenSettings: { activeSheet = .settings })
+                                     onOpenSettings: { activeSheet = .settings }, returnsToLibrary: returnsToLibrary)
                     .id(meetingIDs)
             }
         }
@@ -143,9 +142,7 @@ struct KnowledgeLibraryDestination: View {
             .knowledgeReadingSurface()
             .navigationTitle(KnowledgeBrowserCopy.text("title"))
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
-                }
+                LibraryDestinationExit(returnsToLibrary: returnsToLibrary) { dismiss() }
             }
         }
     }

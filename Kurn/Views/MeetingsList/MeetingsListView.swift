@@ -306,8 +306,12 @@ struct MeetingsListView: View {
         .onChange(of: selectedMeeting?.id) { _, id in
             if savedCaptureMeetingID != id { savedCaptureMeetingID = nil }
         }
-        .navigationDestination(isPresented: $showingDocuments) {
+        .navigationDestination(isPresented: usesLibraryReturnExperiment ? .constant(false) : $showingDocuments) {
             DocumentsListView()
+        }
+        .sheet(isPresented: usesLibraryReturnExperiment ? $showingDocuments : .constant(false)) {
+            NavigationStack { DocumentsListView(returnsToLibrary: true) }
+                .hostsRecordingMiniBarInSheet()
         }
         .sheet(item: $editingMeeting) { meeting in
             NavigationStack { MeetingFormView(meeting: meeting) }
@@ -338,10 +342,11 @@ struct MeetingsListView: View {
             FilterBarView(filter: $filter, matchCount: matchCount(for:))
         }
         .sheet(isPresented: $showingAsk) {
-            MeetingAskSheet(meeting: nil)
+            MeetingAskSheet(meeting: nil, returnsToLibrary: usesLibraryReturnExperiment)
         }
         .sheet(isPresented: $showingKnowledge) {
-            KnowledgeLibraryDestination(meetingIDs: $knowledgeSourceIDs).hostsRecordingMiniBarInSheet()
+            KnowledgeLibraryDestination(meetingIDs: $knowledgeSourceIDs, returnsToLibrary: usesLibraryReturnExperiment)
+                .hostsRecordingMiniBarInSheet()
         }
         .task(id: initialKnowledgeSourceIDs) {
             guard !initialKnowledgeSourceIDs.isEmpty else { return }

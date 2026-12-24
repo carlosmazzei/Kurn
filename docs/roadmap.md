@@ -494,6 +494,13 @@ only if it addresses the observed friction and preserves access to advanced task
 experiment. If a new HTML prototype helps explain the chosen behavior, [archive it](design/README.md#adding-a-revision).
 Settle the shared spacing, radius, motion and card choices before migrating layouts.
 
+**PR 7 progress.** The [Library return experiment](design/README.md#pr-7--library-return-experiment)
+compares the current app with a native Debug variant. Both preserved the query and prior row in
+the iPhone and iPad simulator runs. Knowledge scope was reachable without scrolling. Export and
+deletion took one swipe, and the engine was visible after selecting Advanced. Carry the named
+exit into the participant comparison and use those observations and the device accessibility
+pass to decide PR 8.
+
 | Suggested PR | Proposed change | Acceptance task |
 | --- | --- | --- |
 | **8 · Library and navigation** | Apply the approved destination behavior in `MeetingsListToolbar` and its presentation hosts. Distinguish an empty library from an empty search. Surface active filters, Clear Filters, sorting and Save as Smart Folder near the list. | Search, sort by duration, open a meeting and return to the same query, folder, selection and scroll position. Repeat with the iPad sidebar collapsed and expanded and the mini bar over a long list. |

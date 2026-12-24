@@ -66,6 +66,7 @@ struct AskBar: View {
 struct MeetingAskSheet: View {
     /// The meeting to ask about; `nil` asks across the whole library.
     let meeting: Meeting?
+    var returnsToLibrary = false
     /// Per-meeting scope only: taps a cited `[m:ss]` to seek the transcript.
     var onJumpToTime: ((TimeInterval) -> Void)?
 
@@ -89,9 +90,7 @@ struct MeetingAskSheet: View {
             .navigationTitle(NSLocalizedString("chat.ask.title", comment: "Ask"))
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
-                }
+                LibraryDestinationExit(returnsToLibrary: returnsToLibrary) { dismiss() }
             }
         }
         .hostsRecordingMiniBarInSheet()

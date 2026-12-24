@@ -10,6 +10,8 @@ import KurnCore
 import SwiftUI
 
 struct DocumentsListView: View {
+    var returnsToLibrary = false
+    @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \GeneratedDocument.createdAt, order: .reverse)
@@ -95,6 +97,7 @@ struct DocumentsListView: View {
         .navigationTitle(NSLocalizedString("documents.title", comment: "Documents"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
+            if returnsToLibrary { LibraryDestinationExit(returnsToLibrary: true) { dismiss() } }
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showingCreate = true } label: {
                     Label(NSLocalizedString("documents.new", comment: "New document"), systemImage: "plus")

@@ -31,6 +31,13 @@ enum UITestLaunchOptions {
     private static let ax5Value = UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue
     private static let defaultValue = UIContentSizeCategory.large.rawValue
 
+    static var usesLibraryReturnExperiment: Bool {
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("UI-Testing-LibraryReturnExperiment")
+            && arguments.contains("UI-Testing-Screenshots")
+            && arguments.contains(resetDefaults)
+    }
+
     @MainActor
     static func apply(arguments: [String] = ProcessInfo.processInfo.arguments) {
         if arguments.contains(disableAnimations) {

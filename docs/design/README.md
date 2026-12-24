@@ -128,3 +128,46 @@ At AX5 a centre tap on a meeting row can be swallowed (the test taps the row's u
 floating or bottom bar overlaps the last row is a device check in the roadmap. A simulator audit
 cannot run VoiceOver, so no accessibility claim rests on these numbers alone (see
 `docs/release-physical-checklist.md`, "Common-task accessibility certification").
+
+### PR 7 · Library return experiment
+
+The comparison starts from the shipped SwiftUI library. The current bar opens Knowledge and Ask
+as sheets with Done, and pushes Documents onto the library stack. The alternate uses a leading
+Library action on the three destination roots and presents Documents as a sheet with its own
+navigation stack. The Library action returns to the underlying list. The Knowledge source picker,
+conversation controls, document actions and the library's folder control are available in both.
+The alternate moves Choose Sources to the trailing side on the Whole Library screen.
+
+`LibraryNavigationReviewUITests` runs both paths on the same fictional dataset. The alternate
+requires a Debug build with `UI-Testing-LibraryReturnExperiment`, `UI-Testing-Screenshots` and
+`UI-Testing-ResetDefaults`. The test attaches the destination screens and logs the exit label,
+whether the search term is retained and whether the prior row is still reachable. Its settings
+walkthrough counts gestures to the current Knowledge scope, export and deletion controls and
+checks the engine after opening Advanced in Transcription.
+
+Use the same starting query and fictional meetings in the participant sessions. Alternate the
+order of the two versions. Ask separately to find evidence across meetings, ask about a meeting,
+and reopen a generated document, returning to the same search each time. Record the first
+destination selected and any backtracks. Repeat with an active folder and the iPad sidebar both
+visible and collapsed. Use the tasks and measures in the [review plan](ui-ux-review-plan.md#5-validação).
+Choose a return path after the participant sessions. Measure access to scope and export before
+trying collapsed settings sections.
+
+The simulator comparison used the worktree based on `6f43ba14`, with iOS 26.5, English US,
+default text size and the same seeded library on both devices. All six test cases passed.
+
+| Observation | iPhone 17 Pro | iPad Pro 13-inch (M5) |
+| --- | --- | --- |
+| Search and previous row reachable after all three destinations | 3/3 in each version | 3/3 in each version |
+| Return from each destination | One tap in either version | One tap in either version |
+| Opening Knowledge or Transcription from the Settings hub | No swipe | No swipe |
+| Knowledge controls from the top of the normal screen | Scope 0, export 1, delete 1 swipe | Scope 0, export 1, delete 1 swipe |
+| Engine after selecting Advanced | No swipe | No swipe |
+
+The current exits read Done, Done and Kurn in that order. The alternate reads Library in all three
+places. The row used for the check required one swipe to reach on iPhone and was already reachable
+on iPad. These are scripted reachability results. They give no preference signal for the exit wording
+and no reason to collapse the current settings groups before observing people use them. Carry the
+named exit into the participant round and retain the current settings grouping for that round.
+In the normal Knowledge form the destructive control deletes the corpus. Reset belongs to the
+unreadable-settings state, which this walkthrough did not simulate.

@@ -11,6 +11,7 @@ struct KnowledgeWholeLibraryView: View {
     let omittedMeetings: Int
     var onChooseSources: (() -> Void)?
     var onDone: (() -> Void)?
+    var returnsToLibrary = false
 
     @Environment(KnowledgeCompilationCoordinator.self) private var coordinator
     @Environment(AppSettings.self) private var settings
@@ -36,15 +37,13 @@ struct KnowledgeWholeLibraryView: View {
                 }
                 .toolbar {
                     if let onChooseSources {
-                        ToolbarItem(placement: .topBarLeading) {
+                        ToolbarItem(placement: returnsToLibrary ? .topBarTrailing : .topBarLeading) {
                             Button(KnowledgeBrowserCopy.text("choose_sources"), action: onChooseSources)
                                 .accessibilityIdentifier("knowledge.library.choose")
                         }
                     }
                     if let onDone {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button(NSLocalizedString("common.done", comment: "Done"), action: onDone)
-                        }
+                        LibraryDestinationExit(returnsToLibrary: returnsToLibrary, action: onDone)
                     }
                 }
         }
