@@ -91,7 +91,7 @@ struct HTTPPolicy: Equatable, Sendable {
         Self(totalDeadline: totalDeadline, maximumServerWait: 300)
     }
 
-    /// A streamed summary: bounded by silence rather than by length, so a
+    /// A streamed summary or extraction: bounded by silence rather than by length, so a
     /// long generation that keeps producing text is not cut off at the
     /// fixed deadline a buffered request needs.
     static let streamingSummary = Self(
