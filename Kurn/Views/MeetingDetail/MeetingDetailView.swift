@@ -559,6 +559,7 @@ private extension MeetingDetailView {
                     .foregroundStyle(recordingSession.isActive ? Theme.record : Theme.link)
                 Spacer()
             }
+            .contentShape(Rectangle())
         }
         .accessibilityHint(recordingSession.isActive
             ? NSLocalizedString("recorder.mini.hint", comment: "Opens the full recorder")
