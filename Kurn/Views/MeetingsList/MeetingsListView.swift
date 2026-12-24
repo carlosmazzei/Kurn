@@ -86,7 +86,6 @@ struct MeetingsListView: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @State var showingSidebar = false
     @State var showingFilterBar = false
-    @State var showingSmartFolderSave = false
     @State var savedSmartFolderName: String?
     /// Set when the context-menu "Move to folder…" action is invoked; presents
     /// `FolderPickerView` against the chosen meeting.
@@ -351,10 +350,7 @@ struct MeetingsListView: View {
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showingFilterBar) {
-            FilterBarView(filter: $filter, matchCount: matchCount(for:))
-        }
-        .sheet(isPresented: $showingSmartFolderSave) {
-            SmartFolderSaveSheet(filter: filter) { name in
+            FilterBarView(filter: $filter, matchCount: matchCount(for:)) { name in
                 savedSmartFolderName = name
                 AccessibilityNotification.Announcement(smartFolderSavedText(name)).post()
             }

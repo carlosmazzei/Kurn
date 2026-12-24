@@ -19,6 +19,8 @@ struct FilterBarView: View {
     /// Counts meetings the bucket + quick chip allow that a candidate filter
     /// would keep; drives the confirmation button's "Show N" title.
     let matchCount: (MeetingFilter) -> Int
+    /// Lets the list confirm a Smart Folder saved from this sheet, which closes on saving.
+    let onSmartFolderSaved: (String) -> Void
 
     /// The working copy; Cancel discards it, "Show N" writes it to `filter`.
     @State private var draft: MeetingFilter
@@ -27,9 +29,14 @@ struct FilterBarView: View {
 
     @State private var showingSaveSheet = false
 
-    init(filter: Binding<MeetingFilter>, matchCount: @escaping (MeetingFilter) -> Int) {
+    init(
+        filter: Binding<MeetingFilter>,
+        matchCount: @escaping (MeetingFilter) -> Int,
+        onSmartFolderSaved: @escaping (String) -> Void = { _ in }
+    ) {
         _filter = filter
         self.matchCount = matchCount
+        self.onSmartFolderSaved = onSmartFolderSaved
         _draft = State(initialValue: filter.wrappedValue)
     }
 
@@ -50,7 +57,10 @@ struct FilterBarView: View {
             .navigationTitle(NSLocalizedString("filter.title", comment: "Filters"))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showingSaveSheet) {
-                SmartFolderSaveSheet(filter: draft) { _ in dismiss() }
+                SmartFolderSaveSheet(filter: draft) { name in
+                    onSmartFolderSaved(name)
+                    dismiss()
+                }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
