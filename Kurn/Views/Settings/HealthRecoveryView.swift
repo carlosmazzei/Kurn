@@ -104,7 +104,7 @@ struct HealthRecoveryView: View {
             downloads.refreshInstalledModels()
             await refresh()
         }
-        .onReceive(NotificationCenter.default.publisher(for: ProviderCircuitBreaker.didChange)) { _ in
+        .onReceive(NotificationCenter.default.publisher(for: ProviderCircuitBreaker.didChange).receive(on: RunLoop.main)) { _ in
             Task { await refresh() }
         }
         .navigationDestination(item: $selectedMeeting) { meeting in
