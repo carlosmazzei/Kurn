@@ -31,6 +31,7 @@ extension MeetingDetailView {
                     .foregroundStyle(Theme.link)
                 Spacer()
             }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(audioImport.isImporting)
