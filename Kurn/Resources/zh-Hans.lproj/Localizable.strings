@@ -821,7 +821,7 @@
 "chat.model_chip" = "模型：%@";
 "chat.model.title" = "模型与推理";
 "chat.model.choose.hint" = "选择模型及其推理程度";
-"chat.model.shared" = "提问与摘要使用同一模型。";
+"chat.model.shared" = "“提问”和摘要使用每个服务商的同一个模型。";
 "chat.model.list_failed" = "无法列出提供商的模型；显示已知模型。";
 "chat.reasoning.title" = "推理";
 "chat.reasoning.automatic" = "提供商默认";
@@ -1809,6 +1809,10 @@
 "chat.provider.subtitle" = "回答会使用转录内容并引用每一行的时间。只有您选择的来源才会发送给提供商。";
 "chat.provider.subtitle.meeting" = "此对话仅针对«%1$@»——回答会使用其转录内容并引用每一行的时间。只有您选择的来源才会发送给提供商。";
 "chat.provider.setup" = "设置提供商";
+"chat.provider.choose.title" = "由谁在“提问”中回答？";
+"chat.provider.choose.subtitle" = "你的问题和所选来源的片段会发送给该服务商。摘要保留各自的设置。";
+"chat.provider.use" = "使用 %@";
+"chat.provider.section" = "服务商";
 "detail.summary.writing" = "撰写中…";
 "detail.summary.today_at" = "今天 %1$@";
 "detail.summary.of_meeting" = "此会议的摘要";

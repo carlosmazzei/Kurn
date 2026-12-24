@@ -71,12 +71,16 @@ extension AppSettings {
     }
 
     /// Withdrawing every grant also moves the summary and Knowledge providers
-    /// that use this destination to on-device, since choosing a provider is
-    /// what grants on-request use.
+    /// that use this destination to on-device, and forgets an Ask provider on
+    /// it, since choosing a provider is what grants on-request use.
     func revokeAllCloudConsent(_ destination: String) {
         revokeAutomaticCloudConsent(destination)
         if cloudConsentDestination(for: aiProvider) == destination {
             aiProviderID = AIProvider.appleOnDevice.id
+        }
+        if let chat = providers.first(where: { $0.id == chatProviderID }),
+           cloudConsentDestination(for: chat) == destination {
+            chatProviderID = nil
         }
         if let speech = providers.first(where: { $0.id == readAloud.providerID }),
            cloudConsentDestination(for: speech) == destination {

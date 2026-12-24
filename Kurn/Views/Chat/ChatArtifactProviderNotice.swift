@@ -1,30 +1,40 @@
 import SwiftUI
 
-/// Shown where an agent-capable provider is required but the configured one
-/// cannot chat: a full empty state with a direct route into provider
-/// settings. The composer is hidden entirely wherever this renders.
+/// Shown while Ask has no provider to send to: one tap picks a configured one,
+/// and with none configured it leads to provider settings. The composer is
+/// hidden entirely wherever this renders.
 struct ChatArtifactProviderNotice: View {
+    let settings: AppSettings
     /// The meeting this chat is scoped to; `nil` for the library-wide Ask —
     /// the description then stays generic.
     var meetingTitle: String?
     @State private var showingSettings = false
 
     var body: some View {
+        let choices = settings.chatProviderChoices
         ContentUnavailableView {
-            Label(NSLocalizedString("chat.provider.title", comment: "Connect an AI provider"),
-                  systemImage: "icloud.slash")
+            Label(NSLocalizedString(choices.isEmpty ? "chat.provider.title" : "chat.provider.choose.title",
+                                    comment: "Connect or choose an AI provider"),
+                  systemImage: choices.isEmpty ? "icloud.slash" : "bubble.left.and.bubble.right")
         } description: {
-            Text(meetingTitle.map {
-                String(format: NSLocalizedString(
-                    "chat.provider.subtitle.meeting",
-                    comment: "Provider notice description for a meeting-scoped chat"), $0)
-            } ?? NSLocalizedString("chat.provider.subtitle", comment: "Provider notice description"))
+            Text(description(choosing: !choices.isEmpty))
         } actions: {
-            Button(NSLocalizedString("chat.provider.setup", comment: "Set up provider")) {
-                showingSettings = true
+            if choices.isEmpty {
+                Button(NSLocalizedString("chat.provider.setup", comment: "Set up provider")) {
+                    showingSettings = true
+                }
+                .inkProminent()
+                .accessibilityIdentifier("chat.artifact.provider.settings")
+            } else {
+                ForEach(choices) { provider in
+                    Button(String(format: NSLocalizedString("chat.provider.use", comment: "Use this provider"),
+                                  provider.displayName)) {
+                        settings.chooseChatProvider(provider)
+                    }
+                    .inkProminent()
+                    .accessibilityIdentifier("chat.provider.use.\(provider.id)")
+                }
             }
-            .inkProminent()
-            .accessibilityIdentifier("chat.artifact.provider.settings")
         }
         .accessibilityIdentifier("chat.artifact.provider.notice")
         .sheet(isPresented: $showingSettings) {
@@ -39,5 +49,17 @@ struct ChatArtifactProviderNotice: View {
                     }
             }
         }
+    }
+
+    private func description(choosing: Bool) -> String {
+        if choosing {
+            return NSLocalizedString("chat.provider.choose.subtitle", comment: "What is sent to the chosen provider")
+        }
+        guard let meetingTitle else {
+            return NSLocalizedString("chat.provider.subtitle", comment: "Provider notice description")
+        }
+        return String(format: NSLocalizedString(
+            "chat.provider.subtitle.meeting",
+            comment: "Provider notice description for a meeting-scoped chat"), meetingTitle)
     }
 }

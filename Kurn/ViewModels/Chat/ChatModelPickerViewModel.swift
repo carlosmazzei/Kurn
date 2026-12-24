@@ -2,10 +2,10 @@
 //  ChatModelPickerViewModel.swift
 //  Kurn
 //
-//  The chat's model and reasoning choice for the configured provider: the provider's listed
+//  The chat's model and reasoning choice for the provider answering: the provider's listed
 //  models (the chosen one always shown, the known list when listing fails) and whether the
 //  chosen model can take a reasoning level (`ChatReasoningPreference`). The choices themselves
-//  live in `AppSettings`; the chat shares its model with summaries.
+//  live in `AppSettings`; each provider's model is shared with summaries.
 //
 
 import AgentHarness

@@ -821,7 +821,7 @@
 "chat.model_chip" = "Modelo: %@";
 "chat.model.title" = "Modelo e raciocínio";
 "chat.model.choose.hint" = "Escolhe o modelo e quanto ele raciocina";
-"chat.model.shared" = "O Pergunte usa o mesmo modelo dos resumos.";
+"chat.model.shared" = "O Pergunte e os resumos usam o mesmo modelo de cada provedor.";
 "chat.model.list_failed" = "Não foi possível listar os modelos do provedor; mostrando os conhecidos.";
 "chat.reasoning.title" = "Raciocínio";
 "chat.reasoning.automatic" = "Padrão do provedor";
@@ -1809,6 +1809,10 @@
 "chat.provider.subtitle" = "As respostas usam a transcrição e citam o horário de cada linha. Apenas as fontes que você escolher são enviadas ao provedor.";
 "chat.provider.subtitle.meeting" = "Esta conversa está limitada a «%1$@» — as respostas usam a transcrição dele e citam o horário de cada linha. Apenas as fontes que você escolher são enviadas ao provedor.";
 "chat.provider.setup" = "Configurar provedor";
+"chat.provider.choose.title" = "Quem responde no Pergunte?";
+"chat.provider.choose.subtitle" = "Sua pergunta e trechos das fontes escolhidas são enviados ao provedor. Os resumos mantêm a própria configuração.";
+"chat.provider.use" = "Usar %@";
+"chat.provider.section" = "Provedor";
 "detail.summary.writing" = "escrevendo…";
 "detail.summary.today_at" = "Hoje %1$@";
 "detail.summary.of_meeting" = "Resumos desta reunião";

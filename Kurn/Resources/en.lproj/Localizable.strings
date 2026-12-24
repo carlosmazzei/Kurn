@@ -821,7 +821,7 @@
 "chat.model_chip" = "Model: %@";
 "chat.model.title" = "Model and reasoning";
 "chat.model.choose.hint" = "Chooses the model and how much it reasons";
-"chat.model.shared" = "Ask uses the same model as summaries.";
+"chat.model.shared" = "Ask and summaries share the model of each provider.";
 "chat.model.list_failed" = "Couldn't list the provider's models; showing the known ones.";
 "chat.reasoning.title" = "Reasoning";
 "chat.reasoning.automatic" = "Provider default";
@@ -1809,6 +1809,10 @@
 "chat.provider.subtitle" = "Answers use the transcript and cite the time of each line. Only the sources you choose are sent to the provider.";
 "chat.provider.subtitle.meeting" = "This conversation is scoped to «%1$@» — answers use its transcript and cite the time of each line. Only the sources you choose are sent to the provider.";
 "chat.provider.setup" = "Set up provider";
+"chat.provider.choose.title" = "Who answers in Ask?";
+"chat.provider.choose.subtitle" = "Your question and passages from the sources you choose are sent to the provider. Summaries keep their own setting.";
+"chat.provider.use" = "Use %@";
+"chat.provider.section" = "Provider";
 "detail.summary.writing" = "writing…";
 "detail.summary.today_at" = "Today %1$@";
 "detail.summary.of_meeting" = "Summaries of this meeting";
