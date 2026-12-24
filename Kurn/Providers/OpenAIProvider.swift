@@ -219,10 +219,13 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
             retriesBeforeFirstPayload: true
         ) { payload in
             guard let data = payload.data(using: .utf8),
-                  let chunk = try? JSONDecoder().decode(ChatStreamChunk.self, from: data),
-                  let choice = chunk.choices.first else { return }
+                  let chunk = try? JSONDecoder().decode(ChatStreamChunk.self, from: data) else { return }
+            // A failure after HTTP 200 arrives in the stream; the text so far is
+            // only part of a summary.
+            if let failure = chunk.failure { throw failure }
+            guard let choice = chunk.choices?.first else { return }
             finish.record(choice.finishReason)
-            if let delta = choice.delta.content, !delta.isEmpty {
+            if let delta = choice.delta?.content, !delta.isEmpty {
                 accumulator.append(delta)
                 onDelta(delta)
             }
@@ -251,7 +254,7 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
             systemPrompt: systemPrompt,
             turns: messages.map(\.textTurn),
             isOfficialOpenAI: provider.id == AIProvider.openAI.id,
-            supportsJSONMode: [AIProvider.openAI.id, AIProvider.groq.id].contains(provider.id)
+            supportsJSONMode: provider.compatibleVendor.supportsJSONMode
         )
         let request = try makeRequest(timeout: options.timeout, body: body)
 
@@ -334,7 +337,8 @@ extension OpenAIProvider: AgentModel {
             }
             return (httpRequest, format)
         }, stream: { prepared in
-            try await LLMHTTP.streamAgent(prepared.0, session: session, format: prepared.1, identity: request.identity, onEvent: onEvent)
+            try await LLMHTTP.streamAgent(prepared.0, session: session, format: prepared.1, identity: request.identity,
+                                          requestedModel: chatModel, onEvent: onEvent)
         })
     }
 }
@@ -345,7 +349,7 @@ extension OpenAIProvider: AgentModel {
 private struct ChatStreamChunk: Decodable {
     struct Choice: Decodable {
         struct Delta: Decodable { let content: String? }
-        let delta: Delta
+        let delta: Delta?
         /// Set on the last content chunk; `"length"` means the output-token
         /// cap cut the generation off.
         let finishReason: String?
@@ -355,6 +359,28 @@ private struct ChatStreamChunk: Decodable {
             case finishReason = "finish_reason"
         }
     }
-    let choices: [Choice]
-}
 
+    /// The `error` object OpenRouter and other aggregators send mid-stream,
+    /// beside a choice whose `finish_reason` is `"error"`.
+    struct StreamError: Decodable {
+        let code: Int?
+        let message: String?
+
+        enum CodingKeys: String, CodingKey { case code, message }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            // Some vendors send a string code; it must not hide the error.
+            code = try? container.decode(Int.self, forKey: .code)
+            message = try? container.decode(String.self, forKey: .message)
+        }
+    }
+
+    let choices: [Choice]?
+    let error: StreamError?
+
+    var failure: AppError? {
+        guard error != nil || choices?.first?.finishReason == "error" else { return nil }
+        return AppError.apiError(statusCode: error?.code ?? 502, message: error?.message ?? "Stream error")
+    }
+}

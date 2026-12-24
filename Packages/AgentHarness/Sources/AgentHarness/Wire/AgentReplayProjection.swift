@@ -21,19 +21,23 @@ struct AgentReplayProjection {
                     return nil
                 }
                 recordOmissions(value)
+                var renames: [String: String] = [:]
                 let copy = value.projectingToolCalls { original, complete in
                     let id = wireID(original.id, namespace: value.id)
                     ids[original.id] = id
                     if let invocation = original.invocationID { invocations[invocation] = id }
                     if original.namespace != nil { adjustment.omittedNamespaces += 1 }
-                    if id != original.id { adjustment.normalizedCallIDs += 1 }
+                    if id != original.id {
+                        adjustment.normalizedCallIDs += 1
+                        renames[original.id] = id
+                    }
                     if !complete || !original.hasValidArguments { adjustment.sanitizedArguments += 1 }
                     let raw = complete && original.hasValidArguments ? original.rawArguments : "{}"
                     return AgentToolCall(id: id, name: original.name, arguments: (try? JSONValue.parse(raw)) ?? .object([:]),
                         rawArguments: raw, providerMetadata: compatible(value) ? original.providerMetadata : nil,
                         namespace: original.namespace, invocationID: original.invocationID)
                 }
-                return .content(copy)
+                return .content(copy.renamingReasoningCalls(renames))
             case .tool(let result):
                 if skippedInvocations.contains(result.invocation.id) {
                     adjustment.omittedMessages += 1

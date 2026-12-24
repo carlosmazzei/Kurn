@@ -40,7 +40,7 @@ struct OpenAISpeechProvider: SpeechSynthesisProvider {
             timeout: LLMHTTP.speechTimeout,
             headers: ["Authorization": "Bearer \(apiKey)"],
             body: SpeechRequestBody.openAI(model: model, voice: voice, text: text,
-                                           wavOnly: provider.id == AIProvider.groq.id)
+                                           wavOnly: provider.compatibleVendor.speechIsWAVOnly)
         )
     }
 }

@@ -115,13 +115,10 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
     var supportsNativeDiarization: Bool { kind == .elevenLabs }
 
     /// Default transcription model to request when the user hasn't picked
-    /// one. Keyed off `kind` (not `id`) so a custom provider of the same kind
-    /// gets the right default too. Groq's OpenAI-compatible audio route
-    /// serves `whisper-large-v3` (not `whisper-1`); ElevenLabs serves
-    /// `scribe_v1`.
+    /// one: ElevenLabs' Scribe, else the compatible service's
+    /// (`CompatibleVendor`).
     var defaultTranscriptionModel: String {
-        if kind == .elevenLabs { return "scribe_v1" }
-        return id == AIProvider.groq.id ? "whisper-large-v3" : "whisper-1"
+        kind == .elevenLabs ? "scribe_v1" : compatibleVendor.defaultTranscriptionModel
     }
 
     /// Known-good models to fall back to when this provider's `/models`
@@ -189,6 +186,19 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         legacyKeychainAccount: KeychainKey.groq.rawValue
     )
 
+    /// An aggregator speaking the OpenAI-compatible shape, with `vendor/model`
+    /// identifiers: Chat Completions, a multipart Whisper route and `/audio/speech`.
+    static let openRouter = AIProvider(
+        id: "openRouter",
+        displayName: "OpenRouter",
+        kind: .openAICompatible,
+        baseURLString: "https://openrouter.ai/api/v1",
+        brandHex: "#6467F2",
+        defaultModel: catalogDefaultModel("openRouter"),
+        isBuiltIn: true,
+        legacyKeychainAccount: KeychainKey.openRouter.rawValue
+    )
+
     /// Transcription-only — no chat/summarize route, see
     /// `AIProviderKind.elevenLabs`. `defaultModel` is empty since it has no
     /// chat model to pick.
@@ -216,7 +226,7 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
         isBuiltIn: true
     )
 
-    static let defaultProviders: [AIProvider] = [.appleOnDevice, .openAI, .anthropic, .google, .groq, .elevenLabs]
+    static let defaultProviders: [AIProvider] = [.appleOnDevice, .openAI, .anthropic, .google, .groq, .openRouter, .elevenLabs]
 
     init(
         id: String,

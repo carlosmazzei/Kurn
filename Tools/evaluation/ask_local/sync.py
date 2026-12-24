@@ -18,6 +18,7 @@ WHOLE = [
     "Kurn/Application/Agent/ChatKnowledgeBrief.swift", KNOWLEDGE + "KnowledgeBrowserRead.swift",
     KNOWLEDGE + "KnowledgeWikiProjectionTypes.swift", KNOWLEDGE + "KnowledgeEntityResolutionTypes.swift",
     KNOWLEDGE + "MeetingKnowledgeClaimPresentation.swift", "Kurn/Models/AIProvider.swift",
+    "Kurn/Models/CompatibleVendor.swift",
     "Kurn/Models/SummaryTemplate.swift", "Kurn/Providers/SummaryPrompt.swift", "Kurn/Models/ChatMessage.swift",
     KNOWLEDGE + "KnowledgeExtractionPrompt.swift", KNOWLEDGE + "KnowledgeExtractionService.swift",
     "Kurn/Infrastructure/Extensions/Error+LogCode.swift",
@@ -73,7 +74,7 @@ def main():
         + declaration(read("Kurn/Models/KnowledgeTranscriptRevision.swift"), "struct KnowledgeTranscriptRevision")
         + "struct ChatKnowledgeLibrary: Sendable {}\n"
         + "enum FoundationModelsProvider { static func clampedOutputTokens(_ tokens: Int) -> Int { min(tokens, 1_024) } }\n"
-        + "enum KeychainKey: String { case openAI, anthropic, google, groq, elevenLabs }\n", encoding="utf-8")
+        + "enum KeychainKey: String { case openAI, anthropic, google, groq, openRouter, elevenLabs }\n", encoding="utf-8")
     llm, policy = read("Kurn/Providers/LLMProvider.swift"), read("Kurn/Providers/ProviderHTTPPolicy.swift")
     budgets = [line for line in policy.splitlines() if re.match(
         r" +static let (summaryTimeout|chatTimeout|chatMaxOutputTokens|documentMaxOutputTokens)\b", line)]

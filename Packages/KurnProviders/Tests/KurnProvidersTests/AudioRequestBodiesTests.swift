@@ -38,6 +38,8 @@ struct AudioRequestBodiesTests {
 
     @Test func onlyTheWhisperFamilySupportsVerboseJSON() {
         #expect(TranscriptionRequestFields.supportsVerboseJSON("WHISPER-large-v3"))
+        #expect(TranscriptionRequestFields.supportsVerboseJSON("openai/whisper-1"))
+        #expect(!TranscriptionRequestFields.supportsVerboseJSON("openai/gpt-4o-transcribe"))
         #expect(!TranscriptionRequestFields.supportsVerboseJSON("gpt-transcribe-api-ev3"))
     }
 

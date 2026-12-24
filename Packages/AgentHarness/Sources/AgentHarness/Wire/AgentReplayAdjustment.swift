@@ -24,12 +24,13 @@ public struct AgentWireRequestProjection: Sendable {
 extension AgentReplayProjection {
     mutating func recordOmissions(_ message: AgentContentMessage) {
         let compatible = compatible(message)
+        let replaysReasoning = !AgentChatReasoning.replay(message, format: format, model: model).isEmpty
         for block in message.blocks {
             switch block.content {
             case .thinking(_, let signature, _, let metadata):
                 let supported = compatible && ((format == .anthropic || format == .gemini) && signature != nil
                     || format == .openAIResponses && metadata?["type"].string == "reasoning")
-                if !supported { adjustment.omittedThinkingBlocks += 1 }
+                if !supported && !replaysReasoning { adjustment.omittedThinkingBlocks += 1 }
             case .image:
                 if message.role == .assistant && format != .gemini { adjustment.omittedImages += 1 }
             case .text(_, let signature):

@@ -8,7 +8,7 @@ Kurn is local-first: it records meetings, transcribes, diarizes and summarizes o
 
 Trust boundaries:
 1. **Device sandbox ↔ other apps / OS surfaces** — share sheet (PDF document type), `onOpenURL`, App Intents, Lock Screen / Dynamic Island controls, WatchConnectivity, iCloud KVS.
-2. **App ↔ network** — opt-in cloud transcription (Whisper-compatible: OpenAI, Groq, ElevenLabs, custom endpoint) and cloud LLMs (OpenAI, Anthropic, Google, Groq, custom OpenAI-compatible endpoint); on-device model downloads (whisper.cpp, FluidAudio, Sherpa-ONNX, embeddings); the daily remote model catalog check (`ModelCatalogUpdater`, a header-less GET of `catalog/model-catalog-v1.json` from this repository's default branch, only while a cloud provider is in use).
+2. **App ↔ network** — opt-in cloud transcription (Whisper-compatible: OpenAI, Groq, OpenRouter, ElevenLabs, custom endpoint) and cloud LLMs (OpenAI, Anthropic, Google, Groq, OpenRouter, custom OpenAI-compatible endpoint); on-device model downloads (whisper.cpp, FluidAudio, Sherpa-ONNX, embeddings); the daily remote model catalog check (`ModelCatalogUpdater`, a header-less GET of `catalog/model-catalog-v1.json` from this repository's default branch, only while a cloud provider is in use).
 3. **Untrusted content ↔ LLM prompts** — transcripts, imported PDFs, OCR'd photos and provider responses flow into summary/chat/Knowledge/document/correction prompts and are rendered as Markdown.
 4. **Repo contributors (PRs) ↔ CI/release secrets** — App Store Connect API key, `fastlane match` signing repo credentials, Codecov token, provider API keys used by evaluation workflows.
 
@@ -72,7 +72,7 @@ Owner: meeting content and provider API keys matter **equally** and are top prio
 ## Out of scope / accepted risk (owner)
 
 - Attacker with **physical access to an unlocked device** (`SECURITY.md`).
-- Vulnerabilities in third-party services/SDKs themselves (OpenAI, Anthropic, Google, Groq, FluidAudio, Apple frameworks) (`SECURITY.md`).
+- Vulnerabilities in third-party services/SDKs themselves (OpenAI, Anthropic, Google, Groq, OpenRouter, FluidAudio, Apple frameworks) (`SECURITY.md`).
 - **The user disabling the Face ID / passcode gate in Settings** — the user's choice; findings that only matter once the gate is off are accepted risk.
 - **`Tools/` Python scripts and the evaluation pipeline** (`Tools/`, `Tools/evaluation/`, `.github/workflows/pipeline-eval.yml`, `KurnTests/Support/Evaluation/`, `Packages/KurnCore/Sources/KurnEvaluation/`).
 - **DEBUG-only, UI-test and screenshot-seeding code** (`Kurn/DebugSupport/`, `#if DEBUG` paths, `KurnUITests/`, `KurnWatchUITests/`, screenshot seed data, `scripts/screenshots/`).

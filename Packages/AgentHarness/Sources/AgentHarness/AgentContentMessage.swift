@@ -12,7 +12,7 @@ public struct AgentContentMessage: Codable, Sendable, Equatable {
     public let identity: AgentResponseIdentity?
     public let stopReason: AgentModelStopReason?
     public let usage: AgentUsage?
-    public let providerMetadata: JSONValue?
+    public internal(set) var providerMetadata: JSONValue?
 
     public init(id: String, timestampMilliseconds: Int64?, role: Role, blocks: [AgentContentBlock],
                 identity: AgentResponseIdentity? = nil, stopReason: AgentModelStopReason? = nil,

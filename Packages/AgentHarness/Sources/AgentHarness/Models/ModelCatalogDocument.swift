@@ -136,7 +136,9 @@ public struct ModelCatalogDocument: Sendable, Equatable {
 
     /// The lowercase last path component of a model name (`models/gemini-…`, `openai/gpt-oss-…`).
     static func normalized(_ model: String) -> String {
-        model.split(separator: "/").last.map { $0.trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
+        let name = model.split(separator: "/").last.map { $0.trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
+        // Aggregators write Claude versions with dots (`claude-sonnet-5.5`); the vendor's IDs use dashes.
+        return name.hasPrefix("claude-") ? name.replacingOccurrences(of: ".", with: "-") : name
     }
 
     /// What the document's family prefixes say about `model`: the longest matching prefix among the

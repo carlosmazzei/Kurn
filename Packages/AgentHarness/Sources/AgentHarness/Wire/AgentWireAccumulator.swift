@@ -13,9 +13,11 @@ public final class AgentWireAccumulator: @unchecked Sendable {
 
     public init(format: AgentWireFormat, callIDPrefix: String = UUID().uuidString,
                 messageID: String = UUID().uuidString, requestID: String = UUID().uuidString,
-                timestampMilliseconds: Int64 = Int64(Date().timeIntervalSince1970 * 1_000)) {
+                timestampMilliseconds: Int64 = Int64(Date().timeIntervalSince1970 * 1_000),
+                requestedModel: String? = nil) {
         state = AgentWireState(format: format, callIDPrefix: callIDPrefix, messageID: messageID,
                                requestID: requestID, timestampMilliseconds: timestampMilliseconds)
+        state.requestedModel = requestedModel
     }
 
     public func consume(_ payload: String) throws -> [AgentModelEvent] {
@@ -63,6 +65,9 @@ struct AgentWireState {
     var chatCallBase: Int?
     var lastChatKind: String?
     var lastChatSlot: Int?
+    /// The model the request named, and the reasoning it must get back (`AgentChatReasoning`).
+    var requestedModel: String?
+    var chatReasoningDetails: [JSONValue] = []
     var geminiOutputTokens: Int?
     var lastGeminiKind: String?
     var lastGeminiSlot: Int?
@@ -154,6 +159,10 @@ struct AgentWireState {
         let identity = AgentResponseIdentity(api: api, model: model, responseID: responseID, requestID: requestID)
         var facts = providerFacts
         if let rawStopReason { facts["rawStopReason"] = .string(rawStopReason) }
+        if let requestedModel, !chatReasoningDetails.isEmpty {
+            facts[AgentChatReasoning.metadataKey] = AgentChatReasoning.metadata(requestedModel: requestedModel,
+                                                                               entries: chatReasoningDetails)
+        }
         let fullMetadata: JSONValue? = facts.isEmpty ? nil : .object(facts)
         let message = try AgentContentMessage(id: messageID, timestampMilliseconds: timestampMilliseconds, role: .assistant,
             blocks: blocks, identity: identity, stopReason: stopReason, usage: usage, providerMetadata: fullMetadata)

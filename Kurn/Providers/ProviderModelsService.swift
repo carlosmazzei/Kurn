@@ -59,12 +59,14 @@ struct ProviderModelsService: Sendable {
 
         switch provider.kind {
         case .openAICompatible:
+            let vendor = provider.compatibleVendor
             let fetched: [String]
             do {
                 fetched = try await fetchModels(provider: provider, as: OpenAIModelListResponse.self) { request in
                     request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+                    if !vendor.modelListQuery.isEmpty { request.url?.append(queryItems: vendor.modelListQuery) }
                 } extract: { decoded in
-                    let active = decoded.data.filter { $0.active != false }
+                    let active = decoded.data.filter { $0.active != false && vendor.isRequestable(model: $0.id) }
                     recordLimits(active.map { ($0.id, $0.limits) }, provider: provider)
                     return active.map(\.id)
                 }
