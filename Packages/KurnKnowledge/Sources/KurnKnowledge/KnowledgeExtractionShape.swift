@@ -14,6 +14,8 @@ public enum KnowledgeExtractionShape {
     /// safe to log publicly and to send back in a repair request. `nil` when
     /// the shape is valid or the reply is not JSON at all.
     public static func diagnose(_ data: Data) -> String? {
+        // A fact that would only be dropped is not what rejected the reply.
+        let data = keepingWellFormedFacts(data).data
         guard let raw = try? JSONSerialization.jsonObject(with: data) else { return "not_json" }
         let schema: [ShapeRule] = [
             ShapeRule(name: "entities", required: ["ref", "kind", "name", "aliases"], optional: ["knownEntity"]),
@@ -45,6 +47,40 @@ public enum KnowledgeExtractionShape {
         return problem(in: raw)
     }
 
+    /// The reply with an omitted `aliases` read as an empty list and without the assertions that are malformed on their own
+    /// (an unexpected or missing key, a value outside its vocabulary, a date in words), nor the events resting on them.
+    /// A reply where most assertions are malformed is left whole for the strict check to refuse: a repair recovers more.
+    /// Nothing is corrected, so what stays passes every check it did before.
+    static func keepingWellFormedFacts(_ data: Data) -> (data: Data, assertions: Int, events: Int) {
+        guard var root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return (data, 0, 0) }
+        if let entities = root["entities"] as? [[String: Any]] {
+            root["entities"] = entities.map { present($0["aliases"]) == nil ? $0.merging(["aliases": [String]()]) { $1 } : $0 }
+        }
+        var dropped = 0, droppedEvents = 0
+        if let assertions = root["assertions"] as? [Any] {
+            let kept = assertions.filter(isWellFormed)
+            if kept.count < assertions.count, kept.count * 2 >= assertions.count {
+                func refs(_ items: [Any]) -> Set<String> { Set(items.compactMap { ($0 as? [String: Any])?["ref"] as? String }) }
+                let gone = refs(assertions).subtracting(refs(kept))
+                dropped = assertions.count - kept.count
+                root["assertions"] = kept
+                if let events = root["events"] as? [Any] {
+                    let resting = events.filter { !gone.contains((($0 as? [String: Any])?["assertion"] as? String) ?? "") }
+                    droppedEvents = events.count - resting.count
+                    root["events"] = resting
+                }
+            }
+        }
+        guard let result = try? JSONSerialization.data(withJSONObject: root) else { return (data, 0, 0) }
+        return (result, dropped, droppedEvents)
+    }
+
+    private static func isWellFormed(_ assertion: Any) -> Bool {
+        guard problem(inAssertion: assertion, named: "") == nil,
+              let data = try? JSONSerialization.data(withJSONObject: assertion) else { return false }
+        return (try? JSONDecoder().decode(KnowledgeExtraction.Assertion.self, from: data)) != nil
+    }
+
     static func check(_ data: Data) throws {
         let raw: Any
         do { raw = try JSONSerialization.jsonObject(with: data) } catch { throw KnowledgeExtractionError.invalidJSON }
@@ -69,32 +105,36 @@ public enum KnowledgeExtractionShape {
             }
         }
         for (index, entry) in assertions.enumerated() {
-            let name = "assertions[\(index)]"
-            guard let assertion = fits(entry, required: ["ref", "subject", "predicate", "modality", "polarity", "claimKind",
-                "authorityStatus", "confidence", "attributedToSegmentID", "evidence"],
-                optional: ["object", "value", "validFrom", "validTo"]) else { return "\(name): shape" }
-            if let value = assertion["value"], !(value is NSNull) {
-                guard let typed = fits(value, required: ["type", "value"], optional: ["unit", "precision"]) else {
-                    return "\(name).value: shape"
-                }
-                // A JSON `null` is an absent optional (models write `"unit": null` on every non-number value);
-                // only a real stray value is a schema break.
-                let kind = typed["type"] as? String
-                if present(typed["unit"]) != nil, kind != "number" { return "\(name).value: unit on a non-number" }
-                if present(typed["precision"]) != nil, kind != "date" { return "\(name).value: precision on a non-date" }
-            }
-            for field in ["validFrom", "validTo"] where !dateFits(assertion[field]) { return "\(name).\(field): shape" }
-            guard let evidence = assertion["evidence"] as? [Any] else { return "\(name).evidence: not an array" }
-            for (offset, citation) in evidence.enumerated()
-            where fits(citation, required: ["segmentIDs", "quote"], optional: ["startMs", "endMs"]) == nil {
-                return "\(name).evidence[\(offset)]: shape"
-            }
+            if let found = problem(inAssertion: entry, named: "assertions[\(index)]") { return found }
         }
         for (index, entry) in events.enumerated() {
             guard let event = fits(entry, required: ["ref", "entity", "assertion", "kind"], optional: ["occurredAt"]) else {
                 return "events[\(index)]: shape"
             }
             if !dateFits(event["occurredAt"]) { return "events[\(index)].occurredAt: shape" }
+        }
+        return nil
+    }
+
+    private static func problem(inAssertion entry: Any, named name: String) -> String? {
+        guard let assertion = fits(entry, required: ["ref", "subject", "predicate", "modality", "polarity", "claimKind",
+            "authorityStatus", "confidence", "attributedToSegmentID", "evidence"],
+            optional: ["object", "value", "validFrom", "validTo"]) else { return "\(name): shape" }
+        if let value = assertion["value"], !(value is NSNull) {
+            guard let typed = fits(value, required: ["type", "value"], optional: ["unit", "precision"]) else {
+                return "\(name).value: shape"
+            }
+            // A JSON `null` is an absent optional (models write `"unit": null` on every non-number value);
+            // only a real stray value is a schema break.
+            let kind = typed["type"] as? String
+            if present(typed["unit"]) != nil, kind != "number" { return "\(name).value: unit on a non-number" }
+            if present(typed["precision"]) != nil, kind != "date" { return "\(name).value: precision on a non-date" }
+        }
+        for field in ["validFrom", "validTo"] where !dateFits(assertion[field]) { return "\(name).\(field): shape" }
+        guard let evidence = assertion["evidence"] as? [Any] else { return "\(name).evidence: not an array" }
+        for (offset, citation) in evidence.enumerated()
+        where fits(citation, required: ["segmentIDs", "quote"], optional: ["startMs", "endMs"]) == nil {
+            return "\(name).evidence[\(offset)]: shape"
         }
         return nil
     }

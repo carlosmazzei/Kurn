@@ -3157,12 +3157,14 @@ meetings with a scope chip instead of a "Choose sources" empty state. See
   to the object of `supersedes` (the replaced entity). Replies are capped at 2 MB;
   decoding errors expose fixed codes rather than content. **Partial acceptance
   (user decision, 2026-11-22):** a reply that cannot be trusted still rejects the
-  whole pass — unknown fields/vocabularies, duplicate or unresolved refs, coverage
-  outside the supplied segments, any fabricated/stitched/misattributed quote — but
+  whole pass — unknown fields/vocabularies outside an assertion, most assertions malformed (a repair recovers more),
+  duplicate or unresolved refs, coverage outside the supplied segments, any fabricated/stitched/misattributed quote in a
+  well-formed assertion — but (since 2026-12-24) a malformed assertion among well-formed ones
+  (`KnowledgeExtractionShape.keepingWellFormedFacts`: a date in words, an unexpected key) and
   a well-formed, cited fact that only breaks a domain rule (predicate/kind/value
   mismatch, inferred where an explicit statement is required, unsupported
   authority status, invalid date) is dropped with its events and the rest of the
-  pass is kept (`decodeReport` returns the counts; the service logs them). The
+  pass is kept (`decodeReport` returns the counts; the service logs them). An omitted `aliases` reads as none. The
   prompt labels segments `s1…sN` per pass and the service maps them back to the
   real IDs before validation; the extraction's output budget follows the model
   catalog's output limit (32k cap) — except on Anthropic, where every

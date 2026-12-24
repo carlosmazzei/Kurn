@@ -109,6 +109,54 @@ struct KnowledgeExtractionTests {
         }
     }
 
+    /// `wire()` with one more assertion, `a2`, changed, and an event resting on it.
+    private func adding(_ change: (inout [String: Any]) -> Void) -> [String: Any] {
+        var root = wire()
+        var second = (root["assertions"] as? [[String: Any]])?.first ?? [:]
+        second["ref"] = "a2"
+        change(&second)
+        root["assertions"] = (root["assertions"] as? [Any] ?? []) + [second]
+        root["events"] = (root["events"] as? [Any] ?? []) + [["ref": "v2", "entity": "e1", "assertion": "a2", "kind": "statusChanged"]]
+        return root
+    }
+
+    @Test func aMalformedFactIsDroppedWithItsEventAndTheRestOfThePassStays() throws {
+        for malformed in [
+            adding { $0["predicate"] = "dueOn"; $0["value"] = ["type": "date", "value": "sábado dia catorze", "precision": "day"] },
+            adding { $0["modality"] = "certain" },
+            adding { $0["reviewState"] = "userConfirmed" },
+            adding { $0.removeValue(forKey: "confidence") },
+            adding { $0["value"] = ["type": "enum", "value": "open", "extra": "x"] }
+        ] {
+            let data = try JSONSerialization.data(withJSONObject: malformed)
+            let report = try KnowledgeExtraction.decodeReport(data, segments: sources)
+            #expect(report.extraction.assertions.map(\.ref) == ["a1"] && report.extraction.events.map(\.ref) == ["v1"])
+            #expect(report.discardedAssertions == 1 && report.discardedEvents == 1)
+            #expect(KnowledgeExtractionShape.diagnose(data) == nil)
+        }
+        // A quote the transcript does not hold still refuses everything, well-formed as the rest may be.
+        #expect(throws: KnowledgeExtractionError.invalidEvidence) {
+            try decode(adding { $0["evidence"] = [["segmentIDs": ["s1"], "quote": "The migration was approved."]] })
+        }
+    }
+
+    @Test func aReplyWithMostFactsMalformedIsRefusedSoARepairCanRecoverThem() throws {
+        var root = adding { $0["modality"] = "certain" }
+        let facts = try #require(root["assertions"] as? [[String: Any]])
+        root["assertions"] = facts + [facts[1].merging(["ref": "a3"]) { $1 }]
+        #expect(throws: KnowledgeExtractionError.invalidSchema) { try decode(root) }
+    }
+
+    @Test func omittedAliasesReadAsNone() throws {
+        for entity in [["ref": "e1", "kind": "project", "name": "Example project"],
+                       ["ref": "e1", "kind": "project", "name": "Example project", "aliases": NSNull()]] as [[String: Any]] {
+            var root = wire()
+            root["entities"] = [entity]
+            let document = try decode(root)
+            #expect(document.entities.map(\.aliases) == [[]] && document.assertions.count == 1)
+        }
+    }
+
     @Test func citationsCannotBeFabricatedStitchedOrMisattributed() {
         for evidence in [
             [["segmentIDs": ["s1"], "quote": "The migration was approved."]],
@@ -267,7 +315,9 @@ struct KnowledgeExtractionTests {
         #expect(KnowledgeExtractionShape.diagnose(try data(wire())) == nil)
         var noAliases = wire()
         noAliases["entities"] = [["ref": "e1", "kind": "project", "name": "Example project"]]
-        #expect(KnowledgeExtractionShape.diagnose(try data(noAliases)) == "entities[0]: missing aliases")
+        #expect(KnowledgeExtractionShape.diagnose(try data(noAliases)) == nil)
+        noAliases["entities"] = [["ref": "e1", "kind": "project"]]
+        #expect(KnowledgeExtractionShape.diagnose(try data(noAliases)) == "entities[0]: missing name")
         var extra = wire()
         extra["modelNotes"] = "secret text"
         #expect(KnowledgeExtractionShape.diagnose(try data(extra)) == "root: unexpected key")
