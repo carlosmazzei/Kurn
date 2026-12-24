@@ -1,6 +1,7 @@
 """One local Ask evaluation: the app's tools and prompts, answered and judged through AgentHarness and the `claude` CLI. See README.md."""
 import argparse
 import concurrent.futures as futures
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -22,6 +23,10 @@ def load(path):
 
 def save(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+
+
+def half(question):
+    return ("tune", "check")[hashlib.sha256(question.encode()).digest()[0] % 2]
 
 
 def finished(pool, jobs):
@@ -95,6 +100,7 @@ def main():
     parser.add_argument("--model", required=True, help="writes the summaries and the answers")
     parser.add_argument("--judge", required=True)
     parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--half", choices=["tune", "check"], help="tune a change on one half of the questions, then check it on the other")
     parser.add_argument("--variants", default="sources,knowledge_plus_sources")
     parser.add_argument("--jobs", type=int, default=6)
     options = parser.parse_args()
@@ -104,6 +110,8 @@ def main():
     options.corpus, options.out = options.corpus.resolve(), options.out.resolve()
     (options.out / "logs").mkdir(parents=True, exist_ok=True)
     plan = json.loads(tool("plan", options.corpus, options.limit))
+    if options.half:
+        plan["questions"] = [q for q in plan["questions"] if half(q["id"]) == options.half]
     steps = {"summaries": summaries, "answer": answer, "judge": judge}
     with futures.ThreadPoolExecutor(options.jobs) as pool:
         for name in steps if options.step == "all" else [options.step]:

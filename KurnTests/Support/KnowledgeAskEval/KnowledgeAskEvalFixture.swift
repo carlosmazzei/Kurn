@@ -216,7 +216,10 @@ struct KnowledgeAskEvalFixture {
                                                       kind: KnowledgeContextKind(rawValue: source.context) ?? .unknown,
                                                       name: source.organization ?? source.context))
                 }
-            }))
+            }),
+            citedTurns: Dictionary(wiki.facts.flatMap(\.source.evidence).map { evidence in
+                (evidence.id, transcript(of: evidence.recordingID).filter { evidence.segmentIDs.contains($0.id.uuidString.lowercased()) })
+            }, uniquingKeysWith: { first, _ in first }))
     }
 
     /// What the tools show for a meeting: its fixture ID and the day it was held.

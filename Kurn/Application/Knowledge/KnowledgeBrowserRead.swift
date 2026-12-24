@@ -79,6 +79,8 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
     /// Generated community overviews as published; a tool shows one only while it is current for the community it
     /// detects now. Orientation, never evidence.
     let communityNarratives: [KnowledgeCommunityNarrative.Narrative]
+    /// The transcript segments each evidence cites, by evidence ID; read only for the chat's search, never for a page.
+    let citedTurns: [UUID: [TranscriptSegment]]
 
     var searchCorpus: KnowledgeSearchCorpus {
         KnowledgeSearchCorpus(pages: pages, meetingIDs: meetingIDs, allowsEmbedding: allowsEmbedding)
@@ -87,7 +89,8 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
     init(meetingIDs: Set<UUID>, wiki: KnowledgeWikiSnapshot, meetingTitles: [UUID: String],
          narratives: [KnowledgeWikiNarrative] = [], communityNarratives: [KnowledgeCommunityNarrative.Narrative] = [],
          selectedEvidence: KnowledgeEvidenceRead? = nil, policyRevisionKey: String = "", allowsEmbedding: Bool = false,
-         meetingContexts: [UUID: KnowledgeBrowserContext] = [:], onlyEntity: UUID? = nil) throws {
+         meetingContexts: [UUID: KnowledgeBrowserContext] = [:], onlyEntity: UUID? = nil,
+         citedTurns: [UUID: [TranscriptSegment]] = [:]) throws {
         guard !meetingIDs.isEmpty, meetingIDs.count <= KnowledgeSourceSet.maximumMeetings, Set(meetingTitles.keys) == meetingIDs,
               Set(meetingContexts.keys).isSubset(of: meetingIDs),
               wiki.facts.allSatisfy({ meetingIDs.contains($0.source.meetingID) }) else { throw KnowledgeWikiStoreError.scopeDenied }
@@ -114,6 +117,7 @@ struct KnowledgeBrowserRead: Equatable, Sendable {
         self.policyRevisionKey = policyRevisionKey
         self.allowsEmbedding = allowsEmbedding
         self.communityNarratives = communityNarratives
+        self.citedTurns = citedTurns
     }
 }
 

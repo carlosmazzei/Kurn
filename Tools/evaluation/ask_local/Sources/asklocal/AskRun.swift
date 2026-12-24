@@ -21,14 +21,11 @@ func setup(_ fixture: KnowledgeAskEvalFixture, variant: String, summaries: [Stri
     let scope = ChatSourceScope(kind: .meetings, selectedIDs: fixture.meetingIDs,
                                 parts: offersKnowledge ? [.transcript, .summary, .attachments, .knowledge] : [.transcript, .summary])
     let today = fixture.today
-    var tools = ChatSourceTools.make(reader: reader, allowedMeetingIDs: fixture.meetingIDs, scope: scope) + ChatDocumentTools.make(workspace: workspace)
-    var brief: String?
-    if offersKnowledge {
-        let source = KnowledgeAskEvalRunner.knowledgeSource(fixture: fixture, provider: provider)
-        tools += ChatKnowledgeTools.make(source: source, meetings: fixture.meetingIDs, provider: provider, now: { today })
-        brief = await ChatKnowledgeBrief.text(source: source, meetings: fixture.meetingIDs, provider: provider)
-    }
-    let system = try HarnessChatService.system(artifacts: [], knowledge: offersKnowledge, brief: brief, now: today, timeZone: .gmt,
+    let facts = offersKnowledge ? ChatKnowledgeFacts(source: KnowledgeAskEvalRunner.knowledgeSource(fixture: fixture, provider: provider),
+                                                     meetings: fixture.meetingIDs, provider: provider) : nil
+    let tools = ChatSourceTools.make(reader: reader, allowedMeetingIDs: fixture.meetingIDs, scope: scope, facts: facts)
+        + ChatDocumentTools.make(workspace: workspace)
+    let system = try HarnessChatService.system(artifacts: [], knowledge: offersKnowledge ? .search : .none, now: today, timeZone: .gmt,
                                                locale: Locale(identifier: "en_US")).text
     return Setup(fixture: fixture, reader: reader, tools: tools, workspace: workspace, system: system,
                  limits: AgentBudgetPlanner.limits(for: reader.workload))

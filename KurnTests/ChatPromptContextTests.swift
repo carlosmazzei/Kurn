@@ -31,7 +31,7 @@ struct ChatPromptContextTests {
     }
 
     @Test func theKnowledgePolicyFollowsTheInstructionsOnlyWhenKnowledgeIsOffered() throws {
-        let prompt = try HarnessChatService.system(artifacts: [], knowledge: true, now: now, timeZone: .gmt,
+        let prompt = try HarnessChatService.system(artifacts: [], knowledge: .tools, now: now, timeZone: .gmt,
                                                    locale: Locale(identifier: "en_US"))
         #expect(prompt.sections.map(\.name) == ["instructions", "user_context", "documents", "knowledge_policy"])
         #expect(prompt.sections[3].text == HarnessChatService.knowledgePolicy)

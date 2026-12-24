@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "evaluation", "
 
 import channel  # noqa: E402
 import claude_cli  # noqa: E402
+import run  # noqa: E402
 
 # Speaks LineModel's side: one question, runs whatever is called, stops at the first message without a call.
 HARNESS = """
@@ -105,6 +106,11 @@ class AskLocalTests(unittest.TestCase):
         generator = Fixed()
         self.assertEqual(channel.drive([sys.executable, self.harness], generator), {"text": "hi Q", "cost": None})
         self.assertTrue(generator.closed)
+
+    def test_a_question_stays_in_the_same_half_in_every_run(self):
+        halves = [run.half(f"question-{index}") for index in range(200)]
+        self.assertEqual(run.half("en-clinic-move-lease"), "tune")
+        self.assertTrue(80 < halves.count("tune") < 120)
 
     def test_a_run_that_ends_without_a_message_is_an_error_not_an_empty_answer(self):
         refused = json.dumps({"type": "result", "is_error": True, "result": "limit reached"})
