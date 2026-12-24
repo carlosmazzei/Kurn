@@ -29,6 +29,7 @@ struct RecordingSegmentRow: View {
     let onRetryCaptureRecovery: () -> Void
     let deleteFocus: AccessibilityFocusState<MeetingDetailView.DeleteFocus?>.Binding
     let onRequestDelete: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var isLoaded: Bool { player.loadedFileName == recording.fileName }
     private var isTranscribing: Bool { transcription?.isTranscribing(recording) == true }
@@ -40,39 +41,55 @@ struct RecordingSegmentRow: View {
     private var isTranscribed: Bool { recording.transcriptionStatus == .done && recording.transcript?.segments.isEmpty == false }
 
     var body: some View {
-        HStack(spacing: 12) {
-            playWell
-            VStack(alignment: .leading, spacing: 2) {
-                Text(String(format: NSLocalizedString("detail.recording_n", comment: ""), index + 1))
-                    .font(Theme.body)
-                    .foregroundStyle(Theme.textPrimary)
-                if isTranscribing {
-                    Text(transcribingStatus)
-                        .font(Theme.footnote)
-                        .foregroundStyle(Theme.textSecondary)
-                    ProgressView(value: (phase ?? .preparing).fractionComplete)
-                        .tint(Theme.ink)
-                } else {
-                    Text(subtitle)
-                        .font(Theme.footnote)
-                        .foregroundStyle(Theme.textSecondary)
-                    statusLine
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    recordingDetails
+                    HStack(spacing: 12) {
+                        playWell
+                        Spacer(minLength: 0)
+                        trailingControls
+                    }
+                }
+            } else {
+                HStack(spacing: 12) {
+                    playWell
+                    recordingDetails.layoutPriority(1)
+                    trailingControls.fixedSize()
                 }
             }
-            .accessibilityElement(children: .combine)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // The title/subtitle wins space before the trailing controls do —
-            // without this the "Try again"/menu column squeezes the text into
-            // hyphenated wraps.
-            .layoutPriority(1)
-            HStack(spacing: 8) {
-                trailingStatus
-                actionsMenu
-            }
-            .fixedSize()
         }
         .padding(.vertical, 4)
         .contextMenu { menuItems }
+    }
+
+    private var recordingDetails: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(String(format: NSLocalizedString("detail.recording_n", comment: ""), index + 1))
+                .font(Theme.body)
+                .foregroundStyle(Theme.textPrimary)
+            if isTranscribing {
+                Text(transcribingStatus)
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                ProgressView(value: (phase ?? .preparing).fractionComplete)
+                    .tint(Theme.ink)
+            } else {
+                Text(subtitle)
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                statusLine
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var trailingControls: some View {
+        HStack(spacing: 8) {
+            trailingStatus
+            actionsMenu
+        }
     }
 
     // MARK: - Leading
@@ -101,6 +118,7 @@ struct RecordingSegmentRow: View {
         }
         .buttonStyle(.plain)
         .disabled(isEnhancing || !recording.isReadyForConsumption)
+        .accessibilityIdentifier("detail.recording.play")
         .accessibilityLabel(
             recording.isCaptureInProgress
                 ? NSLocalizedString("detail.recording_in_progress", comment: "Recording in progress")

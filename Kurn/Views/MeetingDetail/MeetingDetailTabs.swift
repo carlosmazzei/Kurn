@@ -227,6 +227,7 @@ struct SummaryTab: View {
     let selectedSummaryID: UUID?
     let hasAnyTranscript: Bool
     let onGenerate: () -> Void
+    let onGoToAudio: () -> Void
     let onCancel: () -> Void
     let onSelectSummary: (Summary) -> Void
     let onDeleteSummary: (Summary) -> Void
@@ -396,9 +397,9 @@ struct SummaryTab: View {
             ),
             actionTitle: canGenerate
                 ? NSLocalizedString("detail.summary.generate", comment: "Generate summary")
-                : nil,
+                : NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio"),
             footnote: canGenerate ? summaryModelNudge : nil,
-            action: onGenerate
+            action: canGenerate ? onGenerate : onGoToAudio
         )
     }
 

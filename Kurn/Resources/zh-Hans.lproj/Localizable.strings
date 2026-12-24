@@ -470,6 +470,7 @@
 "detail.summary.model_missing" = "未选择摘要模型";
 "detail.summary.new" = "新建摘要";
 "detail.summary.untitled" = "摘要";
+"detail.summary.share_title" = "分享摘要";
 "detail.summary.generate" = "生成摘要";
 "detail.summary.draft.title" = "草稿 — 完成后排版";
 "detail.summary.delete_confirm.message" = "其他摘要和转录内容将保留。";
@@ -780,6 +781,7 @@
 "share.select.transcripts" = "转录内容";
 "share.copy" = "复制";
 "share.copy_all" = "全部复制";
+"share.copy_text" = "复制所选文本";
 "share.share_action" = "分享";
 "share.format.picker" = "格式";
 "share.format.standard" = "Markdown";

@@ -43,7 +43,7 @@ extension MeetingDetailView {
                     Button { showingEdit = true } label: {
                         Label(NSLocalizedString("common.edit", comment: "Edit"), systemImage: "pencil")
                     }
-                    Button { showingShareSelection = true } label: {
+                    Button { shareScope = .meeting } label: {
                         Label(NSLocalizedString("detail.share", comment: "Share"), systemImage: "square.and.arrow.up")
                     }
                     .accessibilityIdentifier("detail.share")
@@ -55,9 +55,6 @@ extension MeetingDetailView {
                     }
                 }
                 Section {
-                    Button { generateSummary() } label: {
-                        Label(NSLocalizedString("detail.summary.new", comment: "New summary"), systemImage: "sparkles")
-                    }
                     if canGenerateTitle {
                         Button { regenerateTitle() } label: {
                             if isGeneratingTitle {
@@ -92,10 +89,6 @@ extension MeetingDetailView {
                         Label(NSLocalizedString("audio_import.action", comment: "Import audio"), systemImage: "square.and.arrow.down")
                     }
                     .disabled(audioImport.isImporting)
-                    Button { attachments.requestImport() } label: {
-                        Label(NSLocalizedString("detail.attachments.add", comment: "Add PDF"), systemImage: "doc.badge.plus")
-                    }
-                    .disabled(attachments.isImporting)
                 }
                 Section {
                     if settings.knowledgeEnabled {
@@ -114,11 +107,6 @@ extension MeetingDetailView {
                             }
                         }
                         .disabled(knowledgeCompilation.progress(for: meeting.id) != nil)
-                    }
-                    if hasAnyTranscript {
-                        Button { pendingRetranscribeAll = true } label: {
-                            Label(NSLocalizedString("detail.retranscribe_all", comment: "Re-transcribe all"), systemImage: "arrow.clockwise")
-                        }
                     }
                     Button {
                         meeting.archivedAt = meeting.isArchived ? nil : Date()

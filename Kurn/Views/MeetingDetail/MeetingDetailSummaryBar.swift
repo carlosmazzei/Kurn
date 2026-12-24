@@ -51,10 +51,15 @@ struct MeetingDetailSummaryBar: View {
                     Spacer(minLength: 0)
                     cancelGhost
                 } else if let selected {
-                    summaryMenu(selected: selected)
-                    Spacer(minLength: 0)
-                    if let listenItem {
-                        ReadAloudListenButton(item: listenItem)
+                    if dynamicTypeSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 6) {
+                            summaryMenu(selected: selected)
+                            summaryActions
+                        }
+                    } else {
+                        summaryMenu(selected: selected)
+                        Spacer(minLength: 0)
+                        summaryActions
                     }
                 }
             }
@@ -63,6 +68,22 @@ struct MeetingDetailSummaryBar: View {
             if summaries.count > 1, let selected {
                 pageDots(selected: selected)
             }
+        }
+    }
+
+    private var summaryActions: some View {
+        HStack(spacing: 8) {
+            if let listenItem { ReadAloudListenButton(item: listenItem) }
+            Button(action: onShare) {
+                Image(systemName: "square.and.arrow.up")
+                    .font(Theme.body)
+                    .foregroundStyle(Theme.ink)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(NSLocalizedString("detail.summary.share_title", comment: "Share summary"))
+            .accessibilityIdentifier("detail.summary.share")
         }
     }
 
@@ -126,11 +147,6 @@ struct MeetingDetailSummaryBar: View {
                     onCopySummary(selected)
                 } label: {
                     Label(NSLocalizedString("share.copy", comment: "Copy"), systemImage: "doc.on.doc")
-                }
-                Button {
-                    onShare()
-                } label: {
-                    Label(NSLocalizedString("detail.share", comment: "Share"), systemImage: "square.and.arrow.up")
                 }
             }
             Section {

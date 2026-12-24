@@ -32,6 +32,7 @@ extension MeetingDetailView {
             if transcribed.isEmpty {
                 transcriptEmptyPlaceholder
             } else {
+                transcriptActions
                 TranscriptTab(
                     meeting: meeting,
                     recordings: transcribed,
@@ -43,6 +44,28 @@ extension MeetingDetailView {
                 )
             }
         }
+    }
+
+    private var transcriptActions: some View {
+        FlowLayout(horizontalSpacing: 16, verticalSpacing: 0) {
+            if player.loadedFileName != nil {
+                Button { tab = .recordings } label: {
+                    Label(NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio"),
+                          systemImage: "waveform")
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityIdentifier("detail.transcript.open_audio")
+            }
+            Button { pendingRetranscribeAll = true } label: {
+                Label(NSLocalizedString("detail.retranscribe_all", comment: "Re-transcribe all"),
+                      systemImage: "arrow.clockwise")
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Theme.link)
     }
 
     /// Which empty-state copy to show when no recording has a real (non-empty)
@@ -86,14 +109,12 @@ extension MeetingDetailView {
             } description: {
                 Text(NSLocalizedString("detail.transcript.empty.subtitle", comment: ""))
             } actions: {
-                if !sortedRecordings.isEmpty {
-                    Button {
-                        tab = .recordings
-                    } label: {
-                        Text(NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio tab"))
-                    }
-                    .inkProminent()
+                Button {
+                    tab = .recordings
+                } label: {
+                    Text(NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio tab"))
                 }
+                .inkProminent()
             }
             .padding(.top, 24)
         }

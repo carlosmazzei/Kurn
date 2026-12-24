@@ -470,6 +470,7 @@
 "detail.summary.model_missing" = "Kein Zusammenfassungsmodell ausgewählt";
 "detail.summary.new" = "Neue Zusammenfassung";
 "detail.summary.untitled" = "Zusammenfassung";
+"detail.summary.share_title" = "Zusammenfassung teilen";
 "detail.summary.generate" = "Zusammenfassung erstellen";
 "detail.summary.draft.title" = "Entwurf – wird am Ende formatiert";
 "detail.summary.delete_confirm.message" = "Die anderen Zusammenfassungen und das Transkript bleiben erhalten.";
@@ -780,6 +781,7 @@
 "share.select.transcripts" = "Transkripte";
 "share.copy" = "Kopieren";
 "share.copy_all" = "Alles kopieren";
+"share.copy_text" = "Ausgewählten Text kopieren";
 "share.share_action" = "Teilen";
 "share.format.picker" = "Format";
 "share.format.standard" = "Markdown";

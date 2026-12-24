@@ -61,12 +61,14 @@ struct SegmentPlaybackScrubber: View {
                 in: 0...sliderUpperBound
             )
             .tint(Theme.ink)
+            .frame(minHeight: 44)
             .disabled(playableDuration <= 0)
             // VoiceOver's Adjustable rotor acts on the slider itself, so it
             // needs its own label/value — the container's `.contain` grouping
             // below keeps this reachable but doesn't supply them on its own.
             .accessibilityLabel(NSLocalizedString("detail.playback_position", comment: "Playback position"))
             .accessibilityValue("\(boundedCurrentTime.clockDisplay) / \(playableDuration.clockDisplay)")
+            .accessibilityIdentifier("detail.player.position")
 
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
@@ -180,6 +182,7 @@ struct SegmentPlaybackScrubber: View {
         }
         .buttonStyle(.plain)
         .disabled(isEnhancing)
+        .accessibilityIdentifier("detail.player.voice")
         .accessibilityLabel(NSLocalizedString("detail.playback_enhancement", comment: "Enhanced audio"))
         .accessibilityInputLabels([
             NSLocalizedString("detail.voice", comment: "Voice"),

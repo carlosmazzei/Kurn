@@ -77,6 +77,7 @@ struct TranscriptView: View {
                     format: NSLocalizedString("transcript.seek_to", comment: "Seek to a timestamp"),
                     (segment.startTime + offset).clockDisplay
                 ))
+                .accessibilityIdentifier("detail.transcript.timestamp")
             }
             .frame(minHeight: 28)
 

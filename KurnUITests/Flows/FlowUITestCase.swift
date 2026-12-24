@@ -33,6 +33,7 @@ class FlowUITestCase: XCTestCase {
             "UI-Testing-Screenshots",
             "UI-Testing-DisableAnimations",
             "UI-Testing-ResetDefaults",
+            "UI-Testing-DefaultDynamicType",
             "-AppleLanguages", "(en)",
             "-AppleLocale", "en_US"
         ]

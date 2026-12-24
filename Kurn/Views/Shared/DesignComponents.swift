@@ -253,6 +253,7 @@ struct KurnDialogModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .allowsHitTesting(!isPresented)
             .accessibilityHidden(isPresented)
             .overlay {
                 if isPresented {
@@ -276,10 +277,14 @@ struct KurnDialogModifier: ViewModifier {
 
     private var dialog: some View {
         ViewThatFits(in: .vertical) {
-            dialogContent
-                .fixedSize(horizontal: false, vertical: true)
-            ScrollView {
-                dialogContent
+            VStack(alignment: .leading, spacing: 18) {
+                dialogHeading
+                dialogActions
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 18) {
+                ScrollView { dialogHeading }
+                dialogActions
             }
         }
         .padding(18)
@@ -298,52 +303,50 @@ struct KurnDialogModifier: ViewModifier {
         }
     }
 
-    private var dialogContent: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(iconTint.opacity(0.14))
-                        .frame(width: 36, height: 36)
-                    Image(systemName: iconSystemName)
-                        .font(Theme.calloutEmphasized)
-                        .foregroundStyle(iconTint)
-                        .accessibilityHidden(true)
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(title)
-                        .font(Theme.headline)
-                        .foregroundStyle(Theme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityIdentifier("dialog.title")
-                        .accessibilityFocused($titleFocused)
-                        .onAppear { titleFocused = true }
-                    if !message.isEmpty {
-                        Text(message)
-                            .font(Theme.footnote)
-                            .foregroundStyle(Theme.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("dialog.message")
-                    }
-                }
+    private var dialogHeading: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(iconTint.opacity(0.14))
+                    .frame(width: 36, height: 36)
+                Image(systemName: iconSystemName)
+                    .font(Theme.calloutEmphasized)
+                    .foregroundStyle(iconTint)
             }
+            .accessibilityHidden(true)
 
-            // Side by side while both titles fit on one line each; otherwise
-            // stacked full-width (primary first, as native alerts do), so a
-            // long localized title wraps instead of shrinking or truncating.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    secondaryButton(singleLine: true)
-                    primaryButton(singleLine: true)
-                }
-                VStack(spacing: 10) {
-                    primaryButton(singleLine: false)
-                    secondaryButton(singleLine: false)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(Theme.headline)
+                    .foregroundStyle(Theme.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("dialog.title")
+                    .accessibilityFocused($titleFocused)
+                    .onAppear { titleFocused = true }
+                if !message.isEmpty {
+                    Text(message)
+                        .font(Theme.footnote)
+                        .foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("dialog.message")
                 }
             }
         }
+    }
+
+    private var dialogActions: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                secondaryButton(singleLine: true)
+                primaryButton(singleLine: true)
+            }
+            VStack(spacing: 10) {
+                primaryButton(singleLine: false)
+                secondaryButton(singleLine: false)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func primaryButton(singleLine: Bool) -> some View {
@@ -409,6 +412,7 @@ struct KurnDialogModifier: ViewModifier {
                 .frame(maxWidth: .infinity, minHeight: 46)
                 .foregroundStyle(foreground)
                 .background(background, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }

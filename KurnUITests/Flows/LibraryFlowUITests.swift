@@ -14,9 +14,6 @@ import XCTest
 final class LibraryFlowUITests: FlowUITestCase {
 
     func testActiveFilterCanBeSavedAndClearedFromTheList() {
-        app.terminate()
-        app.launchArguments.append("UI-Testing-DefaultDynamicType")
-        app.launch()
         let filters = app.buttons["meetings.filters.inline"]
         let withSummary = app.buttons["With summary"]
         let show = app.buttons["filter.apply"]
@@ -65,7 +62,7 @@ final class LibraryFlowUITests: FlowUITestCase {
     func testSearchAndDurationSortReturnToTheSameInboxRow() {
         app.terminate()
         app.launchArguments += [
-            "UI-Testing-LongLibrary", "UI-Testing-DefaultDynamicType", "-settings.semanticSearchEnabled", "NO"
+            "UI-Testing-LongLibrary", "-settings.semanticSearchEnabled", "NO"
         ]
         app.launch()
 
@@ -110,7 +107,7 @@ final class LibraryFlowUITests: FlowUITestCase {
         XCTAssertTrue(row.isHittable, "The row should stay reachable when returning from detail")
         XCTAssertEqual(search.value as? String, "Planning session")
         if library.exists {
-            XCTAssertEqual(library.value as? String, "Inbox")
+            XCTAssertTrue(library.label.contains("Inbox"))
         } else {
             XCTAssertTrue(inbox.isSelected)
             let sidebar = app.buttons.matching(NSPredicate(

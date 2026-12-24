@@ -470,6 +470,7 @@
 "detail.summary.model_missing" = "No summary model selected";
 "detail.summary.new" = "New Summary";
 "detail.summary.untitled" = "Summary";
+"detail.summary.share_title" = "Share summary";
 "detail.summary.generate" = "Generate summary";
 "detail.summary.draft.title" = "Draft — formatted when complete";
 "detail.summary.delete_confirm.message" = "The other summaries and the transcript are kept.";
@@ -780,6 +781,7 @@
 "share.select.transcripts" = "Transcripts";
 "share.copy" = "Copy";
 "share.copy_all" = "Copy All";
+"share.copy_text" = "Copy selected text";
 "share.share_action" = "Share";
 "share.format.picker" = "Format";
 "share.format.standard" = "Markdown";

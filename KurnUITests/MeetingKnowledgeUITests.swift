@@ -6,10 +6,15 @@ final class MeetingKnowledgeUITests: XCTestCase {
                 graph: Bool = false, automatic: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["UI-Testing-Screenshots", "UI-Testing-DisableAnimations", "UI-Testing-KnowledgeFixture",
+            "UI-Testing-ResetDefaults", "-settings.aiProvider", "apple-on-device",
             "-settings.knowledgeEnabled", "YES", "-settings.semanticSearchEnabled", "NO",
             "-settings.meetingsSortOrder", "dateNewest",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        if largeType { app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
+        if largeType {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        } else {
+            app.launchArguments += ["UI-Testing-DefaultDynamicType"]
+        }
         if prototype { app.launchArguments += ["UI-Testing-KnowledgeNavigationPrototype"] }
         if longTranscript { app.launchArguments += ["UI-Testing-KnowledgeLongTranscript"] }
         if review { app.launchArguments += ["UI-Testing-KnowledgeReviewFixture"] }
@@ -20,14 +25,31 @@ final class MeetingKnowledgeUITests: XCTestCase {
     }
 
     private func openKnowledge(_ app: XCUIApplication) {
-        let card = app.buttons["meetingCard"].firstMatch
+        let card = app.buttons.matching(identifier: "meetingCard")
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Example portal review")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 10))
-        for _ in 0..<2 {
-            card.tap()
-            if app.buttons["tab.knowledge"].waitForExistence(timeout: 10) { break }
+        let tapArea = app.frame.insetBy(dx: 0, dy: 120)
+        for _ in 0..<6 {
+            let frame = card.frame
+            if frame.intersection(tapArea).height >= 44 { break }
+            if frame.midY < tapArea.midY {
+                app.swipeDown()
+            } else {
+                app.swipeUp()
+            }
         }
+        let detail = app.buttons["detail.more"]
+        for _ in 0..<2 {
+            let visiblePart = card.frame.intersection(tapArea)
+            XCTAssertGreaterThanOrEqual(visiblePart.height, 44, app.debugDescription)
+            app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: visiblePart.midX - app.frame.minX, dy: visiblePart.midY - app.frame.minY)).tap()
+            if detail.waitForExistence(timeout: 10) { break }
+        }
+        XCTAssertTrue(detail.exists, app.debugDescription)
         let mode = app.buttons["tab.knowledge"]
-        XCTAssertTrue(mode.exists)
+        for _ in 0..<6 where !mode.isHittable { app.swipeUp() }
+        XCTAssertTrue(mode.isHittable, app.debugDescription)
         mode.tap()
         let quote = app.staticTexts["knowledge.quote"].firstMatch
         let content = app.descendants(matching: .any)["knowledge.content"].firstMatch
@@ -171,8 +193,7 @@ final class MeetingKnowledgeUITests: XCTestCase {
         let week = app.buttons["This week"]
         XCTAssertTrue(week.waitForExistence(timeout: 10))
         week.tap()
-        // The filter sheet applies via its "Show N" confirmation, not a Done.
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Show ")).firstMatch.tap()
+        app.buttons["filter.apply"].tap()
         actions.tap()
         let select = app.buttons.matching(
             NSPredicate(format: "identifier == %@ OR label == %@", "meetings.select", "Select")

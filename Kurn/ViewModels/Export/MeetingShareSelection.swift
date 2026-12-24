@@ -15,19 +15,58 @@ import KurnCore
 struct MeetingShareSelection {
     typealias ExportItem = MeetingExportItem
 
+    enum Scope: String, Identifiable {
+        case meeting, summary
+
+        var id: Self { self }
+    }
+
+    struct SourceFile: Identifiable, Sendable {
+        enum SourceKind: CaseIterable, Hashable, Sendable {
+            case recording, photo, attachment
+
+            var title: String {
+                switch self {
+                case .recording: NSLocalizedString("detail.recordings", comment: "Recordings")
+                case .photo: NSLocalizedString("detail.photos", comment: "Photos")
+                case .attachment: NSLocalizedString("detail.attachments", comment: "Attachments")
+                }
+            }
+        }
+
+        struct SourceID: Hashable, Sendable {
+            let kind: SourceKind
+            let modelID: UUID
+        }
+
+        let modelID: UUID
+        let kind: SourceKind
+        let title: String
+        let subtitle: String
+        let url: URL
+
+        var id: SourceID { SourceID(kind: kind, modelID: modelID) }
+
+        var isAvailable: Bool {
+            FileManager.default.isReadableFile(atPath: url.path)
+                && (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+        }
+    }
+
     static let combinedSeparator = "\n\n---\n\n"
 
     let meeting: Meeting
     var selectedSummaryIDs: Set<UUID>
     var selectedRecordingIDs: Set<UUID>
+    private(set) var selectedSourceIDs: Set<SourceFile.SourceID> = []
     var format: MeetingExportFormat = .standard
 
-    /// Defaults to every transcribed recording plus the summary currently
-    /// shown on screen, matching the export this replaces.
-    init(meeting: Meeting, preselectedSummary: Summary?) {
+    init(meeting: Meeting, preselectedSummary: Summary?, scope: Scope = .meeting) {
         self.meeting = meeting
         selectedSummaryIDs = preselectedSummary.map { [$0.id] } ?? []
-        selectedRecordingIDs = Set(Self.transcribedRecordings(in: meeting).map(\.recording.id))
+        selectedRecordingIDs = scope == .meeting
+            ? Set(Self.transcribedRecordings(in: meeting).map(\.recording.id))
+            : []
     }
 
     var sortedSummaries: [Summary] {
@@ -48,7 +87,32 @@ struct MeetingShareSelection {
             .map { (index: $0.offset, recording: $0.element) }
     }
 
-    var selectionCount: Int { selectedSummaryIDs.count + selectedRecordingIDs.count }
+    var sourceFiles: [SourceFile] {
+        let recordings = meeting.recordings.sorted { $0.recordedAt < $1.recordedAt }
+        let ready = recordings.enumerated().filter { $0.element.isReadyForConsumption }
+        let audio = ready.map { index, recording in
+            SourceFile(modelID: recording.id, kind: .recording, title: Self.transcriptTitle(index: index),
+                       subtitle: recording.recordedAt.meetingDisplay, url: recording.fileURL)
+        }
+        let photos = ready.flatMap { index, recording in
+            recording.photos.sorted { $0.capturedAt < $1.capturedAt }.map { photo in
+                SourceFile(modelID: photo.id, kind: .photo,
+                           title: "\(Self.transcriptTitle(index: index)) · \(photo.capturedAt.clockDisplay)",
+                           subtitle: photo.createdAt.meetingDisplay, url: photo.fileURL)
+            }
+        }
+        let documents = meeting.sortedAttachments.map { attachment in
+            SourceFile(modelID: attachment.id, kind: .attachment, title: attachment.displayName,
+                       subtitle: attachment.detailsText, url: attachment.fileURL)
+        }
+        return (audio + photos + documents).filter {
+            selectedSourceIDs.contains($0.id) || $0.isAvailable
+        }
+    }
+
+    var selectionCount: Int { selectedSummaryIDs.count + selectedRecordingIDs.count + selectedSourceIDs.count }
+
+    var hasDocumentSelection: Bool { !selectedSummaryIDs.isEmpty || !selectedRecordingIDs.isEmpty }
 
     var hasSelection: Bool { selectionCount > 0 }
 
@@ -63,6 +127,21 @@ struct MeetingShareSelection {
     func isSelected(_ summary: Summary) -> Bool { selectedSummaryIDs.contains(summary.id) }
 
     func isSelected(_ recording: Recording) -> Bool { selectedRecordingIDs.contains(recording.id) }
+
+    func isSelected(_ source: SourceFile) -> Bool { selectedSourceIDs.contains(source.id) }
+
+    mutating func toggle(_ source: SourceFile) {
+        if selectedSourceIDs.remove(source.id) == nil { selectedSourceIDs.insert(source.id) }
+    }
+
+    func selectedSourceURLs() throws -> [URL] {
+        let selected = sourceFiles.filter { selectedSourceIDs.contains($0.id) }
+        guard selected.count == selectedSourceIDs.count,
+              selected.allSatisfy(\.isAvailable) else {
+            throw CocoaError(.fileReadNoSuchFile)
+        }
+        return selected.map(\.url)
+    }
 
     mutating func toggle(_ summary: Summary) {
         if selectedSummaryIDs.contains(summary.id) {
