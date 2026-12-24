@@ -85,10 +85,13 @@ extension MeetingDetailView {
                         }
                         .disabled(isAutoTagging)
                     }
-                    Button { audioImport.requestImport() } label: {
-                        Label(NSLocalizedString("audio_import.action", comment: "Import audio"), systemImage: "square.and.arrow.down")
+                    if sortedRecordings.contains(where: { $0.transcript?.segments.isEmpty == false }) {
+                        Button { pendingRetranscribeAll = true } label: {
+                            Label(NSLocalizedString("detail.retranscribe_all", comment: "Re-transcribe all"),
+                                  systemImage: "arrow.clockwise")
+                        }
+                        .accessibilityIdentifier("detail.retranscribe_all")
                     }
-                    .disabled(audioImport.isImporting)
                 }
                 Section {
                     if settings.knowledgeEnabled {

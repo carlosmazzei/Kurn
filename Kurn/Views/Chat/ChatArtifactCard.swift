@@ -34,18 +34,24 @@ struct ChatArtifactCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 8) {
-                Label(artifact.title, systemImage: "doc.text")
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-                Text(ChatArtifactPresentation.version(reference, latest: artifact,
-                                                     localize: { NSLocalizedString($0, comment: "Artifact version") }))
-                    .font(.caption)
-                MarkdownText(ChatArtifactPresentation.preview(artifact))
-                    .font(.subheadline)
-                    .lineLimit(4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            // The document itself opens its preview; the card only adds Save and a menu.
+            Button { showingPreview = true } label: {
+                VStack(alignment: .leading, spacing: 8) {
+                    Label(artifact.title, systemImage: "doc.text")
+                        .font(.headline)
+                    Text(ChatArtifactPresentation.version(reference, latest: artifact,
+                                                         localize: { NSLocalizedString($0, comment: "Artifact version") }))
+                        .font(.caption)
+                    MarkdownText(ChatArtifactPresentation.preview(artifact))
+                        .font(.subheadline)
+                        .lineLimit(4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityHint(NSLocalizedString("chat.artifact.preview", comment: "Preview"))
+            .accessibilityIdentifier("chat.artifact.\(artifact.id.uuidString)")
             actions
         }
         .padding(14)
@@ -101,27 +107,20 @@ struct ChatArtifactCard: View {
     }
 
     private var actions: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            FlowLayout(horizontalSpacing: 16, verticalSpacing: 2) {
-                Button { showingPreview = true } label: {
-                    Label(NSLocalizedString("chat.artifact.preview", comment: "Preview"), systemImage: "eye")
+        HStack(spacing: 16) {
+            if action == .saved, let document = documents.first {
+                Button { openedDocument = document } label: {
+                    Label(NSLocalizedString("chat.artifact.open_saved", comment: "Open saved document"),
+                          systemImage: "checkmark.circle")
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
-                .accessibilityIdentifier("chat.artifact.\(artifact.id.uuidString)")
-                if action == .saved, let document = documents.first {
-                    Button { openedDocument = document } label: {
-                        Label(NSLocalizedString("chat.artifact.open_saved", comment: "Open saved document"),
-                              systemImage: "checkmark.circle")
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityIdentifier("chat.artifact.open_saved")
-                } else {
-                    saveButton
-                }
+                .accessibilityIdentifier("chat.artifact.open_saved")
+            } else {
+                saveButton
             }
-            FlowLayout(horizontalSpacing: 16, verticalSpacing: 4) {
+            Spacer(minLength: 0)
+            Menu {
                 exportMenu
                 copyButton
                 if let undo {
@@ -131,7 +130,13 @@ struct ChatArtifactCard: View {
                     }
                     .accessibilityIdentifier("chat.artifact.undo.\(artifact.id.uuidString)")
                 }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .accessibilityLabel(NSLocalizedString("chat.artifact.actions", comment: "Document actions"))
+            .accessibilityIdentifier("chat.artifact.actions.\(artifact.id.uuidString)")
         }
         .font(.subheadline)
         .buttonStyle(.borderless)

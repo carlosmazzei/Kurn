@@ -1097,6 +1097,7 @@
 "chat.artifact.preview" = "Pré-visualizar documento";
 "chat.artifact.export" = "Exportar";
 "chat.artifact.copy" = "Copiar Markdown";
+"chat.artifact.actions" = "Ações do documento";
 "chat.artifact.version" = "v%d";
 "chat.artifact.version.current" = "v%d (atual v%d)";
 "documents.chat.provenance" = "Gerado no Pergunte · v%d";

@@ -494,7 +494,7 @@ choice remains part of the PR 7 participant comparison.
 
 **PR 9 progress.** The detail keeps the full meeting header and scrolls it with the content at
 accessibility text sizes. New Summary lives in the Summary tab,
-Re-transcribe All in Transcript, and Add PDF in Audio. Empty Summary and Transcript lead to Audio.
+Re-transcribe All in the meeting menu, and Add PDF and Import audio in Audio only. Empty Summary and Transcript lead to Audio.
 Transcript timestamps load the recording and expose a route to its playback slider. Summary section
 titles are accessibility headings. Sharing from the summary starts with that summary selected.
 Available original recordings, photos and PDFs appear as explicit choices in the share sheet before
@@ -506,11 +506,13 @@ width; check by hand that both Files pickers open and that an import reports its
 
 **PR 10 progress.** Ask keeps Sources on its own row while typing and shows the response phase beside
 Stop. Historical replies with only technical steps open through a Reply Activity disclosure. Artifact
-cards offer explicit Preview, Save or Update actions and let readers open the saved document. A
+cards offer Save or Update and let readers open the saved document. A
 document search can be cleared from its empty state, and creation leads to provider setup when the
 selected provider cannot create documents. iPhone and iPad simulator checks opened Sources while
 typing, kept the draft, and reopened a legacy conversation with its selected source and steps. Both
-also previewed and saved its artifact and opened the saved document. Verify citation navigation and
+also previewed and saved its artifact and opened the saved document.
+The card itself now opens the preview and keeps only Save and a document menu (export, copy, undo).
+Verify citation navigation and
 the interrupted reply and draft recovery sequence in the full flow.
 
 **PR 11 progress.** The reader already opens with search and groups Timeline, Communities, Relations and

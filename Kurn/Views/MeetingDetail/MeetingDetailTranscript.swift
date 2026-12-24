@@ -46,26 +46,19 @@ extension MeetingDetailView {
         }
     }
 
+    /// Only while a recording is loaded in the player; re-transcribing is in the meeting menu.
+    @ViewBuilder
     private var transcriptActions: some View {
-        FlowLayout(horizontalSpacing: 16, verticalSpacing: 0) {
-            if player.loadedFileName != nil {
-                Button { tab = .recordings } label: {
-                    Label(NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio"),
-                          systemImage: "waveform")
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityIdentifier("detail.transcript.open_audio")
-            }
-            Button { pendingRetranscribeAll = true } label: {
-                Label(NSLocalizedString("detail.retranscribe_all", comment: "Re-transcribe all"),
-                      systemImage: "arrow.clockwise")
+        if player.loadedFileName != nil {
+            Button { tab = .recordings } label: {
+                Label(NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio"), systemImage: "waveform")
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.link)
+            .accessibilityIdentifier("detail.transcript.open_audio")
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(Theme.link)
     }
 
     /// Which empty-state copy to show when no recording has a real (non-empty)
