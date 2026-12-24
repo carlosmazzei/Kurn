@@ -26,10 +26,15 @@ def command(model, folder, system):
             "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"]
 
 
-def generate(prompt, system, model, limits=None):
+# The app sends neither thinking nor effort, so a model works at the API's default; the command line has defaults of its own.
+API_EFFORT = {"claude-sonnet-5-5": "high"}
+
+
+def generate(prompt, system, model, limits=None, effort=None):
     """One reply without tools: `result` and `total_cost_usd` are what a caller reads."""
     with tempfile.TemporaryDirectory() as folder:
-        done = subprocess.run([*command(model, folder, system), "--output-format", "json"], input=prompt, text=True,
+        done = subprocess.run([*command(model, folder, system), *(["--effort", effort] if effort else []),
+                               "--output-format", "json"], input=prompt, text=True,
                               capture_output=True, cwd=Path(folder, "empty"), env={**ENVIRONMENT, **(limits or {})}, timeout=900)
     try:
         reply = json.loads(done.stdout)
@@ -41,21 +46,25 @@ def generate(prompt, system, model, limits=None):
 
 
 class Completions:
-    """A generator for requests that are one completion each, with the app's own output limit and no thinking."""
+    """A generator for requests that are one completion each, thinking and limited as in the app."""
 
     def __init__(self, model):
         self.model, self.spent = model, 0
 
     def turn(self, request):
-        limits = {"CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(int(request["maxOutputTokens"])), "MAX_THINKING_TOKENS": "0"}
+        limit = int(request["maxOutputTokens"])
         try:
-            reply = generate(request["user"], request["system"], self.model, limits)
+            reply = generate(request["user"], request["system"], self.model, {"CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(limit)},
+                             API_EFFORT.get(self.model, "medium"))
         except RuntimeError as error:
             if "output token maximum" in str(error):
                 return {"truncated": True}
             raise
         self.spent += reply.get("total_cost_usd", 0)
         usage = reply.get("usage", {})
+        # The command line goes on after a cut reply; the app cannot, and thinking counts toward its limit.
+        if usage.get("output_tokens", 0) > limit:
+            return {"truncated": True}
         read = sum(usage.get(k, 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
         return {"text": reply["result"], "input": read, "output": usage.get("output_tokens", 0)}
 

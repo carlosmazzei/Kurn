@@ -23,24 +23,29 @@ are not comparable and say so.
 ## 2026-12-24 — The same questions over what the app really extracts (local run)
 
 The 100 questions over the eight long series again, with `KnowledgeExtractionService` compiling the 32 meetings (`claude-sonnet-5-5`)
-in place of the golden claims. The other two rows are the entry below; one run each.
+in place of the golden claims. The first and last rows are the entry below; one run each.
 
 | | Correct | Correct and cited | Tool calls | Input tokens | Cost of the answers |
 | --- | --- | --- | --- | --- | --- |
 | `sources` | 94 | 79 | 3.1 | 29,733 | $4.33 |
-| `extracted_plus_sources` | 98 | 89 | 2.2 | 27,407 | $4.21 |
+| `extracted_plus_sources` | 98 | 91 | 2.0 | 24,996 | $4.32 |
 | `knowledge_plus_sources` (golden claims) | 99 | 94 | 2.0 | 25,815 | $3.83 |
 
-Against `sources`: right with a leading citation, 13 v 3 (p = 0.02); merely right, 5 v 1 (p = 0.22, not established).
+Against `sources`: right with a leading citation, 14 v 2 (p = 0.004); merely right, 5 v 1 (p = 0.22, not established). Against the
+golden claims, 1 v 4 (p = 0.38): no difference shown.
 
-**Knowledge is not cheaper overall.** Extracting cost $7.73, about $0.24 a meeting, once; the 100 answers cost $0.12 less than without it.
-What it buys here is citations that lead to the evidence and fewer tool calls, not a lower bill.
+**Knowledge is not cheaper overall.** Extracting cost about $10.30, some $0.32 a meeting, once; the 100 answers cost the same as without
+it. What it buys here is citations that lead to the evidence and fewer tool calls, not a lower bill.
 
-**What extraction finds.** Seven series of eight: about 80% of the golden claims have an extracted claim on the same passage (204 of 255),
-and 70% one with the same predicate. The strict score (`extraction.json`, exact names) reads 5–43% a series, mostly because the app writes
-"Beatriz" where the fixture has "Beatriz Nogueira". Supporting and opposing a proposal is what it misses most. The eighth series lost one
-meeting of four: a pass and its repair were both refused. Of 81 requests, 10 were repairs, for an omitted empty `aliases`
-list, a due date written in words, an unexpected key or a quote that did not match; each refuses the whole pass.
+**What extraction finds.** 274 of the 288 golden claims (95%) have an extracted claim on the same passage, 251 (87%) one with the same
+predicate. No meeting was lost; 2 of 67 requests were repairs. This is with the shape repair that drops a malformed fact instead of
+refusing the pass, which is a separate change from this entry's code.
+
+**Thinking matters to extraction.** The app sends no thinking setting, so the model thinks at the API's default effort. A first run of
+this entry had thinking off by mistake: with the same shape repair it found 221 of 288, and it answered 98 and 89 of 100.
+
+**A smaller model is not worth it yet.** `claude-haiku-5-5` under the app's 16,384-token output limit, which thinking counts toward: at its
+default effort 31 of the 32 meetings failed on cut replies (5 of 288 claims found); at low effort 10 failed (157 of 288).
 
 ## 2026-12-24 — Knowledge that arrives with the transcript search (local run)
 

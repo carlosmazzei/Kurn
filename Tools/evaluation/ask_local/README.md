@@ -36,7 +36,8 @@ run.py ── channel.py ──(JSON lines)── asklocal: NativeHarness ──
   `cost()` and `close()`. It knows no vendor.
 - **`claude_cli.py`** is the only generator so far. The command line runs its own tool loop, so it is given a tool server
   that holds each call until the harness has run it. Another vendor is another class beside it.
-  `Completions` beside it answers the extraction's requests: one completion each, no tools and no thinking, as the app sends them.
+  `Completions` beside it answers the extraction's requests: one completion each, no tools, thinking at the API's
+  default effort as the app leaves it, and a reply past the app's output limit reported as cut.
 - **`sync.py`** copies the chat's tools, system prompt, summary prompt, extraction service, fixture reader, judge prompt and
   scorer from the checkout (git-ignored here) and stops when a part it cuts has moved. `Sources/AppLog` accepts the
   extraction's log messages and drops them.
