@@ -22,6 +22,20 @@ struct TranscriptionPresetTests {
         #expect(TranscriptionPreset.matching(custom, language: .english) == nil)
     }
 
+    @MainActor
+    @Test func aDiarizerThatWasNeverAllowedReadsAsTheBasicPipelineItRuns() throws {
+        let suite = "preset-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let settings = AppSettings(defaults: defaults)
+        settings.defaultLanguage = .english
+        #expect(settings.pipeline.diarizationEngine == .fluidAudio)
+        #expect(TranscriptionPreset.current(settings: settings) == .basic)
+
+        settings.pipeline.fluidAudioDiarizationModelsConsented = true
+        #expect(TranscriptionPreset.current(settings: settings) == nil)
+    }
+
     @Test func nextUnmetStepFollowsConsentOrder() {
         // Nothing applied yet: a cloud preset starts at its provider.
         let target = TranscriptionPreset.fastCloud.choice(for: .english)
