@@ -88,7 +88,7 @@ extension MeetingDetailView {
                     if sortedRecordings.contains(where: { $0.transcript?.segments.isEmpty == false }) {
                         Button { pendingRetranscribeAll = true } label: {
                             Label(NSLocalizedString("detail.retranscribe_all", comment: "Re-transcribe all"),
-                                  systemImage: "arrow.clockwise")
+                                  systemImage: "text.alignleft")
                         }
                         .accessibilityIdentifier("detail.retranscribe_all")
                     }
