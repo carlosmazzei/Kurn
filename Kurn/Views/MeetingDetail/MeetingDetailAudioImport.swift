@@ -39,9 +39,11 @@ extension MeetingDetailView {
 }
 
 extension View {
-    /// The Files picker for "Import audio" and its error. A view takes only one
-    /// `.fileImporter` and the attachments picker already uses the root, so this
-    /// one sits on a background view of its own.
+    /// The Files picker for "Import audio". A view takes only one `.fileImporter`
+    /// and the attachments picker already uses the root, so this one sits on a
+    /// background view of its own. That view is empty, so it is hidden from
+    /// assistive technologies and presents nothing else: the error alert belongs
+    /// on the screen itself, or its dialog would be drawn behind the content.
     func audioImporter(
         _ model: MeetingAudioImportViewModel,
         into meeting: Meeting,
@@ -62,6 +64,7 @@ private struct AudioImporterHost: View {
 
     var body: some View {
         Color.clear
+            .frame(width: 0, height: 0)
             .fileImporter(
                 isPresented: $model.isShowingImporter,
                 allowedContentTypes: [.audio],
@@ -69,6 +72,6 @@ private struct AudioImporterHost: View {
             ) { result in
                 Task { await model.importPicked(result, into: meeting, context: context, bitRate: bitRate) }
             }
-            .errorAlert($model.error)
+            .accessibilityHidden(true)
     }
 }
