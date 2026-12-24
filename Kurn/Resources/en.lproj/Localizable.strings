@@ -282,6 +282,7 @@
 "meeting.default_title" = "Meeting – %@";
 "meetings.record" = "Record";
 "meetings.search" = "Search meetings";
+"meetings.search.clear" = "Clear search";
 "filter.all" = "All";
 "filter.today" = "Today";
 "filter.this_week" = "This week";
@@ -365,7 +366,9 @@
 "smart_folder.title" = "Smart Folders";
 "smart_folder.name" = "Smart folder name";
 "smart_folder.save" = "Save as Smart Folder";
+"smart_folder.save_scope" = "Smart folders save the rules from Filters. Search, quick filters, folders and sort apply to the current list.";
 "smart_folder.save_error" = "Could not save the smart folder.";
+"smart_folder.saved" = "Smart folder “%@” saved.";
 "settings.auto_tagging" = "Auto-tagging";
 "settings.auto_tagging_footer" = "Suggest tags after transcription using the configured AI provider.";
 "tag.auto_suggest" = "Suggest tags";
@@ -1779,6 +1782,7 @@
 "folder.icon.tag" = "Tag";
 "meetings.empty.record_first" = "Record your first meeting";
 "meetings.empty.filtered.title" = "No meetings match";
+"meetings.empty.scope" = "No meetings in this view";
 "meetings.empty.filtered.subtitle" = "Change the filters or the chips above.";
 "meetings.delete.confirm_titled" = "Delete \"%@\"?";
 "meetings.delete.message" = "The recordings, photos, transcripts, summaries, attachments and conversations in this meeting will be permanently deleted.";

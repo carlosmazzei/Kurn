@@ -55,7 +55,7 @@ struct MeetingsListView: View {
     /// Best semantic hit per meeting for the current query, filled by a debounced
     /// task. Empty when the query is empty or the feature is off, so the list
     /// falls back to plain substring matching.
-    @State private var semanticHits: [SemanticSearchService.Hit] = []
+    @State private var semanticResults: (query: String, hits: [SemanticSearchService.Hit])?
     /// Presents the library-wide "Ask" chat sheet.
     @State var showingAsk = false
     /// Pushes the generated-document library from the shared bottom toolbar.
@@ -71,6 +71,7 @@ struct MeetingsListView: View {
     /// there updates this list without a sheet round-trip. On compact width
     /// `ContentView` still owns the state, just with no sidebar column reading it.
     @Binding var selection: LibrarySelection
+    var onShowLibrarySidebar: (() -> Void)?
     /// Meetings the Knowledge sheet opens on, for deterministic UI-test
     /// captures; empty in the app, where the person chooses them.
     var initialKnowledgeSourceIDs: Set<UUID> = []
@@ -82,6 +83,8 @@ struct MeetingsListView: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @State var showingSidebar = false
     @State var showingFilterBar = false
+    @State var showingSmartFolderSave = false
+    @State var savedSmartFolderName: String?
     /// Set when the context-menu "Move to folder…" action is invoked; presents
     /// `FolderPickerView` against the chosen meeting.
     @State private var movingMeeting: Meeting?
@@ -156,30 +159,35 @@ struct MeetingsListView: View {
 
     var filtered: [Meeting] {
         let base = scoped
-        guard !searchText.isEmpty else { return settings.meetingsSortOrder.apply(to: base) }
+        let query = searchQuery
+        guard !query.isEmpty else { return settings.meetingsSortOrder.apply(to: base) }
 
-        let substring = base.filter { $0.matches(search: searchText) }
-        // Augment with semantically-relevant meetings the substring pass missed,
-        // in descending relevance. When the feature is off or nothing was
-        // embedded yet, `semanticHits` is empty and this is a no-op.
-        guard settings.semanticSearchEnabled, !semanticHits.isEmpty else {
+        let substring = base.filter { $0.matches(search: query) }
+        // Add relevant meetings the substring pass missed, in descending
+        // relevance, once the results for this query are ready.
+        guard settings.semanticSearchEnabled, let results = semanticResults,
+              results.query == query, !results.hits.isEmpty else {
             return settings.meetingsSortOrder.apply(to: substring)
         }
         let substringIDs = Set(substring.map(\.id))
         let byID = Dictionary(base.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let semanticOnly = semanticHits.compactMap { hit -> Meeting? in
+        let semanticOnly = results.hits.compactMap { hit -> Meeting? in
             guard !substringIDs.contains(hit.meetingID) else { return nil }
             return byID[hit.meetingID]
         }
         return settings.meetingsSortOrder.apply(to: substring) + semanticOnly
     }
 
+    private var searchQuery: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// Debounced semantic search: embed the query once and keep the best hit per
     /// meeting. Runs off the substring path so typing stays instant.
     private func runSemanticSearch() async {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let query = searchQuery
         guard settings.semanticSearchEnabled, !query.isEmpty else {
-            semanticHits = []
+            semanticResults = nil
             return
         }
         // Debounce so we don't embed on every keystroke.
@@ -188,7 +196,7 @@ struct MeetingsListView: View {
 
         let candidates = scoped.flatMap { $0.semanticChunks.map(\.searchCandidate) }
         guard !candidates.isEmpty else {
-            semanticHits = []
+            semanticResults = nil
             return
         }
         do {
@@ -196,9 +204,9 @@ struct MeetingsListView: View {
                 query: query, in: candidates, limit: 30, minScore: Self.semanticMinScore
             )
             guard !Task.isCancelled else { return }
-            semanticHits = Self.boundedHits(SemanticSearchService.bestPerMeeting(hits))
+            semanticResults = (query, Self.boundedHits(SemanticSearchService.bestPerMeeting(hits)))
         } catch {
-            semanticHits = []
+            if !Task.isCancelled { semanticResults = nil }
         }
     }
 
@@ -241,14 +249,14 @@ struct MeetingsListView: View {
             // No chips on the true first-use empty state; they stay whenever
             // meetings exist but a filter/search/chip hides them all.
             if !meetings.isEmpty {
-                quickChips
+                libraryFilterControls
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
             }
 
             if visible.isEmpty {
-                emptyState
+                libraryEmptyState(libraryIsEmpty: meetings.isEmpty, query: searchQuery) { searchText = "" }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else if usesDayGrouping {
@@ -341,6 +349,12 @@ struct MeetingsListView: View {
         .sheet(isPresented: $showingFilterBar) {
             FilterBarView(filter: $filter, matchCount: matchCount(for:))
         }
+        .sheet(isPresented: $showingSmartFolderSave) {
+            SmartFolderSaveSheet(filter: filter) { name in
+                savedSmartFolderName = name
+                AccessibilityNotification.Announcement(smartFolderSavedText(name)).post()
+            }
+        }
         .sheet(isPresented: $showingAsk) {
             MeetingAskSheet(meeting: nil, returnsToLibrary: usesLibraryReturnExperiment)
         }
@@ -372,7 +386,12 @@ struct MeetingsListView: View {
                 ).post()
             }
         }
-        .task(id: searchText) { await runSemanticSearch() }
+        .task(id: searchQuery) { await runSemanticSearch() }
+        .task(id: savedSmartFolderName) {
+            guard savedSmartFolderName != nil else { return }
+            do { try await Task.sleep(for: .seconds(4)) } catch { return }
+            savedSmartFolderName = nil
+        }
         .meetingDeleteDialog(
             pending: $pendingDelete,
             onConfirm: deleteMeeting,
@@ -565,26 +584,5 @@ extension MeetingsListView {
             return day.formatted(.dateTime.weekday(.wide).month(.wide).day())
         }
         return day.formatted(.dateTime.weekday(.wide).month(.wide).day().year())
-    }
-
-    /// (a) Nothing at all → invite the first recording; (b) meetings exist but
-    /// a chip, the filters or the search hide every one.
-    @ViewBuilder
-    private var emptyState: some View {
-        if meetings.isEmpty {
-            FirstRecordingPrompt {
-                saveError = RecordingActionButton.createAndBeginRecording(
-                    context: modelContext, settings: settings, session: session
-                )
-            }
-        } else if !searchText.isEmpty {
-            ContentUnavailableView.search(text: searchText)
-        } else {
-            ContentUnavailableView(
-                NSLocalizedString("meetings.empty.filtered.title", comment: "No meetings match"),
-                systemImage: "line.3.horizontal.decrease.circle",
-                description: Text(NSLocalizedString("meetings.empty.filtered.subtitle", comment: ""))
-            )
-        }
     }
 }

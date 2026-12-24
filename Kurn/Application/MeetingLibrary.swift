@@ -344,7 +344,10 @@ struct MeetingLibrary {
             filter: filter
         )
         context.insert(smartFolder)
-        try save()
+        if let failure = persist(context) {
+            context.delete(smartFolder)
+            throw failure
+        }
         return smartFolder
     }
 

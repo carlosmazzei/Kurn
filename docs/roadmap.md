@@ -509,6 +509,16 @@ pass to decide PR 8.
 | **11 · Knowledge reader** | Distinguish the meeting's facts from the library's selected sources. Lead with search and evidence, and test grouping timeline, comparison, communities and relations under Explore. On entity pages, label generated notes and the claims supporting them. Preserve readable facts during extraction. | From a meeting, open a claim and seek to its audio evidence. Run Update Knowledge and distinguish extracting, no new facts, blocked and failed states. Run `KnowledgeUpdateLayoutUITests` plus the library and timeline flows. |
 | **12 · Settings and customization** | Remeasure `KnowledgeSettingsView` per U1.8 after the article section removal. Group the remaining extraction, scope and export controls where the review demonstrates friction. Keep consent and reset consequences visible. In Transcription, expose the active preset and Custom state, with engine and model under Advanced. | Find Knowledge scope and export without assistance. Change a transcription default, find the advanced engine, cancel a download and verify the previous working selection and cloud permissions. |
 
+**PR 8 progress.** The library puts filters and the active sort beside the quick chips. Clear filters
+resets the quick chip and the ad hoc rules while retaining the query, folder and sort. Save as Smart
+Folder stores the rules from the Filters panel. Its confirmation appears in the list. Search results
+have a dedicated Clear Search action, and an empty library still offers the first recording.
+Simulator tests on iPhone and iPad verified that returning from a meeting keeps the Inbox, query,
+duration sort and prior row reachable. On iPad, Library reopens the collapsed sidebar during an
+active search. At AX5, the simulator tests reached the list controls and opened the last row of a
+long list while a recording was minimized. Verify VoiceOver on physical devices. The destination
+choice remains part of the PR 7 participant comparison.
+
 After PR 7, land each approved flow independently where possible. PR 11 uses the feedback behavior from PR 5,
 and PR 12 relies on the cancellation tests in PR 6a. Apply U1.6 wording in all seven locales and U2–U4 checks
 to each touched screen. Introduce the static checks above incrementally as the shared conventions settle.

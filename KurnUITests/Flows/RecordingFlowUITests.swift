@@ -16,11 +16,7 @@ final class RecordingFlowUITests: XCTestCase {
         XCTAssertTrue(firstRecording.waitForExistence(timeout: 10))
         firstRecording.tap()
 
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let allow = springboard.alerts.buttons.matching(
-            NSPredicate(format: "label IN %@", ["Allow", "OK", "Permitir"])
-        ).firstMatch
-        if allow.waitForExistence(timeout: 2) { allow.tap() }
+        allowMicrophoneIfPrompted()
 
         let minimize = app.buttons["recorder.minimize"]
         XCTAssertTrue(minimize.wait(for: \.isEnabled, toEqual: true, timeout: 15))
@@ -49,5 +45,50 @@ final class RecordingFlowUITests: XCTestCase {
         XCTAssertEqual(app.buttons.matching(identifier: "Play recording").count, 1)
         play.tap()
         XCTAssertTrue(app.buttons["Pause recording"].waitForExistence(timeout: 3))
+    }
+
+    func testLastLibraryRowCanOpenWhileTheMiniBarIsActiveAtAX5() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "UI-Testing-Screenshots", "UI-Testing-LongLibrary", "UI-Testing-AX5",
+            "UI-Testing-DisableAnimations", "UI-Testing-ResetDefaults",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+            "-settings.meetingsSortOrder", "dateNewest", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        app.launch()
+
+        let record = app.buttons["meetings.record"]
+        XCTAssertTrue(record.waitForExistence(timeout: 10))
+        record.tap()
+        allowMicrophoneIfPrompted()
+        let minimize = app.buttons["recorder.minimize"]
+        XCTAssertTrue(minimize.wait(for: \.isEnabled, toEqual: true, timeout: 15))
+        minimize.tap()
+
+        let stop = app.buttons["recorder.mini.stop"]
+        XCTAssertTrue(stop.waitForExistence(timeout: 5))
+        let last = app.buttons.matching(identifier: "meetingCard")
+            .matching(NSPredicate(format: "label BEGINSWITH %@", "Planning session 24")).firstMatch
+        for _ in 0..<20 {
+            if last.exists && last.isHittable && last.frame.midY < stop.frame.minY { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(last.isHittable)
+        XCTAssertLessThan(last.frame.midY, stop.frame.minY)
+        last.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["tab.recordings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Planning session 24"].firstMatch.exists)
+        XCTAssertTrue(stop.isHittable)
+        stop.tap()
+        XCTAssertTrue(stop.waitForNonExistence(timeout: 10))
+    }
+
+    private func allowMicrophoneIfPrompted() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = springboard.alerts.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Allow", "OK", "Permitir"])
+        ).firstMatch
+        if allow.waitForExistence(timeout: 2) { allow.tap() }
     }
 }

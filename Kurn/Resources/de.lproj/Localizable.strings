@@ -282,6 +282,7 @@
 "meeting.default_title" = "Meeting – %@";
 "meetings.record" = "Aufnehmen";
 "meetings.search" = "Meetings suchen";
+"meetings.search.clear" = "Suche löschen";
 "filter.all" = "Alle";
 "filter.today" = "Heute";
 "filter.this_week" = "Diese Woche";
@@ -365,7 +366,9 @@
 "smart_folder.title" = "Intelligente Ordner";
 "smart_folder.name" = "Name des intelligenten Ordners";
 "smart_folder.save" = "Als Intelligenten Ordner speichern";
+"smart_folder.save_scope" = "Intelligente Ordner speichern die Regeln unter „Filter“. Suche, Schnellfilter, Ordner und Sortierung gelten für die aktuelle Liste.";
 "smart_folder.save_error" = "Der intelligente Ordner konnte nicht gespeichert werden.";
+"smart_folder.saved" = "Intelligenter Ordner „%@“ gespeichert.";
 "settings.auto_tagging" = "Auto-Tagging";
 "settings.auto_tagging_footer" = "Schlägt nach der Transkription Tags mithilfe des konfigurierten KI-Anbieters vor.";
 "tag.auto_suggest" = "Tags vorschlagen";
@@ -1779,6 +1782,7 @@
 "folder.icon.tag" = "Tag";
 "meetings.empty.record_first" = "Nimm dein erstes Meeting auf";
 "meetings.empty.filtered.title" = "Keine passenden Meetings";
+"meetings.empty.scope" = "Keine Meetings in dieser Ansicht";
 "meetings.empty.filtered.subtitle" = "Ändere die Filter oder die Optionen oben.";
 "meetings.delete.confirm_titled" = "\"%@\" löschen?";
 "meetings.delete.message" = "Aufnahmen, Fotos, Transkripte, Zusammenfassungen, Anhänge und Unterhaltungen dieses Meetings werden dauerhaft gelöscht.";

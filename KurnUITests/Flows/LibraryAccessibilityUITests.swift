@@ -35,8 +35,18 @@ final class LibraryAccessibilityUITests: XCTestCase {
         for title in titles {
             XCTAssertTrue(app.buttons[title].firstMatch.waitForExistence(timeout: 10))
         }
+        let filter = app.buttons["meetings.filters.inline"]
+        let sort = app.buttons["meetings.sort.inline"]
+        for _ in 0..<3 where !filter.isHittable || !sort.isHittable { app.swipeUp() }
+        XCTAssertTrue(filter.isHittable)
+        XCTAssertTrue(sort.isHittable)
+        XCTAssertTrue(app.frame.contains(filter.frame))
+        XCTAssertTrue(app.frame.contains(sort.frame))
+        let inlineLabels = [filter.label, sort.label, "Newest first"]
+        let inlineIDs = [filter.identifier, sort.identifier]
         try app.performAccessibilityAudit(for: [.textClipped]) { issue in
-            !titles.contains(issue.element?.label ?? "")
+            guard let element = issue.element else { return true }
+            return !inlineIDs.contains(element.identifier) && !(titles + inlineLabels).contains(element.label)
         }
     }
 

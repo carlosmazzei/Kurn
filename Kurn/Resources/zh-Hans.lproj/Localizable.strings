@@ -282,6 +282,7 @@
 "meeting.default_title" = "会议 – %@";
 "meetings.record" = "录制";
 "meetings.search" = "搜索会议";
+"meetings.search.clear" = "清除搜索";
 "filter.all" = "全部";
 "filter.today" = "今天";
 "filter.this_week" = "本周";
@@ -365,7 +366,9 @@
 "smart_folder.title" = "智能文件夹";
 "smart_folder.name" = "智能文件夹名称";
 "smart_folder.save" = "另存为智能文件夹";
+"smart_folder.save_scope" = "智能文件夹保存“筛选”中的规则。搜索、快速筛选、文件夹和排序适用于当前列表。";
 "smart_folder.save_error" = "无法保存智能文件夹。";
+"smart_folder.saved" = "智能文件夹“%@”已保存。";
 "settings.auto_tagging" = "自动标记";
 "settings.auto_tagging_footer" = "转录完成后，使用已配置的 AI 提供方推荐标签。";
 "tag.auto_suggest" = "推荐标签";
@@ -1779,6 +1782,7 @@
 "folder.icon.tag" = "标签";
 "meetings.empty.record_first" = "录制你的第一个会议";
 "meetings.empty.filtered.title" = "没有符合条件的会议";
+"meetings.empty.scope" = "此视图中没有会议";
 "meetings.empty.filtered.subtitle" = "更改筛选条件或上方的选项。";
 "meetings.delete.confirm_titled" = "删除“%@”？";
 "meetings.delete.message" = "此会议中的录音、照片、转录、摘要、附件和对话将被永久删除。";

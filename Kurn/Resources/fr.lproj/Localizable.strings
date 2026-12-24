@@ -282,6 +282,7 @@
 "meeting.default_title" = "Réunion – %@";
 "meetings.record" = "Enregistrer";
 "meetings.search" = "Rechercher des réunions";
+"meetings.search.clear" = "Effacer la recherche";
 "filter.all" = "Toutes";
 "filter.today" = "Aujourd'hui";
 "filter.this_week" = "Cette semaine";
@@ -365,7 +366,9 @@
 "smart_folder.title" = "Dossiers intelligents";
 "smart_folder.name" = "Nom du dossier intelligent";
 "smart_folder.save" = "Enregistrer comme Dossier Intelligent";
+"smart_folder.save_scope" = "Les dossiers intelligents enregistrent les règles de Filtres. La recherche, les filtres rapides, le dossier et le tri s’appliquent à la liste actuelle.";
 "smart_folder.save_error" = "Impossible d'enregistrer le dossier intelligent.";
+"smart_folder.saved" = "Dossier intelligent « %@ » enregistré.";
 "settings.auto_tagging" = "Étiquetage automatique";
 "settings.auto_tagging_footer" = "Suggérer des tags après la transcription à l'aide du fournisseur d'IA configuré.";
 "tag.auto_suggest" = "Suggérer des tags";
@@ -1779,6 +1782,7 @@
 "folder.icon.tag" = "Étiquette";
 "meetings.empty.record_first" = "Enregistrez votre première réunion";
 "meetings.empty.filtered.title" = "Aucune réunion ne correspond";
+"meetings.empty.scope" = "Aucune réunion dans cette vue";
 "meetings.empty.filtered.subtitle" = "Modifiez les filtres ou les options ci-dessus.";
 "meetings.delete.confirm_titled" = "Supprimer « %@ » ?";
 "meetings.delete.message" = "Les enregistrements, photos, transcriptions, résumés, pièces jointes et conversations de cette réunion seront définitivement supprimés.";

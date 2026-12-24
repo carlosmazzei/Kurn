@@ -282,6 +282,7 @@
 "meeting.default_title" = "Reunião – %@";
 "meetings.record" = "Gravar";
 "meetings.search" = "Buscar reuniões";
+"meetings.search.clear" = "Limpar busca";
 "filter.all" = "Todas";
 "filter.today" = "Hoje";
 "filter.this_week" = "Esta semana";
@@ -365,7 +366,9 @@
 "smart_folder.title" = "Pastas Inteligentes";
 "smart_folder.name" = "Nome da pasta inteligente";
 "smart_folder.save" = "Salvar como Pasta Inteligente";
+"smart_folder.save_scope" = "A pasta inteligente salva as regras do painel Filtros. A busca, os filtros rápidos, a pasta e a ordenação se aplicam à lista atual.";
 "smart_folder.save_error" = "Não foi possível salvar a pasta inteligente.";
+"smart_folder.saved" = "Pasta inteligente “%@” salva.";
 "settings.auto_tagging" = "Marcação automática";
 "settings.auto_tagging_footer" = "Sugerir tags após a transcrição usando o provedor de IA configurado.";
 "tag.auto_suggest" = "Sugerir tags";
@@ -1779,6 +1782,7 @@
 "folder.icon.tag" = "Tag";
 "meetings.empty.record_first" = "Grave sua primeira reunião";
 "meetings.empty.filtered.title" = "Nenhuma reunião corresponde";
+"meetings.empty.scope" = "Nenhuma reunião nesta visualização";
 "meetings.empty.filtered.subtitle" = "Altere os filtros ou as opções acima.";
 "meetings.delete.confirm_titled" = "Excluir \"%@\"?";
 "meetings.delete.message" = "As gravações, fotos, transcrições, resumos, anexos e conversas desta reunião serão excluídos permanentemente.";

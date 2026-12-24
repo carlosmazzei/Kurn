@@ -14,7 +14,6 @@ import SwiftUI
 
 struct FilterBarView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var modelContext
 
     @Binding var filter: MeetingFilter
     /// Counts meetings the bucket + quick chip allow that a candidate filter
@@ -26,9 +25,7 @@ struct FilterBarView: View {
 
     @Query(sort: \Tag.name) private var tags: [Tag]
 
-    @State private var smartFolderName = ""
     @State private var showingSaveSheet = false
-    @State private var saveError: AppError?
 
     init(filter: Binding<MeetingFilter>, matchCount: @escaping (MeetingFilter) -> Int) {
         _filter = filter
@@ -53,7 +50,7 @@ struct FilterBarView: View {
             .navigationTitle(NSLocalizedString("filter.title", comment: "Filters"))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showingSaveSheet) {
-                saveSmartFolderSheet
+                SmartFolderSaveSheet(filter: draft) { _ in dismiss() }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -72,9 +69,9 @@ struct FilterBarView: View {
                         )
                     }
                     .inkProminent()
+                    .accessibilityIdentifier("filter.apply")
                 }
             }
-            .errorAlert($saveError)
         }
         .presentationDetents([.large])
     }
@@ -199,12 +196,12 @@ struct FilterBarView: View {
                     Button {
                         set(seconds)
                     } label: {
-                        durationMenuLabel(durationText(seconds), checked: value == seconds)
+                        durationMenuLabel(filterDuration(seconds), checked: value == seconds)
                     }
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Text(value.map(durationText) ?? NSLocalizedString("filter.duration.any", comment: "Any"))
+                    Text(value.map(filterDuration) ?? NSLocalizedString("filter.duration.any", comment: "Any"))
                         .foregroundStyle(Theme.textSecondary)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.caption2)
@@ -223,14 +220,6 @@ struct FilterBarView: View {
                 Image(systemName: "checkmark")
             }
         }
-    }
-
-    /// "5 min"/"2 hr" labels for the duration presets — formatted, never a
-    /// hard-coded "min" string.
-    private func durationText(_ seconds: TimeInterval) -> String {
-        Duration.seconds(seconds)
-            .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated,
-                              maximumUnitCount: 1))
     }
 
     private var footerSection: some View {
@@ -268,50 +257,5 @@ struct FilterBarView: View {
             }
         }
         .contentShape(Rectangle())
-    }
-
-    // MARK: - Smart folder sheet
-
-    private var saveSmartFolderSheet: some View {
-        NavigationStack {
-            Form {
-                Section(NSLocalizedString("smart_folder.name", comment: "Name")) {
-                    TextField(
-                        NSLocalizedString("folder.name_placeholder", comment: "Name"),
-                        text: $smartFolderName
-                    )
-                }
-            }
-            .navigationTitle(NSLocalizedString("smart_folder.save", comment: "Save as Smart Folder"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(NSLocalizedString("common.cancel", comment: "Cancel")) {
-                        showingSaveSheet = false
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(NSLocalizedString("common.save", comment: "Save")) {
-                        saveSmartFolder()
-                    }
-                    .disabled(smartFolderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
-            }
-        }
-    }
-
-    private func saveSmartFolder() {
-        let name = smartFolderName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !name.isEmpty else { return }
-        do throws(AppError) {
-            try MeetingLibrary(context: modelContext).createSmartFolder(name: name, filter: draft)
-            showingSaveSheet = false
-            dismiss()
-        } catch {
-            // Already logged (code public, detail private) by `saveOrError()`.
-            saveError = .persistenceFailed(
-                NSLocalizedString("smart_folder.save_error", comment: "Could not save smart folder")
-            )
-        }
     }
 }
