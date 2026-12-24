@@ -2,17 +2,18 @@
 //  IncomingFileInbox.swift
 //  Kurn
 //
-//  Holds PDFs another app shared into Kurn until the user picks the meeting
-//  they belong to. The app declares PDF as a document type it can open
-//  (`CFBundleDocumentTypes` in `Info.plist`, not in place), so Kurn appears
-//  in the share sheet of Files, Mail, Safari and every other app showing a
-//  PDF; iOS then copies the file into `Documents/Inbox/` and hands its URL to
+//  Holds PDFs and audio files another app shared into Kurn (or picked from the
+//  meetings list's "Import audio") until the user picks the meeting they belong
+//  to. The app declares PDF and audio as document types it can open
+//  (`CFBundleDocumentTypes` in `Info.plist`, not in place), so Kurn appears in
+//  the share sheet of Files, Mail, Voice Memos and other apps showing one;
+//  iOS then copies the file into `Documents/Inbox/` and hands its URL to
 //  `onOpenURL`, which lands here. `ContentView` presents
 //  `AttachToMeetingView` while anything is pending.
 //
 //  The Inbox copy is outside the protected recordings directory, so it must
-//  not outlive the decision: attaching copies it into `AttachmentFileStore`
-//  and `finish()` deletes it; cancelling deletes it too. Only files inside
+//  not outlive the decision: attaching copies or converts it into protected
+//  storage and `finish()` deletes it; cancelling deletes it too. Only files inside
 //  the Inbox are ever deleted — a URL pointing anywhere else (a file opened
 //  in place by a future configuration) is the user's own and is left alone.
 //  `sweepStaleCopies` removes what a process killed mid-decision left behind.
@@ -44,9 +45,9 @@ final class IncomingFileInbox {
 
     var hasPendingFiles: Bool { !pendingFiles.isEmpty }
 
-    /// Accepts a URL handed to the app. Only local PDF files are queued;
-    /// anything else (a web link, another file type) is ignored and reported
-    /// as such.
+    /// Accepts a URL handed to the app. Only local PDF and audio files are
+    /// queued; anything else (a web link, another file type) is ignored and
+    /// reported as such.
     @discardableResult
     func receive(_ url: URL) -> Bool {
         guard Self.accepts(url) else { return false }
@@ -81,10 +82,9 @@ final class IncomingFileInbox {
         }
     }
 
-    /// Whether `url` is something the inbox takes: a local file with a PDF
-    /// extension.
+    /// Whether `url` is something the inbox takes: a local PDF or audio file.
     static func accepts(_ url: URL) -> Bool {
-        url.isFileURL && url.pathExtension.lowercased() == "pdf"
+        ImportableFileKind(url: url) != nil
     }
 
     /// Deletes `url` when — and only when — it is a copy iOS placed in the

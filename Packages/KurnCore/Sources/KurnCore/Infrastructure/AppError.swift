@@ -73,6 +73,11 @@ public enum AppError: LocalizedError, Identifiable {
     /// is password-protected, or it could not be copied into protected
     /// storage. The associated string is the localized reason.
     case attachmentImportFailed(String)
+    /// An audio file recorded elsewhere could not be brought into a meeting:
+    /// Core Audio cannot read it, it holds no audio, or it could not be
+    /// converted into protected storage. The associated string is the
+    /// localized reason.
+    case audioImportFailed(String)
 
     /// Stable identity for item-based presentation and comparisons.
     public var id: String { errorDescription ?? "AppError" }
@@ -119,6 +124,7 @@ public enum AppError: LocalizedError, Identifiable {
         case .summarizationUnsupported: return "summarization_unsupported"
         case .speechSynthesisFailed: return "speech_synthesis"
         case .attachmentImportFailed: return "attachment_import"
+        case .audioImportFailed: return "audio_import"
         }
     }
 
@@ -310,6 +316,11 @@ public enum AppError: LocalizedError, Identifiable {
         case .speechSynthesisFailed(let detail):
             return String(
                 format: NSLocalizedString("error.speech_synthesis", comment: "Read aloud failed"),
+                detail
+            )
+        case .audioImportFailed(let detail):
+            return String(
+                format: NSLocalizedString("error.audio_import", comment: "Importing an audio file failed"),
                 detail
             )
         case .attachmentImportFailed(let detail):

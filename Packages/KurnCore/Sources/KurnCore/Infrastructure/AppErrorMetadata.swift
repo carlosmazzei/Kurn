@@ -62,7 +62,7 @@ extension AppError {
         case .audioError, .speechSynthesisFailed:
             return .audio
         case .decodingError, .persistenceFailed, .protectedStorageUnavailable, .logExportFailed,
-             .attachmentImportFailed:
+             .attachmentImportFailed, .audioImportFailed:
             return .storage
         case .permissionDenied, .speechRecognitionDenied:
             return .permission
@@ -175,7 +175,8 @@ extension AppError {
              .titleGenerationFailed(let detail),
              .onDeviceModelUnavailable(let detail),
              .speechSynthesisFailed(let detail),
-             .attachmentImportFailed(let detail):
+             .attachmentImportFailed(let detail),
+             .audioImportFailed(let detail):
             return detail
         case .networkError(let urlError):
             return urlError.localizedDescription

@@ -2,10 +2,10 @@
 //  AttachToMeetingViewModel.swift
 //  Kurn
 //
-//  State for `AttachToMeetingView`, the sheet a PDF shared from another app
-//  opens on: the search over meetings, the import in flight, its error, and
-//  which meeting the files went into. The use cases themselves are
-//  `MeetingAttachmentImporter`'s (`importPDFs`, and `importPDFsIntoNewMeeting`
+//  State for `AttachToMeetingView`, the sheet a PDF or audio file shared from
+//  another app opens on: the search over meetings, the import in flight, its
+//  error, and which meeting the files went into. The use cases themselves are
+//  `MeetingFileImporter`'s (`importFiles`, and `importFilesIntoNewMeeting`
 //  for "New meeting"); this only sequences them and keeps what the view shows.
 //
 
@@ -24,16 +24,19 @@ final class AttachToMeetingViewModel {
     /// Title of the meeting the files went into, once at least one has.
     private(set) var attachedMeetingTitle: String?
 
-    @ObservationIgnored private let importer: MeetingAttachmentImporter
+    @ObservationIgnored private let importer: MeetingFileImporter
 
-    init(files: [URL], importer: MeetingAttachmentImporter) {
+    init(files: [URL], importer: MeetingFileImporter) {
         self.files = files
         self.importer = importer
     }
 
-    convenience init(files: [URL], modelContext: ModelContext) {
-        self.init(files: files, importer: MeetingAttachmentImporter(context: modelContext))
+    convenience init(files: [URL], modelContext: ModelContext, bitRate: Int) {
+        self.init(files: files, importer: MeetingFileImporter(context: modelContext, bitRate: bitRate))
     }
+
+    /// Whether any of the files is audio, which changes what the sheet promises.
+    var includesAudio: Bool { files.contains { ImportableFileKind(url: $0) == .audio } }
 
     var isFinished: Bool { attachedMeetingTitle != nil }
 
@@ -48,7 +51,7 @@ final class AttachToMeetingViewModel {
     func attach(to meeting: Meeting) async {
         guard !isImporting else { return }
         isImporting = true
-        let report = await importer.importPDFs(from: files, into: meeting)
+        let report = await importer.importFiles(from: files, into: meeting)
         isImporting = false
         finish(meetingTitle: report.importedCount > 0 ? meeting.title : nil, failure: report.firstFailure)
     }
@@ -56,7 +59,7 @@ final class AttachToMeetingViewModel {
     func attachToNewMeeting() async {
         guard !isImporting else { return }
         isImporting = true
-        let (meeting, report) = await importer.importPDFsIntoNewMeeting(from: files)
+        let (meeting, report) = await importer.importFilesIntoNewMeeting(from: files)
         isImporting = false
         finish(meetingTitle: report.importedCount > 0 ? meeting?.title : nil, failure: report.firstFailure)
     }

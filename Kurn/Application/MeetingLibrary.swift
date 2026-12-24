@@ -183,6 +183,38 @@ struct MeetingLibrary {
         try journaledDelete(fileNames: [photo.fileName]) { context.delete(photo) }
     }
 
+    // MARK: - Imported audio
+
+    /// Records an audio file already converted into the recordings directory as
+    /// a finished segment of `meeting`. When the save fails the insert is undone
+    /// and the file removed, so neither an orphaned file nor a row pointing at
+    /// nothing survives.
+    @discardableResult
+    func addImportedRecording(
+        to meeting: Meeting,
+        id: UUID,
+        fileName: String,
+        duration: TimeInterval,
+        recordedAt: Date
+    ) throws(AppError) -> Recording {
+        let recording = Recording(
+            id: id,
+            meeting: meeting,
+            fileName: fileName,
+            duration: duration,
+            recordedAt: recordedAt,
+            fileSize: AudioFileStore.byteSize(fileName: fileName)
+        )
+        context.insert(recording)
+        if let failure = persist(context) {
+            recording.meeting = nil
+            context.delete(recording)
+            AudioFileStore.delete(fileName: fileName)
+            throw failure
+        }
+        return recording
+    }
+
     // MARK: - Attachments
 
     /// Records a document already copied into `AttachmentFileStore` as an

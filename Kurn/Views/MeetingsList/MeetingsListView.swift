@@ -43,6 +43,9 @@ struct MeetingsListView: View {
     @Query(sort: \SmartFolder.name) private var smartFolders: [SmartFolder]
 
     @State var showingSettings = false
+    /// "Import audio" from the list: the picked files go to the same sheet a
+    /// shared file does, which asks which meeting they belong to.
+    @State var showingAudioImporter = false
     @State private var pendingDelete: Meeting?
     /// Pushed meeting detail (item-based so cards have no disclosure chevron).
     @State private var selectedMeeting: Meeting?
@@ -327,6 +330,7 @@ struct MeetingsListView: View {
         .sheet(item: $shareItem) { item in
             ActivityView(items: item.urls)
         }
+        .listAudioImporter(isPresented: $showingAudioImporter) { saveError = $0 }
         .sheet(isPresented: $showingBulkExport) {
             MeetingBulkExportView(meetings: selectedMeetings)
         }

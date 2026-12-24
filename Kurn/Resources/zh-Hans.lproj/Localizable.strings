@@ -2145,3 +2145,12 @@
 "recorder.alert.paused.body" = "系统已停止麦克风。请打开 Kurn 继续录音。";
 "recorder.alert.saved.title" = "录音已保存";
 "recorder.alert.saved.body" = "系统即将挂起 Kurn，因此录音已保存。请打开 Kurn 添加新的片段。";
+
+"audio_import.action" = "导入音频";
+"audio_import.importing" = "正在导入音频…";
+"error.audio_import" = "无法导入音频：%@";
+"audio_import.error.unreadable" = "Kurn 无法将此文件作为音频读取。";
+"audio_import.error.too_short" = "此文件没有音频。";
+"audio_import.error.incomplete" = "音频未能完整转换。";
+"attach.new_meeting.audio" = "用此音频新建会议";
+"attach.done.message.audio" = "打开会议，在“音频”标签页中转写。";

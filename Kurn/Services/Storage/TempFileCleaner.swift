@@ -21,6 +21,8 @@ enum TempFileCleaner {
         "kurn_diar_",
         "kurn_chunk_",
         "kurn_compact_",
+        // Audio being converted by `MeetingAudioImporter`.
+        "kurn_import_",
         "kurn_enh_",
         // A recording being rebuilt from its capture journal
         // (`CaptureJournalRepair`), left behind if the rebuild was killed.

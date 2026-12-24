@@ -4696,6 +4696,21 @@ it has no moment on a timeline.
   `attachments` source and the sweep counts attachment rows), and
   `LibraryEraser` deletes the rows and `AttachmentFileStore.deleteAllAttachments`.
 
+### Imported audio
+
+Audio recorded elsewhere (Voice Memos, another recorder, a downloaded file) becomes an ordinary
+`Recording` segment, so playback, transcription and export need no special case. Three entry points:
+"Import audio" in a meeting's Audio tab and overflow menu (`MeetingAudioImportViewModel`), "Import audio"
+in the meetings list's options menu, and another app's share sheet (`public.audio` in
+`CFBundleDocumentTypes`); the last two go through `IncomingFileInbox` → `AttachToMeetingView`, which asks
+which meeting. `MeetingFileImporter` sends each file to the importer for its `ImportableFileKind` (audio →
+`MeetingAudioImporter`, PDF → `MeetingAttachmentImporter`) and owns the "new meeting, removed again when
+nothing went in" rule. `MeetingAudioImporter` converts with `SpeechAudioEncoder` (shared with
+`RecordingCompactor`; no DSP chain) into a `kurn_import_` temporary file, verifies and protects it, then
+moves it into the recordings directory and saves the row in one main-actor step, so the orphan sweep cannot
+adopt it in between. The source is never modified; `recordedAt` is its creation date. Anything Core Audio
+cannot read (Ogg/Opus voice notes, for one) is refused with `AppError.audioImportFailed`.
+
 ### Read aloud (text-to-speech)
 
 Summaries and generated documents can be read aloud from an
