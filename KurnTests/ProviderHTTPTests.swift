@@ -506,9 +506,9 @@ struct ProviderHTTPTests {
             with: MockURLProtocol.body(of: try #require(MockURLProtocol.lastRequest))) as? [String: Any]
         #expect(body?["max_tokens"] as? Int == 8_192)
 
-        // The clamp is the provider's; the options still hand it the full cap.
-        #expect(TextGenerationOptions
-            .knowledgeExtraction(for: .anthropic, modelOutputLimit: 128_000).maxOutputTokens == 32_768)
+        // Extraction is streamed there, so it is not held to that ceiling.
+        #expect(TextGenerationOptions.knowledgeExtraction(for: .anthropic, modelOutputLimit: 128_000).maxOutputTokens
+            == TextGenerationOptions.streamedKnowledgeExtractionOutputCap)
     }
 
     @Test func googleChatFoldsSystemIntoUserTurnAndReturnsText() async throws {

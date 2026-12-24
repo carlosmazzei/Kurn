@@ -14,7 +14,7 @@ import Testing
 
 extension ProviderHTTPTests {
 
-    private static let extraction = TextGenerationOptions(maxOutputTokens: 32_768, timeout: 600, requiresCompleteJSON: true)
+    private static let extraction = TextGenerationOptions.knowledgeExtraction(for: .anthropic, modelOutputLimit: 128_000)
 
     private func extract(_ events: [String], into sink: TokenUsageSink = TokenUsageSink()) async throws -> String {
         MockURLProtocol.enqueue([.success(status: 200, body: sseBody(events), headers: [:])])
@@ -42,7 +42,7 @@ extension ProviderHTTPTests {
         #expect(request.timeoutInterval == HTTPPolicy.streamingSummary.idleTimeout)
         let body = try JSONSerialization.jsonObject(with: MockURLProtocol.body(of: request)) as? [String: Any]
         #expect(body?["stream"] as? Bool == true)
-        #expect(body?["max_tokens"] as? Int == 32_768)
+        #expect(body?["max_tokens"] as? Int == 65_536)
     }
 
     @Test func anthropicExtractionStoppedAtMaxTokensIsTruncationAndStillCounted() async {
