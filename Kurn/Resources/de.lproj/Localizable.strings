@@ -1669,6 +1669,8 @@
 "knowledge.settings.auto_links" = "Gleichnamige Einträge automatisch verknüpfen";
 "knowledge.settings.auto_links_footer" = "Einträge mit exakt gleichem Namen und gleicher Art — oder einem Alias, das einer von ihnen bereits trägt — werden ohne Überprüfung über deine Meetings hinweg verknüpft; Personen werden nie automatisch verknüpft. Jede automatische Verknüpfung erscheint unter „Überprüfen“ und lässt sich rückgängig machen.";
 "knowledge.settings.provider" = "Verarbeitungsanbieter";
+"knowledge.settings.same_model" = "Gleiches Modell wie Zusammenfassungen und Chat";
+"knowledge.settings.model_detail" = "Das Lesen der Besprechungen verursacht den größten Teil der Kosten von Wissen. Ein kleineres Modell kostet weniger, findet aber möglicherweise weniger Fakten. Fragen antwortet weiterhin mit dem Modell für Zusammenfassungen und Chat.";
 "knowledge.settings.unavailable" = "Die lokale Verarbeitung ist nicht verfügbar";
 "knowledge.settings.use_local" = "Lokale Verarbeitung verwenden";
 "knowledge.settings.cloud_title" = "Wissen in der Cloud kompilieren?";

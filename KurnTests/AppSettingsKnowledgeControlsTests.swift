@@ -47,6 +47,36 @@ struct AppSettingsKnowledgeControlsTests {
         #expect(throws: KnowledgeControlsError.staleControls) { try settings.saveKnowledgeControls(original) }
     }
 
+    @Test func knowledgeFollowsTheSummaryModelUntilItHasItsOwn() throws {
+        let defaults = try #require(UserDefaults(suiteName: "knowledge-model-\(UUID())"))
+        let settings = AppSettings(defaults: defaults)
+        settings.setSummaryModel("large", for: .anthropic)
+        #expect(settings.knowledgeModel(for: .anthropic) == "large" && !settings.hasOwnKnowledgeModel(for: .anthropic))
+
+        settings.setKnowledgeModel("small", for: .anthropic)
+        settings.setSummaryModel("larger", for: .anthropic)
+        let restored = AppSettings(defaults: defaults)
+        #expect(restored.knowledgeModel(for: .anthropic) == "small" && restored.hasOwnKnowledgeModel(for: .anthropic))
+        #expect(restored.summaryModel(for: .anthropic) == "larger")
+        #expect(!restored.hasOwnKnowledgeModel(for: .openAI))
+
+        restored.setKnowledgeModel("", for: .anthropic)
+        #expect(restored.knowledgeModel(for: .anthropic) == "larger" && !restored.hasOwnKnowledgeModel(for: .anthropic))
+    }
+
+    @Test func resettingOrRemovingTheProviderForgetsTheKnowledgeModel() throws {
+        let settings = MeetingFixtures.isolatedSettings()
+        settings.setKnowledgeModel("small", for: .anthropic)
+        try settings.resetKnowledgeControls()
+        #expect(!settings.hasOwnKnowledgeModel(for: .anthropic))
+
+        let custom = AIProvider.custom(displayName: "Example", kind: .openAICompatible, baseURLString: "https://example.com/v1")
+        settings.addProvider(custom)
+        settings.setKnowledgeModel("small", for: custom)
+        settings.removeProvider(custom)
+        #expect(!settings.hasOwnKnowledgeModel(for: custom))
+    }
+
     @Test func editsAreObservableForLiveScopeAndPublicationInvalidation() throws {
         let settings = MeetingFixtures.isolatedSettings()
         let changed = KnowledgeControlsObservation()

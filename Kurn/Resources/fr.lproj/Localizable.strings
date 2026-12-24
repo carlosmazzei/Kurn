@@ -1669,6 +1669,8 @@
 "knowledge.settings.auto_links" = "Lier automatiquement les entrées du même nom";
 "knowledge.settings.auto_links_footer" = "Les entrées portant exactement le même nom et le même type dans vos réunions — ou un alias que l'une d'elles porte déjà — sont liées sans révision ; les personnes ne sont jamais liées automatiquement. Chaque lien automatique figure dans Révision et peut être annulé.";
 "knowledge.settings.provider" = "Fournisseur de traitement";
+"knowledge.settings.same_model" = "Même modèle que les résumés et le chat";
+"knowledge.settings.model_detail" = "La lecture des réunions représente l’essentiel du coût de Connaissances. Un modèle plus petit coûte moins cher, mais peut trouver moins de faits. Demander répond toujours avec le modèle des résumés et du chat.";
 "knowledge.settings.unavailable" = "Le traitement local est indisponible";
 "knowledge.settings.use_local" = "Utiliser le traitement local";
 "knowledge.settings.cloud_title" = "Compiler les Connaissances dans le cloud ?";

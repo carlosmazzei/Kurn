@@ -306,7 +306,7 @@ struct MeetingKnowledgeView: View {
     /// Same provider·model nudge the Summary empty state shows, for the Knowledge provider.
     private var knowledgeModelNudge: String? {
         guard let provider = settings.knowledgeProvider else { return nil }
-        return MeetingGenerateEmptyState.modelNudge(provider: provider, model: settings.summaryModel(for: provider))
+        return MeetingGenerateEmptyState.modelNudge(provider: provider, model: settings.knowledgeModel(for: provider))
     }
 
     /// True while a tab-initiated compile is anywhere before the worker —
@@ -318,7 +318,7 @@ struct MeetingKnowledgeView: View {
     private var pendingProgress: KnowledgeCompilationProgress {
         KnowledgeCompilationProgress(startedAt: updateStartedAt,
                                      providerLabel: settings.knowledgeProvider?.displayName ?? "",
-                                     modelLabel: settings.knowledgeProvider.map { settings.summaryModel(for: $0) } ?? "")
+                                     modelLabel: settings.knowledgeProvider.map { settings.knowledgeModel(for: $0) } ?? "")
     }
 
     private func updateKnowledge() {
