@@ -188,7 +188,10 @@ requests never carry it.
 
 `NativeHarness.cachingPrompts(key:)` keys every normal and wrap-up request (`AgentTurnRequest.promptCacheKey`,
 never a summary): Anthropic gets `cache_control` breakpoints at the end of the system prompt and of the
-newest message, OpenAI Responses a `prompt_cache_key`; other formats, and unkeyed requests, are unchanged.
+newest message. With `stableSystemPrefix:`, Anthropic also marks that prefix as a separate system block,
+keeping the first two blocks intact when wrap-up appends its own unmarked block. OpenAI Responses gets a
+`prompt_cache_key`; other formats, and unkeyed requests, are unchanged. Request and summary completion
+diagnostics include cache read and write counts when the provider reports them, including zero.
 
 ## Diagnostics and privacy
 

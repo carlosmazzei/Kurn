@@ -22,7 +22,8 @@ public enum AgentWireFormat: Sendable, CaseIterable {
         let cacheKey = summary ? nil : request.promptCacheKey
         var projection = AgentReplayProjection(format: self, model: model)
         let request = AgentTurnRequest(systemPrompt: request.systemPrompt, messages: projection.messages(request.messages),
-            tools: request.tools, maxOutputTokens: request.maxOutputTokens, allowsToolCalls: request.allowsToolCalls)
+            tools: request.tools, maxOutputTokens: request.maxOutputTokens, allowsToolCalls: request.allowsToolCalls,
+            systemPromptBlocks: request.systemPromptBlocks)
         let body: JSONValue
         switch self {
         case .anthropic: body = anthropicBody(request, model: model, reasoning: level, cached: cacheKey != nil)
@@ -110,7 +111,12 @@ public enum AgentWireFormat: Sendable, CaseIterable {
         if let budget = reasoning?.thinkingBudget(maxOutputTokens: request.maxOutputTokens) {
             body["thinking"] = .object(["type": .string("enabled"), "budget_tokens": .number(Double(budget))])
         }
-        if cached { Self.markAnthropicCacheBreakpoints(&body) }
+        if cached {
+            if let blocks = request.systemPromptBlocks, !blocks.isEmpty, blocks.joined() == request.systemPrompt {
+                body["system"] = .array(blocks.map { .object(["type": .string("text"), "text": .string($0)]) })
+            }
+            Self.markAnthropicCacheBreakpoints(&body)
+        }
         return .object(body)
     }
 
