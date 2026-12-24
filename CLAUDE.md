@@ -4662,8 +4662,8 @@ A meeting can carry PDFs as reference material for its summaries
 `MeetingPhoto`, an attachment belongs to the meeting rather than a recording:
 it has no moment on a timeline.
 
-- **Two entry points, one importer.** "Add PDF" in the Recordings tab (and the
-  overflow menu) opens a `.fileImporter`; a PDF shared from another app arrives
+- **Two entry points, one importer.** "Add PDF" in the Audio tab's attachments
+  section opens a `.fileImporter`; a PDF shared from another app arrives
   through `CFBundleDocumentTypes` (PDF, `LSHandlerRank` Alternate,
   `LSSupportsOpeningDocumentsInPlace` **false**, so iOS copies it into
   `Documents/Inbox/`) and `onOpenURL` → `IncomingFileInbox`, which
