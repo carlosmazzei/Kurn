@@ -524,6 +524,9 @@ screen, iPad and VoiceOver.
 download phase, percentage and Cancel visible there. The previously active profile stays selected
 until all required models and settings are ready. Simulator tests used controlled downloads to verify
 that cancelling either model restores the previous selections and shows the result in Simple.
+A walkthrough found the Knowledge scope without scrolling and export one swipe down. A fresh install now
+reads as the Basic preset, which is what it runs while the neural diarizer was never allowed, and the
+library status row is left out while there is nothing to read. Check both on iPad and with VoiceOver.
 
 After PR 7, land each approved flow independently where possible. PR 11 uses the feedback behavior from PR 5,
 and PR 12 relies on the cancellation tests in PR 6a. Apply U1.6 wording in all seven locales and U2–U4 checks

@@ -86,6 +86,22 @@ final class KnowledgeSettingsUITests: XCTestCase {
         wait(for: [done], timeout: 15)
     }
 
+    func testKnowledgeSettingsLeavesOutTheLibraryStatusWhileKnowledgeIsOff() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += ["UI-Testing-Screenshots", "UI-Testing-DisableAnimations",
+            "-settings.knowledgeEnabled", "NO", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let settings = app.buttons["nav.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10)); settings.tap()
+        let knowledge = app.buttons["settings.link.knowledge"]
+        XCTAssertTrue(knowledge.waitForExistence(timeout: 10)); knowledge.tap()
+        let update = app.buttons["knowledge.settings.library.update"]
+        for _ in 0..<8 where !update.exists { app.swipeUp() }
+        XCTAssertTrue(update.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.staticTexts["knowledge.settings.library.status"].exists)
+    }
+
     func testKnowledgeSettingsExclusionsRemoveSourcesFromTheKnowledgePicker() throws {
         continueAfterFailure = false
         let app = launch()

@@ -51,9 +51,15 @@ extension TranscriptionPipelineChoice {
 }
 
 extension TranscriptionPreset {
-    /// The preset matching the current configuration, if any.
+    /// The preset matching what a transcription would run now, if any. A
+    /// diarizer whose model was never allowed is replaced by the heuristic at
+    /// run time, so it is compared that way: otherwise a fresh install, which
+    /// runs the Basic pipeline, would read as hand-tuned.
     @MainActor
     static func current(settings: AppSettings) -> TranscriptionPreset? {
-        matching(TranscriptionPipelineChoice(settings: settings), language: settings.defaultLanguage)
+        var choice = TranscriptionPipelineChoice(settings: settings)
+        choice.diarization = settings.pipelineConfiguration.effectiveDiarization
+        if choice.diarization != .fluidAudio { choice.diarizationModel = nil }
+        return matching(choice, language: settings.defaultLanguage)
     }
 }
