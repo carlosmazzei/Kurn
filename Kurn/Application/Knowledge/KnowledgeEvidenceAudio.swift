@@ -3,9 +3,14 @@ import Foundation
 @MainActor
 protocol KnowledgeEvidenceAudio: AnyObject {
     var isPlaying: Bool { get }
+    var currentTime: TimeInterval { get }
+    var duration: TimeInterval { get }
+    var playbackRate: Float { get }
+    func cycleRate()
     func load(fileName: String, title: String?, subtitle: String?, enhanced: Bool) async throws
     func seek(to time: TimeInterval)
     func play()
+    func pause()
     func stop()
 }
 
@@ -17,6 +22,10 @@ final class KnowledgeEvidenceAudioPlayer: KnowledgeEvidenceAudio {
     private let backend: any KnowledgeEvidenceAudio
     private var ownsSession = false
     var isPlaying: Bool { ownsSession && backend.isPlaying }
+    var currentTime: TimeInterval { ownsSession ? backend.currentTime : 0 }
+    var duration: TimeInterval { ownsSession ? backend.duration : 0 }
+    var playbackRate: Float { backend.playbackRate }
+    func cycleRate() { backend.cycleRate() }
 
     init(backend: (any KnowledgeEvidenceAudio)? = nil) {
         self.backend = backend ?? KnowledgeEvidenceAudioTransport()
@@ -33,6 +42,7 @@ final class KnowledgeEvidenceAudioPlayer: KnowledgeEvidenceAudio {
 
     func seek(to time: TimeInterval) { if ownsSession { backend.seek(to: time) } }
     func play() { if ownsSession { backend.play() } }
+    func pause() { if ownsSession { backend.pause() } }
     func stop() {
         guard ownsSession else { return }
         ownsSession = false
@@ -44,6 +54,10 @@ final class KnowledgeEvidenceAudioPlayer: KnowledgeEvidenceAudio {
 private final class KnowledgeEvidenceAudioTransport: KnowledgeEvidenceAudio {
     private let player = AudioPlayerService()
     var isPlaying: Bool { player.isPlaying }
+    var currentTime: TimeInterval { player.currentTime }
+    var duration: TimeInterval { player.duration }
+    var playbackRate: Float { player.playbackRate }
+    func cycleRate() { player.cycleRate() }
 
     func load(fileName: String, title: String?, subtitle: String?, enhanced: Bool) async throws {
         try await player.load(fileName: fileName, title: title, subtitle: subtitle, enhanced: enhanced, activateTransport: false)
@@ -51,5 +65,6 @@ private final class KnowledgeEvidenceAudioTransport: KnowledgeEvidenceAudio {
 
     func seek(to time: TimeInterval) { player.seek(to: time) }
     func play() { player.play() }
+    func pause() { player.pause() }
     func stop() { player.stop() }
 }

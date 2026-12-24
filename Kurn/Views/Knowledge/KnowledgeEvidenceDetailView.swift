@@ -5,7 +5,13 @@ struct KnowledgeEvidenceDetailView: View {
     let source: KnowledgeEvidenceRead
     var isPlaying: Bool = false
     var isLoadingAudio: Bool = false
-    var onPlay: (() -> Void)?
+    var currentTime: TimeInterval = 0
+    var duration: TimeInterval = 0
+    var playbackRate: Float = 1
+    var onSeek: (TimeInterval) -> Void = { _ in }
+    var onSkip: (TimeInterval) -> Void = { _ in }
+    var onCycleRate: () -> Void = {}
+    let onPlay: () -> Void
 
     /// When the meeting was recorded and where in it the passage sits.
     private var range: String {
@@ -49,42 +55,18 @@ struct KnowledgeEvidenceDetailView: View {
         .knowledgeReadingSurface()
     }
 
-    /// The passage's audio: an ink play/pause circle beside its m:ss range.
+    /// The recordings' own player, over the cited recording: the passage's m:ss
+    /// range above it, and no enhanced voice or close button.
     private var playerCard: some View {
-        HStack(spacing: 14) {
-            if let onPlay {
-                Button(action: onPlay) {
-                    ZStack {
-                        if isLoadingAudio {
-                            ProgressView().controlSize(.small).tint(Theme.onInk)
-                        } else {
-                            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                                .font(Theme.bodyEmphasized)
-                                .foregroundStyle(Theme.onInk)
-                        }
-                    }
-                    .frame(width: 46, height: 46)
-                    .background(Theme.ink, in: Circle())
-                }
-                .buttonStyle(.plain)
-                .disabled(isLoadingAudio)
-                .accessibilityLabel(KnowledgeBrowserCopy.text(isPlaying ? "stop" : "play"))
-                .accessibilityIdentifier("knowledge.browser.play")
-            } else {
-                Image(systemName: "play.fill")
-                    .font(Theme.bodyEmphasized)
-                    .foregroundStyle(Theme.onInk)
-                    .frame(width: 46, height: 46)
-                    .background(Theme.ink, in: Circle())
-                    .accessibilityHidden(true)
-            }
-            Capsule().fill(Theme.fill).frame(height: 4)
-                .overlay(alignment: .leading) {
-                    Capsule().fill(Theme.ink).frame(width: 4, height: 4).accessibilityHidden(true)
-                }
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: range)
                 .font(Theme.footnote.monospacedDigit()).foregroundStyle(Theme.textSecondary)
+            SegmentPlaybackScrubber(
+                currentTime: currentTime, duration: duration, isPlaying: isPlaying, playbackRate: playbackRate,
+                isLoading: isLoadingAudio,
+                positionIdentifier: "knowledge.browser.position", playIdentifier: "knowledge.browser.play",
+                onSeek: onSeek, onSkip: onSkip, onTogglePlay: onPlay, onCycleRate: onCycleRate
+            )
         }
         .padding(14)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
