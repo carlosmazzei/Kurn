@@ -12,10 +12,15 @@ struct KnowledgeBrowserViewModelTests {
         var plays = 0
         var stops = 0
         var position: TimeInterval?
+        var currentTime: TimeInterval = 0
+        var duration: TimeInterval = 0
+        var playbackRate: Float = 1
+        func cycleRate() { playbackRate = 1.5 }
         var onLoad: (() -> Void)?
         func load(fileName: String, title: String?, subtitle: String?, enhanced: Bool) async throws { loads += 1; onLoad?() }
-        func seek(to time: TimeInterval) { position = time }
+        func seek(to time: TimeInterval) { position = time; currentTime = time }
         func play() { plays += 1; isPlaying = true }
+        func pause() { isPlaying = false }
         func stop() { stops += 1; isPlaying = false }
     }
 
@@ -104,6 +109,25 @@ struct KnowledgeBrowserViewModelTests {
         #expect(audio.position == 12.345)
         model.invalidate()
         #expect(!audio.isPlaying && model.state == .idle)
+    }
+
+    @Test func aPausedPassageResumesWhereTheSliderLeftIt() async throws {
+        let read = try fixture(), selected = try selection(read)
+        let audio = Audio()
+        let model = KnowledgeBrowserViewModel(audio: audio)
+        await model.load(meetingIDs: read.meetingIDs, selection: selected, isEnabled: { true }, reader: { read })
+        await model.playEvidence(isEnabled: { true }, reader: { read })
+        model.seekAudio(to: 10)
+        model.skipAudio(by: 4)
+        model.cycleRate()
+        #expect(model.playbackRate == 1.5)
+        model.pauseAudio()
+        #expect(!model.isPlaying)
+        #expect(model.currentTime == 14)
+        audio.position = nil
+        await model.playEvidence(isEnabled: { true }, reader: { read })
+        #expect(audio.position == 14)
+        #expect(model.isPlaying)
     }
 
     @Test func revocationDuringAudioSetupPreventsPlaybackAndClearsContent() async throws {

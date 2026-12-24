@@ -3610,7 +3610,8 @@ publish/repair projections nor acknowledge the outbox. No new schema is needed.
 selection, clears on reload and ignores invalidated/cancelled/superseded reads.
 Store saves are invalidation signals only, debounced before refetch. Route
 changes, closing the reader, feature revocation and scene deactivation stop
-playback and clear content; returning active revalidates. Audio is explicit,
+playback and clear content; returning active revalidates. Audio is explicit: the evidence card pauses
+and resumes, and it is the recordings' own player (slider, ±15 s, speed; no enhanced voice). It is
 recording-relative, and checked against fresh evidence before setup and again
 after asynchronous player loading. Pending setup cannot resurrect revoked audio
 or overlap a newer setup. Setup defers remote transport registration until

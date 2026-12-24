@@ -256,8 +256,13 @@ struct KnowledgeBrowserView: View {
         if let source = read.selectedEvidence {
             switch route {
             case .evidence:
-                KnowledgeEvidenceDetailView(source: source, isPlaying: model.isPlaying, isLoadingAudio: model.isLoadingAudio) {
-                    if model.isPlaying { model.stopAudio() } else { playRequest += 1 }
+                KnowledgeEvidenceDetailView(
+                    source: source, isPlaying: model.isPlaying, isLoadingAudio: model.isLoadingAudio,
+                    currentTime: model.currentTime, duration: model.duration, playbackRate: model.playbackRate,
+                    onSeek: { model.seekAudio(to: $0) }, onSkip: { model.skipAudio(by: $0) },
+                    onCycleRate: { model.cycleRate() }
+                ) {
+                    if model.isPlaying { model.pauseAudio() } else { playRequest += 1 }
                 }
             default:
                 KnowledgeSourceTranscriptView(source: source, isPlaying: model.isPlaying, isLoadingAudio: model.isLoadingAudio) {

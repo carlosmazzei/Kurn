@@ -1,23 +1,28 @@
 import SwiftUI
 
-/// The loaded recording's player card content: elapsed/remaining times, the
-/// scrub slider, and one transport row (speed, ±15 s, play/pause, enhanced
-/// voice). Lives on the Audio tab directly under the Recordings section;
-/// playback logic stays in `AudioPlayerService` — this only renders it.
+/// The player card content: elapsed/remaining times, the scrub slider, and one
+/// transport row (speed, ±15 s, play/pause, enhanced voice). Used by the Audio
+/// tab and by a Knowledge citation; the voice chip and the close button show
+/// only when their action is given. Playback logic stays with the owner — this
+/// only renders it.
 struct SegmentPlaybackScrubber: View {
     let currentTime: TimeInterval
     let duration: TimeInterval
     let isPlaying: Bool
     let playbackRate: Float
-    let isEnhanced: Bool
-    let enhancementProgress: Double?
+    var isEnhanced: Bool = false
+    var enhancementProgress: Double?
+    /// A first Play is still loading the file.
+    var isLoading: Bool = false
+    var positionIdentifier = "detail.player.position"
+    var playIdentifier = "detail.player.play"
     let onSeek: (TimeInterval) -> Void
     let onSkip: (TimeInterval) -> Void
     let onTogglePlay: () -> Void
     let onCycleRate: () -> Void
-    let onToggleEnhancement: () -> Void
+    var onToggleEnhancement: (() -> Void)?
     /// Closes the player: the owner stops playback and drops the card.
-    let onClose: () -> Void
+    var onClose: (() -> Void)?
 
     private var layout: PlaybackScrubberLayout {
         PlaybackScrubberLayout(currentTime: currentTime, duration: duration)
@@ -38,16 +43,18 @@ struct SegmentPlaybackScrubber: View {
                 Text(boundedCurrentTime.clockDisplay)
                 Spacer(minLength: 8)
                 Text("-\(remainingTime.clockDisplay)")
-                Button(action: onClose) {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(.title3))
-                        .foregroundStyle(Theme.textTertiary)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
+                if let onClose {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(.title3))
+                            .foregroundStyle(Theme.textTertiary)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(NSLocalizedString("detail.close_player", comment: "Close player"))
+                    .accessibilityIdentifier("detail.player.close")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(NSLocalizedString("detail.close_player", comment: "Close player"))
-                .accessibilityIdentifier("detail.player.close")
             }
             .font(Theme.footnote)
             .monospacedDigit()
@@ -68,7 +75,7 @@ struct SegmentPlaybackScrubber: View {
             // below keeps this reachable but doesn't supply them on its own.
             .accessibilityLabel(NSLocalizedString("detail.playback_position", comment: "Playback position"))
             .accessibilityValue("\(boundedCurrentTime.clockDisplay) / \(playableDuration.clockDisplay)")
-            .accessibilityIdentifier("detail.player.position")
+            .accessibilityIdentifier(positionIdentifier)
 
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) {
@@ -80,7 +87,7 @@ struct SegmentPlaybackScrubber: View {
                     skipButton(interval: AudioPlayerService.skipInterval,
                                icon: "goforward.15",
                                label: NSLocalizedString("detail.skip_forward", comment: "Skip forward 15 seconds"))
-                    voiceChip
+                    if onToggleEnhancement != nil { voiceChip }
                 }
                 VStack(spacing: 8) {
                     HStack(spacing: 12) {
@@ -94,7 +101,7 @@ struct SegmentPlaybackScrubber: View {
                     }
                     HStack(spacing: 12) {
                         rateChip
-                        voiceChip
+                        if onToggleEnhancement != nil { voiceChip }
                     }
                 }
             }
@@ -138,14 +145,21 @@ struct SegmentPlaybackScrubber: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(playableDuration <= 0)
         .accessibilityLabel(label)
     }
 
     private var togglePlayButton: some View {
         Button(action: onTogglePlay) {
-            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                .font(.system(.title3, weight: .semibold))
-                .foregroundStyle(Theme.onInk)
+            Group {
+                if isLoading {
+                    ProgressView().controlSize(.small).tint(Theme.onInk)
+                } else {
+                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(.title3, weight: .semibold))
+                        .foregroundStyle(Theme.onInk)
+                }
+            }
                 .frame(width: 46, height: 46)
                 .background(Theme.ink, in: Circle())
                 .contentShape(Rectangle())
@@ -154,12 +168,14 @@ struct SegmentPlaybackScrubber: View {
         .accessibilityLabel(isPlaying
             ? NSLocalizedString("detail.pause_recording", comment: "Pause recording")
             : NSLocalizedString("detail.play_recording", comment: "Play recording"))
+        .accessibilityIdentifier(playIdentifier)
+        .disabled(isLoading)
     }
 
     /// The "Voice" chip: enhanced audio when a rendered copy exists, ink-filled
     /// while it is on.
     private var voiceChip: some View {
-        Button(action: onToggleEnhancement) {
+        Button { onToggleEnhancement?() } label: {
             HStack(spacing: 5) {
                 if isEnhancing {
                     ProgressView()

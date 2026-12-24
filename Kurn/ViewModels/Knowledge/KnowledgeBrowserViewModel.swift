@@ -13,6 +13,11 @@ final class KnowledgeBrowserViewModel {
     init(audio: any KnowledgeEvidenceAudio = KnowledgeEvidenceAudioPlayer()) { self.audio = audio }
 
     var isPlaying: Bool { audio.isPlaying }
+    /// Zero until the cited recording has been loaded by a first Play.
+    var currentTime: TimeInterval { audio.currentTime }
+    var duration: TimeInterval { audio.duration }
+    var playbackRate: Float { audio.playbackRate }
+    func cycleRate() { audio.cycleRate() }
 
     func invalidate() {
         requestID = UUID()
@@ -51,6 +56,9 @@ final class KnowledgeBrowserViewModel {
         isLoadingAudio = true
         defer { isLoadingAudio = false }
         let request = requestID
+        // A paused passage resumes where it was. Loading resets the player, so
+        // the position is read before the recording is authorized again.
+        let resume = audio.currentTime
         do {
             let before = try await reader()
             guard requestID == request, !Task.isCancelled, isEnabled(), before.meetingIDs == read.meetingIDs,
@@ -61,7 +69,7 @@ final class KnowledgeBrowserViewModel {
             let after = try await reader()
             guard requestID == request, !Task.isCancelled, isEnabled(), after.meetingIDs == read.meetingIDs,
                   after.selectedEvidence == source else { refusePlayback(request: request); return }
-            audio.seek(to: Double(source.evidence.startMs) / 1_000)
+            audio.seek(to: resume > 0 ? resume : Double(source.evidence.startMs) / 1_000)
             audio.play()
         } catch {
             audio.stop()
@@ -70,6 +78,11 @@ final class KnowledgeBrowserViewModel {
     }
 
     func stopAudio() { audio.stop() }
+    func pauseAudio() { audio.pause() }
+    /// Moves within the recording already authorized and loaded; a reload,
+    /// route change or revocation stops it and zeroes the duration.
+    func seekAudio(to time: TimeInterval) { audio.seek(to: time) }
+    func skipAudio(by interval: TimeInterval) { audio.seek(to: audio.currentTime + interval) }
 
     private func refusePlayback(request: UUID) {
         audio.stop()
