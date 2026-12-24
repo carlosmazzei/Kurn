@@ -28,9 +28,12 @@ struct KnowledgeLibraryStatusSection: View {
 
     var body: some View {
         Section {
-            HStack {
-                Text(verbatim: statusText).accessibilityIdentifier("knowledge.settings.library.status")
-                if phase == .loading || phase == .updating { Spacer(); ProgressView() }
+            // Nothing is read while Knowledge is off or no meeting is allowed, so there is no status to show.
+            if phase != .idle {
+                HStack {
+                    Text(verbatim: statusText).accessibilityIdentifier("knowledge.settings.library.status")
+                    if phase == .loading || phase == .updating { Spacer(); ProgressView() }
+                }
             }
             Button { Task { await update() } } label: {
                 Label(NSLocalizedString("knowledge.settings.library.update", comment: "Update library pages"),

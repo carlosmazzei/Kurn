@@ -199,8 +199,16 @@ final class SettingsFlowUITests: FlowUITestCase {
         XCTAssertFalse(onDevice.isSelected)
     }
 
-    func testDecliningAModelDownloadKeepsTheCurrentEngine() {
+    /// A fresh install runs the Basic preset, so the screen opens in Simple.
+    private func openAdvancedTranscription() {
         openSettingsScreen("settings.link.transcription")
+        let advanced = app.buttons["Advanced"]
+        XCTAssertTrue(advanced.waitForExistence(timeout: 10))
+        advanced.tap()
+    }
+
+    func testDecliningAModelDownloadKeepsTheCurrentEngine() {
+        openAdvancedTranscription()
 
         let picker = anyElement("settings.transcription.engine")
         XCTAssertTrue(picker.waitForExistence(timeout: 10))
@@ -223,7 +231,7 @@ final class SettingsFlowUITests: FlowUITestCase {
     }
 
     func testDecliningNemotronDiarizationKeepsPyannoteDefaults() throws {
-        openSettingsScreen("settings.link.transcription")
+        openAdvancedTranscription()
 
         let picker = anyElement("settings.fluid_audio.diarization_model")
         XCTAssertTrue(scrollUntilExists(picker), "The default FluidAudio diarization model picker is missing")
