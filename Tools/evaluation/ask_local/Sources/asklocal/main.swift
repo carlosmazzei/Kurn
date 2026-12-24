@@ -44,12 +44,12 @@ case "extract": // corpus fixture model records -> completion requests, then how
     } catch {
         try write(.object(["failure": .string("\(error)")]))
     }
-case "ask": // corpus question variant summaries model [extraction records] -> model requests, then the outcome
+case "ask": // corpus question variant summaries model [extraction records, their model] -> model requests, then the outcome
     let item = question(arguments[3])
     do {
         var held = try fixture(item.fixture)
         if arguments[4] == "extracted_plus_sources" {
-            held.extracted = try await extracted(held, model: arguments[6], records: arguments[7], isReplayOnly: true)
+            held.extracted = try await extracted(held, model: arguments[8], records: arguments[7], isReplayOnly: true)
         }
         let made = try await setup(held, variant: arguments[4], summaries: load(arguments[5]))
         try write(.object(["outcome": try await ask(item, made, model: arguments[6])]))

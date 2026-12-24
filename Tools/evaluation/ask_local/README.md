@@ -21,6 +21,7 @@ change to a tool or a prompt, run `sync.py` and `swift build` again, copy only `
 golden claims: `KnowledgeExtractionService` compiles each meeting in recording order (one paid completion or more a meeting),
 offered the entities of the earlier ones and linked by the automatic rules. `extractions/` keeps every result, and
 `extraction.json` says how much of the golden claims was found, by predicate.
+`--extractor` names another model for the extraction than the one that answers.
 
 ## How it is put together
 
