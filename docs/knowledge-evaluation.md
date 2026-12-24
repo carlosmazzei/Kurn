@@ -20,6 +20,32 @@ Add a run here when it changes a decision; a partial or failed dispatch is not w
 produced by a different generator version (`GENERATOR_VERSION` in the corpus ID) or a different judge
 are not comparable and say so.
 
+## 2026-12-24 — A smaller model for the extraction, once its reply is streamed (local run)
+
+The entry below found `claude-haiku-5-5` unusable for extraction because its replies were cut at 16,384 tokens. The app now streams the
+extraction on Anthropic with up to 65,536. Same 32 long meetings and 100 questions, one run each; `claude-sonnet-5-5` answers and
+`claude-opus-5-6` judges in every row.
+
+| Extraction by | Golden claims found, of 288 | Meetings lost | Replies cut | Repairs | Cost |
+| --- | --- | --- | --- | --- | --- |
+| `claude-haiku-5-5`, 16k | 5 | 31 | 63 of 87 | | |
+| `claude-haiku-5-5`, 32k | 212 (74%) | 4 | 16 of 96 | 11 | $1.67 |
+| `claude-haiku-5-5`, 64k | 241 (84%) | 3 | 0 of 81 | 17 | $1.23 |
+| `claude-sonnet-5-5` | 274 (95%) | 0 | 0 of 67 | 2 | $10.30 |
+
+| Answers | Correct | Correct and cited | Tool calls | Input tokens | Cost of the answers |
+| --- | --- | --- | --- | --- | --- |
+| `sources` | 94 | 79 | 3.1 | 29,733 | $4.33 |
+| over Haiku's extraction | 98 | 87 | 2.1 | 25,976 | $4.05 |
+| over Sonnet's extraction | 98 | 91 | 2.0 | 24,996 | $4.32 |
+
+**What it says.** Extraction at an eighth of the price, $0.04 a meeting instead of $0.32, and no fewer right answers. Right with a leading
+citation, Haiku's extraction is 0 v 4 against Sonnet's (p = 0.13) and 11 v 3 against `sources` (p = 0.06): neither is established by one
+run. What is left to fix is the three lost meetings: a citation that did not match the transcript, or an invalid shape, twice in a row.
+
+**Limits.** Sonnet's row was measured under the 16k limit, which it never reached. The longest reply had 45,565 tokens, thinking included,
+and the slowest took 157 seconds of the 900 allowed.
+
 ## 2026-12-24 — The same questions over what the app really extracts (local run)
 
 The 100 questions over the eight long series again, with `KnowledgeExtractionService` compiling the 32 meetings (`claude-sonnet-5-5`)
@@ -44,7 +70,7 @@ refusing the pass, which is a separate change from this entry's code.
 **Thinking matters to extraction.** The app sends no thinking setting, so the model thinks at the API's default effort. A first run of
 this entry had thinking off by mistake: with the same shape repair it found 221 of 288, and it answered 98 and 89 of 100.
 
-**A smaller model is not worth it yet.** `claude-haiku-5-5` under the app's 16,384-token output limit, which thinking counts toward: at its
+**A smaller model was not usable yet** (it is since the entry above). `claude-haiku-5-5` under the app's 16,384-token output limit, which thinking counts toward: at its
 default effort 31 of the 32 meetings failed on cut replies (5 of 288 claims found); at low effort 10 failed (157 of 288).
 
 ## 2026-12-24 — Knowledge that arrives with the transcript search (local run)
