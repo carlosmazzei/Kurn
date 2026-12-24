@@ -29,12 +29,21 @@ struct TextRequestBodiesTests {
 
     @Test func anthropicChatLeavesSystemTurnsToTheTopLevelField() {
         let body = AnthropicTextRequest.chat(model: "claude", maxOutputTokens: 40_000, requiresCompleteJSON: false,
-                                             systemPrompt: "system", turns: turns)
+                                             systemPrompt: "system", turns: turns, stream: false)
         #expect(body["model"] as? String == "claude")
         #expect(body["max_tokens"] as? Int == AnthropicTextRequest.nonStreamingMaxOutputTokens)
+        #expect(body["stream"] == nil)
         #expect(body["system"] as? String == "system")
         let roles = (body["messages"] as? [[String: String]] ?? []).map { $0["role"] ?? "" }
         #expect(roles == ["user", "assistant", "user"])
+    }
+
+    @Test func aStreamedAnthropicChatKeepsItsWholeBudget() {
+        let body = AnthropicTextRequest.chat(model: "claude", maxOutputTokens: 32_768, requiresCompleteJSON: true,
+                                             systemPrompt: "system", turns: turns, stream: true)
+        #expect(body["max_tokens"] as? Int == 32_768)
+        #expect(body["stream"] as? Bool == true)
+        #expect((body["system"] as? [[String: Any]])?.first?["text"] as? String == "system")
     }
 
     @Test func anthropicCachesTheExtractionSystemPromptOnly() {
