@@ -62,6 +62,19 @@ enum UITestLaunchOptions {
         return suite
     }
 
+    /// The app's settings for a UI test launch. The Ask review needs a provider
+    /// that can chat, so it gets a fake key held in memory and the on-request
+    /// grant: the real Keychain is untouched, and `ProviderFactory` reads only
+    /// that one, so nothing can be sent with the fake key.
+    @MainActor
+    static func makeSettings(arguments: [String] = ProcessInfo.processInfo.arguments) -> AppSettings {
+        let defaults = settingsDefaults(arguments: arguments)
+        guard arguments.contains("UI-Testing-AskReview") else { return AppSettings(defaults: defaults) }
+        let settings = AppSettings(defaults: defaults, credentials: CredentialStore(keychain: AskReviewKeychain()))
+        settings.chooseChatProvider(.anthropic)
+        return settings
+    }
+
     @MainActor
     static func modelDownloads(arguments: [String] = ProcessInfo.processInfo.arguments) -> ModelDownloadController? {
         guard arguments.contains("UI-Testing-PresetDownloads") else { return nil }
@@ -76,5 +89,12 @@ enum UITestLaunchOptions {
             isFluidAudioDiarizationInstalled: { _ in false }
         )
     }
+}
+
+/// Answers every account with the same fake key and stores nothing.
+private final class AskReviewKeychain: KeychainAccessing {
+    func get(_ account: String) -> KeychainReadOutcome { .found("ui-testing-fake-key") }
+    func set(_ value: String, for account: String) -> KeychainWriteOutcome { .success }
+    func delete(_ account: String) -> KeychainWriteOutcome { .success }
 }
 #endif
