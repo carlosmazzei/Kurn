@@ -14,7 +14,8 @@ python3 ../ask_report.py /tmp/ask/results.jsonl
 
 Everything is kept in `--out`, and a step does only what is missing there, so a run that was cut off resumes. To measure a
 change to a tool or a prompt, run `sync.py` and `swift build` again, copy only `summaries.json` to a new folder and run
-`all` there: both runs then answer over the same summaries. `logs/` holds every request and reply.
+`all` there: both runs then answer over the same summaries. While shaping a change, run `--half tune`; measure the result once on
+`--half check`, the questions it was not shaped on. `logs/` holds every request and reply.
 
 ## How it is put together
 

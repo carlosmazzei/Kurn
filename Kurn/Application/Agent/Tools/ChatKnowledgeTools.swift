@@ -11,6 +11,8 @@ struct ChatKnowledgeSource: Sendable {
     let read: @Sendable (Set<UUID>, KnowledgeEvidenceSelection?) async throws -> KnowledgeBrowserRead
     /// The same read narrowed to one entity's claims (K8.2), for `get_entity`; its page equals the full read's.
     let readEntity: @Sendable (Set<UUID>, UUID) async throws -> KnowledgeBrowserRead
+    /// The same read with the transcript turns every claim cites, for the facts the search shows.
+    let readQuoted: @Sendable (Set<UUID>) async throws -> KnowledgeBrowserRead
     /// The host's live authorization: feature flag, source controls, policies, classifications.
     let authorization: @MainActor @Sendable (Set<UUID>) -> KnowledgeSourceAuthorization
     /// Whether the person agreed to send knowledge to this remote provider to answer: its
@@ -27,6 +29,7 @@ struct ChatKnowledgeSource: Sendable {
         library = ChatKnowledgeLibrary(coordinator: KnowledgeLibraryCoordinator(compilation: coordinator))
         read = { meetings, selection in try await coordinator.readKnowledgeBrowser(meetingIDs: meetings, selection: selection) }
         readEntity = { meetings, entity in try await coordinator.readKnowledgeBrowser(meetingIDs: meetings, entityID: entity) }
+        readQuoted = { try await coordinator.readKnowledgeBrowser(meetingIDs: $0, quotingTurns: true) }
         authorization = { coordinator.browserReadAuthorization(meetingIDs: $0) }
         remoteConsent = { coordinator.allowsRemoteAnswers(with: $0) }
         coverage = { try await coordinator.readKnowledgeCoverage(meetingIDs: $0) }
@@ -39,14 +42,25 @@ struct ChatKnowledgeSource: Sendable {
              throw KnowledgeWikiStoreError.scopeDenied
          },
          readEntity: (@Sendable (Set<UUID>, UUID) async throws -> KnowledgeBrowserRead)? = nil,
+         readQuoted: (@Sendable (Set<UUID>) async throws -> KnowledgeBrowserRead)? = nil,
          library: ChatKnowledgeLibrary? = nil) {
         self.library = library
         self.read = read
+        self.readQuoted = readQuoted ?? { try await read($0, nil) }
         self.readEntity = readEntity ?? { meetings, _ in try await read(meetings, nil) }
         self.authorization = authorization
         self.remoteConsent = remoteConsent
         self.coverage = coverage
     }
+}
+
+/// How a run reaches compiled knowledge: with the transcript search (`ChatKnowledgeFacts`), through its own tools when no
+/// transcript may be read, or through a large library's stored pages (K8.4).
+enum ChatKnowledgeAccess: Sendable {
+    case none, search, tools, library
+
+    /// Whether knowledge has tools of its own, which the policy and the brief describe.
+    var usesTools: Bool { self == .tools || self == .library }
 }
 
 /// Whether a chat run may read knowledge at all. Sending knowledge to the model that answers is
@@ -161,7 +175,8 @@ enum ChatKnowledgeTools {
     /// The entity-narrowed read when one entity is asked for (K8.2); any failure of it falls back to the full read, which
     /// answers as before (an unknown entity is then "Unknown entityID", not a generic error).
     private static func fetch(source: ChatKnowledgeSource, meetings: Set<UUID>, selection: KnowledgeEvidenceSelection?,
-                             entity: UUID?) async throws -> KnowledgeBrowserRead {
+                             entity: UUID?, quoted: Bool) async throws -> KnowledgeBrowserRead {
+        if quoted { return try await source.readQuoted(meetings) }
         if let entity {
             do { return try await source.readEntity(meetings, entity) } catch is CancellationError { throw CancellationError() } catch {}
         }
@@ -169,9 +184,10 @@ enum ChatKnowledgeTools {
     }
 
     static func authorizedRead(source: ChatKnowledgeSource, meetings: Set<UUID>, provider: AIProvider,
-                                       selection: KnowledgeEvidenceSelection?, entity: UUID? = nil) async throws -> KnowledgeBrowserRead {
+                                       selection: KnowledgeEvidenceSelection? = nil, entity: UUID? = nil,
+                                       quoted: Bool = false) async throws -> KnowledgeBrowserRead {
         try await authorize(meetings, source: source, provider: provider)
-        let read = try await fetch(source: source, meetings: meetings, selection: selection, entity: entity)
+        let read = try await fetch(source: source, meetings: meetings, selection: selection, entity: entity, quoted: quoted)
         try Task.checkCancellation()
         guard read.meetingIDs == meetings else { throw Invalid("Knowledge is not authorized for these sources.") }
         try await authorize(meetings, source: source, provider: provider, classifications: read.sourceClassifications)

@@ -3,9 +3,10 @@ import Foundation
 import KurnCore
 
 /// Read-only tools with a fixed authorization snapshot and bounded JSON responses.
-public enum ChatSourceTools {
-    public static func make(reader: any ChatSourceReader, allowedMeetingIDs: Set<UUID>,
-                            scope: ChatSourceScope) -> [AgentTool] {
+enum ChatSourceTools {
+    /// `facts` are the compiled facts the transcript search also shows, when the run may read them.
+    static func make(reader: any ChatSourceReader, allowedMeetingIDs: Set<UUID>, scope: ChatSourceScope,
+                     facts: ChatKnowledgeFacts? = nil) -> [AgentTool] {
         let parts = Dictionary(uniqueKeysWithValues: allowedMeetingIDs.map { ($0, scope.parts(for: $0)) })
         let names = ["list_sources", "search", "read_transcript", "read_summary", "read_attachment"]
             .filter { name in
@@ -16,7 +17,7 @@ public enum ChatSourceTools {
             AgentTool(spec: spec(name), scheduling: .parallelRead) { arguments in
                 do {
                     let params = try Parameters(arguments, name: name)
-                    return try await execute(name, params: params, reader: reader, parts: parts)
+                    return try await execute(name, params: params, reader: reader, parts: parts, facts: facts)
                 } catch is CancellationError {
                     throw CancellationError()
                 } catch {
@@ -136,7 +137,7 @@ public enum ChatSourceTools {
     }
 
     private static func execute(_ name: String, params: Parameters, reader: any ChatSourceReader,
-                                parts: [UUID: Set<ChatSourcePart>]) async throws -> AgentToolOutput {
+                                parts: [UUID: Set<ChatSourcePart>], facts: ChatKnowledgeFacts?) async throws -> AgentToolOutput {
         let sources = try await reader.listSources().filter { parts[$0.id] != nil }.sorted { $0.id.uuidString < $1.id.uuidString }
         if name == "list_sources" {
             let lines = sources.map { source in
@@ -153,8 +154,10 @@ public enum ChatSourceTools {
             let hits = searchable.isEmpty ? [] : try await reader.search(query: query, meetingIDs: searchable, limit: 100)
             let ranked = Array(hits.filter { searchable.contains($0.meetingID) }.prefix(100))
             let named = Dictionary(uniqueKeysWithValues: sources.map { ($0.id, $0) })
-            let result = lineOutput(header: "search results (best first):", items: page(ranked, params: params),
-                                    total: ranked.count, offset: params.offset) {
+            // Facts belong to the query, not to a page of passages, so only the first page carries them.
+            let compiled = params.offset > 0 ? nil : try await facts?.found(query: query)
+            let result = lineOutput(header: "search results (best first):", items: page(ranked, params: params), total: ranked.count,
+                                    offset: params.offset, appendix: { compiled?.lines(shown: $0, spoken: searchable) ?? [] }) {
                 ChatSourceToolText.renderedPassages($0, sources: named)
             }
             let metrics = result.metrics.merging([.searchResultLimit: 100, .searchWindowFull: ranked.count >= 100 ? 1 : 0]) { _, new in new }
@@ -211,26 +214,28 @@ public enum ChatSourceTools {
     static let maxOutputBytes = 18_000
 
     /// Renders as many items as fit `maxOutputBytes` (at least one), then the `page:` line.
-    private static func lineOutput<Item>(header: String, items: [Item], total: Int, offset: Int,
-                                         unit: String = "items", render: ([Item]) -> [ChatSourceToolText.Rendered]) -> AgentToolOutput {
+    /// `appendix` follows that line and is written for the items that stayed.
+    private static func lineOutput<Item>(header: String, items: [Item], total: Int, offset: Int, unit: String = "items",
+                                         appendix: ([ChatSourceToolText.Rendered]) -> [ChatSourceToolText.Rendered] = { _ in [] },
+                                         render: ([Item]) -> [ChatSourceToolText.Rendered]) -> AgentToolOutput {
         var count = items.count
-        var body = render(items)
-        func bytes() -> Int {
+        var body = render(items), extra = appendix(body)
+        func content() -> String {
             let footer = ChatSourceToolText.pageLine(offset: offset, count: count, total: total, unit: unit)
-            return ([header] + body.map(\.text) + [footer]).joined(separator: "\n").utf8.count
+            return ([header] + body.map(\.text) + [footer] + extra.map(\.text)).joined(separator: "\n")
         }
-        while count > 1, bytes() > maxOutputBytes {
+        while count > 1, content().utf8.count > maxOutputBytes {
             count -= 1
             body = render(Array(items.prefix(count)))
+            extra = appendix(body)
         }
-        let pageLine = ChatSourceToolText.pageLine(offset: offset, count: count, total: total, unit: unit)
-        let content = ([header] + body.map(\.text) + [pageLine]).joined(separator: "\n")
+        let text = content()
         let metrics: [AgentDiagnostic.Metric: Int] = [
-            .omittedScalars: body.reduce(0) { $0 + $1.omittedScalars },
+            .omittedScalars: (body + extra).reduce(0) { $0 + $1.omittedScalars },
             .omittedItems: body.reduce(0) { $0 + $1.omittedItems },
             .returnedItems: count, .deferredItems: max(0, total - offset - count), .hasMore: offset + count < total ? 1 : 0
         ]
-        return AgentToolOutput(content: content, summary: "Read \(count) items", metrics: metrics)
+        return AgentToolOutput(content: text, summary: "Read \(count) items", metrics: metrics)
     }
 
     private static func textPage(_ text: String?, params: Parameters) throws -> AgentToolOutput {

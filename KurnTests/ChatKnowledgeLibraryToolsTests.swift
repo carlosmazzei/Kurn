@@ -136,12 +136,12 @@ struct ChatKnowledgeLibraryToolsTests {
     }
 
     @Test func theLibraryPolicyReplacesTheScopedOneAndNamesOnlyItsOwnTools() throws {
-        let prompt = try HarnessChatService.system(artifacts: [], knowledge: true, brief: "b", library: true)
+        let prompt = try HarnessChatService.system(artifacts: [], knowledge: .library, brief: "b")
         let policy = try #require(prompt.sections.first { $0.name == "knowledge_policy" })
         #expect(policy.text == HarnessChatService.knowledgeLibraryPolicy)
         for tool in ChatKnowledgeLibraryTools.names { #expect(policy.text.contains(tool)) }
         #expect(!policy.text.contains("get_context_pack"))
-        let scoped = try HarnessChatService.system(artifacts: [], knowledge: true)
+        let scoped = try HarnessChatService.system(artifacts: [], knowledge: .tools)
         #expect(scoped.sections.first { $0.name == "knowledge_policy" }?.text == HarnessChatService.knowledgePolicy)
     }
 }

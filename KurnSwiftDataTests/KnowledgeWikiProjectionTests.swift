@@ -125,6 +125,22 @@ struct KnowledgeWikiProjectionTests {
         #expect(try await f.store.pendingProjection()?.number == pending)
     }
 
+    @Test func aQuotingReadCarriesTheTurnsEachClaimCitesTimedFromTheStartOfTheMeeting() async throws {
+        let f = try fixture(count: 1)
+        try await compile(f)
+        let auth = f.auth
+        let plain = try await f.store.browserRead(meetingIDs: f.ids, authorization: { auth })
+        #expect(plain.citedTurns.isEmpty)
+        let read = try await f.store.browserRead(meetingIDs: f.ids, quotingTurns: true, authorization: { auth })
+        let segments = try #require(f.meetings[0].recordings.first?.transcript?.segments)
+        let evidence = read.pages.flatMap { $0.sections.flatMap(\.entries) }.flatMap(\.fact.source.evidence)
+        #expect(!evidence.isEmpty)
+        for cited in evidence {
+            let turns = try #require(read.citedTurns[cited.id])
+            #expect(turns == segments.filter { cited.segmentIDs.contains($0.id.uuidString.lowercased()) } && !turns.isEmpty)
+        }
+    }
+
     @Test func anEntityBrowserReadHoldsTheSamePageAsTheFullReadAndNothingElse() async throws {
         let f = try fixture(count: 2)
         try await compile(f, meetingID: f.meetings[0].id, withAction: true, withBlock: true)
