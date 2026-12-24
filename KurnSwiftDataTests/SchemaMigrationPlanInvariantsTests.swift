@@ -1,6 +1,6 @@
 //
 //  SchemaMigrationPlanInvariantsTests.swift
-//  KurnTests
+//  KurnSwiftDataTests
 //
 //  Structural guards over `KurnSchemaMigrationPlan` that hold for *every*
 //  version in it, not just V1/V2, so that adding `KurnSchemaV3` is checked by
@@ -23,6 +23,9 @@ import SwiftData
 import Testing
 @testable import Kurn
 
+// Frozen schemas share entity names with the live classes, so these never run beside another container:
+// see `SwiftDataConcurrencySensitiveTests`.
+extension SwiftDataConcurrencySensitiveTests {
 struct SchemaMigrationPlanInvariantsTests {
 
     private var schemas: [any VersionedSchema.Type] { KurnSchemaMigrationPlan.schemas }
@@ -131,4 +134,5 @@ struct SchemaMigrationPlanInvariantsTests {
             return (Schema.Version(0, 0, 0), Schema.Version(0, 0, 0))
         }
     }
+}
 }

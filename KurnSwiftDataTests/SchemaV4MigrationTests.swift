@@ -5,6 +5,9 @@ import SwiftData
 import Testing
 @testable import Kurn
 
+// Frozen schemas share entity names with the live classes, so these never run beside another container:
+// see `SwiftDataConcurrencySensitiveTests`.
+extension SwiftDataConcurrencySensitiveTests {
 @MainActor
 struct SchemaV4MigrationTests {
 
@@ -213,4 +216,5 @@ struct SchemaV4MigrationTests {
         #expect(turns.first?.steps == nil)
         #expect(turns.first?.artifacts == nil)
     }
+}
 }

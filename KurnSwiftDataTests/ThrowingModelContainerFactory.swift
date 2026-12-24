@@ -1,6 +1,6 @@
 //
 //  ThrowingModelContainerFactory.swift
-//  KurnTests
+//  KurnSwiftDataTests
 //
 //  A `ModelContainerFactory` double that always fails, so a test can drive
 //  `ModelContainerBootstrap.makeStore`'s failure path without needing a real

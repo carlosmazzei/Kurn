@@ -5,6 +5,7 @@
 //  One row of every Knowledge Engine model (`KurnSchemaV7`), linked by ID to a
 //  meeting, for suites that need the canonical layer populated: the V6 → V7
 //  migration and "Delete all data". Synthetic content only.
+//  Compiled into `KurnSwiftDataTests` too (a membership exception in the project).
 //
 
 import Foundation

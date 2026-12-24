@@ -1,6 +1,6 @@
 //
 //  SchemaV3MigrationTests.swift
-//  KurnTests
+//  KurnSwiftDataTests
 //
 //  A store written at `KurnSchemaV3` (1.2.0) — the shape every install had
 //  before meetings could carry attached documents — opened through the
@@ -18,6 +18,9 @@ import SwiftData
 import Testing
 @testable import Kurn
 
+// Frozen schemas share entity names with the live classes, so these never run beside another container:
+// see `SwiftDataConcurrencySensitiveTests`.
+extension SwiftDataConcurrencySensitiveTests {
 @MainActor
 struct SchemaV3MigrationTests {
 
@@ -183,4 +186,5 @@ struct SchemaV3MigrationTests {
         let liveIdentifiers = Set(KurnSchemaV4.models.map { ObjectIdentifier($0) })
         #expect(KurnSchemaV3.models.allSatisfy { !liveIdentifiers.contains(ObjectIdentifier($0)) })
     }
+}
 }

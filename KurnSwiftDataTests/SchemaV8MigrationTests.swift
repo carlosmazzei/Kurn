@@ -1,6 +1,6 @@
 //
 //  SchemaV8MigrationTests.swift
-//  KurnTests
+//  KurnSwiftDataTests
 //
 //  V9 (1.8.0) removes the per-meeting article (`WikiArticle`) and its
 //  `meetingArticle` jobs. A store written by the frozen V8 graph, holding one
@@ -18,6 +18,9 @@ import SwiftData
 import Testing
 @testable import Kurn
 
+// Frozen schemas share entity names with the live classes, so these never run beside another container:
+// see `SwiftDataConcurrencySensitiveTests`.
+extension SwiftDataConcurrencySensitiveTests {
 struct SchemaV8MigrationTests {
     @Test func realV8DiskUpgradeDeletesMeetingArticlesAndKeepsEverythingElse() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("KurnV9-\(UUID())")
@@ -219,4 +222,5 @@ struct SchemaV8MigrationTests {
         ))
         return meeting
     }
+}
 }
