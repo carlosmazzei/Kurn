@@ -46,7 +46,7 @@ struct TranscriptionPresetsView: View {
             }
             .padding(16)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .kurnFormBackground()
     }
 }
 
@@ -91,7 +91,7 @@ struct TranscriptionPresetCard: View {
                     .font(Theme.footnote)
                 }
             }
-            .kurnCard()
+            .kurnCard(fill: Theme.formSurface)
             .overlay {
                 if isCurrent {
                     Theme.Corner.card

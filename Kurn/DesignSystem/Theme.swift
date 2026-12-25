@@ -38,6 +38,11 @@ enum Theme {
     static let readingBackground = Color(uiColor: .systemBackground)
     /// Elevated surface for cards / grouped rows (#1C1C1E in dark).
     static let surface = adaptive(dark: 0x1C1C1E, light: nil, lightSystem: .secondarySystemGroupedBackground)
+    /// The colours of a native `Form`, for a settings page made of cards. In a
+    /// sheet iOS raises them in dark mode (#1C1C1E and #2C2C2E), which
+    /// `background` and `surface` do not follow.
+    static let formBackground = Color(uiColor: .systemGroupedBackground)
+    static let formSurface = Color(uiColor: .secondarySystemGroupedBackground)
     /// Subtle fill (chips, icon wells) — opaque #2C2C2E in dark.
     static let fill = Color(uiColor: UIColor { t in
         if t.userInterfaceStyle == .dark {

@@ -104,6 +104,12 @@ extension View {
         background(Theme.background.ignoresSafeArea())
     }
 
+    /// The background of a settings page that is not a `Form`; its cards take
+    /// `Theme.formSurface`.
+    func kurnFormBackground() -> some View {
+        background(Theme.formBackground.ignoresSafeArea())
+    }
+
     /// Strip the default `List` row chrome (separator + background) so cards sit
     /// directly on the themed background while keeping swipe actions available.
     func clearListRow(insets: EdgeInsets? = nil) -> some View {

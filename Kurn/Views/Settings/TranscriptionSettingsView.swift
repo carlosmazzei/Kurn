@@ -109,7 +109,7 @@ struct TranscriptionSettingsView: View {
                 }
             }
         }
-        .background(Theme.background.ignoresSafeArea())
+        .kurnFormBackground()
         .navigationTitle(NSLocalizedString("settings.transcription", comment: "Transcription"))
         .modelDownloadAlerts(downloads, settings: settings, onDecline: cancelPendingPreset)
         .presetMissingKeyAlert(provider: $missingKeyProvider)

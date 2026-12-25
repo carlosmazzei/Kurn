@@ -16,6 +16,7 @@ behind it.
 | --- | --- |
 | Text | `textPrimary`, `textSecondary`, `textTertiary` (all readable; `decorationTertiary` never carries text) |
 | A page, a reading page, a card | `background`, `readingBackground`, `surface` |
+| A settings page that is not a `Form`, its cards | `formBackground` (`kurnFormBackground()`), `formSurface`: they follow the raised colours of a dark sheet |
 | A quiet fill | `fill` |
 | An action or a selection | `ink`, with `onInk` on top |
 | An inline text action, a check mark | `link` |
