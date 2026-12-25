@@ -61,6 +61,7 @@ struct SummaryTemplatePicker: View {
                     .buttonStyle(.plain)
                 }
             }
+            .kurnHalfSheetPage()
             .navigationTitle(NSLocalizedString("detail.summary.choose_template", comment: "Choose template"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -95,7 +96,7 @@ struct SummaryTemplatePicker: View {
         // A short template list fits `.medium`; a longer user-defined set can
         // grow into `.large` rather than always opening full-height for a
         // quick "pick one" task, matching `MeetingShareSelectionView`.
-        .presentationDetents([.medium, .large])
+        .kurnHalfSheet()
     }
 
     /// "<provider> · <model>"; on-device Apple has a single fixed model.

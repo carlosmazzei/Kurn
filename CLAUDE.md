@@ -2453,6 +2453,8 @@ for the model's load, `LiveTranscriptionService.finish(recorded:)` closes the qu
 returns a `LiveTranscript`; any other ending calls `stop`, which discards the text. KurnCore's
 `LiveTranscriptTimeline` times it for any engine: it keeps the text length reached at each audio position and
 cuts the final text there, so the text is the engine's own and only the times are approximate (within its chunk).
+The recorder shows the same cuts as paragraphs while it records (`LiveTranscriptBox`), following the newest text until the
+person scrolls back. The multilingual model is told the meeting's language (`setLanguage`, after its load, which resets it).
 A pass that did not hear the recording whole (more than 5 s or 2% missing: dropped buffers, failed chunks) is never
 saved. `TranscriptionCoordinator.saveLiveTranscript` only fills an absence — a transcript, a run in progress or a
 status other than `.none` wins — and then runs the usual post-transcription work (title, index, Knowledge) under
@@ -4979,7 +4981,9 @@ by their effect on the task, accessibility or a current product requirement.
   `textTertiary` (the prototype's lighter grey fails 3:1). `favorite` is the
   amber star. `Theme.accent` is kept only as the red both roles alias; add no
   new call site. Dark mode is pure black (`background`) with `#1C1C1E` groups
-  and opaque `#2C2C2E` fills; reading screens (summary, transcript, wiki,
+  and opaque `#2C2C2E` fills, and a sheet raises each one step (`#1C1C1E`, `#2C2C2E`, `#3A3A3C`) as iOS does
+  with its own colours; a sheet that opens at half height is `kurnHalfSheet()`, translucent there and opaque when
+  pulled up; reading screens (summary, transcript, wiki,
   documents) sit on `Theme.readingBackground` (system background), lists and
   settings on the grouped background. `Theme.Spacing`/`Theme.Radius` hold the
   spacing and radius tokens (card 18, sheet 26), `Theme.Corner` the same radii as shapes.

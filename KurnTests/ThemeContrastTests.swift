@@ -20,9 +20,17 @@ struct ThemeContrastTests {
         let alpha: CGFloat
     }
 
-    private func traits(style: UIUserInterfaceStyle, contrast: UIAccessibilityContrast = .normal) -> UITraitCollection {
+    /// The main screens, and a sheet above them.
+    private static let levels: [UIUserInterfaceLevel] = [.base, .elevated]
+
+    private func traits(
+        style: UIUserInterfaceStyle,
+        contrast: UIAccessibilityContrast = .normal,
+        level: UIUserInterfaceLevel = .base
+    ) -> UITraitCollection {
         UITraitCollection(mutations: { mutable in
             mutable.userInterfaceStyle = style
+            mutable.userInterfaceLevel = level
             mutable.accessibilityContrast = contrast
         })
     }
@@ -66,10 +74,11 @@ struct ThemeContrastTests {
         return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
     }
 
-    @Test func readableTextTokensMeetWCAGAAAcrossAppearancesAndContrastLevels() {
+    @Test(arguments: levels)
+    func readableTextTokensMeetWCAGAAAcrossAppearancesAndContrastLevels(level: UIUserInterfaceLevel) {
         for style in [UIUserInterfaceStyle.light, .dark] {
             for contrast in [UIAccessibilityContrast.normal, .high] {
-                let collection = traits(style: style, contrast: contrast)
+                let collection = traits(style: style, contrast: contrast, level: level)
                 for background in [Theme.surface, Theme.background] {
                     let secondaryRatio = contrastRatio(foreground: Theme.textSecondary, background: background, traits: collection)
                     let tertiaryRatio = contrastRatio(foreground: Theme.textTertiary, background: background, traits: collection)
@@ -80,9 +89,10 @@ struct ThemeContrastTests {
         }
     }
 
-    @Test func statusAndButtonFillTokensMeetWCAGAAContrast() {
+    @Test(arguments: levels)
+    func statusAndButtonFillTokensMeetWCAGAAContrast(level: UIUserInterfaceLevel) {
         for style in [UIUserInterfaceStyle.light, .dark] {
-            let collection = traits(style: style)
+            let collection = traits(style: style, level: level)
             for token in [Theme.accent, Theme.success, Theme.info, Theme.warning] {
                 let ratio = contrastRatio(foreground: token, background: Theme.surface, traits: collection)
                 #expect(ratio >= 4.5, "status token contrast \(ratio) < 4.5 for \(style)")
@@ -96,9 +106,10 @@ struct ThemeContrastTests {
 
     /// A notice writes its colour on a wash of the same colour, which sits on a
     /// card or a page.
-    @Test func statusTextStaysReadableOnItsOwnWash() {
+    @Test(arguments: levels)
+    func statusTextStaysReadableOnItsOwnWash(level: UIUserInterfaceLevel) {
         for style in [UIUserInterfaceStyle.light, .dark] {
-            let collection = traits(style: style)
+            let collection = traits(style: style, level: level)
             for token in [Theme.warning, Theme.accent, Theme.success, Theme.info] {
                 for base in [Theme.surface, Theme.background, Theme.readingBackground] {
                     let washed = composite(rgba(Theme.wash(token), traits: collection), over: rgba(base, traits: collection))
@@ -109,9 +120,10 @@ struct ThemeContrastTests {
         }
     }
 
-    @Test func labelsOnRedFillsMeetWCAGAA() {
+    @Test(arguments: levels)
+    func labelsOnRedFillsMeetWCAGAA(level: UIUserInterfaceLevel) {
         for style in [UIUserInterfaceStyle.light, .dark] {
-            #expect(contrastRatio(foreground: Theme.onAccent, background: Theme.accentFill, traits: traits(style: style)) >= 4.5)
+            #expect(contrastRatio(foreground: Theme.onAccent, background: Theme.accentFill, traits: traits(style: style, level: level)) >= 4.5)
         }
     }
 
@@ -125,6 +137,20 @@ struct ThemeContrastTests {
             #expect(rgba(token, traits: light) == rgba(token, traits: dark))
         }
         #expect(rgba(Theme.Stage.backdrop, traits: light) == rgba(Theme.Stage.backdrop, traits: dark))
+    }
+
+    /// A sheet of cards must match a native `Form` in the same sheet.
+    @Test(arguments: levels)
+    func pagesAndCardsMatchTheNativeGroupedColours(level: UIUserInterfaceLevel) {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let collection = traits(style: style, level: level)
+            let pairs = [(Theme.background, UIColor.systemGroupedBackground), (Theme.surface, .secondarySystemGroupedBackground)]
+            for (token, native) in pairs {
+                let ratio = contrastRatio(foreground: token, background: Color(uiColor: native), traits: collection)
+                #expect(ratio < 1.01, "\(ratio) for \(style)")
+            }
+            #expect(rgba(Theme.fill, traits: collection) != rgba(Theme.surface, traits: collection))
+        }
     }
 
     @Test func scrollMotionStopsUnderReduceMotion() {
@@ -145,10 +171,11 @@ struct ThemeContrastTests {
         }
     }
 
-    @Test func chromeTokensBoostUnderIncreaseContrastInBothAppearances() {
+    @Test(arguments: levels)
+    func chromeTokensBoostUnderIncreaseContrastInBothAppearances(level: UIUserInterfaceLevel) {
         for style in [UIUserInterfaceStyle.light, .dark] {
-            let normal = traits(style: style, contrast: .normal)
-            let high = traits(style: style, contrast: .high)
+            let normal = traits(style: style, contrast: .normal, level: level)
+            let high = traits(style: style, contrast: .high, level: level)
 
             let fillNormal = rgba(Theme.fill, traits: normal)
             let fillHigh = rgba(Theme.fill, traits: high)

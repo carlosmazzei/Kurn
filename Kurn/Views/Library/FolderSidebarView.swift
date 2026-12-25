@@ -116,8 +116,7 @@ struct FolderSidebarView: View {
             }
         }
         .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .kurnHalfSheetPage()
         .navigationTitle(NSLocalizedString("meetings.bucket", comment: "Library"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -153,8 +152,7 @@ struct FolderSidebarView: View {
                           parent: parent)
         }
         .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .kurnHalfSheetPage()
         .navigationTitle(parent.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

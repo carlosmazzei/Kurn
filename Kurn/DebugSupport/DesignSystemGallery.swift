@@ -12,6 +12,7 @@ import SwiftUI
 
 struct DesignSystemGallery: View {
     @State private var filter = 0
+    @State private var showsHalfSheet = false
 
     var body: some View {
         NavigationStack {
@@ -102,6 +103,13 @@ struct DesignSystemGallery: View {
             Button("Secondary") {}.inkSecondary()
             GenerationCancelButton {}
         }
+        Button("Half sheet") { showsHalfSheet = true }
+            .inkSecondary()
+            .sheet(isPresented: $showsHalfSheet) {
+                List { chips }
+                    .kurnHalfSheetPage()
+                    .kurnHalfSheet()
+            }
     }
 }
 

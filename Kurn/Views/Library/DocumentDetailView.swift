@@ -125,6 +125,7 @@ struct DocumentDetailView: View {
                         value: document.createdAt.formatted(date: .long, time: .shortened)
                     )
                 }
+                .kurnHalfSheetPage()
                 .navigationTitle(NSLocalizedString("documents.provenance", comment: "Where it came from"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -133,7 +134,7 @@ struct DocumentDetailView: View {
                     }
                 }
             }
-            .presentationDetents([.medium, .large])
+            .kurnHalfSheet()
         }
         .kurnDialog(
             isPresented: $showingDeleteConfirm,

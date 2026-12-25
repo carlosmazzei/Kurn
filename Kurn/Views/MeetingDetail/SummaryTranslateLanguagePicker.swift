@@ -52,6 +52,7 @@ struct SummaryTranslateLanguagePicker: View {
                     Text(NSLocalizedString("detail.summary.translate.footer", comment: "Translation keeps the original"))
                 }
             }
+            .kurnHalfSheetPage()
             .navigationTitle(NSLocalizedString("detail.summary.choose_language", comment: "Choose translation target language"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -61,7 +62,7 @@ struct SummaryTranslateLanguagePicker: View {
             }
         }
         // A quick pick, not a task that needs the full screen.
-        .presentationDetents([.medium, .large])
+        .kurnHalfSheet()
     }
 
     private func row(_ language: MeetingLanguage) -> some View {

@@ -55,6 +55,7 @@ struct FilterBarView: View {
                     footerSection
                 }
             }
+            .kurnHalfSheetPage()
             .navigationTitle(NSLocalizedString("filter.title", comment: "Filters"))
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showingSaveSheet) {
@@ -85,7 +86,7 @@ struct FilterBarView: View {
                 }
             }
         }
-        .presentationDetents([.large])
+        .kurnHalfSheet()
     }
 
     // MARK: - Sections

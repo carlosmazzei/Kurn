@@ -65,7 +65,7 @@ struct LiveTranscriptionRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .kurnGroup(fill: Theme.formSurface)
+        .kurnGroup()
         .padding(.horizontal, Theme.Spacing.l)
         .padding(.vertical, Theme.Spacing.s)
         .accessibilityIdentifier("settings.transcription.live")

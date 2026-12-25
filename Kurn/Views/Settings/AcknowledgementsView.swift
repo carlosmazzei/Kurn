@@ -132,7 +132,7 @@ struct AcknowledgementsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
         }
-        .kurnFormBackground()
+        .kurnPageBackground()
         .navigationTitle(modelLicensesTitle)
         .navigationBarTitleDisplayMode(.inline)
     }
