@@ -23,11 +23,11 @@ final class ShareAndChatFlowUITests: FlowUITestCase {
         XCTAssertTrue(scrollUntilExists(explanation), "Format explanation footer missing")
         let standardExplanation = explanation.label
 
-        // The format is now a row of chips in the "Format" section; each chip
-        // is a button titled with the format's en name.
-        XCTAssertTrue(anyElement("share.format_picker").waitForExistence(timeout: 10))
+        // A menu picker; its options are buttons titled with the format's en name.
+        let picker = app.buttons["share.format_picker"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 10))
         let obsidian = app.buttons["Obsidian"]
-        XCTAssertTrue(obsidian.waitForExistence(timeout: 5))
+        XCTAssertTrue(tap(picker, until: obsidian))
         obsidian.tap()
 
         let switched = NSPredicate { _, _ in explanation.label != standardExplanation }

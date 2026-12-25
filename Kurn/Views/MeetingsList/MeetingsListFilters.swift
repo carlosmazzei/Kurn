@@ -13,6 +13,7 @@ extension MeetingsListView {
                 Label(smartFolderSavedText(savedSmartFolderName), systemImage: "checkmark.circle")
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textPrimary)
+                    .padding(.bottom, Theme.Spacing.s)
                     .accessibilityIdentifier("meetings.filters.saved")
             }
         }

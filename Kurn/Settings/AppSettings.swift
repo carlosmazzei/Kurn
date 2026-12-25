@@ -99,6 +99,11 @@ final class AppSettings {
         didSet { defaults.set(meetingsSortOrder.rawValue, forKey: Keys.meetingsSortOrder) }
     }
 
+    /// The format last chosen when exporting meetings, offered again next time.
+    var exportFormat: MeetingExportFormat {
+        didSet { defaults.set(exportFormat.rawValue, forKey: Keys.exportFormat) }
+    }
+
     /// Whether auto-tagging is enabled. When on, the app can suggest tags after
     /// a transcription finishes and the user can apply them with one tap.
     var autoTaggingEnabled: Bool {
@@ -319,6 +324,7 @@ final class AppSettings {
         defaultLanguage = resolvedDefaultLanguage
         capture = CaptureSettings(defaults: defaults)
         meetingsSortOrder = defaults.enumValue(forKey: Keys.meetingsSortOrder, default: .dateNewest)
+        exportFormat = defaults.enumValue(forKey: Keys.exportFormat, default: .standard)
         autoTaggingEnabled = defaults.bool(forKey: Keys.autoTaggingEnabled, default: false)
         semanticSearchEnabled = defaults.bool(forKey: Keys.semanticSearchEnabled, default: true)
         // The per-meeting article was removed; forget its preferences.
