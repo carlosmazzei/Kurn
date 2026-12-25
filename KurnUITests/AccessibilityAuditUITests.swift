@@ -78,7 +78,10 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     func testSettings() throws {
-        app.buttons["nav.settings"].tap()
+        let settings = app.buttons["nav.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10))
+        settings.tap()
+        XCTAssertTrue(app.buttons["settings.link.providers"].waitForExistence(timeout: 10))
         try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
     }
 
