@@ -49,7 +49,7 @@ jobs:
   # with `languages`, or change the default above for release tags.
   screenshots:
     if: ${{ !inputs.upload || startsWith(github.ref, 'refs/tags/v') }}
-    runs-on: macos-26
+    runs-on: xcode-27
     # snapshot retries a failing device up to three times
     # (`number_of_retries(3)`); a hung test fails on its own time allowance
     # (Snapfile), so this only bounds a hung simulator.
@@ -73,7 +73,15 @@ jobs:
           ruby-version: '3.3'
           bundler-cache: true
 
+      - uses: ./.github/actions/select-xcode
+
+      # The Xcode 27 image has no simulators of these two: the store frames
+      # (scripts/screenshots/frames.json) are drawn for this iPhone.
       - uses: ./.github/actions/prepare-simulator
+        with:
+          devices: |
+            iPhone 17 Pro Max
+            Apple Watch Series 11 (46mm)
 
       - name: Generate screenshots
         run: bundle exec fastlane screenshots "languages:$SCREENSHOT_LANGUAGES"

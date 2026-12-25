@@ -1,0 +1,31 @@
+name: Select Xcode
+description: >
+  Selects the one Xcode every macOS job uses, so the app is tested with the SDK
+  it is uploaded with. From April 2027 App Store Connect refuses uploads built
+  with an SDK older than iOS 27 (ITMS-90725). Pinned rather than the image's
+  default: the default can be a version whose newest simulator runtime has no
+  `iPhone 17` (27.1 ships only its own device), which `name=` destinations then
+  fail to resolve. Bump it here when the `xcode-27` image drops this version.
+
+inputs:
+  version:
+    description: Xcode version, as in /Applications/Xcode_<version>.app
+    default: "27.2"
+
+runs:
+  using: composite
+  steps:
+    - name: Select Xcode
+      shell: bash
+      env:
+        XCODE_VERSION: ${{ inputs.version }}
+      run: |
+        app="/Applications/Xcode_$XCODE_VERSION.app"
+        if [ ! -d "$app" ]; then
+          echo "::error::$app is not on this runner image; update .github/actions/select-xcode. Installed:"
+          ls -d /Applications/Xcode*.app
+          exit 1
+        fi
+        sudo xcode-select -s "$app/Contents/Developer"
+        xcodebuild -version
+        xcrun --sdk iphoneos --show-sdk-version

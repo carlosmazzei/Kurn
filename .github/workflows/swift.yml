@@ -199,7 +199,7 @@ jobs:
   app-tests:
     needs: changes
     if: needs.changes.outputs.app == 'true'
-    runs-on: macos-26
+    runs-on: xcode-27
     # The backstop: the unit watchdog (40 min) and the UI step's own limit act first.
     timeout-minutes: 170
     outputs:
@@ -217,8 +217,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      - uses: ./.github/actions/select-xcode
 
       - uses: ./.github/actions/prepare-simulator
 
@@ -633,7 +632,7 @@ jobs:
   beta:
     needs: [lint-and-validate, static-policy, unit-tests, ui-accessibility-tests, kurncore-linux, coverage-gate]
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: macos-26
+    runs-on: xcode-27
     # Gates the actual TestFlight upload behind the `release` GitHub
     # Environment (required reviewers, if configured) so a stray tag push
     # still waits for manual approval before anything is signed and
@@ -646,8 +645,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      - uses: ./.github/actions/select-xcode
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0

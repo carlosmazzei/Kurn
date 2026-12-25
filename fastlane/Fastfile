@@ -218,9 +218,9 @@ end
 # iPhone simulator during a UI test run to drive the real WatchConnectivity
 # session. clear_previous_screenshots is off here so this pass doesn't wipe
 # the iPhone/iPad screenshots the first call just wrote. "Apple Watch Series 11
-# (46mm)" is the current-generation large-case simulator as of Xcode 26; if a
-# local Xcode install doesn't have it, substitute an installed Watch simulator
-# name (`xcrun simctl list devicetypes`).
+# (46mm)" and "iPhone 17 Pro Max" are not among Xcode 27's default simulators:
+# CI creates them (.github/actions/prepare-simulator); locally, add them in
+# Xcode's Devices window or with `xcrun simctl create`.
 #
 # `languages:` (comma-separated App Store locales, e.g. "pt-BR,de-DE") narrows
 # the Snapfile's list; screenshots.yml passes en-US unless asked for more.

@@ -27,7 +27,7 @@ def _needs(job: str) -> list:
 
 def _gated_jobs(jobs: dict) -> set:
     """Jobs that need a macOS runner, or run only after one that does."""
-    gated = {name for name, text in jobs.items() if re.search(r"^    runs-on:\s*macos", text, re.MULTILINE)}
+    gated = {name for name, text in jobs.items() if re.search(r"^    runs-on:\s*(?:macos|xcode)", text, re.MULTILINE)}
     gated.update(name for name, text in jobs.items() if "needs.changes.outputs.app == 'true'" in text)
     changed = True
     while changed:
@@ -110,10 +110,10 @@ class CIChangesTests(unittest.TestCase):
         # Hosted macOS runners are scarce enough that every extra request is another chance of the run
         # being cancelled in the queue, so a new macOS job or matrix here has to be a decision.
         jobs = _jobs(WORKFLOW.read_text(encoding="utf-8"))
-        macos = {name for name, text in jobs.items() if re.search(r"^    runs-on:\s*macos", text, re.MULTILINE)}
+        macos = {name for name, text in jobs.items() if re.search(r"^    runs-on:\s*(?:macos|xcode)", text, re.MULTILINE)}
         self.assertEqual(macos, {"app-tests", "beta"})
         capture = _jobs((WORKFLOW.parent / "screenshots.yml").read_text(encoding="utf-8"))
-        macos = {name for name, text in capture.items() if re.search(r"^    runs-on:\s*macos", text, re.MULTILINE)}
+        macos = {name for name, text in capture.items() if re.search(r"^    runs-on:\s*(?:macos|xcode)", text, re.MULTILINE)}
         self.assertEqual(macos, {"screenshots"})
         self.assertNotIn("matrix:", capture["screenshots"] + jobs["app-tests"])
 
