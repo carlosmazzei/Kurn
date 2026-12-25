@@ -1,5 +1,10 @@
 require_relative "accessibility_labels"
 
+# fastlane gives `xcodebuild -showBuildSettings` 3 seconds, doubled on each of 4
+# tries. On a CI runner with Xcode 27 and a simulator still booted it needs more
+# than the last 24, which failed the Watch capture after the others had passed.
+ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] ||= "60"
+
 XCODEPROJ_PBXPROJ = File.expand_path("../Kurn.xcodeproj/project.pbxproj", __dir__)
 ACCESSIBILITY_CONFIG = File.expand_path("accessibility.json", __dir__)
 
