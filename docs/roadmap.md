@@ -520,8 +520,10 @@ Review under Explore. A simulator walkthrough on iPhone found two errors on enti
 pointing at the page read as the entity acting on itself, and negated or disputed claims looked like plain
 facts. A cited recording that cannot be opened now keeps the evidence on screen with the audio error. From
 the meeting, a claim's timestamp played its recording, and a failed update kept the earlier facts readable.
-Still to check: the label on generated notes (the fixtures have none), the no-new-facts and blocked states on
-screen, iPad and VoiceOver.
+An iPad simulator pass checked the reader, the generated notes label and the blocked and failed states. It
+also showed that an update which extracts nothing retracts the earlier facts and then reads "No facts found"
+above "No knowledge yet": decide whether that update should keep them, and word the screen as one message.
+Still to check: VoiceOver and a physical device.
 
 **PR 12 progress.** Simple mode names the profile being prepared above the profile cards and keeps the
 download phase, percentage and Cancel visible there. The previously active profile stays selected
@@ -529,7 +531,9 @@ until all required models and settings are ready. Simulator tests used controlle
 that cancelling either model restores the previous selections and shows the result in Simple.
 A walkthrough found the Knowledge scope without scrolling and export one swipe down. A fresh install now
 reads as the Basic preset, which is what it runs while the neural diarizer was never allowed, and the
-library status row is left out while there is nothing to read. Check both on iPad and with VoiceOver.
+library status row is left out while there is nothing to read. The iPad simulator pass showed Knowledge and
+Transcription settings as expected, and the Library sidebar no longer offers a Done button with nothing to
+close. Check with VoiceOver.
 
 After PR 7, land each approved flow independently where possible. PR 11 uses the feedback behavior from PR 5,
 and PR 12 relies on the cancellation tests in PR 6a. Apply U1.6 wording in all seven locales and U2–U4 checks

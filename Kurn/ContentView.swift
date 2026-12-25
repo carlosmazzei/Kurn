@@ -53,7 +53,7 @@ struct ContentView: View {
         Group {
             if horizontalSizeClass == .regular {
                 NavigationSplitView(columnVisibility: $libraryColumnVisibility) {
-                    FolderSidebarView(selection: $selection)
+                    FolderSidebarView(selection: $selection, isSidebar: true)
                 } detail: {
                     NavigationStack {
                         MeetingsListView(
