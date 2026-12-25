@@ -231,7 +231,7 @@ struct KnowledgeEntityPageView: View {
                     }
                 }
             }
-            .knowledgeCard()
+            .kurnCard()
         }
     }
 }

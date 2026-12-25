@@ -43,7 +43,7 @@ struct KnowledgeIdentityReviewView: View {
                     Text(verbatim: aliases.joined(separator: " · ")).font(Theme.caption).foregroundStyle(Theme.textSecondary)
                 }
             }
-            .knowledgeCard()
+            .kurnCard()
         }
     }
 
