@@ -68,6 +68,21 @@ final class LibraryFlowUITests: FlowUITestCase {
         if library.exists { library.tap() }
         XCTAssertTrue(scrollUntilExists(saved))
         XCTAssertTrue(saved.isHittable)
+
+        // Saving rules that were not applied yet applies them to the list.
+        if library.exists { app.buttons["Done"].firstMatch.tap() }
+        XCTAssertTrue(tap(actions, until: menuFilters))
+        XCTAssertTrue(tap(menuFilters, until: show))
+        XCTAssertTrue(scrollUntilExists(withSummary))
+        scrollIntoSafeArea(withSummary)
+        withSummary.tap()
+        XCTAssertTrue(scrollUntilExists(save))
+        scrollIntoSafeArea(save)
+        XCTAssertTrue(tap(save, until: name))
+        name.tap()
+        name.typeText("Applied on save")
+        app.buttons["smart_folder.save.confirm"].tap()
+        XCTAssertTrue(waitUntil(actions, "value == '1'"))
     }
 
     func testSearchAndDurationSortReturnToTheSameInboxRow() {

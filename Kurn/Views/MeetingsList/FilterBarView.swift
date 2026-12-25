@@ -4,8 +4,9 @@
 //
 //  Sheet for editing the meetings-list filters as a draft: nothing applies
 //  until the confirmation button ("Show N" — the count comes live from the
-//  caller's `matchCount`) writes the draft back to the binding. Cancel leaves
-//  the list untouched.
+//  caller's `matchCount`) writes the draft back to the binding, or the draft is
+//  saved as a Smart Folder, which applies it too. Cancel leaves the list
+//  untouched.
 //
 
 import KurnCore
@@ -58,6 +59,7 @@ struct FilterBarView: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showingSaveSheet) {
                 SmartFolderSaveSheet(filter: draft) { name in
+                    filter = draft
                     onSmartFolderSaved(name)
                     dismiss()
                 }
