@@ -3,9 +3,9 @@
 //  Kurn
 //
 //  The floating read-aloud bar that replaces the Ask bar at the bottom of a
-//  meeting's detail screen while a summary is being read: what is playing
-//  (paragraph counter + voice), prev/play/next, a progress hairline and a
-//  close button. State stays in `ReadAloudController.shared`, the same
+//  meeting's detail screen while a summary is being read: what is
+//  happening and for how long, prev/play/next, close, and the share of the text read so far (an
+//  unmeasured bar while the audio is being prepared). State stays in `ReadAloudController.shared`, the same
 //  singleton `ReadAloudControl` drives on the wiki and document screens —
 //  this is only the summary's floating chrome for it.
 //
@@ -20,7 +20,8 @@ struct ReadAloudBar: View {
     var title: String = NSLocalizedString("detail.read_aloud.title", comment: "Reading the summary")
 
     @Environment(AppSettings.self) private var settings
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+    @ScaledMetric(relativeTo: .caption) private var progressHeight: CGFloat = 16
 
     private var controller: ReadAloudController { .shared }
     private var phase: ReadAloudController.Phase { controller.phase(for: item.id) }
@@ -30,99 +31,122 @@ struct ReadAloudBar: View {
     private var errorOnly: Bool { phase == .idle && readError != nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(Theme.subheadlineEmphasized)
-                        .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(1)
-                    if errorOnly, let readError {
-                        Text(readError.errorDescription ?? "")
-                            .font(Theme.caption)
-                            .foregroundStyle(Theme.destructive)
-                            .lineLimit(2)
-                    } else {
-                        subtitleText
-                            .font(Theme.caption)
-                            .monospacedDigit()
-                            .foregroundStyle(Theme.textSecondary)
-                            .lineLimit(1)
+        Group {
+            if errorOnly, let readError {
+                errorRow(readError)
+            } else {
+                TimelineView(.periodic(from: .now, by: 0.5)) { context in
+                    VStack(spacing: 6) {
+                        transportRow(at: context.date)
+                        // One height for both states, so the bar does not jump.
+                        progressRow.frame(minHeight: progressHeight)
+                        if let readError {
+                            Text(readError.errorDescription ?? "")
+                                .font(Theme.footnote)
+                                .foregroundStyle(Theme.destructive)
+                        }
                     }
                 }
-                Spacer(minLength: 8)
-                if errorOnly {
-                    transportButton(icon: "xmark",
-                                    label: NSLocalizedString("read_aloud.dismiss_error", comment: "Dismiss")) {
-                        controller.clearError(for: item.id)
-                    }
-                } else {
-                    transportButton(icon: "backward.fill",
-                                    label: NSLocalizedString("read_aloud.previous", comment: "Previous paragraph")) {
-                        controller.skip(by: -1)
-                    }
-                    toggleButton
-                    transportButton(icon: "forward.fill",
-                                    label: NSLocalizedString("read_aloud.next", comment: "Next paragraph")) {
-                        controller.skip(by: 1)
-                    }
-                    transportButton(icon: "xmark",
-                                    label: NSLocalizedString("read_aloud.stop", comment: "Stop reading")) {
-                        controller.stop()
-                    }
-                }
-            }
-
-            if !errorOnly {
-                ProgressView(value: controller.chunkCount > 0
-                             ? Double(controller.chunkIndex + 1) / Double(controller.chunkCount)
-                             : 0)
-                    .progressViewStyle(.linear)
-                    .tint(Theme.ink)
-            }
-
-            if let readError, !errorOnly {
-                Text(readError.errorDescription ?? "")
-                    .font(Theme.footnote)
-                    .foregroundStyle(Theme.destructive)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background {
-            if reduceTransparency {
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .fill(Theme.surface)
-                    .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous)
-                        .strokeBorder(Theme.separator, lineWidth: 1))
-            } else {
-                Color.clear
-                    .glassEffect(in: .rect(cornerRadius: 26))
-            }
-        }
+        // Opaque: small figures over a page of text do not read through glass.
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(Theme.separator, lineWidth: contrast == .increased ? 1.5 : 1)
+        )
         .padding(.horizontal, 14)
         .padding(.bottom, 6)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(title)
     }
 
-    /// While preparing: "Preparing audio…". Once speaking: "Paragraph N of
-    /// M · <voice>", dropping the voice when the full line would truncate.
-    @ViewBuilder
-    private var subtitleText: some View {
-        if phase == .preparing {
-            Text(NSLocalizedString("read_aloud.preparing", comment: "Preparing audio"))
-        } else {
-            let progress = String(
-                format: NSLocalizedString("read_aloud.progress_named", comment: "Paragraph N of M"),
-                controller.chunkIndex + 1, controller.chunkCount
-            )
-            let voice = settings.speechProvider.speechSynthesisAPI == .system
-                ? NSLocalizedString("read_aloud.voice.device", comment: "Device voice")
-                : settings.speechProvider.displayName
-            ViewThatFits(in: .horizontal) {
-                Text("\(progress) · \(voice)")
-                Text(progress)
+    private func errorRow(_ error: AppError) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(Theme.subheadlineEmphasized)
+                    .foregroundStyle(Theme.textPrimary)
+                Text(error.errorDescription ?? "")
+                    .font(Theme.caption)
+                    .foregroundStyle(Theme.destructive)
+            }
+            Spacer(minLength: 8)
+            transportButton(icon: "xmark",
+                            label: NSLocalizedString("read_aloud.dismiss_error", comment: "Dismiss")) {
+                controller.clearError(for: item.id)
             }
         }
+    }
+
+    /// What is happening and for how long, then the transport and close.
+    private func transportRow(at date: Date) -> some View {
+        HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(statusText)
+                    .font(Theme.subheadlineEmphasized)
+                    .foregroundStyle(Theme.textPrimary)
+                Text(elapsedText(at: date))
+                    .font(Theme.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 8)
+            transportButton(icon: "backward.fill",
+                            label: NSLocalizedString("read_aloud.previous", comment: "Previous paragraph")) {
+                controller.skip(by: -1)
+            }
+            toggleButton
+            transportButton(icon: "forward.fill",
+                            label: NSLocalizedString("read_aloud.next", comment: "Next paragraph")) {
+                controller.skip(by: 1)
+            }
+            transportButton(icon: "xmark",
+                            label: NSLocalizedString("read_aloud.stop", comment: "Stop reading")) {
+                controller.stop()
+            }
+        }
+    }
+
+    private var statusText: String {
+        switch phase {
+        case .preparing: return NSLocalizedString("read_aloud.status.preparing", comment: "Preparing")
+        case .paused: return NSLocalizedString("read_aloud.status.paused", comment: "Paused")
+        default: return NSLocalizedString("read_aloud.status.reading", comment: "Reading")
+        }
+    }
+
+    /// While preparing there is no share to report: a provider answers with the
+    /// whole audio at once.
+    @ViewBuilder
+    private var progressRow: some View {
+        if phase == .preparing {
+            IndeterminateBar()
+                .accessibilityLabel(NSLocalizedString("read_aloud.preparing", comment: "Preparing audio"))
+        } else {
+            let fraction = controller.readFraction
+            HStack(spacing: 10) {
+                ProgressView(value: fraction)
+                    .progressViewStyle(.linear)
+                    .tint(Theme.ink)
+                Text(fraction.formatted(.percent.precision(.fractionLength(0))))
+                    .font(Theme.caption)
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func elapsedText(at date: Date) -> String {
+        let elapsed = controller.elapsed(at: date)
+        guard phase == .preparing else { return elapsed.clockDisplay }
+        return Duration.seconds(Int(elapsed)).formatted(.units(allowed: [.seconds], width: .narrow))
     }
 
     private func transportButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
@@ -168,6 +192,30 @@ struct ReadAloudBar: View {
         case .paused: return NSLocalizedString("read_aloud.resume", comment: "Resume reading")
         default: return NSLocalizedString("read_aloud.pause", comment: "Pause reading")
         }
+    }
+}
+
+/// A segment sliding along a track: work with no measurable share. It rests in
+/// place with Reduce Motion.
+private struct IndeterminateBar: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width
+            TimelineView(.animation(paused: reduceMotion)) { context in
+                let cycle = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.4) / 1.4
+                Capsule()
+                    .fill(Theme.ink)
+                    .frame(width: width * 0.3)
+                    .offset(x: reduceMotion ? width * 0.35 : width * (cycle * 1.3 - 0.3))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(height: 4)
+        .background(Theme.fill, in: Capsule())
+        .clipShape(Capsule())
+        .accessibilityElement()
     }
 }
 

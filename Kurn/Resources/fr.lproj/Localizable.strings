@@ -974,6 +974,9 @@
 "read_aloud.dismiss_error" = "Ignorer";
 "read_aloud.start" = "Lire à voix haute";
 "read_aloud.preparing" = "Préparation de l’audio…";
+"read_aloud.status.preparing" = "Préparation";
+"read_aloud.status.reading" = "Lecture";
+"read_aloud.status.paused" = "En pause";
 "read_aloud.pause" = "Pause";
 "read_aloud.resume" = "Reprendre";
 "read_aloud.kind.summary" = "Résumé";
@@ -1860,8 +1863,6 @@
 "detail.recording.add" = "Ajouter un enregistrement";
 "detail.attachments.reading" = "Lecture de « %@ »…";
 "detail.read_aloud.title" = "Lecture du résumé";
-"read_aloud.progress_named" = "Paragraphe %1$d sur %2$d";
-"read_aloud.voice.device" = "Voix de l'appareil";
 "detail.voice" = "Voix";
 "detail.close_player" = "Fermer le lecteur";
 "detail.compare.against" = "Comparer à";

@@ -4753,6 +4753,10 @@ control whose text failed — an alert could land behind a sheet).
   code fences and URLs are dropped, tables read row by row. It also chunks the
   text to `maxSpeechCharacters` at paragraph → sentence → word boundaries,
   never dropping a word. Pure Foundation, tested on Linux.
+- **The floating bar (`ReadAloudBar`) states only what is known.** A status word with elapsed seconds under it while a chunk is
+  being prepared (a provider answers with the whole audio, so there is no percentage, only an unmeasured bar), then
+  time listened and the share of the text read, weighted by chunk length (KurnCore's `ReadAloudProgress`/`ReadAloudClock`; each engine
+  reports `chunkFraction`). It is opaque.
 - **Audio never touches disk.** `CloudSpeechEngine` plays each chunk with
   `AVAudioPlayer(data:)` and prefetches the next one; the audio is as
   meeting-derived as the text it speaks.

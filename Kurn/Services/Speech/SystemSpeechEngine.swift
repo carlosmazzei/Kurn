@@ -20,6 +20,8 @@ protocol ReadAloudEngine: AnyObject {
     /// The last chunk finished.
     var onFinished: (() -> Void)? { get set }
     var onFailed: ((AppError) -> Void)? { get set }
+    /// How far into the current chunk playback is, 0...1.
+    var chunkFraction: Double { get }
 
     func start(_ chunks: [String], at index: Int)
     func pause()
@@ -42,6 +44,7 @@ final class SystemSpeechEngine: NSObject, ReadAloudEngine {
     /// the delegate hops to the main actor with their identity only.
     private var indices: [ObjectIdentifier: Int] = [:]
     private var lastIndex = 0
+    private(set) var chunkFraction = 0.0
 
     init(voiceIdentifier: String, languageCode: String?, rate: Float) {
         self.voice = Self.voice(identifier: voiceIdentifier, languageCode: languageCode)
@@ -74,6 +77,7 @@ final class SystemSpeechEngine: NSObject, ReadAloudEngine {
 
     func stop() {
         indices.removeAll()
+        chunkFraction = 0
         if synthesizer.isSpeaking || synthesizer.isPaused {
             synthesizer.stopSpeaking(at: .immediate)
         }
@@ -136,7 +140,22 @@ extension SystemSpeechEngine: AVSpeechSynthesizerDelegate {
         let id = ObjectIdentifier(utterance)
         Task { @MainActor in
             guard let index = self.indices[id] else { return }
+            self.chunkFraction = 0
             self.onChunkStarted?(index)
+        }
+    }
+
+    nonisolated func speechSynthesizer(
+        _ synthesizer: AVSpeechSynthesizer,
+        willSpeakRangeOfSpeechString characterRange: NSRange,
+        utterance: AVSpeechUtterance
+    ) {
+        let id = ObjectIdentifier(utterance)
+        let end = characterRange.location + characterRange.length
+        let length = utterance.speechString.utf16.count
+        Task { @MainActor in
+            guard self.indices[id] != nil, length > 0 else { return }
+            self.chunkFraction = Double(end) / Double(length)
         }
     }
 

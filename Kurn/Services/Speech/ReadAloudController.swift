@@ -51,7 +51,10 @@ final class ReadAloudController: NSObject {
         case paused
     }
 
-    private(set) var phase: Phase = .idle
+    private(set) var phase: Phase = .idle {
+        didSet { clock.enter(clockState, at: Date()) }
+    }
+    private var clock = ReadAloudClock()
     private(set) var item: ReadAloudItem?
     private(set) var chunkIndex = 0
     private(set) var chunkCount = 0
@@ -99,6 +102,28 @@ final class ReadAloudController: NSObject {
     /// `itemID` when one is passed (the floating bar dismisses its own).
     func clearError(for itemID: String? = nil) {
         if itemID == nil || failure?.itemID == itemID { failure = nil }
+    }
+
+    /// Seconds waiting for audio while preparing, otherwise seconds listened.
+    func elapsed(at date: Date) -> TimeInterval { clock.elapsed(at: date) }
+
+    /// Share of the whole text read so far. Read it on a timer: an engine's
+    /// position within a chunk is not observable.
+    var readFraction: Double {
+        ReadAloudProgress.fraction(
+            chunkLengths: chunks.map(\.count),
+            index: chunkIndex,
+            within: engine?.chunkFraction ?? 0
+        )
+    }
+
+    private var clockState: ReadAloudClock.State {
+        switch phase {
+        case .idle: .idle
+        case .preparing: .waiting
+        case .speaking: .listening
+        case .paused: .paused
+        }
     }
 
     // MARK: - Transport
