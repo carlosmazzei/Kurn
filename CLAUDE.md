@@ -2269,7 +2269,9 @@ legacy v3), Pyannote/Nemotron diarization, automatic live, and Unified live
 load local files only. `FluidAudioASRModelRuntime`,
 `FluidAudioDiarizationModelRuntime`, `FluidAudioAutomaticStreamingRuntime`, and
 `FluidAudioModelAvailability` check the relevant artifacts rather than trusting
-a consent flag or a folder's existence. Compiled-model contents and partial
+a consent flag or a folder's existence. The multilingual live model's encoder is `encoder_v2.mlmodelc`
+since FluidAudio 0.18.7 (`encoder.mlmodelc` only in older caches; either counts): on every FluidAudio
+bump, compare these hand-listed files with what its downloader fetches. Compiled-model contents and partial
 artifacts are checked; Pyannote additionally validates its cached revision and
 PLDA parameters locally (`PyannoteDiarizationCache`, `PyannotePLDAParameters`).
 Missing/corrupt weights require a user download/repair, not a framework

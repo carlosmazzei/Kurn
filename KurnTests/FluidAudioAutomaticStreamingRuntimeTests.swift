@@ -20,7 +20,7 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
             "streaming_encoder.mlmodelc", "decoder.mlmodelc", "joint_decision.mlmodelc", "vocab.json"
         ])
         #expect(Set(FluidAudioAutomaticStreamingRuntime.multilingualBaseFiles) == [
-            "encoder.mlmodelc", "metadata.json", "tokenizer.json"
+            "metadata.json", "tokenizer.json"
         ])
     }
 
@@ -41,6 +41,26 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
                 $0 != missing && complete.contains($0)
             }))
         }
+    }
+
+    @Test(arguments: [["encoder.mlmodelc"], ["encoder_v2.mlmodelc"], ["encoder.mlmodelc", "encoder_v2.mlmodelc"]])
+    func eitherPublishedMultilingualEncoderCountsAsInstalled(encoders: [String]) {
+        let present = englishPaths.union(multilingualPaths(encoders: encoders))
+        #expect(FluidAudioAutomaticStreamingRuntime.installed(enumerate: { _ in [] }, fileExists: { present.contains($0) }))
+    }
+
+    @Test func multilingualNeedsAnEncoderAndACompleteV2WhenPresent() {
+        let none = multilingualPaths(encoders: [])
+        #expect(!FluidAudioAutomaticStreamingRuntime.multilingualIsInstalled(
+            enumerate: { _ in [] }, fileExists: { none.contains($0) }
+        ))
+        // The loader prefers v2, so a complete older encoder cannot stand in for a broken one.
+        let both = multilingualPaths(encoders: ["encoder.mlmodelc", "encoder_v2.mlmodelc"])
+        let marker = FluidAudioAutomaticStreamingRuntime.multilingualDirectory()
+            .appendingPathComponent("encoder_v2.mlmodelc/coremldata.bin").path
+        #expect(!FluidAudioAutomaticStreamingRuntime.multilingualIsInstalled(
+            enumerate: { _ in [] }, fileExists: { $0 != marker && both.contains($0) }
+        ))
     }
 
     @Test func partialWeightsInEitherFamilyRequireExplicitRepair() {
@@ -136,8 +156,10 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
         paths(FluidAudioAutomaticStreamingRuntime.englishFiles, in: FluidAudioAutomaticStreamingRuntime.englishDirectory)
     }
 
-    private func multilingualPaths(_ optional: [String] = ["decoder.mlmodelc", "joint.mlmodelc"]) -> Set<String> {
-        paths(FluidAudioAutomaticStreamingRuntime.multilingualBaseFiles + optional,
+    private func multilingualPaths(
+        _ optional: [String] = ["decoder.mlmodelc", "joint.mlmodelc"], encoders: [String] = ["encoder_v2.mlmodelc"]
+    ) -> Set<String> {
+        paths(FluidAudioAutomaticStreamingRuntime.multilingualBaseFiles + encoders + optional,
               in: FluidAudioAutomaticStreamingRuntime.multilingualDirectory())
     }
 
