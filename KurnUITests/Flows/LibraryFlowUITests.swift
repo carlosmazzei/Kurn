@@ -15,7 +15,7 @@ final class LibraryFlowUITests: FlowUITestCase {
 
     func testActiveFilterCanBeSavedAndClearedFromTheFiltersSheet() {
         let actions = app.buttons["meetings.actions"]
-        let menuFilters = app.buttons["meetings.filters"]
+        let menuFilters = menuItem(identifier: "meetings.filters", label: "Filters")
         let withSummary = app.buttons["With summary"]
         let show = app.buttons["filter.apply"]
         let showSidebar = app.buttons["meetings.library.show_sidebar"]
