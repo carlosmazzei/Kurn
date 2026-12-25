@@ -1,1 +1,1 @@
-transcrição,gravador,voz,áudio,texto,ata,resumo,offline,privado,aula,entrevista,anotação,gravar
+gravar,voz,áudio,resumo,ata,aula,entrevista,ditado,locutor,gravador,transcrever,código aberto
