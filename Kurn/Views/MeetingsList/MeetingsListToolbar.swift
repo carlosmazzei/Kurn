@@ -137,15 +137,26 @@ extension MeetingsListView {
             }
         } label: {
             Label(
-                NSLocalizedString("meetings.list_actions", comment: "List options"),
+                listActionsLabel,
                 systemImage: filter.isActive ? "ellipsis.circle.fill" : "ellipsis.circle"
             )
         }
         .tint(filter.isActive ? Theme.ink : nil)
-        .accessibilityLabel(NSLocalizedString("meetings.list_actions", comment: "List options"))
-        .accessibilityValue(filter.isActive ? "\(filter.activeCount)" : "")
+        .accessibilityLabel(listActionsLabel)
         .accessibilityIdentifier("meetings.actions")
         .accessibilityFocused($deleteFocus, equals: .listActions)
+    }
+
+    /// The active filter count is part of the label, not an accessibility
+    /// value: on iOS 27 the toolbar menu's value was missing from the element tree.
+    private var listActionsLabel: String {
+        let name = NSLocalizedString("meetings.list_actions", comment: "List options")
+        return filter.isActive ? "\(name), \(filterMenuTitle)" : name
+    }
+
+    private var filterMenuTitle: String {
+        let base = NSLocalizedString("filter.title", comment: "Filters")
+        return filter.isActive ? "\(base) (\(filter.activeCount))" : base
     }
 
     var sortPicker: some View {
@@ -164,9 +175,7 @@ extension MeetingsListView {
 
     private var filterMenuButton: some View {
         Button { showingFilterBar = true } label: {
-            let base = NSLocalizedString("filter.title", comment: "Filters")
-            let title = filter.isActive ? "\(base) (\(filter.activeCount))" : base
-            Label(title, systemImage: "line.3.horizontal.decrease")
+            Label(filterMenuTitle, systemImage: "line.3.horizontal.decrease")
         }
         .accessibilityIdentifier("meetings.filters")
     }
