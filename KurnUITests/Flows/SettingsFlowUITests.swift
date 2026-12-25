@@ -18,6 +18,17 @@ import XCTest
 
 final class SettingsFlowUITests: FlowUITestCase {
 
+    // MARK: - Diagnostics
+
+    /// The log is read off the main thread: the row answers the tap at once, then the share sheet opens.
+    func testExportingLogsOpensTheShareSheet() {
+        openSettingsScreen("settings.link.diagnostics")
+        let export = app.buttons["settings.diagnostics.export"]
+        XCTAssertTrue(scrollUntilExists(export))
+        export.tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].firstMatch.waitForExistence(timeout: 30))
+    }
+
     // MARK: - Privacy & Cloud
 
     func testPrivacyCloudRendersEditableToggles() {

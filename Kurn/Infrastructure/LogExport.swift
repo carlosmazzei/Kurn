@@ -83,6 +83,16 @@ enum LogExport {
             }
     }
 
+    /// `fetchRecentEntries` off the caller's actor: reading the system's log takes seconds on a busy day.
+    static func recentEntries() async throws -> [LogEntrySnapshot] {
+        try await Task.detached(priority: .userInitiated) { try fetchRecentEntries() }.value
+    }
+
+    /// `temporaryFile` off the caller's actor, for a screen that shows progress meanwhile.
+    static func prepareFile() async throws -> URL {
+        try await Task.detached(priority: .userInitiated) { try temporaryFile() }.value
+    }
+
     /// What a reader needs to interpret the lines below: build, system, the
     /// log level in force and free space. Content-free: no title, path, key,
     /// provider name or URL.

@@ -14,6 +14,8 @@ struct DiagnosticsSettingsView: View {
 
     /// Share sheet payload for an exported log file, set by `exportLogs()`.
     @State private var shareItem: ShareItem?
+    /// The file is being written: the row says so and takes no second tap.
+    @State private var isExporting = false
     /// Surfaced if reading/writing the log export fails.
     @State private var logExportError: AppError?
     /// Consent dialog for opting in to on-device MetricKit diagnostic reports.
@@ -69,12 +71,16 @@ struct DiagnosticsSettingsView: View {
                 Label {
                     SettingsRowLabel(
                         title: NSLocalizedString("settings.export_logs", comment: "Export logs"),
-                        detail: NSLocalizedString("settings.export_logs_footer", comment: "Explains log export")
+                        detail: isExporting
+                            ? NSLocalizedString("share.exporting", comment: "Preparing files")
+                            : NSLocalizedString("settings.export_logs_footer", comment: "Explains log export")
                     )
                 } icon: {
-                    Image(systemName: "square.and.arrow.up")
+                    if isExporting { ProgressView() } else { Image(systemName: "square.and.arrow.up") }
                 }
             }
+            .disabled(isExporting)
+            .accessibilityIdentifier("settings.diagnostics.export")
             NavigationLink {
                 LogEntriesListView()
             } label: {
@@ -168,11 +174,16 @@ struct DiagnosticsSettingsView: View {
     }
 
     private func exportLogs() {
-        do {
-            let url = try LogExport.temporaryFile()
-            shareItem = ShareItem(urls: [url])
-        } catch {
-            logExportError = .logExportFailed(error.localizedDescription)
+        guard !isExporting else { return }
+        isExporting = true
+        AccessibilityNotification.Announcement(NSLocalizedString("share.exporting", comment: "Preparing files")).post()
+        Task {
+            defer { isExporting = false }
+            do {
+                shareItem = ShareItem(urls: [try await LogExport.prepareFile()])
+            } catch {
+                logExportError = .logExportFailed(error.localizedDescription)
+            }
         }
     }
 }
