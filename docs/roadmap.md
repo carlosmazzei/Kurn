@@ -512,8 +512,11 @@ selected provider cannot create documents. iPhone and iPad simulator checks open
 typing, kept the draft, and reopened a legacy conversation with its selected source and steps. Both
 also previewed and saved its artifact and opened the saved document.
 The card itself now opens the preview and keeps only Save and a document menu (export, copy, undo).
-Verify citation navigation and
-the interrupted reply and draft recovery sequence in the full flow.
+A simulator walkthrough with a scripted model opened a cited timestamp at its
+transcript passage, stopped a reply and found the draft and Retry after closing Ask. It found two errors, now
+fixed: a stopped reply showed its question as two versions, and outside a meeting's Ask a timestamp chip closed
+Ask and led nowhere (those chips are no longer shown). Still to check: draft recovery across a relaunch,
+VoiceOver and a physical device.
 
 **PR 11 progress.** The reader already opens with search and groups Timeline, Communities, Relations and
 Review under Explore. A simulator walkthrough on iPhone found two errors on entity pages, now fixed: a claim

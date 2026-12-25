@@ -178,7 +178,8 @@ struct MeetingChatTurnView: View {
 
     @ViewBuilder
     private func timestampChips(_ times: [TimeInterval]) -> some View {
-        if !times.isEmpty {
+        // Only where a time leads somewhere: a meeting's Ask. Elsewhere the text keeps it.
+        if !times.isEmpty, onJumpToTime != nil {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(times, id: \.self) { time in
@@ -193,7 +194,6 @@ struct MeetingChatTurnView: View {
                             .foregroundStyle(Theme.link)
                         }
                         .buttonStyle(.plain)
-                        .disabled(onJumpToTime == nil)
                     }
                 }
             }

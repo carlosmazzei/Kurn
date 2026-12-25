@@ -24,33 +24,42 @@ struct ChatBranchOutline: Equatable {
     init(nodes: [Node] = []) { self.nodes = nodes }
 
     init(tree: AgentSessionTree) {
-        var questions: [String: (entry: AgentSessionEntry, text: String)] = [:]
+        // By turn, not by entry: a question saved again (with its reply's steps or usage) is the
+        // same question. Its newest entry is the one that opens.
+        var questions: [UUID: (entry: AgentSessionEntry, text: String, asked: Int)] = [:]
+        var turnOfEntry: [String: UUID] = [:]
         for entry in tree.entries where !AgentSessionTree.isRunEntry(entry) {
-            if case .message(.content(let message)) = entry.payload, message.role == .user {
-                questions[entry.id] = (entry, message.text)
+            if case .message(.content(let message)) = entry.payload, message.role == .user,
+               let turn = ChatBranchPresentation.turnID(of: entry) {
+                turnOfEntry[entry.id] = turn
+                questions[turn] = (entry, message.text, questions[turn]?.asked ?? entry.ordinal)
             }
         }
         // The question each question followed: its nearest question ancestor.
-        func parent(of entry: AgentSessionEntry) -> String? {
+        func parent(of entry: AgentSessionEntry) -> UUID? {
             var cursor = entry.parentID
             while let id = cursor, let ancestor = tree.entry(id) {
-                if questions[id] != nil { return id }
+                if let turn = turnOfEntry[id] { return turn }
                 cursor = ancestor.parentID
             }
             return nil
         }
-        var children: [String?: [AgentSessionEntry]] = [:]
-        for (_, question) in questions { children[parent(of: question.entry), default: []].append(question.entry) }
-        let shown = Set(tree.activePath.map(\.id))
-        let labels = tree.labels
+        var children: [UUID?: [UUID]] = [:]
+        for (turn, question) in questions { children[parent(of: question.entry), default: []].append(turn) }
+        let shown = Set(tree.activePath.compactMap { turnOfEntry[$0.id] })
+        var labels: [UUID: String] = [:]
+        for (entryID, label) in tree.labels {
+            if let turn = turnOfEntry[entryID] { labels[turn] = label }
+        }
         var nodes: [Node] = []
-        func visit(_ parentID: String?, depth: Int) {
-            let ordered = (children[parentID] ?? []).sorted { $0.ordinal < $1.ordinal }
+        func visit(_ parentTurn: UUID?, depth: Int) {
+            let ordered = (children[parentTurn] ?? []).sorted { (questions[$0]?.asked ?? 0) < (questions[$1]?.asked ?? 0) }
             let childDepth = ordered.count > 1 ? depth + 1 : depth
-            for entry in ordered {
-                nodes.append(Node(id: entry.id, text: questions[entry.id]?.text ?? "", depth: childDepth,
-                                  isShown: shown.contains(entry.id), label: labels[entry.id]))
-                visit(entry.id, depth: childDepth)
+            for turn in ordered {
+                guard let question = questions[turn] else { continue }
+                nodes.append(Node(id: question.entry.id, text: question.text, depth: childDepth,
+                                  isShown: shown.contains(turn), label: labels[turn]))
+                visit(turn, depth: childDepth)
             }
         }
         visit(nil, depth: 0)
