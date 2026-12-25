@@ -186,6 +186,7 @@ struct MeetingChatConversationView: View {
                                             documentTitles: Dictionary(uniqueKeysWithValues: vm.artifacts.map { ($0.id, $0.title) }),
                                             artifacts: vm.artifacts, artifactSession: vm.artifactSession,
                                             onJumpToTime: onJumpToTime, branch: branchActions(for: turn), undoAction: vm.undoAction,
+                                            onError: { vm.error = $0 },
                                             writingSteps: isStreaming(turn) ? vm.writingSteps : [],
                                             live: isStreaming(turn) ? liveStatus : nil)
                             .id(turn.id)

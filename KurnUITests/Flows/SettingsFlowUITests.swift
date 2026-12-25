@@ -306,6 +306,31 @@ final class SettingsFlowUITests: FlowUITestCase {
         XCTAssertTrue(app.buttons["Advanced"].isSelected, "Coming back must keep the chosen mode")
     }
 
+    func testCloudLivePermissionCoversTheScreenAndCancelKeepsTheModel() {
+        app.terminate()
+        app.launchArguments.append("UI-Testing-AskReview")
+        app.launch()
+        openAdvancedTranscription()
+        let preview = app.switches["Live Transcription"]
+        XCTAssertTrue(tap(app.buttons["settings.transcription.live"], until: preview))
+        let picker = anyElement("settings.fluid_audio.live_model")
+        XCTAssertTrue(scrollUntilExists(picker))
+        let before = pickerValue(picker)
+        let cloud = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Scribe")).firstMatch
+        XCTAssertTrue(tap(picker, until: cloud), "The cloud model is missing with a saved key")
+        cloud.tap()
+
+        let title = app.staticTexts["dialog.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        // Attached to the picker's row, the dialog was cut to it: only its buttons could be seen.
+        XCTAssertTrue(title.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        XCTAssertTrue(app.staticTexts["dialog.message"].isHittable)
+        XCTAssertFalse(preview.isHittable, "The dialog must cover the whole screen")
+        app.buttons["dialog.secondary"].tap()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(pickerValue(picker), before)
+    }
+
     // MARK: - Storage / Health & Recovery
 
     func testStorageScreenRenders() {

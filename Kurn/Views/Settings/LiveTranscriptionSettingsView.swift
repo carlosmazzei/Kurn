@@ -15,6 +15,7 @@ struct LiveTranscriptionSettingsView: View {
     @Environment(ModelDownloadController.self) private var downloads
     /// Opens the large-transfer switches after they refused a download.
     let onOpenNetworkSettings: () -> Void
+    @State private var pendingPermission: CloudLivePermission?
 
     var body: some View {
         Form {
@@ -32,7 +33,7 @@ struct LiveTranscriptionSettingsView: View {
                 Text(NSLocalizedString("settings.live_transcription_footer", comment: "Explains live transcription"))
             }
             Section {
-                LiveTranscriptionModelControls()
+                LiveTranscriptionModelControls(pending: $pendingPermission)
                 if FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel) == .live {
                     ModelDownloadFeedback(downloads: downloads, onOpenNetworkSettings: onOpenNetworkSettings)
                 }
@@ -40,6 +41,7 @@ struct LiveTranscriptionSettingsView: View {
         }
         .navigationTitle(NSLocalizedString("settings.live_transcription", comment: "Live transcription"))
         .modelDownloadAlerts(downloads, settings: settings)
+        .cloudLivePermissionDialog($pendingPermission, settings: settings)
     }
 }
 

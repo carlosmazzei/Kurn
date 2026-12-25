@@ -92,7 +92,7 @@ extension MeetingsListView {
     // MARK: - Primary action
 
     /// The standalone layout and root navigation share the same recording action.
-    var recordButton: some View { RecordingActionButton() }
+    var recordButton: some View { RecordingActionButton(saveError: $saveError) }
 
     // MARK: - Bottom bar
 

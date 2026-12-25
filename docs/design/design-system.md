@@ -43,7 +43,7 @@ touch the layout they belong to.
 | A sheet that opens at half height | `kurnHalfSheet()`, and `kurnHalfSheetPage()` on the list inside it: glass at half height, `background` at full height |
 | A problem with the content below it, and what settles it | `NoticeBanner` |
 | The result of an operation the person waited for | `OperationFeedbackBanner` |
-| A question before something happens | `kurnDialog` |
+| A question before something happens | `kurnDialog`, attached to the screen: on a row, card or button it covers only that |
 | The one action of a screen | `inkProminent()` |
 | The action beside it, or inside a `NoticeBanner` | `inkSecondary()` |
 | A secondary action on a page | `ActionChip` (`ActionChipLabel` inside a `NavigationLink` or `Menu`; `opensMenu` when it offers a choice) |

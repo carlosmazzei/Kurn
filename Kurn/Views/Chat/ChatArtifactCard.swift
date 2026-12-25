@@ -9,6 +9,7 @@ struct ChatArtifactCard: View {
     let session: ChatSession
     /// Restores the version before the document's latest change; nil hides the action.
     var undo: (() -> Void)?
+    private let onError: (AppError) -> Void
     @Environment(\.modelContext) private var context
     @Query private var documents: [GeneratedDocument]
     @State private var showingPreview = false
@@ -16,11 +17,13 @@ struct ChatArtifactCard: View {
     @State private var shareItem: ShareItem?
     @State private var error: AppError?
 
-    init(reference: ChatArtifactReference, artifact: ChatDocumentArtifact, session: ChatSession, undo: (() -> Void)? = nil) {
+    init(reference: ChatArtifactReference, artifact: ChatDocumentArtifact, session: ChatSession,
+         undo: (() -> Void)? = nil, onError: @escaping (AppError) -> Void) {
         self.reference = reference
         self.artifact = artifact
         self.session = session
         self.undo = undo
+        self.onError = onError
         let sessionID = session.id
         let artifactID = artifact.id
         _documents = Query(filter: #Predicate<GeneratedDocument> {
@@ -101,7 +104,11 @@ struct ChatArtifactCard: View {
                     }
             }
         }
-        .errorAlert($error)
+    }
+
+    /// The preview shows its own error; the card leaves it to the chat, as a dialog here would cover only the card.
+    private func report(_ failure: AppError) {
+        if showingPreview { error = failure } else { onError(failure) }
     }
 
     private var actions: some View {
@@ -145,7 +152,7 @@ struct ChatArtifactCard: View {
             do {
                 _ = try ChatArtifactStore(context: context).save(artifactID: artifact.id, session: session)
             } catch {
-                self.error = (error as? AppError) ?? .persistenceFailed(error.localizedDescription)
+                report((error as? AppError) ?? .persistenceFailed(error.localizedDescription))
             }
         } label: {
             Label(NSLocalizedString(action.rawValue, comment: "Save artifact"),
@@ -165,7 +172,7 @@ struct ChatArtifactCard: View {
                         let url = try DocumentExport.file(title: artifact.title, markdown: artifact.markdown, format: format)
                         shareItem = ShareItem(urls: [url])
                     } catch {
-                        self.error = .persistenceFailed(error.localizedDescription)
+                        report(.persistenceFailed(error.localizedDescription))
                     }
                 }
             }
