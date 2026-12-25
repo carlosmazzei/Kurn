@@ -51,6 +51,15 @@ struct AppSettingsCloudLiveTests {
         #expect(PrivacyCloudCopy.features(using: .elevenLabs, settings: settings) == [PrivacyCloudCopy.text("feature.live")])
     }
 
+    @Test func theStatusNamesOnlyACloudModel() {
+        let settings = makeSettings()
+        #expect(settings.liveTranscriptionStatus == NSLocalizedString("common.off", comment: ""))
+        settings.capture.liveTranscriptionEnabled = true
+        #expect(settings.liveTranscriptionStatus == NSLocalizedString("common.on", comment: ""))
+        settings.allowCloudLive(.scribeV3Live, provider: .elevenLabs)
+        #expect(settings.liveTranscriptionStatus.contains(CloudLiveModel.scribeV3Live.displayName))
+    }
+
     @Test func withdrawingAudioTurnsItOff() {
         let settings = makeSettings()
         settings.allowCloudLive(.scribeV2Realtime, provider: .elevenLabs)

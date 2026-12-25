@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d (empfohlen)";
 "settings.fluid_audio.segmentation_batch_footer" = "Kleinere Batches verringern den Spitzenspeicherbedarf bei der Pyannote-Segmentierung. Der Standardwert ist 32; zur Senkung des Speicherbedarfs wird 8 empfohlen.";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 unterstützt bis zu 8 Sprecher und erkennt deren Anzahl automatisch. Es verfügt über keine kompatiblen Stimmprofile. Überprüfe die Sprechernamen nach einer erneuten Verarbeitung: Nummerierte Bezeichnungen bestätigen nicht die Identität einer Stimme.";
-"settings.fluid_audio.live_model" = "Modell für die Live-Vorschau";
+"settings.fluid_audio.live_model" = "Live-Modell";
 "settings.fluid_audio.live_automatic" = "Automatisch (%@)";
-"settings.fluid_audio.live_model_footer" = "Dieses Modell dient nur der Live-Vorschau während der Aufnahme. Auswahl und Download sind unabhängig vom endgültigen Transkriptionsmodell in den Transkriptionseinstellungen.";
+"settings.fluid_audio.live_model_footer" = "Dieses Modell transkribiert nur während der Aufnahme. Auswahl und Download sind unabhängig vom Modell, das fertige Aufnahmen transkribiert.";
 "settings.fluid_audio.download_selected" = "Ausgewähltes Modell herunterladen";
 "settings.fluid_audio.download_message" = "%@ (ungefähr %@) herunterladen, um es auf diesem Gerät zu verwenden? Das Modell wird einmalig heruntergeladen. Audiodaten bleiben auf deinem Gerät.";
 "ack.fluid_audio_model_licenses" = "Lizenzen der FluidAudio-Modelle";
@@ -589,7 +589,6 @@
 "settings.summary" = "Zusammenfassung";
 "settings.recording" = "Aufnahme";
 "settings.recording_section_capture" = "Erfassung";
-"settings.recording_section_live_transcription" = "Live-Transkription";
 "settings.recording_section_playback" = "Wiedergabe";
 "settings.recording_section_privacy" = "Datenschutz";
 "settings.model" = "Modell";
@@ -701,7 +700,7 @@
 "settings.storage.enhanced_audio_delete" = "Verbessertes Audio löschen";
 "settings.storage.enhanced_audio_message" = "Alle erzeugten verbesserten Audiokopien löschen? Die Originalaufnahmen bleiben erhalten.";
 "settings.on_device_auto_language" = "Sprache auf dem Gerät erkennen (Auto)";
-"settings.live_transcription" = "Live-Transkriptionsvorschau";
+"settings.live_transcription" = "Live-Transkription";
 "settings.live_transcription_footer" = "Zeigt das Transkript während der Aufnahme und speichert es beim Stoppen als erstes Transkript. Sprecher werden nicht getrennt, und es wird nur gespeichert, wenn die ganze Aufnahme gehört wurde. Für ein vollständigeres Ergebnis jederzeit neu transkribieren.";
 "settings.live_cloud.option" = "%@ (Cloud)";
 "settings.live_cloud.title" = "Audio während der Aufnahme senden?";

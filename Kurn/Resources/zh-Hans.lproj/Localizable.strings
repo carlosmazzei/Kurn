@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d（推荐）";
 "settings.fluid_audio.segmentation_batch_footer" = "较小的批次可降低 Pyannote 分段时的峰值内存占用。默认值为 32；建议选择 8 以减少内存占用。";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 最多支持 8 位说话人，并自动检测人数。它没有兼容的声纹。重新处理后请核对说话人名称：编号标签不能确认声音的身份。";
-"settings.fluid_audio.live_model" = "实时预览模型";
+"settings.fluid_audio.live_model" = "实时模型";
 "settings.fluid_audio.live_automatic" = "自动（%@）";
-"settings.fluid_audio.live_model_footer" = "此模型仅用于录制时的实时预览。其选择和下载独立于“转录”设置中的最终转录模型。";
+"settings.fluid_audio.live_model_footer" = "此模型仅用于录制时的转录。其选择和下载独立于转录已完成录音的模型。";
 "settings.fluid_audio.download_selected" = "下载所选模型";
 "settings.fluid_audio.download_message" = "要下载 %@（约 %@）以在此设备上使用吗？模型只需下载一次。音频会保留在你的设备上。";
 "ack.fluid_audio_model_licenses" = "FluidAudio 模型许可";
@@ -589,7 +589,6 @@
 "settings.summary" = "摘要";
 "settings.recording" = "录音";
 "settings.recording_section_capture" = "录制";
-"settings.recording_section_live_transcription" = "实时转录";
 "settings.recording_section_playback" = "播放";
 "settings.recording_section_privacy" = "隐私";
 "settings.model" = "模型";
@@ -701,7 +700,7 @@
 "settings.storage.enhanced_audio_delete" = "删除增强音频";
 "settings.storage.enhanced_audio_message" = "删除所有生成的增强音频副本？原始录音将会保留。";
 "settings.on_device_auto_language" = "设备端语言检测（自动）";
-"settings.live_transcription" = "实时转录预览";
+"settings.live_transcription" = "实时转录";
 "settings.live_transcription_footer" = "录制时显示转录内容，并在停止后将其保存为首个转录。它不区分说话人，且仅在完整听取整段录音时才会保存。可随时重新转录以获得更完整的结果。";
 "settings.live_cloud.option" = "%@（云端）";
 "settings.live_cloud.title" = "录制时发送音频？";

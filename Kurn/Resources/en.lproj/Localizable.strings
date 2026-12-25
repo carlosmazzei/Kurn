@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d (recommended)";
 "settings.fluid_audio.segmentation_batch_footer" = "Smaller batches reduce peak memory use for Pyannote segmentation. The default is 32; 8 is recommended to reduce memory use.";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 supports up to 8 speakers and detects the count automatically. It has no compatible voiceprints. Review speaker names after reprocessing: numbered labels do not confirm voice identity.";
-"settings.fluid_audio.live_model" = "Live Preview Model";
+"settings.fluid_audio.live_model" = "Live Model";
 "settings.fluid_audio.live_automatic" = "Automatic (%@)";
-"settings.fluid_audio.live_model_footer" = "This model is only for the live preview while recording. Its selection and download are separate from the final transcription model in Transcription settings.";
+"settings.fluid_audio.live_model_footer" = "This model is only for transcribing while you record. Its selection and download are separate from the model that transcribes finished recordings.";
 "settings.fluid_audio.download_selected" = "Download selected model";
 "settings.fluid_audio.download_message" = "Download %@ (approximately %@) to use it on this device? This is a one-time model download. Audio stays on your device.";
 "ack.fluid_audio_model_licenses" = "FluidAudio Model Licenses";
@@ -589,7 +589,6 @@
 "settings.summary" = "Summary";
 "settings.recording" = "Recording";
 "settings.recording_section_capture" = "Capture";
-"settings.recording_section_live_transcription" = "Live Transcription";
 "settings.recording_section_playback" = "Playback";
 "settings.recording_section_privacy" = "Privacy";
 "settings.model" = "Model";
@@ -701,7 +700,7 @@
 "settings.storage.enhanced_audio_delete" = "Delete Enhanced Audio";
 "settings.storage.enhanced_audio_message" = "Delete all generated enhanced audio copies? The original recordings will be kept.";
 "settings.on_device_auto_language" = "Detect Language On-Device (Auto)";
-"settings.live_transcription" = "Live Transcription Preview";
+"settings.live_transcription" = "Live Transcription";
 "settings.live_transcription_footer" = "Shows the transcript while you record and saves it as the first transcript when you stop. Speakers are not separated, and it is saved only if the whole recording was heard. Re-transcribe at any time for a more complete result.";
 "settings.live_cloud.option" = "%@ (cloud)";
 "settings.live_cloud.title" = "Send Audio While Recording?";

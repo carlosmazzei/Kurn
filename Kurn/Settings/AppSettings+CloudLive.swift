@@ -32,6 +32,14 @@ extension AppSettings {
         activeCloudLiveModel.map(LiveTranscriptionEngine.cloud) ?? .onDevice(pipeline.fluidAudioLiveModel)
     }
 
+    /// What the Transcription screen says beside the live row. A cloud model is
+    /// named, since the audio leaves the device.
+    var liveTranscriptionStatus: String {
+        guard capture.liveTranscriptionEnabled else { return NSLocalizedString("common.off", comment: "Off") }
+        guard let model = activeCloudLiveModel else { return NSLocalizedString("common.on", comment: "On") }
+        return String(format: NSLocalizedString("settings.live_cloud.option", comment: "Name of a cloud live model"), model.displayName)
+    }
+
     var cloudLiveTranscription: CloudLiveTranscription? {
         guard let model = activeCloudLiveModel, let provider = allowedCloudLiveProvider else { return nil }
         return CloudLiveTranscription(provider: provider, model: model, transferPolicy: pipeline.largeTransferPolicy)

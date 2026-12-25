@@ -42,6 +42,10 @@ struct TranscriptionSettingsView: View {
     /// Set when a cloud preset is tapped while its provider has no key —
     /// mirrors how the Whisper engine row greys out instead of switching.
     @State private var missingKeyProvider: AIProvider?
+    @State private var showingLive = false
+    /// The mode is chosen once per visit, so coming back from the live screen
+    /// leaves it as it was.
+    @State private var hasChosenMode = false
 
     /// Re-derives after any key change, wherever this screen was opened from:
     /// the list reads through the observable `settings.credentials`.
@@ -68,6 +72,10 @@ struct TranscriptionSettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // Above the modes: they configure the transcription made afterwards.
+            LiveTranscriptionRow { showingLive = true }
+                .disabled(pendingPreset != nil)
+
             Picker(
                 NSLocalizedString("settings.mode", comment: "Settings mode"),
                 selection: $mode
@@ -101,10 +109,20 @@ struct TranscriptionSettingsView: View {
                 }
             }
         }
+        .background(Theme.background.ignoresSafeArea())
         .navigationTitle(NSLocalizedString("settings.transcription", comment: "Transcription"))
         .modelDownloadAlerts(downloads, settings: settings, onDecline: cancelPendingPreset)
         .presetMissingKeyAlert(provider: $missingKeyProvider)
+        .navigationDestination(isPresented: $showingLive) {
+            LiveTranscriptionSettingsView {
+                mode = .advanced
+                showingLive = false
+            }
+            .environment(downloads)
+        }
         .onAppear {
+            guard !hasChosenMode else { return }
+            hasChosenMode = true
             if TranscriptionPreset.current(settings: settings) != nil { mode = .simple }
         }
         .cloudUploadConsentDialog(

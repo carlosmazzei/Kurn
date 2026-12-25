@@ -2,12 +2,10 @@
 //  RecordingSettingsView.swift
 //  Kurn
 //
-//  Capture-time preferences: which microphone and quality to record at, the
-//  opt-in live transcript preview, and the two privacy switches that guard
-//  recordings on device and on the Lock Screen. Split into named sections
-//  (Capture / Live Transcription / Playback / Privacy); where a section has
-//  several controls, each one carries its own explanation under its title
-//  (`SettingsRowLabel`) instead of a footer paragraph per control.
+//  Capture-time preferences: which microphone and quality to record at, and
+//  enhanced playback. Each control of a section with several carries its own
+//  explanation under its title (`SettingsRowLabel`) instead of a footer
+//  paragraph per control. Live transcription is under Transcription.
 //
 
 import KurnCore
@@ -15,22 +13,13 @@ import SwiftUI
 
 struct RecordingSettingsView: View {
     @Environment(AppSettings.self) private var settings
-    @Environment(ModelDownloadController.self) private var downloads
-    /// Pushed from a live-preview model download the large-transfer policy
-    /// refused; the switches live on the Transcription screen.
-    @State private var showingNetworkSettings = false
 
     var body: some View {
         Form {
             captureSection
-            liveTranscriptionSection
             playbackSection
         }
         .navigationTitle(NSLocalizedString("settings.recording", comment: "Recording"))
-        .modelDownloadAlerts(downloads, settings: settings)
-        .navigationDestination(isPresented: $showingNetworkSettings) {
-            TranscriptionSettingsView()
-        }
     }
 
     // MARK: - Capture
@@ -84,30 +73,6 @@ struct RecordingSettingsView: View {
             }
         } header: {
             Text(NSLocalizedString("settings.recording_section_capture", comment: "Capture"))
-        }
-    }
-
-    // MARK: - Live transcription
-
-    @ViewBuilder
-    private var liveTranscriptionSection: some View {
-        Section {
-            Toggle(
-                NSLocalizedString("settings.live_transcription", comment: "Live transcription"),
-                isOn: Binding(
-                    get: { settings.capture.liveTranscriptionEnabled },
-                    set: { downloads.setLiveTranscriptionEnabled($0, settings: settings) }
-                )
-            )
-            .disabled(downloads.isDownloading)
-            LiveTranscriptionModelControls()
-            if FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel) == .live {
-                ModelDownloadFeedback(downloads: downloads) { showingNetworkSettings = true }
-            }
-        } header: {
-            Text(NSLocalizedString("settings.recording_section_live_transcription", comment: "Live Transcription"))
-        } footer: {
-            Text(NSLocalizedString("settings.live_transcription_footer", comment: "Explains the live transcription preview"))
         }
     }
 

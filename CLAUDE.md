@@ -2392,7 +2392,7 @@ instead of restarting from scratch:
   cleanly instead of being frozen mid-chunk when the system reclaims the
   window.
 
-### Live transcription preview (`Services/Transcription/LiveTranscriptionService.swift`)
+### Live transcription (`Services/Transcription/LiveTranscriptionService.swift`)
 
 An opt-in (`AppSettings.capture.liveTranscriptionEnabled`, off by default)
 transcript shown while recording and, since 2026-12-25, saved as the recording's
@@ -4855,7 +4855,7 @@ Knowledge uses the same grants: Settings → Knowledge lists on-device and every
 keyed cloud provider, and choosing a cloud provider without the automatic grant
 asks first (`knowledge.settings.cloud_message`). Extraction needs the automatic
 grant and Ask the on-request one.
-Live transcription by a cloud provider has a third audio permission of its own ("Live transcription preview").
+Live transcription by a cloud provider has a third audio permission of its own ("Live transcription").
 On-device model downloads keep their own per-model consent because none of
 the user's content is sent.
 
@@ -4873,6 +4873,7 @@ Settings is a **hub, not one long form**. `SettingsView` is a short list of
 `NavigationLink` rows grouped into Intelligence / Capture / Library / System,
 each pushing a focused screen in `Views/Settings/` (`ProvidersSettingsView`,
 `SummarySettingsView`, `SemanticSearchSettingsView`, `RecordingSettingsView`,
+`LiveTranscriptionSettingsView` (opened from a row above Transcription's modes),
 `TranscriptionSettingsView`, `TagsSettingsView`, `KnowledgeSettingsView` (the
 one Knowledge screen; the former `WikiSettingsView` merged into it),
 `StorageSettingsView`, `DiagnosticsSettingsView`, `AboutSettingsView`). Only
@@ -4903,7 +4904,7 @@ on-device model becoming unavailable.
 FluidAudio download machinery — which `ModelSet` is in flight, the per-feature
 consent dialogs, the engine choices deferred until a download succeeds, and the
 installed-model list. It is created in `KurnApp` and injected app-wide: the
-Transcription, Recording and Storage screens all read `isDownloading` and can
+Transcription, Live transcription and Storage screens all read `isDownloading` and can
 all start a download, and so can the diarization prompt on a meeting's
 transcript — two controllers would each track a download the other knew nothing
 about. Screens that can trigger one attach `.modelDownloadAlerts(_:settings:)`.

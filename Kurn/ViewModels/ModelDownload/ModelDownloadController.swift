@@ -7,7 +7,7 @@
 //  waiting on a successful download, and the list of what's installed on disk.
 //
 //  This used to live as a dozen `@State` properties on `SettingsView`, which was
-//  fine while Settings was one screen. It no longer is: Transcription, Recording
+//  fine while Settings was one screen. It no longer is: Transcription, Live transcription
 //  and Storage are separate destinations that all read `downloadingModel` and all
 //  can trigger a download, so the state has to outlive any one of them. Settings
 //  creates it and puts it in the environment; each screen reads it from there.

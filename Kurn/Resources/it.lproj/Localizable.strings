@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d (consigliato)";
 "settings.fluid_audio.segmentation_batch_footer" = "Batch più piccoli riducono il picco di utilizzo della memoria durante la segmentazione con Pyannote. Il valore predefinito è 32; si consiglia 8 per ridurre l'uso della memoria.";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 supporta fino a 8 parlanti e ne rileva il numero automaticamente. Non dispone di impronte vocali compatibili. Controlla i nomi dei parlanti dopo una nuova elaborazione: le etichette numerate non confermano l'identità vocale.";
-"settings.fluid_audio.live_model" = "Modello di anteprima in tempo reale";
+"settings.fluid_audio.live_model" = "Modello dal vivo";
 "settings.fluid_audio.live_automatic" = "Automatico (%@)";
-"settings.fluid_audio.live_model_footer" = "Questo modello serve solo per l'anteprima in tempo reale durante la registrazione. La selezione e il download sono indipendenti dal modello di trascrizione finale nelle impostazioni di Trascrizione.";
+"settings.fluid_audio.live_model_footer" = "Questo modello serve solo per trascrivere durante la registrazione. La selezione e il download sono indipendenti dal modello che trascrive le registrazioni concluse.";
 "settings.fluid_audio.download_selected" = "Scarica il modello selezionato";
 "settings.fluid_audio.download_message" = "Scaricare %@ (circa %@) per usarlo su questo dispositivo? Il modello viene scaricato una sola volta. L'audio rimane sul dispositivo.";
 "ack.fluid_audio_model_licenses" = "Licenze dei modelli FluidAudio";
@@ -259,8 +259,8 @@
 "recorder.permission.title" = "Kurn ha bisogno del microfono";
 "recorder.permission.message" = "Consenti l’accesso al microfono in Impostazioni. Torna qui e tocca Riprova.";
 "recorder.live_listening" = "In ascolto…";
-"recorder.live_loading" = "Preparazione trascrizione in tempo reale…";
-"recorder.live_unavailable" = "Trascrizione in tempo reale non disponibile.";
+"recorder.live_loading" = "Preparazione trascrizione dal vivo…";
+"recorder.live_unavailable" = "Trascrizione dal vivo non disponibile.";
 "recorder.connecting" = "Connessione…";
 "recorder.choose_mic.title" = "Scegli microfono";
 "recorder.minimize" = "Riduci registratore";
@@ -589,7 +589,6 @@
 "settings.summary" = "Riassunto";
 "settings.recording" = "Registrazione";
 "settings.recording_section_capture" = "Acquisizione";
-"settings.recording_section_live_transcription" = "Trascrizione in Tempo Reale";
 "settings.recording_section_playback" = "Riproduzione";
 "settings.recording_section_privacy" = "Privacy";
 "settings.model" = "Modello";
@@ -701,7 +700,7 @@
 "settings.storage.enhanced_audio_delete" = "Elimina Audio Migliorato";
 "settings.storage.enhanced_audio_message" = "Eliminare tutte le copie audio migliorate generate? Le registrazioni originali verranno conservate.";
 "settings.on_device_auto_language" = "Rileva Lingua sul Dispositivo (Auto)";
-"settings.live_transcription" = "Anteprima Trascrizione in Tempo Reale";
+"settings.live_transcription" = "Trascrizione dal vivo";
 "settings.live_transcription_footer" = "Mostra la trascrizione mentre registri e la salva come prima trascrizione quando ti fermi. I partecipanti non sono separati, e viene salvata solo se è stata ascoltata tutta la registrazione. Ritrascrivi quando vuoi per un risultato più completo.";
 "settings.live_cloud.option" = "%@ (cloud)";
 "settings.live_cloud.title" = "Inviare l'audio durante la registrazione?";
@@ -738,7 +737,7 @@
 "ack.models" = "Modelli di Machine Learning";
 "ack.footer" = "I modelli vengono scaricati su richiesta e non sono inclusi nell'app. Tocca un elemento per aprire il relativo progetto e la licenza completa. La NVIDIA Open Model License che copre Sortformer ha termini propri.";
 "settings.models.none" = "Nessun modello scaricato";
-"settings.models.live" = "Trascrizione in Tempo Reale";
+"settings.models.live" = "Trascrizione dal vivo";
 "settings.models.on_device_language" = "Rilevamento Lingua sul Dispositivo";
 "settings.models.diarization" = "Diarizzazione degli Speaker";
 "settings.models.vad" = "Rilevamento Attività Vocale";

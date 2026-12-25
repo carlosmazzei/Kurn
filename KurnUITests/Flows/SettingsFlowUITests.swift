@@ -271,11 +271,14 @@ final class SettingsFlowUITests: FlowUITestCase {
     }
 
     func testDecliningUnifiedLiveModelKeepsAutomaticAndPreviewOff() throws {
-        openSettingsScreen("settings.link.recording")
+        openAdvancedTranscription()
+        let live = app.buttons["settings.transcription.live"]
+        XCTAssertTrue(live.waitForExistence(timeout: 5))
+        XCTAssertTrue(live.label.contains("Off"), "The row should say live transcription is off, got \(live.label)")
 
-        let preview = app.switches["Live Transcription Preview"]
-        XCTAssertTrue(scrollUntilExists(preview))
-        XCTAssertEqual(preview.value as? String, "0", "Fresh install should leave live transcription preview off")
+        let preview = app.switches["Live Transcription"]
+        XCTAssertTrue(tap(live, until: preview))
+        XCTAssertEqual(preview.value as? String, "0", "Fresh install should leave live transcription off")
 
         let picker = anyElement("settings.fluid_audio.live_model")
         XCTAssertTrue(scrollUntilExists(picker), "The live preview model picker is missing")
@@ -295,6 +298,9 @@ final class SettingsFlowUITests: FlowUITestCase {
         XCTAssertEqual(preview.value as? String, "0", "Cancelling model consent must not enable live preview")
         XCTAssertTrue(preview.isEnabled)
         try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+
+        XCTAssertTrue(tap(app.navigationBars.buttons.firstMatch, until: live))
+        XCTAssertTrue(app.buttons["Advanced"].isSelected, "Coming back must keep the chosen mode")
     }
 
     // MARK: - Storage / Health & Recovery

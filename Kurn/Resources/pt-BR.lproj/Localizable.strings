@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d (recomendado)";
 "settings.fluid_audio.segmentation_batch_footer" = "Lotes menores reduzem o pico de uso de memória na segmentação com Pyannote. O valor padrão é 32; recomenda-se 8 para reduzir o uso de memória.";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 aceita até 8 falantes e detecta a quantidade automaticamente. Ele não possui impressões vocais compatíveis. Revise os nomes dos falantes após o reprocessamento: os rótulos numerados não confirmam a identidade da voz.";
-"settings.fluid_audio.live_model" = "Modelo da prévia ao vivo";
+"settings.fluid_audio.live_model" = "Modelo ao vivo";
 "settings.fluid_audio.live_automatic" = "Automático (%@)";
-"settings.fluid_audio.live_model_footer" = "Este modelo serve apenas para a prévia ao vivo durante a gravação. A seleção e o download são independentes do modelo de transcrição final nos ajustes de Transcrição.";
+"settings.fluid_audio.live_model_footer" = "Este modelo serve apenas para transcrever durante a gravação. A seleção e o download são independentes do modelo que transcreve as gravações prontas.";
 "settings.fluid_audio.download_selected" = "Baixar modelo selecionado";
 "settings.fluid_audio.download_message" = "Baixar %@ (aproximadamente %@) para usar neste dispositivo? O modelo é baixado uma única vez. O áudio permanece no seu dispositivo.";
 "ack.fluid_audio_model_licenses" = "Licenças dos modelos FluidAudio";
@@ -259,8 +259,8 @@
 "recorder.permission.title" = "O Kurn precisa do microfone";
 "recorder.permission.message" = "Permita o acesso ao microfone nos Ajustes. Volte e toque em Tentar de novo.";
 "recorder.live_listening" = "Ouvindo…";
-"recorder.live_loading" = "Preparando transcrição em tempo real…";
-"recorder.live_unavailable" = "Transcrição em tempo real indisponível.";
+"recorder.live_loading" = "Preparando transcrição ao vivo…";
+"recorder.live_unavailable" = "Transcrição ao vivo indisponível.";
 "recorder.connecting" = "Conectando…";
 "recorder.choose_mic.title" = "Escolher microfone";
 "recorder.minimize" = "Minimizar gravador";
@@ -589,7 +589,6 @@
 "settings.summary" = "Resumo";
 "settings.recording" = "Gravação";
 "settings.recording_section_capture" = "Captura";
-"settings.recording_section_live_transcription" = "Transcrição em Tempo Real";
 "settings.recording_section_playback" = "Reprodução";
 "settings.recording_section_privacy" = "Privacidade";
 "settings.model" = "Modelo";
@@ -701,7 +700,7 @@
 "settings.storage.enhanced_audio_delete" = "Apagar Áudio Realçado";
 "settings.storage.enhanced_audio_message" = "Apagar todas as cópias de áudio realçado geradas? As gravações originais serão mantidas.";
 "settings.on_device_auto_language" = "Detectar Idioma no Dispositivo (Auto)";
-"settings.live_transcription" = "Prévia de Transcrição em Tempo Real";
+"settings.live_transcription" = "Transcrição ao vivo";
 "settings.live_transcription_footer" = "Mostra a transcrição enquanto você grava e a salva como primeira transcrição quando você para. Os participantes não são separados, e ela só é salva se a gravação inteira foi ouvida. Refaça a transcrição quando quiser um resultado mais completo.";
 "settings.live_cloud.option" = "%@ (nuvem)";
 "settings.live_cloud.title" = "Enviar o áudio durante a gravação?";
@@ -738,7 +737,7 @@
 "ack.models" = "Modelos de Machine Learning";
 "ack.footer" = "Os modelos são baixados sob demanda e não fazem parte do app. Toque em um item para abrir o projeto e a licença completa. A NVIDIA Open Model License que cobre o Sortformer tem termos próprios.";
 "settings.models.none" = "Nenhum modelo baixado";
-"settings.models.live" = "Transcrição ao Vivo";
+"settings.models.live" = "Transcrição ao vivo";
 "settings.models.on_device_language" = "Detecção de Idioma no Dispositivo";
 "settings.models.diarization" = "Diarização de Locutores";
 "settings.models.vad" = "Detecção de Atividade de Voz";

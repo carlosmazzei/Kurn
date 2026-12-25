@@ -95,7 +95,7 @@ struct FluidAudioModelPresentationTests {
     }
 
     @Test(arguments: [ModelSet.liveTranscriptionASR, .fluidAudioUnifiedStreaming])
-    func legacyAndUnifiedLiveProgressStaysInRecordingSettings(modelSet: ModelSet) {
+    func legacyAndUnifiedLiveProgressStaysOnTheLiveScreen(modelSet: ModelSet) {
         #expect(FluidAudioModelPresentation.downloadSection(for: modelSet) == .live)
     }
 
