@@ -259,6 +259,7 @@
 "recorder.permission.title" = "Kurn 需要使用麦克风";
 "recorder.permission.message" = "请在“设置”中允许访问麦克风，然后返回并轻点“重试”。";
 "recorder.live_listening" = "正在聆听…";
+"recorder.live_latest" = "跳到最新文字";
 "recorder.live_loading" = "正在准备实时转录…";
 "recorder.live_unavailable" = "实时转录不可用。";
 "recorder.connecting" = "正在连接…";

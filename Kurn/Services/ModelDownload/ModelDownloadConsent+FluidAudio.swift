@@ -49,7 +49,7 @@ extension ModelDownloadConsent {
                 to: 0.5,
                 onProgress: onProgress
             ))
-            let multilingualEngine = FluidAudioMultilingualStreamingManager()
+            let multilingualEngine = FluidAudioMultilingualStreamingManager(language: .autoDetect)
             try await multilingualEngine.loadModels(progressHandler: scaledProgress(
                 from: 0.5,
                 to: 1,

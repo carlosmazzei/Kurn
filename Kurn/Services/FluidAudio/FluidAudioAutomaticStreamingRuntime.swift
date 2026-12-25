@@ -10,7 +10,7 @@ enum FluidAudioAutomaticStreamingRuntime {
         case multilingual
     }
 
-    typealias Factory = @Sendable (Backend) async throws -> any StreamingAsrManager
+    typealias Factory = @Sendable (Backend, MeetingLanguage) async throws -> any StreamingAsrManager
 
     static func backend(for language: MeetingLanguage) -> Backend {
         language.usesEnglishOnlyStreamingModel ? .english : .multilingual
@@ -91,7 +91,7 @@ enum FluidAudioAutomaticStreamingRuntime {
         guard isInstalled() else {
             throw AppError.modelDownloadRequired(FluidAudioLiveModel.automatic.displayName)
         }
-        return try await factory(backend(for: language))
+        return try await factory(backend(for: language), language)
     }
 }
 #endif

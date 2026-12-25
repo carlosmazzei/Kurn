@@ -110,8 +110,9 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
         let selected = Recorded<FluidAudioAutomaticStreamingRuntime.Backend>()
         let session = AutomaticStreamingSession()
         let loaded = try await FluidAudioAutomaticStreamingRuntime.load(
-            language: language, isInstalled: { true }, factory: { backend in
+            language: language, isInstalled: { true }, factory: { backend, spoken in
                 selected.append(backend)
+                #expect(spoken == language)
                 return session
             }
         )
@@ -124,7 +125,7 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
             _ = try await FluidAudioAutomaticStreamingRuntime.load(
                 language: .russian,
                 isInstalled: { Issue.record("Unsupported languages must not probe files"); return true },
-                factory: { _ in Issue.record("Unsupported languages must not load models"); throw CancellationError() }
+                factory: { _, _ in Issue.record("Unsupported languages must not load models"); throw CancellationError() }
             )
         } throws: { error in
             if case .transcriptionLanguageUnsupported = error as? AppError { return true }
@@ -136,7 +137,7 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
         await #expect {
             _ = try await FluidAudioAutomaticStreamingRuntime.load(
                 language: .english, isInstalled: { false },
-                factory: { _ in Issue.record("Missing models require explicit repair"); throw CancellationError() }
+                factory: { _, _ in Issue.record("Missing models require explicit repair"); throw CancellationError() }
             )
         } throws: { error in
             if case .modelDownloadRequired = error as? AppError { return true }
@@ -147,7 +148,7 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
     @Test func localLoadFailuresArePropagatedWithoutRecoveryDownloads() async {
         await #expect(throws: CancellationError.self) {
             _ = try await FluidAudioAutomaticStreamingRuntime.load(
-                language: .autoDetect, isInstalled: { true }, factory: { _ in throw CancellationError() }
+                language: .autoDetect, isInstalled: { true }, factory: { _, _ in throw CancellationError() }
             )
         }
     }

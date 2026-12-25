@@ -259,6 +259,7 @@
 "recorder.permission.title" = "Kurn benötigt das Mikrofon";
 "recorder.permission.message" = "Erlaube den Mikrofonzugriff in den Einstellungen. Kehre zurück und tippe auf Erneut versuchen.";
 "recorder.live_listening" = "Hört zu…";
+"recorder.live_latest" = "Zum neuesten Text";
 "recorder.live_loading" = "Live-Transkription wird vorbereitet…";
 "recorder.live_unavailable" = "Live-Transkription nicht verfügbar.";
 "recorder.connecting" = "Verbindung wird hergestellt…";

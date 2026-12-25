@@ -259,6 +259,7 @@
 "recorder.permission.title" = "Kurn ha bisogno del microfono";
 "recorder.permission.message" = "Consenti l’accesso al microfono in Impostazioni. Torna qui e tocca Riprova.";
 "recorder.live_listening" = "In ascolto…";
+"recorder.live_latest" = "Vai al testo più recente";
 "recorder.live_loading" = "Preparazione trascrizione dal vivo…";
 "recorder.live_unavailable" = "Trascrizione dal vivo non disponibile.";
 "recorder.connecting" = "Connessione…";

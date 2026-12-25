@@ -18,6 +18,16 @@ struct LiveTranscriptTimelineTests {
         #expect(Set(segments.map(\.speakerLabel)) == ["Speaker 1"])
     }
 
+    @Test func aPauseStartsAParagraphWhileRecording() {
+        var timeline = LiveTranscriptTimeline()
+        #expect(timeline.paragraphs(of: "").isEmpty)
+        timeline.observe("First idea", at: 2)
+        timeline.observe("First idea goes on", at: 4)
+        #expect(timeline.paragraphs(of: "First idea goes on") == ["First idea goes on"])
+        timeline.observe("First idea goes on Second", at: 14)
+        #expect(timeline.paragraphs(of: "First idea goes on Second") == ["First idea goes on", "Second"])
+    }
+
     @Test func wordsAreNeverCutAndNoTextIsLost() {
         let text = "Vamos rever o orçamento da área. Depois falamos do cronograma e das próximas entregas."
         var timeline = LiveTranscriptTimeline()

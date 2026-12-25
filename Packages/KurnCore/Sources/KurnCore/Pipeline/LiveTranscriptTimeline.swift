@@ -86,6 +86,11 @@ public struct LiveTranscriptTimeline: Sendable {
         return segments
     }
 
+    /// The text so far as it is shown while recording, cut where it will be when saved.
+    public func paragraphs(of text: String) -> [String] {
+        segments(finalText: text, recorded: marks.last?.position ?? 0).map(\.text)
+    }
+
     private func pieces(of text: String, recorded: TimeInterval) -> [Piece] {
         var marks = marks.map { Mark(length: $0.length, position: min($0.position, recorded)) }
         if (marks.last?.length ?? 0) < text.utf8.count {

@@ -20,6 +20,8 @@ final class LiveTranscriptionService {
     typealias TranscriberFactory = @MainActor @Sendable (LiveTranscriptionSource, MeetingLanguage) async throws -> any LiveTranscriber
 
     private(set) var partialText = ""
+    /// `partialText` cut at the pauses, as it will be saved.
+    private(set) var paragraphs: [String] = []
     private(set) var isActive = false
     private(set) var isLoading = false
     private(set) var isUnavailable = false
@@ -74,6 +76,7 @@ final class LiveTranscriptionService {
         isLoading = true
         isUnavailable = false
         partialText = ""
+        paragraphs = []
         defer { if audioQueue.isCurrent(session) { isLoading = false } }
         let candidate: any LiveTranscriber
         AppLog.transcription.atInfo.info("LiveTranscriptionService: starting engine=\(source.engine.id, privacy: .public) for language=\(language.rawValue, privacy: .public)…")
@@ -97,10 +100,11 @@ final class LiveTranscriptionService {
         // chunk processed after activation can update the UI. (Previously the
         // callback was set after, racing with the pump and occasionally dropping the first partial emission.)
         await candidate.onText { [weak self] text in
-            recorder.observe(text)
+            let paragraphs = recorder.observe(text)
             Task { @MainActor in
                 guard let self, self.audioQueue.isCurrent(session), self.isActive else { return }
                 self.partialText = text
+                self.paragraphs = paragraphs
             }
         }
         guard audioQueue.isCurrent(session) else {
@@ -197,6 +201,7 @@ final class LiveTranscriptionService {
         isActive = false
         isLoading = false
         partialText = ""
+        paragraphs = []
         pump?.cancel()
         await pump?.value
         await transcriber?.discard()
@@ -277,8 +282,12 @@ private final class LiveTranscriptRecorder: Sendable {
         state.withLock { $0.processed += duration }
     }
 
-    func observe(_ text: String) {
-        state.withLock { $0.timeline.observe(text, at: $0.position) }
+    func observe(_ text: String) -> [String] {
+        let timeline = state.withLock { state in
+            state.timeline.observe(text, at: state.position)
+            return state.timeline
+        }
+        return timeline.paragraphs(of: text)
     }
 
     func segments(finalText: String, recorded: TimeInterval) -> [TranscriptSegment] {
