@@ -702,7 +702,13 @@
 "settings.storage.enhanced_audio_message" = "Supprimer toutes les copies audio améliorées générées ? Les enregistrements originaux seront conservés.";
 "settings.on_device_auto_language" = "Détecter la langue sur l'appareil (Auto)";
 "settings.live_transcription" = "Aperçu de transcription en direct";
-"settings.live_transcription_footer" = "Affiche la transcription sur l'appareil pendant l'enregistrement et la garde comme première transcription à l'arrêt. Les intervenants ne sont pas séparés, et elle n'est gardée que si tout l'enregistrement a été entendu. Retranscrivez à tout moment pour un résultat plus complet.";
+"settings.live_transcription_footer" = "Affiche la transcription pendant l'enregistrement et la garde comme première transcription à l'arrêt. Les intervenants ne sont pas séparés, et elle n'est gardée que si tout l'enregistrement a été entendu. Retranscrivez à tout moment pour un résultat plus complet.";
+"settings.live_cloud.option" = "%@ (cloud)";
+"settings.live_cloud.title" = "Envoyer l'audio pendant l'enregistrement ?";
+"settings.live_cloud.allow" = "Autoriser";
+"settings.live_cloud.message" = "Pendant l'enregistrement, l'audio est envoyé à %1$@ (%2$@) au fur et à mesure, pour chaque enregistrement, jusqu'à ce que vous changiez ce réglage. Cela utilise environ 150 Mo par heure, suit votre politique réseau pour les transferts volumineux et est facturé par le fournisseur.";
+"settings.live_cloud.footer" = "L'audio est envoyé à %@ pendant l'enregistrement et facturé par ce fournisseur. Si la connexion est coupée, l'enregistrement continue et l'audio manquant est envoyé à son retour.";
+"settings.live_cloud.needs_key" = "Pour transcrire en direct dans le cloud, ajoutez une clé %@ dans Fournisseurs d'IA.";
 "settings.model_download.title" = "Téléchargement unique de modèle";
 "settings.model_download.message" = "Cette fonction télécharge un modèle FluidAudio depuis Hugging Face. Selon la fonction, le téléchargement unique peut atteindre environ 1 Go et reste ensuite en cache.";
 "settings.model_download.allow" = "Autoriser et télécharger";
@@ -1743,7 +1749,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Confidentialité et cloud";
-"privacy.cloud.rule" = "Le contenu ne quitte cet appareil que vers un fournisseur que vous avez autorisé. Sur demande : seulement quand vous le demandez (résumés, Demander, documents). Automatique : à chaque enregistrement (titres automatiques, Connaissances, correction). Envoi audio : transcription cloud, avec sa propre autorisation.";
+"privacy.cloud.rule" = "Le contenu ne quitte cet appareil que vers un fournisseur que vous avez autorisé. Sur demande : seulement quand vous le demandez (résumés, Demander, documents). Automatique : à chaque enregistrement (titres automatiques, Connaissances, correction). Envoi audio : transcription cloud et en direct, chacune avec sa propre autorisation.";
 "privacy.cloud.none" = "Aucun fournisseur cloud n’est autorisé. Tout reste sur cet appareil.";
 "privacy.cloud.other" = "Autres partages";
 "privacy.cloud.downloads" = "Les téléchargements de modèles sur l’appareil ne récupèrent que des fichiers de modèle ; aucun de vos contenus n’est envoyé. Gérez-les dans Stockage.";
@@ -1756,9 +1762,10 @@
 "privacy.cloud.revoke_title" = "Arrêter l’envoi automatique ?";
 "privacy.cloud.revoke_text_title" = "Arrêter l’envoi automatique de texte ?";
 "privacy.cloud.revoke_automatic" = "Arrêter l’envoi automatique";
-"privacy.cloud.revoke_detail" = "La transcription cloud, les titres automatiques, les Connaissances et la correction cessent d’envoyer à ce fournisseur et sont désactivés pour lui. Demander un résumé ou une réponse dans Demander fonctionne toujours.";
+"privacy.cloud.revoke_detail" = "La transcription cloud et en direct, les titres automatiques, les Connaissances et la correction cessent d’envoyer à ce fournisseur et sont désactivés pour lui. Demander un résumé ou une réponse dans Demander fonctionne toujours.";
 "privacy.cloud.revoke_text_detail" = "Les titres automatiques, les Connaissances et la correction sont désactivés pour ce fournisseur. L’envoi audio pour la transcription cloud ne change pas ; désactivez-le séparément. Demander un résumé ou une réponse dans Demander fonctionne toujours.";
 "privacy.cloud.feature.transcription" = "Transcription cloud";
+"privacy.cloud.feature.live" = "Transcription en direct";
 "privacy.cloud.feature.title" = "Titres automatiques";
 "privacy.cloud.feature.correction" = "Correction de la transcription";
 "privacy.cloud.feature.knowledge" = "Connaissances";
@@ -2010,6 +2017,7 @@
 "recorder.mini.recording_elapsed" = "Enregistrement · %@";
 "recorder.mini.paused_elapsed" = "En pause · %@";
 "recorder.live_caption" = "En direct";
+"recorder.live_caption_cloud" = "En direct · audio envoyé à %@";
 "recorder.permission.open_settings" = "Ouvrir Réglages";
 "recorder.saved_announcement" = "Enregistrement sauvegardé";
 "attach.attach" = "Joindre";

@@ -18,7 +18,7 @@ extension ModelDownloadController {
             if removed.contains(.nemotronUnified) {
                 settings.pipeline.fluidAudioUnifiedStreamingConsented = false
                 if settings.pipeline.fluidAudioLiveModel == .nemotronUnified {
-                    settings.capture.liveTranscriptionEnabled = false
+                    if settings.activeCloudLiveModel == nil { settings.capture.liveTranscriptionEnabled = false }
                     settings.pipeline.fluidAudioLiveModel = .automatic
                 }
             }
@@ -30,7 +30,7 @@ extension ModelDownloadController {
     }
 
     func disableDeletedLegacyFluidAudioLive(settings: AppSettings) {
-        if settings.pipeline.fluidAudioLiveModel == .automatic { settings.capture.liveTranscriptionEnabled = false }
+        if settings.liveTranscriptionEngine == .onDevice(.automatic) { settings.capture.liveTranscriptionEnabled = false }
     }
 
     func disableDeletedLegacyFluidAudioDiarization(settings: AppSettings) {

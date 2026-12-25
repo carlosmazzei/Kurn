@@ -140,12 +140,12 @@ public struct LiveTranscriptTimeline: Sendable {
 public struct LiveTranscript: Sendable, Equatable {
     public let segments: [TranscriptSegment]
     public let language: MeetingLanguage
-    public let model: FluidAudioLiveModel
+    public let engine: LiveTranscriptionEngine
 
-    public init(segments: [TranscriptSegment], language: MeetingLanguage, model: FluidAudioLiveModel) {
+    public init(segments: [TranscriptSegment], language: MeetingLanguage, engine: LiveTranscriptionEngine) {
         self.segments = segments
         self.language = language
-        self.model = model
+        self.engine = engine
     }
 }
 
@@ -154,8 +154,8 @@ extension PipelineReport {
 
     /// The report of a transcript made while recording: one engine pass, with no
     /// speaker separation asked for.
-    public static func live(model: FluidAudioLiveModel) -> PipelineReport {
-        let engine = liveEnginePrefix + model.rawValue
+    public static func live(engine: LiveTranscriptionEngine) -> PipelineReport {
+        let engine = liveEnginePrefix + engine.id
         return PipelineReport(stages: [
             PipelineStageReport(stage: .transcription, outcome: .succeeded, requestedEngine: engine, effectiveEngine: engine),
             PipelineStageReport(stage: .diarization, outcome: .skipped, reason: .notRequested)

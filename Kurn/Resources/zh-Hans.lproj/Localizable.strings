@@ -702,7 +702,13 @@
 "settings.storage.enhanced_audio_message" = "删除所有生成的增强音频副本？原始录音将会保留。";
 "settings.on_device_auto_language" = "设备端语言检测（自动）";
 "settings.live_transcription" = "实时转录预览";
-"settings.live_transcription_footer" = "录制时在设备上显示转录内容，并在停止后将其保存为首个转录。它不区分说话人，且仅在完整听取整段录音时才会保存。可随时重新转录以获得更完整的结果。";
+"settings.live_transcription_footer" = "录制时显示转录内容，并在停止后将其保存为首个转录。它不区分说话人，且仅在完整听取整段录音时才会保存。可随时重新转录以获得更完整的结果。";
+"settings.live_cloud.option" = "%@（云端）";
+"settings.live_cloud.title" = "录制时发送音频？";
+"settings.live_cloud.allow" = "允许";
+"settings.live_cloud.message" = "录制时，音频会随说话实时发送到 %1$@（%2$@），适用于每次录音，直到你更改此设置。每小时约使用 150 MB，遵循你的大文件传输网络策略，费用由提供商收取。";
+"settings.live_cloud.footer" = "录制时音频会发送到 %@，费用由提供商收取。如果连接中断，录音会继续，恢复后再发送遗漏的音频。";
+"settings.live_cloud.needs_key" = "要在云端实时转录，请在“AI 提供方”中添加 %@ 密钥。";
 "settings.model_download.title" = "一次性模型下载";
 "settings.model_download.message" = "此功能会从 Hugging Face 下载 FluidAudio 设备端模型。根据功能不同，一次性下载最多约为 1 GB，之后会保存在设备上。";
 "settings.model_download.allow" = "允许并下载";
@@ -1743,7 +1749,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "隐私与云端";
-"privacy.cloud.rule" = "内容只会发送到你允许的提供商。按需：仅在你请求时（摘要、提问、文档）。自动：每次录音时（自动标题、知识、校正）。音频上传：云端转写，需单独授权。";
+"privacy.cloud.rule" = "内容只会发送到你允许的提供商。按需：仅在你请求时（摘要、提问、文档）。自动：每次录音时（自动标题、知识、校正）。音频上传：云端转写和实时转录，均需单独授权。";
 "privacy.cloud.none" = "未允许任何云端提供商。所有内容都保留在此设备上。";
 "privacy.cloud.other" = "其他共享";
 "privacy.cloud.downloads" = "设备端模型下载只获取模型文件，不会发送你的任何内容。可在“存储”中管理。";
@@ -1756,9 +1762,10 @@
 "privacy.cloud.revoke_title" = "停止自动发送？";
 "privacy.cloud.revoke_text_title" = "停止自动发送文本？";
 "privacy.cloud.revoke_automatic" = "停止自动发送";
-"privacy.cloud.revoke_detail" = "云端转写、自动标题、知识和校正将停止向此提供商发送并对其关闭。按需请求摘要或提问回答仍可使用。";
+"privacy.cloud.revoke_detail" = "云端转写、实时转录、自动标题、知识和校正将停止向此提供商发送并对其关闭。按需请求摘要或提问回答仍可使用。";
 "privacy.cloud.revoke_text_detail" = "自动标题、知识 和校正将对此提供商关闭。云端转写的音频上传不受影响，请单独关闭。按需请求摘要或提问回答仍可使用。";
 "privacy.cloud.feature.transcription" = "云端转写";
+"privacy.cloud.feature.live" = "实时转录";
 "privacy.cloud.feature.title" = "自动标题";
 "privacy.cloud.feature.correction" = "转写校正";
 "privacy.cloud.feature.knowledge" = "知识";
@@ -2010,6 +2017,7 @@
 "recorder.mini.recording_elapsed" = "录制中 · %@";
 "recorder.mini.paused_elapsed" = "已暂停 · %@";
 "recorder.live_caption" = "实时";
+"recorder.live_caption_cloud" = "实时 · 音频发送到 %@";
 "recorder.permission.open_settings" = "打开设置";
 "recorder.saved_announcement" = "录音已保存";
 "attach.attach" = "附加";

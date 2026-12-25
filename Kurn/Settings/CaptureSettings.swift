@@ -38,10 +38,20 @@ final class CaptureSettings {
         didSet { defaults.set(alwaysUseBuiltInMic, forKey: Keys.alwaysUseBuiltInMic) }
     }
 
-    /// Opt-in live transcription preview during recording (FluidAudio streaming
-    /// ASR). Off by default; never replaces the post-recording transcript.
+    /// Opt-in live transcription during recording. Off by default; its text is
+    /// saved only where a recording has no transcript.
     var liveTranscriptionEnabled: Bool {
         didSet { defaults.set(liveTranscriptionEnabled, forKey: Keys.liveTranscriptionEnabled) }
+    }
+
+    /// The cloud model chosen for live transcription, nil for the on-device one,
+    /// and the destination the person allowed it to send audio to. Read through
+    /// `AppSettings.activeCloudLiveModel`, which checks both.
+    var cloudLiveModel: CloudLiveModel? {
+        didSet { defaults.set(cloudLiveModel?.rawValue, forKey: Keys.cloudLiveModel) }
+    }
+    var cloudLiveDestination: String? {
+        didSet { defaults.set(cloudLiveDestination, forKey: Keys.cloudLiveDestination) }
     }
 
     /// When on, the Lock Screen / Dynamic Island Live Activity shows a generic
@@ -63,6 +73,8 @@ final class CaptureSettings {
         audioQuality = defaults.enumValue(forKey: Keys.audioQuality, default: .standard)
         alwaysUseBuiltInMic = defaults.bool(forKey: Keys.alwaysUseBuiltInMic)
         liveTranscriptionEnabled = defaults.bool(forKey: Keys.liveTranscriptionEnabled)
+        cloudLiveModel = defaults.string(forKey: Keys.cloudLiveModel).flatMap(CloudLiveModel.init(rawValue:))
+        cloudLiveDestination = defaults.string(forKey: Keys.cloudLiveDestination)
         hideLiveActivityMeetingTitle = defaults.bool(forKey: Keys.hideLiveActivityMeetingTitle, default: true)
     }
 }

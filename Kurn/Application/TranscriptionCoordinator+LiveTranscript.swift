@@ -33,7 +33,7 @@ extension TranscriptionCoordinator {
             segments: live.segments,
             language: live.language.localeIdentifier ?? "",
             speakerLabels: Array(Set(live.segments.map(\.speakerLabel))).sorted(),
-            report: .live(model: live.model)
+            report: .live(engine: live.engine)
         )
         do {
             try saveTranscript(output, for: recording)
@@ -41,7 +41,7 @@ extension TranscriptionCoordinator {
             AppLog.transcription.atError.error("VM: live transcript not saved code=\(error.publicLogCode, privacy: .public)")
             return false
         }
-        recording.transcriptionMode = .onDevice
+        recording.transcriptionMode = live.engine.isCloud ? .whisperAPI : .onDevice
         persist()
         AppLog.transcription.atNotice.notice("VM: live transcript saved id=\(recordingID, privacy: .public) segments=\(live.segments.count, privacy: .public)")
         if let settings = appSettings {

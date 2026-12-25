@@ -56,6 +56,8 @@ extension AppSettings {
             isRepointingSelection = false
         }
 
+        if capture.cloudLiveModel != nil, activeCloudLiveModel == nil { stopCloudLive() }
+
         guard pipeline.transcriptionEngine == .whisperAPI else { return }
         let transcriptionProviders = configuredTranscriptionProviders
         if transcriptionProviders.isEmpty {

@@ -702,7 +702,13 @@
 "settings.storage.enhanced_audio_message" = "Delete all generated enhanced audio copies? The original recordings will be kept.";
 "settings.on_device_auto_language" = "Detect Language On-Device (Auto)";
 "settings.live_transcription" = "Live Transcription Preview";
-"settings.live_transcription_footer" = "Shows the transcript on device while you record and saves it as the first transcript when you stop. Speakers are not separated, and it is saved only if the whole recording was heard. Re-transcribe at any time for a more complete result.";
+"settings.live_transcription_footer" = "Shows the transcript while you record and saves it as the first transcript when you stop. Speakers are not separated, and it is saved only if the whole recording was heard. Re-transcribe at any time for a more complete result.";
+"settings.live_cloud.option" = "%@ (cloud)";
+"settings.live_cloud.title" = "Send Audio While Recording?";
+"settings.live_cloud.allow" = "Allow";
+"settings.live_cloud.message" = "While you record, the audio is sent to %1$@ (%2$@) as it is spoken, for every recording until you change this. It uses about 150 MB per hour, follows your network policy for large transfers, and is billed by the provider.";
+"settings.live_cloud.footer" = "Audio is sent to %@ while you record, and billed by it. If the connection drops, the recording continues and the missed audio is sent when it returns.";
+"settings.live_cloud.needs_key" = "To transcribe live in the cloud, add an %@ key in AI Providers.";
 "settings.model_download.title" = "One-Time Model Download";
 "settings.model_download.message" = "This feature downloads an on-device model from FluidAudio on Hugging Face. Depending on the feature, the one-time download can be up to about 1 GB and is cached afterward.";
 "settings.model_download.allow" = "Allow and Download";
@@ -1743,7 +1749,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Privacy & Cloud";
-"privacy.cloud.rule" = "Content leaves this device only for a provider you allowed. On request: only when you ask (summaries, Ask, documents). Automatic: on every recording (automatic titles, Knowledge, correction). Audio upload: cloud transcription, with its own permission.";
+"privacy.cloud.rule" = "Content leaves this device only for a provider you allowed. On request: only when you ask (summaries, Ask, documents). Automatic: on every recording (automatic titles, Knowledge, correction). Audio upload: cloud and live transcription, each with its own permission.";
 "privacy.cloud.none" = "No cloud provider is allowed. Everything stays on this device.";
 "privacy.cloud.other" = "Other sharing";
 "privacy.cloud.downloads" = "On-device model downloads only fetch model files; none of your content is sent. Manage them in Storage.";
@@ -1756,9 +1762,10 @@
 "privacy.cloud.revoke_title" = "Stop automatic sending?";
 "privacy.cloud.revoke_text_title" = "Stop automatic text sending?";
 "privacy.cloud.revoke_automatic" = "Stop automatic sending";
-"privacy.cloud.revoke_detail" = "Cloud transcription, automatic titles, Knowledge, and correction stop sending to this provider and are turned off for it. Asking for a summary or an Ask answer still works.";
+"privacy.cloud.revoke_detail" = "Cloud and live transcription, automatic titles, Knowledge, and correction stop sending to this provider and are turned off for it. Asking for a summary or an Ask answer still works.";
 "privacy.cloud.revoke_text_detail" = "Automatic titles, Knowledge, and correction are turned off for this provider. Audio upload for cloud transcription is not changed; turn it off separately. Asking for a summary or an Ask answer still works.";
 "privacy.cloud.feature.transcription" = "Cloud transcription";
+"privacy.cloud.feature.live" = "Live transcription";
 "privacy.cloud.feature.title" = "Automatic titles";
 "privacy.cloud.feature.correction" = "Transcript correction";
 "privacy.cloud.feature.knowledge" = "Knowledge";
@@ -2010,6 +2017,7 @@
 "recorder.mini.recording_elapsed" = "Recording · %@";
 "recorder.mini.paused_elapsed" = "Paused · %@";
 "recorder.live_caption" = "Live";
+"recorder.live_caption_cloud" = "Live · audio sent to %@";
 "recorder.permission.open_settings" = "Open Settings";
 "recorder.saved_announcement" = "Recording saved";
 "attach.attach" = "Attach";

@@ -38,8 +38,10 @@ extension AppSettings {
 
     /// Withdrawing audio upload permission clears the destination's upload key
     /// and falls back to on-device transcription if Whisper API was using it.
+    /// It also ends live transcription there, which sends audio too.
     func revokeCloudTranscriptionConsent(_ destination: String) {
         removeCloudTranscriptionConsent(destination)
+        if capture.cloudLiveDestination == destination { stopCloudLive() }
         // Fall back to on-device transcription rather than leave an engine
         // selected that can no longer upload.
         if pipeline.transcriptionEngine == .whisperAPI, cloudConsentDestination(for: transcriptionProvider) == destination {
@@ -96,9 +98,12 @@ extension AppSettings {
         saveCloudConsents(ledger)
     }
 
-    /// Every destination with a text grant or an audio upload consent, for Privacy & Cloud.
+    /// Every destination with a text grant or an audio consent (upload or live), for Privacy & Cloud.
     var cloudConsentDestinationsForDisplay: [String] {
-        Array(Set(cloudConsents.destinations).union(cloudTranscriptionConsentKeys)).sorted()
+        Set(cloudConsents.destinations)
+            .union(cloudTranscriptionConsentKeys)
+            .union([capture.cloudLiveDestination].compactMap(\.self))
+            .sorted()
     }
 
     /// Every destination that can be managed in Privacy & Cloud: any configured

@@ -320,7 +320,7 @@ private struct RecorderContent: View {
     private var liveTranscriptArea: some View {
         if vm.isLiveTranscriptionRequested {
             VStack(alignment: .leading, spacing: 6) {
-                Text(NSLocalizedString("recorder.live_caption", comment: "Live transcript caption"))
+                Text(liveTranscriptCaption)
                     .font(Theme.caption2Emphasized)
                     .tracking(1.5)
                     .foregroundStyle(Theme.Stage.tertiary)
@@ -335,6 +335,17 @@ private struct RecorderContent: View {
             .padding(14)
             .background(Theme.Stage.fill, in: Theme.Corner.card)
         }
+    }
+
+    /// Names the provider while the audio is leaving the device.
+    private var liveTranscriptCaption: String {
+        guard let provider = vm.liveTranscriptionProviderName else {
+            return NSLocalizedString("recorder.live_caption", comment: "Live transcript caption")
+        }
+        return String(
+            format: NSLocalizedString("recorder.live_caption_cloud", comment: "Live transcript caption while audio is sent to a provider"),
+            provider
+        )
     }
 
     private var liveTranscriptText: String {

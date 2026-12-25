@@ -24,7 +24,7 @@ struct LiveTranscriptSavingTests {
         LiveTranscript(
             segments: [TranscriptSegment(speakerLabel: "Speaker 1", startTime: 0, endTime: 3, text: text)],
             language: .portuguese,
-            model: .automatic
+            engine: .onDevice(.automatic)
         )
     }
 
@@ -53,6 +53,15 @@ struct LiveTranscriptSavingTests {
         #expect(recording.transcript?.pipelineReport?.isLive == true)
         #expect(recording.transcript?.pipelineReport?.hasWarnings == false)
         #expect(recording.meeting?.speakers.map(\.label) == ["Speaker 1"])
+    }
+
+    @Test func aCloudTextIsMarkedAsMadeInTheCloud() throws {
+        let context = ModelContext(TestModelContainer.make())
+        let recording = try Self.recording(in: context)
+        let live = LiveTranscript(segments: Self.transcript().segments, language: .english, engine: .cloud(.scribeV2Realtime))
+        #expect(TranscriptionCoordinator(modelContext: context).saveLiveTranscript(live, recordingID: recording.id))
+        #expect(recording.transcriptionMode == .whisperAPI)
+        #expect(recording.transcript?.pipelineReport?.isLive == true)
     }
 
     @Test func anExistingTranscriptIsNeverReplaced() throws {
@@ -85,7 +94,7 @@ struct LiveTranscriptSavingTests {
         let coordinator = TranscriptionCoordinator(modelContext: context)
         let broken = LiveTranscript(
             segments: [TranscriptSegment(speakerLabel: "Speaker 1", startTime: 900, endTime: 901, text: "Late")],
-            language: .english, model: .automatic
+            language: .english, engine: .onDevice(.automatic)
         )
 
         #expect(!coordinator.saveLiveTranscript(Self.transcript(), recordingID: UUID()))

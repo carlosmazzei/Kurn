@@ -89,10 +89,16 @@ struct LiveTranscriptTimelineTests {
     }
 
     @Test func theLiveReportIsRecognisedAndHasNoWarnings() {
-        let report = PipelineReport.live(model: .automatic)
+        let report = PipelineReport.live(engine: .onDevice(.automatic))
         #expect(report.isLive)
         #expect(!report.hasWarnings)
         #expect(report[.diarization]?.outcome == .skipped)
         #expect(!PipelineReport().isLive)
+        let cloud = PipelineReport.live(engine: .cloud(.scribeV2Realtime))
+        #expect(cloud.isLive)
+        #expect(cloud[.transcription]?.effectiveEngine == "live:scribe_v2_realtime")
+        #expect(LiveTranscriptionEngine.cloud(.scribeV3Live).isCloud)
+        #expect(!LiveTranscriptionEngine.onDevice(.automatic).isCloud)
+        #expect(Set(CloudLiveModel.allCases.map(\.displayName)).count == CloudLiveModel.allCases.count)
     }
 }

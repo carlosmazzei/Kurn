@@ -78,6 +78,7 @@ enum FluidAudioModelSelection {
             }
             if selectEngine { settings.pipeline.diarizationEngine = .fluidAudio }
         case .live(let model, let enable):
+            settings.clearCloudLive()
             settings.pipeline.fluidAudioLiveModel = model
             if model == .automatic {
                 settings.pipeline.fluidAudioASRModelsConsented = true

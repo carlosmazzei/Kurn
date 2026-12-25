@@ -196,7 +196,8 @@ final class RecordingSessionController {
                 liveTranscriptionModelsConsented: settings.pipeline.selectedFluidAudioLiveModelsConsented,
                 largeTransferPolicy: settings.pipeline.largeTransferPolicy,
                 hideLiveActivityMeetingTitle: settings.capture.hideLiveActivityMeetingTitle,
-                liveTranscriptionModel: settings.pipeline.fluidAudioLiveModel
+                liveTranscriptionModel: settings.pipeline.fluidAudioLiveModel,
+                cloudLiveTranscription: settings.cloudLiveTranscription
             ),
             onRecordingSaved: { [weak settings] in settings?.recordRecordingCompleted() },
             onLiveTranscript: onLiveTranscript

@@ -13,6 +13,8 @@ struct RecorderOptions {
     var largeTransferPolicy: LargeTransferPolicy = .wifiOnly
     var hideLiveActivityMeetingTitle: Bool = true
     var liveTranscriptionModel: FluidAudioLiveModel = .default
+    /// Set when a cloud provider transcribes live, in place of the model above.
+    var cloudLiveTranscription: CloudLiveTranscription?
 }
 
 /// One entry in the microphone picker shown before recording starts when more

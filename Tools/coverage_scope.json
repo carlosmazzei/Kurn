@@ -25,6 +25,11 @@
       "reason": "App Intents run only from Siri/Shortcuts; no test target executes them yet."
     },
     {
+      "pattern": "Kurn/Services/Transcription/LiveTranscriptionSocket.swift",
+      "reason": "Adapter: wraps URLSessionWebSocketTask, which needs a live server. The address, headers and network policy are built in CloudLiveTranscription, and connecting, resending and giving up live in ScribeLiveEngine over the LiveTranscriptionSocket protocol (all tested).",
+      "maxLines": 62
+    },
+    {
       "pattern": "Kurn/Services/Pipeline/WhisperCppTranscriber.swift",
       "reason": "Adapter: drives whisper.cpp, which needs a downloaded GGML model. Segment assembly, confidence, progress and thread budget live in KurnCore's WhisperSegmentAssembly/ChunkedProgress (tested).",
       "maxLines": 449

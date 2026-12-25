@@ -702,7 +702,13 @@
 "settings.storage.enhanced_audio_message" = "Apagar todas as cópias de áudio realçado geradas? As gravações originais serão mantidas.";
 "settings.on_device_auto_language" = "Detectar Idioma no Dispositivo (Auto)";
 "settings.live_transcription" = "Prévia de Transcrição em Tempo Real";
-"settings.live_transcription_footer" = "Mostra a transcrição no dispositivo enquanto você grava e a salva como primeira transcrição quando você para. Os participantes não são separados, e ela só é salva se a gravação inteira foi ouvida. Refaça a transcrição quando quiser um resultado mais completo.";
+"settings.live_transcription_footer" = "Mostra a transcrição enquanto você grava e a salva como primeira transcrição quando você para. Os participantes não são separados, e ela só é salva se a gravação inteira foi ouvida. Refaça a transcrição quando quiser um resultado mais completo.";
+"settings.live_cloud.option" = "%@ (nuvem)";
+"settings.live_cloud.title" = "Enviar o áudio durante a gravação?";
+"settings.live_cloud.allow" = "Permitir";
+"settings.live_cloud.message" = "Enquanto você grava, o áudio é enviado a %1$@ (%2$@) conforme é falado, em todas as gravações, até você mudar esta opção. Usa cerca de 150 MB por hora, segue sua política de rede para transferências grandes e é cobrado pelo provedor.";
+"settings.live_cloud.footer" = "O áudio é enviado a %@ enquanto você grava, e o uso é cobrado pelo provedor. Se a conexão cair, a gravação continua e o áudio que faltou é enviado quando ela voltar.";
+"settings.live_cloud.needs_key" = "Para transcrever ao vivo na nuvem, adicione uma chave de %@ em Provedores de IA.";
 "settings.model_download.title" = "Download Único de Modelo";
 "settings.model_download.message" = "Este recurso baixa um modelo no dispositivo do FluidAudio no Hugging Face. Dependendo do recurso, o download único pode chegar a cerca de 1 GB e fica armazenado depois.";
 "settings.model_download.allow" = "Permitir e Baixar";
@@ -1743,7 +1749,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Privacidade e nuvem";
-"privacy.cloud.rule" = "O conteúdo só sai deste aparelho para um provedor que você permitiu. Quando eu pedir: só quando você pede (resumos, Pergunte, documentos). Automático: a cada gravação (títulos automáticos, Conhecimento, correção). Envio de áudio: transcrição em nuvem, com permissão própria.";
+"privacy.cloud.rule" = "O conteúdo só sai deste aparelho para um provedor que você permitiu. Quando eu pedir: só quando você pede (resumos, Pergunte, documentos). Automático: a cada gravação (títulos automáticos, Conhecimento, correção). Envio de áudio: transcrição em nuvem e ao vivo, cada uma com permissão própria.";
 "privacy.cloud.none" = "Nenhum provedor de nuvem está permitido. Tudo fica neste aparelho.";
 "privacy.cloud.other" = "Outros compartilhamentos";
 "privacy.cloud.downloads" = "Downloads de modelos on-device só baixam arquivos de modelo; nenhum conteúdo seu é enviado. Gerencie em Armazenamento.";
@@ -1756,9 +1762,10 @@
 "privacy.cloud.revoke_title" = "Parar o envio automático?";
 "privacy.cloud.revoke_text_title" = "Parar o envio automático de texto?";
 "privacy.cloud.revoke_automatic" = "Parar envio automático";
-"privacy.cloud.revoke_detail" = "Transcrição em nuvem, títulos automáticos, Conhecimento e correção param de enviar a este provedor e são desligados para ele. Pedir um resumo ou uma resposta no Pergunte continua funcionando.";
+"privacy.cloud.revoke_detail" = "Transcrição em nuvem e ao vivo, títulos automáticos, Conhecimento e correção param de enviar a este provedor e são desligados para ele. Pedir um resumo ou uma resposta no Pergunte continua funcionando.";
 "privacy.cloud.revoke_text_detail" = "Títulos automáticos, Conhecimento e correção são desligados para este provedor. O envio de áudio para transcrição em nuvem não muda; desligue-o separadamente. Pedir um resumo ou uma resposta no Pergunte continua funcionando.";
 "privacy.cloud.feature.transcription" = "Transcrição em nuvem";
+"privacy.cloud.feature.live" = "Transcrição ao vivo";
 "privacy.cloud.feature.title" = "Títulos automáticos";
 "privacy.cloud.feature.correction" = "Correção da transcrição";
 "privacy.cloud.feature.knowledge" = "Conhecimento";
@@ -2010,6 +2017,7 @@
 "recorder.mini.recording_elapsed" = "Gravando · %@";
 "recorder.mini.paused_elapsed" = "Pausado · %@";
 "recorder.live_caption" = "Ao vivo";
+"recorder.live_caption_cloud" = "Ao vivo · áudio enviado a %@";
 "recorder.permission.open_settings" = "Abrir Ajustes";
 "recorder.saved_announcement" = "Gravação salva";
 "attach.attach" = "Anexar";

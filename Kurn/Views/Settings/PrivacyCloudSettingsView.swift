@@ -101,6 +101,7 @@ struct PrivacyCloudSettingsView: View {
         let automatic = ledger.allows(destination, for: .automatic)
         // By destination, so an old endpoint's consent stays visible and revocable.
         let audio = settings.hasCloudTranscriptionConsent(destination: destination)
+        let live = settings.capture.cloudLiveDestination == destination
         return Section {
             Toggle(
                 PrivacyCloudCopy.text("on_request"),
@@ -140,13 +141,13 @@ struct PrivacyCloudSettingsView: View {
                     LabeledContent(PrivacyCloudCopy.text("features"), value: features.joined(separator: ", "))
                 }
             }
-            if automatic || audio {
+            if automatic || audio || live {
                 Button(PrivacyCloudCopy.text("revoke_automatic"), role: .destructive) {
                     pendingRevocation = Revocation(destination: destination, everything: false)
                 }
                 .accessibilityIdentifier("privacy.cloud.revoke")
             }
-            if onRequest || automatic || audio || provider?.id == settings.readAloud.providerID {
+            if onRequest || automatic || audio || live || provider?.id == settings.readAloud.providerID {
                 Button(PrivacyCloudCopy.text("revoke_all"), role: .destructive) {
                     pendingRevocation = Revocation(destination: destination, everything: true)
                 }
@@ -324,6 +325,9 @@ enum PrivacyCloudCopy {
         var names: [String] = []
         if settings.pipeline.transcriptionEngine == .whisperAPI, settings.transcriptionProvider.id == provider.id {
             names.append(text("feature.transcription"))
+        }
+        if settings.activeCloudLiveModel != nil, settings.cloudLiveProvider?.id == provider.id {
+            names.append(text("feature.live"))
         }
         if settings.aiProvider.id == provider.id {
             if settings.aiTitleCloudEnabled { names.append(text("feature.title")) }

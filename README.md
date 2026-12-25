@@ -152,10 +152,11 @@ send data only to the configured provider.
 - Supports high, standard, and low audio quality presets.
 - Handles audio interruptions and route changes, including automatic pause on
   relevant route changes.
-- Optional live transcription while recording (opt-in, off by default), on
-  device. When you stop, it is saved as the recording's first transcript,
+- Optional live transcription while recording (opt-in, off by default).
+  When you stop, it is saved as the recording's first transcript,
   without speaker separation; re-transcribe for the full result. Choose automatic Parakeet EOU / Nemotron
-  Multilingual (the default) or Nemotron Unified with its own streaming download.
+  Multilingual (the default), Nemotron Unified with its own streaming download,
+  or ElevenLabs Scribe, which sends the audio to ElevenLabs while you record.
 - Cleans audio before transcription with preprocessing, while falling back to
   the original file if preprocessing fails.
 - Transcribes on device with Apple's Speech framework, Whisper via whisper.cpp,

@@ -23,6 +23,8 @@ extension AppSettings {
         static let summaryTemplates = "settings.summaryTemplates"
         static let lastSummaryTemplate = "settings.lastSummaryTemplate"
         static let liveTranscriptionEnabled = "settings.liveTranscriptionEnabled"
+        static let cloudLiveModel = "settings.cloudLiveModel"
+        static let cloudLiveDestination = "settings.cloudLiveDestination"
         static let diarizationEngine = "settings.diarizationEngine"
         static let fluidAudioSpeakerCount = "settings.fluidAudioSpeakerCount"
         /// Superseded by `fluidAudioSpeakerCount`; read once at init to migrate.

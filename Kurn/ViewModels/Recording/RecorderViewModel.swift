@@ -46,6 +46,7 @@ final class RecorderViewModel {
     let liveTranscriptionEnabled: Bool
     private let liveTranscriptionModelsConsented: Bool
     private let liveTranscriptionModel: FluidAudioLiveModel
+    private let cloudLiveTranscription: CloudLiveTranscription?
     private let largeTransferPolicy: LargeTransferPolicy
     private let fileFinalizer: any RecordingFileFinalizing
     private let lifecycleSaver: any RecordingLifecycleSaving
@@ -94,6 +95,7 @@ final class RecorderViewModel {
         self.liveTranscriptionEnabled = options.liveTranscriptionEnabled
         self.liveTranscriptionModelsConsented = options.liveTranscriptionModelsConsented
         self.liveTranscriptionModel = options.liveTranscriptionModel
+        self.cloudLiveTranscription = options.cloudLiveTranscription
         self.largeTransferPolicy = options.largeTransferPolicy
         self.surfaces = RecordingSurfaceMirror(hidesTitle: options.hideLiveActivityMeetingTitle) { [meeting] in meeting.title }
         self.onRecordingSaved = onRecordingSaved
@@ -149,6 +151,8 @@ final class RecorderViewModel {
     /// drives whether the UI reserves space for the preview area (loading,
     /// listening, or unavailable messages) even before models finish loading.
     var isLiveTranscriptionRequested: Bool { liveTranscriptionEnabled }
+    /// Who receives the audio while recording, when that is not this device.
+    var liveTranscriptionProviderName: String? { cloudLiveTranscription?.provider.displayName }
 
     var state: AudioRecorderService.State { recorder.state }
     var level: Float { recorder.level }
@@ -360,14 +364,15 @@ final class RecorderViewModel {
         let fileName = recording.fileName
 
         let liveLanguage = meeting.language
-        liveStartTask = liveTranscriptionEnabled && liveTranscriptionModelsConsented
+        liveStartTask = liveTranscriptionEnabled && (liveTranscriptionModelsConsented || cloudLiveTranscription != nil)
             ? Task { @MainActor [weak self] in
                 guard let self else { return }
                 await liveTranscription.start(
                     language: liveLanguage,
                     modelsConsented: liveTranscriptionModelsConsented,
                     policy: largeTransferPolicy,
-                    model: liveTranscriptionModel
+                    model: liveTranscriptionModel,
+                    cloud: cloudLiveTranscription
                 )
             }
             : nil

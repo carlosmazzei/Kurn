@@ -66,7 +66,7 @@ extension ModelDownloadController {
     }
 
     func interceptFluidAudioLive(_ enabled: Bool, settings: AppSettings) -> Bool {
-        guard enabled else { return false }
+        guard enabled, settings.activeCloudLiveModel == nil else { return false }
         requestFluidAudioSelection(.live(settings.pipeline.fluidAudioLiveModel, enable: true), settings: settings)
         return true
     }

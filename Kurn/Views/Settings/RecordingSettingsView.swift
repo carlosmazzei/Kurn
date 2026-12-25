@@ -100,7 +100,7 @@ struct RecordingSettingsView: View {
                 )
             )
             .disabled(downloads.isDownloading)
-            FluidAudioLiveSettingsControls()
+            LiveTranscriptionModelControls()
             if FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel) == .live {
                 ModelDownloadFeedback(downloads: downloads) { showingNetworkSettings = true }
             }
