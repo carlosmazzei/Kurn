@@ -46,6 +46,25 @@ struct ChatAskAgainTests {
         #expect(vm.turns.map(\.text) == ["When?", "Monday."])
     }
 
+    /// Stopping saves the question again with what the reply had done; that is not another version.
+    @Test func aStoppedReplyKeepsOneVersionOfItsQuestion() async throws {
+        let model = ChatAgentModel([AgentTurnResponse(text: "Monday.")], pauseAt: 0)
+        let context = ModelContext(TestModelContainer.make())
+        let meeting = MeetingFixtures.transcribed("Planning", in: context)
+        let vm = MeetingChatViewModel(agentModelFactory: { _, _ in model })
+        vm.configure(meeting: meeting, modelContext: context)
+        vm.send(question: "When?", provider: .openAI, model: "gpt-4o")
+        for _ in 0..<2_000 where await model.requests.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        vm.cancel()
+        await vm.waitUntilSettled()
+
+        let question = try #require(vm.turns.last)
+        #expect(vm.retryableQuestion == "When?")
+        #expect(vm.branches.alternatives[question.id] == nil)
+        #expect(vm.branches.outline.nodes.map(\.text) == ["When?"])
+        #expect(vm.branches.outline.nodes.first?.isShown == true && !vm.branches.outline.hasBranches)
+    }
+
     @Test func editingCanBeCancelledAndNeedsASavedQuestion() async throws {
         let model = answers(["Monday."])
         let context = ModelContext(TestModelContainer.make())

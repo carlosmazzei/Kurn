@@ -82,10 +82,12 @@ struct MeetingAskSheet: View {
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 6)
-                MeetingChatView(meeting: meeting) { time in
-                    dismiss()
-                    onJumpToTime?(time)
-                }
+                MeetingChatView(meeting: meeting, onJumpToTime: onJumpToTime.map { jump in
+                    { time in
+                        dismiss()
+                        jump(time)
+                    }
+                })
             }
             .navigationTitle(NSLocalizedString("chat.ask.title", comment: "Ask"))
             .navigationBarTitleDisplayMode(.large)

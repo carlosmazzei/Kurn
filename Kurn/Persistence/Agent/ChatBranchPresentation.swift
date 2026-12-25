@@ -38,7 +38,7 @@ struct ChatBranchPresentation: Equatable {
             entryIDs[turnID] = entry.id
             if let label = entryLabels[entry.id] { labels[turnID] = label }
             guard message.role == .user else { continue }
-            let versions = tree.alternatives(of: entry.id)
+            let versions = Self.versions(of: entry, turnID: turnID, in: tree)
             if versions.count > 1, let index = versions.firstIndex(of: entry.id) {
                 alternatives[turnID] = Alternatives(entryIDs: versions, index: index)
             }
@@ -48,6 +48,26 @@ struct ChatBranchPresentation: Equatable {
         outline = ChatBranchOutline(tree: tree)
         sessionUsage = tree.usage(.session)
         branchUsage = tree.usage(.activePath)
+    }
+
+    /// One entry per question asked in this place. The log is append-only, so a question saved
+    /// again with its reply's steps or usage is a second entry of the same turn, not another
+    /// version: each turn is shown once, by its newest entry (the shown one for the shown turn).
+    private static func versions(of shown: AgentSessionEntry, turnID: UUID, in tree: AgentSessionTree) -> [String] {
+        var turns: [UUID] = []
+        var entries: [UUID: String] = [:]
+        for id in tree.alternatives(of: shown.id) {
+            guard let turn = tree.entry(id).flatMap(Self.turnID(of:)) else { continue }
+            if entries[turn] == nil { turns.append(turn) }
+            entries[turn] = id
+        }
+        entries[turnID] = shown.id
+        return turns.compactMap { entries[$0] }
+    }
+
+    static func turnID(of entry: AgentSessionEntry) -> UUID? {
+        guard case .message(.content(let message)) = entry.payload else { return nil }
+        return UUID(uuidString: message.id)
     }
 
     /// Recorded tokens of the branch shown and of every branch, when other branches recorded some.

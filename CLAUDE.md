@@ -448,7 +448,8 @@ a navigation commit that only moves the leaf, and copies for fork and clone (the
 answered it, its labels and context edits; IDs, times and payloads kept, ordinals renumbered). Usage is
 summed over every branch's runs or only over the runs of the selected path. In the app
 (`SwiftDataAgentSessionStore+Tree`, `MeetingChatViewModel+Branches`), a question asked again in the
-same place shows "‹ n of m ›"; navigating checks the revision, rebuilds the presentation caches and
+same place shows "‹ n of m ›" (versions are counted per turn: a question saved again with its reply's
+steps or usage is a new entry of the same turn, never another version, in the pager and in "All branches"); navigating checks the revision, rebuilds the presentation caches and
 saves atomically, and is offered only while no reply runs (`canChangeBranch`). Fork copies the path
 before a question into a new conversation and hands the question back to the composer (nothing before
 the first question means a new, unsaved conversation); "Duplicate conversation" copies the branch shown.
