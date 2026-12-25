@@ -351,20 +351,7 @@ struct KnowledgeBrowserUnavailable: View {
             if let onChooseSources {
                 // The scope chip stays reachable here so a blocked selection
                 // can always be changed, not only from the loaded home.
-                Button(action: onChooseSources) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "list.bullet").accessibilityHidden(true)
-                        Text(verbatim: scopeText)
-                        Image(systemName: "chevron.down").font(Theme.caption2).accessibilityHidden(true)
-                    }
-                    .font(Theme.footnoteEmphasized)
-                    .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 14).padding(.vertical, 7)
-                    .background(Theme.fill, in: Capsule())
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+                ActionChip(title: scopeText, systemImage: "list.bullet", opensMenu: true, action: onChooseSources)
                 .accessibilityIdentifier("knowledge.chooseSources")
             }
         }
@@ -404,24 +391,24 @@ struct KnowledgeHomeView: View {
     var body: some View {
         if read.pages.isEmpty {
             VStack(alignment: .leading) {
-                scopeChip.padding(.horizontal, 20)
+                scopeChip.padding(.horizontal, Theme.Spacing.screen)
                 ContentUnavailableView(NSLocalizedString("detail.knowledge.empty", comment: "No contributions"), systemImage: "book.closed")
             }
         } else {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     scopeChip
-                    KnowledgeSectionLabel(KnowledgeBrowserCopy.text("explore")).padding(.top, 14)
+                    SectionLabel(KnowledgeBrowserCopy.text("explore")).padding(.top, 14)
                     VStack(spacing: 0) {
                         exploreRow
                         if let onOpenReview {
-                            Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true)
+                            RowSeparator(inset: .icon)
                             Button(action: onOpenReview) {
                                 HStack(spacing: 12) {
-                                    KnowledgeIconWell(systemImage: "tray.full")
+                                    IconWell(systemImage: "tray.full")
                                     Text(KnowledgeReviewCopy.text("title")).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                                     Spacer()
-                                    KnowledgeChevron()
+                                    DisclosureChevron()
                                 }
                                 .padding(.horizontal, 14).padding(.vertical, 12)
                                 .contentShape(Rectangle())
@@ -430,47 +417,37 @@ struct KnowledgeHomeView: View {
                             .accessibilityIdentifier("knowledge.review.open")
                         }
                     }
-                    .knowledgeGroup()
+                    .kurnGroup()
                     let today = updatedToday
                     let rest = read.pages.filter { page in !today.contains(where: { $0.entity.id == page.entity.id }) }
                     if !today.isEmpty {
-                        KnowledgeSectionLabel(KnowledgeBrowserCopy.text("updated_today")).padding(.top, 14)
+                        SectionLabel(KnowledgeBrowserCopy.text("updated_today")).padding(.top, 14)
                         pageGroup(today)
                         if !rest.isEmpty {
-                            KnowledgeSectionLabel(KnowledgeBrowserCopy.text("all_pages")).padding(.top, 14)
+                            SectionLabel(KnowledgeBrowserCopy.text("all_pages")).padding(.top, 14)
                             pageGroup(rest)
                         }
                     } else {
-                        KnowledgeSectionLabel(KnowledgeBrowserCopy.text("pages")).padding(.top, 14)
+                        SectionLabel(KnowledgeBrowserCopy.text("pages")).padding(.top, 14)
                         pageGroup(read.pages)
                     }
                 }
-                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 24)
+                .padding(.horizontal, Theme.Spacing.screen).padding(.top, 12).padding(.bottom, 24)
             }
             .accessibilityIdentifier("knowledge.browser.home")
         }
+    }
+
+    private var scopeTitle: String {
+        let count = knowledgeCountText("knowledge.count.meeting", read.meetingIDs.count)
+        return scopeLabel.isEmpty ? count : scopeLabel + " · " + count
     }
 
     /// "This week · N meetings ⌄" — the selection's name and count.
     @ViewBuilder
     private var scopeChip: some View {
         if let onChooseSources {
-            Button(action: onChooseSources) {
-                HStack(spacing: 6) {
-                    Image(systemName: "list.bullet").accessibilityHidden(true)
-                    Text(verbatim: scopeLabel.isEmpty
-                         ? knowledgeCountText("knowledge.count.meeting", read.meetingIDs.count)
-                         : scopeLabel + " · " + knowledgeCountText("knowledge.count.meeting", read.meetingIDs.count))
-                    Image(systemName: "chevron.down").font(Theme.caption2).accessibilityHidden(true)
-                }
-                .font(Theme.footnoteEmphasized)
-                .foregroundStyle(Theme.ink)
-                .padding(.horizontal, 14).padding(.vertical, 7)
-                .background(Theme.fill, in: Capsule())
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            ActionChip(title: scopeTitle, systemImage: "list.bullet", opensMenu: true, action: onChooseSources)
             .accessibilityIdentifier("knowledge.chooseSources")
         }
     }
@@ -478,18 +455,18 @@ struct KnowledgeHomeView: View {
     @ViewBuilder
     private var exploreRow: some View {
         VStack(spacing: 0) {
-            KnowledgeLinkCard(route: KnowledgeBrowserRoute.timeline) {
+            LinkRow(route: KnowledgeBrowserRoute.timeline) {
                 HStack(spacing: 12) {
-                    KnowledgeIconWell(systemImage: "clock")
+                    IconWell(systemImage: "clock")
                     Text(KnowledgeBrowserCopy.text("timeline")).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                 }
             }
             .accessibilityIdentifier("knowledge.browser.timeline")
             if showsCommunities {
-                Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true)
-                KnowledgeLinkCard(route: KnowledgeBrowserRoute.communities) {
+                RowSeparator(inset: .icon)
+                LinkRow(route: KnowledgeBrowserRoute.communities) {
                     HStack(spacing: 12) {
-                        KnowledgeIconWell(systemImage: "circle.hexagongrid")
+                        IconWell(systemImage: "circle.hexagongrid")
                         Text(KnowledgeBrowserCopy.text("communities"))
                             .font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                     }
@@ -497,10 +474,10 @@ struct KnowledgeHomeView: View {
                 .accessibilityIdentifier("knowledge.browser.communities")
             }
             if let root = mostMentionedPage {
-                Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true)
-                KnowledgeLinkCard(route: KnowledgeBrowserRoute.graph(root.entity.id)) {
+                RowSeparator(inset: .icon)
+                LinkRow(route: KnowledgeBrowserRoute.graph(root.entity.id)) {
                     HStack(spacing: 12) {
-                        KnowledgeIconWell(systemImage: "point.3.connected.trianglepath.dotted")
+                        IconWell(systemImage: "point.3.connected.trianglepath.dotted")
                         Text(KnowledgeBrowserCopy.text("relations")).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                     }
                 }
@@ -517,10 +494,10 @@ struct KnowledgeHomeView: View {
     private func pageGroup(_ pages: [KnowledgeWikiPage]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(pages.enumerated()), id: \.element.entity.id) { index, page in
-                if index > 0 { Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true) }
-                KnowledgeLinkCard(route: KnowledgeBrowserRoute.entity(page.entity.id)) {
+                if index > 0 { RowSeparator(inset: .icon) }
+                LinkRow(route: KnowledgeBrowserRoute.entity(page.entity.id)) {
                     HStack(spacing: 12) {
-                        KnowledgeIconWell(systemImage: "book")
+                        IconWell(systemImage: "book")
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: page.entity.name).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                             Text(verbatim: subtitle(page)).font(Theme.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
@@ -530,7 +507,7 @@ struct KnowledgeHomeView: View {
                 .accessibilityIdentifier("knowledge.browser.entity")
             }
         }
-        .knowledgeGroup()
+        .kurnGroup()
     }
 }
 

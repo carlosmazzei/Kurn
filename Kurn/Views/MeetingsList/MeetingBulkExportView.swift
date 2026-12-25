@@ -159,8 +159,8 @@ struct MeetingBulkExportView: View {
                         Text(file.failure == .diskFull
                             ? NSLocalizedString("bulk_export.storage_full", comment: "Free storage to retry")
                             : NSLocalizedString("bulk_export.write_failed", comment: "Could not prepare this file"))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .font(Theme.footnote)
+                            .foregroundStyle(Theme.textSecondary)
                     }
                     .accessibilityElement(children: .combine)
                 }

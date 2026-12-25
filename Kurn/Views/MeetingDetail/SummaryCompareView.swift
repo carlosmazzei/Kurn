@@ -82,7 +82,7 @@ struct SummaryCompareView: View {
                         .foregroundStyle(Theme.textSecondary)
                         .frame(maxWidth: .infinity)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Spacing.screen)
                 .padding(.top, 16)
                 .padding(.bottom, 24)
             }
@@ -141,11 +141,7 @@ struct SummaryCompareView: View {
                     }
                     ForEach(Array(side.lines.enumerated()), id: \.offset) { _, line in
                         HStack(alignment: .top, spacing: 8) {
-                            Image(systemName: "circle.fill")
-                                .foregroundStyle(Theme.textTertiary)
-                                .font(.system(size: 6))
-                                .padding(.top, 7)
-                                .accessibilityHidden(true)
+                            BulletDot()
                             Text(line)
                                 .font(Theme.body)
                                 .foregroundStyle(Theme.textPrimary)

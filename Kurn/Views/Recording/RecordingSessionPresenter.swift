@@ -125,7 +125,7 @@ private struct RecordingSessionPresenter: ViewModifier {
                 if placement.hostCount == 0 { MiniBarSlot() }
             }
             .environment(placement)
-            .kurnAnimation(.spring(duration: 0.35), value: session.isExpanded)
+            .kurnAnimation(Theme.Motion.surface, value: session.isExpanded)
             .sheet(isPresented: Binding(
                 get: { session.isExpanded },
                 set: { session.setPresented($0) }
@@ -232,10 +232,7 @@ struct RecordingMiniBar: View {
                 Image(systemName: isPaused ? "play.fill" : "pause.fill")
                     .font(Theme.bodyEmphasized)
                     .foregroundStyle(Theme.textPrimary)
-                    .frame(width: controlSize, height: controlSize)
-                    .background(Theme.fill, in: Circle())
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
+                    .kurnRoundControl(diameter: controlSize)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isPaused
@@ -258,11 +255,8 @@ struct RecordingMiniBar: View {
             } label: {
                 Image(systemName: "stop.fill")
                     .font(Theme.bodyEmphasized)
-                    .foregroundStyle(.white)
-                    .frame(width: controlSize, height: controlSize)
-                    .background(Theme.record, in: Circle())
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
+                    .foregroundStyle(Theme.onAccent)
+                    .kurnRoundControl(diameter: controlSize, fill: Theme.record)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NSLocalizedString("recorder.stop", comment: "Stop"))
@@ -327,6 +321,7 @@ private struct RecordingMiniBarSurfaceModifier: ViewModifier {
         if reduceTransparency || contrast == .increased {
             let borderColor = contrast == .increased ? Theme.textTertiary : Theme.separator
             content
+                // static-policy:allow design-chip - the opaque form of the glass mini bar
                 .background(Theme.surface, in: Capsule())
                 .overlay(Capsule().strokeBorder(borderColor, lineWidth: contrast == .increased ? 1.5 : 1))
         } else {

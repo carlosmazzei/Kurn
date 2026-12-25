@@ -136,7 +136,7 @@ struct MeetingShareSelectionView: View {
                             .accessibilityLabel(NSLocalizedString("share.exporting", comment: "Preparing files"))
                     }
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: Theme.Metrics.touchTarget)
                 .foregroundStyle(Theme.onInk)
             }
             .inkProminent()
@@ -155,9 +155,7 @@ struct MeetingShareSelectionView: View {
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isSelected ? Theme.link : Theme.textTertiary)
-                    .accessibilityHidden(true)
+                SelectionCircle(isSelected: isSelected)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(Theme.subheadlineEmphasized)
@@ -170,7 +168,7 @@ struct MeetingShareSelectionView: View {
                 }
                 Spacer()
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: Theme.Metrics.touchTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

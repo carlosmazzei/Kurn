@@ -23,23 +23,23 @@ struct KnowledgeSearchResultsView: View {
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 10) {
-                        KnowledgeSectionLabel(String(format: KnowledgeBrowserCopy.text("scope"), scopeCount))
+                        SectionLabel(String(format: KnowledgeBrowserCopy.text("scope"), scopeCount))
                         ForEach([KnowledgeSearchDocument.Kind.page, .alias, .assertion], id: \.self) { kind in
                             // The same statement from several meetings is one result (G5); its page lists every claim.
                             let group = KnowledgeSearchIndex.folding(hits.filter { $0.kind == kind })
                             if !group.isEmpty {
-                                KnowledgeSectionLabel(sectionTitle(kind)).padding(.top, 8)
+                                SectionLabel(sectionTitle(kind)).padding(.top, 8)
                                 VStack(spacing: 0) {
                                     ForEach(Array(group.enumerated()), id: \.element.document.id) { index, hit in
-                                        if index > 0 { Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true) }
+                                        if index > 0 { RowSeparator(inset: .icon) }
                                         resultRow(hit)
                                     }
                                 }
-                                .knowledgeGroup()
+                                .kurnGroup()
                             }
                         }
                     }
-                    .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 24)
+                    .padding(.horizontal, Theme.Spacing.screen).padding(.top, 12).padding(.bottom, 24)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .accessibilityIdentifier("knowledge.search.results")
@@ -57,10 +57,9 @@ struct KnowledgeSearchResultsView: View {
 
     private func resultRow(_ hit: KnowledgeSearchHit) -> some View {
         let document = hit.document
-        return KnowledgeLinkCard(route: route(document)) {
+        return LinkRow(route: route(document)) {
             HStack(alignment: .top, spacing: 12) {
-                KnowledgeIconWell(systemImage: document.assertionID == nil ? "book" : "text.quote",
-                                  tint: document.assertionID == nil ? Theme.textSecondary : Theme.info)
+                IconWell(systemImage: document.assertionID == nil ? "book" : "text.quote")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(verbatim: document.title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
                     Text(KnowledgeBrowserCopy.text("search_" + document.kind.rawValue))

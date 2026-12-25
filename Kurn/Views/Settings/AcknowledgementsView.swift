@@ -168,7 +168,7 @@ struct AcknowledgementsView: View {
     private func creditRow(_ credit: Credit) -> some View {
         let content = VStack(alignment: .leading, spacing: 2) {
             Text(credit.name)
-                .font(.system(.subheadline, design: .default, weight: .medium))
+                .font(Theme.subheadlineEmphasized)
                 .foregroundStyle(Theme.textPrimary)
             Text(credit.license)
                 .font(Theme.caption)
@@ -181,7 +181,7 @@ struct AcknowledgementsView: View {
                     content
                     Spacer()
                     Image(systemName: "arrow.up.right")
-                        .font(.system(.caption, weight: .semibold))
+                        .font(Theme.captionEmphasized)
                         .foregroundStyle(Theme.textTertiary)
                 }
             }

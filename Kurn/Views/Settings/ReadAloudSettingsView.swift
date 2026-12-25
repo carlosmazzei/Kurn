@@ -44,9 +44,7 @@ struct ReadAloudSettingsView: View {
                             }
                             Spacer()
                             if option.id == provider.id {
-                                Image(systemName: "checkmark")
-                                    .foregroundStyle(Theme.ink)
-                                    .accessibilityHidden(true)
+                                SelectionCheckmark()
                             }
                         }
                     }

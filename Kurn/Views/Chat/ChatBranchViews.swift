@@ -28,7 +28,7 @@ struct ChatVersionSwitcher: View {
         HStack(spacing: 4) {
             Button { showVersion(-1) } label: {
                 Image(systemName: "chevron.left")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                     .contentShape(Rectangle())
             }
             .disabled(!isEnabled || versions.entryID(offset: -1) == nil)
@@ -39,7 +39,7 @@ struct ChatVersionSwitcher: View {
                 .foregroundStyle(Theme.textSecondary)
             Button { showVersion(1) } label: {
                 Image(systemName: "chevron.right")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                     .contentShape(Rectangle())
             }
             .disabled(!isEnabled || versions.entryID(offset: 1) == nil)
@@ -84,9 +84,7 @@ struct ChatBranchTreeView: View {
                     dismiss()
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Image(systemName: node.isShown ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(node.isShown ? Theme.link : Theme.textTertiary)
-                            .accessibilityHidden(true)
+                        SelectionCircle(isSelected: node.isShown)
                         VStack(alignment: .leading, spacing: 2) {
                             if let label = node.label {
                                 Text(label).font(Theme.caption2).foregroundStyle(Theme.textSecondary)

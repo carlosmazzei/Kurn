@@ -28,7 +28,7 @@ struct ChatSourceSheet: View {
                     Section(NSLocalizedString("chat.sources.mode.meetings", comment: "Meetings")) {
                         Label(meeting.title, systemImage: "lock.fill")
                         Text(NSLocalizedString("chat.sources.locked", comment: "Locked meeting"))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                     }
                 } else {
                     Section(NSLocalizedString("chat.sources.title", comment: "Sources")) {
@@ -102,12 +102,12 @@ struct ChatSourceSheet: View {
         } label: {
             HStack {
                 Image(systemName: symbol).accessibilityHidden(true)
-                Text(title).foregroundStyle(.primary)
+                Text(title).foregroundStyle(Theme.textPrimary)
                 Spacer()
                 Image(systemName: scope.selectedIDs.contains(id) ? "checkmark.circle.fill" : "circle")
                     .accessibilityHidden(true)
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: Theme.Metrics.touchTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -135,7 +135,7 @@ struct ChatSourceSheet: View {
                 Text(item.title)
                 if scope.partOverrides[item.id] != nil {
                     Text(NSLocalizedString("chat.sources.custom", comment: "Custom parts"))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(Theme.caption).foregroundStyle(Theme.textSecondary)
                 }
             }
         }
@@ -175,8 +175,8 @@ struct ChatSourceValidationView: View {
     var body: some View {
         Label(NSLocalizedString(ChatSourcePresentation.validationKey(validation), comment: "Select valid sources"),
               systemImage: "exclamationmark.triangle")
-            .font(.footnote)
-            .foregroundStyle(.primary)
+            .font(Theme.footnote)
+            .foregroundStyle(Theme.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("chat.sources.validation")
     }

@@ -33,7 +33,7 @@ struct PhotoCaptureView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Theme.Stage.backdrop.ignoresSafeArea()
             PhotoCapturePreview(controller: controller, focusPoint: $focusPoint)
                 .ignoresSafeArea()
 
@@ -56,8 +56,9 @@ struct PhotoCaptureView: View {
                 Spacer()
                 if let countdown {
                     Text("\(countdown)")
+                        // static-policy:allow design-font - full-screen countdown over the camera
                         .font(.system(size: 96, weight: .light))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.Stage.primary)
                         .shadow(radius: 6)
                         .accessibilityHidden(true)
                     Spacer()
@@ -68,11 +69,11 @@ struct PhotoCaptureView: View {
                 bottomBar
             }
 
-            Color.white
+            Theme.Stage.primary
                 .opacity(shutterFlash ? 0.8 : 0)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
-                .kurnAnimation(.easeOut(duration: 0.15), value: shutterFlash)
+                .kurnAnimation(Theme.Motion.quick, value: shutterFlash)
         }
         .task { await controller.start() }
         .onAppear {
@@ -96,11 +97,12 @@ struct PhotoCaptureView: View {
         HStack(spacing: 12) {
             if shotCount > 0 {
                 Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
-                    .font(.headline)
-                    .foregroundStyle(.white)
+                    .font(Theme.headline)
+                    .foregroundStyle(Theme.Stage.primary)
                     .padding(.horizontal, 16)
                     .frame(height: 40)
-                    .background(.black.opacity(0.4), in: Capsule())
+                    // static-policy:allow design-chip - a control over the camera image
+                    .background(Theme.Stage.scrim, in: Capsule())
             } else {
                 Button {
                     dismiss()
@@ -145,8 +147,9 @@ struct PhotoCaptureView: View {
             }
         }
         .padding(4)
-        .background(.black.opacity(0.25), in: Capsule())
-        .kurnAnimation(.easeOut(duration: 0.2), value: controller.zoomFactor)
+        // static-policy:allow design-chip - a control over the camera image
+        .background(Theme.Stage.scrimSoft, in: Capsule())
+        .kurnAnimation(Theme.Motion.quick, value: controller.zoomFactor)
     }
 
     private func lensButtonsRow(active: PhotoLensStop?) -> some View {
@@ -163,10 +166,11 @@ struct PhotoCaptureView: View {
                         .font(isActive ? Theme.subheadlineEmphasized : Theme.footnoteEmphasized)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
-                        .foregroundStyle(isActive ? Theme.cameraAccent : .white)
+                        .foregroundStyle(isActive ? Theme.cameraAccent : Theme.Stage.primary)
                         .padding(.horizontal, 8)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .background(.black.opacity(0.4), in: Capsule())
+                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
+                        // static-policy:allow design-chip - a control over the camera image
+                        .background(Theme.Stage.scrim, in: Capsule())
                         .contentShape(Capsule())
                         .rotationEffect(.degrees(iconRotation))
                 }
@@ -185,9 +189,9 @@ struct PhotoCaptureView: View {
                 .frame(maxWidth: .infinity)
             Button(action: shutterTapped) {
                 Circle()
-                    .strokeBorder(.white, lineWidth: 4)
+                    .strokeBorder(Theme.Stage.primary, lineWidth: 4)
                     .frame(width: 84, height: 84)
-                    .overlay(Circle().fill(.white).frame(width: 68, height: 68))
+                    .overlay(Circle().fill(Theme.Stage.primary).frame(width: 68, height: 68))
             }
             .disabled(isCapturing)
             .accessibilityLabel(NSLocalizedString("recorder.photo_shutter", comment: "Take Photo"))
@@ -210,8 +214,8 @@ struct PhotoCaptureView: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: 52, height: 52)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.6), lineWidth: 1))
+                .clipShape(Theme.Corner.small)
+                .overlay(Theme.Corner.small.stroke(Theme.Stage.secondary, lineWidth: 1))
                 .rotationEffect(.degrees(iconRotation))
                 .accessibilityIgnoresInvertColors(true)
                 .accessibilityLabel(NSLocalizedString("recorder.photo_last", comment: "Last photo taken"))
@@ -225,12 +229,12 @@ struct PhotoCaptureView: View {
         Image(systemName: systemName)
             .accessibilityHidden(true)
             .font(Theme.bodyEmphasized)
-            .foregroundStyle(.white)
+            .foregroundStyle(Theme.Stage.primary)
             .frame(width: 40, height: 40)
-            .background(.black.opacity(0.4), in: Circle())
+            .background(Theme.Stage.scrim, in: Circle())
             .rotationEffect(.degrees(iconRotation))
-            .kurnAnimation(.easeOut(duration: 0.25), value: iconRotation)
-            .frame(minWidth: 44, minHeight: 44)
+            .kurnAnimation(Theme.Motion.quick, value: iconRotation)
+            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
             .contentShape(Rectangle())
     }
 
@@ -295,7 +299,7 @@ private struct FocusControl: View {
     @State private var dragStart: Double?
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 4)
+        Theme.Corner.small
             .stroke(Theme.cameraAccent, lineWidth: 1.5)
             .frame(width: 70, height: 70)
             .allowsHitTesting(false)

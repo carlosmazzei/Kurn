@@ -28,7 +28,7 @@ extension MeetingsListView {
                 ContentUnavailableView.search(text: query)
                 Button(action: onClearSearch) {
                     Text(NSLocalizedString("meetings.search.clear", comment: "Clear search"))
-                        .frame(minHeight: 44)
+                        .frame(minHeight: Theme.Metrics.touchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.borderless)

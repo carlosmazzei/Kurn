@@ -29,8 +29,8 @@ struct PrivacyCloudSettingsView: View {
         Form {
             Section {
                 Text(PrivacyCloudCopy.text("rule"))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .font(Theme.callout)
+                    .foregroundStyle(Theme.textSecondary)
             }
             let destinations = settings.editableCloudConsentDestinations
             if destinations.isEmpty {

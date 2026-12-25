@@ -103,9 +103,7 @@ struct MarkdownBlocksView: View {
 
     private func blockquoteView(_ inner: [MarkdownBlock]) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            RoundedRectangle(cornerRadius: 1.5)
-                .fill(Theme.separator)
-                .frame(width: 3)
+            QuoteBar()
             MarkdownBlocksView(blocks: inner)
                 .foregroundStyle(Theme.textSecondary)
         }
@@ -115,11 +113,11 @@ struct MarkdownBlocksView: View {
     private func codeView(_ code: String) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             Text(code)
-                .font(.system(.footnote, design: .monospaced))
+                .font(Theme.footnoteMonospaced)
                 .textSelection(.enabled)
                 .padding(10)
         }
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 8))
+        .background(Theme.fill, in: Theme.Corner.small)
     }
 
     private func tableView(headers: [String], rows: [[String]]) -> some View {
@@ -128,7 +126,7 @@ struct MarkdownBlocksView: View {
                 GridRow {
                     ForEach(Array(headers.enumerated()), id: \.offset) { _, header in
                         markdownInlineText(header)
-                            .font(.subheadline.bold())
+                            .font(Theme.subheadlineEmphasized)
                     }
                 }
                 Divider()
@@ -136,7 +134,7 @@ struct MarkdownBlocksView: View {
                     GridRow {
                         ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
                             markdownInlineText(cell)
-                                .font(.subheadline)
+                                .font(Theme.subheadline)
                         }
                     }
                 }
@@ -156,7 +154,7 @@ struct MarkdownTaskRow: View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: checked ? "checkmark.square" : "square")
                 .foregroundStyle(checked ? Theme.link : Theme.textSecondary)
-                .font(.subheadline)
+                .font(Theme.subheadline)
                 .padding(.top, 2)
                 .accessibilityLabel(accessibilityLabel)
             markdownInlineText(text)

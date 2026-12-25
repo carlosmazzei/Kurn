@@ -227,11 +227,11 @@ struct SettingsView: View {
                 .environment(downloads)
         } label: {
             HStack(spacing: 12) {
-                SettingsRowIcon(systemImage: systemImage)
+                IconWell(systemImage: systemImage)
                 Text(title)
                 Spacer()
                 if let value {
-                    Text(value).foregroundStyle(.secondary)
+                    Text(value).foregroundStyle(Theme.textSecondary)
                 }
             }
         }

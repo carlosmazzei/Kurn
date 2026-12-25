@@ -46,7 +46,7 @@ struct SummaryView: View {
         VStack(alignment: .leading, spacing: 8) {
             if !section.title.isEmpty {
                 markdownInlineText(section.title)
-                    .font(.system(.title3, weight: .bold))
+                    .font(Theme.title3)
                     .accessibilityAddTraits(.isHeader)
             }
             if !section.body.isEmpty {
@@ -61,7 +61,7 @@ struct SummaryView: View {
     }
 
     /// A row of tappable "see photo" chips — the same shape
-    /// `MeetingChatView.timestampChips` uses for its citations, so a photo a
+    /// the chat uses for its citations, so a photo a
     /// section drew on isn't left as invisible provenance in the prose.
     @ViewBuilder
     private func photoReferenceChips(_ timestamps: [TimeInterval]) -> some View {
@@ -69,17 +69,7 @@ struct SummaryView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(timestamps, id: \.self) { time in
-                        Button { onShowPhoto?(time) } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "camera.fill").font(.caption2)
-                                    .accessibilityHidden(true)
-                                Text(time.clockDisplay).font(.system(.caption, design: .default, weight: .medium))
-                            }
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(Theme.fill, in: Capsule())
-                            .foregroundStyle(Theme.link)
-                        }
-                        .buttonStyle(.plain)
+                        TimestampChip(time: time, systemImage: "camera.fill") { onShowPhoto?(time) }
                         .disabled(onShowPhoto == nil)
                         .accessibilityLabel(String(
                             format: NSLocalizedString("summary.photo_reference", comment: "View photo at time"),
@@ -104,11 +94,7 @@ struct SummaryView: View {
             MarkdownTaskRow(checked: task.checked, text: task.text)
         } else {
             HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "circle.fill")
-                    .foregroundStyle(Theme.textTertiary)
-                    .font(.system(size: 6))
-                    .padding(.top, 7)
-                    .accessibilityHidden(true)
+                BulletDot()
                 markdownInlineText(item)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }

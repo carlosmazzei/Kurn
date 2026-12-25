@@ -125,9 +125,7 @@ struct KnowledgeGraphCanvas: View {
                 .labelStyle(.iconOnly)
                 .font(Theme.subheadlineEmphasized)
                 .foregroundStyle(Theme.ink)
-                .frame(width: 44, height: 44)
-                .background(Theme.fill, in: Circle())
-                .contentShape(Circle())
+                .kurnRoundControl(diameter: Theme.Metrics.touchTarget)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(KnowledgeGraphPresentation.copy(key))
@@ -185,7 +183,7 @@ struct KnowledgeGraphCanvas: View {
             // The centre is an ink-filled rounded rect carrying its name; every
             // other node is a paper circle with an ink stroke and the name below.
             if node.isRoot, let resolved = rootLabels[node.id], let frame = rootFrames[node.id] {
-                context.fill(Path(roundedRect: frame, cornerRadius: 8), with: .color(Theme.ink))
+                context.fill(Path(roundedRect: frame, cornerRadius: Theme.Radius.small), with: .color(Theme.ink))
                 context.draw(resolved, at: centre, anchor: .center)
             } else {
                 let frame = CGRect(x: centre.x - radius, y: centre.y - radius, width: radius * 2, height: radius * 2)

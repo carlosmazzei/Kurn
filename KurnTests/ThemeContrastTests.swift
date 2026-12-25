@@ -56,7 +56,10 @@ struct ThemeContrastTests {
     }
 
     private func contrastRatio(foreground: Color, background: Color, traits: UITraitCollection) -> Double {
-        let bg = rgba(background, traits: traits)
+        contrastRatio(foreground: foreground, background: rgba(background, traits: traits), traits: traits)
+    }
+
+    private func contrastRatio(foreground: Color, background bg: RGBA, traits: UITraitCollection) -> Double {
         let fg = composite(rgba(foreground, traits: traits), over: bg)
         let l1 = relativeLuminance(fg)
         let l2 = relativeLuminance(bg)
@@ -88,6 +91,57 @@ struct ThemeContrastTests {
                 #expect(contrastRatio(foreground: .white, background: fill, traits: collection) >= 4.5)
                 #expect(contrastRatio(foreground: fill, background: Theme.surface, traits: collection) >= 3.0)
             }
+        }
+    }
+
+    /// A notice writes its colour on a wash of the same colour, which sits on a
+    /// card or a page.
+    @Test func statusTextStaysReadableOnItsOwnWash() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let collection = traits(style: style)
+            for token in [Theme.warning, Theme.accent, Theme.success, Theme.info] {
+                for base in [Theme.surface, Theme.background, Theme.readingBackground] {
+                    let washed = composite(rgba(Theme.wash(token), traits: collection), over: rgba(base, traits: collection))
+                    let ratio = contrastRatio(foreground: token, background: washed, traits: collection)
+                    #expect(ratio >= 4.5, "washed status contrast \(ratio) < 4.5 for \(style)")
+                }
+            }
+        }
+    }
+
+    @Test func labelsOnRedFillsMeetWCAGAA() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            #expect(contrastRatio(foreground: Theme.onAccent, background: Theme.accentFill, traits: traits(style: style)) >= 4.5)
+        }
+    }
+
+    /// The recorder and camera are dark in both appearances, so their text
+    /// colours must not depend on the system one.
+    @Test func stageTextIsReadableAndIgnoresTheAppearance() {
+        let light = traits(style: .light)
+        let dark = traits(style: .dark)
+        for token in [Theme.Stage.primary, Theme.Stage.secondary, Theme.Stage.tertiary] {
+            #expect(contrastRatio(foreground: token, background: Theme.Stage.backdrop, traits: dark) >= 4.5)
+            #expect(rgba(token, traits: light) == rgba(token, traits: dark))
+        }
+        #expect(rgba(Theme.Stage.backdrop, traits: light) == rgba(Theme.Stage.backdrop, traits: dark))
+    }
+
+    @Test func scrollMotionStopsUnderReduceMotion() {
+        #expect(Theme.Motion.scroll(reduceMotion: true) == nil)
+        #expect(Theme.Motion.scroll(reduceMotion: false) == Theme.Motion.standard)
+    }
+
+    @Test func cornersUseTheRadiusTokens() {
+        let pairs: [(RoundedRectangle, CGFloat)] = [
+            (Theme.Corner.small, Theme.Radius.small),
+            (Theme.Corner.control, Theme.Radius.control),
+            (Theme.Corner.card, Theme.Radius.card),
+            (Theme.Corner.sheet, Theme.Radius.sheet)
+        ]
+        for (shape, radius) in pairs {
+            #expect(shape.cornerSize == CGSize(width: radius, height: radius))
+            #expect(shape.style == .continuous)
         }
     }
 

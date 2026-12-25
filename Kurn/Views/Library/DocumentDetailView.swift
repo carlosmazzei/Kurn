@@ -188,7 +188,7 @@ struct DocumentDetailView: View {
     private func detailRow(title: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(Theme.captionEmphasized)
                 .foregroundStyle(Theme.textTertiary)
             Text(value)
                 .foregroundStyle(Theme.textSecondary)

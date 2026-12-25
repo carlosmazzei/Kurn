@@ -241,9 +241,9 @@ extension HealthRecoveryView {
                 ForEach(Array(recentFailures.enumerated()), id: \.offset) { _, event in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(event.logLine)
-                            .font(.system(.footnote, design: .monospaced))
+                            .font(Theme.footnoteMonospaced)
                         Text(event.recordedAt.meetingDisplay)
-                            .font(.caption2)
+                            .font(Theme.caption2)
                             .foregroundStyle(Theme.textSecondary)
                     }
                     .padding(.vertical, 2)
@@ -274,7 +274,7 @@ extension HealthRecoveryView {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                 Text(subtitle)
-                    .font(.caption)
+                    .font(Theme.caption)
                     .foregroundStyle(Theme.textSecondary)
             }
         }

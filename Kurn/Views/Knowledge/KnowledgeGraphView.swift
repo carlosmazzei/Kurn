@@ -74,9 +74,8 @@ struct KnowledgeGraphView: View {
                                          onSelect: { exploration.selected = $0 }, onExpand: { exploration.expand($0) })
                         .aspectRatio(1, contentMode: .fit)
                         .frame(maxWidth: 520)
-                        .padding(8)
                         .frame(maxWidth: .infinity)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .kurnCard(padding: Theme.Spacing.s)
                     footnote(KnowledgeGraphPresentation.copy("zoom_hint"))
                 }
                 summary(scene)
@@ -89,9 +88,9 @@ struct KnowledgeGraphView: View {
                     nodeCard(node, edges: scene.edges(touching: node.id), derived: scene.derived(touching: node.id))
                 }
             }
-            .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
         }
-        .knowledgeReadingSurface()
+        .kurnPageBackground()
     }
 
     /// Which entity the graph is centred on and which selected meetings its relationships come from, with the
@@ -103,7 +102,7 @@ struct KnowledgeGraphView: View {
                 .accessibilityIdentifier("knowledge.graph.scope")
             footnote(header.detail)
             if let onChooseSources {
-                KnowledgeChipButton(title: KnowledgeBrowserCopy.text("choose_sources"), systemImage: "list.bullet",
+                ActionChip(title: KnowledgeBrowserCopy.text("choose_sources"), systemImage: "list.bullet",
                                     action: onChooseSources)
                     .padding(.top, 4)
                     .accessibilityIdentifier("knowledge.graph.chooseSources")
@@ -125,13 +124,13 @@ struct KnowledgeGraphView: View {
             case .relationships, .lanes:
                 EmptyView()
             case .evolution:
-                Divider().overlay(Theme.separator).accessibilityHidden(true)
+                RowSeparator()
                 DatePicker(KnowledgeGraphPresentation.copy("on"),
                            selection: Binding(get: { days.day }, set: { exploration.day = $0 }), displayedComponents: .date)
                     .accessibilityIdentifier("knowledge.graph.day")
                 knownThenToggle
             case .compare:
-                Divider().overlay(Theme.separator).accessibilityHidden(true)
+                RowSeparator()
                 DatePicker(KnowledgeComparePresentation.copy("from"),
                            selection: Binding(get: { days.from }, set: { exploration.from = $0 }), displayedComponents: .date)
                     .accessibilityIdentifier("knowledge.graph.from")
@@ -172,7 +171,7 @@ struct KnowledgeGraphView: View {
                           derived: [KnowledgeGraphPresentation.Derived]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                KnowledgeIconWell(systemImage: node.isRoot ? "scope" : "circle.hexagongrid")
+                IconWell(systemImage: node.isRoot ? "scope" : "circle.hexagongrid")
                 Text(verbatim: node.name).font(Theme.headline).foregroundStyle(Theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("knowledge.graph.selected")
@@ -182,11 +181,11 @@ struct KnowledgeGraphView: View {
                 VStack(alignment: .leading, spacing: 8) { nodeActions(node) }
             }
             ForEach(edges) { edge in
-                Divider().overlay(Theme.separator).accessibilityHidden(true)
+                RowSeparator()
                 edgeRow(edge)
             }
             ForEach(derived) { relation in
-                Divider().overlay(Theme.separator).accessibilityHidden(true)
+                RowSeparator()
                 derivedRow(relation)
             }
             if node.hasMore {
@@ -200,23 +199,23 @@ struct KnowledgeGraphView: View {
     @ViewBuilder
     private func nodeActions(_ node: KnowledgeGraphPresentation.Node) -> some View {
         NavigationLink(value: KnowledgeBrowserRoute.entity(node.id)) {
-            KnowledgeChipLabel(title: KnowledgeGraphPresentation.copy("open_page"), systemImage: "doc.text")
+            ActionChipLabel(title: KnowledgeGraphPresentation.copy("open_page"), systemImage: "doc.text")
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("knowledge.graph.openPage")
         if !node.isRoot {
-            KnowledgeChipButton(title: KnowledgeGraphPresentation.copy("recentre"), systemImage: "scope") {
+            ActionChip(title: KnowledgeGraphPresentation.copy("recentre"), systemImage: "scope") {
                 exploration.recentre(on: node.id)
             }
             .accessibilityIdentifier("knowledge.graph.recentre")
         }
         if exploration.canExpand(node) {
-            KnowledgeChipButton(title: KnowledgeGraphPresentation.copy("expand"), systemImage: "plus.circle") {
+            ActionChip(title: KnowledgeGraphPresentation.copy("expand"), systemImage: "plus.circle") {
                 exploration.expand(node.id)
             }
             .accessibilityIdentifier("knowledge.graph.expand")
         } else if exploration.expanded.contains(node.id) {
-            KnowledgeChipButton(title: KnowledgeGraphPresentation.copy("collapse"), systemImage: "minus.circle") {
+            ActionChip(title: KnowledgeGraphPresentation.copy("collapse"), systemImage: "minus.circle") {
                 exploration.collapse(node.id)
             }
             .accessibilityIdentifier("knowledge.graph.collapse")
@@ -228,11 +227,11 @@ struct KnowledgeGraphView: View {
     private func suggestionsCard(_ suggestions: KnowledgeGraphPresentation.Suggestions) -> some View {
         if !suggestions.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                KnowledgeSectionLabel(KnowledgeGraphPresentation.copy("suggestions.title"))
+                SectionLabel(KnowledgeGraphPresentation.copy("suggestions.title"))
                 footnote(KnowledgeGraphPresentation.copy("suggestions.footer"))
                 if suggestions.isTruncated { footnote(KnowledgeGraphPresentation.copy("suggestions.truncated")) }
                 ForEach(suggestions.items) { suggestion in
-                    Divider().overlay(Theme.separator).accessibilityHidden(true)
+                    RowSeparator()
                     suggestionRow(suggestion)
                 }
             }
@@ -252,7 +251,7 @@ struct KnowledgeGraphView: View {
             NavigationLink(value: route) {
                 HStack(spacing: 12) {
                     content
-                    KnowledgeChevron()
+                    DisclosureChevron()
                 }
                 .contentShape(Rectangle())
             }
@@ -276,7 +275,7 @@ struct KnowledgeGraphView: View {
             NavigationLink(value: route) {
                 HStack(spacing: 12) {
                     content
-                    KnowledgeChevron()
+                    DisclosureChevron()
                 }
                 .contentShape(Rectangle())
             }
@@ -307,7 +306,7 @@ struct KnowledgeGraphView: View {
                             HStack(spacing: 8) {
                                 Text(verbatim: source.meeting).font(Theme.caption).foregroundStyle(Theme.textSecondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                KnowledgeChevron()
+                                DisclosureChevron()
                             }
                             .padding(.leading, 12)
                             .frame(minHeight: 32)
@@ -322,7 +321,7 @@ struct KnowledgeGraphView: View {
             NavigationLink(value: route) {
                 HStack(spacing: 12) {
                     content
-                    KnowledgeChevron()
+                    DisclosureChevron()
                 }
                 .contentShape(Rectangle())
             }

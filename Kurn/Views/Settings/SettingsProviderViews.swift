@@ -457,7 +457,7 @@ struct ProviderRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            SettingsRowIcon(systemImage: "cpu")
+            IconWell(systemImage: "cpu")
             VStack(alignment: .leading, spacing: 2) {
                 Text(provider.displayName).font(Theme.subheadlineEmphasized)
                 Text(status)

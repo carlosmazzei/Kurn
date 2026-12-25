@@ -52,7 +52,7 @@ extension MeetingDetailView {
         if player.loadedFileName != nil {
             Button { tab = .recordings } label: {
                 Label(NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio"), systemImage: "waveform")
-                    .frame(minHeight: 44)
+                    .frame(minHeight: Theme.Metrics.touchTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -192,22 +192,14 @@ extension MeetingDetailView {
     /// *one* of them decodes cleanly, so a corrupted sibling would never
     /// reach that all-empty placeholder at all without its own banner here.
     var transcriptCorruptedBanner: some View {
-        Label(
-            NSLocalizedString("detail.transcript.corrupted_banner", comment: "This recording's transcript could not be loaded"),
-            systemImage: "exclamationmark.triangle.fill"
-        )
-        .font(.footnote)
-        .foregroundStyle(Theme.warning)
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        NoticeBanner(message: NSLocalizedString(
+            "detail.transcript.corrupted_banner",
+            comment: "This recording's transcript could not be loaded"
+        ))
     }
 
     func diarizationWarningBanner(_ message: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(message, systemImage: "exclamationmark.triangle.fill")
-                .font(.footnote)
-                .foregroundStyle(Theme.warning)
+        NoticeBanner(message: message) {
             // The consent prompt lives here, not only in Settings. The neural
             // diarizer is the default, but it cannot download itself, and a user
             // who never opens Settings would silently keep the fallback engine
@@ -222,15 +214,12 @@ extension MeetingDetailView {
                         "detail.download_diarization_models",
                         comment: "Download the speaker separation models"
                     ))
-                    .font(.footnote.weight(.semibold))
+                    .font(Theme.footnoteEmphasized)
                 }
                 .inkProminent()
                 .disabled(downloads.isDownloading)
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.warning.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     /// "Completed with warnings" for `recording`'s durable `PipelineReport`
@@ -244,19 +233,13 @@ extension MeetingDetailView {
     @ViewBuilder
     func pipelineWarningsBanner(for recording: Recording) -> some View {
         if let report = recording.transcript?.pipelineReport, report.hasWarnings {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(
-                    String(
-                        format: NSLocalizedString(
-                            "detail.transcript.warnings_banner",
-                            comment: "Completed with warnings in: %@"
-                        ),
-                        report.warnings.map { $0.stage.displayName }.joined(separator: ", ")
-                    ),
-                    systemImage: "exclamationmark.triangle.fill"
-                )
-                .font(.footnote)
-                .foregroundStyle(Theme.warning)
+            NoticeBanner(message: String(
+                format: NSLocalizedString(
+                    "detail.transcript.warnings_banner",
+                    comment: "Completed with warnings in: %@"
+                ),
+                report.warnings.map { $0.stage.displayName }.joined(separator: ", ")
+            )) {
                 HStack(spacing: 8) {
                     if report.warnings.contains(where: { $0.stage == .correction }) {
                         let isRetrying = transcription?.correctionRetryIDs.contains(recording.id) == true
@@ -267,7 +250,7 @@ extension MeetingDetailView {
                                 ProgressView().controlSize(.small)
                             } else {
                                 Text(NSLocalizedString("detail.retry_correction", comment: "Retry Correction"))
-                                    .font(.footnote.weight(.semibold))
+                                    .font(Theme.footnoteEmphasized)
                             }
                         }
                         .buttonStyle(.bordered)
@@ -277,14 +260,11 @@ extension MeetingDetailView {
                         pendingRetranscribe = recording
                     } label: {
                         Text(NSLocalizedString("detail.retranscribe", comment: "Re-transcribe"))
-                            .font(.footnote.weight(.semibold))
+                            .font(Theme.footnoteEmphasized)
                     }
                     .buttonStyle(.bordered)
                 }
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
     }
 }

@@ -25,18 +25,18 @@ struct LogEntriesListView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text(entry.category)
-                                .font(.caption.weight(.semibold))
+                                .font(Theme.captionEmphasized)
                                 .foregroundStyle(Theme.textSecondary)
                             Spacer()
                             Text(entry.level)
-                                .font(.caption)
+                                .font(Theme.caption)
                                 .foregroundStyle(levelColor(entry.level))
                             Text(entry.date, style: .time)
-                                .font(.caption)
+                                .font(Theme.caption)
                                 .foregroundStyle(Theme.textSecondary)
                         }
                         Text(entry.message)
-                            .font(.footnote)
+                            .font(Theme.footnote)
                             .foregroundStyle(Theme.textPrimary)
                     }
                     .padding(.vertical, 2)

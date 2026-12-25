@@ -33,7 +33,7 @@ struct MeetingChatTurnView: View {
                         .textSelection(.enabled)
                         .foregroundStyle(Theme.textPrimary)
                         .padding(.horizontal, 14).padding(.vertical, 10)
-                        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .background(Theme.fill, in: Theme.Corner.card)
                         .contextMenu { branchMenu }
                 }
                 if branch?.isLeftOut == true {
@@ -84,14 +84,9 @@ struct MeetingChatTurnView: View {
                     }
                     .foregroundStyle(Theme.textPrimary)
                     .textSelection(.enabled)
-                    .kurnAnimation(.easeInOut(duration: 0.2), value: isStreaming)
+                    .kurnAnimation(Theme.Motion.quick, value: isStreaming)
                     .padding(.horizontal, 14).padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(Theme.separator, lineWidth: 1)
-                    )
+                    .kurnCard(padding: 0, isOutlined: true)
                 }
                 agentFooter
                 if isMeetingScope {
@@ -139,8 +134,8 @@ struct MeetingChatTurnView: View {
             if let notice = ChatRunNotice.text(steps: turn.steps, hasAnswer: turn.role == .assistant,
                                               localize: { NSLocalizedString($0, comment: "Run limit") }) {
                 Label(notice, systemImage: "exclamationmark.triangle")
-                    .font(.footnote)
-                    .foregroundStyle(.primary)
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("chat.limit.notice")
             }
@@ -183,17 +178,7 @@ struct MeetingChatTurnView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(times, id: \.self) { time in
-                        Button { onJumpToTime?(time) } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "clock").font(.caption2)
-                                    .accessibilityHidden(true)
-                                Text(time.clockDisplay).font(.system(.caption, design: .default, weight: .medium))
-                            }
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(Theme.fill, in: Capsule())
-                            .foregroundStyle(Theme.link)
-                        }
-                        .buttonStyle(.plain)
+                        TimestampChip(time: time, systemImage: "clock") { onJumpToTime?(time) }
                     }
                 }
             }

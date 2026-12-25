@@ -214,7 +214,7 @@ struct MeetingChatConversationView: View {
                         retryRow(question: question)
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Theme.Spacing.screen)
                 .padding(.top, 16)
                 // The ScrollView below runs to the screen's bottom edge (so
                 // the transcript itself doesn't resize when the keyboard
@@ -223,7 +223,7 @@ struct MeetingChatConversationView: View {
                 // .bottom)` would park the latest message right behind them
                 // instead of above them.
                 .padding(.bottom, 16 + composerHeight + bottomInset)
-                .kurnAnimation(.easeInOut(duration: 0.25), value: bottomInset)
+                .kurnAnimation(Theme.Motion.standard, value: bottomInset)
             }
             .scrollDismissesKeyboard(.interactively)
             // A short conversation leaves most of the ScrollView's own frame
@@ -264,7 +264,7 @@ struct MeetingChatConversationView: View {
                 if reduceMotion {
                     proxy.scrollTo(last.id, anchor: .bottom)
                 } else {
-                    withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
+                    withAnimation(Theme.Motion.scroll(reduceMotion: reduceMotion)) { proxy.scrollTo(last.id, anchor: .bottom) }
                 }
             }
             // Claude's own composer floats over the transcript instead of
@@ -376,7 +376,7 @@ struct MeetingChatConversationView: View {
         .padding(.horizontal, 16)
         .padding(.top, 14)
         .padding(.bottom, 10)
-        .kurnComposerSurface(cornerRadius: 26)
+        .kurnComposerSurface()
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
     }
@@ -389,11 +389,11 @@ struct MeetingChatConversationView: View {
     private var editingBanner: some View {
         HStack(spacing: 8) {
             Label(NSLocalizedString("chat.branch.editing", comment: "Editing a question"), systemImage: "pencil")
-                .font(.footnote)
+                .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
             Spacer(minLength: 0)
             Button(NSLocalizedString("common.cancel", comment: "Cancel")) { vm.cancelEditing() }
-                .font(.footnote)
+                .font(Theme.footnote)
                 .accessibilityIdentifier("chat.edit.cancel")
         }
     }
@@ -438,14 +438,9 @@ struct MeetingChatConversationView: View {
                 Text(sourceSummary)
                     .lineLimit(separateSourcesRow ? 2 : 1)
             }
-            .font(.caption)
+            .font(Theme.caption)
             .foregroundStyle(Theme.textSecondary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .frame(minHeight: 30)
-            .background(Theme.fill, in: Capsule())
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            .kurnChip(.compact, isInteractive: true)
         }
         .buttonStyle(.plain)
         .disabled(vm.isResponding)
@@ -468,12 +463,10 @@ struct MeetingChatConversationView: View {
             // Dynamic Type would overflow the circle rather than help legibility.
             Button { vm.cancel() } label: {
                 Image(systemName: "stop.fill")
+                    // static-policy:allow design-font - glyph in a fixed 36pt circle
                     .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 36, height: 36)
-                    .background(Theme.accentFill, in: Circle())
-                    .padding(4)
-                    .contentShape(Rectangle())
+                    .foregroundStyle(Theme.onAccent)
+                    .kurnRoundControl(diameter: 36, fill: Theme.accentFill)
             }
             .buttonStyle(.plain)
             // A stop is a request; the reply settles before the composer comes back.
@@ -483,12 +476,10 @@ struct MeetingChatConversationView: View {
         } else {
             Button { send() } label: {
                 Image(systemName: "arrow.up")
+                    // static-policy:allow design-font - glyph in a fixed 36pt circle
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(canSend ? Theme.onInk : Theme.textTertiary)
-                    .frame(width: 36, height: 36)
-                    .background(canSend ? Theme.ink : Theme.fill, in: Circle())
-                    .padding(4)
-                    .contentShape(Rectangle())
+                    .kurnRoundControl(diameter: 36, fill: canSend ? Theme.ink : Theme.fill)
             }
             .buttonStyle(.plain)
             .disabled(!canSend)

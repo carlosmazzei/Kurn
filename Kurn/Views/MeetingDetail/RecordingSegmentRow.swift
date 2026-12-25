@@ -97,7 +97,6 @@ struct RecordingSegmentRow: View {
     private var playWell: some View {
         Button { onTogglePlay() } label: {
             ZStack {
-                Circle().fill(Theme.fill).frame(width: 36, height: 36)
                 if recording.isCaptureInProgress {
                     Image(systemName: "record.circle")
                         .foregroundStyle(Theme.record)
@@ -113,8 +112,7 @@ struct RecordingSegmentRow: View {
                         .foregroundStyle(Theme.ink)
                 }
             }
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
+            .kurnRoundControl(diameter: 36)
         }
         .buttonStyle(.plain)
         .disabled(isEnhancing || !recording.isReadyForConsumption)
@@ -255,10 +253,7 @@ struct RecordingSegmentRow: View {
                 Image(systemName: "arrow.clockwise")
                     .font(Theme.footnoteEmphasized)
                     .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 30, height: 30)
-                    .background(Theme.fill, in: Circle())
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
+                    .kurnRoundControl(diameter: 30)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NSLocalizedString("detail.retry_recovery", comment: "Retry recording recovery"))
@@ -274,10 +269,7 @@ struct RecordingSegmentRow: View {
                     Image(systemName: "pause.fill")
                         .font(Theme.footnoteEmphasized)
                         .foregroundStyle(Theme.textSecondary)
-                        .frame(width: 30, height: 30)
-                        .background(Theme.fill, in: Circle())
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
+                        .kurnRoundControl(diameter: 30)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(NSLocalizedString("detail.cancel_transcription", comment: "Pause transcription"))
@@ -291,10 +283,7 @@ struct RecordingSegmentRow: View {
                 Image(systemName: "play.fill")
                     .font(Theme.footnoteEmphasized)
                     .foregroundStyle(Theme.textSecondary)
-                    .frame(width: 30, height: 30)
-                    .background(Theme.fill, in: Circle())
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
+                    .kurnRoundControl(diameter: 30)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NSLocalizedString("detail.resume_transcription", comment: "Resume transcription"))
@@ -309,10 +298,7 @@ struct RecordingSegmentRow: View {
                 Image(systemName: "arrow.clockwise")
                     .font(Theme.footnoteEmphasized)
                     .foregroundStyle(Theme.ink)
-                    .frame(width: 30, height: 30)
-                    .background(Theme.fill, in: Circle())
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
+                    .kurnRoundControl(diameter: 30)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NSLocalizedString("detail.recording.try_again", comment: "Try again"))
@@ -330,11 +316,7 @@ struct RecordingSegmentRow: View {
                 Text(NSLocalizedString("detail.transcribe", comment: "Transcribe"))
                     .font(Theme.footnoteEmphasized)
                     .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: 30)
-                    .background(Theme.fill, in: Capsule())
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+                    .kurnChip(.compact, isInteractive: true)
             }
             .buttonStyle(.plain)
         }
@@ -348,7 +330,7 @@ struct RecordingSegmentRow: View {
         } label: {
             Image(systemName: "ellipsis.circle")
                 .foregroundStyle(Theme.ink)
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(NSLocalizedString("detail.recording.actions", comment: "Recording actions"))

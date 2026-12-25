@@ -366,7 +366,7 @@ struct MeetingDetailView: View {
         case .transcript:
             ScrollView {
                 scrollableDetailHeader
-                transcriptTab.padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+                transcriptTab.padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
             }
         case .summary:
             ScrollView {
@@ -396,7 +396,7 @@ struct MeetingDetailView: View {
                     onCopySummary: { MeetingPasteboard.copy(SummaryService.markdownText(from: $0.sections)) },
                     onShowPhoto: allPhotos.isEmpty ? nil : { showPhoto(atMeetingRelativeTime: $0) }
                 )
-                .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+                .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
             }
             .onChange(of: meeting.summaries.count) { _, _ in
                 selectedSummaryID = meeting.latestSummary?.id
@@ -515,10 +515,10 @@ struct MeetingDetailView: View {
 
     func placeholder(icon: String, title: String, subtitle: String) -> some View {
         VStack(spacing: 10) {
-            Image(systemName: icon).font(.largeTitle).foregroundStyle(Theme.textTertiary)
+            Image(systemName: icon).font(Theme.heroGlyph).foregroundStyle(Theme.textTertiary)
                 .accessibilityHidden(true)
-            Text(title).font(.headline).foregroundStyle(Theme.textPrimary)
-            Text(subtitle).font(.subheadline).foregroundStyle(Theme.textSecondary)
+            Text(title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
+            Text(subtitle).font(Theme.subheadline).foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).padding(.top, 60)

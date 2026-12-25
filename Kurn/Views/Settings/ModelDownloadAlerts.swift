@@ -158,8 +158,8 @@ private struct ModelDownloadProgressRow: View {
                 Spacer()
                 Button(role: .cancel, action: onCancel) {
                     Text(NSLocalizedString("common.cancel", comment: "Cancel"))
-                        .font(.footnote.weight(.semibold))
-                        .frame(minHeight: 44)
+                        .font(Theme.footnoteEmphasized)
+                        .frame(minHeight: Theme.Metrics.touchTarget)
                 }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("settings.model_download.cancel")

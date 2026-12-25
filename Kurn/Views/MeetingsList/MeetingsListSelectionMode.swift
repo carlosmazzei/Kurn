@@ -27,11 +27,7 @@ extension MeetingsListView {
         if listSelection.isActive {
             let isSelected = listSelection.isSelected(meeting.id)
             HStack(spacing: 12) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(isSelected ? Theme.link : Theme.textTertiary)
-                    // The row carries `.isSelected` itself.
-                    .accessibilityHidden(true)
+                SelectionCircle(isSelected: isSelected)
                 card
             }
         } else {

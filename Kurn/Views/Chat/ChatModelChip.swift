@@ -30,15 +30,13 @@ struct ChatModelChip: View {
                         .truncationMode(.middle)
                     if isEnabled {
                         Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption2)
+                            .font(Theme.caption2)
                             .accessibilityHidden(true)
                     }
                 }
-                .font(.footnote)
+                .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(Theme.fill, in: Capsule())
+                .kurnChip(.compact, isInteractive: true)
             }
             .buttonStyle(.plain)
             .disabled(!isEnabled)
@@ -70,7 +68,7 @@ struct ChatContextGaugeView: View {
             .frame(width: 12, height: 12)
             .accessibilityHidden(true)
             Text(verbatim: "\(gauge.percent)%")
-                .font(.caption2.monospacedDigit())
+                .font(Theme.caption2.monospacedDigit())
                 .foregroundStyle(Theme.textTertiary)
         }
         .accessibilityElement(children: .ignore)
@@ -173,9 +171,7 @@ struct ChatModelSheet: View {
                 Text(title).foregroundStyle(Theme.textPrimary)
                 Spacer()
                 if isSelected {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(Theme.link)
-                        .accessibilityHidden(true)
+                    SelectionCheckmark()
                 }
             }
         }

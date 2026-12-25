@@ -146,13 +146,10 @@ struct TagPickerView: View {
                 Spacer()
                 switch state {
                 case 2:
-                    Image(systemName: "checkmark")
-                        .font(.system(.footnote, weight: .semibold))
-                        .foregroundStyle(Theme.link)
-                        .accessibilityHidden(true)
+                    SelectionCheckmark()
                 case 1:
                     Image(systemName: "minus.circle")
-                        .font(.system(.footnote, weight: .semibold))
+                        .font(Theme.footnoteEmphasized)
                         .foregroundStyle(Theme.textTertiary)
                         .accessibilityHidden(true)
                 default:

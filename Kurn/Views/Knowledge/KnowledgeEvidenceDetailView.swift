@@ -30,20 +30,15 @@ struct KnowledgeEvidenceDetailView: View {
                     .font(Theme.bodyEmphasized).foregroundStyle(Theme.textPrimary)
                     .accessibilityIdentifier("knowledge.browser.claim")
                 playerCard
-                KnowledgeSectionLabel(KnowledgeBrowserCopy.text("evidence")).padding(.top, 4)
+                SectionLabel(KnowledgeBrowserCopy.text("evidence")).padding(.top, 4)
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(verbatim: source.evidence.quote)
-                        .font(Theme.body).foregroundStyle(Theme.textPrimary)
-                        .padding(.leading, 12)
-                        .overlay(alignment: .leading) {
-                            Capsule().fill(Theme.separator).frame(width: 3).accessibilityHidden(true)
-                        }
+                    QuoteBlock(text: source.evidence.quote)
                         .accessibilityIdentifier("knowledge.browser.quote")
                     Text(String(format: NSLocalizedString("detail.knowledge.attribution", comment: "Attribution"), source.evidence.attributedSpeaker))
                         .font(Theme.caption).foregroundStyle(Theme.textSecondary)
-                    Divider().overlay(Theme.separator).accessibilityHidden(true)
+                    RowSeparator()
                     NavigationLink(value: KnowledgeBrowserRoute.transcript(assertionID: source.entry.fact.id, evidenceID: source.evidence.id)) {
-                        KnowledgeChipLabel(title: KnowledgeBrowserCopy.text("open_transcript"), systemImage: "text.alignleft")
+                        ActionChipLabel(title: KnowledgeBrowserCopy.text("open_transcript"), systemImage: "text.alignleft")
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("knowledge.browser.openTranscript")
@@ -51,9 +46,9 @@ struct KnowledgeEvidenceDetailView: View {
                 .kurnCard()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
         }
-        .knowledgeReadingSurface()
+        .kurnPageBackground()
     }
 
     /// The recordings' own player, over the cited recording: the passage's m:ss
@@ -75,8 +70,7 @@ struct KnowledgeEvidenceDetailView: View {
                     .accessibilityIdentifier("knowledge.browser.audioError")
             }
         }
-        .padding(14)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .kurnCard()
     }
 }
 
@@ -94,12 +88,12 @@ struct KnowledgeSourceTranscriptView: View {
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if isLoadingAudio { ProgressView().controlSize(.small) }
-                KnowledgeChipButton(title: KnowledgeBrowserCopy.text(isPlaying ? "stop" : "play"),
+                ActionChip(title: KnowledgeBrowserCopy.text(isPlaying ? "stop" : "play"),
                                     systemImage: isPlaying ? "stop.fill" : "play.fill", action: onPlay)
                     .disabled(isLoadingAudio)
                     .accessibilityIdentifier("knowledge.browser.play")
             }
-            .padding(.horizontal, 20).padding(.top, 12)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 12)
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 10) {
@@ -110,16 +104,13 @@ struct KnowledgeSourceTranscriptView: View {
                                 Text(verbatim: segment.text).font(Theme.body).foregroundStyle(Theme.textPrimary)
                                     .accessibilityIdentifier(isCited(segment) ? "knowledge.browser.citedSegment" : "knowledge.browser.segment")
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14)
                             // The cited passage sits on a soft fill, as an
                             // active transcript segment does — no coloured stroke.
-                            .background(isCited(segment) ? Theme.fill : Theme.surface,
-                                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                            .kurnInset(fill: isCited(segment) ? Theme.fill : Theme.surface)
                             .id(segment.id)
                         }
                     }
-                    .padding(.horizontal, 20).padding(.vertical, 12)
+                    .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, 12)
                 }
                 .task(id: source.transcriptFingerprint) {
                     await Task.yield()
@@ -127,7 +118,7 @@ struct KnowledgeSourceTranscriptView: View {
                 }
             }
         }
-        .knowledgeReadingSurface()
+        .kurnPageBackground()
     }
 
     private func isCited(_ segment: TranscriptSegment) -> Bool { source.evidence.segmentIDs.contains(segment.id.uuidString.lowercased()) }

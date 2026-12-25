@@ -140,21 +140,18 @@ struct TranscriptTab: View {
 
             if !speakers.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(NSLocalizedString("detail.participants", comment: "Participants").uppercased())
-                        .font(Theme.caption2Emphasized).tracking(0.8)
-                        .foregroundStyle(Theme.textTertiary)
+                    SectionLabel(NSLocalizedString("detail.participants", comment: "Participants"))
                     VStack(spacing: 0) {
                         ForEach(Array(speakers.enumerated()), id: \.element.id) { index, speaker in
                             SpeakerRow(speaker: speaker, onCommit: onRenameCommit)
                             if index < speakers.count - 1 {
-                                Divider().overlay(Theme.separator)
-                                    .padding(.leading, 44)
+                                RowSeparator(inset: .text)
                             }
                         }
                     }
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+                    .kurnGroup()
                     Text(NSLocalizedString("detail.speakers.note", comment: "Auto-detected note"))
-                        .font(.footnote).foregroundStyle(Theme.textSecondary)
+                        .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                 }
                 .padding(.top, 8)
             }
@@ -172,21 +169,10 @@ private struct SpeakerRow: View {
     let onCommit: () -> Void
 
     var body: some View {
-        let color = Color(hex: speaker.color)
         HStack(spacing: 10) {
-            ZStack {
-                Circle()
-                    .fill(color.opacity(0.18))
-                    .overlay(Circle().strokeBorder(color, lineWidth: 1.5))
-                    .frame(width: 22, height: 22)
-                // Fixed-size initial constrained by the 22x22 avatar circle.
-                Text(String(speaker.displayName.prefix(1)).uppercased())
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
-            }
-            .accessibilityHidden(true)
+            SpeakerAvatar(name: speaker.displayName, colorHex: speaker.color)
             TextField(speaker.label, text: $speaker.name).onSubmit(onCommit)
-            Text(speaker.label).font(.caption2).foregroundStyle(Theme.textTertiary)
+            Text(speaker.label).font(Theme.caption2).foregroundStyle(Theme.textTertiary)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -372,7 +358,7 @@ struct SummaryTab: View {
             } label: {
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(Theme.textTertiary)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -380,7 +366,7 @@ struct SummaryTab: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 2)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+        .background(Theme.fill, in: Theme.Corner.card)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("summary.translating")
     }
@@ -442,8 +428,7 @@ private struct SummaryDraftView: View {
                         proxy.scrollTo(Self.endID, anchor: .bottom)
                     }
                 }
-                .padding(12)
-                .background(Theme.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .kurnInset()
             }
         }
     }

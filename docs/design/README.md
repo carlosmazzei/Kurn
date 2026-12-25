@@ -1,4 +1,7 @@
-# Design prototypes
+# Design
+
+[The design system](design-system.md) says which token or component a screen takes and how to add one. The rest of this
+page is about the historical prototypes.
 
 The [UI/UX review plan](ui-ux-review-plan.md) proposes the next review of the shipped interface and defines how to validate it.
 

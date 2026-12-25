@@ -19,14 +19,12 @@ struct TagChip: View {
                 .frame(width: 6, height: 6)
                 .accessibilityHidden(true)
             Text(tag.name)
-                .font(.system(.caption2, design: .default, weight: .medium))
+                .font(Theme.caption2Emphasized)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(color.opacity(0.12), in: Capsule())
+        .kurnChip(.tag, fill: Theme.wash(color))
         .overlay(Capsule().strokeBorder(color.opacity(0.45), lineWidth: 0.75))
     }
 }
@@ -52,13 +50,11 @@ struct TagChipsView: View {
             }
             if overflowCount > 0 {
                 Text("+\(overflowCount)")
-                    .font(.system(.caption2, design: .default, weight: .medium))
+                    .font(Theme.caption2Emphasized)
                     .foregroundStyle(Theme.textTertiary)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Theme.fill, in: Capsule())
+                    .kurnChip(.tag)
             }
         }
     }

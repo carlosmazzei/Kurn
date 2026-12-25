@@ -38,12 +38,12 @@ struct ChatArtifactCard: View {
             Button { showingPreview = true } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(artifact.title, systemImage: "doc.text")
-                        .font(.headline)
+                        .font(Theme.headline)
                     Text(ChatArtifactPresentation.version(reference, latest: artifact,
                                                          localize: { NSLocalizedString($0, comment: "Artifact version") }))
-                        .font(.caption)
+                        .font(Theme.caption)
                     MarkdownText(ChatArtifactPresentation.preview(artifact))
-                        .font(.subheadline)
+                        .font(Theme.subheadline)
                         .lineLimit(4)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -54,9 +54,7 @@ struct ChatArtifactCard: View {
             .accessibilityIdentifier("chat.artifact.\(artifact.id.uuidString)")
             actions
         }
-        .padding(14)
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Theme.separator, lineWidth: 1))
+        .kurnCard(isOutlined: true)
         .sheet(isPresented: $showingPreview) {
             NavigationStack {
                 ScrollView {
@@ -112,7 +110,7 @@ struct ChatArtifactCard: View {
                 Button { openedDocument = document } label: {
                     Label(NSLocalizedString("chat.artifact.open_saved", comment: "Open saved document"),
                           systemImage: "checkmark.circle")
-                        .frame(minHeight: 44)
+                        .frame(minHeight: Theme.Metrics.touchTarget)
                         .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("chat.artifact.open_saved")
@@ -132,13 +130,13 @@ struct ChatArtifactCard: View {
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(NSLocalizedString("chat.artifact.actions", comment: "Document actions"))
             .accessibilityIdentifier("chat.artifact.actions.\(artifact.id.uuidString)")
         }
-        .font(.subheadline)
+        .font(Theme.subheadline)
         .buttonStyle(.borderless)
     }
 
@@ -152,7 +150,7 @@ struct ChatArtifactCard: View {
         } label: {
             Label(NSLocalizedString(action.rawValue, comment: "Save artifact"),
                   systemImage: action == .saved ? "checkmark.circle" : "square.and.arrow.down")
-                .frame(minHeight: 44)
+                .frame(minHeight: Theme.Metrics.touchTarget)
                 .contentShape(Rectangle())
         }
         .disabled(action == .saved)

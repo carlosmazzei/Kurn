@@ -61,10 +61,7 @@ struct MeetingFormView: View {
                             Spacer()
                             Text(meeting.folder?.name ?? NSLocalizedString("folder.inbox", comment: "Inbox"))
                                 .foregroundStyle(Theme.textSecondary)
-                            Image(systemName: "chevron.right")
-                                .font(.system(.footnote, weight: .semibold))
-                                .foregroundStyle(Theme.textTertiary)
-                                .accessibilityHidden(true)
+                            DisclosureChevron()
                         }
                     }
                     .buttonStyle(.plain)
@@ -83,10 +80,7 @@ struct MeetingFormView: View {
                                     .foregroundStyle(Theme.textSecondary)
                                     .lineLimit(1)
                             }
-                            Image(systemName: "chevron.right")
-                                .font(.system(.footnote, weight: .semibold))
-                                .foregroundStyle(Theme.textTertiary)
-                                .accessibilityHidden(true)
+                            DisclosureChevron()
                         }
                     }
                     .buttonStyle(.plain)

@@ -45,7 +45,7 @@ struct FirstRecordingPrompt: View {
                 Text(NSLocalizedString("meetings.record", comment: "Record"))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: Theme.Metrics.touchTarget)
             .padding(.horizontal, 24)
         }
         .buttonStyle(.glassProminent)
@@ -83,19 +83,19 @@ struct LockedRecordingsView: View {
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: "lock.fill")
-                .font(.largeTitle)
+                .font(Theme.heroGlyph)
                 .foregroundStyle(Theme.textSecondary)
                 .accessibilityHidden(true)
             Text(NSLocalizedString("recordings.locked_title", comment: "Recordings Locked"))
-                .font(.title2.bold())
+                .font(Theme.title)
                 .foregroundStyle(Theme.textPrimary)
             Text(NSLocalizedString("recordings.locked_subtitle", comment: "Authenticate to view"))
-                .font(.subheadline)
+                .font(Theme.subheadline)
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
             if let message = gate.lastError?.errorDescription {
                 Text(message)
-                    .font(.footnote)
+                    .font(Theme.footnote)
                     .foregroundStyle(Theme.warning)
                     .multilineTextAlignment(.center)
             }
@@ -207,7 +207,7 @@ extension View {
     /// would pin a real `Section` header).
     func cardSectionHeader(topPadding: CGFloat = 0) -> some View {
         self
-            .font(.footnote.weight(.semibold))
+            .font(Theme.footnoteEmphasized)
             .foregroundStyle(Theme.textSecondary)
             .padding(.top, topPadding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -219,7 +219,7 @@ extension View {
     /// Small explanatory text under a group of card rows.
     func cardSectionFooter() -> some View {
         self
-            .font(.footnote)
+            .font(Theme.footnote)
             .foregroundStyle(Theme.textSecondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .listRowBackground(Color.clear)

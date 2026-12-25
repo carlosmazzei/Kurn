@@ -23,6 +23,11 @@ import SwiftUI
 /// - `favorite` — amber: the favourited star in the meeting toolbar.
 ///
 /// Red never appears outside `record`/`destructive`.
+///
+/// Layout, motion and dark-stage tokens are in `Theme+Layout.swift`,
+/// `Theme+Motion.swift` and `Theme+Stage.swift`; the components built from all
+/// of them are in `Views/Shared/Components/`. `docs/design/design-system.md`
+/// is the guide, and `Tools/check_static_policy.py` keeps screens on it.
 enum Theme {
     // MARK: - Palette
 
@@ -87,6 +92,13 @@ enum Theme {
     static let indicator = textTertiary
     /// Amber star for the favourite toggle in the meeting toolbar.
     static let favorite = warning
+    /// Text/glyph drawn on `record` or `accentFill`, which are the same red in
+    /// both appearances.
+    static let onAccent = Color.white
+
+    /// The one tint strength for a coloured surface behind its own colour: a
+    /// notice, a speaker avatar, a dialog's icon.
+    static func wash(_ color: Color) -> Color { color.opacity(0.14) }
 
     // MARK: - Text
 
@@ -123,6 +135,7 @@ enum Theme {
     /// Fixed-size geometry (e.g. the recorder's timer digits) is a deliberate
     /// exception — see `RecorderView`'s use of `@ScaledMetric` with a capped
     /// `dynamicTypeSize` instead of these tokens.
+    static let display = Font.system(.title, design: .default, weight: .bold)
     static let title = Font.system(.title2, design: .default, weight: .bold)
     static let title3 = Font.system(.title3, design: .default, weight: .semibold)
     static let headline = Font.system(.headline, design: .default, weight: .semibold)
@@ -138,23 +151,11 @@ enum Theme {
     static let captionEmphasized = Font.system(.caption, design: .default, weight: .semibold)
     static let caption2 = Font.system(.caption2, design: .default)
     static let caption2Emphasized = Font.system(.caption2, design: .default, weight: .semibold)
-
-    // MARK: - Spacing & radius
-
-    enum Spacing {
-        static let xs: CGFloat = 4
-        static let s: CGFloat = 8
-        static let m: CGFloat = 12
-        static let l: CGFloat = 16
-        static let xl: CGFloat = 20
-    }
-
-    enum Radius {
-        static let small: CGFloat = 8
-        static let chip: CGFloat = 12
-        static let card: CGFloat = 18
-        static let sheet: CGFloat = 26
-    }
+    /// Code, tool output and event codes.
+    static let footnoteMonospaced = Font.system(.footnote, design: .monospaced)
+    static let captionMonospaced = Font.system(.caption, design: .monospaced)
+    /// The single glyph above a full-screen state (locked, recovery, permission).
+    static let heroGlyph = Font.system(.largeTitle)
 
     // MARK: - Button language
     //
@@ -173,7 +174,7 @@ enum Theme {
     // - **Secondary action alongside a primary one** (Cancel next to
     //   Generate, a form's secondary button): `.buttonStyle(.bordered)`.
     // - **Confirmation/destructive decision** (delete, reset, restore):
-    //   `kurnDialog` (`DesignComponents.swift`), not a bespoke button — the
+    //   `kurnDialog` (`KurnDialog.swift`), not a bespoke button — the
     //   deliberate app-wide convention (`errorAlert` wraps it), required
     //   as-is by `KurnUITests/Flows/LibraryFlowUITests`/`SettingsFlowUITests`
     //   (CLAUDE.md, "Navigation chrome").

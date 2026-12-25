@@ -33,6 +33,7 @@ struct AskBar: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.up")
+                    // static-policy:allow design-font - glyph in a fixed 38pt circle
                     .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(Theme.onInk)
                     .frame(width: 38, height: 38)
@@ -82,7 +83,7 @@ struct MeetingAskSheet: View {
                 Text(subtitle)
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, Theme.Spacing.screen)
                     .padding(.bottom, 6)
                 MeetingChatView(meeting: meeting, onJumpToTime: onJumpToTime.map { jump in
                     { time in

@@ -58,7 +58,7 @@ private struct RecorderContent: View {
         ZStack {
             // Immersive plain black backdrop (prototype: no glow; red is the
             // Stop control and the recording dot only).
-            Color.black.ignoresSafeArea()
+            Theme.Stage.backdrop.ignoresSafeArea()
 
             if vm.permissionDenied {
                 permissionDeniedContent
@@ -251,10 +251,10 @@ private struct RecorderContent: View {
         if vm.isStarting {
             HStack(spacing: 8) {
                 ProgressView()
-                    .tint(.white)
+                    .tint(Theme.Stage.primary)
                 Text(NSLocalizedString("recorder.connecting", comment: "Setting up the microphone before recording starts"))
-                    .font(.footnote)
-                    .foregroundStyle(.white.opacity(0.6))
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.Stage.secondary)
             }
             .padding(.top, 10)
         }
@@ -264,9 +264,10 @@ private struct RecorderContent: View {
     private var timer: some View {
         let content = VStack(spacing: 4) {
             Text(vm.elapsed.clockDisplay)
+                // static-policy:allow design-font - timer sized by its own ScaledMetric
                 .font(.system(size: timerFontSize, weight: .ultraLight, design: .default))
                 .monospacedDigit()
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.Stage.primary)
                 .contentTransition(.numericText())
             if vm.highlightCount > 0 {
                 Label("\(vm.highlightCount)", systemImage: "bookmark.fill")
@@ -302,10 +303,10 @@ private struct RecorderContent: View {
         TextField(
             "",
             text: $vm.meetingTitle,
-            prompt: Text(vm.provisionalTitle).foregroundStyle(.white.opacity(0.35))
+            prompt: Text(vm.provisionalTitle).foregroundStyle(Theme.Stage.tertiary)
         )
-        .font(.title2.bold())
-        .foregroundStyle(.white)
+        .font(Theme.title)
+        .foregroundStyle(Theme.Stage.primary)
         .tint(Theme.record)
         // Explicit, persistent label — VoiceOver stops reading the
         // placeholder as soon as the field has a value, unlike a label.
@@ -320,9 +321,9 @@ private struct RecorderContent: View {
         if vm.isLiveTranscriptionRequested {
             VStack(alignment: .leading, spacing: 6) {
                 Text(NSLocalizedString("recorder.live_caption", comment: "Live transcript caption"))
-                    .font(.caption2.weight(.bold))
+                    .font(Theme.caption2Emphasized)
                     .tracking(1.5)
-                    .foregroundStyle(.white.opacity(0.45))
+                    .foregroundStyle(Theme.Stage.tertiary)
                 ScrollView {
                     Text(liveTranscriptText)
                         .font(Theme.subheadline)
@@ -332,7 +333,7 @@ private struct RecorderContent: View {
                 .frame(maxHeight: 90)
             }
             .padding(14)
-            .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Theme.Stage.fill, in: Theme.Corner.card)
         }
     }
 
@@ -351,14 +352,14 @@ private struct RecorderContent: View {
 
     private var liveTranscriptColor: Color {
         if vm.isLiveTranscriptionUnavailable { return Theme.warning }
-        return vm.livePartialText.isEmpty ? .white.opacity(0.4) : .white.opacity(0.85)
+        return vm.livePartialText.isEmpty ? Theme.Stage.tertiary : Theme.Stage.primary
     }
 
     @ViewBuilder
     private var routeMessage: some View {
         if let message = vm.routeMessage {
             Label(message, systemImage: "exclamationmark.triangle.fill")
-                .font(.footnote)
+                .font(Theme.footnote)
                 .foregroundStyle(Theme.warning)
                 .multilineTextAlignment(.center)
                 .padding(.top, 16)
@@ -372,11 +373,12 @@ private struct RecorderContent: View {
         return HStack(alignment: .center, spacing: 4) {
             ForEach(levels.indices, id: \.self) { i in
                 Capsule()
-                    .fill(.white.opacity(barOpacity))
+                    .fill(Theme.Stage.primary.opacity(barOpacity))
                     .frame(width: 3, height: paused ? 6 : max(6, CGFloat(levels[i]) * 70))
             }
         }
         .frame(height: 70)
+        // static-policy:allow design-motion - follows the 0.05s level sampling
         .kurnAnimation(.linear(duration: 0.06), value: levels)
         // Purely decorative: the recording state and elapsed time are already
         // announced as text above, and a live level readout at 20 Hz would be
@@ -393,8 +395,9 @@ private struct RecorderContent: View {
                 vm.togglePause()
             } label: {
                 Image(systemName: vm.state == .paused ? "play.fill" : "pause.fill")
+                    // static-policy:allow design-font - glyph in a fixed transport control
                     .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.Stage.primary)
             }
             .accessibilityLabel(vm.state == .paused
                 ? NSLocalizedString("recorder.resume", comment: "Resume")
@@ -414,11 +417,12 @@ private struct RecorderContent: View {
                 vm.stopAndSave()
             } label: {
                 Image(systemName: "stop.fill")
+                    // static-policy:allow design-font - glyph in a fixed transport control
                     .font(.system(size: 30, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.Stage.primary)
                     .frame(width: 84, height: 84)
                     .background(Theme.record, in: Circle())
-                    .overlay(Circle().stroke(.white.opacity(0.18), lineWidth: 5))
+                    .overlay(Circle().stroke(Theme.Stage.stroke, lineWidth: 5))
             }
             .buttonStyle(.plain)
             .disabled(vm.state == .idle)
@@ -432,8 +436,9 @@ private struct RecorderContent: View {
                 vm.presentMicChoices()
             } label: {
                 Image(systemName: "mic")
+                    // static-policy:allow design-font - glyph in a fixed transport control
                     .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.Stage.primary)
             }
             .accessibilityLabel(NSLocalizedString("recorder.choose_mic.title", comment: "Choose microphone"))
             .accessibilityHint(vm.micPickerDisabled
@@ -460,8 +465,8 @@ private struct RecorderContent: View {
         Button(action: action) {
             label()
                 .frame(width: size, height: size)
-                .background(.white.opacity(0.14), in: Circle())
-                .overlay(Circle().stroke(.white.opacity(0.08), lineWidth: 0.5))
+                .background(Theme.Stage.fill, in: Circle())
+                .overlay(Circle().stroke(Theme.Stage.stroke, lineWidth: 0.5))
         }
         .buttonStyle(.plain)
         .disabled(disabled)
@@ -484,8 +489,8 @@ private extension RecorderContent {
             format: NSLocalizedString("recorder.header", comment: "Recorder header with date"),
             vm.recordingStartDate.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         ))
-        .font(.footnote)
-        .foregroundStyle(.white.opacity(0.6))
+        .font(Theme.footnote)
+        .foregroundStyle(Theme.Stage.secondary)
     }
 
     /// One line under the timer: state word + the input in use. The mic name
@@ -503,8 +508,8 @@ private extension RecorderContent {
                     .accessibilityHidden(true)
             }
             Text(statusLineText)
-                .font(.footnote)
-                .foregroundStyle(.white.opacity(0.7))
+                .font(Theme.footnote)
+                .foregroundStyle(Theme.Stage.secondary)
         }
     }
 
@@ -533,15 +538,15 @@ private extension RecorderContent {
             VStack(spacing: 14) {
                 Spacer()
                 Image(systemName: "mic.slash")
-                    .font(.largeTitle)
-                    .foregroundStyle(.white.opacity(0.6))
+                    .font(Theme.heroGlyph)
+                    .foregroundStyle(Theme.Stage.secondary)
                     .accessibilityHidden(true)
                 Text(NSLocalizedString("recorder.permission.title", comment: "Mic permission"))
-                    .font(.title3.bold())
-                    .foregroundStyle(.white)
+                    .font(Theme.title3)
+                    .foregroundStyle(Theme.Stage.primary)
                 Text(NSLocalizedString("recorder.permission.message", comment: ""))
-                    .font(.callout)
-                    .foregroundStyle(.white.opacity(0.6))
+                    .font(Theme.callout)
+                    .foregroundStyle(Theme.Stage.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
                 Button {
@@ -550,18 +555,16 @@ private extension RecorderContent {
                     }
                 } label: {
                     Text(NSLocalizedString("recorder.permission.open_settings", comment: "Open Settings"))
-                        .font(.callout.weight(.semibold))
-                        .foregroundStyle(Theme.onInk)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 12)
-                        .background(Theme.ink, in: Capsule())
+                        .font(Theme.calloutEmphasized)
                 }
+                .inkProminent()
+                .controlSize(.large)
                 .disabled(vm.isStarting)
                 .padding(.top, 6)
                 Button(NSLocalizedString("detail.try_again", comment: "Try again")) {
                     session.retryMicrophonePermission()
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.Stage.primary)
                 .disabled(vm.isStarting)
                 .accessibilityIdentifier("recorder.permission.retry")
                 Spacer()
@@ -572,8 +575,8 @@ private extension RecorderContent {
                 session.discard()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .font(Theme.bodyEmphasized)
+                    .foregroundStyle(Theme.Stage.secondary)
                     .padding(14)
                     .contentShape(Rectangle())
             }

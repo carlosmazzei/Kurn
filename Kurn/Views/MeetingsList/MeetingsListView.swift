@@ -422,8 +422,7 @@ extension MeetingsListView {
             ForEach(MeetingQuickFilter.allCases) { option in
                 FilterChip(
                     title: option.title,
-                    isSelected: quickFilter == option,
-                    tint: quickFilter == option ? Theme.ink : .primary
+                    isSelected: quickFilter == option
                 ) {
                     quickFilter = option
                 }

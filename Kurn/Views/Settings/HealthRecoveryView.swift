@@ -69,7 +69,7 @@ struct HealthRecoveryView: View {
             Section {
                 HStack(spacing: 12) {
                     Image(systemName: isEmpty ? "checkmark.circle" : "exclamationmark.triangle")
-                        .font(.title2)
+                        .font(Theme.title)
                         .foregroundStyle(isEmpty ? Theme.success : Theme.warning)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {

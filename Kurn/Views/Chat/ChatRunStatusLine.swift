@@ -31,7 +31,7 @@ struct ChatRunStatusLine: View {
         let tokens = status.outputTokens.flatMap { ChatActivityPresentation.tokenText($0, localize: localize) }
         HStack(spacing: 6) {
             Image(systemName: "sparkle")
-                .font(.caption)
+                .font(Theme.caption)
                 .foregroundStyle(Theme.textSecondary)
                 .symbolEffect(.pulse, isActive: !reduceMotion)
                 .accessibilityHidden(true)
@@ -54,7 +54,7 @@ struct ChatRunStatusLine: View {
             }
             if let isExpanded {
                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
-                    .font(.caption2)
+                    .font(Theme.caption2)
                     .foregroundStyle(Theme.textTertiary)
                     .accessibilityHidden(true)
             }

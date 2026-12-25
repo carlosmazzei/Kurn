@@ -35,7 +35,7 @@ struct KnowledgeTimelineView: View {
                     }
                 } actions: {
                     if !filter.isDefault {
-                        KnowledgeChipButton(title: KnowledgeTimelinePresentation.text("reset"), systemImage: "arrow.uturn.backward") {
+                        ActionChip(title: KnowledgeTimelinePresentation.text("reset"), systemImage: "arrow.uturn.backward") {
                             filter = KnowledgeTimeline.Filter()
                         }
                         .accessibilityIdentifier("knowledge.timeline.reset")
@@ -62,12 +62,12 @@ struct KnowledgeTimelineView: View {
                             months(timeline.periods.map { .init(month: $0.month, entries: $0.entries) }, undated: timeline.undated)
                         }
                     }
-                    .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+                    .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
                 }
                 .accessibilityIdentifier("knowledge.timeline")
             }
         }
-        .knowledgeReadingSurface()
+        .kurnPageBackground()
         .toolbar {
             if !meetings.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) { asOfMenu }
@@ -79,11 +79,11 @@ struct KnowledgeTimelineView: View {
     private func months(_ months: [KnowledgeTimelinePresentation.ContextMonth], undated: [KnowledgeTimeline.Entry]) -> some View {
         Group {
             ForEach(months, id: \.month.text) { period in
-                KnowledgeSectionLabel(KnowledgeTimelinePresentation.monthTitle(period.month)).padding(.top, 8)
+                SectionLabel(KnowledgeTimelinePresentation.monthTitle(period.month)).padding(.top, 8)
                 entries(period.entries)
             }
             if !undated.isEmpty {
-                KnowledgeSectionLabel(KnowledgeTimelinePresentation.text("undated")).padding(.top, 8)
+                SectionLabel(KnowledgeTimelinePresentation.text("undated")).padding(.top, 8)
                     .accessibilityIdentifier("knowledge.timeline.undated")
                 entries(undated)
                 Text(KnowledgeTimelinePresentation.text("undated_footer"))
@@ -169,7 +169,7 @@ struct KnowledgeTimelineView: View {
     private func entries(_ entries: [KnowledgeTimeline.Entry]) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(entries.enumerated()), id: \.element.factID) { index, entry in
-                if index > 0 { Divider().overlay(Theme.separator).accessibilityHidden(true) }
+                if index > 0 { RowSeparator() }
                 row(entry)
             }
         }
@@ -208,7 +208,7 @@ struct KnowledgeTimelineView: View {
             NavigationLink(value: route) {
                 HStack(spacing: 12) {
                     content
-                    KnowledgeChevron()
+                    DisclosureChevron()
                 }
                 .contentShape(Rectangle())
             }

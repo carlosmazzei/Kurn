@@ -138,15 +138,7 @@ private struct AttachmentRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Theme.fill)
-                    .frame(width: 30, height: 30)
-                Image(systemName: "doc.text")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.textSecondary)
-            }
-            .accessibilityHidden(true)
+            IconWell(systemImage: "doc.text")
             VStack(alignment: .leading, spacing: 2) {
                 Text(attachment.displayName)
                     .font(Theme.subheadlineEmphasized)
@@ -165,10 +157,7 @@ private struct AttachmentRow: View {
                 }
             }
             Spacer()
-            Image(systemName: "chevron.right")
-                .font(.caption2)
-                .foregroundStyle(Theme.textTertiary)
-                .accessibilityHidden(true)
+            DisclosureChevron()
         }
         .contentShape(Rectangle())
     }
