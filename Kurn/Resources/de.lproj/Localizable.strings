@@ -706,7 +706,7 @@
 "settings.live_cloud.option" = "%@ (Cloud)";
 "settings.live_cloud.title" = "Audio während der Aufnahme senden?";
 "settings.live_cloud.allow" = "Erlauben";
-"settings.live_cloud.message" = "Während der Aufnahme wird das Audio fortlaufend an %1$@ (%2$@) gesendet, bei jeder Aufnahme, bis du dies änderst. Das braucht etwa 150 MB pro Stunde, folgt deiner Netzwerkrichtlinie für große Übertragungen und wird vom Anbieter berechnet.";
+"settings.live_cloud.message" = "Während der Aufnahme wird das Audio fortlaufend an %1$@ (%2$@) gesendet, bei jeder Aufnahme, bis du dies änderst. Das braucht etwa %3$ld MB pro Stunde, folgt deiner Netzwerkrichtlinie für große Übertragungen und wird vom Anbieter berechnet.";
 "settings.live_cloud.footer" = "Audio wird während der Aufnahme an %@ gesendet und vom Anbieter berechnet. Bricht die Verbindung ab, läuft die Aufnahme weiter, und das fehlende Audio wird gesendet, sobald sie wieder besteht.";
 "settings.live_cloud.needs_key" = "Für Live-Transkription in der Cloud füge unter KI-Anbieter einen Schlüssel für %@ hinzu.";
 "settings.model_download.title" = "Einmaliger Modell-Download";

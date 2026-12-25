@@ -2435,8 +2435,10 @@ again on a new connection. A drop never touches the recording; a permanent refus
 minutes of held audio end the live text (`LiveTranscriptionStopped`), and then nothing is saved. **To add a provider:**
 a wire type with its tests, its models in `CloudLiveModel` and `CloudLiveModel.wire(language:)`, and
 `AIProvider.liveTranscriptionModels` (through `CompatibleVendor` for one behind the OpenAI shape); settings, permission,
-recorder and transcriber need no change. ElevenLabs Scribe (`ScribeLiveWire`) is the only one so far; its wire shape was
-read from the vendor's SDK (2.86.0) and has not been run against the service in CI.
+recorder and transcriber need no change. There are two: ElevenLabs Scribe (`ScribeLiveWire`, 16 kHz) and OpenAI's Realtime
+API in a transcription session (`OpenAILiveWire`, `gpt-live-transcribe`, 24 kHz, `api.openai.com` only). OpenAI names each
+commit's item and may answer out of order, so events carry an item ID and the session settles texts in spoken order. Both
+wire shapes were read from the vendors' SDKs (2.86.0 and 7.82.1) and have not been run against the services in CI.
 
 Choosing a cloud model is a permission of its own, for one destination (`capture.cloudLiveDestination`), apart from the
 upload of finished recordings: `AppSettings.activeCloudLiveModel` is nil without the permission or the key, revoking audio

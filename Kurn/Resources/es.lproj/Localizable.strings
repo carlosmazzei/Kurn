@@ -706,7 +706,7 @@
 "settings.live_cloud.option" = "%@ (nube)";
 "settings.live_cloud.title" = "¿Enviar el audio durante la grabación?";
 "settings.live_cloud.allow" = "Permitir";
-"settings.live_cloud.message" = "Mientras grabas, el audio se envía a %1$@ (%2$@) a medida que se habla, en todas las grabaciones, hasta que cambies esta opción. Usa unos 150 MB por hora, sigue tu política de red para transferencias grandes y lo cobra el proveedor.";
+"settings.live_cloud.message" = "Mientras grabas, el audio se envía a %1$@ (%2$@) a medida que se habla, en todas las grabaciones, hasta que cambies esta opción. Usa unos %3$ld MB por hora, sigue tu política de red para transferencias grandes y lo cobra el proveedor.";
 "settings.live_cloud.footer" = "El audio se envía a %@ mientras grabas y lo cobra el proveedor. Si se corta la conexión, la grabación continúa y el audio pendiente se envía cuando vuelve.";
 "settings.live_cloud.needs_key" = "Para transcribir en directo en la nube, añade una clave de %@ en Proveedores de IA.";
 "settings.model_download.title" = "Descarga Única de Modelo";

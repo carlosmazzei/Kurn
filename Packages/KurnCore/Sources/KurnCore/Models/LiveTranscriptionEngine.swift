@@ -13,6 +13,7 @@ import Foundation
 public enum CloudLiveModel: String, Codable, Sendable, CaseIterable, Identifiable {
     case scribeV2Realtime = "scribe_v2_realtime"
     case scribeV3Live = "scribe_v3_live"
+    case gptLiveTranscribe = "gpt-live-transcribe"
 
     public var id: String { rawValue }
 
@@ -20,6 +21,7 @@ public enum CloudLiveModel: String, Codable, Sendable, CaseIterable, Identifiabl
         switch self {
         case .scribeV2Realtime: return "ElevenLabs Scribe v2 Realtime"
         case .scribeV3Live: return "ElevenLabs Scribe v3 Live"
+        case .gptLiveTranscribe: return "OpenAI GPT Live Transcribe"
         }
     }
 }

@@ -83,7 +83,8 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
     var liveTranscriptionModels: [CloudLiveModel] {
         switch kind {
         case .elevenLabs: return [.scribeV2Realtime, .scribeV3Live]
-        case .openAICompatible, .anthropic, .googleGemini, .appleOnDevice: return []
+        case .openAICompatible: return compatibleVendor.liveTranscriptionModels
+        case .anthropic, .googleGemini, .appleOnDevice: return []
         }
     }
 

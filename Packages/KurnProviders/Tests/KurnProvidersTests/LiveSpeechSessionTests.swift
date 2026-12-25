@@ -96,4 +96,29 @@ struct LiveSpeechSessionTests {
         _ = session.append(Self.audio(seconds: 0.25))
         #expect(session.close()?.audio.count == 16_000)
     }
+
+    @Test func answersOutOfOrderKeepTheSpokenOrder() {
+        var session = LiveSpeechSession(sampleRate: 16_000)
+        _ = session.append(Self.audio(seconds: 45))
+        #expect(session.receive(.opened(item: "a")) == nil)
+        _ = session.append(Self.audio(seconds: 45))
+        #expect(session.receive(.addition("Two", item: "b")) == "Two")
+        #expect(session.receive(.committed("Two.", item: "b")) == "Two.")
+        // Nothing is released while the first commit is unanswered.
+        #expect(session.heldDuration == 90)
+        #expect(session.receive(.addition("One", item: "a")) == "One Two.")
+        #expect(session.receive(.committed("One.", item: "a")) == "One. Two.")
+        #expect(session.heldDuration == 0)
+        #expect(session.isSettled)
+        #expect(session.receive(.addition("late", item: "a")) == nil)
+        #expect(session.text == "One. Two.")
+    }
+
+    @Test func theNextItemsTextSurvivesTheAnswerToTheOneBefore() {
+        var session = LiveSpeechSession(sampleRate: 16_000)
+        _ = session.append(Self.audio(seconds: 45))
+        _ = session.receive(.addition("One", item: "a"))
+        _ = session.receive(.addition("Two", item: "b"))
+        #expect(session.receive(.committed("One.", item: "a")) == "One. Two")
+    }
 }

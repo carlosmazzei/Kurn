@@ -40,6 +40,7 @@ struct ScribeLiveWireTests {
     @Test func theKeyGoesInItsOwnHeader() throws {
         #expect(Self.wire.headers(apiKey: "k") == ["xi-api-key": "k"])
         #expect(try Self.wire.opening().isEmpty)
+        #expect(Self.wire.approximateBytesPerHour == 153_597_600)
         #expect(Self.wire.path == "speech-to-text/realtime")
     }
 }

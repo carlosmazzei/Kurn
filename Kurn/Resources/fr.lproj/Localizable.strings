@@ -706,7 +706,7 @@
 "settings.live_cloud.option" = "%@ (cloud)";
 "settings.live_cloud.title" = "Envoyer l'audio pendant l'enregistrement ?";
 "settings.live_cloud.allow" = "Autoriser";
-"settings.live_cloud.message" = "Pendant l'enregistrement, l'audio est envoyé à %1$@ (%2$@) au fur et à mesure, pour chaque enregistrement, jusqu'à ce que vous changiez ce réglage. Cela utilise environ 150 Mo par heure, suit votre politique réseau pour les transferts volumineux et est facturé par le fournisseur.";
+"settings.live_cloud.message" = "Pendant l'enregistrement, l'audio est envoyé à %1$@ (%2$@) au fur et à mesure, pour chaque enregistrement, jusqu'à ce que vous changiez ce réglage. Cela utilise environ %3$ld Mo par heure, suit votre politique réseau pour les transferts volumineux et est facturé par le fournisseur.";
 "settings.live_cloud.footer" = "L'audio est envoyé à %@ pendant l'enregistrement et facturé par ce fournisseur. Si la connexion est coupée, l'enregistrement continue et l'audio manquant est envoyé à son retour.";
 "settings.live_cloud.needs_key" = "Pour transcrire en direct dans le cloud, ajoutez une clé %@ dans Fournisseurs d'IA.";
 "settings.model_download.title" = "Téléchargement unique de modèle";

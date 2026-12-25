@@ -105,7 +105,8 @@ struct LiveTranscriptionModelControls: View {
         return String(
             format: NSLocalizedString("settings.live_cloud.message", comment: "Discloses sending audio while recording"),
             provider?.displayName ?? "",
-            host
+            host,
+            pending?.model.megabytesPerHour ?? 0
         )
     }
 

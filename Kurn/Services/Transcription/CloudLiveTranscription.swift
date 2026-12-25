@@ -11,6 +11,13 @@ import Foundation
 import KurnCore
 import KurnProviders
 
+extension CloudLiveModel {
+    /// Rounded to tens, for the permission text.
+    var megabytesPerHour: Int {
+        Int((Double(wire(language: .autoDetect).approximateBytesPerHour) / 10_000_000).rounded()) * 10
+    }
+}
+
 struct CloudLiveTranscription: Sendable {
     let provider: AIProvider
     let model: CloudLiveModel

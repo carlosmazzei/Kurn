@@ -156,7 +156,8 @@ send data only to the configured provider.
   When you stop, it is saved as the recording's first transcript,
   without speaker separation; re-transcribe for the full result. Choose automatic Parakeet EOU / Nemotron
   Multilingual (the default), Nemotron Unified with its own streaming download,
-  or ElevenLabs Scribe, which sends the audio to ElevenLabs while you record.
+  or a cloud model (ElevenLabs Scribe or OpenAI), which sends the audio to that
+  provider while you record.
 - Cleans audio before transcription with preprocessing, while falling back to
   the original file if preprocessing fails.
 - Transcribes on device with Apple's Speech framework, Whisper via whisper.cpp,

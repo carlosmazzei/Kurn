@@ -133,6 +133,14 @@ struct CloudLiveTranscriberTests {
         #expect(throws: AppError.self) { try cloud.request(language: .english, keychain: LiveKeychain([:])) }
     }
 
+    @Test func openAIsAddressCarriesNoKey() throws {
+        let keychain = LiveKeychain([AIProvider.openAI.keychainAccount: "secret"])
+        let cloud = CloudLiveTranscription(provider: .openAI, model: .gptLiveTranscribe, transferPolicy: .wifiOnly)
+        let request = try cloud.request(language: .portuguese, keychain: keychain)
+        #expect(request.url?.absoluteString == "wss://api.openai.com/v1/realtime?intent=transcription")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer secret")
+    }
+
     // MARK: - Through the service
 
     @MainActor

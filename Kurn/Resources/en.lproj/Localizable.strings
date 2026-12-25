@@ -706,7 +706,7 @@
 "settings.live_cloud.option" = "%@ (cloud)";
 "settings.live_cloud.title" = "Send Audio While Recording?";
 "settings.live_cloud.allow" = "Allow";
-"settings.live_cloud.message" = "While you record, the audio is sent to %1$@ (%2$@) as it is spoken, for every recording until you change this. It uses about 150 MB per hour, follows your network policy for large transfers, and is billed by the provider.";
+"settings.live_cloud.message" = "While you record, the audio is sent to %1$@ (%2$@) as it is spoken, for every recording until you change this. It uses about %3$ld MB per hour, follows your network policy for large transfers, and is billed by the provider.";
 "settings.live_cloud.footer" = "Audio is sent to %@ while you record, and billed by it. If the connection drops, the recording continues and the missed audio is sent when it returns.";
 "settings.live_cloud.needs_key" = "To transcribe live in the cloud, add an %@ key in AI Providers.";
 "settings.model_download.title" = "One-Time Model Download";

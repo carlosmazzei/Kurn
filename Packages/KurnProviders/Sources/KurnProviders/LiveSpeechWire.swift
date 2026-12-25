@@ -33,6 +33,9 @@ extension LiveSpeechWire {
     public var queryItems: [URLQueryItem] { [] }
     public var limits: LiveSpeechLimits { LiveSpeechLimits() }
     public func opening() throws -> [String] { [] }
+
+    /// What an hour of speech sends, base64 included.
+    public var approximateBytesPerHour: Int { sampleRate * 2 * 4 / 3 * 3_600 }
 }
 
 /// Audio to send, and whether the text up to its end is to be settled.
@@ -42,15 +45,19 @@ public struct LiveSpeechMessage: Equatable, Sendable {
     public let commit: Bool
 }
 
+/// `item` names the commit a text belongs to, for providers that may answer commits
+/// out of order; the others leave it out.
 public enum LiveSpeechEvent: Equatable, Sendable {
     /// The server greeted: audio may follow.
     case started
-    /// The whole text so far of the audio since the last commit.
-    case partial(String)
+    /// An item exists, before any text: items are ordered as they first appear.
+    case opened(item: String)
+    /// The whole text so far of audio not settled yet.
+    case partial(String, item: String = "")
     /// More of that text, for providers that send only what is new.
-    case addition(String)
-    /// The settled text of the oldest unanswered commit.
-    case committed(String)
+    case addition(String, item: String = "")
+    /// The settled text of a commit: the item's, or the oldest unanswered one's.
+    case committed(String, item: String = "")
     /// The server is ending the session. `code` is one of the provider's fixed
     /// names, never its message; `isPermanent` when a new connection would fail too.
     case failed(code: String, isPermanent: Bool)
@@ -76,6 +83,7 @@ extension CloudLiveModel {
     public func wire(language: MeetingLanguage) -> any LiveSpeechWire {
         switch self {
         case .scribeV2Realtime, .scribeV3Live: return ScribeLiveWire(model: self, language: language)
+        case .gptLiveTranscribe: return OpenAILiveWire(model: self, language: language)
         }
     }
 }

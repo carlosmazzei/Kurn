@@ -13,10 +13,10 @@ import Testing
 
 @MainActor
 struct AppSettingsCloudLiveTests {
-    private func makeSettings(suite: String = "kurn-cloud-live-\(UUID().uuidString)", key: String = "key") -> AppSettings {
+    private func makeSettings(suite: String = "kurn-cloud-live-\(UUID().uuidString)", keys: [String: String] = [AIProvider.elevenLabs.keychainAccount: "key"]) -> AppSettings {
         let settings = AppSettings(
             defaults: UserDefaults(suiteName: suite) ?? .standard,
-            credentials: CredentialStore(keychain: LiveKeychain([AIProvider.elevenLabs.keychainAccount: key]))
+            credentials: CredentialStore(keychain: LiveKeychain(keys))
         )
         return settings
     }
@@ -69,10 +69,27 @@ struct AppSettingsCloudLiveTests {
 
     @Test func onlyProvidersWithLiveModelsAreOffered() {
         let settings = makeSettings()
-        #expect(settings.cloudLiveProviders.map(\.id) == [AIProvider.elevenLabs.id])
+        #expect(Set(settings.cloudLiveProviders.map(\.id)) == [AIProvider.elevenLabs.id, AIProvider.openAI.id])
+        #expect(AIProvider.groq.liveTranscriptionModels.isEmpty)
         #expect(settings.usableCloudLiveProviders.map(\.id) == [AIProvider.elevenLabs.id])
         #expect(settings.allowedCloudLiveProvider == nil)
-        #expect(makeSettings(key: "").usableCloudLiveProviders.isEmpty)
+        #expect(makeSettings(keys: [:]).usableCloudLiveProviders.isEmpty)
+    }
+
+    @Test func allowingOneProviderDoesNotAllowAnother() {
+        let settings = makeSettings(keys: [
+            AIProvider.elevenLabs.keychainAccount: "key", AIProvider.openAI.keychainAccount: "key"
+        ])
+        settings.allowCloudLive(.gptLiveTranscribe, provider: .openAI)
+        #expect(settings.liveTranscriptionEngine == .cloud(.gptLiveTranscribe))
+        #expect(settings.allowedCloudLiveProvider?.id == AIProvider.openAI.id)
+        settings.capture.cloudLiveModel = .scribeV2Realtime
+        #expect(settings.activeCloudLiveModel == nil)
+    }
+
+    @Test func thePermissionStatesEachModelsTraffic() {
+        #expect(CloudLiveModel.scribeV2Realtime.megabytesPerHour == 150)
+        #expect(CloudLiveModel.gptLiveTranscribe.megabytesPerHour == 230)
     }
 
     @Test func removingTheKeyTurnsItOff() {

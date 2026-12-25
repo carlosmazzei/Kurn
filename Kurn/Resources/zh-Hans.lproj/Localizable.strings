@@ -706,7 +706,7 @@
 "settings.live_cloud.option" = "%@（云端）";
 "settings.live_cloud.title" = "录制时发送音频？";
 "settings.live_cloud.allow" = "允许";
-"settings.live_cloud.message" = "录制时，音频会随说话实时发送到 %1$@（%2$@），适用于每次录音，直到你更改此设置。每小时约使用 150 MB，遵循你的大文件传输网络策略，费用由提供商收取。";
+"settings.live_cloud.message" = "录制时，音频会随说话实时发送到 %1$@（%2$@），适用于每次录音，直到你更改此设置。每小时约使用 %3$ld MB，遵循你的大文件传输网络策略，费用由提供商收取。";
 "settings.live_cloud.footer" = "录制时音频会发送到 %@，费用由提供商收取。如果连接中断，录音会继续，恢复后再发送遗漏的音频。";
 "settings.live_cloud.needs_key" = "要在云端实时转录，请在“AI 提供方”中添加 %@ 密钥。";
 "settings.model_download.title" = "一次性模型下载";

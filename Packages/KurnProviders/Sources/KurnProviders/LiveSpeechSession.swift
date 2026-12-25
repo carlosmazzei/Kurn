@@ -22,12 +22,21 @@ public struct LiveSpeechSession: Sendable {
         var isCommitted = false
     }
 
+    private struct Item {
+        let id: String
+        var text = ""
+        var isSettled = false
+    }
+
     private let limits: LiveSpeechLimits
     private let bytesPerSecond: Double
     /// Audio not yet confirmed. The last segment is open.
     private var segments = [Segment()]
     private var committed = ""
-    private var partial = ""
+    /// Texts not settled, or settled while an earlier one is not, in spoken order.
+    private var items: [Item] = []
+    /// Named items already in `committed`: anything later about them is not news.
+    private var finished: Set<String> = []
     /// After a reconnection the server hears the held audio again; until its text
     /// is as long as what was already shown, it is not news.
     private var shownLength = 0
@@ -38,7 +47,7 @@ public struct LiveSpeechSession: Sendable {
     }
 
     /// Everything transcribed so far.
-    public var text: String { Self.joining(committed, partial) }
+    public var text: String { items.reduce(committed) { Self.joining($0, $1.text) } }
 
     /// Whether every commit was answered.
     public var isSettled: Bool { !segments.contains(where: \.isCommitted) }
@@ -75,7 +84,7 @@ public struct LiveSpeechSession: Sendable {
     /// audio again, with its commits.
     public mutating func replay() -> [LiveSpeechMessage] {
         shownLength = max(shownLength, text.count)
-        partial = ""
+        items = []
         let size = Int(Self.replayChunk * bytesPerSecond / 2) * 2
         return segments.flatMap { segment -> [LiveSpeechMessage] in
             let bytes = [UInt8](segment.audio)
@@ -89,25 +98,47 @@ public struct LiveSpeechSession: Sendable {
     /// Applies a server event and returns the whole text when there is more of it to show.
     public mutating func receive(_ event: LiveSpeechEvent) -> String? {
         switch event {
-        case .partial(let text):
-            partial = text
-        case .addition(let text):
-            partial += text
-        case .committed(let text):
-            committed = Self.joining(committed, text)
-            partial = ""
-            if segments[0].isCommitted {
-                segments.removeFirst()
-            } else {
-                // The server committed on its own: what it heard is settled.
-                segments[0] = Segment()
-            }
+        case .opened(let id):
+            _ = index(of: id)
+            return nil
+        case .partial(let text, let id):
+            guard let index = index(of: id) else { return nil }
+            items[index].text = text
+        case .addition(let text, let id):
+            guard let index = index(of: id) else { return nil }
+            items[index].text += text
+        case .committed(let text, let id):
+            guard let index = index(of: id) else { return nil }
+            items[index].text = text
+            items[index].isSettled = true
+            while items.first?.isSettled == true { settleFirst() }
         case .started, .failed, .other:
             return nil
         }
         guard text.count >= shownLength else { return nil }
         shownLength = 0
         return text
+    }
+
+    /// Where an item's text goes, making room for one not seen before; nil when it
+    /// is already settled for good.
+    private mutating func index(of id: String) -> Int? {
+        guard !finished.contains(id) else { return nil }
+        if let index = items.firstIndex(where: { $0.id == id && !$0.isSettled }) { return index }
+        items.append(Item(id: id))
+        return items.count - 1
+    }
+
+    private mutating func settleFirst() {
+        let item = items.removeFirst()
+        committed = Self.joining(committed, item.text)
+        if !item.id.isEmpty { finished.insert(item.id) }
+        if segments[0].isCommitted {
+            segments.removeFirst()
+        } else {
+            // The server committed on its own: what it heard is settled.
+            segments[0] = Segment()
+        }
     }
 
     private func message(_ audio: Data, commit: Bool) -> LiveSpeechMessage {

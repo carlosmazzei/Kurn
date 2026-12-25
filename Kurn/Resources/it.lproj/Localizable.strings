@@ -706,7 +706,7 @@
 "settings.live_cloud.option" = "%@ (cloud)";
 "settings.live_cloud.title" = "Inviare l'audio durante la registrazione?";
 "settings.live_cloud.allow" = "Consenti";
-"settings.live_cloud.message" = "Mentre registri, l'audio viene inviato a %1$@ (%2$@) man mano che si parla, per ogni registrazione, finché non cambi questa opzione. Usa circa 150 MB all'ora, segue la tua politica di rete per i trasferimenti di grandi dimensioni ed è addebitato dal fornitore.";
+"settings.live_cloud.message" = "Mentre registri, l'audio viene inviato a %1$@ (%2$@) man mano che si parla, per ogni registrazione, finché non cambi questa opzione. Usa circa %3$ld MB all'ora, segue la tua politica di rete per i trasferimenti di grandi dimensioni ed è addebitato dal fornitore.";
 "settings.live_cloud.footer" = "L'audio viene inviato a %@ mentre registri ed è addebitato dal fornitore. Se la connessione cade, la registrazione continua e l'audio mancante viene inviato quando torna.";
 "settings.live_cloud.needs_key" = "Per trascrivere dal vivo nel cloud, aggiungi una chiave %@ in Provider IA.";
 "settings.model_download.title" = "Download del Modello (una tantum)";
