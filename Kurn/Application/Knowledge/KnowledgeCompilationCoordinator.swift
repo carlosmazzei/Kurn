@@ -16,6 +16,7 @@ final class KnowledgeCompilationCoordinator {
     @ObservationIgnored private let resolveProvider: ProviderFactory.LLMResolver
     @ObservationIgnored private let isProviderUsable: ProviderFactory.UsabilityCheck
     @ObservationIgnored private let providerCircuitBreaker: ProviderCircuitBreaker
+    @ObservationIgnored private let refreshModelFacts: @Sendable (AIProvider, String) async -> Void
     /// Forced explicit compiles in flight — a second tap joins silently instead
     /// of enqueueing a duplicate extraction (a fresh generation can't dedupe).
     private var forcedCompilesInFlight: Set<UUID> = []
@@ -94,8 +95,12 @@ final class KnowledgeCompilationCoordinator {
     init(queue: KnowledgeJobQueue, settings: AppSettings, authorization: Authorization? = nil,
          resolveProvider: @escaping ProviderFactory.LLMResolver = ProviderFactory.liveLLM,
          isProviderUsable: @escaping ProviderFactory.UsabilityCheck = ProviderFactory.liveUsability,
-         providerCircuitBreaker: ProviderCircuitBreaker = .shared) {
+         providerCircuitBreaker: ProviderCircuitBreaker = .shared,
+         refreshModelFacts: @escaping @Sendable (AIProvider, String) async -> Void = { provider, model in
+             _ = try? await ProviderModelMetadataService().refresh(provider: provider, model: model)
+         }) {
         jobQueue = queue
+        self.refreshModelFacts = refreshModelFacts
         self.settings = settings
         self.providerCircuitBreaker = providerCircuitBreaker
         self.authorization = authorization ?? {
@@ -367,6 +372,9 @@ final class KnowledgeCompilationCoordinator {
             var progress = try KnowledgeCompilationCheckpoint.restore(data, work: handle.work, snapshot: snapshot)
             let llm = try resolveProvider(handle.work.provider, handle.work.model)
             guard llm.provider == handle.work.provider else { throw KnowledgeWorkObsolete.providerChanged }
+            // What the provider says of the model now (`TextModelProfile`, the price). Best effort: cached for a day, and
+            // a failure leaves the defaults.
+            await refreshModelFacts(handle.work.provider, handle.work.model)
             let authorize: @Sendable () async -> KnowledgeExtractionAuthorization = { [weak self] in
                 guard let self else { return KnowledgeExtractionAuthorization(featureEnabled: false, policies: [], sourceClassifications: []) }
                 return await self.liveAuthorization(handle)
@@ -432,7 +440,9 @@ final class KnowledgeCompilationCoordinator {
             // The tab's transient result note; it self-clears after a few
             // seconds unless a newer compile replaced it first.
             let totalUsage = usage.total
-            let cost = totalUsage.flatMap { ModelPricing.estimatedCostUSD(model: handle.work.model, usage: $0) }
+            let cost = totalUsage.flatMap {
+                ModelPricing.estimatedCostUSD(provider: handle.work.provider, model: handle.work.model, usage: $0)
+            }
             AppLog.knowledge.atNotice.notice("knowledge compilation usage promptTokens=\(totalUsage?.promptTokens ?? 0, privacy: .public) completionTokens=\(totalUsage?.completionTokens ?? 0, privacy: .public) costUSD=\(cost.map { String(format: "%.4f", $0) } ?? "unknown", privacy: .public) discardedFacts=\(discardedFacts, privacy: .public)")
             let publishResult = KnowledgeCompilationResult(factCount: receipt.assertionCount,
                                                            modelEmpty: extractedFacts == 0 && discardedFacts == 0, finishedAt: Date(),

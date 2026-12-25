@@ -28,6 +28,7 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
     private let largeTransferPolicy: LargeTransferPolicy
     /// The chat's chosen reasoning level for agent turns (`ChatReasoningPreference`); nil keeps the default.
     var reasoning: AgentReasoningLevel?
+    private let modelFacts: ModelContextWindowStore
 
     init(
         provider: AIProvider = .openAI,
@@ -35,8 +36,10 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
         model: String = "gpt-5.4",
         transcriptionModel: String = "whisper-1",
         session: URLSession = .shared,
-        largeTransferPolicy: LargeTransferPolicy = .wifiOnly
+        largeTransferPolicy: LargeTransferPolicy = .wifiOnly,
+        modelFacts: ModelContextWindowStore = .shared
     ) {
+        self.modelFacts = modelFacts
         self.provider = provider
         self.apiKey = apiKey
         self.chatModel = model
@@ -166,12 +169,15 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
 
     // MARK: - Summary (Chat Completions)
 
+    /// Read per request: the provider's report may have arrived since the client was made.
+    private var profile: TextModelProfile { .resolve(provider: provider, model: chatModel, facts: modelFacts) }
+
     func summarize(systemPrompt: String, userPrompt: String) async throws -> SummaryResult {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: OpenAIChatRequest.summary(model: chatModel, maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: chatModel),
+            body: OpenAIChatRequest.summary(model: chatModel, maxOutputTokens: profile.summaryOutputTokens,
                                             systemPrompt: systemPrompt, userPrompt: userPrompt, stream: false)
         )
 
@@ -200,7 +206,7 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: OpenAIChatRequest.summary(model: chatModel, maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: chatModel),
+            body: OpenAIChatRequest.summary(model: chatModel, maxOutputTokens: profile.summaryOutputTokens,
                                             systemPrompt: systemPrompt, userPrompt: userPrompt, stream: true)
         )
 
@@ -245,7 +251,8 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
         options: TextGenerationOptions
     ) async throws -> String {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
-        let options = options.resolved(forModel: chatModel)
+        let profile = profile
+        let options = options.resolved(for: profile)
 
         let body = OpenAIChatRequest.chat(
             model: chatModel,
@@ -254,7 +261,8 @@ struct OpenAIProvider: LLMProvider, TranscriptionProvider {
             systemPrompt: systemPrompt,
             turns: messages.map(\.textTurn),
             isOfficialOpenAI: provider.id == AIProvider.openAI.id,
-            supportsJSONMode: provider.compatibleVendor.supportsJSONMode
+            supportsJSONMode: provider.compatibleVendor.supportsJSONMode,
+            reasoningEffort: profile.reasoningEffort
         )
         let request = try makeRequest(timeout: options.timeout, body: body)
 

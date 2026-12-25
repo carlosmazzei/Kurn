@@ -11,6 +11,7 @@ final class ModelContextWindowStore: @unchecked Sendable {
     private let lock = NSLock()
     private let defaults: UserDefaults
     private let now: @Sendable () -> Date
+    private var listings: [String: Listing]?
 
     init(defaults: UserDefaults = .standard, now: @escaping @Sendable () -> Date = { Date() }) {
         self.defaults = defaults
@@ -97,6 +98,46 @@ final class ModelContextWindowStore: @unchecked Sendable {
                                        reasoningEffort: reasoningEffort, now: now())
     }
 
+    private struct Listing: Codable {
+        let fetchedAt: Date
+        let models: [String: ListedModelFacts]
+    }
+
+    /// What the provider's listing said beyond limits, replacing what its previous one said.
+    func recordListing(_ models: [String: ListedModelFacts], provider: AIProvider) {
+        lock.withLock {
+            var all = storedListings()
+            all[Self.entryKey(provider: provider, model: "")] = Listing(fetchedAt: now(), models: models)
+            listings = all
+            if let data = try? JSONEncoder().encode(all) { defaults.set(data, forKey: Self.listingsKey) }
+        }
+    }
+
+    func hasListing(for provider: AIProvider) -> Bool {
+        lock.withLock { storedListings()[Self.entryKey(provider: provider, model: "")] != nil }
+    }
+
+    func listedFacts(for provider: AIProvider, model: String) -> ListedModelFacts? {
+        lock.withLock { storedListings()[Self.entryKey(provider: provider, model: "")]?.models[model] }
+    }
+
+    /// The price the provider quotes: a day-old quote still counts, but only where the catalog has none.
+    func price(for provider: AIProvider, model: String) -> ModelPrice? {
+        let listing = lock.withLock { storedListings()[Self.entryKey(provider: provider, model: "")] }
+        let fresh = listing.map { ModelContextWindows.isFresh($0.fetchedAt, now: now()) } ?? false
+        let quoted = listing?.models[model]?.price
+        return fresh ? quoted ?? ModelPricing.catalogPrice(for: model) : ModelPricing.catalogPrice(for: model) ?? quoted
+    }
+
+    /// Decoded once: an aggregator lists hundreds of models and a running reply reads its price at every update.
+    private func storedListings() -> [String: Listing] {
+        if let listings { return listings }
+        let stored = defaults.data(forKey: Self.listingsKey).flatMap { try? JSONDecoder().decode([String: Listing].self, from: $0) } ?? [:]
+        listings = stored
+        return stored
+    }
+
+    private static let listingsKey = "modelListingFacts.v1"
     private static let capabilitiesKey = "modelCapabilityFacts.v1"
 
     private func storedCapabilities() -> [String: AgentReportedCapabilities] {
@@ -135,6 +176,7 @@ extension ContextBudget {
         guard provider.kind != .appleOnDevice else { return .onDevice }
         let resolution = windows.resolution(for: provider, model: model)
         guard resolution.source != .fixedFallback else { return .conservative }
-        return .forContextWindow(resolution.contextWindowTokens, reservedOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model))
+        return .forContextWindow(resolution.contextWindowTokens, reservedOutputTokens: TextModelProfile.resolve(
+            provider: provider, model: model, facts: windows).summaryOutputTokens)
     }
 }

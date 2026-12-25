@@ -19,7 +19,7 @@ struct DefaultModelCatalogTests {
         let model = AIProvider.openAI.defaultModel
         #expect(model == "gpt-6.1-terra")
         let cost = try #require(ModelPricing.estimatedCostUSD(
-            model: model, usage: TokenUsage(promptTokens: 1_000_000, completionTokens: 1_000_000)))
+            model: model, usage: AgentUsage(inputTokens: 1_000_000, outputTokens: 1_000_000)))
         #expect(abs(cost - (1 + 5)) < 1e-9)
         let window = try #require(ModelContextCatalog.entry(for: model))
         #expect(window.tokens == 1_050_000 && window.maxOutputTokens == 128_000)
@@ -32,7 +32,7 @@ struct DefaultModelCatalogTests {
         let model = AIProvider.anthropic.defaultModel
         #expect(model == "claude-sonnet-5-5")
         let cost = try #require(ModelPricing.estimatedCostUSD(
-            model: model, usage: TokenUsage(promptTokens: 1_000_000, completionTokens: 1_000_000)))
+            model: model, usage: AgentUsage(inputTokens: 1_000_000, outputTokens: 1_000_000)))
         #expect(abs(cost - (2 + 10)) < 1e-9)
         let window = try #require(ModelContextCatalog.entry(for: model))
         #expect(window.tokens == 1_000_000 && window.maxOutputTokens == 128_000)
@@ -45,7 +45,7 @@ struct DefaultModelCatalogTests {
         let model = AIProvider.google.defaultModel
         #expect(model == "gemini-4-hydrogen")
         let cost = try #require(ModelPricing.estimatedCostUSD(
-            model: model, usage: TokenUsage(promptTokens: 1_000_000, completionTokens: 1_000_000)))
+            model: model, usage: AgentUsage(inputTokens: 1_000_000, outputTokens: 1_000_000)))
         #expect(abs(cost - (1.5 + 7.5)) < 1e-9)
         let window = try #require(ModelContextCatalog.entry(for: model))
         #expect(window.tokens == 1_048_576 && window.maxOutputTokens == 65_536)
@@ -58,7 +58,7 @@ struct DefaultModelCatalogTests {
         let model = AIProvider.groq.defaultModel
         #expect(model == "openai/gpt-oss-120b")
         let cost = try #require(ModelPricing.estimatedCostUSD(
-            model: model, usage: TokenUsage(promptTokens: 1_000_000, completionTokens: 1_000_000)))
+            model: model, usage: AgentUsage(inputTokens: 1_000_000, outputTokens: 1_000_000)))
         #expect(abs(cost - (0.33 + 0.71)) < 1e-9)
         let window = try #require(ModelContextCatalog.entry(for: model))
         #expect(window.tokens == 131_072 && window.maxOutputTokens == 65_536)

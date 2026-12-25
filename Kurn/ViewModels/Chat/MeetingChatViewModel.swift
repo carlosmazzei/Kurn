@@ -537,7 +537,7 @@ final class MeetingChatViewModel {
                     if let tokens = runProgress.contextTokens { lastContextTokens = tokens }
                 }
                 timeline = view.trace
-                turns[index].show(timeline, model: model)
+                turns[index].show(timeline, provider: provider, model: model)
                 if self.generation == generation { writingSteps = view.streamingToolCalls.map(\.step) }
                 // Queued input the run took in shows as its own question and reply (NH08).
                 exchanges = view.exchanges

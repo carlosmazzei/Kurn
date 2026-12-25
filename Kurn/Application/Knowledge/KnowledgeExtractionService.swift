@@ -36,6 +36,7 @@ struct KnowledgeExtractionService: Sendable {
     /// G2: entities already known from other authorized meetings, offered to every pass under short IDs (`k1`…).
     /// The caller selects and authorizes them (`KnowledgeKnownEntities.select`); empty offers nothing.
     var knownEntities: [KnowledgeEntityResolutionValue] = []
+    var modelFacts: ModelContextWindowStore = .shared
 
     enum Strategy: String, Sendable { case fullContext, blocks }
     struct Result: Sendable {
@@ -108,7 +109,9 @@ struct KnowledgeExtractionService: Sendable {
                 startMs: source.startMs, endMs: source.endMs, text: source.text)
         }
         let options = TextGenerationOptions.knowledgeExtraction(
-            for: llm.provider, modelOutputLimit: model.flatMap(ModelContextCatalog.maxOutputTokens(for:)))
+            for: llm.provider, modelOutputLimit: model.flatMap {
+                TextModelProfile.resolve(provider: llm.provider, model: $0, facts: modelFacts).outputLimit
+            })
         let groups = try plan(sources, context: context, budget: budget, outputTokens: options.maxOutputTokens)
         let initial = try await runGroups(groups, context: context, revision: revision, llm: llm,
             authorization: authorization, remainingPasses: 64, options: options, onPass: onPass, onRejection: onRejection)

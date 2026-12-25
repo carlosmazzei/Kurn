@@ -61,6 +61,7 @@ struct ProviderModelsService: Sendable {
         case .openAICompatible:
             let vendor = provider.compatibleVendor
             let fetched: [String]
+            var facts: [String: ListedModelFacts] = [:]
             do {
                 fetched = try await fetchModels(provider: provider, as: OpenAIModelListResponse.self) { request in
                     request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
@@ -68,8 +69,10 @@ struct ProviderModelsService: Sendable {
                 } extract: { decoded in
                     let active = decoded.data.filter { $0.active != false && vendor.isRequestable(model: $0.id) }
                     recordLimits(active.map { ($0.id, $0.limits) }, provider: provider)
+                    for model in active { facts[model.id] = model.facts }
                     return active.map(\.id)
                 }
+                contextWindows.recordListing(facts, provider: provider)
             } catch let AppError.apiError(status, _) where status == 403 && !provider.fallbackModels.isEmpty {
                 // Some vendors' /models endpoints (e.g. Groq's) sometimes reject an
                 // otherwise-valid key with 403. Fall back to a known model list so

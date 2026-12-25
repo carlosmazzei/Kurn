@@ -21,10 +21,13 @@ struct AnthropicProvider: LLMProvider {
 
     private let apiKey: String
     private let session: URLSession
+    private let modelFacts: ModelContextWindowStore
     private let model: String
     private let apiVersion = "2023-06-01"
 
-    init(provider: AIProvider = .anthropic, apiKey: String, model: String = AIProvider.anthropic.defaultModel, session: URLSession = .shared) {
+    init(provider: AIProvider = .anthropic, apiKey: String, model: String = AIProvider.anthropic.defaultModel, session: URLSession = .shared,
+         modelFacts: ModelContextWindowStore = .shared) {
+        self.modelFacts = modelFacts
         self.provider = provider
         self.apiKey = apiKey
         self.model = model
@@ -33,12 +36,15 @@ struct AnthropicProvider: LLMProvider {
 
     // MARK: - Summary (Messages API)
 
+    /// Read per request: the provider's report may have arrived since the client was made.
+    private var profile: TextModelProfile { .resolve(provider: provider, model: model, facts: modelFacts) }
+
     func summarize(systemPrompt: String, userPrompt: String) async throws -> SummaryResult {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: AnthropicTextRequest.summary(model: model, maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model),
+            body: AnthropicTextRequest.summary(model: model, maxOutputTokens: profile.summaryOutputTokens,
                                                systemPrompt: systemPrompt, userPrompt: userPrompt, stream: false)
         )
 
@@ -63,7 +69,7 @@ struct AnthropicProvider: LLMProvider {
 
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
-            body: AnthropicTextRequest.summary(model: model, maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model),
+            body: AnthropicTextRequest.summary(model: model, maxOutputTokens: profile.summaryOutputTokens,
                                                systemPrompt: systemPrompt, userPrompt: userPrompt, stream: true)
         )
 
@@ -83,7 +89,7 @@ struct AnthropicProvider: LLMProvider {
         options: TextGenerationOptions
     ) async throws -> String {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
-        let options = options.resolved(forModel: model)
+        let options = options.resolved(for: profile)
         // Structured extraction streams: a buffered request is clamped below the
         // budget the extraction plans its blocks with, and the model's thinking
         // counts toward that limit, so long replies came back cut.

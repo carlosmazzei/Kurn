@@ -66,7 +66,7 @@ struct TextRequestBodiesTests {
 
     @Test func openAIChatForProseSendsNoJSONModeOrCacheKey() {
         let body = OpenAIChatRequest.chat(model: "gpt-4o", maxOutputTokens: 4_096, requiresCompleteJSON: false,
-                                          systemPrompt: "s", turns: turns, isOfficialOpenAI: true, supportsJSONMode: true)
+                                          systemPrompt: "s", turns: turns, isOfficialOpenAI: true, supportsJSONMode: true, reasoningEffort: nil)
         let messages = body["messages"] as? [[String: String]]
         #expect(messages?.first == ["role": "system", "content": "s"])
         #expect(messages?.count == 5)
@@ -78,7 +78,7 @@ struct TextRequestBodiesTests {
     @Test func officialOpenAIExtractionGetsJSONModeLowEffortAndTheCacheKey() {
         let body = OpenAIChatRequest.chat(model: "gpt-5.4", maxOutputTokens: 32_768, requiresCompleteJSON: true,
                                           systemPrompt: "s", turns: [TextTurn(role: .user, content: "segments")],
-                                          isOfficialOpenAI: true, supportsJSONMode: true)
+                                          isOfficialOpenAI: true, supportsJSONMode: true, reasoningEffort: "low")
         #expect((body["response_format"] as? [String: String]) == ["type": "json_object"])
         #expect(body["reasoning_effort"] as? String == "low")
         #expect(body["prompt_cache_key"] as? String == OpenAIChatRequest.extractionPromptCacheKey)
@@ -87,12 +87,12 @@ struct TextRequestBodiesTests {
 
     @Test func compatibleEndpointsGetOnlyWhatTheyDocument() {
         let groq = OpenAIChatRequest.chat(model: "gpt-5-oss", maxOutputTokens: 8_192, requiresCompleteJSON: true,
-                                          systemPrompt: "s", turns: turns, isOfficialOpenAI: false, supportsJSONMode: true)
+                                          systemPrompt: "s", turns: turns, isOfficialOpenAI: false, supportsJSONMode: true, reasoningEffort: nil)
         #expect(groq["response_format"] != nil)
         #expect(groq["reasoning_effort"] == nil)
         #expect(groq["prompt_cache_key"] == nil)
         let custom = OpenAIChatRequest.chat(model: "gpt-5", maxOutputTokens: 8_192, requiresCompleteJSON: true,
-                                            systemPrompt: "s", turns: turns, isOfficialOpenAI: false, supportsJSONMode: false)
+                                            systemPrompt: "s", turns: turns, isOfficialOpenAI: false, supportsJSONMode: false, reasoningEffort: nil)
         #expect(custom["response_format"] == nil)
         #expect((custom["messages"] as? [[String: String]])?.last?["content"] == "follow-up")
     }

@@ -2617,6 +2617,19 @@ raises the output budget/timeout (8192 tokens, 300s) so long transcripts don't
 truncate mid-JSON or time out; a truncated response surfaces as
 `AppError.summaryTruncated` instead of a confusing decode error.
 
+**What a text request asks of a model is decided once, for every provider**, in `TextModelProfile` (Providers/): how
+much it may write and the reasoning effort sent. The vendor clients, `ContextBudget.resolve` and Knowledge extraction read
+it; none has a rule of its own. **What the provider's API reported within the last day comes first; the catalog fills in
+what it leaves out**, and an older report counts only where the catalog has nothing. The same order gives the price of an
+estimated cost (`ModelContextWindowStore.price`). A reported output limit is capped at 32,768 for a model the catalog does
+not know. A compatible listing that says a model thinks by default and takes a low effort, or quotes its price
+(OpenRouter), is kept as `ListedModelFacts`; the first sends `reasoning_effort: low`, as OpenAI's GPT-5 and later always
+get. Thinking counts against the output budget, so without this an OpenRouter model could spend all 8,192 tokens before
+answering. A router that quotes no price of its own stays unpriced, and OpenRouter's higher rates past a prompt size or at
+some hours are not applied. The facts are refreshed, at most once a day per model, on activation for the models in use
+(`ProviderModelMetadataService.modelsInUse`), in the pickers, before a chat run and before a meeting's Knowledge
+extraction. Summaries never carry an effort, and Anthropic and Gemini are sent none.
+
 **The single-pass budget is per model, in tokens** (`ContextBudget`, KurnProviders; its per-provider
 `resolve` lives beside `ModelContextWindowStore` in Providers/).
 It used to be a fixed 80k characters for every cloud model — sized for the
@@ -3228,8 +3241,8 @@ meetings with a scope chip instead of a "Choose sources" empty state. See
   authority status, invalid date) is dropped with its events and the rest of the
   pass is kept (`decodeReport` returns the counts; the service logs them). An omitted `aliases` reads as none. The
   prompt labels segments `s1…sN` per pass and the service maps them back to the
-  real IDs before validation; the extraction's output budget follows the model
-  catalog's output limit (32k cap; 64k on Anthropic), thinking included. On Anthropic the extraction is
+  real IDs before validation; the extraction's output budget follows the model's
+  output limit (`TextModelProfile`; 32k cap; 64k on Anthropic), thinking included. On Anthropic the extraction is
   streamed (`AnthropicProvider.chat` with `requiresCompleteJSON`, under `HTTPPolicy.streamingSummary`),
   because every non-streaming Messages call clamps `max_tokens` to
   `AnthropicTextRequest.nonStreamingMaxOutputTokens` (16,384, KurnProviders): the vendor rejects

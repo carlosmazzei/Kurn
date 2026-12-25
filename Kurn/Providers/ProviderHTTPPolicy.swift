@@ -120,27 +120,9 @@ enum LLMHTTP {
     static let summaryStreamDeadline: TimeInterval = 900
     /// Output budget for summary generations. The previous 2000-token cap cut
     /// long-meeting summaries off mid-JSON, which then failed to parse; 8192
-    /// leaves room for a detailed multi-section summary on every vendor.
+    /// leaves room for a detailed multi-section summary on every vendor. Only for a
+    /// model whose own limit is unknown (`TextModelProfile`).
     static let summaryMaxOutputTokens = 8192
-    /// Output budget for one summary on `model`: the output limit the model table
-    /// states (`ModelContextCatalog`, from the vendors' documentation), kept within
-    /// half the model's window so input and output always fit together. The input
-    /// window says nothing about how much a model may write, so the fixed 8192 cut
-    /// a long meeting's summary off (`summary_truncated`). A model the table does
-    /// not know keeps `summaryMaxOutputTokens`. Streaming requests send this as is;
-    /// a vendor rule for non-streaming requests (KurnProviders'
-    /// `AnthropicTextRequest.nonStreamingMaxOutputTokens`) is applied by its request builder.
-    static func summaryMaxOutputTokens(forModel model: String) -> Int {
-        tableOutputBudget(forModel: model) ?? summaryMaxOutputTokens
-    }
-
-    /// The model table's output budget for `model`, nil when the table has no output limit for it.
-    static func tableOutputBudget(forModel model: String) -> Int? {
-        guard let limit = ModelContextCatalog.maxOutputTokens(for: model) else { return nil }
-        let window = ModelContextCatalog.entry(for: model)?.tokens
-        return max(1, window.map { min(limit, $0 / 2) } ?? limit)
-    }
-
     /// Output budget for chat replies. Smaller than a summary — a grounded
     /// answer over retrieved passages is short — but generous enough for a
     /// multi-paragraph explanation with quotes.
