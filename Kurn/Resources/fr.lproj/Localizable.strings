@@ -512,6 +512,7 @@
 "detail.transcript.corrupted.subtitle" = "La transcription enregistrée semble endommagée. Retranscrire cet enregistrement la remplacera.";
 "detail.transcript.corrupted_banner" = "La transcription de cet enregistrement semble endommagée et n'a pas pu être chargée.";
 "detail.transcript.warnings_banner" = "Terminé avec des avertissements pour : %@";
+"detail.transcript.live_banner" = "Transcription en direct, faite pendant l'enregistrement. Les intervenants ne sont pas séparés. Retranscrivez pour un résultat plus complet.";
 "detail.summary.empty.title" = "Aucun résumé pour l'instant";
 "detail.section" = "Section";
 "tab.recordings" = "Audio";
@@ -701,7 +702,7 @@
 "settings.storage.enhanced_audio_message" = "Supprimer toutes les copies audio améliorées générées ? Les enregistrements originaux seront conservés.";
 "settings.on_device_auto_language" = "Détecter la langue sur l'appareil (Auto)";
 "settings.live_transcription" = "Aperçu de transcription en direct";
-"settings.live_transcription_footer" = "Un aperçu de la transcription sur l'appareil pendant l'enregistrement. Il ne remplace jamais la transcription finale, générée une fois l'enregistrement terminé.";
+"settings.live_transcription_footer" = "Affiche la transcription sur l'appareil pendant l'enregistrement et la garde comme première transcription à l'arrêt. Les intervenants ne sont pas séparés, et elle n'est gardée que si tout l'enregistrement a été entendu. Retranscrivez à tout moment pour un résultat plus complet.";
 "settings.model_download.title" = "Téléchargement unique de modèle";
 "settings.model_download.message" = "Cette fonction télécharge un modèle FluidAudio depuis Hugging Face. Selon la fonction, le téléchargement unique peut atteindre environ 1 Go et reste ensuite en cache.";
 "settings.model_download.allow" = "Autoriser et télécharger";

@@ -512,6 +512,7 @@
 "detail.transcript.corrupted.subtitle" = "The saved transcript appears damaged. Re-transcribing this recording will replace it.";
 "detail.transcript.corrupted_banner" = "This recording's transcript appears damaged and could not be loaded.";
 "detail.transcript.warnings_banner" = "Completed with warnings in: %@";
+"detail.transcript.live_banner" = "Live transcript, made while recording. Speakers are not separated. Re-transcribe for a more complete result.";
 "detail.summary.empty.title" = "No summary yet";
 "detail.section" = "Section";
 "tab.recordings" = "Audio";
@@ -701,7 +702,7 @@
 "settings.storage.enhanced_audio_message" = "Delete all generated enhanced audio copies? The original recordings will be kept.";
 "settings.on_device_auto_language" = "Detect Language On-Device (Auto)";
 "settings.live_transcription" = "Live Transcription Preview";
-"settings.live_transcription_footer" = "An on-device live preview of the transcript while you record. It never replaces the final transcript, which is generated after the recording finishes.";
+"settings.live_transcription_footer" = "Shows the transcript on device while you record and saves it as the first transcript when you stop. Speakers are not separated, and it is saved only if the whole recording was heard. Re-transcribe at any time for a more complete result.";
 "settings.model_download.title" = "One-Time Model Download";
 "settings.model_download.message" = "This feature downloads an on-device model from FluidAudio on Hugging Face. Depending on the feature, the one-time download can be up to about 1 GB and is cached afterward.";
 "settings.model_download.allow" = "Allow and Download";

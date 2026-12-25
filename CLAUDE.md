@@ -2392,10 +2392,11 @@ instead of restarting from scratch:
 
 ### Live transcription preview (`Services/Transcription/LiveTranscriptionService.swift`)
 
-An opt-in (`AppSettings.capture.liveTranscriptionEnabled`, off by default),
-preview-only transcript shown while recording — nothing it produces is
-persisted; the authoritative transcript still comes from `TranscriptionService`
-after the recording stops. `RecorderViewModel` feeds it live audio buffers
+An opt-in (`AppSettings.capture.liveTranscriptionEnabled`, off by default)
+transcript shown while recording and, since 2026-12-25, saved as the recording's
+first transcript when it stops (below). The pipeline's own run is still the full
+result: it separates speakers and replaces the live text whenever it is asked for.
+`RecorderViewModel` feeds it live audio buffers
 through a `nonisolated append(_:)` entry point wired to
 `AudioRecorderService.onAudioBuffer`. `AppSettings.pipeline.fluidAudioLiveModel` is
 independent of the post-recording ASR model:
@@ -2413,13 +2414,25 @@ independent of the post-recording ASR model:
   though decoder/vocabulary files and the folder are shared.
 
 Both paths load local models only and expose missing-model repair through the
-shared download controller. `BoundedSessionQueue` keeps up to eight seconds of
-copied audio behind one session pump; buffers are dropped oldest-first only
+shared download controller. `BoundedSessionQueue` keeps up to two minutes of
+copied audio (what is said while the model loads included) behind one session pump; buffers are dropped oldest-first only
 when that bound is exceeded. Session tokens prevent a stopped or stale load,
 callback or pump from mutating a later recording. Appending from the render
 thread creates no per-buffer task. Preview remains best-effort, not a measured
-latency guarantee. Unified drains consumed token timings because preview text
-is not a durable word-timing transcript.
+latency guarantee. Unified drains consumed token timings: saved times come from
+the timeline below, not from tokens.
+
+**The live text becomes the first transcript.** `RecorderViewModel.stopAndSave` calls
+`finishLiveTranscription` only for a recording that was kept: under its own background window it waits
+for the model's load, `LiveTranscriptionService.finish(recorded:)` closes the queue, processes what it still holds and
+returns a `LiveTranscript`; any other ending calls `stop`, which discards the text. KurnCore's
+`LiveTranscriptTimeline` times it for any engine: it keeps the text length reached at each audio position and
+cuts the final text there, so the text is the engine's own and only the times are approximate (within its chunk).
+A pass that did not hear the recording whole (more than 5 s or 2% missing: dropped buffers, failed chunks) is never
+saved. `TranscriptionCoordinator.saveLiveTranscript` only fills an absence — a transcript, a run in progress or a
+status other than `.none` wins — and then runs the usual post-transcription work (title, index, Knowledge) under
+its usual consents; re-transcribing runs it again. All text is `Speaker 1`; `PipelineReport.live` marks the transcript (`isLive`), which
+the Transcript tab says with a re-transcribe button.
 
 ### Providers (`Providers/`)
 

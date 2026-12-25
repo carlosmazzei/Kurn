@@ -524,7 +524,7 @@ final class TranscriptionCoordinator {
     /// Throws if the new segments can't be encoded (`JSONStorage.
     /// encodeAuthoritative`), checked before touching the existing
     /// transcript so a bad result can't destroy a still-valid one.
-    private func saveTranscript(_ output: TranscriptionService.Output, for recording: Recording) throws {
+    func saveTranscript(_ output: TranscriptionService.Output, for recording: Recording) throws {
         guard let segmentsData = JSONStorage.encodeAuthoritative(output.segments) else {
             throw AppError.persistenceFailed(NSLocalizedString("error.transcript_encode_failed", comment: "Encode failed"))
         }

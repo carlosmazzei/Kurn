@@ -512,6 +512,7 @@
 "detail.transcript.corrupted.subtitle" = "Das gespeicherte Transkript scheint beschädigt zu sein. Eine erneute Transkription dieser Aufnahme ersetzt es.";
 "detail.transcript.corrupted_banner" = "Das Transkript dieser Aufnahme scheint beschädigt zu sein und konnte nicht geladen werden.";
 "detail.transcript.warnings_banner" = "Abgeschlossen mit Warnungen bei: %@";
+"detail.transcript.live_banner" = "Live-Transkript, während der Aufnahme erstellt. Sprecher sind nicht getrennt. Für ein vollständigeres Ergebnis neu transkribieren.";
 "detail.summary.empty.title" = "Noch keine Zusammenfassung";
 "detail.section" = "Bereich";
 "tab.recordings" = "Audio";
@@ -701,7 +702,7 @@
 "settings.storage.enhanced_audio_message" = "Alle erzeugten verbesserten Audiokopien löschen? Die Originalaufnahmen bleiben erhalten.";
 "settings.on_device_auto_language" = "Sprache auf dem Gerät erkennen (Auto)";
 "settings.live_transcription" = "Live-Transkriptionsvorschau";
-"settings.live_transcription_footer" = "Eine Live-Vorschau der Transkription auf dem Gerät während der Aufnahme. Sie ersetzt niemals die endgültige Transkription, die nach Abschluss der Aufnahme erstellt wird.";
+"settings.live_transcription_footer" = "Zeigt das Transkript während der Aufnahme auf dem Gerät und speichert es beim Stoppen als erstes Transkript. Sprecher werden nicht getrennt, und es wird nur gespeichert, wenn die ganze Aufnahme gehört wurde. Für ein vollständigeres Ergebnis jederzeit neu transkribieren.";
 "settings.model_download.title" = "Einmaliger Modell-Download";
 "settings.model_download.message" = "Diese Funktion lädt ein FluidAudio-Modell von Hugging Face. Je nach Funktion kann der einmalige Download bis zu etwa 1 GB groß sein und wird anschließend gespeichert.";
 "settings.model_download.allow" = "Erlauben und herunterladen";

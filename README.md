@@ -152,9 +152,9 @@ send data only to the configured provider.
 - Supports high, standard, and low audio quality presets.
 - Handles audio interruptions and route changes, including automatic pause on
   relevant route changes.
-- Optional live transcription preview while recording (opt-in, off by
-  default) — a rolling on-device preview that never replaces the full
-  transcript generated afterward. Choose automatic Parakeet EOU / Nemotron
+- Optional live transcription while recording (opt-in, off by default), on
+  device. When you stop, it is saved as the recording's first transcript,
+  without speaker separation; re-transcribe for the full result. Choose automatic Parakeet EOU / Nemotron
   Multilingual (the default) or Nemotron Unified with its own streaming download.
 - Cleans audio before transcription with preprocessing, while falling back to
   the original file if preprocessing fails.

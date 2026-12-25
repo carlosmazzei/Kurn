@@ -6,15 +6,16 @@
 //  streaming ASR. The model is picked from the meeting language: English uses the
 //  lightweight English-only Parakeet EOU; every other language (and auto-detect)
 //  uses the multilingual streaming model so e.g. Portuguese is transcribed
-//  correctly. This is preview-only: nothing here is ever persisted — the
-//  authoritative transcript still comes from TranscriptionService after the
-//  recording finishes.
+//  correctly. `finish` hands back the whole text with approximate times, which
+//  the recorder saves as the recording's first transcript when the live pass
+//  heard all of it; TranscriptionService can replace it at any time.
 //
 
 import AVFoundation
 import Foundation
 import KurnCore
 import Observation
+import Synchronization
 
 #if canImport(FluidAudio)
 import FluidAudio
@@ -33,6 +34,9 @@ final class LiveTranscriptionService {
     private let isUnifiedInstalled: () -> Bool
     private let engineFactory: EngineFactory
     @ObservationIgnored private var pumpTask: Task<Void, Never>?
+    @ObservationIgnored private var recorder: LiveTranscriptRecorder?
+    @ObservationIgnored private var language: MeetingLanguage = .autoDetect
+    @ObservationIgnored private var model: FluidAudioLiveModel = .default
 
     init(
         isUnifiedInstalled: @escaping () -> Bool = { FluidAudioASRModelRuntime.isUnifiedStreamingInstalled },
@@ -51,9 +55,13 @@ final class LiveTranscriptionService {
     var queuedAudioDuration: TimeInterval { audioQueue.snapshot.cost }
 
     /// Bounds queued audio while a single session pump awaits the model, so
-    /// incoming buffers remain available when processing resumes. Only backlog
-    /// beyond eight seconds drops oldest buffers; append never creates Tasks.
-    private nonisolated let audioQueue = LiveAudioQueue(maximumCost: 8)
+    /// incoming buffers remain available when processing resumes, and holds
+    /// what is said while the model loads. Only backlog beyond two minutes (about
+    /// 12 MB of samples) drops oldest buffers; append never creates Tasks.
+    private nonisolated let audioQueue = LiveAudioQueue(maximumCost: 120)
+    /// Audio received since the last session ended, dropped or not: a buffer's
+    /// place in the recording.
+    private nonisolated let received = Mutex<TimeInterval>(0)
 
     func start(
         language: MeetingLanguage,
@@ -71,6 +79,11 @@ final class LiveTranscriptionService {
             return
         }
         let session = audioQueue.begin()
+        audioQueue.activate(session)
+        let recorder = LiveTranscriptRecorder()
+        self.recorder = recorder
+        self.language = language
+        self.model = model
         isLoading = true
         isUnavailable = false
         partialText = ""
@@ -98,18 +111,19 @@ final class LiveTranscriptionService {
         // callback was set after, racing with `processBufferedAudio` callers
         // and occasionally dropping the first partial emission.)
         await candidate.setPartialTranscriptCallback { [weak self] text in
+            recorder.observe(text)
             Task { @MainActor in
                 guard let self, self.audioQueue.isCurrent(session), self.isActive else { return }
                 self.partialText = text
             }
         }
-        guard audioQueue.activate(session) else {
+        guard audioQueue.isCurrent(session) else {
             await candidate.cleanup()
             return
         }
         engine = candidate
         isActive = true
-        startPump(engine: candidate, session: session)
+        startPump(engine: candidate, session: session, recorder: recorder)
     }
 
     static func makeEngine(language: MeetingLanguage, model: FluidAudioLiveModel) async throws -> any StreamingAsrManager {
@@ -126,28 +140,78 @@ final class LiveTranscriptionService {
     /// recycle the original before an async task can read it. Queues audio while
     /// the session pump awaits the model, discarding only oldest overflow.
     nonisolated func append(_ buffer: AVAudioPCMBuffer) {
-        guard let session = audioQueue.receivingToken else { return }
         let duration = Double(buffer.frameLength) / buffer.format.sampleRate
-        guard duration.isFinite, duration > 0, let copy = Self.copy(buffer) else { return }
+        guard duration.isFinite, duration > 0 else { return }
+        let end = received.withLock { total in
+            total += duration
+            return total
+        }
+        guard let session = audioQueue.receivingToken, let copy = Self.copy(buffer) else { return }
         // AVAudioPCMBuffer isn't Sendable; box it so the compiler doesn't have
         // to prove this freshly-allocated, never-aliased copy is safe to hand
         // off to the Task below.
-        let box = UncheckedBufferBox(buffer: copy)
+        let box = UncheckedBufferBox(buffer: copy, duration: duration, end: end)
         audioQueue.enqueue(box, cost: duration, for: session)
     }
 
-    private func startPump(engine: any StreamingAsrManager, session: LiveAudioQueue.Token) {
+    private func startPump(
+        engine: any StreamingAsrManager,
+        session: LiveAudioQueue.Token,
+        recorder: LiveTranscriptRecorder
+    ) {
         let queue = audioQueue
         pumpTask = Task { @MainActor [weak self] in
             while let box = await queue.next(for: session) {
                 guard queue.isCurrent(session), !Task.isCancelled else { return }
-                await self?.process(box.buffer, engine: engine, session: session)
+                let duration = box.duration
+                recorder.willProcess(upTo: box.end)
+                if await self?.process(box.buffer, engine: engine, session: session) == true {
+                    recorder.didProcess(duration)
+                }
             }
         }
     }
 
+    /// Ends the session keeping its text: processes the audio still queued and
+    /// returns the transcript, or nil when there is none worth saving — no
+    /// engine, no speech, a failure, a `stop` meanwhile, or audio of the
+    /// `recorded` seconds that the live pass never heard.
+    func finish(recorded: TimeInterval) async -> LiveTranscript? {
+        guard let engine, let recorder, let session = audioQueue.receivingToken else {
+            await stop()
+            return nil
+        }
+        // From here this call owns the engine; `stop` only interrupts it.
+        self.engine = nil
+        let language = self.language
+        let model = self.model
+        audioQueue.close(session)
+        await pumpTask?.value
+        var transcript: LiveTranscript?
+        if audioQueue.isCurrent(session) {
+            do {
+                let text = try await engine.finish()
+                let processed = recorder.processed
+                let segments = recorder.segments(finalText: text, recorded: recorded)
+                if !LiveTranscriptTimeline.covers(processed: processed, recorded: recorded) {
+                    AppLog.transcription.atNotice.notice("LiveTranscriptionService: transcript not kept, heard \(processed, privacy: .public)s of \(recorded, privacy: .public)s")
+                } else if !segments.isEmpty {
+                    transcript = LiveTranscript(segments: segments, language: language, model: model)
+                }
+            } catch {
+                AppLog.transcription.atError.error("LiveTranscriptionService: transcript not kept, finish failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+            }
+        }
+        await engine.cleanup()
+        guard audioQueue.isCurrent(session) else { return nil }
+        await stop()
+        return transcript
+    }
+
     func stop() async {
         audioQueue.invalidate()
+        received.withLock { $0 = 0 }
+        recorder = nil
         let engine = self.engine
         self.engine = nil
         let pump = pumpTask
@@ -170,16 +234,19 @@ final class LiveTranscriptionService {
         _ buffer: sending AVAudioPCMBuffer,
         engine: any StreamingAsrManager,
         session: LiveAudioQueue.Token
-    ) async {
-        guard audioQueue.isCurrent(session), isActive else { return }
+    ) async -> Bool {
+        guard audioQueue.isCurrent(session), isActive else { return false }
         do {
             try await engine.appendAudio(buffer)
-            guard audioQueue.isCurrent(session) else { return }
+            guard audioQueue.isCurrent(session) else { return false }
             try await engine.processBufferedAudio()
+            return true
         } catch {
-            // Best-effort preview; drop the buffer and keep listening.
-            guard audioQueue.isCurrent(session) else { return }
+            // Best effort: drop the buffer and keep listening. It counts as
+            // unheard, so too many of these keep the text from being saved.
+            guard audioQueue.isCurrent(session) else { return false }
             AppLog.transcription.atError.error("LiveTranscriptionService: append/process failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+            return false
         }
     }
 
@@ -207,6 +274,39 @@ final class LiveTranscriptionService {
 /// be `Sendable`.
 private struct UncheckedBufferBox: @unchecked Sendable {
     let buffer: AVAudioPCMBuffer
+    let duration: TimeInterval
+    /// Where the buffer ends in the recording.
+    let end: TimeInterval
+}
+
+/// What one session heard and when its text appeared. Engines call back from
+/// their own executor, so the state is behind a lock.
+private final class LiveTranscriptRecorder: Sendable {
+    private struct State {
+        var timeline = LiveTranscriptTimeline()
+        var position: TimeInterval = 0
+        var processed: TimeInterval = 0
+    }
+
+    private let state = Mutex(State())
+
+    var processed: TimeInterval { state.withLock { $0.processed } }
+
+    func willProcess(upTo position: TimeInterval) {
+        state.withLock { $0.position = position }
+    }
+
+    func didProcess(_ duration: TimeInterval) {
+        state.withLock { $0.processed += duration }
+    }
+
+    func observe(_ text: String) {
+        state.withLock { $0.timeline.observe(text, at: $0.position) }
+    }
+
+    func segments(finalText: String, recorded: TimeInterval) -> [TranscriptSegment] {
+        state.withLock { $0.timeline }.segments(finalText: finalText, recorded: recorded)
+    }
 }
 
 /// Bounded session queue, safe to feed from the audio render thread
@@ -248,6 +348,8 @@ final class LiveTranscriptionService {
     }
 
     nonisolated func append(_ buffer: AVAudioPCMBuffer) {}
+
+    func finish(recorded: TimeInterval) async -> LiveTranscript? { nil }
 
     func stop() async {
         isActive = false

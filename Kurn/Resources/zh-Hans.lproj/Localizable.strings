@@ -512,6 +512,7 @@
 "detail.transcript.corrupted.subtitle" = "已保存的转录内容似乎已损坏。重新转录此录音将替换它。";
 "detail.transcript.corrupted_banner" = "此录音的转录内容似乎已损坏，无法加载。";
 "detail.transcript.warnings_banner" = "已完成，但以下环节有警告：%@";
+"detail.transcript.live_banner" = "录制时生成的实时转录，未区分说话人。重新转录可获得更完整的结果。";
 "detail.summary.empty.title" = "暂无摘要";
 "detail.section" = "板块";
 "tab.recordings" = "音频";
@@ -701,7 +702,7 @@
 "settings.storage.enhanced_audio_message" = "删除所有生成的增强音频副本？原始录音将会保留。";
 "settings.on_device_auto_language" = "设备端语言检测（自动）";
 "settings.live_transcription" = "实时转录预览";
-"settings.live_transcription_footer" = "在录制过程中于设备上实时预览转录内容。它绝不会替代录制结束后生成的最终转录。";
+"settings.live_transcription_footer" = "录制时在设备上显示转录内容，并在停止后将其保存为首个转录。它不区分说话人，且仅在完整听取整段录音时才会保存。可随时重新转录以获得更完整的结果。";
 "settings.model_download.title" = "一次性模型下载";
 "settings.model_download.message" = "此功能会从 Hugging Face 下载 FluidAudio 设备端模型。根据功能不同，一次性下载最多约为 1 GB，之后会保存在设备上。";
 "settings.model_download.allow" = "允许并下载";

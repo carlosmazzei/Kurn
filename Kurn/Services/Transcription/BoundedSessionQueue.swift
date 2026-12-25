@@ -55,6 +55,18 @@ final class BoundedSessionQueue<Element: Sendable>: Sendable {
         }
     }
 
+    /// Stops accepting elements while `next` still hands out the ones queued,
+    /// then nil. The token stays current until `invalidate`.
+    func close(_ token: Token) {
+        let waiter = storage.withLock { state -> CheckedContinuation<Element?, Never>? in
+            guard state.token == token else { return nil }
+            state.isAccepting = false
+            defer { state.waiter = nil }
+            return state.waiter
+        }
+        waiter?.resume(returning: nil)
+    }
+
     var receivingToken: Token? {
         storage.withLock { $0.isAccepting ? $0.token : nil }
     }
@@ -95,7 +107,7 @@ final class BoundedSessionQueue<Element: Sendable>: Sendable {
         await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 let result = storage.withLock { state -> (resume: Bool, element: Element?) in
-                    guard state.token == token, state.isAccepting else { return (true, nil) }
+                    guard state.token == token, state.isAccepting || !state.entries.isEmpty else { return (true, nil) }
                     if !state.entries.isEmpty {
                         let entry = state.entries.removeFirst()
                         state.cost -= entry.cost
