@@ -32,7 +32,7 @@ struct StatusBadge: View {
             }
             .padding(.horizontal, 9)
             .padding(.vertical, 3)
-            .background(color.opacity(contrast == .increased ? 0.10 : 0.12), in: Capsule())
+            .background(Theme.wash(color), in: Capsule())
             .overlay {
                 if contrast == .increased {
                     Capsule().strokeBorder(color.opacity(0.75), lineWidth: 1)

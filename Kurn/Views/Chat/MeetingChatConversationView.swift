@@ -403,10 +403,10 @@ struct MeetingChatConversationView: View {
     @ViewBuilder
     private var queueButtons: some View {
         Button(NSLocalizedString("chat.queue.steer", comment: "Steer the running reply")) { queueInput(.steering) }
-            .buttonStyle(.bordered)
+            .inkSecondary()
             .accessibilityIdentifier("chat.queue.steer")
         Button(NSLocalizedString("chat.queue.follow_up", comment: "Send after this task")) { queueInput(.followUp) }
-            .buttonStyle(.bordered)
+            .inkSecondary()
             .accessibilityIdentifier("chat.queue.follow_up")
     }
 

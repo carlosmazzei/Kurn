@@ -41,6 +41,7 @@ touch the layout they belong to.
 | The result of an operation the person waited for | `OperationFeedbackBanner` |
 | A question before something happens | `kurnDialog` |
 | The one action of a screen | `inkProminent()` |
+| The action beside it, or inside a `NoticeBanner` | `inkSecondary()` |
 | A secondary action on a page | `ActionChip` (`ActionChipLabel` inside a `NavigationLink` or `Menu`; `opensMenu` when it offers a choice) |
 | A filter | `FilterChip` |
 | A cited moment | `TimestampChip` |

@@ -39,6 +39,12 @@ extension View {
         modifier(InkProminentModifier())
     }
 
+    /// The secondary action beside a primary one: a quiet fill with an ink
+    /// label. Blue stays for links and check marks.
+    func inkSecondary() -> some View {
+        buttonStyle(.bordered).tint(Theme.ink)
+    }
+
     /// A glyph on a filled circle, with a 44pt target however small it is drawn.
     func kurnRoundControl(diameter: CGFloat, fill: Color = Theme.fill) -> some View {
         modifier(KurnRoundControlModifier(diameter: diameter, fill: fill))

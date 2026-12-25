@@ -57,7 +57,7 @@ struct DesignSystemGallery: View {
         }
         .kurnCard()
         NoticeBanner(message: "Something to know about the content below.") {
-            Button("Settle it") {}.buttonStyle(.bordered)
+            Button("Settle it") {}.inkSecondary()
         }
     }
 
@@ -99,7 +99,7 @@ struct DesignSystemGallery: View {
         SectionLabel("Controls")
         HStack(spacing: Theme.Spacing.m) {
             Button("Primary") {}.inkProminent()
-            Button("Secondary") {}.buttonStyle(.bordered)
+            Button("Secondary") {}.inkSecondary()
             GenerationCancelButton {}
         }
     }

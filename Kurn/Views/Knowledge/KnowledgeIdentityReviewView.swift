@@ -55,7 +55,7 @@ struct KnowledgeIdentityReviewView: View {
             Button { decide(.reopen(candidate.id)) } label: {
                 Text(KnowledgeReviewCopy.text("reopen")).font(Theme.calloutEmphasized).frame(maxWidth: .infinity).frame(minHeight: Theme.Metrics.touchTarget)
             }
-            .buttonStyle(.bordered)
+            .inkSecondary()
             .accessibilityIdentifier("knowledge.review.reopen")
         } else {
             VStack(spacing: 10) {
@@ -64,7 +64,7 @@ struct KnowledgeIdentityReviewView: View {
                         .font(Theme.calloutEmphasized)
                         .frame(maxWidth: .infinity, minHeight: Theme.Metrics.touchTarget)
                 }
-                .buttonStyle(.bordered)
+                .inkSecondary()
                 .accessibilityIdentifier("knowledge.review.dismiss")
                 Button { confirming = true } label: {
                     Text(KnowledgeReviewCopy.text("merge")).font(Theme.calloutEmphasized).frame(maxWidth: .infinity).frame(minHeight: Theme.Metrics.touchTarget)

@@ -97,8 +97,9 @@ enum Theme {
     static let onAccent = Color.white
 
     /// The one tint strength for a coloured surface behind its own colour: a
-    /// notice, a speaker avatar, a dialog's icon.
-    static func wash(_ color: Color) -> Color { color.opacity(0.14) }
+    /// notice, a speaker avatar, a dialog's icon. Any stronger and the dark
+    /// red written on its own wash over a card drops to 4.5:1 or below.
+    static func wash(_ color: Color) -> Color { color.opacity(0.09) }
 
     // MARK: - Text
 
@@ -172,7 +173,8 @@ enum Theme {
     //   only where the OS itself renders the control, e.g. inside a native
     //   `.alert`).
     // - **Secondary action alongside a primary one** (Cancel next to
-    //   Generate, a form's secondary button): `.buttonStyle(.bordered)`.
+    //   Generate, a form's secondary button): `inkSecondary()`, which is
+    //   `.bordered` tinted `Theme.ink`.
     // - **Confirmation/destructive decision** (delete, reset, restore):
     //   `kurnDialog` (`KurnDialog.swift`), not a bespoke button — the
     //   deliberate app-wide convention (`errorAlert` wraps it), required

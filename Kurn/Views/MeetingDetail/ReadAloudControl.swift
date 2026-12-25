@@ -68,8 +68,7 @@ struct ReadAloudControl: View {
             Button { controller.toggle(item, settings: settings) } label: {
                 toggleLabel(phase, spinnerTint: Theme.onInk)
             }
-            .buttonStyle(.bordered)
-            .tint(Theme.ink)
+            .inkSecondary()
             .accessibilityIdentifier("readAloud.toggle")
         }
     }

@@ -71,7 +71,7 @@ struct CrossMeetingSpeakerMatchView: View {
                     Text(NSLocalizedString("speaker.cross_meeting_match.dismiss", comment: "Not now"))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .inkSecondary()
             }
             .padding(24)
             .navigationTitle(NSLocalizedString("speaker.cross_meeting_match.title", comment: "Familiar voice"))

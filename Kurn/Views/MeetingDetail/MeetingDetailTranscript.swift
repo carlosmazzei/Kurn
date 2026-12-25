@@ -142,13 +142,13 @@ extension MeetingDetailView {
                 } label: {
                     Text(NSLocalizedString("recorder.pause", comment: "Pause"))
                 }
-                .buttonStyle(.bordered)
+                .inkSecondary()
                 Button {
                     stopTranscription(recording)
                 } label: {
                     Text(NSLocalizedString("recorder.stop", comment: "Stop"))
                 }
-                .buttonStyle(.bordered)
+                .inkSecondary()
             }
         }
         .padding(.top, 24)
@@ -253,7 +253,7 @@ extension MeetingDetailView {
                                     .font(Theme.footnoteEmphasized)
                             }
                         }
-                        .buttonStyle(.bordered)
+                        .inkSecondary()
                         .disabled(isRetrying)
                     }
                     Button {
@@ -262,7 +262,7 @@ extension MeetingDetailView {
                         Text(NSLocalizedString("detail.retranscribe", comment: "Re-transcribe"))
                             .font(Theme.footnoteEmphasized)
                     }
-                    .buttonStyle(.bordered)
+                    .inkSecondary()
                 }
             }
         }

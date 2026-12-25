@@ -5040,7 +5040,7 @@ toolbar would be the wrong control**:
   `MeetingsListView`.
 - **Button language** — `Theme.swift`'s "Button language" table is the one
   decision per situation: `.glassProminent` + `Theme.accent` for a screen's
-  primary action, `.bordered` for a secondary action beside it, `kurnDialog`
+  primary action, `inkSecondary()` (`.bordered` in ink) for a secondary action beside it, `kurnDialog`
   for a confirmation/destructive decision, and `.plain` for list/menu rows and
   chips (correct there, not an oversight). `.borderedProminent` is not used.
 - **Modal weight** — `Theme.swift`'s "Modal weight" section: a quick binary
