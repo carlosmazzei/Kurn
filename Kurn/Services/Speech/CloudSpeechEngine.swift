@@ -39,6 +39,11 @@ final class CloudSpeechEngine: NSObject, ReadAloudEngine {
         super.init()
     }
 
+    var chunkFraction: Double {
+        guard let player, player.duration > 0 else { return 0 }
+        return player.currentTime / player.duration
+    }
+
     func start(_ chunks: [String], at index: Int) {
         stop()
         self.chunks = chunks

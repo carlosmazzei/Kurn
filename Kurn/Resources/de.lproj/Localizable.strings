@@ -974,6 +974,9 @@
 "read_aloud.dismiss_error" = "Schließen";
 "read_aloud.start" = "Vorlesen";
 "read_aloud.preparing" = "Audio wird vorbereitet…";
+"read_aloud.status.preparing" = "Vorbereitung";
+"read_aloud.status.reading" = "Vorlesen";
+"read_aloud.status.paused" = "Pausiert";
 "read_aloud.pause" = "Pause";
 "read_aloud.resume" = "Fortsetzen";
 "read_aloud.kind.summary" = "Zusammenfassung";
@@ -1860,8 +1863,6 @@
 "detail.recording.add" = "Aufnahme hinzufügen";
 "detail.attachments.reading" = "„%@“ wird gelesen …";
 "detail.read_aloud.title" = "Zusammenfassung wird vorgelesen";
-"read_aloud.progress_named" = "Absatz %1$d von %2$d";
-"read_aloud.voice.device" = "Gerätestimme";
 "detail.voice" = "Stimme";
 "detail.close_player" = "Player schließen";
 "detail.compare.against" = "Vergleichen mit";

@@ -974,6 +974,9 @@
 "read_aloud.dismiss_error" = "关闭";
 "read_aloud.start" = "朗读";
 "read_aloud.preparing" = "正在准备音频…";
+"read_aloud.status.preparing" = "准备中";
+"read_aloud.status.reading" = "朗读中";
+"read_aloud.status.paused" = "已暂停";
 "read_aloud.pause" = "暂停";
 "read_aloud.resume" = "继续";
 "read_aloud.kind.summary" = "摘要";
@@ -1860,8 +1863,6 @@
 "detail.recording.add" = "添加录音";
 "detail.attachments.reading" = "正在读取“%@”…";
 "detail.read_aloud.title" = "正在朗读摘要";
-"read_aloud.progress_named" = "第 %1$d 段，共 %2$d 段";
-"read_aloud.voice.device" = "设备语音";
 "detail.voice" = "语音";
 "detail.close_player" = "关闭播放器";
 "detail.compare.against" = "对比对象";
