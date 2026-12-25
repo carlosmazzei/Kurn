@@ -33,6 +33,18 @@ struct ReliabilityEventStoreTests {
         #expect(events.allSatisfy { $0.operation == "transcription" })
     }
 
+    /// The device-locked case: the file exists but cannot be opened.
+    @Test func aFileThatCannotBeOpenedKeepsItsEarlierEvents() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        ReliabilityEventStore.record(makeEvent(operation: "before"), directory: directory)
+        let path = directory.appendingPathComponent(ReliabilityEventStore.fileName).path
+        try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: path)
+        ReliabilityEventStore.record(makeEvent(operation: "while locked"), directory: directory)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: path)
+
+        #expect(ReliabilityEventStore.recentEvents(directory: directory).map(\.operation) == ["before"])
+    }
+
     @Test func clearEmptiesTheStore() {
         defer { try? FileManager.default.removeItem(at: directory) }
         ReliabilityEventStore.record(makeEvent(), directory: directory)

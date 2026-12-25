@@ -2809,9 +2809,12 @@ live in KurnCore's pure `CaptureContinuityPolicy` (tested on Linux); the guard a
   attempt (`appBecameActive`).
 - **A trace a killed process leaves.** A heartbeat line goes to the operation log every 15 s in the background and
   60 s in the foreground (state, engine running, app state, remaining background time, elapsed, frames written),
-  next to capture start/stop notes. The Live Activity gets a `staleDate` two minutes ahead and the guard refreshes it
-  on every beat, so a suspended or dead recorder reads "May have stopped — open Kurn"
-  (`live_activity.stale`) instead of a timer that still counts. `AppComposition` also repairs capture journals right
+  next to capture start/stop notes. Every beat also sends the Live Activity its state again, and
+  `LiveActivityUpdateAudit` logs whether the previous update was applied (`live activity update applied=`), because
+  iOS is reported to ignore, without an error, updates from an app using audio in the background. For the same reason
+  the activity has no `staleDate`: a missing update is not evidence that the recorder stopped, and a healthy locked
+  recording must not read as stopped. A killed app's activity keeps counting until the next launch ends it
+  (`RecordingRecovery`). `AppComposition` also repairs capture journals right
   at launch (`RecordingRecovery.repairFromCaptureJournals`), so a launch the person never opens still leaves the audio
   readable.
 - **The person is told once.** A local notification (`CaptureAlert`: paused by the system, saved before suspension;
@@ -2915,7 +2918,7 @@ that writes audio, the store, or the network:
   never a path, title, audio, raw text or `localizedDescription`; use
   `Error.publicLogCode` (`Extensions/Error+LogCode.swift`) for anything logged
   with `privacy: .public`. `ReliabilityEventStore` keeps at most `maxEvents`
-  (500) encrypted JSONL records; `LogExport` produces the redacted export, and
+  (500) JSONL records, protected until the first unlock; `LogExport` produces the redacted export, and
   `Views/Settings/HealthRecoveryView.swift` is the single repair surface that
   dispatches to the existing per-item recovery functions rather than
   reimplementing them.
@@ -5248,7 +5251,10 @@ enforced by lint and by a CI audit test, not just convention:
 - **Operation log (OF1):** `OperationLogStore` (`Infrastructure/`) writes one protected JSON Lines file per
   launch under Application Support (`OperationLog/`), the last 7 launches within 2 MiB
   (`OperationLogRetention`, KurnCore), so a report carries earlier launches and background runs, which
-  `OSLogStore(scope: .currentProcessIdentifier)` cannot. Every `ReliabilityEvent` is mirrored into it
+  `OSLogStore(scope: .currentProcessIdentifier)` cannot. It and `ReliabilityEventStore` append through
+  `DurableLineLog`: `.completeUntilFirstUserAuthentication`, so a locked recording's lines are kept (under
+  `.completeUnlessOpen` a closed file cannot be reopened while locked), and a file that cannot be opened is never
+  replaced. That class is only for content-free logs. Every `ReliabilityEvent` is mirrored into it
   (`KurnApp`), scene changes write `foreground`/`background` markers (a launch whose last marker is
   neither is exported as "ended while in the foreground"), and call sites without an event use
   `OperationLogStore.note`. Records are content-free (`OperationLogRecord.sanitize` collapses and clips

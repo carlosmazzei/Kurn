@@ -180,14 +180,7 @@ enum OperationLogStore {
         guard var line = try? encoder.encode(record) else { return }
         line.append(0x0A)
         do {
-            if let handle = FileHandle(forWritingAtPath: url.path) {
-                defer { try? handle.close() }
-                try handle.seekToEnd()
-                try handle.write(contentsOf: line)
-            } else {
-                try line.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
-                RecordingProtection.apply(to: url)
-            }
+            try DurableLineLog.append(line, to: url)
         } catch {
             AppLog.reliability.atError.error("OperationLogStore: append failed code=\(error.publicLogCode, privacy: .public)")
         }
@@ -212,9 +205,12 @@ enum OperationLogStore {
             let url = dir.appendingPathComponent(saltFileName)
             if let stored = try? String(contentsOf: url, encoding: .utf8), !stored.isEmpty {
                 value = stored
+                DurableLineLog.relaxProtectionIfNeeded(of: url)
             } else {
+                // A salt that exists but cannot be read (device locked) is kept:
+                // this process uses its own, later ones get the stored one back.
                 let fresh = LogReference.makeSalt()
-                try? Data(fresh.utf8).write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
+                try? DurableLineLog.append(Data(fresh.utf8), to: url)
                 value = fresh
             }
         } else {

@@ -67,9 +67,10 @@ the release the same as a failed CI job would.
       quietly, once), resumes by itself or when the app returns, and that a
       recording the system suspended shows "Recording saved" and opens
       complete. Read the exported operation log: heartbeat lines every 15 s in
-      the background, the restart attempts and the wind-down decision. With a
-      Live Activity running, kill the app and confirm the activity reads
-      "May have stopped" within about two minutes instead of a running timer.
+      the background (all of them, locked or not), the restart attempts, the
+      wind-down decision and whether each Live Activity update was applied
+      (`live activity update applied=`). Lock the device for ten minutes and
+      confirm the Live Activity still reads "Recording".
 - [ ] Chat in the background (A68): ask a long question in a saved
       conversation, type a follow-up without sending it, lock the device
       until the background window ends, then force quit and relaunch;

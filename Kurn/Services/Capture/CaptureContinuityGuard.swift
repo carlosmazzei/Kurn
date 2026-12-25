@@ -7,8 +7,8 @@
 //  window, so the system's warning that it is about to suspend the app arrives
 //  while there is still time to close the audio file; it asks the engine to
 //  start again when the app returns; it leaves a heartbeat in the operation log
-//  (the only trace a suspended or killed process keeps) and keeps the Live
-//  Activity fresh, so a dead recorder shows as stale instead of "recording";
+//  (the only trace a suspended or killed process keeps) and sends the Live
+//  Activity the current state again, in case iOS ignored the last update;
 //  and it tells the person, with a local notification, when the capture stopped
 //  while they were not looking. The rules live in `CaptureContinuityPolicy`.
 //

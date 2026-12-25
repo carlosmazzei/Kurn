@@ -2,7 +2,6 @@
 "live_activity.paused" = "Paused";
 "live_activity.pause" = "Pause";
 "live_activity.resume" = "Resume";
-"live_activity.stale" = "May have stopped — open Kurn";
 "live_activity.stop" = "Stop";
 "live_activity.highlight" = "Highlight";
 

@@ -9,7 +9,6 @@
 
 import ActivityKit
 import Foundation
-import KurnCore
 
 @MainActor
 final class LockScreenRecordingController {
@@ -32,6 +31,7 @@ final class LockScreenRecordingController {
     private var elapsed: TimeInterval = 0
     private var highlightCount = 0
     private var isActive = false
+    private var audit = LiveActivityUpdateAudit()
 
     // H8 PR 19: `start()` used to fire an untracked `Task` that, once
     // scheduled, always ran to completion and unconditionally set
@@ -74,6 +74,7 @@ final class LockScreenRecordingController {
         self.elapsed = elapsed
         self.highlightCount = highlightCount
         self.isActive = true
+        audit = LiveActivityUpdateAudit()
         let id = UUID()
         runID = id
 
@@ -91,7 +92,7 @@ final class LockScreenRecordingController {
                 let attributes = RecordingActivityAttributes(meetingTitle: title)
                 let content = ActivityContent(
                     state: self.contentState(state: state, elapsed: elapsed, highlightCount: highlightCount),
-                    staleDate: CaptureContinuityPolicy.activityStaleDate(from: Date())
+                    staleDate: nil
                 )
                 self.activity = try Activity.request(
                     attributes: attributes,
@@ -117,12 +118,15 @@ final class LockScreenRecordingController {
 
         let content = ActivityContent(
             state: contentState(state: state, elapsed: elapsed, highlightCount: highlightCount),
-            staleDate: CaptureContinuityPolicy.activityStaleDate(from: Date())
+            staleDate: nil
         )
         let id = runID
 
         Task { @MainActor [weak self] in
-            guard let self, self.runID == id else { return }
+            guard let self, self.runID == id, let shown = self.activity?.content.state else { return }
+            if let applied = self.audit.willSend(content.state, shown: shown) {
+                OperationLogStore.note("Recorder", "live activity update applied=\(applied)")
+            }
             await self.activity?.update(content)
         }
     }

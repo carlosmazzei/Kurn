@@ -47,8 +47,8 @@ final class RecordingSurfaceMirror {
         )
     }
 
-    /// Refresh only the Live Activity (the continuity guard's heartbeat moves
-    /// its stale date; the Watch needs nothing new).
+    /// Refresh only the Live Activity (the continuity guard's heartbeat sends
+    /// it again in case iOS ignored the last one; the Watch needs nothing new).
     func refreshLiveActivity(state: AudioRecorderService.State, elapsed: TimeInterval, highlightCount: Int) {
         lockScreen.update(state: state, elapsed: elapsed, highlightCount: highlightCount)
     }

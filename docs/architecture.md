@@ -198,7 +198,7 @@ flowchart LR
   whether it degraded.
 
 While a capture runs, `CaptureContinuityGuard` holds a background window, restarts an engine the
-system stopped, leaves a heartbeat in the operation log and keeps the Live Activity honest.
+system stopped, leaves a heartbeat in the operation log and records whether iOS applied each Live Activity update.
 
 See `CLAUDE.md`: "Audio storage format", "Capture continuity", "Transcription pipeline", "Resumable transcription",
 "Choosing the diarizer", "Speaker identity".

@@ -14,10 +14,8 @@
 //  events are small structured facts, potentially many per operation, so a
 //  single appendable file avoids one tiny file per event while still
 //  supporting cheap `FileHandle` appends instead of rewriting the whole
-//  buffer on every record. Directory protection mirrors
-//  `DiagnosticReportStore`/`RecordingProtection`: `.completeUnlessOpen`
-//  under Application Support, since these are diagnostic facts rather than
-//  user media.
+//  buffer on every record. Appends go through `DurableLineLog`, which keeps the
+//  file writable while the device is locked and never replaces an existing one.
 //
 
 import Foundation
@@ -96,14 +94,7 @@ enum ReliabilityEventStore {
             let url = try fileURL(directory: directory)
             var line = data
             line.append(0x0A) // newline
-            if let handle = FileHandle(forWritingAtPath: url.path) {
-                defer { try? handle.close() }
-                try handle.seekToEnd()
-                try handle.write(contentsOf: line)
-            } else {
-                try line.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
-                RecordingProtection.apply(to: url)
-            }
+            try DurableLineLog.append(line, to: url)
             pruneIfNeeded(directory: directory)
         } catch {
             AppLog.reliability.atError.error("ReliabilityEventStore: append failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
@@ -143,7 +134,6 @@ enum ReliabilityEventStore {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
         guard lines.count > maxEvents + pruneMargin else { return }
         let kept = lines.suffix(maxEvents).joined(separator: "\n") + "\n"
-        try? kept.data(using: .utf8)?.write(to: url, options: [.atomic, .completeFileProtectionUnlessOpen])
-        RecordingProtection.apply(to: url)
+        try? Data(kept.utf8).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 }
