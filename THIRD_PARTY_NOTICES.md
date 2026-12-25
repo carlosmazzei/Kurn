@@ -6,6 +6,13 @@ licenses listed below. This file records attribution and upstream license
 sources; it does not replace full license copies or other notices required
 when distributing third-party materials.
 
+Kurn bundles and/or downloads third-party software and machine-learning models
+that are licensed separately from the MIT terms above (including the Apache 2.0
+licensed FluidAudio package and several on-device models). Those components
+remain under their own licenses; see THIRD_PARTY_NOTICES.md for the required
+attributions and license details.
+
+
 ## Swift packages
 
 ### FluidAudio
