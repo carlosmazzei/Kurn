@@ -2,7 +2,6 @@
 "live_activity.paused" = "Pausiert";
 "live_activity.pause" = "Pause";
 "live_activity.resume" = "Fortsetzen";
-"live_activity.stale" = "Möglicherweise gestoppt — Kurn öffnen";
 "live_activity.stop" = "Stopp";
 "live_activity.highlight" = "Markieren";
 

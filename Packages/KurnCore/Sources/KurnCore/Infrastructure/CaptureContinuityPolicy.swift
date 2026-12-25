@@ -5,8 +5,7 @@
 //  The decisions that keep a live capture from dying silently when the system
 //  takes the audio engine or the app's execution time away: how often to try
 //  the engine again, what to do when the system is about to suspend the app,
-//  how often to leave a trace, and when a Live Activity should admit its
-//  recorder may be gone. Pure and Foundation-only so each rule is tested on
+//  and how often to leave a trace. Pure and Foundation-only so each rule is tested on
 //  Linux; the recorder, the Live Activity and the notification adapter only
 //  apply them.
 //
@@ -52,16 +51,6 @@ public enum CaptureContinuityPolicy {
     /// background, where the capture is most likely to be taken away.
     public static func heartbeatInterval(inBackground: Bool) -> TimeInterval {
         inBackground ? 15 : 60
-    }
-
-    /// How long a Live Activity stays current without an update from a living
-    /// recorder. The heartbeat refreshes it well inside this window, so only a
-    /// dead or suspended process lets it lapse into the stale state.
-    public static let activityStaleInterval: TimeInterval = 120
-
-    /// The date after which the Live Activity reads as stale.
-    public static func activityStaleDate(from now: Date) -> Date {
-        now.addingTimeInterval(activityStaleInterval)
     }
 
     /// The remaining background time as a log value: finite seconds, or

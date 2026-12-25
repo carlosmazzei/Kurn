@@ -112,6 +112,35 @@ struct OperationLogStoreTests {
         #expect(records.contains { $0.message == "after the file vanished" })
     }
 
+    /// The device-locked case: the file exists but cannot be opened. The line is
+    /// lost; what was logged before it must not be.
+    @Test func aFileThatCannotBeOpenedKeepsItsEarlierLines() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        OperationLogStore.begin(directory: directory)
+        OperationLogStore.note("Recorder", "before", directory: directory)
+        let name = try #require(OperationLogStore.currentLaunchName(directory: directory))
+        let path = directory.appendingPathComponent(name).path
+        try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: path)
+        OperationLogStore.note("Recorder", "while locked", directory: directory)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: path)
+        OperationLogStore.note("Recorder", "after", directory: directory)
+
+        let messages = OperationLogStore.launches(directory: directory).flatMap(\.records).map(\.message)
+        #expect(messages == ["launch", "before", "after"])
+    }
+
+    /// A stored salt that cannot be read now is never replaced by a new one.
+    @Test func anUnreadableSaltIsKept() throws {
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let salt = directory.appendingPathComponent("reference.salt")
+        try Data("stored".utf8).write(to: salt)
+        try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: salt.path)
+        _ = OperationLogStore.reference(for: UUID(), directory: directory)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: salt.path)
+        #expect(try String(contentsOf: salt, encoding: .utf8) == "stored")
+    }
+
     @Test func rotationKeepsTheNewestLaunchesAndTheCurrentOne() throws {
         defer { try? FileManager.default.removeItem(at: directory) }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

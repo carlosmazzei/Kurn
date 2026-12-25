@@ -44,13 +44,6 @@ struct CaptureContinuityPolicyTests {
             < CaptureContinuityPolicy.heartbeatInterval(inBackground: false))
     }
 
-    @Test func theActivityGoesStaleAfterItsWindowAndTheHeartbeatBeatsIt() {
-        let now = Date(timeIntervalSince1970: 1_000)
-        #expect(CaptureContinuityPolicy.activityStaleDate(from: now) == now.addingTimeInterval(120))
-        #expect(CaptureContinuityPolicy.heartbeatInterval(inBackground: false)
-            < CaptureContinuityPolicy.activityStaleInterval)
-    }
-
     @Test func remainingTimeIsLabelledFiniteOrUnlimited() {
         #expect(CaptureContinuityPolicy.remainingBackgroundTimeLabel(12.9) == "12s")
         #expect(CaptureContinuityPolicy.remainingBackgroundTimeLabel(.greatestFiniteMagnitude) == "unlimited")
