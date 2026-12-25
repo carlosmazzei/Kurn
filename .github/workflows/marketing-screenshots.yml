@@ -73,10 +73,9 @@ jobs:
         working-directory: scripts/screenshots
         run: npx playwright install --with-deps chromium
 
-      # Captures exist for the 7 UI languages (fastlane/Snapfile); every other
-      # store locale in config.json (en-GB, es-MX, fr-CA, pt-PT, ...) is
-      # rendered with its own captions over the captures of its language, and
-      # --fallback-locale only covers a language whose capture is missing.
+      # screenshots.yml captures en-US unless asked for more. Every store locale
+      # in config.json is rendered with its own captions: over the captures of
+      # its language when there are any, else over --fallback-locale's.
       - name: Render marketing screenshots
         working-directory: scripts/screenshots
         run: |

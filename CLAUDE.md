@@ -674,11 +674,13 @@ the app is free and open source is said in the description and promotional
 text) in the regular CI job. The store languages are not the UI languages: Apple shows
 English (U.K.) or Spanish (Mexico) in most storefronts, so `fastlane/metadata/`
 carries regional variants (`en-GB`, `es-MX`, …) of the 7 UI languages.
-Screenshots are captured in all 7 UI languages — one macOS job per language and device
-in `screenshots.yml` (a retry or rerun repeats only the slice that failed), the seeded meetings following the launch language
-(`DebugSupport/ScreenshotSeedText`) — and `scripts/screenshots/render.js` frames
-every store language with its own captions over the capture of its language
-(`es-MX` over `es-ES`, `en-GB` over `en-US`). The app asks for a rating through
+Screenshots are captured in English only, by one macOS job in `screenshots.yml` for iPhone, iPad and Watch: a job per
+language and device was 21 requests for a hosted macOS runner, and many never got one. `scripts/screenshots/render.js`
+frames every store language with its own captions over that capture, and the last caption card of the non-English
+listings says the app is in their language. The workflow's `languages` input captures more (the seeded meetings follow
+the launch language, `DebugSupport/ScreenshotSeedText`); a captured language is then used for its regional variants too
+(`es-MX` over `es-ES`). The Snapfile turns off xcodebuild's parallel testing, whose simulator clones a 3-core runner
+cannot boot in time. The app asks for a rating through
 `ReviewPromptCoordinator` (`Application/`): a finished transcript or summary is
 a moment of value, KurnCore's `ReviewPromptPolicy` decides when one is due
 (three moments, once per version, 120 days apart), and nothing asks during a
@@ -707,18 +709,16 @@ GitHub Actions `iOS CI` workflow** (`.github/workflows/swift.yml`). It is five
 independently-reporting test/check jobs plus the `coverage-gate` that follows them: `lint-and-validate` (SwiftLint from its official Linux image, localization and
 store-metadata checks; Linux, so it never waits for a macOS runner), `static-policy` (`Tools/check_static_policy.py`, Linux),
 `unit-tests` (`KurnTests` + `KurnSwiftDataTests` on a macOS simulator),
-`ui-accessibility-tests` (`KurnUITests` minus the screenshot suite, run by the one
-`ui-tests` job — a single macOS runner, since the queue for those is what hurts — and reported as
-this one check) and `kurncore-linux` (a matrix running `swift test` and exporting
-coverage separately for `Packages/KurnCore`, `Packages/KurnKnowledge`, `Packages/KurnProviders` and `Packages/AgentHarness`). `unit-tests` and `ui-tests` compile nothing: they `needs:` the
-`build-for-testing` job, which builds once and uploads the products and
-`.xctestrun` (artifact `test-products`), and run `test-without-building`, so a
-compile error shows up in `build-for-testing`. A cancelled or timed-out `ui-tests` still fails
-`ui-accessibility-tests`. A pull request that changes documentation or Linux-only tooling only (`Tools/ci_changes.py`: `docs/`,
-Markdown outside the target and package source directories, tooling directories) skips `build-for-testing` and the two
-simulator jobs, and `coverage-gate` with them (no covered line changed); the Linux jobs still run. The
+`ui-accessibility-tests` (`KurnUITests` minus the screenshot suite) and `kurncore-linux` (a matrix running `swift test` and exporting
+coverage separately for `Packages/KurnCore`, `Packages/KurnKnowledge`, `Packages/KurnProviders` and `Packages/AgentHarness`). `unit-tests` and `ui-accessibility-tests` are Linux checks that read the
+step outcomes of `app-tests`, the only macOS job of a pull request: it builds once, then runs the unit suites and the UI
+suites (also when the unit ones failed) with `test-without-building`, so compile errors and test logs are all in
+`app-tests`. It is one job because each request for a hosted macOS runner can fail in the queue; keep it that way
+(`Tools/tests/test_ci_changes.py` pins the macOS jobs). An `app-tests` that got no runner, was cancelled or timed out fails
+both checks. A pull request that changes documentation or Linux-only tooling only (`Tools/ci_changes.py`: `docs/`,
+Markdown outside the target and package source directories, tooling directories) skips `app-tests`, and `coverage-gate` with it (no covered line changed); the Linux jobs still run. The
 macOS jobs are the scarce, queued resource ("The job was not acquired by Runner of type hosted" cancels
-`build-for-testing` and fails everything behind it, which is infrastructure, not code: re-run the failed
+`app-tests` and fails everything behind it, which is infrastructure, not code: re-run the failed
 jobs), so `changes` also skips them for a **push to `main`** (the merged PR already ran them) and for a PR whose
 changed paths are all documentation or Linux-only tooling (`Tools/` except the coverage scripts the macOS jobs
 call, `fastlane/`, `scripts/`, other workflows); a draft that touches app, package or `swift.yml` files runs them.
@@ -807,7 +807,7 @@ To verify a change through CI:
   but its macOS jobs run only when the changed paths need them;
   pushing to a feature branch alone does not trigger CI.
 - Read the run's outcome with the GitHub Actions tooling/API: fetch the
-  `unit-tests` (or `ui-accessibility-tests`) job logs and grep for `error:`
+  `app-tests` job log and grep for `error:`
   (compile failures), `recorded an issue` / `** TEST FAILED **` (test
   failures), and the final result line. Treat a green run as the source of
   truth that it compiles and passes.
@@ -3591,7 +3591,7 @@ and regenerated was removed (V9).
 UI tests opt in through the ephemeral UserDefaults argument domain, seed a
 synthetic meeting through the real canonical commit boundary in an in-memory
 store, audit the new mode, and retain compact / accessibility-size
-screenshots. `ui-tests` exports attachments as `ui-review-previews` for PR
+screenshots. `app-tests` exports attachments as `ui-review-previews` for PR
 review. All seven app languages include the new labels; the existing default-off
 four-mode accessibility audit remains in place. Entity/evidence destinations,
 review/settings UI and the global Knowledge Home remain later K2 work.

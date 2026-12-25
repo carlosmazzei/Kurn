@@ -87,18 +87,35 @@ class CIChangesTests(unittest.TestCase):
 
     def test_tags_schedule_and_manual_runs_never_skip_and_the_aggregate_check_stays_strict(self):
         workflow = WORKFLOW.read_text(encoding="utf-8")
-        changes = workflow.split("\n  changes:\n", 1)[1].split("\n  build-for-testing:\n", 1)[0]
+        changes = workflow.split("\n  changes:\n", 1)[1].split("\n  app-tests:\n", 1)[0]
         self.assertIn("if [ \"$EVENT_NAME\" != \"pull_request\" ]; then", changes)
         self.assertIn("push to main", changes)
         self.assertNotIn("IS_DRAFT", changes)
         self.assertIn("git diff --name-only --no-renames HEAD^1 HEAD", changes)
-        build = workflow.split("\n  build-for-testing:\n", 1)[1].split("\n    steps:\n", 1)[0]
+        build = workflow.split("\n  app-tests:\n", 1)[1].split("\n    steps:\n", 1)[0]
         self.assertIn("needs: changes", build)
         self.assertIn("if: needs.changes.outputs.app == 'true'", build)
-        aggregate = workflow.split("\n  ui-accessibility-tests:\n", 1)[1].split("\n  kurncore-linux:\n", 1)[0]
-        self.assertIn("if: always()", aggregate)
-        self.assertNotIn("!cancelled()", aggregate)
-        self.assertRegex(aggregate, re.compile(r'"\$APP_CHANGED" = "false" \] && \[ "\$SHARDS_RESULT" = "skipped"'))
+        jobs = _jobs(workflow)
+        for name, output in (("unit-tests", "unit"), ("ui-accessibility-tests", "ui")):
+            with self.subTest(job=name):
+                aggregate = jobs[name]
+                self.assertIn("if: always()", aggregate)
+                self.assertNotIn("!cancelled()", aggregate)
+                self.assertIn(f"needs.app-tests.outputs.{output} }}}}", aggregate)
+                self.assertRegex(aggregate, r'"\$APP_CHANGED" = "false" \] && \[ "\$JOB_RESULT" = "skipped"')
+                self.assertRegex(aggregate, r'\[ "\$OUTCOME" = "success" \]\s')
+        self.assertIn("app-tests", _needs(jobs["coverage-gate"]))
+
+    def test_one_macos_runner_tests_the_app_and_one_captures_the_screenshots(self):
+        # Hosted macOS runners are scarce enough that every extra request is another chance of the run
+        # being cancelled in the queue, so a new macOS job or matrix here has to be a decision.
+        jobs = _jobs(WORKFLOW.read_text(encoding="utf-8"))
+        macos = {name for name, text in jobs.items() if re.search(r"^    runs-on:\s*macos", text, re.MULTILINE)}
+        self.assertEqual(macos, {"app-tests", "beta"})
+        capture = _jobs((WORKFLOW.parent / "screenshots.yml").read_text(encoding="utf-8"))
+        macos = {name for name, text in capture.items() if re.search(r"^    runs-on:\s*macos", text, re.MULTILINE)}
+        self.assertEqual(macos, {"screenshots"})
+        self.assertNotIn("matrix:", capture["screenshots"] + jobs["app-tests"])
 
     def test_every_script_the_macos_jobs_run_is_listed_and_nothing_stale_is(self):
         # The skip decision lives in ci_changes.APP_JOB_FILES while what the macOS jobs run lives in
@@ -106,9 +123,9 @@ class CIChangesTests(unittest.TestCase):
         # that changes it skip the jobs that execute it (or keep a dead entry forever).
         jobs = _jobs(WORKFLOW.read_text(encoding="utf-8"))
         gated = _gated_jobs(jobs)
-        self.assertIn("build-for-testing", gated)
+        self.assertIn("app-tests", gated)
         self.assertIn("unit-tests", gated)
-        self.assertIn("ui-tests", gated)
+        self.assertIn("ui-accessibility-tests", gated)
         self.assertIn("coverage-gate", gated)
         self.assertNotIn("kurncore-linux", gated)
         self.assertNotIn("static-policy", gated)
