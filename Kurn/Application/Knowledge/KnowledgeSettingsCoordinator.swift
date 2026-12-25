@@ -11,6 +11,8 @@ final class KnowledgeSettingsCoordinator {
     let compilation: KnowledgeCompilationCoordinator
     /// The stored batch, running, paused or finished; nil before any batch or once dismissed.
     var batch: KnowledgeBackfillBatch?
+    /// How long the batch spends on its meetings, for the time shown while it runs.
+    var pace = KnowledgeBatchPace()
     /// Titles of the batch's meetings, for the screen only: never stored or logged. A relaunched batch looks them up again.
     var reportTitles: [UUID: String] = [:]
     /// The batch could not be read or saved: it is not advanced, and the person can cancel it.

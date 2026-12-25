@@ -1727,6 +1727,8 @@
 "knowledge.settings.all_confirm" = "Process every meeting missing Knowledge?";
 "knowledge.settings.batch_running" = "Processing: %1$d of %2$d meetings";
 "knowledge.settings.batch_paused" = "Paused at %1$d of %2$d meetings";
+"knowledge.settings.batch_elapsed" = "This meeting: %@";
+"knowledge.settings.batch_remaining" = "about %@ left";
 "knowledge.settings.batch_finished" = "Batch finished";
 "knowledge.settings.batch_unreadable" = "The batch could not be read or saved. Clear it and start again; meetings already processed keep their Knowledge.";
 "knowledge.settings.batch_waiting" = "You can leave Kurn: the batch continues in the background when iOS allows, and where it stopped when you return.";

@@ -1727,6 +1727,8 @@
 "knowledge.settings.all_confirm" = "处理所有缺少知识的会议？";
 "knowledge.settings.batch_running" = "正在处理：第 %1$d 个，共 %2$d 个会议";
 "knowledge.settings.batch_paused" = "已暂停：%1$d / %2$d 个会议";
+"knowledge.settings.batch_elapsed" = "当前会议：%@";
+"knowledge.settings.batch_remaining" = "预计还需 %@";
 "knowledge.settings.batch_finished" = "批次已完成";
 "knowledge.settings.batch_unreadable" = "无法读取或保存该批次。请清除后重新开始；已处理的会议会保留其知识。";
 "knowledge.settings.batch_waiting" = "你可以离开 Kurn：批次会在 iOS 允许时于后台继续，返回时从中断处继续。";

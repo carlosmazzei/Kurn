@@ -1727,6 +1727,8 @@
 "knowledge.settings.all_confirm" = "Processar todas as reuniões sem Conhecimento?";
 "knowledge.settings.batch_running" = "Processando: %1$d de %2$d reuniões";
 "knowledge.settings.batch_paused" = "Pausado em %1$d de %2$d reuniões";
+"knowledge.settings.batch_elapsed" = "Esta reunião: %@";
+"knowledge.settings.batch_remaining" = "faltam cerca de %@";
 "knowledge.settings.batch_finished" = "Lote concluído";
 "knowledge.settings.batch_unreadable" = "O lote não pôde ser lido nem salvo. Limpe-o e comece de novo; as reuniões já processadas mantêm seu Conhecimento.";
 "knowledge.settings.batch_waiting" = "Você pode sair do Kurn: o lote continua em segundo plano quando o iOS permite, e de onde parou quando você voltar.";

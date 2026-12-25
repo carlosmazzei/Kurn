@@ -1727,6 +1727,8 @@
 "knowledge.settings.all_confirm" = "Elaborare tutte le riunioni senza Conoscenza?";
 "knowledge.settings.batch_running" = "Elaborazione: %1$d di %2$d riunioni";
 "knowledge.settings.batch_paused" = "In pausa a %1$d di %2$d riunioni";
+"knowledge.settings.batch_elapsed" = "Questa riunione: %@";
+"knowledge.settings.batch_remaining" = "circa %@ rimanenti";
 "knowledge.settings.batch_finished" = "Lotto completato";
 "knowledge.settings.batch_unreadable" = "Non è stato possibile leggere o salvare il lotto. Cancellalo e ricomincia; le riunioni già elaborate mantengono la loro Conoscenza.";
 "knowledge.settings.batch_waiting" = "Puoi uscire da Kurn: il lotto prosegue in background quando iOS lo consente, e da dove si era fermato quando torni.";

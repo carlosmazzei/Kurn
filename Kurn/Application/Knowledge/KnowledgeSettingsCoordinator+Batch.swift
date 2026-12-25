@@ -41,6 +41,7 @@ extension KnowledgeSettingsCoordinator {
         if let reason = refusal ?? stopReason(for: created) { created.stop(code: reason) }
         if created.isActive { alerts?.prepare() }
         loaded = true
+        pace = KnowledgeBatchPace()
         task = Task { [weak self] in
             guard let self else { return }
             if await self.persist(created, reveal: .afterSave) {
@@ -133,7 +134,9 @@ extension KnowledgeSettingsCoordinator {
                 scope.skip(code: "waiting", stage: "batch")
                 return
             }
+            pace.begin(at: Date())
             let attempt = await self.attempt(meetingID, in: current)
+            pace.end(attempt, at: Date())
             guard !Task.isCancelled, var latest = batch, latest.id == current.id else {
                 scope.cancel(stage: "batch")
                 return

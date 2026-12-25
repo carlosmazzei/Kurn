@@ -1727,6 +1727,8 @@
 "knowledge.settings.all_confirm" = "Alle Besprechungen ohne Wissen verarbeiten?";
 "knowledge.settings.batch_running" = "Verarbeitung: %1$d von %2$d Besprechungen";
 "knowledge.settings.batch_paused" = "Angehalten bei %1$d von %2$d Besprechungen";
+"knowledge.settings.batch_elapsed" = "Diese Besprechung: %@";
+"knowledge.settings.batch_remaining" = "noch etwa %@";
 "knowledge.settings.batch_finished" = "Stapel abgeschlossen";
 "knowledge.settings.batch_unreadable" = "Der Stapel konnte nicht gelesen oder gespeichert werden. Lösche ihn und beginne neu; bereits verarbeitete Besprechungen behalten ihr Wissen.";
 "knowledge.settings.batch_waiting" = "Du kannst Kurn verlassen: Der Stapel läuft im Hintergrund weiter, wenn iOS es erlaubt, und setzt fort, wenn du zurückkehrst.";

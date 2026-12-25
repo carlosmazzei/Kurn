@@ -40,6 +40,39 @@ struct KnowledgeBackfillBatchStatusTests {
         }
     }
 
+    @Test func theTimeCountsTheMeetingAndEstimatesTheRest() throws {
+        let start = Date(timeIntervalSince1970: 1_000)
+        var run = try batch()
+        var pace = KnowledgeBatchPace()
+        var status = try #require(KnowledgeBackfillBatchStatus(batch: run, storageFailed: false))
+        #expect(status.timing(pace, at: start) == nil)
+        pace.begin(at: start)
+        let first = String(format: text("batch_elapsed"), "1:12")
+        #expect(status.timing(pace, at: start + 72) == first)
+        pace.end(.completed, at: start + 120)
+        _ = run.apply(.completed, for: ids[0], canContinue: true)
+        pace.begin(at: start + 120)
+        status = try #require(KnowledgeBackfillBatchStatus(batch: run, storageFailed: false))
+        let left = String(format: text("batch_remaining"), KnowledgeBackfillBatchStatus.approximate(168))
+        #expect(status.timing(pace, at: start + 192) == first + " · " + left)
+        run.pause()
+        status = try #require(KnowledgeBackfillBatchStatus(batch: run, storageFailed: false))
+        #expect(status.timing(pace, at: start + 192) == first)
+        run.cancel()
+        status = try #require(KnowledgeBackfillBatchStatus(batch: run, storageFailed: false))
+        #expect(status.timing(pace, at: start + 192) == nil)
+    }
+
+    @Test func theEstimateIsRoundedUp() {
+        func minutes(_ value: Int) -> String {
+            Duration.seconds(value * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+        }
+        #expect(KnowledgeBackfillBatchStatus.approximate(3) == minutes(1))
+        #expect(KnowledgeBackfillBatchStatus.approximate(168) == minutes(3))
+        #expect(KnowledgeBackfillBatchStatus.approximate(31 * 60) == minutes(35))
+        #expect(KnowledgeBackfillBatchStatus.approximate(92 * 60) == minutes(95))
+    }
+
     @Test func theNotificationCountsMeetingsAndNamesNone() {
         let clean = KnowledgeBatchAlert(updated: 4, notUpdated: 0)
         #expect(clean.body == String(format: NSLocalizedString("knowledge.backfill.alert.body", comment: ""), 4))

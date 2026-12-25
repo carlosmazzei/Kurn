@@ -15,15 +15,27 @@ struct KnowledgeBackfillBatchSection: View {
     var body: some View {
         if let status = KnowledgeBackfillBatchStatus(batch: management.batch, storageFailed: management.batchStorageFailed) {
             Section(KnowledgeSettingsCopy.text("progress")) {
-                Text(status.headline)
-                    .accessibilityIdentifier("knowledge.settings.batch.status")
-                if status.state == .running || status.state == .paused {
-                    ProgressView(value: status.fraction)
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+                    Text(status.headline)
+                        .accessibilityIdentifier("knowledge.settings.batch.status")
+                    if status.state == .running || status.state == .paused {
+                        ProgressView(value: status.fraction).tint(Theme.ink)
+                    }
+                    Group {
+                        TimelineView(.periodic(from: .now, by: 1)) { context in
+                            if let timing = status.timing(management.pace, at: context.date) {
+                                Text(timing).monospacedDigit()
+                                    .accessibilityIdentifier("knowledge.settings.batch.timing")
+                            }
+                        }
+                        if let progress = management.progress {
+                            Text(String(format: KnowledgeSettingsCopy.text("progress_counts"),
+                                        progress.completed, progress.deferred, progress.failed))
+                        }
+                    }
+                    .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                 }
-                if let progress = management.progress {
-                    Text(String(format: KnowledgeSettingsCopy.text("progress_counts"), progress.completed, progress.deferred, progress.failed))
-                        .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-                }
+                .padding(.vertical, Theme.Spacing.xs)
                 if let hint = status.hint {
                     Text(hint).font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                 }

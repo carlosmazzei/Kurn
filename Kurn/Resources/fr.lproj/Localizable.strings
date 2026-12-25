@@ -1727,6 +1727,8 @@
 "knowledge.settings.all_confirm" = "Traiter toutes les réunions sans Connaissances ?";
 "knowledge.settings.batch_running" = "Traitement : %1$d réunions sur %2$d";
 "knowledge.settings.batch_paused" = "En pause à %1$d réunions sur %2$d";
+"knowledge.settings.batch_elapsed" = "Cette réunion : %@";
+"knowledge.settings.batch_remaining" = "encore %@ environ";
 "knowledge.settings.batch_finished" = "Lot terminé";
 "knowledge.settings.batch_unreadable" = "Le lot n’a pas pu être lu ni enregistré. Effacez-le et recommencez ; les réunions déjà traitées gardent leurs Connaissances.";
 "knowledge.settings.batch_waiting" = "Vous pouvez quitter Kurn : le lot continue en arrière-plan quand iOS le permet, et là où il s’était arrêté à votre retour.";

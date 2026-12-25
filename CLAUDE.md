@@ -3903,6 +3903,8 @@ published). A batch that finishes out of sight posts one local notification with
 counts only (`KnowledgeBatchAlert`, provisional authorization). A failed save
 stops the runner and offers only to clear the batch; meetings already compiled
 keep their Knowledge.
+While it runs, the section counts the time on the meeting being compiled and, once one was compiled, estimates the rest
+(KurnKnowledge's `KnowledgeBatchPace`: the average compiled meeting times those left; never stored).
 
 `KnowledgeSettingsViewModel` owns asynchronous presentation, request epochs,
 source/control checks and recoverable errors; stale/cancelled responses cannot
