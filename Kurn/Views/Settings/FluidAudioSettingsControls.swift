@@ -1,7 +1,7 @@
 import KurnCore
 import SwiftUI
 
-private struct FluidAudioSelectedModelDownloadButton: View {
+struct FluidAudioSelectedModelDownloadButton: View {
     let isInstalled: Bool
     let isSelectionEnabled: Bool
     let action: () -> Void
