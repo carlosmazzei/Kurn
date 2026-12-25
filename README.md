@@ -241,14 +241,17 @@ that language, or no run has scored it on that corpus.
 | whisper.cpp small | 26.84% | 36.23% | 1.05% | 54.38% | 29.08% | [2026-12-05](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) (LibriSpeech: [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699664893); pt: [2026-08-09](https://github.com/carlosmazzei/Kurn/actions/runs/31284831125)) |
 | whisper.cpp base | 31.50%† | 44.04%† | 2.11% | 72.99% | 44.13% | 2026-11-01 ([1](https://github.com/carlosmazzei/Kurn/actions/runs/41315829712), [2](https://github.com/carlosmazzei/Kurn/actions/runs/41336084871)) |
 | **Cloud** | | | | | | |
-| ElevenLabs Scribe `scribe_v1` | **15.86%** | 19.13% | 0.53% | 42.70% | **12.50%** | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699659363) (pt: [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36272374417)) |
-| ElevenLabs Scribe `scribe_v2` | 16.01% | **19.01%** | 0.53% | 43.43% | 13.01% | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699659363) (pt: [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41305791412)) |
+| ElevenLabs Scribe `scribe_v1` | **15.86%** | 19.13% | 0.53% | 42.70% | 12.50% | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699659363) (pt: [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36272374417)) |
+| ElevenLabs Scribe `scribe_v2` | 16.01% | **19.01%** | 0.53% | 43.43% | **11.99%** | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41699659363) (CAMOES: [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41305791412), CORAA: [2026-12-25](https://github.com/carlosmazzei/Kurn/actions/runs/51796091451)) |
+| ElevenLabs Scribe `scribe_v3` | 17.14%‡ | 20.53%‡ | 0.53% | 46.95% | 14.80% | [2026-12-25](https://github.com/carlosmazzei/Kurn/actions/runs/51796091451) |
 | OpenAI `gpt-4o-mini-transcribe` | 24.31% | 24.72% | 0.53% | 46.35% | 17.69% | [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36263668012) |
 | OpenAI `whisper-1` | 30.45% | 32.05% | 3.16% | 39.11% | 18.96% | [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36263668012) |
 | Groq `whisper-large-v3` | 28.34% | 36.08% | 0.53% | 37.96% (36.13% with LLM correction) | 22.45% | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41702642987) (pt: [2026-08-03](https://github.com/carlosmazzei/Kurn/actions/runs/30800039020)) |
 | Groq `whisper-large-v3-turbo` | 26.38% | 28.47% | 0.53% | 40.51% | 20.66% | [2026-11-03](https://github.com/carlosmazzei/Kurn/actions/runs/41702642987) (pt: [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41336088010)) |
 
-† 2–3 meetings (WER on 2, DER on 3); every other AMI cell is all four. AMI
+† 2–3 meetings (WER on 2, DER on 3). ‡ 3 meetings; on the same three `scribe_v2`
+scored 16.67% WER and 20.87% DER, and 40.86% on CAMOES in the same run, whose
+references had changed slightly since 2026-11. Every other AMI cell is all four. AMI
 fused DER measured before 2026-11-01 (OpenAI) predates a fusion fix that
 lowered it by ~9pp for Parakeet and ~13pp for ElevenLabs with the diarizer
 unchanged, so those rows read high for that reason alone.
@@ -276,7 +279,8 @@ What the numbers say, briefly:
 - **In the cloud, ElevenLabs Scribe is the most accurate on meetings**, and with
   its own speaker turns it gives the best "who said what" transcript measured
   (cpWER 17.06%, against ~35% for the same words attributed by Pyannote).
-  `scribe_v1` and `scribe_v2` tie.
+  `scribe_v1` and `scribe_v2` tie; `scribe_v3` is no better on meetings and worse in
+  Portuguese.
 - **Nemotron 3 diarization beat Pyannote by a wide margin on VoxConverse**,
   mostly by recovering one recording where Pyannote collapsed. On AMI it misses
   more speech (higher raw DER) but mixes speakers up far less, so its
