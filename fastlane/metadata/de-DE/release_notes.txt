@@ -10,3 +10,5 @@ Neu in dieser Version:
 • „Fragen“ zeigt seine Aktivität in einem kompakten Block, den du für Details öffnen kannst, und liest lange Transkripte effizienter.
 • Die Übersetzung von Zusammenfassungen zeigt ihren Fortschritt und versucht es erneut, wenn das Ergebnis unvollständig ist.
 • Die Karte des Audioplayers hat jetzt eine Schließen-Taste.
+• Ein einheitlicheres Erscheinungsbild auf allen Bildschirmen, mit besser lesbaren Statusanzeigen im Dunkelmodus.
+• Der Sperrbildschirm meldet nicht mehr, dass eine laufende Aufnahme möglicherweise gestoppt wurde.

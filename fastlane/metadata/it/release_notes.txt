@@ -10,3 +10,5 @@ Novità:
 • Chiedi mostra cosa sta facendo in un unico blocco compatto, che puoi aprire per i dettagli, e legge le trascrizioni lunghe in modo più efficiente.
 • La traduzione dei riepiloghi mostra l'avanzamento e riprova quando il risultato è incompleto.
 • La scheda del lettore audio ora ha un pulsante di chiusura.
+• Un aspetto più coerente in tutte le schermate, con indicatori di stato più leggibili in modalità scura.
+• La schermata di blocco non segnala più che una registrazione in corso potrebbe essersi interrotta.

@@ -10,3 +10,5 @@ Novedades:
 • Preguntar muestra lo que está haciendo en un único bloque compacto, que puedes abrir para ver los detalles, y lee las transcripciones largas de forma más eficiente.
 • La traducción de resúmenes muestra el progreso y vuelve a intentarlo cuando el resultado llega incompleto.
 • La tarjeta del reproductor de audio ya tiene un botón para cerrarla.
+• Un aspecto más uniforme en todas las pantallas, con indicadores de estado más fáciles de leer en modo oscuro.
+• La pantalla de bloqueo ya no indica que una grabación en curso puede haberse detenido.
