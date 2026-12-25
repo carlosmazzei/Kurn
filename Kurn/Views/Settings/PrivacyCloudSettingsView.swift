@@ -326,7 +326,7 @@ enum PrivacyCloudCopy {
         if settings.pipeline.transcriptionEngine == .whisperAPI, settings.transcriptionProvider.id == provider.id {
             names.append(text("feature.transcription"))
         }
-        if settings.activeCloudLiveModel != nil, settings.cloudLiveProvider?.id == provider.id {
+        if settings.activeCloudLiveModel != nil, settings.allowedCloudLiveProvider?.id == provider.id {
             names.append(text("feature.live"))
         }
         if settings.aiProvider.id == provider.id {

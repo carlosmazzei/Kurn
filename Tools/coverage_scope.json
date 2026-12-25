@@ -26,7 +26,7 @@
     },
     {
       "pattern": "Kurn/Services/Transcription/LiveTranscriptionSocket.swift",
-      "reason": "Adapter: wraps URLSessionWebSocketTask, which needs a live server. The address, headers and network policy are built in CloudLiveTranscription, and connecting, resending and giving up live in ScribeLiveEngine over the LiveTranscriptionSocket protocol (all tested).",
+      "reason": "Adapter: wraps URLSessionWebSocketTask, which needs a live server. The address, headers and network policy are built in CloudLiveTranscription, and connecting, resending and giving up live in CloudLiveTranscriber over the LiveTranscriptionSocket protocol (all tested).",
       "maxLines": 62
     },
     {

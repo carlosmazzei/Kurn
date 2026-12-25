@@ -2422,17 +2422,26 @@ thread creates no per-buffer task. Preview remains best-effort, not a measured
 latency guarantee. Unified drains consumed token timings: saved times come from
 the timeline below, not from tokens.
 
-**A cloud provider can transcribe live too** (`ScribeLiveEngine`, ElevenLabs Scribe over a WebSocket; `CloudLiveModel`,
-`LiveTranscriptionEngine`). It is chosen in the same picker, and choosing it is a permission of its own, for one
-destination (`capture.cloudLiveDestination`), apart from the upload of finished recordings: `AppSettings.activeCloudLiveModel`
-is nil without the permission or the key, revoking audio in Privacy & Cloud or losing the key turns live transcription
-off, and the recorder names the provider while audio leaves the device. KurnProviders' `ScribeRealtimeSession` decides
-what to send, commit, hold and show: commits are the client's (`manual`), in a pause after 15 s and at 45 s at most, so
-the audio a committed text covers is always known and only unconfirmed audio is sent again on a new connection. The
-engine conforms to FluidAudio's `StreamingAsrManager`, so the service, the timeline and the coverage rule are shared. A
-drop never touches the recording; a permanent refusal, 12 failures without text or five minutes of held audio end the
-live text (`LiveTranscriptionStopped`), and then nothing is saved. The wire shape was read from the vendor's own SDK
-(2.86.0); it has not been run against the service in CI.
+**The service drives a `LiveTranscriber`**, never an engine: `FluidAudioLiveTranscriber` adapts FluidAudio's
+`StreamingAsrManager`s and `CloudLiveTranscriber` any cloud provider. `LiveTranscriptionSource` (on-device model or
+`CloudLiveTranscription`) is the one place that builds one. The queue, the timeline, the coverage rule and saving are the
+service's, the same for all.
+
+**A cloud provider can transcribe live too**, over a WebSocket. What differs between providers is a `LiveSpeechWire`
+(KurnProviders: address, headers, sample rate, messages, events, commit limits); `LiveSpeechSession` decides what to send,
+commit, hold and show, and `CloudLiveTranscriber` connects, resends and gives up. Commits are the client's, in a pause
+after 15 s and at 45 s at most, so the audio a settled text covers is always known and only unconfirmed audio is sent
+again on a new connection. A drop never touches the recording; a permanent refusal, 12 failures without text or five
+minutes of held audio end the live text (`LiveTranscriptionStopped`), and then nothing is saved. **To add a provider:**
+a wire type with its tests, its models in `CloudLiveModel` and `CloudLiveModel.wire(language:)`, and
+`AIProvider.liveTranscriptionModels` (through `CompatibleVendor` for one behind the OpenAI shape); settings, permission,
+recorder and transcriber need no change. ElevenLabs Scribe (`ScribeLiveWire`) is the only one so far; its wire shape was
+read from the vendor's SDK (2.86.0) and has not been run against the service in CI.
+
+Choosing a cloud model is a permission of its own, for one destination (`capture.cloudLiveDestination`), apart from the
+upload of finished recordings: `AppSettings.activeCloudLiveModel` is nil without the permission or the key, revoking audio
+in Privacy & Cloud or losing the key turns live transcription off, and the recorder names the provider while audio leaves
+the device.
 
 **The live text becomes the first transcript.** `RecorderViewModel.stopAndSave` calls
 `finishLiveTranscription` only for a recording that was kept: under its own background window it waits

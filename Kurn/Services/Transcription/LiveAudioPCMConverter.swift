@@ -2,20 +2,21 @@
 //  LiveAudioPCMConverter.swift
 //  Kurn
 //
-//  Turns the recorder's buffers into the 16 kHz mono 16-bit samples a cloud live
-//  transcription is sent. One instance per recording: the resampler carries
+//  Turns the recorder's buffers into the mono 16-bit samples a cloud live
+//  transcription is sent, at the rate its provider takes. One instance per recording: the resampler carries
 //  state from one buffer to the next.
 //
 
 import AVFoundation
 import KurnCore
-import KurnProviders
 
 final class LiveAudioPCMConverter {
     private var converter: AVAudioConverter?
-    private let output = AVAudioFormat(
-        commonFormat: .pcmFormatInt16, sampleRate: Double(ScribeRealtime.sampleRate), channels: 1, interleaved: true
-    )
+    private let output: AVAudioFormat?
+
+    init(sampleRate: Int) {
+        output = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: Double(sampleRate), channels: 1, interleaved: true)
+    }
 
     func samples(from buffer: AVAudioPCMBuffer) throws -> Data {
         guard let output else { throw Self.failure }

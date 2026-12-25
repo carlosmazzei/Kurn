@@ -12,27 +12,28 @@ import SwiftUI
 struct LiveTranscriptionModelControls: View {
     @Environment(AppSettings.self) private var settings
     @Environment(ModelDownloadController.self) private var downloads
-    @State private var pendingCloudModel: CloudLiveModel?
+    @State private var pending: PendingPermission?
+
+    private struct PendingPermission: Equatable {
+        let provider: AIProvider
+        let model: CloudLiveModel
+    }
 
     var body: some View {
         modelPicker
-        if let provider = settings.cloudLiveProvider {
-            if settings.activeCloudLiveModel != nil {
-                footnote(String(
-                    format: NSLocalizedString("settings.live_cloud.footer", comment: "Audio is sent to the provider while recording"),
-                    provider.displayName
-                ))
-            } else {
-                onDeviceDetails
-                if !settings.credentials.isUsable(provider) {
-                    footnote(String(
-                        format: NSLocalizedString("settings.live_cloud.needs_key", comment: "Cloud live transcription needs a provider key"),
-                        provider.displayName
-                    ))
-                }
-            }
+        if settings.activeCloudLiveModel != nil, let provider = settings.allowedCloudLiveProvider {
+            footnote(String(
+                format: NSLocalizedString("settings.live_cloud.footer", comment: "Audio is sent to the provider while recording"),
+                provider.displayName
+            ))
         } else {
             onDeviceDetails
+            if settings.usableCloudLiveProviders.isEmpty, !settings.cloudLiveProviders.isEmpty {
+                footnote(String(
+                    format: NSLocalizedString("settings.live_cloud.needs_key", comment: "Cloud live transcription needs a provider key"),
+                    settings.cloudLiveProviders.map(\.displayName).formatted(.list(type: .or))
+                ))
+            }
         }
     }
 
@@ -50,8 +51,8 @@ struct LiveTranscriptionModelControls: View {
                         isDownloading: downloads.isDownloading
                     ))
             }
-            if let provider = settings.cloudLiveProvider, settings.credentials.isUsable(provider) {
-                ForEach(CloudLiveModel.allCases) { model in
+            ForEach(settings.usableCloudLiveProviders) { provider in
+                ForEach(provider.liveTranscriptionModels) { model in
                     Text(verbatim: String(
                         format: NSLocalizedString("settings.live_cloud.option", comment: "Name of a cloud live model"),
                         model.displayName
@@ -63,17 +64,15 @@ struct LiveTranscriptionModelControls: View {
         .accessibilityIdentifier("settings.fluid_audio.live_model")
         .disabled(downloads.isDownloading)
         .kurnDialog(
-            isPresented: Binding(get: { pendingCloudModel != nil }, set: { if !$0 { pendingCloudModel = nil } }),
+            isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
             iconSystemName: "icloud.and.arrow.up.fill",
             iconTint: Theme.info,
             title: NSLocalizedString("settings.live_cloud.title", comment: "Send audio while recording"),
             message: consentMessage,
             primaryTitle: NSLocalizedString("settings.live_cloud.allow", comment: "Allow sending audio while recording"),
             primaryAction: {
-                if let model = pendingCloudModel, let provider = settings.cloudLiveProvider {
-                    settings.allowCloudLive(model, provider: provider)
-                }
-                pendingCloudModel = nil
+                if let pending { settings.allowCloudLive(pending.model, provider: pending.provider) }
+                pending = nil
             },
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
         )
@@ -101,7 +100,7 @@ struct LiveTranscriptionModelControls: View {
     }
 
     private var consentMessage: String {
-        let provider = settings.cloudLiveProvider
+        let provider = pending?.provider
         let host = URLComponents(string: provider?.baseURLString ?? "")?.host ?? ""
         return String(
             format: NSLocalizedString("settings.live_cloud.message", comment: "Discloses sending audio while recording"),
@@ -115,10 +114,11 @@ struct LiveTranscriptionModelControls: View {
         case .onDevice(let model):
             downloads.selectFluidAudioLiveModel(model, settings: settings)
         case .cloud(let model):
-            if settings.activeCloudLiveModel != nil {
+            guard let provider = settings.usableCloudLiveProviders.first(where: { $0.liveTranscriptionModels.contains(model) }) else { return }
+            if settings.activeCloudLiveModel != nil, provider.id == settings.allowedCloudLiveProvider?.id {
                 settings.capture.cloudLiveModel = model
             } else {
-                pendingCloudModel = model
+                pending = PendingPermission(provider: provider, model: model)
             }
         }
     }

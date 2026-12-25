@@ -78,6 +78,15 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
     /// they're excluded from the transcription-provider picker.
     var supportsTranscription: Bool { kind == .openAICompatible || kind == .elevenLabs }
 
+    /// The models that transcribe a recording while it is made, over a connection
+    /// that stays open (`LiveSpeechWire`). Empty when the provider offers none.
+    var liveTranscriptionModels: [CloudLiveModel] {
+        switch kind {
+        case .elevenLabs: return [.scribeV2Realtime, .scribeV3Live]
+        case .openAICompatible, .anthropic, .googleGemini, .appleOnDevice: return []
+        }
+    }
+
     /// Whether this provider can generate summaries/chat replies. Every kind
     /// except `.elevenLabs` (transcription-only) supports this — the inverse
     /// of `supportsTranscription` for Anthropic/Gemini, and true alongside it

@@ -1,12 +1,11 @@
 //
-//  ScribeLiveEngineTests.swift
+//  CloudLiveTranscriberTests.swift
 //  KurnTests
 //
-//  The cloud live engine over a scripted socket: what it sends, that a dropped
+//  The cloud live transcriber over a scripted socket: what it sends, that a dropped
 //  connection neither loses nor repeats speech, and when it gives up.
 //
 
-#if canImport(FluidAudio)
 import AVFoundation
 import Foundation
 import KurnCore
@@ -15,8 +14,9 @@ import Synchronization
 import Testing
 @testable import Kurn
 
-struct ScribeLiveEngineTests {
-    private static let timing = ScribeLiveEngine.Timing(
+struct CloudLiveTranscriberTests {
+    private static let wire = ScribeLiveWire(model: .scribeV2Realtime, language: .english)
+    private static let timing = CloudLiveTranscriber.Timing(
         greeting: .seconds(30), settling: .seconds(30), firstRetry: .zero, longestRetry: .zero, catchUpSpeed: 100_000
     )
 
@@ -30,20 +30,18 @@ struct ScribeLiveEngineTests {
         return buffer
     }
 
-    private static func engine(_ server: ScriptedScribeServer) -> ScribeLiveEngine {
-        ScribeLiveEngine(displayName: "Scripted", timing: timing) { server.connect() }
+    private static func engine(_ server: ScriptedSpeechServer) -> CloudLiveTranscriber {
+        CloudLiveTranscriber(wire: wire, timing: timing) { server.connect() }
     }
 
     @Test func aRecordingIsSentAndItsTextReturned() async throws {
-        let server = ScriptedScribeServer(commits: ["Good morning."])
+        let server = ScriptedSpeechServer(commits: ["Good morning."])
         let engine = Self.engine(server)
-        try await engine.loadModels()
+        try await engine.connect()
         for _ in 0..<4 {
-            try await engine.appendAudio(Self.buffer())
-            try await engine.processBufferedAudio()
+            try await engine.transcribe(Self.buffer())
         }
         #expect(try await engine.finish() == "Good morning.")
-        await engine.cleanup()
 
         // Four seconds resampled to 16 kHz, plus the closing silence.
         #expect(abs(server.receivedDuration(connection: 1) - 4.5) < 0.1)
@@ -51,78 +49,73 @@ struct ScribeLiveEngineTests {
     }
 
     @Test func aDroppedConnectionIsContinuedWithTheHeldAudio() async throws {
-        let server = ScriptedScribeServer(commits: ["Everything."])
+        let server = ScriptedSpeechServer(commits: ["Everything."])
         let engine = Self.engine(server)
-        try await engine.loadModels()
-        try await engine.appendAudio(Self.buffer(seconds: 3))
-        try await engine.processBufferedAudio()
+        try await engine.connect()
+        try await engine.transcribe(Self.buffer(seconds: 3))
         server.dropConnection()
-        try await engine.appendAudio(Self.buffer(seconds: 2))
-        try await engine.processBufferedAudio()
+        try await engine.transcribe(Self.buffer(seconds: 2))
 
         #expect(try await engine.finish() == "Everything.")
-        await engine.cleanup()
 
         #expect(server.connectionCount == 2)
         #expect(abs(server.receivedDuration(connection: 2) - 5.5) < 0.1)
     }
 
     @Test func partialTextReachesTheCallback() async throws {
-        let server = ScriptedScribeServer(commits: ["Hello there."], partial: "Hello")
+        let server = ScriptedSpeechServer(commits: ["Hello there."], partial: "Hello")
         let engine = Self.engine(server)
         let box = TextLog()
-        await engine.setPartialTranscriptCallback { box.append($0) }
-        try await engine.loadModels()
-        try await engine.appendAudio(Self.buffer())
-        try await engine.processBufferedAudio()
+        await engine.onText { box.append($0) }
+        try await engine.connect()
+        try await engine.transcribe(Self.buffer())
         _ = try await engine.finish()
         #expect(box.texts.contains("Hello"))
         #expect(box.texts.last == "Hello there.")
-        #expect(await engine.getPartialTranscript() == "Hello there.")
-        await engine.cleanup()
     }
 
     @Test func aRefusedKeyStopsWithoutRetrying() async throws {
-        let server = ScriptedScribeServer(commits: [], greeting: #"{"message_type":"auth_error","error":"no"}"#)
+        let server = ScriptedSpeechServer(commits: [], greeting: #"{"message_type":"auth_error","error":"no"}"#)
         let engine = Self.engine(server)
-        await #expect(throws: LiveTranscriptionStopped.self) { try await engine.loadModels() }
-        await #expect(throws: LiveTranscriptionStopped.self) { try await engine.appendAudio(Self.buffer()) }
+        await #expect(throws: LiveTranscriptionStopped.self) { try await engine.connect() }
+        await #expect(throws: LiveTranscriptionStopped.self) { try await engine.transcribe(Self.buffer()) }
         await #expect(throws: LiveTranscriptionStopped.self) { try await engine.finish() }
         #expect(server.connectionCount == 1)
     }
 
     @Test func aServerThatStaysAwayIsGivenUp() async throws {
-        let server = ScriptedScribeServer(commits: [])
+        let server = ScriptedSpeechServer(commits: [])
         let engine = Self.engine(server)
-        try await engine.loadModels()
+        try await engine.connect()
         server.goAway()
         await #expect(throws: LiveTranscriptionStopped.self) {
             for _ in 0..<40 {
-                try await engine.appendAudio(Self.buffer())
-                try await engine.processBufferedAudio()
+                try await engine.transcribe(Self.buffer())
             }
         }
-        #expect(server.connectionCount <= ScribeLiveEngine.maximumFailures + 1)
+        #expect(server.connectionCount <= CloudLiveTranscriber.maximumFailures + 1)
     }
 
     @Test func aServerThatNeverGreetsIsLeft() async throws {
-        let server = ScriptedScribeServer(commits: [], greeting: nil)
+        let server = ScriptedSpeechServer(commits: [], greeting: nil)
         var timing = Self.timing
         timing.greeting = .milliseconds(20)
-        let engine = ScribeLiveEngine(displayName: "Silent", timing: timing) { server.connect() }
-        await #expect(throws: (any Error).self) { try await engine.loadModels() }
+        let engine = CloudLiveTranscriber(wire: Self.wire, timing: timing) { server.connect() }
+        await #expect(throws: (any Error).self) { try await engine.connect() }
     }
 
-    @Test func resettingForgetsTheText() async throws {
-        let server = ScriptedScribeServer(commits: ["Old."])
-        let engine = Self.engine(server)
-        try await engine.loadModels()
-        try await engine.appendAudio(Self.buffer())
-        try await engine.processBufferedAudio()
-        _ = try await engine.finish()
-        await engine.reset()
-        #expect(await engine.getPartialTranscript().isEmpty)
-        await engine.cleanup()
+    @Test func anotherProvidersWireNeedsNothingElse() async throws {
+        let server = ScriptedSpeechServer(commits: ["Hello there."], greeting: "hello", partial: "Hello", reply: { "\($0):\($1)" })
+        let texts = TextLog()
+        let transcriber = CloudLiveTranscriber(wire: PlainWire(), timing: Self.timing) { server.connect() }
+        await transcriber.onText { texts.append($0) }
+        try await transcriber.connect()
+        try await transcriber.transcribe(Self.buffer())
+        #expect(try await transcriber.finish() == "Hello there.")
+        #expect(texts.texts.first?.hasPrefix("Hello") == true)
+        #expect(server.sentTexts.first == "configure")
+        // One second and the closing silence, at this provider's 8 kHz.
+        #expect(abs(server.receivedDuration(connection: 1) - 0.75) < 0.05)
     }
 
     @Test func theRequestCarriesTheKeyOnlyInItsHeader() throws {
@@ -144,7 +137,7 @@ struct ScribeLiveEngineTests {
 
     @MainActor
     @Test func theServiceKeepsTheCloudTextAndNamesItsEngine() async throws {
-        let server = ScriptedScribeServer(commits: ["Olá a todos."])
+        let server = ScriptedSpeechServer(commits: ["Olá a todos."])
         let service = Self.service(server)
         await service.start(language: .portuguese, cloud: Self.cloud)
         #expect(service.isActive)
@@ -156,7 +149,7 @@ struct ScribeLiveEngineTests {
 
     @MainActor
     @Test func theServiceSaysWhenTheProviderRefusesMidRecording() async throws {
-        let server = ScriptedScribeServer(commits: [])
+        let server = ScriptedSpeechServer(commits: [])
         let service = Self.service(server)
         await service.start(language: .english, cloud: Self.cloud)
         server.say(#"{"message_type":"quota_exceeded","error":"no"}"#)
@@ -172,7 +165,7 @@ struct ScribeLiveEngineTests {
 
     @MainActor
     @Test func discardingARecordingSendsNoClosingCommit() async throws {
-        let server = ScriptedScribeServer(commits: ["Never."])
+        let server = ScriptedSpeechServer(commits: ["Never."])
         let service = Self.service(server)
         await service.start(language: .english, cloud: Self.cloud)
         service.append(try Self.buffer())
@@ -186,12 +179,37 @@ struct ScribeLiveEngineTests {
     )
 
     @MainActor
-    private static func service(_ server: ScriptedScribeServer) -> LiveTranscriptionService {
-        LiveTranscriptionService(cloudEngineFactory: { _, _ in
+    private static func service(_ server: ScriptedSpeechServer) -> LiveTranscriptionService {
+        LiveTranscriptionService(makeTranscriber: { _, _ in
             let engine = engine(server)
-            try await engine.loadModels()
+            try await engine.connect()
             return engine
         })
+    }
+}
+
+/// A made-up provider: plain text messages, a session to configure, text sent in
+/// pieces and another sample rate.
+private struct PlainWire: LiveSpeechWire {
+    let path = "live"
+    let sampleRate = 8_000
+
+    func headers(apiKey: String) -> [String: String] { ["Authorization": "Bearer \(apiKey)"] }
+    func opening() -> [String] { ["configure"] }
+
+    func encode(_ message: LiveSpeechMessage) throws -> [String] {
+        let body: [String: Any] = ["audio_base_64": message.audio.base64EncodedString(), "commit": message.commit]
+        return [String(bytes: try JSONSerialization.data(withJSONObject: body), encoding: .utf8) ?? ""]
+    }
+
+    func event(from message: String) -> LiveSpeechEvent {
+        if message == "hello" { return .started }
+        let parts = message.split(separator: ":", maxSplits: 1).map(String.init)
+        switch parts.first {
+        case "partial_transcript": return .addition(parts.last ?? "")
+        case "committed_transcript": return .committed(parts.last ?? "")
+        default: return .other
+        }
     }
 }
 
@@ -202,28 +220,32 @@ private final class TextLog: Sendable {
 }
 
 /// Answers each commit with the next scripted text, across connections.
-private final class ScriptedScribeServer: Sendable {
+private final class ScriptedSpeechServer: Sendable {
     private struct State {
         var commits: [String]
-        var sockets: [ScriptedScribeSocket] = []
+        var sockets: [ScriptedSpeechSocket] = []
         var isAway = false
     }
 
     private let state: Mutex<State>
     private let greeting: String?
     private let partial: String?
+    private let reply: @Sendable (String, String) -> String
 
     init(
         commits: [String],
         greeting: String? = #"{"message_type":"session_started","session_id":"s","config":{}}"#,
-        partial: String? = nil
+        partial: String? = nil,
+        reply: @escaping @Sendable (String, String) -> String = { #"{"message_type":"\#($0)","text":"\#($1)"}"# }
     ) {
         state = Mutex(State(commits: commits))
         self.greeting = greeting
         self.partial = partial
+        self.reply = reply
     }
 
     var connectionCount: Int { state.withLock { $0.sockets.count } }
+    var sentTexts: [String] { state.withLock { $0.sockets }.flatMap(\.texts) }
     var receivedCommit: Bool { state.withLock { $0.sockets }.contains { $0.messages.contains(where: \.commit) } }
 
     func receivedDuration(connection: Int) -> TimeInterval {
@@ -231,8 +253,8 @@ private final class ScriptedScribeServer: Sendable {
         return Double(socket.messages.reduce(0) { $0 + $1.byteCount }) / 32_000
     }
 
-    func connect() -> ScriptedScribeSocket {
-        let socket = ScriptedScribeSocket(server: self)
+    func connect() -> ScriptedSpeechSocket {
+        let socket = ScriptedSpeechSocket(server: self)
         let isAway = state.withLock { state in
             state.sockets.append(socket)
             return state.isAway
@@ -249,15 +271,15 @@ private final class ScriptedScribeServer: Sendable {
         dropConnection()
     }
 
-    fileprivate func received(_ message: ScriptedScribeSocket.Message, on socket: ScriptedScribeSocket) {
-        if let partial, !message.commit { socket.deliver(#"{"message_type":"partial_transcript","text":"\#(partial)"}"#) }
+    fileprivate func received(_ message: ScriptedSpeechSocket.Message, on socket: ScriptedSpeechSocket) {
+        if let partial, !message.commit { socket.deliver(reply("partial_transcript", partial)) }
         guard message.commit else { return }
         let text = state.withLock { $0.commits.isEmpty ? "" : $0.commits.removeFirst() }
-        socket.deliver(#"{"message_type":"committed_transcript","text":"\#(text)"}"#)
+        socket.deliver(reply("committed_transcript", text))
     }
 }
 
-private final class ScriptedScribeSocket: LiveTranscriptionSocket {
+private final class ScriptedSpeechSocket: LiveTranscriptionSocket {
     struct Message: Sendable {
         let byteCount: Int
         let commit: Bool
@@ -266,24 +288,27 @@ private final class ScriptedScribeSocket: LiveTranscriptionSocket {
     private struct Closed: Error {}
     private struct State {
         var messages: [Message] = []
+        var texts: [String] = []
         var inbox: [String] = []
         var waiter: CheckedContinuation<String, any Error>?
         var isClosed = false
     }
 
     private let state = Mutex(State())
-    private let server: ScriptedScribeServer
+    private let server: ScriptedSpeechServer
 
-    init(server: ScriptedScribeServer) { self.server = server }
+    init(server: ScriptedSpeechServer) { self.server = server }
 
     var messages: [Message] { state.withLock { $0.messages } }
+    var texts: [String] { state.withLock { $0.texts } }
 
     func open() {}
 
     func send(_ text: String) async throws {
-        let body = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any]
-        let audio = Data(base64Encoded: body?["audio_base_64"] as? String ?? "") ?? Data()
-        let message = Message(byteCount: audio.count, commit: body?["commit"] as? Bool ?? false)
+        state.withLock { $0.texts.append(text) }
+        guard let body = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else { return }
+        let audio = Data(base64Encoded: body["audio_base_64"] as? String ?? "") ?? Data()
+        let message = Message(byteCount: audio.count, commit: body["commit"] as? Bool ?? false)
         let isClosed = state.withLock { state in
             if !state.isClosed { state.messages.append(message) }
             return state.isClosed
@@ -323,4 +348,3 @@ private final class ScriptedScribeSocket: LiveTranscriptionSocket {
         waiter?.resume(throwing: Closed())
     }
 }
-#endif

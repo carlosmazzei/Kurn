@@ -67,6 +67,14 @@ struct AppSettingsCloudLiveTests {
         #expect(settings.activeCloudLiveModel == .scribeV2Realtime)
     }
 
+    @Test func onlyProvidersWithLiveModelsAreOffered() {
+        let settings = makeSettings()
+        #expect(settings.cloudLiveProviders.map(\.id) == [AIProvider.elevenLabs.id])
+        #expect(settings.usableCloudLiveProviders.map(\.id) == [AIProvider.elevenLabs.id])
+        #expect(settings.allowedCloudLiveProvider == nil)
+        #expect(makeSettings(key: "").usableCloudLiveProviders.isEmpty)
+    }
+
     @Test func removingTheKeyTurnsItOff() {
         let settings = makeSettings()
         settings.allowCloudLive(.scribeV2Realtime, provider: .elevenLabs)

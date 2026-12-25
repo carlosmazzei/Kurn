@@ -12,15 +12,20 @@ import Foundation
 import KurnCore
 
 extension AppSettings {
-    /// The provider that offers live transcription, whether or not it has a key.
-    var cloudLiveProvider: AIProvider? { providers.first { $0.kind == .elevenLabs } }
+    /// Every provider that offers live transcription, with or without a key.
+    var cloudLiveProviders: [AIProvider] { providers.filter { !$0.liveTranscriptionModels.isEmpty } }
+
+    /// The ones that can be chosen now.
+    var usableCloudLiveProviders: [AIProvider] { cloudLiveProviders.filter { credentials.isUsable($0) } }
+
+    /// The provider allowed to receive the audio of recordings while they are made.
+    var allowedCloudLiveProvider: AIProvider? {
+        usableCloudLiveProviders.first { cloudConsentDestination(for: $0) == capture.cloudLiveDestination }
+    }
 
     /// The cloud model that will transcribe the next recording live, if any.
     var activeCloudLiveModel: CloudLiveModel? {
-        guard let model = capture.cloudLiveModel, let provider = cloudLiveProvider,
-              capture.cloudLiveDestination == cloudConsentDestination(for: provider),
-              credentials.isUsable(provider) else { return nil }
-        return model
+        capture.cloudLiveModel.flatMap { allowedCloudLiveProvider?.liveTranscriptionModels.contains($0) == true ? $0 : nil }
     }
 
     var liveTranscriptionEngine: LiveTranscriptionEngine {
@@ -28,7 +33,7 @@ extension AppSettings {
     }
 
     var cloudLiveTranscription: CloudLiveTranscription? {
-        guard let model = activeCloudLiveModel, let provider = cloudLiveProvider else { return nil }
+        guard let model = activeCloudLiveModel, let provider = allowedCloudLiveProvider else { return nil }
         return CloudLiveTranscription(provider: provider, model: model, transferPolicy: pipeline.largeTransferPolicy)
     }
 

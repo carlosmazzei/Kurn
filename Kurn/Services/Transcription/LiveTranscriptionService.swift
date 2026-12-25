@@ -2,12 +2,8 @@
 //  LiveTranscriptionService.swift
 //  Kurn
 //
-//  Opt-in live transcription shown while recording: FluidAudio's streaming ASR on
-//  the device, or a cloud provider (`ScribeLiveEngine`) when one was chosen and
-//  allowed. The on-device model is picked from the meeting language: English uses the
-//  lightweight English-only Parakeet EOU; every other language (and auto-detect)
-//  uses the multilingual streaming model so e.g. Portuguese is transcribed
-//  correctly. `finish` hands back the whole text with approximate times, which
+//  Opt-in live transcription shown while recording, by whichever `LiveTranscriber`
+//  the settings chose: a model on the device or a cloud provider. `finish` hands back the whole text with approximate times, which
 //  the recorder saves as the recording's first transcript when the live pass
 //  heard all of it; TranscriptionService can replace it at any time.
 //
@@ -18,37 +14,25 @@ import KurnCore
 import Observation
 import Synchronization
 
-#if canImport(FluidAudio)
-import FluidAudio
-
 @MainActor
 @Observable
 final class LiveTranscriptionService {
-    typealias EngineFactory = @MainActor @Sendable (MeetingLanguage, FluidAudioLiveModel) async throws -> any StreamingAsrManager
-    typealias CloudEngineFactory = @MainActor @Sendable (MeetingLanguage, CloudLiveTranscription) async throws -> any StreamingAsrManager
+    typealias TranscriberFactory = @MainActor @Sendable (LiveTranscriptionSource, MeetingLanguage) async throws -> any LiveTranscriber
 
     private(set) var partialText = ""
     private(set) var isActive = false
     private(set) var isLoading = false
     private(set) var isUnavailable = false
 
-    private var engine: (any StreamingAsrManager)?
-    private let isUnifiedInstalled: () -> Bool
-    private let engineFactory: EngineFactory
-    private let cloudEngineFactory: CloudEngineFactory
+    private var transcriber: (any LiveTranscriber)?
+    private let makeTranscriber: TranscriberFactory
     @ObservationIgnored private var pumpTask: Task<Void, Never>?
     @ObservationIgnored private var recorder: LiveTranscriptRecorder?
     @ObservationIgnored private var language: MeetingLanguage = .autoDetect
-    @ObservationIgnored private var engineKind: LiveTranscriptionEngine = .onDevice(.default)
+    @ObservationIgnored private var engine: LiveTranscriptionEngine = .onDevice(.default)
 
-    init(
-        isUnifiedInstalled: @escaping () -> Bool = { FluidAudioASRModelRuntime.isUnifiedStreamingInstalled },
-        engineFactory: @escaping EngineFactory = LiveTranscriptionService.makeEngine,
-        cloudEngineFactory: @escaping CloudEngineFactory = LiveTranscriptionService.makeCloudEngine
-    ) {
-        self.isUnifiedInstalled = isUnifiedInstalled
-        self.engineFactory = engineFactory
-        self.cloudEngineFactory = cloudEngineFactory
+    init(makeTranscriber: @escaping TranscriberFactory = { try await $0.makeTranscriber(language: $1) }) {
+        self.makeTranscriber = makeTranscriber
     }
 
     deinit {
@@ -75,52 +59,44 @@ final class LiveTranscriptionService {
         model: FluidAudioLiveModel = .default,
         cloud: CloudLiveTranscription? = nil
     ) async {
-        guard engine == nil, !isLoading else { return }
+        guard transcriber == nil, !isLoading else { return }
         guard modelsConsented || cloud != nil else {
             isUnavailable = true
             return
         }
-        if cloud == nil && model == .nemotronUnified && (!model.supports(language) || !isUnifiedInstalled()) {
-            isUnavailable = true
-            return
-        }
+        let source = cloud.map(LiveTranscriptionSource.cloud) ?? .onDevice(model)
         let session = audioQueue.begin()
         audioQueue.activate(session)
         let recorder = LiveTranscriptRecorder()
         self.recorder = recorder
         self.language = language
-        engineKind = cloud.map { .cloud($0.model) } ?? .onDevice(model)
+        engine = source.engine
         isLoading = true
         isUnavailable = false
         partialText = ""
         defer { if audioQueue.isCurrent(session) { isLoading = false } }
-        let candidate: any StreamingAsrManager
-        AppLog.transcription.atInfo.info("LiveTranscriptionService: loading streaming model for language=\(language.rawValue, privacy: .public)…")
+        let candidate: any LiveTranscriber
+        AppLog.transcription.atInfo.info("LiveTranscriptionService: starting engine=\(source.engine.id, privacy: .public) for language=\(language.rawValue, privacy: .public)…")
         do {
-            if let cloud {
-                candidate = try await cloudEngineFactory(language, cloud)
-            } else {
-                candidate = try await engineFactory(language, model)
-            }
+            candidate = try await makeTranscriber(source, language)
         } catch {
             guard audioQueue.isCurrent(session) else { return }
             let code = (error as? LiveTranscriptionStopped)?.code ?? error.publicLogCode
-            AppLog.transcription.atError.error("LiveTranscriptionService: model load failed code=\(code, privacy: .public)")
+            AppLog.transcription.atError.error("LiveTranscriptionService: start failed code=\(code, privacy: .public)")
             isUnavailable = true
             isLoading = false
             audioQueue.invalidate(session)
             return
         }
         guard audioQueue.isCurrent(session) else {
-            await candidate.cleanup()
+            await candidate.discard()
             return
         }
-        AppLog.transcription.atNotice.notice("LiveTranscriptionService: model loaded, activating live preview")
+        AppLog.transcription.atNotice.notice("LiveTranscriptionService: ready, activating live text")
         // Wire the callback BEFORE flipping `isActive`, so the very first
         // chunk processed after activation can update the UI. (Previously the
-        // callback was set after, racing with `processBufferedAudio` callers
-        // and occasionally dropping the first partial emission.)
-        await candidate.setPartialTranscriptCallback { [weak self] text in
+        // callback was set after, racing with the pump and occasionally dropping the first partial emission.)
+        await candidate.onText { [weak self] text in
             recorder.observe(text)
             Task { @MainActor in
                 guard let self, self.audioQueue.isCurrent(session), self.isActive else { return }
@@ -128,28 +104,12 @@ final class LiveTranscriptionService {
             }
         }
         guard audioQueue.isCurrent(session) else {
-            await candidate.cleanup()
+            await candidate.discard()
             return
         }
-        engine = candidate
+        transcriber = candidate
         isActive = true
-        startPump(engine: candidate, session: session, recorder: recorder)
-    }
-
-    static func makeEngine(language: MeetingLanguage, model: FluidAudioLiveModel) async throws -> any StreamingAsrManager {
-        if model == .nemotronUnified {
-            let unified = FluidAudioUnifiedStreamingManager(language: language)
-            try await unified.loadModels()
-            return unified
-        }
-        return try await FluidAudioAutomaticStreamingRuntime.load(language: language)
-    }
-
-    static func makeCloudEngine(language: MeetingLanguage, cloud: CloudLiveTranscription) async throws -> any StreamingAsrManager {
-        let request = try cloud.request(language: language)
-        let engine = ScribeLiveEngine(displayName: cloud.model.displayName) { URLSessionLiveSocket(request: request) }
-        try await engine.loadModels()
-        return engine
+        startPump(transcriber: candidate, session: session, recorder: recorder)
     }
 
     /// Called from the audio render thread via `AudioRecorderService.onAudioBuffer`.
@@ -172,7 +132,7 @@ final class LiveTranscriptionService {
     }
 
     private func startPump(
-        engine: any StreamingAsrManager,
+        transcriber: any LiveTranscriber,
         session: LiveAudioQueue.Token,
         recorder: LiveTranscriptRecorder
     ) {
@@ -182,7 +142,7 @@ final class LiveTranscriptionService {
                 guard queue.isCurrent(session), !Task.isCancelled else { return }
                 let duration = box.duration
                 recorder.willProcess(upTo: box.end)
-                if await self?.process(box.buffer, engine: engine, session: session) == true {
+                if await self?.process(box.buffer, transcriber: transcriber, session: session) == true {
                     recorder.didProcess(duration)
                 }
             }
@@ -194,32 +154,33 @@ final class LiveTranscriptionService {
     /// engine, no speech, a failure, a `stop` meanwhile, or audio of the
     /// `recorded` seconds that the live pass never heard.
     func finish(recorded: TimeInterval) async -> LiveTranscript? {
-        guard let engine, let recorder, let session = audioQueue.receivingToken else {
+        guard let transcriber, let recorder, let session = audioQueue.receivingToken else {
             await stop()
             return nil
         }
-        // From here this call owns the engine; `stop` only interrupts it.
-        self.engine = nil
+        // From here this call owns the transcriber; `stop` only interrupts it.
+        self.transcriber = nil
         let language = self.language
-        let engineKind = self.engineKind
+        let engine = self.engine
         audioQueue.close(session)
         await pumpTask?.value
         var transcript: LiveTranscript?
         if audioQueue.isCurrent(session) {
             do {
-                let text = try await engine.finish()
+                let text = try await transcriber.finish()
                 let processed = recorder.processed
                 let segments = recorder.segments(finalText: text, recorded: recorded)
                 if !LiveTranscriptTimeline.covers(processed: processed, recorded: recorded) {
                     AppLog.transcription.atNotice.notice("LiveTranscriptionService: transcript not kept, heard \(processed, privacy: .public)s of \(recorded, privacy: .public)s")
                 } else if !segments.isEmpty {
-                    transcript = LiveTranscript(segments: segments, language: language, engine: engineKind)
+                    transcript = LiveTranscript(segments: segments, language: language, engine: engine)
                 }
             } catch {
                 AppLog.transcription.atError.error("LiveTranscriptionService: transcript not kept, finish failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
             }
+        } else {
+            await transcriber.discard()
         }
-        await engine.cleanup()
         guard audioQueue.isCurrent(session) else { return nil }
         await stop()
         return transcript
@@ -229,8 +190,8 @@ final class LiveTranscriptionService {
         audioQueue.invalidate()
         received.withLock { $0 = 0 }
         recorder = nil
-        let engine = self.engine
-        self.engine = nil
+        let transcriber = self.transcriber
+        self.transcriber = nil
         let pump = pumpTask
         pumpTask = nil
         isActive = false
@@ -238,34 +199,21 @@ final class LiveTranscriptionService {
         partialText = ""
         pump?.cancel()
         await pump?.value
-        guard let engine else { return }
-        // Finishing a cloud engine would send and wait for text nobody keeps.
-        guard !(engine is ScribeLiveEngine) else {
-            await engine.cleanup()
-            return
-        }
-        do {
-            _ = try await engine.finish()
-        } catch {
-            AppLog.transcription.atError.error("LiveTranscriptionService: finish failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
-        }
-        await engine.cleanup()
+        await transcriber?.discard()
     }
 
     private func process(
         _ buffer: sending AVAudioPCMBuffer,
-        engine: any StreamingAsrManager,
+        transcriber: any LiveTranscriber,
         session: LiveAudioQueue.Token
     ) async -> Bool {
         guard audioQueue.isCurrent(session), isActive else { return false }
         do {
-            try await engine.appendAudio(buffer)
-            guard audioQueue.isCurrent(session) else { return false }
-            try await engine.processBufferedAudio()
+            try await transcriber.transcribe(buffer)
             return true
         } catch let stopped as LiveTranscriptionStopped {
             guard audioQueue.isCurrent(session) else { return false }
-            // The recorder ends the engine when the recording ends.
+            // The recorder ends the transcriber when the recording ends.
             AppLog.transcription.atError.error("LiveTranscriptionService: live text ended code=\(stopped.code, privacy: .public)")
             isUnavailable = true
             audioQueue.invalidate(session)
@@ -274,7 +222,7 @@ final class LiveTranscriptionService {
             // Best effort: drop the buffer and keep listening. It counts as
             // unheard, so too many of these keep the text from being saved.
             guard audioQueue.isCurrent(session) else { return false }
-            AppLog.transcription.atError.error("LiveTranscriptionService: append/process failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+            AppLog.transcription.atError.error("LiveTranscriptionService: transcribe failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
             return false
         }
     }
@@ -341,51 +289,3 @@ private final class LiveTranscriptRecorder: Sendable {
 /// Bounded session queue, safe to feed from the audio render thread
 /// (`append`) and drain from the `@MainActor` pump across model awaits.
 private typealias LiveAudioQueue = BoundedSessionQueue<UncheckedBufferBox>
-
-extension MeetingLanguage {
-    /// English uses the lighter English-only Parakeet EOU streaming model;
-    /// everything else — including auto-detect, so a Portuguese speaker who
-    /// leaves the meeting on "Auto" still gets sensible output — uses the
-    /// multilingual streaming model via `FluidAudioMultilingualStreamingManager`.
-    var usesEnglishOnlyStreamingModel: Bool {
-        self == .english
-    }
-}
-
-#else
-
-/// Built without the FluidAudio package linked: the preview stays unavailable
-/// until the package is added, but the recorder UI keeps working.
-@MainActor
-@Observable
-final class LiveTranscriptionService {
-    private(set) var partialText = ""
-    private(set) var isActive = false
-    private(set) var isLoading = false
-    private(set) var isUnavailable = false
-
-    var droppedAudioBufferCount: Int { 0 }
-    var queuedAudioDuration: TimeInterval { 0 }
-
-    func start(
-        language: MeetingLanguage,
-        modelsConsented: Bool = false,
-        policy: LargeTransferPolicy = .wifiOnly,
-        model: FluidAudioLiveModel = .default,
-        cloud: CloudLiveTranscription? = nil
-    ) async {
-        isUnavailable = true
-    }
-
-    nonisolated func append(_ buffer: AVAudioPCMBuffer) {}
-
-    func finish(recorded: TimeInterval) async -> LiveTranscript? { nil }
-
-    func stop() async {
-        isActive = false
-        isLoading = false
-        partialText = ""
-    }
-}
-
-#endif

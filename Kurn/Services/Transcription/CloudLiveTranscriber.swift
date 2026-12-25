@@ -1,22 +1,19 @@
 //
-//  ScribeLiveEngine.swift
+//  CloudLiveTranscriber.swift
 //  Kurn
 //
-//  Live transcription by ElevenLabs Scribe, in the shape of the on-device
-//  streaming engines so `LiveTranscriptionService` drives either. What to send,
-//  hold and show is `ScribeRealtimeSession`'s; this owns the connection: opening
-//  it, sending the held audio again on a new one after a drop, and giving up.
-//  A drop never reaches the recording, which goes on without it.
+//  Live transcription by a cloud provider, whichever it is: a `LiveSpeechWire` says
+//  how to speak to it and `LiveSpeechSession` what to send, hold and show. This owns
+//  the connection: opening it, sending the held audio again on a new one after a
+//  drop, and giving up. A drop never reaches the recording, which goes on without it.
 //
 
-#if canImport(FluidAudio)
 import AVFoundation
-import FluidAudio
 import Foundation
 import KurnCore
 import KurnProviders
 
-actor ScribeLiveEngine: StreamingAsrManager {
+actor CloudLiveTranscriber: LiveTranscriber {
     struct Timing: Sendable {
         var greeting: Duration = .seconds(15)
         /// How long the last text may take to arrive after the recording stops.
@@ -32,17 +29,17 @@ actor ScribeLiveEngine: StreamingAsrManager {
     static let maximumFailures = 12
     /// Unconfirmed audio kept for a new connection (about 10 MB).
     static let maximumHeldDuration: TimeInterval = 300
-    private static let messageBytes = ScribeRealtime.bytesPerSecond / 4
+    private static let messageDuration: TimeInterval = 0.25
 
-    let displayName: String
-
+    private let wire: any LiveSpeechWire
+    private let messageBytes: Int
     private let timing: Timing
     private let makeSocket: @Sendable () throws -> any LiveTranscriptionSocket
     private let clock = ContinuousClock()
-    private let converter = LiveAudioPCMConverter()
-    private var session = ScribeRealtimeSession()
+    private let converter: LiveAudioPCMConverter
+    private var session: LiveSpeechSession
     private var waiting = Data()
-    private var callback: (@Sendable (String) -> Void)?
+    private var textHandler: (@Sendable (String) -> Void)?
 
     private var socket: (any LiveTranscriptionSocket)?
     private var receiver: Task<Void, Never>?
@@ -56,37 +53,36 @@ actor ScribeLiveEngine: StreamingAsrManager {
     private var isClosed = false
 
     init(
-        displayName: String,
+        wire: any LiveSpeechWire,
         timing: Timing = Timing(),
         makeSocket: @escaping @Sendable () throws -> any LiveTranscriptionSocket
     ) {
-        self.displayName = displayName
+        self.wire = wire
+        messageBytes = Int(Double(wire.sampleRate) * Self.messageDuration) * 2
+        converter = LiveAudioPCMConverter(sampleRate: wire.sampleRate)
+        session = LiveSpeechSession(sampleRate: wire.sampleRate, limits: wire.limits)
         self.timing = timing
         self.makeSocket = makeSocket
         connectedAt = ContinuousClock().now
         nextAttempt = ContinuousClock().now
     }
 
-    /// Opens the first connection. One that cannot be opened now is reported
-    /// rather than retried: there is nothing to continue yet.
-    func loadModels() async throws {
-        try await connect()
+    func onText(_ handler: @escaping @Sendable (String) -> Void) {
+        textHandler = handler
     }
 
-    func appendAudio(_ buffer: AVAudioPCMBuffer) throws {
+    func transcribe(_ buffer: sending AVAudioPCMBuffer) async throws {
         if let stopped { throw stopped }
         waiting.append(try converter.samples(from: buffer))
-    }
-
-    func processBufferedAudio() async throws {
-        while waiting.count >= Self.messageBytes {
-            let audio = Data(waiting.prefix(Self.messageBytes))
-            waiting = Data(waiting.dropFirst(Self.messageBytes))
+        while waiting.count >= messageBytes {
+            let audio = Data(waiting.prefix(messageBytes))
+            waiting = Data(waiting.dropFirst(messageBytes))
             try await transmit(session.append(audio))
         }
     }
 
     func finish() async throws -> String {
+        defer { discard() }
         if let stopped { throw stopped }
         if !waiting.isEmpty {
             let rest = waiting
@@ -109,26 +105,17 @@ actor ScribeLiveEngine: StreamingAsrManager {
         return session.text
     }
 
-    func reset() {
-        session = ScribeRealtimeSession()
-        waiting = Data()
-    }
-
-    func cleanup() {
+    /// Unlike an on-device engine there is nothing to settle: what was not sent
+    /// is not sent.
+    func discard() {
         isClosed = true
         disconnect()
     }
 
-    func setPartialTranscriptCallback(_ callback: @escaping @Sendable (String) -> Void) {
-        self.callback = callback
-    }
-
-    func getPartialTranscript() -> String { session.text }
-
     // MARK: - Sending
 
     /// Sends one message, or leaves its audio to the next connection's replay.
-    private func transmit(_ message: ScribeRealtime.Message) async throws {
+    private func transmit(_ message: LiveSpeechMessage) async throws {
         if let stopped { throw stopped }
         guard session.heldDuration <= Self.maximumHeldDuration else {
             stop(code: "backlog")
@@ -142,12 +129,12 @@ actor ScribeLiveEngine: StreamingAsrManager {
         if let stopped { throw stopped }
     }
 
-    private func send(_ message: ScribeRealtime.Message, over socket: any LiveTranscriptionSocket, connection id: Int) async {
+    private func send(_ message: LiveSpeechMessage, over socket: any LiveTranscriptionSocket, connection id: Int) async {
         sentDuration += message.duration
         do {
             let ahead = sentDuration - (clock.now - connectedAt) / .seconds(1) * timing.catchUpSpeed
             if ahead > timing.catchUpSpeed { try await Task.sleep(for: .seconds(ahead / timing.catchUpSpeed - 1)) }
-            try await socket.send(message.encoded())
+            for text in try wire.encode(message) { try await socket.send(text) }
         } catch {
             dropped(id, code: error.publicLogCode)
         }
@@ -174,7 +161,9 @@ actor ScribeLiveEngine: StreamingAsrManager {
         return true
     }
 
-    private func connect() async throws {
+    /// Opens a connection. The first one that cannot be opened is reported rather
+    /// than retried: there is nothing to continue yet.
+    func connect() async throws {
         let socket = try makeSocket()
         connection += 1
         let id = connection
@@ -186,8 +175,10 @@ actor ScribeLiveEngine: StreamingAsrManager {
         defer { limit.cancel() }
         greeting: while true {
             do {
-                switch ScribeRealtime.Event(try await socket.receive()) {
-                case .started: break greeting
+                switch wire.event(from: try await socket.receive()) {
+                case .started:
+                    for text in try wire.opening() { try await socket.send(text) }
+                    break greeting
                 case .failed(let code, let isPermanent):
                     if isPermanent { stop(code: code) }
                     throw LiveTranscriptionStopped(code: code)
@@ -205,12 +196,12 @@ actor ScribeLiveEngine: StreamingAsrManager {
         self.socket = socket
         connectedAt = clock.now
         sentDuration = 0
-        AppLog.transcription.atNotice.notice("ScribeLiveEngine: connected attempt=\(id, privacy: .public)")
-        receiver = Task { [weak self] in
+        AppLog.transcription.atNotice.notice("CloudLiveTranscriber: connected attempt=\(id, privacy: .public)")
+        receiver = Task { [weak self, wire] in
             while !Task.isCancelled {
                 do {
                     let message = try await socket.receive()
-                    await self?.received(ScribeRealtime.Event(message), connection: id)
+                    await self?.received(wire.event(from: message), connection: id)
                 } catch {
                     await self?.dropped(id, code: error.publicLogCode)
                     return
@@ -219,7 +210,7 @@ actor ScribeLiveEngine: StreamingAsrManager {
         }
     }
 
-    private func received(_ event: ScribeRealtime.Event, connection id: Int) {
+    private func received(_ event: LiveSpeechEvent, connection id: Int) {
         guard id == connection, socket != nil else { return }
         if case .failed(let code, let isPermanent) = event {
             if isPermanent { stop(code: code) }
@@ -228,7 +219,7 @@ actor ScribeLiveEngine: StreamingAsrManager {
         }
         guard let text = session.receive(event) else { return }
         failures = 0
-        callback?(text)
+        textHandler?(text)
     }
 
     private func dropped(_ id: Int, code: String) {
@@ -240,7 +231,7 @@ actor ScribeLiveEngine: StreamingAsrManager {
 
     private func noteFailure(code: String) {
         failures += 1
-        AppLog.transcription.atError.error("ScribeLiveEngine: connection lost code=\(code, privacy: .public) failures=\(self.failures, privacy: .public), held=\(self.session.heldDuration, privacy: .public)s; recording continues")
+        AppLog.transcription.atError.error("CloudLiveTranscriber: connection lost code=\(code, privacy: .public) failures=\(self.failures, privacy: .public), held=\(self.session.heldDuration, privacy: .public)s; recording continues")
         guard failures < Self.maximumFailures else {
             stop(code: code)
             return
@@ -251,7 +242,7 @@ actor ScribeLiveEngine: StreamingAsrManager {
 
     private func stop(code: String) {
         guard stopped == nil else { return }
-        AppLog.transcription.atError.error("ScribeLiveEngine: stopped code=\(code, privacy: .public); recording continues without live text")
+        AppLog.transcription.atError.error("CloudLiveTranscriber: stopped code=\(code, privacy: .public); recording continues without live text")
         stopped = LiveTranscriptionStopped(code: code)
         disconnect()
     }
@@ -263,4 +254,3 @@ actor ScribeLiveEngine: StreamingAsrManager {
         socket = nil
     }
 }
-#endif
