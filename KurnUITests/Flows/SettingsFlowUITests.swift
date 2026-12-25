@@ -90,7 +90,7 @@ final class SettingsFlowUITests: FlowUITestCase {
         XCTAssertTrue(dialogTitle.waitForExistence(timeout: 5))
         XCTAssertEqual(dialogTitle.label, "Stop automatic sending?")
         let bulkMessage = app.staticTexts.matching(
-            NSPredicate(format: "label CONTAINS %@", "Cloud transcription")
+            NSPredicate(format: "label CONTAINS %@", "Cloud and live transcription")
         ).firstMatch
         XCTAssertTrue(bulkMessage.waitForExistence(timeout: 5))
         app.buttons["dialog.primary"].tap()
