@@ -83,6 +83,9 @@ class FlowUITestCase: XCTestCase {
         for _ in 0..<2 {
             element.tap()
             if waitUntil(element, "hittable == false", timeout: timeout) { return true }
+            // On a slow runner one check can outlast the wait, and the element may
+            // have left the hierarchy since: it is covered, not to be tapped again.
+            guard element.exists, element.isHittable else { return true }
         }
         return false
     }
