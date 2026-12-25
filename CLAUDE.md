@@ -5059,7 +5059,7 @@ toolbar would be the wrong control**:
 - **Knowledge screens share one look** (`Views/Knowledge/KnowledgeStyle.swift`), taken from the screens before
   them: content on `Theme.background` with 20-point insets; section titles as
   `KnowledgeSectionLabel` (the meeting tabs' uppercase, tracked `caption2Emphasized` label in the
-  tertiary colour); content in `knowledgeCard()` (`kurnCard` with 16-point corners); tappable rows
+  tertiary colour); content in `kurnCard()`; tappable rows
   as `KnowledgeLinkCard` (an accent `KnowledgeIconWell`, primary text, secondary detail and a
   chevron, like `DocumentsListView`); quotes as `KnowledgeQuote`; and secondary actions as
   `KnowledgeChipButton` (the summary tab's grey `Theme.fill` capsule). No action is a bare tinted
@@ -5162,8 +5162,8 @@ enforced by lint and by a CI audit test, not just convention:
   chevrons, dashed borders) and `Theme.indicator` stays at `textTertiary`. `Theme.accent`, `success`, `info` and
   `warning` have light-mode variants that reach 4.5:1 for text and 3:1 for glyphs; views route status colours through
   them rather than `.green`/`.red`/`.orange`. The shared components in `DesignComponents.swift` read the display
-  settings once so a screen need not: Reduce Transparency swaps `RecordingMiniBar` and `.kurnComposerSurface` to the
-  opaque `Theme.surface`; Increase Contrast (`colorSchemeContrast`) strengthens strokes on `kurnCard`, `StatusBadge`,
+  settings once so a screen need not: Reduce Transparency and Increase Contrast swap `RecordingMiniBar`, `AskBar` and
+  `.kurnComposerSurface` to the opaque `Theme.surface`; Increase Contrast (`colorSchemeContrast`) strengthens strokes on `kurnCard`, `StatusBadge`,
   `FilterChip`, `KnowledgeChipLabel`, the mini bar and the composer; Differentiate Without Color gives `StatusBadge` a
   symbol instead of a colour-only dot; Button Shapes outlines `FilterChip` and `KnowledgeChipLabel` in a capsule.
   `.accessibilityIgnoresInvertColors(true)` is on meeting photos, the photo viewer, the camera thumbnail and speaker

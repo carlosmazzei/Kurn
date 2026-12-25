@@ -159,7 +159,7 @@ struct KnowledgeReviewInboxView: View {
     }
 
     private var emptyCard: some View {
-        Text(KnowledgeReviewCopy.text("none")).font(Theme.subheadline).foregroundStyle(Theme.textSecondary).knowledgeCard()
+        Text(KnowledgeReviewCopy.text("none")).font(Theme.subheadline).foregroundStyle(Theme.textSecondary).kurnCard()
     }
 
     private func warningCard(_ warning: KnowledgeReviewRead.Warning) -> some View {
@@ -190,7 +190,7 @@ struct KnowledgeReviewInboxView: View {
             }
         }
         .tint(Theme.textSecondary)
-        .knowledgeCard()
+        .kurnCard()
     }
 
     private func mergeCard(_ merge: KnowledgeReviewRead.Merge, allowsMutation: Bool) -> some View {
@@ -214,7 +214,7 @@ struct KnowledgeReviewInboxView: View {
                     .accessibilityIdentifier("knowledge.review.undo")
             }
         }
-        .knowledgeCard()
+        .kurnCard()
     }
 
     private func candidateLink(_ candidate: KnowledgeReviewRead.Candidate) -> some View {

@@ -173,7 +173,7 @@ struct KnowledgeTimelineView: View {
                 row(entry)
             }
         }
-        .knowledgeCard()
+        .kurnCard()
     }
 
     @ViewBuilder

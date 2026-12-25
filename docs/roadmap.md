@@ -548,11 +548,17 @@ to each touched screen. Introduce the static checks above incrementally as the s
 measured paths. Remove redundant actions only when the remaining route is discoverable. Finish U2b component
 consolidation, run the display settings matrix and refresh the store screenshots after the layouts settle.
 
+**PR 13 display pass (2026-12-25).** The two Knowledge card styles are one. The display settings matrix (list,
+transcript and Ask on an iPhone simulator) found transcript text running through the floating Ask bar under Increase
+Contrast; the Ask bar, the composer and the recording mini bar are now opaque there. The mini bar was not captured,
+Smart Invert did not show in captures and Reduce Motion needs a device. U2b still lacks the spacing and motion tokens
+and the copy and delete feedback.
+
 **PR 13 progress (2026-12-24).** Saved filters, bulk selection and both export paths were walked on an iPhone
 simulator. Sharing one meeting hid the format below the fold, with the action bar over the list: it now opens at
 full height with the same one-row format menu as the bulk export, at the top. Both exports remember the last format. The
-"Smart folder saved" notice no longer touches the first day header. Still open: saving a Smart Folder closes Filters
-without applying them to the list, U2b component consolidation, the display settings matrix and the store screenshots.
+"Smart folder saved" notice no longer touches the first day header, and saving a Smart Folder now applies its rules to
+the list. Still open: U2b component consolidation, the display settings matrix and the store screenshots.
 
 **PR 14 · Release evidence (U5, OF3).** Repeat the same tasks with 5–8 participants and report counts alongside
 percentages. The proposed target is at least 80% unassisted completion per main task and one fewer tap or screen
