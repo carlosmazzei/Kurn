@@ -52,15 +52,15 @@ struct FluidAudioASRSettingsControls: View {
             action: { downloads.selectFluidAudioASRModel(settings.pipeline.fluidAudioASRModel, settings: settings) }
         )
         Text(NSLocalizedString("settings.fluid_audio.asr_english_only", comment: ""))
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            .font(Theme.footnote)
+            .foregroundStyle(Theme.textSecondary)
         Text(NSLocalizedString("settings.fluid_audio.asr_language_footer", comment: ""))
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            .font(Theme.footnote)
+            .foregroundStyle(Theme.textSecondary)
         if !settings.pipeline.fluidAudioASRModel.supports(settings.defaultLanguage) {
             Text(NSLocalizedString("settings.fluid_audio.asr_language_unavailable", comment: ""))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(Theme.footnote)
+                .foregroundStyle(Theme.textSecondary)
         }
     }
 }
@@ -104,12 +104,12 @@ struct FluidAudioDiarizationSettingsControls: View {
             .accessibilityIdentifier("settings.fluid_audio.segmentation_batch")
             .disabled(downloads.isDownloading)
             Text(NSLocalizedString("settings.fluid_audio.segmentation_batch_footer", comment: ""))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(Theme.footnote)
+                .foregroundStyle(Theme.textSecondary)
         } else {
             Text(NSLocalizedString("settings.fluid_audio.nemotron_diarization_footer", comment: ""))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(Theme.footnote)
+                .foregroundStyle(Theme.textSecondary)
         }
     }
 }
@@ -153,11 +153,11 @@ struct FluidAudioLiveSettingsControls: View {
         )
         if let guidance = FluidAudioModelPresentation.liveLanguageGuidance(.nemotronUnified, language: settings.defaultLanguage) {
             Text(verbatim: guidance)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(Theme.footnote)
+                .foregroundStyle(Theme.textSecondary)
         }
         Text(NSLocalizedString("settings.fluid_audio.live_model_footer", comment: ""))
-            .font(.footnote)
-            .foregroundStyle(.secondary)
+            .font(Theme.footnote)
+            .foregroundStyle(Theme.textSecondary)
     }
 }

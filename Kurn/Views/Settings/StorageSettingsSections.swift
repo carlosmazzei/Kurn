@@ -72,7 +72,7 @@ extension StorageSettingsView {
                             Text(item.quarantinedAt, format: .dateTime.year().month().day().hour().minute())
                                 .lineLimit(1)
                             Text(item.reason.localizedDescription)
-                                .font(.caption)
+                                .font(Theme.caption)
                                 .foregroundStyle(Theme.textSecondary)
                         }
                         Spacer()
@@ -123,7 +123,7 @@ extension StorageSettingsView {
                             Text(usage.title)
                                 .lineLimit(1)
                             Text(usage.duration.clockDisplay)
-                                .font(.caption)
+                                .font(Theme.caption)
                                 .foregroundStyle(Theme.textSecondary)
                         }
                         Spacer()

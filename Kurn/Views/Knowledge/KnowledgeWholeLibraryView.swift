@@ -27,7 +27,7 @@ struct KnowledgeWholeLibraryView: View {
     var body: some View {
         NavigationStack {
             content
-                .knowledgeReadingSurface()
+                .kurnPageBackground()
                 .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
                             prompt: KnowledgeBrowserCopy.text("search_prompt"))
                 .navigationTitle(NSLocalizedString("knowledge.library.title", comment: "Whole library"))
@@ -96,11 +96,11 @@ struct KnowledgeWholeLibraryView: View {
                 VStack(spacing: 0) {
                     ForEach(Array(model.entities.enumerated()), id: \.element.id) { index, entity in
                         if index > 0 {
-                            Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true)
+                            RowSeparator(inset: .icon)
                         }
-                        KnowledgeLinkCard(route: entity.id) {
+                        LinkRow(route: entity.id) {
                             HStack(spacing: 12) {
-                                KnowledgeIconWell(systemImage: "book")
+                                IconWell(systemImage: "book")
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: entity.name).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                                     Text(verbatim: subtitle(entity)).font(Theme.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
@@ -110,23 +110,16 @@ struct KnowledgeWholeLibraryView: View {
                         .accessibilityIdentifier("knowledge.library.entity")
                     }
                 }
-                .knowledgeGroup()
+                .kurnGroup()
                 if model.hasMore {
-                    Button {
+                    ActionChip(title: NSLocalizedString("knowledge.library.more", comment: "Show more pages")) {
                         Task { await loadMore() }
-                    } label: {
-                        Text(NSLocalizedString("knowledge.library.more", comment: "Show more pages"))
-                            .font(Theme.footnoteEmphasized).foregroundStyle(Theme.ink)
-                            .padding(.horizontal, 14).padding(.vertical, 7)
-                            .background(Theme.fill, in: Capsule())
-                            .frame(minHeight: 44)
                     }
-                    .buttonStyle(.plain)
                     .disabled(model.isLoadingMore)
                     .accessibilityIdentifier("knowledge.library.more")
                 }
             }
-            .padding(.horizontal, 20).padding(.vertical, 12)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, 12)
         }
     }
 
@@ -192,7 +185,7 @@ struct KnowledgeLibraryEntityView: View {
                             Text(String(format: NSLocalizedString("knowledge.library.omitted", comment: "Claims a stored page leaves out"),
                                         omitted))
                                 .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-                                .padding(.horizontal, 20).padding(.vertical, 8)
+                                .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, 8)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(.bar)
                                 .accessibilityIdentifier("knowledge.library.omitted")
@@ -208,7 +201,7 @@ struct KnowledgeLibraryEntityView: View {
                 }
             }
         }
-        .knowledgeReadingSurface()
+        .kurnPageBackground()
         .toolbar {
             if case let .page(page) = phase {
                 let scope = KnowledgeLibraryExplore.scope(for: page)

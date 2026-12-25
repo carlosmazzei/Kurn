@@ -594,7 +594,7 @@ rerank findings against (keep its component names stable). `docs/` holds only do
 `docs/roadmap.md` (the single list of open work — nothing shipped is described
 there), `docs/pipeline-evaluation.md` (the recorded accuracy history of the transcription pipeline),
 `docs/knowledge-evaluation.md` (the same for Ask over knowledge, entity identity and library scale),
-`docs/design/` (historical prototypes, design decisions and accessibility audit history),
+`docs/design/` (`design-system.md`, the guide to tokens and components; historical prototypes, design decisions and accessibility audit history),
 `docs/supported-languages.md`, and the two release checklists
 (`docs/app-store-submission-checklist.md`, `docs/release-physical-checklist.md`).
 Do not add a separate plan or review document for a new track: put its open
@@ -1154,8 +1154,9 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   (`SecurityCoverWindow`), grouped by feature (`Chat/`, `Knowledge/`,
   `MeetingDetail/`, `MeetingsList/`, `Library/`, `Recording/`, `Security/`,
   `Settings/`, `Shared/` for components several screens use).
-- **DesignSystem/** — the UI tokens the Views read: `Theme` (colour roles,
-  typography, spacing, radii), the localized colour and icon names VoiceOver
+- **DesignSystem/** — the UI tokens the Views read: `Theme` (colour roles and
+  typography; `Theme+Layout` spacing, corners and sizes, `Theme+Motion`,
+  `Theme+Stage` for the always-dark recorder and camera), the localized colour and icon names VoiceOver
   reads (`ColorAccessibility.swift`) and `kurnAnimation`
   (`MotionSafeAnimation.swift`). It sits below the screens and, unlike Views/,
   is measured by the coverage gate (`ThemeContrastTests`).
@@ -4936,7 +4937,12 @@ by their effect on the task, accessibility or a current product requirement.
   and opaque `#2C2C2E` fills; reading screens (summary, transcript, wiki,
   documents) sit on `Theme.readingBackground` (system background), lists and
   settings on the grouped background. `Theme.Spacing`/`Theme.Radius` hold the
-  spacing and radius tokens (card 18, sheet 26).
+  spacing and radius tokens (card 18, sheet 26), `Theme.Corner` the same radii as shapes.
+- **A View takes its look from tokens and components, and CI enforces it.** `Tools/check_static_policy.py` fails on a
+  literal corner radius, a system font, a raw colour, a hand-drawn chip capsule or an animation that is not a
+  `Theme.Motion` token in `Kurn/Views/` (`design-corner`, `design-font`, `design-color`, `design-chip`,
+  `design-motion`; no baseline). An exception carries `// static-policy:allow <check> - reason`. Before drawing something
+  new read `docs/design/design-system.md`; a new component goes into its table and into `DesignSystemGallery`.
 - **Primary action** = `.buttonStyle(.glassProminent)` + `.tint(Theme.ink)` with
   the label in `Theme.onInk` (Record and destructive primaries keep red);
   `kurnDialog` primaries are ink capsules, destructive ones red. Sheets: Cancel
@@ -5034,7 +5040,7 @@ toolbar would be the wrong control**:
   `MeetingsListView`.
 - **Button language** — `Theme.swift`'s "Button language" table is the one
   decision per situation: `.glassProminent` + `Theme.accent` for a screen's
-  primary action, `.bordered` for a secondary action beside it, `kurnDialog`
+  primary action, `inkSecondary()` (`.bordered` in ink) for a secondary action beside it, `kurnDialog`
   for a confirmation/destructive decision, and `.plain` for list/menu rows and
   chips (correct there, not an oversight). `.borderedProminent` is not used.
 - **Modal weight** — `Theme.swift`'s "Modal weight" section: a quick binary
@@ -5056,16 +5062,12 @@ toolbar would be the wrong control**:
   `.subheadline` because white
   on `Theme.accent`/`Theme.info` measures ~3.55:1 / ~3.65:1 — under AA for
   normal text, above the 3:1 large-text floor that ≥14 pt bold qualifies for.
-- **Knowledge screens share one look** (`Views/Knowledge/KnowledgeStyle.swift`), taken from the screens before
-  them: content on `Theme.background` with 20-point insets; section titles as
-  `KnowledgeSectionLabel` (the meeting tabs' uppercase, tracked `caption2Emphasized` label in the
-  tertiary colour); content in `kurnCard()`; tappable rows
-  as `KnowledgeLinkCard` (an accent `KnowledgeIconWell`, primary text, secondary detail and a
-  chevron, like `DocumentsListView`); quotes as `KnowledgeQuote`; and secondary actions as
-  `KnowledgeChipButton` (the summary tab's grey `Theme.fill` capsule). No action is a bare tinted
-  text link; a screen's one decision (merging two identities, choosing sources) takes
-  `.glassProminent` + `Theme.accent`, and confirmations use `kurnDialog`. Settings keep the native
-  `Form`, like every other settings screen.
+- **Every screen is built from the shared components** (`Views/Shared/Components/`; `docs/design/design-system.md` says
+  which one to take): content on `Theme.background` (`kurnPageBackground()`) with `Spacing.screen` insets, `SectionLabel`
+  titles, `kurnCard()` content, `kurnGroup()` rows as `LinkRow` with an `IconWell` and `RowSeparator`s, `QuoteBlock`
+  quotes, and secondary actions as `ActionChip`. No action is a bare tinted text link; a screen's one decision (merging
+  two identities, choosing sources) takes `inkProminent()`, and confirmations use `kurnDialog`. Settings keep the native
+  `Form`. A feature gets no style file of its own.
 - **Error dialogs offer the error's recovery action.** `errorAlert` reads
   `AppError.recoveryAction` (through `Application/ErrorRecovery.swift`) and
   makes it the primary button beside OK: Try Again only when the caller passes
@@ -5161,17 +5163,17 @@ enforced by lint and by a CI audit test, not just convention:
   `#56565C`, `#3A3A3E` increased), so it may carry text; `Theme.decorationTertiary` is for non-text decoration (disabled
   chevrons, dashed borders) and `Theme.indicator` stays at `textTertiary`. `Theme.accent`, `success`, `info` and
   `warning` have light-mode variants that reach 4.5:1 for text and 3:1 for glyphs; views route status colours through
-  them rather than `.green`/`.red`/`.orange`. The shared components in `DesignComponents.swift` read the display
+  them rather than `.green`/`.red`/`.orange`. The shared components in `Views/Shared/Components/` read the display
   settings once so a screen need not: Reduce Transparency and Increase Contrast swap `RecordingMiniBar`, `AskBar` and
   `.kurnComposerSurface` to the opaque `Theme.surface`; Increase Contrast (`colorSchemeContrast`) strengthens strokes on `kurnCard`, `StatusBadge`,
-  `FilterChip`, `KnowledgeChipLabel`, the mini bar and the composer; Differentiate Without Color gives `StatusBadge` a
-  symbol instead of a colour-only dot; Button Shapes outlines `FilterChip` and `KnowledgeChipLabel` in a capsule.
+  `FilterChip`, `kurnChip`, the mini bar and the composer; Differentiate Without Color gives `StatusBadge` a
+  symbol instead of a colour-only dot; Button Shapes outlines `FilterChip` and every interactive `kurnChip` in a capsule.
   `.accessibilityIgnoresInvertColors(true)` is on meeting photos, the photo viewer, the camera thumbnail and speaker
   avatars. Every interactive icon-only control and chip is at least 44 × 44 pt
   (`frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())`), the recorder's and the mini bar's transport controls
   carry `accessibilityShowsLargeContentViewer`, and `MeetingDetailTabs` heights are `@ScaledMetric` minimums; rows and chips were moved off fixed
-  fonts and fixed heights, but fixed sizes and `lineLimit(1)` still exist (14 `.font(.system(size:))` sites and 24
-  `lineLimit(1)`, counted 2026-12-15) and only the AX5 audit says which of them clip. `FolderIconCatalog.accessibleName(for:)` gives the folder form's
+  fonts and fixed heights, but fixed sizes and `lineLimit(1)` still exist (every `.font(.system(size:))` carries a `design-font` allow comment
+  with its reason; 24 `lineLimit(1)`, counted 2026-12-15) and only the AX5 audit says which of them clip. `FolderIconCatalog.accessibleName(for:)` gives the folder form's
   icon picker localized names in the seven languages, never a raw SF Symbol identifier. A destructive action says what
   is lost (and what regenerating costs) in a `kurnDialog`: attached PDFs, "Delete Knowledge", "Clear index" and the rest.
 - **A wider audit measures, a narrower one gates.** `AccessibilityBaselineUITests` audits seeded screens (the list with

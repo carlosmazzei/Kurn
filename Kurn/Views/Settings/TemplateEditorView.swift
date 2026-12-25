@@ -12,16 +12,10 @@ import SwiftUI
 /// Row shown in the settings templates list.
 struct TemplateRow: View {
     let template: SummaryTemplate
-    @ScaledMetric(relativeTo: .callout) private var iconWellSize: CGFloat = 32
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: template.iconName)
-                .font(Theme.callout)
-                .foregroundStyle(Theme.textSecondary)
-                .frame(width: iconWellSize, height: iconWellSize)
-                .background(Theme.fill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .accessibilityHidden(true)
+            IconWell(systemImage: template.iconName)
             VStack(alignment: .leading, spacing: 2) {
                 Text(template.displayName).font(Theme.subheadlineEmphasized)
                 Text(template.summaryDescription)

@@ -102,7 +102,7 @@ struct FolderPickerView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 Text(NSLocalizedString("folder.picker.footer", comment: "One folder per meeting"))
-                    .font(.footnote)
+                    .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
             }
@@ -169,7 +169,7 @@ struct FolderPickerView: View {
             if hasChildren {
                 Button { path.append(folder) } label: {
                     Image(systemName: "chevron.right")
-                        .font(.system(.footnote, weight: .semibold))
+                        .font(Theme.footnoteEmphasized)
                         .foregroundStyle(Theme.textTertiary)
                         .padding(.leading, 10)
                         .padding(.vertical, 6)
@@ -190,10 +190,7 @@ struct FolderPickerView: View {
             Text(text).foregroundStyle(Theme.textPrimary)
             Spacer()
             if isSelected {
-                Image(systemName: "checkmark")
-                    .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(Theme.link)
-                    .accessibilityHidden(true)
+                SelectionCheckmark()
             }
         }
         .contentShape(Rectangle())

@@ -11,7 +11,7 @@ struct KnowledgeLateArrivalsView: View {
         let items = KnowledgeLateArrivalPresentation.items(page: page)
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                KnowledgeSectionLabel(KnowledgeLateArrivalPresentation.copy("header")).padding(.top, 4)
+                SectionLabel(KnowledgeLateArrivalPresentation.copy("header")).padding(.top, 4)
                 Text(KnowledgeLateArrivalPresentation.copy("footer"))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -51,7 +51,7 @@ struct KnowledgeChangeRow: View {
             NavigationLink(value: route) {
                 HStack(spacing: 12) {
                     content
-                    KnowledgeChevron()
+                    DisclosureChevron()
                 }
                 .contentShape(Rectangle())
             }

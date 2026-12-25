@@ -20,14 +20,14 @@ struct ChatQueuedInputView: View {
     }
 
     private func row(_ item: AgentInputQueue.Item) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .center, spacing: 8) {
             Button { edit(item) } label: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Self.label(for: item.kind))
-                        .font(.caption.weight(.semibold))
+                        .font(Theme.captionEmphasized)
                         .foregroundStyle(Theme.textSecondary)
                     Text(item.text)
-                        .font(.subheadline)
+                        .font(Theme.subheadline)
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
@@ -42,13 +42,15 @@ struct ChatQueuedInputView: View {
             Button { remove(item) } label: {
                 Image(systemName: "xmark.circle.fill")
                     .foregroundStyle(Theme.textTertiary)
+                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NSLocalizedString("chat.queue.remove", comment: "Remove queued message"))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.leading, 12)
+        .padding(.vertical, 4)
+        .background(Theme.fill, in: Theme.Corner.control)
     }
 
     static func label(for kind: AgentInputQueue.Kind) -> String {

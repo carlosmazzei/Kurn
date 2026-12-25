@@ -94,9 +94,9 @@ struct KnowledgeReviewInboxView: View {
                 .padding(.top, 4)
                 segmentContent(read, open: open)
             }
-            .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
         }
-        .knowledgeReadingSurface()
+        .kurnPageBackground()
         .accessibilityIdentifier("knowledge.review.inbox")
     }
 
@@ -104,17 +104,17 @@ struct KnowledgeReviewInboxView: View {
     private func segmentContent(_ read: KnowledgeReviewRead, open: [KnowledgeReviewRead.Candidate]) -> some View {
         switch segment {
         case .pending:
-            KnowledgeSectionLabel(KnowledgeReviewCopy.text("identities")).padding(.top, 8)
+            SectionLabel(KnowledgeReviewCopy.text("identities")).padding(.top, 8)
             if open.isEmpty { emptyCard } else {
                 VStack(spacing: 0) {
                     ForEach(Array(open.enumerated()), id: \.element.id) { index, candidate in
-                        if index > 0 { Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true) }
+                        if index > 0 { RowSeparator(inset: .icon) }
                         candidateLink(candidate)
                     }
                 }
-                .knowledgeGroup()
+                .kurnGroup()
             }
-            KnowledgeSectionLabel(KnowledgeReviewCopy.text("warnings")).padding(.top, 8)
+            SectionLabel(KnowledgeReviewCopy.text("warnings")).padding(.top, 8)
             if read.warnings.isEmpty { emptyCard } else {
                 ForEach(read.warnings) { warning in warningCard(warning) }
             }
@@ -130,7 +130,7 @@ struct KnowledgeReviewInboxView: View {
             // The identifier marks the section, not the rows: an identifier on
             // a container propagates to its children and would mask each
             // row's "knowledge.review.undo" button identifier.
-            KnowledgeSectionLabel(KnowledgeReviewCopy.text("automatic"))
+            SectionLabel(KnowledgeReviewCopy.text("automatic"))
                 .accessibilityIdentifier("knowledge.review.automatic")
             VStack(spacing: 0) {
                 ForEach(merges) { merge in mergeCard(merge, allowsMutation: read.allowsMutation) }
@@ -167,11 +167,11 @@ struct KnowledgeReviewInboxView: View {
             VStack(alignment: .leading, spacing: 10) {
                 notice(KnowledgeReviewCopy.text(warning.kind.copyKey + "_detail"))
                 ForEach(Array(warning.entries.prefix(16)), id: \.fact.id) { entry in
-                    Divider().overlay(Theme.separator).accessibilityHidden(true)
+                    RowSeparator()
                     Text(verbatim: entry.subject.name).font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
                     ForEach(Array(entry.fact.source.evidence.prefix(3)), id: \.id) { passage in
-                        KnowledgeQuote(text: passage.quote)
-                        KnowledgeChipButton(title: KnowledgeReviewCopy.text("open_evidence"), systemImage: "text.quote") {
+                        QuoteBlock(text: passage.quote)
+                        ActionChip(title: KnowledgeReviewCopy.text("open_evidence"), systemImage: "text.quote") {
                             evidence = EvidenceRoute(selection: .init(assertionID: entry.fact.id, evidenceID: passage.id))
                         }
                         .accessibilityIdentifier("knowledge.review.evidence")
@@ -184,7 +184,7 @@ struct KnowledgeReviewInboxView: View {
             .padding(.top, 10)
         } label: {
             HStack(spacing: 12) {
-                KnowledgeIconWell(systemImage: warning.kind.systemImage, tint: Theme.warning)
+                IconWell(systemImage: warning.kind.systemImage, tint: Theme.warning)
                 Text(KnowledgeReviewCopy.text(warning.kind.copyKey))
                     .font(Theme.headline).foregroundStyle(Theme.textPrimary)
             }
@@ -196,7 +196,7 @@ struct KnowledgeReviewInboxView: View {
     private func mergeCard(_ merge: KnowledgeReviewRead.Merge, allowsMutation: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                KnowledgeIconWell(systemImage: "arrow.triangle.merge", tint: Theme.info)
+                IconWell(systemImage: "arrow.triangle.merge")
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: merge.sourceName + " → " + merge.targetName)
                         .font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
@@ -209,7 +209,7 @@ struct KnowledgeReviewInboxView: View {
             if merge.isUndone {
                 Text(KnowledgeReviewCopy.text("undone")).font(Theme.caption).foregroundStyle(Theme.textSecondary)
             } else {
-                KnowledgeChipButton(title: KnowledgeReviewCopy.text("undo"), systemImage: "arrow.uturn.backward") { decide(.undo(merge.id)) }
+                ActionChip(title: KnowledgeReviewCopy.text("undo"), systemImage: "arrow.uturn.backward") { decide(.undo(merge.id)) }
                     .disabled(!allowsMutation)
                     .accessibilityIdentifier("knowledge.review.undo")
             }
@@ -218,9 +218,9 @@ struct KnowledgeReviewInboxView: View {
     }
 
     private func candidateLink(_ candidate: KnowledgeReviewRead.Candidate) -> some View {
-        KnowledgeLinkCard(route: candidate.id) {
+        LinkRow(route: candidate.id) {
             HStack(spacing: 12) {
-                KnowledgeIconWell(systemImage: candidate.isDismissed ? "person.2.slash" : "person.2")
+                IconWell(systemImage: candidate.isDismissed ? "person.2.slash" : "person.2")
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: candidate.source.name + " · " + candidate.target.name)
                         .font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)

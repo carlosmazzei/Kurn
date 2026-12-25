@@ -17,9 +17,9 @@ struct KnowledgeIdentityReviewView: View {
                     .padding(.top, 4)
                 actions.disabled(!allowsMutation).padding(.top, 8)
             }
-            .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
         }
-        .knowledgeReadingSurface()
+        .kurnPageBackground()
         .navigationTitle(KnowledgeReviewCopy.text("possible_match"))
         .navigationBarTitleDisplayMode(.inline)
         .kurnDialog(
@@ -36,7 +36,7 @@ struct KnowledgeIdentityReviewView: View {
 
     private func identity(_ title: String, name: String, aliases: [String]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            KnowledgeSectionLabel(title)
+            SectionLabel(title)
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: name).font(Theme.headline).foregroundStyle(Theme.textPrimary)
                 if !aliases.isEmpty {
@@ -53,19 +53,21 @@ struct KnowledgeIdentityReviewView: View {
     private var actions: some View {
         if candidate.isDismissed {
             Button { decide(.reopen(candidate.id)) } label: {
-                Text(KnowledgeReviewCopy.text("reopen")).font(Theme.calloutEmphasized).frame(maxWidth: .infinity).frame(minHeight: 44)
+                Text(KnowledgeReviewCopy.text("reopen")).font(Theme.calloutEmphasized).frame(maxWidth: .infinity).frame(minHeight: Theme.Metrics.touchTarget)
             }
-            .buttonStyle(.bordered)
+            .inkSecondary()
             .accessibilityIdentifier("knowledge.review.reopen")
         } else {
             VStack(spacing: 10) {
                 Button { decide(.dismiss(candidate.id)) } label: {
-                    Text(KnowledgeReviewCopy.text("dismiss")).font(Theme.calloutEmphasized).frame(maxWidth: .infinity).frame(minHeight: 44)
+                    Text(KnowledgeReviewCopy.text("dismiss"))
+                        .font(Theme.calloutEmphasized)
+                        .frame(maxWidth: .infinity, minHeight: Theme.Metrics.touchTarget)
                 }
-                .buttonStyle(.bordered)
+                .inkSecondary()
                 .accessibilityIdentifier("knowledge.review.dismiss")
                 Button { confirming = true } label: {
-                    Text(KnowledgeReviewCopy.text("merge")).font(Theme.calloutEmphasized).frame(maxWidth: .infinity).frame(minHeight: 44)
+                    Text(KnowledgeReviewCopy.text("merge")).font(Theme.calloutEmphasized).frame(maxWidth: .infinity).frame(minHeight: Theme.Metrics.touchTarget)
                 }
                 .inkProminent()
                 .accessibilityIdentifier("knowledge.review.merge")

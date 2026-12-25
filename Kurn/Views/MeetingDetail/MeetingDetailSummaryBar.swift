@@ -35,6 +35,7 @@ struct MeetingDetailSummaryBar: View {
 
     @Environment(AppSettings.self) private var settings
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var selected: Summary? {
         summaries.first { $0.id == selectedID } ?? summaries.first
@@ -63,7 +64,7 @@ struct MeetingDetailSummaryBar: View {
                     }
                 }
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: Theme.Metrics.touchTarget)
 
             if summaries.count > 1, let selected {
                 pageDots(selected: selected)
@@ -78,7 +79,7 @@ struct MeetingDetailSummaryBar: View {
                 Image(systemName: "square.and.arrow.up")
                     .font(Theme.body)
                     .foregroundStyle(Theme.ink)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -96,18 +97,13 @@ struct MeetingDetailSummaryBar: View {
                 .multilineTextAlignment(.leading)
             if interactive {
                 Image(systemName: "chevron.down")
-                    .font(.system(.caption2, weight: .semibold))
+                    .font(Theme.caption2Emphasized)
                     .accessibilityHidden(true)
             }
         }
         .font(Theme.footnoteEmphasized)
         .foregroundStyle(Theme.textPrimary)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 6)
-        .frame(minHeight: 32)
-        .background(Theme.fill, in: Capsule())
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
+        .kurnChip(isInteractive: interactive)
         .accessibilityIdentifier("detail.summary.pill")
     }
 
@@ -177,7 +173,7 @@ struct MeetingDetailSummaryBar: View {
                             Circle()
                                 .fill(summary.id == selected.id ? Theme.ink : Theme.textTertiary)
                                 .frame(width: 8, height: 8)
-                                .frame(minWidth: 44, minHeight: 44)
+                                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -193,7 +189,7 @@ struct MeetingDetailSummaryBar: View {
             .frame(maxWidth: .infinity)
             .onAppear { proxy.scrollTo(selected.id, anchor: .center) }
             .onChange(of: selected.id) { _, id in
-                withAnimation { proxy.scrollTo(id, anchor: .center) }
+                withAnimation(Theme.Motion.scroll(reduceMotion: reduceMotion)) { proxy.scrollTo(id, anchor: .center) }
             }
         }
     }

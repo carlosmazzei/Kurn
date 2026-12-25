@@ -23,7 +23,7 @@ struct KnowledgeEntityPageView: View {
                     if showsSources { sources } else { overview }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 96)
+                .padding(.horizontal, Theme.Spacing.screen).padding(.top, 8).padding(.bottom, 96)
             }
         }
         .background(Theme.readingBackground.ignoresSafeArea())
@@ -134,21 +134,20 @@ struct KnowledgeEntityPageView: View {
         Text(verbatim: text)
             .font(Theme.footnote)
             .foregroundStyle(Theme.textSecondary)
-            .padding(.horizontal, 10).padding(.vertical, 4)
-            .background(Theme.fill, in: Capsule())
+            .kurnChip(.compact)
     }
 
     @ViewBuilder
     private var factsSection: some View {
         if !entries.isEmpty {
-            KnowledgeSectionLabel(NSLocalizedString("knowledge.entity.facts", comment: "Facts")).padding(.top, 4)
+            SectionLabel(NSLocalizedString("knowledge.entity.facts", comment: "Facts")).padding(.top, 4)
             VStack(spacing: 0) {
                 ForEach(Array(entries.enumerated()), id: \.element.fact.id) { index, entry in
-                    if index > 0 { Divider().overlay(Theme.separator).padding(.leading, 14).accessibilityHidden(true) }
+                    if index > 0 { RowSeparator(inset: .text) }
                     factRow(entry)
                 }
             }
-            .background(Theme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .kurnGroup(fill: Theme.fill)
         }
     }
 
@@ -174,7 +173,7 @@ struct KnowledgeEntityPageView: View {
             NavigationLink(value: KnowledgeBrowserRoute.evidence(assertionID: entry.fact.id, evidenceID: evidence.id)) {
                 HStack(spacing: 12) {
                     content
-                    KnowledgeChevron()
+                    DisclosureChevron()
                 }
                 .padding(.trailing, 14)
                 .contentShape(Rectangle())
@@ -198,22 +197,21 @@ struct KnowledgeEntityPageView: View {
     private func evidenceCard(_ evidence: KnowledgeWikiSnapshot.Evidence, showsChevron: Bool) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
-                KnowledgeQuote(text: evidence.quote)
+                QuoteBlock(text: evidence.quote)
                 Text(verbatim: evidence.attributedSpeaker)
                     .font(Theme.caption).foregroundStyle(Theme.textSecondary).padding(.leading, 15)
             }
-            if showsChevron { KnowledgeChevron() }
+            if showsChevron { DisclosureChevron() }
         }
-        .padding(12)
-        .background(Theme.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .kurnInset()
+        .contentShape(Theme.Corner.control)
     }
 
     private var sources: some View {
         ForEach(page.sections.flatMap(\.entries), id: \.fact.id) { entry in
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
-                    KnowledgeIconWell(systemImage: "waveform", tint: Theme.info)
+                    IconWell(systemImage: "waveform")
                     Text(verbatim: meetingTitles[entry.fact.source.meetingID] ?? "")
                         .font(Theme.headline).foregroundStyle(Theme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
@@ -289,12 +287,12 @@ private struct KnowledgeMentionedInView: View {
 
     var body: some View {
         if !meetings.isEmpty {
-            KnowledgeSectionLabel(NSLocalizedString("knowledge.entity.mentioned_in", comment: "Mentioned in")).padding(.top, 4)
+            SectionLabel(NSLocalizedString("knowledge.entity.mentioned_in", comment: "Mentioned in")).padding(.top, 4)
             VStack(spacing: 0) {
                 ForEach(Array(meetings.enumerated()), id: \.element.id) { index, item in
-                    if index > 0 { Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true) }
+                    if index > 0 { RowSeparator(inset: .icon) }
                     HStack(spacing: 12) {
-                        KnowledgeIconWell(systemImage: "waveform")
+                        IconWell(systemImage: "waveform")
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: item.title).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                             Text(verbatim: item.date.relativeDay + " · " + knowledgeCountText("knowledge.count.fact", item.count))
@@ -305,7 +303,7 @@ private struct KnowledgeMentionedInView: View {
                     .padding(.horizontal, 14).padding(.vertical, 12)
                 }
             }
-            .background(Theme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .kurnGroup(fill: Theme.fill)
         }
     }
 }

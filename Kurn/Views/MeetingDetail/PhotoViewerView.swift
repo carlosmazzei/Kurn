@@ -42,7 +42,7 @@ struct PhotoViewerView: View {
                         Image(uiImage: uiImage)
                             .resizable()
                             .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .clipShape(Theme.Corner.control)
                             .accessibilityIgnoresInvertColors(true)
                             .accessibilityLabel(NSLocalizedString(
                                 "photo.captured_image",
@@ -57,21 +57,17 @@ struct PhotoViewerView: View {
                         .padding(.top, 60)
                     }
                     Text(caption)
-                        .font(.footnote)
+                        .font(Theme.footnote)
                         .foregroundStyle(Theme.textSecondary)
                     if let text = photo.recognizedText, !text.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(NSLocalizedString("photo.recognized_text", comment: "Recognized text").uppercased())
-                                .font(Theme.caption2Emphasized).tracking(0.8)
-                                .foregroundStyle(Theme.textTertiary)
+                            SectionLabel(NSLocalizedString("photo.recognized_text", comment: "Recognized text"))
                             Text(text)
                                 .font(Theme.subheadline)
                                 .foregroundStyle(Theme.textPrimary)
                                 .textSelection(.enabled)
                         }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+                        .kurnCard()
                     }
                 }
                 .padding()
@@ -123,7 +119,6 @@ struct PhotoViewerView: View {
 struct PhotoThumbnail: View {
     let photo: MeetingPhoto
     var size: CGFloat = 64
-    var cornerRadius: CGFloat = 10
 
     var body: some View {
         Group {
@@ -134,12 +129,12 @@ struct PhotoThumbnail: View {
                     .accessibilityIgnoresInvertColors(true)
             } else {
                 Rectangle()
-                    .fill(Theme.textTertiary.opacity(0.15))
+                    .fill(Theme.fill)
                     .overlay(Image(systemName: "photo").foregroundStyle(Theme.textTertiary))
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        .clipShape(Theme.Corner.control)
         .accessibilityLabel(NSLocalizedString("photo.captured_image", comment: "Photo captured during recording"))
         .accessibilityAddTraits(.isButton)
     }

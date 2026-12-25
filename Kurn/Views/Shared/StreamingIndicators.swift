@@ -21,13 +21,14 @@ struct StreamingCursor: View {
     @State private var dim = false
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 1)
+        Capsule()
             .fill(Theme.textSecondary)
             .frame(width: 2, height: 14)
             .opacity(dim ? 0.15 : 1)
             .accessibilityHidden(true)
             .onAppear {
                 guard !reduceMotion else { return }
+                // static-policy:allow design-motion - a loop started only when Reduce Motion is off
                 withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
                     dim = true
                 }
@@ -51,7 +52,7 @@ struct ThinkingRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "ellipsis")
-                .font(.caption)
+                .font(Theme.caption)
                 .accessibilityHidden(true)
             Text(label)
                 .font(Theme.footnote)
@@ -63,9 +64,10 @@ struct ThinkingRow: View {
         }
         .foregroundStyle(Theme.textSecondary)
         .opacity(shimmer ? 0.55 : 1)
-        .kurnAnimation(.easeInOut(duration: 0.2), value: label)
+        .kurnAnimation(Theme.Motion.quick, value: label)
         .onAppear {
             guard !reduceMotion else { return }
+            // static-policy:allow design-motion - a loop started only when Reduce Motion is off
             withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
                 shimmer = true
             }

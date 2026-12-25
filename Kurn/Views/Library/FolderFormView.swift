@@ -56,7 +56,7 @@ struct FolderFormView: View {
                     HStack(spacing: 12) {
                         Image(systemName: iconName)
                             .frame(width: 32, height: 32)
-                            .background(Color(hex: colorHex).opacity(0.18), in: Circle())
+                            .background(Theme.wash(Color(hex: colorHex)), in: Circle())
                             .foregroundStyle(Color(hex: colorHex))
                             .accessibilityHidden(true)
                         TextField(
@@ -109,9 +109,9 @@ struct FolderFormView: View {
                         .foregroundStyle(iconName == symbol ? Theme.textPrimary : Theme.textSecondary)
                         .background(
                             iconName == symbol ? Theme.fill : .clear,
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            in: Theme.Corner.small
                         )
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -127,20 +127,7 @@ struct FolderFormView: View {
         return LazyVGrid(columns: columns, spacing: 10) {
             ForEach(FolderColorPalette.colors, id: \.self) { hex in
                 Button { colorHex = hex } label: {
-                    Circle()
-                        .fill(Color(hex: hex))
-                        .frame(width: 34, height: 34)
-                        .overlay {
-                            if colorHex == hex {
-                                Circle()
-                                    .stroke(Theme.surface, lineWidth: 3)
-                                    .padding(2)
-                                Circle()
-                                    .stroke(Color(hex: hex), lineWidth: 2)
-                            }
-                        }
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(Rectangle())
+                    ColorSwatch(hex: hex, isSelected: colorHex == hex)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(FolderColorPalette.accessibleName(for: hex))

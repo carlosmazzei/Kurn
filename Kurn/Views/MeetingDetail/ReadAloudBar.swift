@@ -52,9 +52,9 @@ struct ReadAloudBar: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         // Opaque: small figures over a page of text do not read through glass.
-        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(Theme.surface, in: Theme.Corner.sheet)
         .overlay(
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
+            Theme.Corner.sheet
                 .strokeBorder(Theme.separator, lineWidth: contrast == .increased ? 1.5 : 1)
         )
         .padding(.horizontal, 14)
@@ -152,9 +152,9 @@ struct ReadAloudBar: View {
     private func transportButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(.callout, weight: .semibold))
+                .font(Theme.calloutEmphasized)
                 .foregroundStyle(Theme.ink)
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -172,14 +172,12 @@ struct ReadAloudBar: View {
                         .tint(Theme.onInk)
                 } else {
                     Image(systemName: phase == .paused ? "play.fill" : "pause.fill")
-                        .font(.system(.callout, weight: .bold))
+                        .font(Theme.calloutEmphasized)
                         .foregroundStyle(Theme.onInk)
                 }
             }
             .foregroundStyle(Theme.onInk)
-            .frame(width: 38, height: 38)
-            .background(Theme.ink, in: Circle())
-            .contentShape(Rectangle())
+            .kurnRoundControl(diameter: 38, fill: Theme.ink)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(toggleAccessibilityLabel)
@@ -213,6 +211,7 @@ private struct IndeterminateBar: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(height: 4)
+        // static-policy:allow design-chip - a progress track, not a chip
         .background(Theme.fill, in: Capsule())
         .clipShape(Capsule())
         .accessibilityElement()
@@ -239,7 +238,7 @@ struct ReadAloudListenButton: View {
             .font(Theme.footnote)
             .foregroundStyle(Theme.textSecondary)
             .padding(.horizontal, 12)
-            .frame(minHeight: 44)
+            .frame(minHeight: Theme.Metrics.touchTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

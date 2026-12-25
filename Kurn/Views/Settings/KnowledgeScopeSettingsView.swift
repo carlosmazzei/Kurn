@@ -22,9 +22,7 @@ struct KnowledgeScopeSettingsView: View {
                 ForEach(meetings) { meeting in
                     Button { controls.toggleMeeting(meeting.id) } label: {
                         HStack {
-                            Image(systemName: controls.allows(meeting.id) ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(controls.allows(meeting.id) ? Theme.link : Theme.textTertiary)
-                                .accessibilityHidden(true)
+                            SelectionCircle(isSelected: controls.allows(meeting.id))
                             Text(verbatim: meeting.title).foregroundStyle(Theme.textPrimary)
                         }
                     }

@@ -181,14 +181,14 @@ struct FolderSidebarView: View {
             Text(parent == nil
                  ? NSLocalizedString("folder.section.folders", comment: "Folders")
                  : NSLocalizedString("folder.section.subfolders", comment: "Subfolders"))
-                .font(.footnote.weight(.semibold))
+                .font(Theme.footnoteEmphasized)
                 .foregroundStyle(Theme.textSecondary)
             Spacer()
             Button {
                 creating = NewFolderContext(parent: parent)
             } label: {
                 Text(NSLocalizedString("folder.new_short", comment: "New"))
-                    .font(.footnote.weight(.semibold))
+                    .font(Theme.footnoteEmphasized)
                     .foregroundStyle(Theme.link)
             }
             .buttonStyle(.borderless)
@@ -201,7 +201,7 @@ struct FolderSidebarView: View {
         .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
         if folders.isEmpty {
             Text(NSLocalizedString("folder.empty", comment: "No folders yet"))
-                .font(.footnote)
+                .font(Theme.footnote)
                 .foregroundStyle(Theme.textTertiary)
                 .swipeableCardRow(position: .only)
         } else {
@@ -231,13 +231,10 @@ struct FolderSidebarView: View {
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()
                 Text("\(count)")
-                    .font(.footnote)
+                    .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
                 if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.system(.footnote, weight: .semibold))
-                        .foregroundStyle(Theme.link)
-                        .accessibilityHidden(true)
+                    SelectionCheckmark()
                 }
             }
             .contentShape(Rectangle())
@@ -263,13 +260,10 @@ struct FolderSidebarView: View {
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()
                 Text("\(count)")
-                    .font(.footnote)
+                    .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
                 if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.system(.footnote, weight: .semibold))
-                        .foregroundStyle(Theme.link)
-                        .accessibilityHidden(true)
+                    SelectionCheckmark()
                 }
             }
             .contentShape(Rectangle())
@@ -313,13 +307,10 @@ struct FolderSidebarView: View {
                         .foregroundStyle(Theme.textPrimary)
                     Spacer()
                     Text("\(count)")
-                        .font(.footnote)
+                        .font(Theme.footnote)
                         .foregroundStyle(Theme.textSecondary)
                     if isSelected {
-                        Image(systemName: "checkmark")
-                            .font(.system(.footnote, weight: .semibold))
-                            .foregroundStyle(Theme.link)
-                            .accessibilityHidden(true)
+                        SelectionCheckmark()
                     }
                 }
                 .contentShape(Rectangle())
@@ -329,7 +320,7 @@ struct FolderSidebarView: View {
 
             Button { path.append(folder) } label: {
                 Image(systemName: "chevron.right")
-                    .font(.system(.footnote, weight: .semibold))
+                    .font(Theme.footnoteEmphasized)
                     .foregroundStyle(Theme.textTertiary)
                     .padding(.leading, 10)
                     .padding(.vertical, 6)
@@ -406,15 +397,10 @@ struct FolderSidebarView: View {
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textPrimary)
                 if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.system(.footnote, weight: .semibold))
-                        .foregroundStyle(Theme.link)
-                        .accessibilityHidden(true)
+                    SelectionCheckmark()
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(Capsule().strokeBorder(Theme.separator))
+            .kurnChip(.compact, isOutlined: true, isInteractive: true)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(.isButton)

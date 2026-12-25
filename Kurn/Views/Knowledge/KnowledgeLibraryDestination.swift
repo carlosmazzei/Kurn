@@ -67,7 +67,7 @@ struct KnowledgeLibraryDestination: View {
                         Text(NSLocalizedString("detail.knowledge.empty", comment: "No contributions"))
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .knowledgeReadingSurface()
+                    .kurnPageBackground()
                     .navigationTitle(KnowledgeBrowserCopy.text("title"))
                     .toolbar {
                         LibraryDestinationExit(returnsToLibrary: returnsToLibrary) { dismiss() }
@@ -139,7 +139,7 @@ struct KnowledgeLibraryDestination: View {
                 .accessibilityIdentifier("knowledge.openSettings")
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .knowledgeReadingSurface()
+            .kurnPageBackground()
             .navigationTitle(KnowledgeBrowserCopy.text("title"))
             .toolbar {
                 LibraryDestinationExit(returnsToLibrary: returnsToLibrary) { dismiss() }
@@ -186,11 +186,11 @@ struct KnowledgeMeetingSelectionView: View {
                     Section {
                         Button(action: onWholeLibrary) {
                             HStack(spacing: 12) {
-                                KnowledgeIconWell(systemImage: "books.vertical")
+                                IconWell(systemImage: "books.vertical")
                                 Text(NSLocalizedString("knowledge.library.open", comment: "Read the whole library"))
                                     .font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                                 Spacer()
-                                KnowledgeChevron()
+                                DisclosureChevron()
                             }
                             .contentShape(Rectangle())
                         }
@@ -204,10 +204,7 @@ struct KnowledgeMeetingSelectionView: View {
                     ForEach(meetings) { meeting in
                         Button { toggle(meeting.id) } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: selectedIDs.contains(meeting.id) ? "checkmark.circle.fill" : "circle")
-                                    .font(Theme.title3)
-                                    .foregroundStyle(selectedIDs.contains(meeting.id) ? Theme.link : Theme.textTertiary)
-                                    .accessibilityHidden(true)
+                                SelectionCircle(isSelected: selectedIDs.contains(meeting.id))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: meeting.title).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                                     Text(meeting.createdAt.relativeDay).font(Theme.caption).foregroundStyle(Theme.textSecondary)

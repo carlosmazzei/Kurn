@@ -294,7 +294,7 @@ struct StorageSettingsView: View {
                                 Text(model.displayName)
                                 if case .verified = model.verificationState {
                                     Image(systemName: "checkmark.seal.fill")
-                                        .font(.caption)
+                                        .font(Theme.caption)
                                         .foregroundStyle(Theme.success)
                                         .accessibilityHidden(true)
                                 }
@@ -306,7 +306,7 @@ struct StorageSettingsView: View {
                                     Image(systemName: "exclamationmark.triangle.fill")
                                         .accessibilityHidden(true)
                                 }
-                                .font(.caption)
+                                .font(Theme.caption)
                                 .foregroundStyle(Theme.destructive)
                             }
                         }
@@ -426,7 +426,7 @@ struct StorageUsageBar: View {
             }
         }
         .frame(height: 10)
-        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+        .clipShape(Capsule())
         .accessibilityHidden(true)
     }
 

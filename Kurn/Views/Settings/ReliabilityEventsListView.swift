@@ -33,11 +33,11 @@ struct ReliabilityEventsListView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack {
                             Text(event.logLine)
-                                .font(.system(.footnote, design: .monospaced))
+                                .font(Theme.footnoteMonospaced)
                             Spacer()
                         }
                         Text(event.recordedAt.meetingDisplay)
-                            .font(.caption2)
+                            .font(Theme.caption2)
                             .foregroundStyle(Theme.textSecondary)
                     }
                     .padding(.vertical, 2)

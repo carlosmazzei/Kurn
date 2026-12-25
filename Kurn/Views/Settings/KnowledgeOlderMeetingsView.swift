@@ -149,7 +149,7 @@ struct KnowledgeOlderMeetingsView: View {
                 VStack(alignment: .leading) {
                     Text(verbatim: source.title)
                     Text(KnowledgeSettingsCopy.text(source.segments == 0 ? "no_transcript" : (source.isCurrent ? "current" : "needs_work")))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                 }
             }
             Text(String(format: KnowledgeSettingsCopy.text("planned"), plan.pending.count))

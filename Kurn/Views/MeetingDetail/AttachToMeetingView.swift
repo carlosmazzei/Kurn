@@ -66,7 +66,7 @@ struct AttachToMeetingView: View {
                         .padding(20)
                         .background(
                             reduceTransparency ? AnyShapeStyle(Theme.surface) : AnyShapeStyle(.regularMaterial),
-                            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            in: Theme.Corner.card
                         )
                         .accessibilityAddTraits(.isModal)
                 }
@@ -111,10 +111,7 @@ struct AttachToMeetingView: View {
                             }
                             Spacer()
                             if selectedMeeting?.persistentModelID == meeting.persistentModelID {
-                                Image(systemName: "checkmark")
-                                    .font(.system(.footnote, weight: .semibold))
-                                    .foregroundStyle(Theme.link)
-                                    .accessibilityHidden(true)
+                                SelectionCheckmark()
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,12 +132,7 @@ struct AttachToMeetingView: View {
     /// the file size when the sandbox copy lets us stat it.
     private func fileCard(_ file: URL) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: ImportableFileKind(url: file) == .audio ? "waveform" : "doc.text")
-                .font(.title3)
-                .foregroundStyle(Theme.textSecondary)
-                .frame(width: 44, height: 52)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .accessibilityHidden(true)
+            IconWell(systemImage: ImportableFileKind(url: file) == .audio ? "waveform" : "doc.text")
             VStack(alignment: .leading, spacing: 2) {
                 Text(file.lastPathComponent)
                     .font(Theme.subheadlineEmphasized)

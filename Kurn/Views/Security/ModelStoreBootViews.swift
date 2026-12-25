@@ -119,16 +119,16 @@ struct ModelStoreRecoveryView: View {
     private var header: some View {
         VStack(spacing: 18) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.largeTitle)
+                .font(Theme.heroGlyph)
                 .foregroundStyle(Theme.warning)
                 .accessibilityHidden(true)
             Text(NSLocalizedString("store_recovery.title", comment: "Kurn couldn't open your data"))
-                .font(.title2.weight(.semibold))
+                .font(Theme.title)
                 .foregroundStyle(Theme.textPrimary)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("storeRecovery.title")
             Text(reasonMessage)
-                .font(.subheadline)
+                .font(Theme.subheadline)
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -159,12 +159,11 @@ struct ModelStoreRecoveryView: View {
                     HStack {
                         Text(generation.createdAt, style: .relative)
                         Spacer()
-                        Image(systemName: "chevron.right")
-                            .accessibilityHidden(true)
+                        DisclosureChevron()
                     }
                     .foregroundStyle(Theme.textPrimary)
-                    .padding(12)
-                    .background(Theme.textPrimary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+                    .kurnInset()
+                    .contentShape(Theme.Corner.control)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("storeRecovery.backupRow.\(generation.id)")
@@ -182,7 +181,7 @@ struct ModelStoreRecoveryView: View {
             )
             if let salvageResult = viewModel.salvageResult {
                 Text(salvageMessage(for: salvageResult))
-                    .font(.footnote)
+                    .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("storeRecovery.salvageResult")
@@ -218,7 +217,7 @@ struct ModelStoreRecoveryView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .foregroundStyle(Theme.ink)
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.ink, lineWidth: 1))
+                .overlay(Theme.Corner.control.stroke(Theme.ink, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)

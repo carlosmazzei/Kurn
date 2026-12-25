@@ -121,12 +121,10 @@ struct ChatSessionListView: View {
                 }
                 Spacer()
                 if session.id == currentSessionID {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(Theme.link)
-                        .accessibilityHidden(true)
+                    SelectionCheckmark()
                 }
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: Theme.Metrics.touchTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

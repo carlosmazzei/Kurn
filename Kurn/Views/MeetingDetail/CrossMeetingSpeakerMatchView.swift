@@ -24,7 +24,7 @@ struct CrossMeetingSpeakerMatchView: View {
                     .frame(width: 44, height: 44)
                     .overlay {
                         Image(systemName: "person.fill")
-                            .foregroundStyle(.white)
+                            .foregroundStyle(Theme.onAccent)
                             .accessibilityHidden(true)
                     }
 
@@ -42,7 +42,7 @@ struct CrossMeetingSpeakerMatchView: View {
                 .foregroundStyle(Theme.textPrimary)
 
                 Text(NSLocalizedString("speaker.cross_meeting_match.disclaimer", comment: "Voice match disclaimer"))
-                    .font(.footnote)
+                    .font(Theme.footnote)
                     .foregroundStyle(Theme.textTertiary)
                     .multilineTextAlignment(.center)
 
@@ -71,7 +71,7 @@ struct CrossMeetingSpeakerMatchView: View {
                     Text(NSLocalizedString("speaker.cross_meeting_match.dismiss", comment: "Not now"))
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .inkSecondary()
             }
             .padding(24)
             .navigationTitle(NSLocalizedString("speaker.cross_meeting_match.title", comment: "Familiar voice"))

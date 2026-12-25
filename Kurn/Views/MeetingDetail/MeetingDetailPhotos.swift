@@ -33,7 +33,7 @@ extension MeetingDetailView {
                             presentedPhoto = photo
                         } label: {
                             VStack(spacing: 4) {
-                                PhotoThumbnail(photo: photo, size: 84, cornerRadius: 14)
+                                PhotoThumbnail(photo: photo, size: 84)
                                 Text(meetingRelativeTime(of: photo).clockDisplay)
                                     .font(Theme.caption)
                                     .foregroundStyle(Theme.textSecondary)

@@ -24,11 +24,11 @@ struct EnhancementProgressView: View {
                     percent
                 )
             )
-            .font(.caption2)
+            .font(Theme.caption2)
             .foregroundStyle(Theme.textTertiary)
         }
         .progressViewStyle(.linear)
         .tint(Theme.ink)
-        .kurnAnimation(.easeInOut(duration: 0.25), value: clamped)
+        .kurnAnimation(Theme.Motion.standard, value: clamped)
     }
 }

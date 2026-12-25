@@ -111,7 +111,7 @@ struct TagManagementView: View {
                 .foregroundStyle(Theme.textPrimary)
             Spacer()
             Text("\(tag.meetings.count)")
-                .font(.footnote)
+                .font(Theme.footnote)
                 .foregroundStyle(Theme.textTertiary)
         }
         .accessibilityElement(children: .combine)
@@ -199,13 +199,7 @@ struct TagEditorView: View {
                             Button {
                                 colorHex = hex
                             } label: {
-                                Circle()
-                                    .fill(Color(hex: hex))
-                                    .frame(width: 32, height: 32)
-                                    .overlay(
-                                        Circle()
-                                            .stroke(Color.white, lineWidth: colorHex == hex ? 3 : 0)
-                                    )
+                                ColorSwatch(hex: hex, isSelected: colorHex == hex)
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(TagColorPalette.accessibleName(for: hex))

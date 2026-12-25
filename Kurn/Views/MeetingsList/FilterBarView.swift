@@ -96,8 +96,7 @@ struct FilterBarView: View {
                 ForEach(MeetingDateFilter.allCases) { option in
                     FilterChip(
                         title: option.title,
-                        isSelected: draft.dateRange == option,
-                        tint: draft.dateRange == option ? Theme.ink : .primary
+                        isSelected: draft.dateRange == option
                     ) {
                         draft.dateRange = option
                     }
@@ -216,7 +215,7 @@ struct FilterBarView: View {
                     Text(value.map(filterDuration) ?? NSLocalizedString("filter.duration.any", comment: "Any"))
                         .foregroundStyle(Theme.textSecondary)
                     Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2)
+                        .font(Theme.caption2)
                         .foregroundStyle(Theme.textTertiary)
                         .accessibilityHidden(true)
                 }
@@ -262,10 +261,7 @@ struct FilterBarView: View {
                 .foregroundStyle(Theme.textPrimary)
             Spacer()
             if isSelected {
-                Image(systemName: "checkmark")
-                    .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(Theme.link)
-                    .accessibilityHidden(true)
+                SelectionCheckmark()
             }
         }
         .contentShape(Rectangle())

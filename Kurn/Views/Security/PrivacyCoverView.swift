@@ -15,11 +15,11 @@ struct PrivacyCoverView: View {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 14) {
                 Image(systemName: "lock.fill")
-                    .font(.largeTitle)
+                    .font(Theme.heroGlyph)
                     .foregroundStyle(Theme.textSecondary)
                     .accessibilityHidden(true)
                 Text("Kurn")
-                    .font(.title2.bold())
+                    .font(Theme.title)
                     .foregroundStyle(Theme.textPrimary)
             }
         }

@@ -53,6 +53,10 @@
 #   dependencies; a top-level name declared in two layers is ignored for the
 #   same reason. Infrastructure/ holds utilities only, so it names nothing
 #   declared in Models/, Services/, Providers/, Persistence/ or Settings/.
+# - design-corner, design-font, design-color, design-chip, design-motion: a
+#   View takes its look from `Theme` and the shared components
+#   (docs/design/design-system.md), not from a literal. A real exception
+#   carries an inline allow comment with its reason.
 # - extension-member-dependency: the same directions for members an extension
 #   adds (`extension AIProvider { var supportsAgentChat … }` declared in
 #   Application/ and read as `.supportsAgentChat` in Providers/), which the two
@@ -120,12 +124,19 @@ class Rule:
     description: str
     # Repo-relative directory prefixes the rule applies to; empty = everywhere.
     scope: tuple[str, ...] = ()
+    # Prefixes inside the scope the rule leaves out: where the thing it
+    # forbids everywhere else is defined.
+    exempt: tuple[str, ...] = ()
 
     def applies_to(self, rel_path: str) -> bool:
+        if self.exempt and rel_path.startswith(self.exempt):
+            return False
         return not self.scope or rel_path.startswith(self.scope)
 
 
 VIEWS_DIR = "Kurn/Views/"
+# The shared components, the one place that draws a chip's capsule.
+COMPONENTS_DIR = "Kurn/Views/Shared/Components/"
 VIEW_MODELS_DIR = "Kurn/ViewModels/"
 # UI tokens only the Views read; measured by coverage, unlike Views/.
 DESIGN_SYSTEM_DIR = "Kurn/DesignSystem/"
@@ -313,6 +324,45 @@ RULES = [
             "write keys through `settings.credentials` (CredentialStore), "
             "which is observable and keeps the provider selections valid."
         ),
+        scope=(VIEWS_DIR,),
+    ),
+    Rule(
+        name="design-corner",
+        pattern=re.compile(r"\bcornerRadius(?:\(|:)\s*\d"),
+        description="Use Theme.Corner or Theme.Radius (docs/design/design-system.md) instead of a literal corner radius.",
+        scope=(VIEWS_DIR,),
+    ),
+    Rule(
+        name="design-font",
+        pattern=re.compile(
+            r"\bFont\.system\(|\.font\(\s*\.(?:system|largeTitle|title[23]?|headline|subheadline|body|callout|"
+            r"footnote|caption2?)\b"
+        ),
+        description="Use a Theme font, which follows Dynamic Type, instead of a system font or size.",
+        scope=(VIEWS_DIR,),
+    ),
+    Rule(
+        name="design-color",
+        pattern=re.compile(
+            r"\bColor\.(?:black|white|gr[ae]y|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|"
+            r"primary|secondary|accentColor)\b"
+            r"|[(:,?]\s*\.(?:black|white|gr[ae]y|red|orange|yellow|green|blue|purple|pink)\b"
+            r"|\.foregroundStyle\(\s*\.(?:primary|secondary|tertiary|quaternary|tint)\b"
+        ),
+        description="Use a Theme colour role (Theme.Stage on the recorder and camera) instead of a raw colour.",
+        scope=(VIEWS_DIR,),
+    ),
+    Rule(
+        name="design-chip",
+        pattern=re.compile(r"\.background\(.*\bin:\s*(?:Capsule\(|\.capsule\b)"),
+        description="Use kurnChip, ActionChip, TimestampChip or FilterChip, which carry the 44pt target and the display settings.",
+        scope=(VIEWS_DIR,),
+        exempt=(COMPONENTS_DIR,),
+    ),
+    Rule(
+        name="design-motion",
+        pattern=re.compile(r"\bwithAnimation\s*(?:\{|\(\s*\.)|\.(?:kurnAnimation|animation)\(\s*\."),
+        description="Use kurnAnimation with a Theme.Motion token, or Theme.Motion.scroll(reduceMotion:) for a scroll.",
         scope=(VIEWS_DIR,),
     ),
 ]

@@ -230,8 +230,8 @@ struct TranscriptionSettingsView: View {
                     "settings.whisper_provider_key_missing_footer",
                     comment: "Whisper transcription provider key dependency"
                 ))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(Theme.footnote)
+                .foregroundStyle(Theme.textSecondary)
             }
 
             // Cloud transcription provider + model, chosen independently of the
@@ -262,8 +262,8 @@ struct TranscriptionSettingsView: View {
                     "settings.whisper_provider_key_footer",
                     comment: "Whisper transcription provider key dependency"
                 ))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(Theme.footnote)
+                .foregroundStyle(Theme.textSecondary)
             }
 
             // Which GGML weight file the on-device Whisper engine loads. Each
@@ -282,8 +282,8 @@ struct TranscriptionSettingsView: View {
                 }
                 .disabled(downloads.isDownloading)
                 Text(NSLocalizedString("settings.whisper_cpp.model_footer", comment: "Whisper model size help"))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textSecondary)
             }
 
             if settings.pipeline.transcriptionEngine == .fluidAudioParakeet {
@@ -440,13 +440,13 @@ struct TranscriptionSettingsView: View {
                                 ? NSLocalizedString("settings.diarization_speaker_count_auto", comment: "Auto")
                                 : "\(settings.pipeline.fluidAudioSpeakerCount)"
                         )
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.textSecondary)
                     }
                 }
                 .disabled(downloads.isDownloading)
                 Text(NSLocalizedString("settings.diarization_speaker_count_footer", comment: "Speaker count help"))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textSecondary)
             }
 
         } header: {

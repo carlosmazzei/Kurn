@@ -33,12 +33,7 @@ struct ChatStarterSuggestions: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .strokeBorder(Theme.separator, lineWidth: 1)
-                        )
+                        .kurnCard(padding: 0, isOutlined: true)
                 }
                 .buttonStyle(.plain)
             }
@@ -58,14 +53,13 @@ struct ChatRetryButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: "arrow.clockwise")
-                    .font(.caption)
+                    .font(Theme.caption)
                     .accessibilityHidden(true)
                 Text(NSLocalizedString("chat.retry", comment: "Retry a cancelled or failed question"))
                     .font(Theme.footnote)
             }
             .foregroundStyle(Theme.link)
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            .background(Theme.fill, in: Capsule())
+            .kurnChip(isInteractive: true)
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)

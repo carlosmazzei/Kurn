@@ -43,10 +43,7 @@ struct SummaryTemplatePicker: View {
                                 .foregroundStyle(Theme.textPrimary)
                                 .lineLimit(1)
                             Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.system(.footnote, weight: .semibold))
-                                .foregroundStyle(Theme.textTertiary)
-                                .accessibilityHidden(true)
+                            DisclosureChevron()
                         }
                     }
                     .buttonStyle(.plain)
@@ -113,12 +110,7 @@ struct SummaryTemplatePicker: View {
     private func row(_ template: SummaryTemplate) -> some View {
         let isSelected = template.id == selectedID
         return HStack(spacing: 14) {
-            Image(systemName: template.iconName)
-                .font(.subheadline)
-                .foregroundStyle(Theme.textSecondary)
-                .frame(width: 32, height: 32)
-                .background(Theme.fill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .accessibilityHidden(true)
+            IconWell(systemImage: template.iconName)
             VStack(alignment: .leading, spacing: 3) {
                 Text(template.displayName)
                     .font(Theme.calloutEmphasized)
@@ -131,10 +123,7 @@ struct SummaryTemplatePicker: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if isSelected {
-                Image(systemName: "checkmark")
-                    .font(.system(.footnote, weight: .semibold))
-                    .foregroundStyle(Theme.link)
-                    .accessibilityHidden(true)
+                SelectionCheckmark()
             }
         }
     }

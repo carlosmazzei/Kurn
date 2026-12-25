@@ -44,13 +44,13 @@ struct KnowledgeCompareView: View {
                     if mode == .recordings {
                         DatePicker(KnowledgeComparePresentation.copy("stated_day"), selection: $statedDay, displayedComponents: .date)
                             .accessibilityIdentifier("knowledge.compare.stated_day")
-                        Divider().overlay(Theme.separator).accessibilityHidden(true)
+                        RowSeparator()
                     }
                     dayRow(mode == .days ? "from" : "recorded_from", selection: $earlier)
-                    Divider().overlay(Theme.separator).accessibilityHidden(true)
+                    RowSeparator()
                     dayRow(mode == .days ? "to" : "recorded_to", selection: $later)
                     if mode == .days {
-                        Divider().overlay(Theme.separator).accessibilityHidden(true)
+                        RowSeparator()
                         Picker(KnowledgeComparePresentation.copy("basis"), selection: $basis) {
                             ForEach(KnowledgeComparePresentation.Basis.allCases, id: \.self) { basis in
                                 Text(KnowledgeComparePresentation.copy("basis." + basis.rawValue)).tag(basis)
@@ -61,7 +61,7 @@ struct KnowledgeCompareView: View {
                 }
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .font(Theme.subheadline)
-                .knowledgeGroup()
+                .kurnGroup()
                 Text(KnowledgeComparePresentation.copy(mode == .days ? "basis." + basis.rawValue + ".footer" : "mode.recordings.footer"))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -74,22 +74,22 @@ struct KnowledgeCompareView: View {
                             .accessibilityIdentifier("knowledge.compare.empty")
                     }
                     ForEach(sections, id: \.kind) { section in
-                        KnowledgeSectionLabel(section.title).padding(.top, 4)
+                        SectionLabel(section.title).padding(.top, 4)
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(Array(section.rows.enumerated()), id: \.offset) { index, row in
-                                if index > 0 { Divider().overlay(Theme.separator).padding(.leading, 14).accessibilityHidden(true) }
+                                if index > 0 { RowSeparator(inset: .text) }
                                 KnowledgeChangeRow(row: row, identifier: "knowledge.compare.change")
                                     .padding(.horizontal, 14).padding(.vertical, 10)
                             }
                         }
-                        .knowledgeGroup()
+                        .kurnGroup()
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
         }
-        .knowledgeReadingSurface()
+        .kurnPageBackground()
         .accessibilityIdentifier("knowledge.compare")
     }
 

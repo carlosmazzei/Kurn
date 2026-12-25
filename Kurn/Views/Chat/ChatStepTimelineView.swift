@@ -44,7 +44,7 @@ struct ChatStepTimelineView: View {
         } label: {
             ChatRunStatusLine(status: status, steps: steps, meetingTitles: meetingTitles, documentTitles: documentTitles,
                               isExpanded: activity.entries.isEmpty ? nil : expanded)
-                .frame(minHeight: 44, alignment: .leading)
+                .frame(minHeight: Theme.Metrics.touchTarget, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -59,18 +59,18 @@ struct ChatStepTimelineView: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "sparkle")
-                    .font(.caption)
+                    .font(Theme.caption)
                     .accessibilityHidden(true)
                 Text(summary)
                     .font(Theme.footnote)
                     .multilineTextAlignment(.leading)
                 Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                    .font(.caption2)
+                    .font(Theme.caption2)
                     .foregroundStyle(Theme.textTertiary)
                     .accessibilityHidden(true)
             }
             .foregroundStyle(Theme.textSecondary)
-            .frame(minHeight: 44, alignment: .leading)
+            .frame(minHeight: Theme.Metrics.touchTarget, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -120,7 +120,7 @@ struct ChatStepTimelineView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if !steps.contains(where: { $0.contextResolution != nil }) {
                     Text(NSLocalizedString("chat.context.unknown", comment: "Legacy context origin"))
-                        .font(.caption)
+                        .font(Theme.caption)
                 }
                 ForEach(activity.details) { step in
                     ChatStepRow(step: step, meetingTitles: meetingTitles, documentTitles: documentTitles)
@@ -131,7 +131,7 @@ struct ChatStepTimelineView: View {
             Text(NSLocalizedString("chat.activity.details", comment: "Technical details of a reply"))
                 .font(Theme.caption)
                 .foregroundStyle(Theme.textTertiary)
-                .frame(minHeight: 44, alignment: .leading)
+                .frame(minHeight: Theme.Metrics.touchTarget, alignment: .leading)
         }
         // A disclosure label takes the app's tint; technical detail stays neutral.
         .tint(Theme.textTertiary)
@@ -161,7 +161,7 @@ private struct ChatThinkingRow: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "sparkle")
-                        .font(.caption)
+                        .font(Theme.caption)
                         .foregroundStyle(Theme.textSecondary)
                         .symbolEffect(.pulse, isActive: isRunning && !reduceMotion)
                         .accessibilityHidden(true)
@@ -170,12 +170,12 @@ private struct ChatThinkingRow: View {
                         .foregroundStyle(Theme.textSecondary)
                     if !text.isEmpty, !isRunning {
                         Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                            .font(.caption2)
+                            .font(Theme.caption2)
                             .foregroundStyle(Theme.textTertiary)
                             .accessibilityHidden(true)
                     }
                 }
-                .frame(minHeight: 44, alignment: .leading)
+                .frame(minHeight: Theme.Metrics.touchTarget, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -208,7 +208,7 @@ private struct ChatNarrationRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "text.bubble")
-                .font(.caption)
+                .font(Theme.caption)
                 .foregroundStyle(Theme.textSecondary)
                 .frame(width: 18)
                 .accessibilityHidden(true)
@@ -270,7 +270,7 @@ struct ChatToolLine: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: status == .failed ? "exclamationmark.circle" : symbol)
-                .font(.caption)
+                .font(Theme.caption)
                 .foregroundStyle(status == .failed ? Theme.destructive : Theme.textSecondary)
                 .frame(width: 18)
                 .accessibilityHidden(true)
@@ -292,7 +292,7 @@ struct ChatToolLine: View {
                     .accessibilityLabel(NSLocalizedString("chat.step.running", comment: "Running"))
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: Theme.Metrics.touchTarget, alignment: .leading)
         .contentShape(Rectangle())
     }
 }
@@ -319,9 +319,9 @@ private struct ChatStepDetail: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(NSLocalizedString(key, comment: "Step detail")).font(.caption.bold())
+            Text(NSLocalizedString(key, comment: "Step detail")).font(Theme.captionEmphasized)
             Text(ChatStepPresentation.preview(text))
-                .font(.system(.caption, design: .monospaced))
+                .font(Theme.captionMonospaced)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -345,7 +345,7 @@ private struct ChatStepRow: View {
                 }
                 if let diagnostic = step.diagnostic {
                     Text(ChatContextPresentation.diagnosticDetails(diagnostic) { NSLocalizedString($0, comment: "Harness metric") })
-                        .font(.caption)
+                        .font(Theme.caption)
                         .textSelection(.enabled)
                 }
                 if let arguments = step.argumentsSummary {
@@ -354,31 +354,31 @@ private struct ChatStepRow: View {
                 if let output = step.outputSummary { detail("chat.steps.output", text: output) }
                 if let before = step.beforeTokens, let after = step.afterTokens {
                     Text(String(format: NSLocalizedString("chat.steps.compaction.detail", comment: "Context tokens"), before, after))
-                        .font(.caption)
+                        .font(Theme.caption)
                 }
             }
             .padding(.leading, 24)
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: step.status == .failed ? "exclamationmark.circle" : presentation.symbol)
-                    .foregroundStyle(step.status == .failed ? Color(uiColor: .systemRed) : Color.secondary)
+                    .foregroundStyle(step.status == .failed ? Theme.destructive : Theme.textSecondary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(presentation.title { NSLocalizedString($0, comment: "Agent step") })
                         .fixedSize(horizontal: false, vertical: true)
                     if step.status == .failed {
                         Text(NSLocalizedString("chat.step.failed", comment: "Tool failed"))
-                            .font(.caption.bold())
-                            .foregroundStyle(.primary)
+                            .font(Theme.captionEmphasized)
+                            .foregroundStyle(Theme.textPrimary)
                     }
                 }
                 if step.status == .running {
                     ProgressView().accessibilityLabel(NSLocalizedString("chat.step.running", comment: "Running"))
                 }
             }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .frame(minHeight: 44, alignment: .leading)
+            .font(Theme.subheadline)
+            .foregroundStyle(Theme.textSecondary)
+            .frame(minHeight: Theme.Metrics.touchTarget, alignment: .leading)
         }
         .tint(Theme.textSecondary)
         .accessibilityIdentifier("chat.step.\(step.id.uuidString)")
@@ -404,15 +404,15 @@ private struct ChatStepRow: View {
                 }, id: \.self) { Text($0) }
             }
         }
-        .font(.caption)
+        .font(Theme.caption)
         .textSelection(.enabled)
     }
 
     private func detail(_ key: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(NSLocalizedString(key, comment: "Step detail")).font(.caption.bold())
+            Text(NSLocalizedString(key, comment: "Step detail")).font(Theme.captionEmphasized)
             Text(ChatStepPresentation.preview(text))
-                .font(.system(.caption, design: .monospaced))
+                .font(Theme.captionMonospaced)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -91,13 +91,11 @@ struct TranscriptionPresetCard: View {
                     .font(Theme.footnote)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .kurnCard()
             .overlay {
                 if isCurrent {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(Theme.ink, lineWidth: 2)
+                    Theme.Corner.card
+                        .strokeBorder(Theme.ink, lineWidth: 2)
                 }
             }
         }

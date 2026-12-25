@@ -193,27 +193,19 @@ struct DocumentsListView: View {
 
     private func documentRow(_ document: GeneratedDocument) -> some View {
         HStack(alignment: .center, spacing: 14) {
-            Image(systemName: "doc.text")
-                .font(.title3)
-                .foregroundStyle(Theme.textSecondary)
-                .frame(width: 32, height: 32)
-                .background(Theme.fill, in: RoundedRectangle(cornerRadius: 8))
-                .accessibilityHidden(true)
+            IconWell(systemImage: "doc.text")
             VStack(alignment: .leading, spacing: 5) {
                 Text(document.title)
-                    .font(.headline)
+                    .font(Theme.headline)
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(2)
                 Text(documentSubtitle(document))
-                    .font(.caption)
+                    .font(Theme.caption)
                     .foregroundStyle(Theme.textSecondary)
                     .lineLimit(2)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.system(.footnote, weight: .semibold))
-                .foregroundStyle(Theme.textTertiary)
-                .accessibilityHidden(true)
+            DisclosureChevron()
         }
         .padding(.vertical, 6)
     }

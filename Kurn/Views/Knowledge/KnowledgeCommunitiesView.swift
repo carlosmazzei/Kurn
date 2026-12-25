@@ -14,11 +14,11 @@ struct KnowledgeCommunitiesView: View {
                 VStack(spacing: 0) {
                     ForEach(Array(overview.rows.enumerated()), id: \.element.id) { index, row in
                         if index > 0 {
-                            Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true)
+                            RowSeparator(inset: .icon)
                         }
-                        KnowledgeLinkCard(route: KnowledgeBrowserRoute.community(row.memberHash)) {
+                        LinkRow(route: KnowledgeBrowserRoute.community(row.memberHash)) {
                             HStack(spacing: 12) {
-                                KnowledgeIconWell(systemImage: "circle.hexagongrid")
+                                IconWell(systemImage: "circle.hexagongrid")
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(verbatim: row.title).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                                     Text(verbatim: subtitle(row))
@@ -29,11 +29,11 @@ struct KnowledgeCommunitiesView: View {
                         .accessibilityIdentifier("knowledge.browser.community")
                     }
                 }
-                .knowledgeGroup()
+                .kurnGroup()
                 Text(KnowledgeBrowserCopy.text("communities_note"))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
             }
-            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 12).padding(.bottom, 24)
         }
         .accessibilityIdentifier("knowledge.browser.communities.list")
     }
@@ -71,7 +71,7 @@ struct KnowledgeCommunityPageView: View {
                 claimsSection
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 96)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 8).padding(.bottom, 96)
         }
         .background(Theme.readingBackground.ignoresSafeArea())
         .toolbar {
@@ -89,7 +89,7 @@ struct KnowledgeCommunityPageView: View {
     @ViewBuilder
     private var overviewSection: some View {
         if let overview = detail.overview {
-            KnowledgeSectionLabel(KnowledgeBrowserCopy.text("community_overview")).padding(.top, 4)
+            SectionLabel(KnowledgeBrowserCopy.text("community_overview")).padding(.top, 4)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(overview.paragraphs.enumerated()), id: \.offset) { _, paragraph in
                     Text(verbatim: paragraph.text).font(Theme.body)
@@ -113,26 +113,29 @@ struct KnowledgeCommunityPageView: View {
 
     @ViewBuilder
     private var membersSection: some View {
-        KnowledgeSectionLabel(KnowledgeBrowserCopy.text("community_members")).padding(.top, 4)
+        SectionLabel(KnowledgeBrowserCopy.text("community_members")).padding(.top, 4)
         VStack(spacing: 0) {
             ForEach(Array(detail.members.enumerated()), id: \.element.id) { index, member in
-                if index > 0 { Divider().overlay(Theme.separator).padding(.leading, 58).accessibilityHidden(true) }
-                KnowledgeLinkCard(route: KnowledgeBrowserRoute.entity(member.id)) {
+                if index > 0 { RowSeparator(inset: .icon) }
+                LinkRow(route: KnowledgeBrowserRoute.entity(member.id)) {
                     HStack(spacing: 12) {
-                        KnowledgeIconWell(systemImage: "book")
+                        IconWell(systemImage: "book")
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: member.name).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                             Text(verbatim: subtitle(member)).font(Theme.caption).foregroundStyle(Theme.textSecondary)
                         }
                         if member.isLeader {
-                            KnowledgeChipLabel(title: KnowledgeBrowserCopy.text("community_leader"), systemImage: "star.fill")
+                            Text(KnowledgeBrowserCopy.text("community_leader"))
+                                .font(Theme.caption2Emphasized)
+                                .foregroundStyle(Theme.textSecondary)
+                                .kurnChip(.tag)
                         }
                     }
                 }
                 .accessibilityIdentifier("knowledge.browser.community.member")
             }
         }
-        .knowledgeGroup()
+        .kurnGroup()
     }
 
     /// "<kind> · N claims inside"; the kind is absent only when the member appears in no page of its own.
@@ -145,16 +148,16 @@ struct KnowledgeCommunityPageView: View {
     @ViewBuilder
     private var claimsSection: some View {
         if !detail.claims.isEmpty {
-            KnowledgeSectionLabel(KnowledgeBrowserCopy.text("community_claims")).padding(.top, 4)
+            SectionLabel(KnowledgeBrowserCopy.text("community_claims")).padding(.top, 4)
             let shown = detail.claims.prefix(Self.claimLimit)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element.fact.id) { index, entry in
-                    if index > 0 { Divider().overlay(Theme.separator).padding(.leading, 14).accessibilityHidden(true) }
+                    if index > 0 { RowSeparator(inset: .text) }
                     KnowledgeClaimReadView(entry: entry)
                         .padding(.horizontal, 14).padding(.vertical, 12)
                 }
             }
-            .knowledgeGroup()
+            .kurnGroup()
             let rest = detail.claims.count - shown.count
             if rest > 0 {
                 Text(String(format: KnowledgeBrowserCopy.text("community_more_claims"), rest))

@@ -46,9 +46,9 @@ struct SegmentPlaybackScrubber: View {
                 if let onClose {
                     Button(action: onClose) {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(.title3))
+                            .font(Theme.title3)
                             .foregroundStyle(Theme.textTertiary)
-                            .frame(minWidth: 44, minHeight: 44)
+                            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -68,7 +68,7 @@ struct SegmentPlaybackScrubber: View {
                 in: 0...sliderUpperBound
             )
             .tint(Theme.ink)
-            .frame(minHeight: 44)
+            .frame(minHeight: Theme.Metrics.touchTarget)
             .disabled(playableDuration <= 0)
             // VoiceOver's Adjustable rotor acts on the slider itself, so it
             // needs its own label/value — the container's `.contain` grouping
@@ -124,11 +124,7 @@ struct SegmentPlaybackScrubber: View {
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
                 .foregroundStyle(Theme.ink)
-                .padding(.horizontal, 10)
-                .frame(minHeight: 30)
-                .background(Theme.fill, in: Capsule())
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+                .kurnChip(.compact, isInteractive: true)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(NSLocalizedString("detail.playback_speed", comment: "Playback speed"))
@@ -139,9 +135,9 @@ struct SegmentPlaybackScrubber: View {
         Button { onSkip(interval) } label: {
             Image(systemName: icon)
                 .accessibilityHidden(true)
-                .font(.system(.body, weight: .semibold))
+                .font(Theme.bodyEmphasized)
                 .foregroundStyle(Theme.ink)
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -156,13 +152,11 @@ struct SegmentPlaybackScrubber: View {
                     ProgressView().controlSize(.small).tint(Theme.onInk)
                 } else {
                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(.title3, weight: .semibold))
+                        .font(Theme.title3)
                         .foregroundStyle(Theme.onInk)
                 }
             }
-                .frame(width: 46, height: 46)
-                .background(Theme.ink, in: Circle())
-                .contentShape(Rectangle())
+            .kurnRoundControl(diameter: 46, fill: Theme.ink)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isPlaying
@@ -183,18 +177,14 @@ struct SegmentPlaybackScrubber: View {
                         .controlSize(.mini)
                 } else {
                     Image(systemName: "person.wave.2")
-                        .font(.system(.caption, weight: .semibold))
+                        .font(Theme.captionEmphasized)
                         .accessibilityHidden(true)
                 }
                 Text(NSLocalizedString("detail.voice", comment: "Voice"))
                     .font(Theme.footnoteEmphasized)
             }
             .foregroundStyle(isEnhanced ? Theme.onInk : Theme.ink)
-            .padding(.horizontal, 10)
-            .frame(minHeight: 30)
-            .background(isEnhanced ? Theme.ink : Theme.fill, in: Capsule())
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            .kurnChip(.compact, fill: isEnhanced ? Theme.ink : Theme.fill, isInteractive: true)
         }
         .buttonStyle(.plain)
         .disabled(isEnhancing)

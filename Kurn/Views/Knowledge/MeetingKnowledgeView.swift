@@ -55,7 +55,7 @@ struct MeetingKnowledgeView<Header: View>: View {
                 }
             }
             // The same insets as the Transcript and Summary tabs.
-            .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
         }
         .accessibilityIdentifier("knowledge.content")
         .onChange(of: state, initial: true) { _, new in
@@ -124,7 +124,7 @@ struct MeetingKnowledgeView<Header: View>: View {
                         ProgressView(value: progress.fraction).tint(Theme.ink)
                     }
                     .padding(.leading, 16).padding(.trailing, 4).padding(.bottom, 16).padding(.top, 4)
-                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous))
+                    .background(Theme.surface, in: Theme.Corner.card)
                 } else {
                     ContentUnavailableView {
                         Label(title, systemImage: "sparkles")
@@ -240,7 +240,7 @@ struct MeetingKnowledgeView<Header: View>: View {
 
     private func factsSections(_ read: MeetingKnowledgeRead) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            KnowledgeSectionLabel(NSLocalizedString("detail.knowledge.facts_title", comment: "Knowledge from this meeting"))
+            SectionLabel(NSLocalizedString("detail.knowledge.facts_title", comment: "Knowledge from this meeting"))
             ForEach(factGroups(read), id: \.0) { kind, entries in
                 Text(NSLocalizedString("knowledge.browser.section." + kind.rawValue, comment: "Fact section"))
                     .font(Theme.footnoteEmphasized).foregroundStyle(Theme.textSecondary)
@@ -248,11 +248,11 @@ struct MeetingKnowledgeView<Header: View>: View {
                     .accessibilityAddTraits(.isHeader)
                 VStack(spacing: 0) {
                     ForEach(Array(entries.enumerated()), id: \.element.fact.id) { index, entry in
-                        if index > 0 { Divider().overlay(Theme.separator).padding(.leading, 14).accessibilityHidden(true) }
+                        if index > 0 { RowSeparator(inset: .text) }
                         MeetingFactRow(entry: entry, onOpen: { selectedEntityID = entry.subject.id }, onSeek: onSeek)
                     }
                 }
-                .background(Theme.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .kurnGroup(fill: Theme.fill)
             }
         }
     }
@@ -261,12 +261,12 @@ struct MeetingKnowledgeView<Header: View>: View {
     /// opens the page in the Knowledge reader sheet.
     private func pagesChips(_ read: MeetingKnowledgeRead) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            KnowledgeSectionLabel(NSLocalizedString("knowledge.browser.pages", comment: "Pages"))
+            SectionLabel(NSLocalizedString("knowledge.browser.pages", comment: "Pages"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(read.contributions) { contribution in
                         Button { selectedEntityID = contribution.id } label: {
-                            KnowledgeChipLabel(title: contribution.name, systemImage: "book")
+                            ActionChipLabel(title: contribution.name, systemImage: "book")
                         }
                         .buttonStyle(.plain)
                     }
@@ -338,7 +338,7 @@ struct MeetingKnowledgeView<Header: View>: View {
 
     /// "Update knowledge" — a forced explicit recompile with real progress.
     private var refreshButton: some View {
-        KnowledgeChipButton(title: NSLocalizedString("detail.knowledge.update", comment: "Update knowledge"),
+        ActionChip(title: NSLocalizedString("detail.knowledge.update", comment: "Update knowledge"),
                             systemImage: "sparkles", action: updateKnowledge)
             .accessibilityIdentifier("knowledge.refresh")
             .disabled(updateInFlight || coordinator.progress(for: meeting.id) != nil)
@@ -408,7 +408,7 @@ private struct MeetingFactRow: View {
                     .font(Theme.caption2Emphasized).foregroundStyle(Theme.textSecondary)
             }
             if let evidence = entry.fact.source.evidence.first {
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(verbatim: evidence.quote)
                         .font(Theme.footnote).italic().foregroundStyle(Theme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -419,9 +419,7 @@ private struct MeetingFactRow: View {
                         Text(verbatim: "[\((TimeInterval(evidence.startMs) / 1_000).clockDisplay)]")
                             .font(Theme.caption).monospacedDigit()
                             .foregroundStyle(Theme.ink)
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(Theme.fill, in: Capsule())
-                            .overlay(Capsule().stroke(Theme.separator, lineWidth: 1))
+                            .kurnChip(.tag, fill: Theme.surface, isInteractive: true)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(NSLocalizedString("knowledge.browser.play", comment: "Play from this passage"))
@@ -453,7 +451,7 @@ private struct KnowledgeUpdateProblemRow: View {
                 Button(action: action) {
                     Image(systemName: opensSettings ? "gearshape" : "arrow.clockwise")
                         .font(Theme.bodyEmphasized).foregroundStyle(Theme.ink)
-                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(opensSettings ? NSLocalizedString("settings.title", comment: "Settings")
@@ -461,8 +459,7 @@ private struct KnowledgeUpdateProblemRow: View {
                 .accessibilityIdentifier(opensSettings ? "knowledge.update.settings" : "knowledge.retry")
             }
         }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: Theme.Radius.card, style: .continuous).fill(Theme.surface))
+        .kurnCard()
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("knowledge.update.problem")
     }

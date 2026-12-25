@@ -68,8 +68,7 @@ struct ReadAloudControl: View {
             Button { controller.toggle(item, settings: settings) } label: {
                 toggleLabel(phase, spinnerTint: Theme.onInk)
             }
-            .buttonStyle(.bordered)
-            .tint(Theme.ink)
+            .inkSecondary()
             .accessibilityIdentifier("readAloud.toggle")
         }
     }
@@ -100,19 +99,19 @@ struct ReadAloudControl: View {
         HStack(spacing: 4) {
             Button { controller.skip(by: -1) } label: {
                 Image(systemName: "backward.end.fill")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(NSLocalizedString("read_aloud.previous", comment: "Previous paragraph"))
             Button { controller.skip(by: 1) } label: {
                 Image(systemName: "forward.end.fill")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(NSLocalizedString("read_aloud.next", comment: "Next paragraph"))
             Button { controller.stop() } label: {
                 Image(systemName: "stop.fill")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(NSLocalizedString("read_aloud.stop", comment: "Stop reading"))

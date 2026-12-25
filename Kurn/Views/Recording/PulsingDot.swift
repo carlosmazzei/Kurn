@@ -28,6 +28,7 @@ struct PulsingDot: View {
     private func startPulseIfAllowed() {
         // Reduce Motion: never start the infinite pulse, just render solid.
         guard !reduceMotion else { return }
+        // static-policy:allow design-motion - a loop started only when Reduce Motion is off
         withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) {
             dim = true
         }

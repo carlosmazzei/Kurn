@@ -38,7 +38,7 @@ struct DiagnosticReportsListView: View {
                                     ? NSLocalizedString("settings.diagnostic_reports.crash", comment: "Crash")
                                     : NSLocalizedString("settings.diagnostic_reports.hang", comment: "Hang"))
                                 Text(entry.receivedAt.meetingDisplay)
-                                    .font(.caption)
+                                    .font(Theme.caption)
                                     .foregroundStyle(Theme.textSecondary)
                             }
                             Spacer()

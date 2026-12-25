@@ -15,7 +15,7 @@ extension MeetingDetailView {
     var detailHeader: some View {
         VStack(spacing: 0) {
             MeetingDetailHeader(meeting: meeting, expanded: true, duration: totalDuration)
-            sectionPicker.padding(.horizontal, 20).padding(.bottom, 12)
+            sectionPicker.padding(.horizontal, Theme.Spacing.screen).padding(.bottom, 12)
         }
     }
 
@@ -49,7 +49,7 @@ struct MeetingDetailHeader: View {
             // text sizes get a second line so the label stays readable, and
             // VoiceOver still gets the full title via accessibilityLabel.
             Text(meeting.title)
-                .font(.system(expanded ? .title : .title2, weight: .bold))
+                .font(expanded ? Theme.display : Theme.title)
                 .foregroundStyle(Theme.textPrimary)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(0.75)
@@ -69,10 +69,10 @@ struct MeetingDetailHeader: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Theme.Spacing.screen)
         .padding(.top, expanded ? 12 : 4)
         .padding(.bottom, expanded ? 14 : 10)
-        .kurnAnimation(.easeInOut(duration: 0.2), value: expanded)
+        .kurnAnimation(Theme.Motion.quick, value: expanded)
     }
 
     /// "Fri, Nov 21 · 18:28 · 12 min" — duration only when the recordings add
@@ -126,10 +126,7 @@ struct MeetingDetailHeader: View {
         }
         .font(Theme.footnote)
         .foregroundStyle(Theme.textPrimary)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .frame(minHeight: 28)
-        .overlay(Capsule().strokeBorder(Theme.separator, lineWidth: 1))
+        .kurnChip(.compact, isOutlined: true)
     }
 }
 
@@ -139,25 +136,12 @@ private struct SpeakerChip: View {
     let speaker: Speaker
 
     var body: some View {
-        let color = Color(hex: speaker.color)
         HStack(spacing: 6) {
-            ZStack {
-                Circle()
-                    .fill(color.opacity(0.18))
-                    .overlay(Circle().strokeBorder(color, lineWidth: 1.5))
-                    .frame(width: 22, height: 22)
-                Text(String(speaker.displayName.prefix(1)).uppercased())
-                    .font(.system(.caption2, weight: .semibold))
-                    .foregroundStyle(Theme.textPrimary)
-                    .accessibilityHidden(true)
-            }
+            SpeakerAvatar(name: speaker.displayName, colorHex: speaker.color)
             Text(speaker.displayName)
         }
         .font(Theme.footnote)
         .foregroundStyle(Theme.textPrimary)
-        .padding(.trailing, 10)
-        .padding(.leading, 3)
-        .frame(height: 28)
-        .background(Theme.fill, in: Capsule())
+        .kurnChip(.avatar)
     }
 }

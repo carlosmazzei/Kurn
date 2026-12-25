@@ -23,19 +23,17 @@ struct ChatChangeConfirmationSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(NSLocalizedString("chat.confirm.replace.message", comment: "What replacing a document does"))
-                        .font(.subheadline)
+                        .font(Theme.subheadline)
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if let newTitle = request.newTitle, request.document != nil {
                         Label(String(format: NSLocalizedString("chat.confirm.replace.new_title", comment: "New title"), newTitle),
                               systemImage: "character.cursor.ibeam")
-                            .font(.subheadline)
+                            .font(Theme.subheadline)
                     }
                     MarkdownText(request.markdown)
-                        .font(.subheadline)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(14)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12))
+                        .font(Theme.subheadline)
+                        .kurnInset(fill: Theme.surface)
                         .accessibilityIdentifier("chat.confirm.replace.preview")
                 }
                 .padding(20)

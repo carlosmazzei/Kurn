@@ -78,7 +78,7 @@ struct AutoTagConfirmView: View {
 
                 Section {
                     Text(NSLocalizedString("tag.auto_suggest.disclaimer", comment: "Disclaimer"))
-                        .font(.footnote)
+                        .font(Theme.footnote)
                         .foregroundStyle(Theme.textTertiary)
                 }
             }
@@ -149,9 +149,6 @@ struct AutoTagConfirmView: View {
     }
 
     private func selectionIndicator(_ selected: Bool) -> some View {
-        Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-            .font(.title3)
-            .foregroundStyle(selected ? Theme.link : Theme.textTertiary)
-            .accessibilityHidden(true)
+        SelectionCircle(isSelected: selected)
     }
 }

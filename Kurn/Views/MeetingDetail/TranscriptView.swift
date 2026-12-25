@@ -29,7 +29,6 @@ struct TranscriptView: View {
     /// photo marker entirely, so call sites that don't pass `photos` don't
     /// need to pass this either.
     var onShowPhoto: ((MeetingPhoto) -> Void)?
-    @ScaledMetric(relativeTo: .caption2) private var avatarSize: CGFloat = 22
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -43,21 +42,13 @@ struct TranscriptView: View {
     private func segmentRow(_ segment: TranscriptSegment) -> some View {
         let style = speakerStyles[segment.speakerLabel]
         let name = style?.name ?? segment.speakerLabel
-        let color = Color(hex: style?.colorHex ?? "#888888")
         let isActive = playhead.activeSegmentIDs.contains(segment.id)
         let matchingHighlights = highlights.filter { $0.timestamp >= segment.startTime && $0.timestamp < segment.endTime }
         let matchingPhotos = photos.filter { $0.capturedAt >= segment.startTime && $0.capturedAt < segment.endTime }
 
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                ZStack {
-                    Circle().fill(color.opacity(0.18)).frame(width: avatarSize, height: avatarSize)
-                    Text(String(name.prefix(1)).uppercased())
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(color)
-                }
-                .accessibilityHidden(true)
-                .accessibilityIgnoresInvertColors(true)
+                SpeakerAvatar(name: name, colorHex: style?.colorHex ?? "#888888")
                 Text(name)
                     .font(Theme.subheadlineEmphasized)
                     .foregroundStyle(Theme.textPrimary)
@@ -69,7 +60,7 @@ struct TranscriptView: View {
                         .font(Theme.footnote)
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -88,9 +79,9 @@ struct TranscriptView: View {
                             onSeek(highlight.timestamp)
                         } label: {
                             Image(systemName: "bookmark.fill")
-                                .font(.caption2)
+                                .font(Theme.caption2)
                                 .foregroundStyle(Theme.warning)
-                                .frame(minWidth: 44, minHeight: 44)
+                                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -101,9 +92,9 @@ struct TranscriptView: View {
                             onShowPhoto?(photo)
                         } label: {
                             Image(systemName: "camera.fill")
-                                .font(.caption2)
+                                .font(Theme.caption2)
                                 .foregroundStyle(Theme.link)
-                                .frame(minWidth: 44, minHeight: 44)
+                                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -131,7 +122,7 @@ struct TranscriptView: View {
         .padding(.vertical, isActive ? 8 : 0)
         .background(
             isActive ? AnyShapeStyle(Theme.fill) : AnyShapeStyle(.clear),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            in: Theme.Corner.small
         )
         .accessibilityElement(children: .contain)
     }
