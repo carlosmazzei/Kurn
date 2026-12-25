@@ -207,6 +207,18 @@ class FlowUITestCase: XCTestCase {
         return element.waitForExistence(timeout: 2)
     }
 
+    /// Like `scrollUntilExists`, a third of a screen at a time: a whole swipe
+    /// can carry a row of a short list past the top, where it is recycled.
+    @discardableResult
+    func scrollGentlyUntilExists(_ element: XCUIElement, maxDrags: Int = 10) -> Bool {
+        for _ in 0..<maxDrags {
+            if element.waitForExistence(timeout: 1) { return true }
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.8))
+            start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)))
+        }
+        return element.waitForExistence(timeout: 2)
+    }
+
     /// The visible text of a menu-style `Picker`: SwiftUI exposes the selected
     /// option as a child static text, not as the picker element's own value.
     func pickerValue(_ picker: XCUIElement) -> String {

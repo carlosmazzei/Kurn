@@ -258,7 +258,7 @@ final class SettingsFlowUITests: FlowUITestCase {
         XCTAssertEqual(pickerValue(picker), before)
         XCTAssertTrue(picker.isEnabled)
         let batch = anyElement("settings.fluid_audio.segmentation_batch")
-        XCTAssertTrue(scrollUntilExists(batch), "Cancelling must preserve Pyannote's segmentation controls")
+        XCTAssertTrue(scrollGentlyUntilExists(batch), "Cancelling must preserve Pyannote's segmentation controls")
         let batchValue = pickerValue(batch)
         XCTAssertTrue(batchValue.contains("32"), "The preserved batch default should be 32, got \(batchValue)")
         XCTAssertTrue(batch.isEnabled)
@@ -299,7 +299,10 @@ final class SettingsFlowUITests: FlowUITestCase {
         XCTAssertTrue(preview.isEnabled)
         try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
 
-        XCTAssertTrue(tap(app.navigationBars.buttons.firstMatch, until: live))
+        let back = app.navigationBars["Live Transcription"].buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(live.wait(for: \.isHittable, toEqual: true, timeout: 5))
         XCTAssertTrue(app.buttons["Advanced"].isSelected, "Coming back must keep the chosen mode")
     }
 
