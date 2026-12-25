@@ -29,6 +29,9 @@ struct FolderSidebarView: View {
     /// the caller passes it here and a Tags section appears; `ContentView`'s
     /// iPad sidebar passes nil and the section stays hidden.
     var filter: Binding<MeetingFilter>? = nil
+    /// The iPad sidebar column is always there, so it has nothing to close;
+    /// only the sheet offers Done.
+    var isSidebar = false
 
     @Query(sort: \Meeting.createdAt, order: .reverse) private var meetings: [Meeting]
     @Query(filter: #Predicate<Folder> { $0.parent == nil }, sort: \Folder.createdAt)
@@ -130,8 +133,10 @@ struct FolderSidebarView: View {
                 }
                 .tint(Theme.ink)
             }
-            ToolbarItem(placement: .confirmationAction) {
-                Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
+            if !isSidebar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
+                }
             }
         }
     }
