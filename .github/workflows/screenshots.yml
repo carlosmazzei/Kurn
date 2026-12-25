@@ -83,8 +83,25 @@ jobs:
             iPhone 17 Pro Max
             Apple Watch Series 11 (46mm)
 
+      # Bounded below the job so a capture that keeps retrying ends as a failed
+      # step whose log says why; a cancelled job can lose its log. English takes
+      # about 35 minutes when nothing is retried.
       - name: Generate screenshots
+        timeout-minutes: ${{ inputs.languages == 'en-US' && 75 || 330 }}
         run: bundle exec fastlane screenshots "languages:$SCREENSHOT_LANGUAGES"
+
+      # snapshot's own output is formatted; the raw xcodebuild logs name the
+      # test, the simulator error or the launch a retry was for.
+      - name: Show why the capture failed
+        if: failure()
+        run: |
+          find ~/Library/Logs/snapshot -type f -name '*.log' 2>/dev/null | sort | while read -r log; do
+            echo "::group::$log"
+            grep -nE "error:|Test Case .*(started|passed|failed)|Failed to|Timed out|Restarting after|TEST (EXECUTE )?FAILED" "$log" | cut -c1-400 | tail -n 80
+            tail -n 40 "$log" | cut -c1-400
+            echo "::endgroup::"
+          done
+          xcrun simctl list devices available
 
       # Fail here rather than ship a locale with a hole in it: snapshot can
       # report success after its retries gave up on one device.
