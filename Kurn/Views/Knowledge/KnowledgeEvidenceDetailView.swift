@@ -48,7 +48,7 @@ struct KnowledgeEvidenceDetailView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("knowledge.browser.openTranscript")
                 }
-                .knowledgeCard()
+                .kurnCard()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, 24)

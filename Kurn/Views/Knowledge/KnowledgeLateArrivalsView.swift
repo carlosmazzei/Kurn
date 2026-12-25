@@ -23,7 +23,7 @@ struct KnowledgeLateArrivalsView: View {
                             ForEach(Array(stretch.rows.enumerated()), id: \.offset) { _, row in KnowledgeChangeRow(row: row) }
                         }
                     }
-                    .knowledgeCard()
+                    .kurnCard()
                 }
             }
         }

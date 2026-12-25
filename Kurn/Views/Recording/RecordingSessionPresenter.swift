@@ -324,19 +324,14 @@ private struct RecordingMiniBarSurfaceModifier: ViewModifier {
     let contrast: ColorSchemeContrast
 
     func body(content: Content) -> some View {
-        let borderColor = contrast == .increased ? Theme.textTertiary : Theme.separator
-        if reduceTransparency {
+        if reduceTransparency || contrast == .increased {
+            let borderColor = contrast == .increased ? Theme.textTertiary : Theme.separator
             content
                 .background(Theme.surface, in: Capsule())
                 .overlay(Capsule().strokeBorder(borderColor, lineWidth: contrast == .increased ? 1.5 : 1))
         } else {
             content
                 .glassEffect(.regular.interactive(), in: .capsule)
-                .overlay {
-                    if contrast == .increased {
-                        Capsule().strokeBorder(borderColor, lineWidth: 1.5)
-                    }
-                }
         }
     }
 }

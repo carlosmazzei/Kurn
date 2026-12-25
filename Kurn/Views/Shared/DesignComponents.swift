@@ -445,7 +445,8 @@ private struct KurnComposerSurfaceModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(
-                reduceTransparency ? AnyShapeStyle(Theme.surface) : AnyShapeStyle(.ultraThinMaterial),
+                reduceTransparency || contrast == .increased
+                    ? AnyShapeStyle(Theme.surface) : AnyShapeStyle(.ultraThinMaterial),
                 in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             )
             .overlay(
@@ -472,7 +473,7 @@ extension View {
         modifier(KurnCardModifier(padding: padding, cornerRadius: cornerRadius))
     }
 
-    /// Floating composer surface that honors Reduce Transparency and Increase Contrast.
+    /// Floating composer surface, opaque with Reduce Transparency or Increase Contrast.
     func kurnComposerSurface(cornerRadius: CGFloat = Theme.Radius.sheet) -> some View {
         modifier(KurnComposerSurfaceModifier(cornerRadius: cornerRadius))
     }

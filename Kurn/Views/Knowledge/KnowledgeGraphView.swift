@@ -110,7 +110,7 @@ struct KnowledgeGraphView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .knowledgeCard()
+        .kurnCard()
     }
 
     /// The mode, and the days the evolution and compare modes read.
@@ -142,7 +142,7 @@ struct KnowledgeGraphView: View {
             }
         }
         .font(Theme.subheadline)
-        .knowledgeCard()
+        .kurnCard()
     }
 
     private var knownThenToggle: some View {
@@ -193,7 +193,7 @@ struct KnowledgeGraphView: View {
                 Text(KnowledgeGraphPresentation.copy("has_more")).font(Theme.caption).foregroundStyle(Theme.textSecondary)
             }
         }
-        .knowledgeCard()
+        .kurnCard()
     }
 
     /// Open the page, centre the graph here, and show or hide the node's own relationships in place.
@@ -236,7 +236,7 @@ struct KnowledgeGraphView: View {
                     suggestionRow(suggestion)
                 }
             }
-            .knowledgeCard()
+            .kurnCard()
             .accessibilityIdentifier("knowledge.graph.suggestions")
         }
     }

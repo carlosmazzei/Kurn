@@ -18,6 +18,7 @@ struct AskBar: View {
     let action: () -> Void
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -44,7 +45,8 @@ struct AskBar: View {
             .frame(minHeight: 52)
             .frame(maxWidth: .infinity)
             .background {
-                if reduceTransparency {
+                // Glass lets the text underneath run through the label.
+                if reduceTransparency || contrast == .increased {
                     Capsule()
                         .fill(Theme.surface)
                         .overlay(Capsule().strokeBorder(Theme.separator, lineWidth: 1))
