@@ -27,7 +27,7 @@ PAID_JOB = """\
       workflow_dispatch:
     jobs:
       run:
-        runs-on: macos-26
+        runs-on: xcode-27
         {environment}
         steps:
           - run: echo

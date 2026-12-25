@@ -33,7 +33,7 @@ the process in [SECURITY.md](SECURITY.md) instead.
 Kurn is an iOS + watchOS app built with Swift 6, SwiftUI, and SwiftData.
 Building and testing requires Apple's toolchain.
 
-- macOS with Xcode 26 or newer (the project has been opened with Xcode 26.5).
+- macOS with Xcode 27 (what CI and the App Store build use; the app still runs on iOS 26).
 - iOS 26.0+ simulator or device for the main app.
 - watchOS 10.0+ simulator or a paired Apple Watch for the watchOS target.
 - [SwiftLint](https://github.com/realm/SwiftLint) for local linting

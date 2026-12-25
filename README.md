@@ -466,8 +466,8 @@ Kurn is designed to avoid a backend service controlled by the app.
 ## Requirements
 
 - macOS with Xcode installed.
-- Xcode 26 or newer (the iOS 26 SDK is required). The project has been opened
-  with Xcode 26.5.
+- Xcode 27 (the iOS 27 SDK), which CI and the App Store build use. The app still
+  runs on iOS 26.
 - iOS 26.0 or newer for the main app.
 - watchOS 10.0 or newer for the Watch app.
 - An iOS simulator or a physical iPhone/iPad.

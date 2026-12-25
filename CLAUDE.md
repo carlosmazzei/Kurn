@@ -604,7 +604,9 @@ or the README and delete them from the roadmap. Code comments cite types or
 
 ## Commands
 
-Builds/tests require macOS with Xcode 26+ (the iOS 26 SDK). CI uses `iPhone 17` as the simulator
+Builds/tests require macOS with Xcode 27 (the iOS 27 SDK, which App Store Connect requires from April 2027; the
+deployment target stays iOS 26.0). CI's macOS jobs run on the `xcode-27` image with the Xcode that
+`.github/actions/select-xcode` pins, and use `iPhone 17` as the simulator
 destination (see `.github/workflows/swift.yml`); substitute an installed simulator
 name locally if needed.
 
