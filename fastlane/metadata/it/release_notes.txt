@@ -1,5 +1,10 @@
 Novità:
 
+• Importa audio registrato altrove in una riunione nuova o esistente.
+• Scegli chi risponde in Chiedi e collega OpenRouter come provider.
+• Il nuovo lettore vocale mostra il tempo trascorso e quanto è stato letto.
+• Le schermate delle riunioni sono più chiare e accessibili e il formato di esportazione scelto viene ricordato.
+• Correzioni per le citazioni di Conoscenza, i filtri salvati e la barra laterale dell’iPad.
 • Wiki ora si chiama Conoscenza. L'articolo wiki separato di ogni riunione è stato rimosso e gli articoli esistenti vengono eliminati con l'aggiornamento. Registrazioni, trascrizioni e riepiloghi restano invariati.
 • L'aggiornamento della Conoscenza delle riunioni meno recenti conserva i progressi se l'app si chiude, può continuare in background e ti avvisa al termine.
 • Chiedi mostra cosa sta facendo in un unico blocco compatto, che puoi aprire per i dettagli, e legge le trascrizioni lunghe in modo più efficiente.

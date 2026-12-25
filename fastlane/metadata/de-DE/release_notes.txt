@@ -1,5 +1,10 @@
 Neu in dieser Version:
 
+• Importiere anderswo aufgenommenes Audio in eine neue oder vorhandene Besprechung.
+• Wähle in „Fragen“, wer antwortet, und verbinde OpenRouter als Anbieter.
+• Der neue Vorlese-Player zeigt die verstrichene Zeit und wie viel bereits gelesen wurde.
+• Die Besprechungsansichten sind übersichtlicher und barriereärmer, und das gewählte Exportformat wird gemerkt.
+• Korrekturen bei Wissens-Zitaten, gespeicherten Filtern und der iPad-Seitenleiste.
 • Das Wiki heißt jetzt „Wissen“. Der separate Wiki-Artikel pro Besprechung wurde entfernt; vorhandene Artikel werden beim Update gelöscht. Deine Aufnahmen, Transkripte und Zusammenfassungen bleiben erhalten.
 • Das Aktualisieren des Wissens für ältere Besprechungen behält seinen Fortschritt, wenn die App geschlossen wird, kann im Hintergrund weiterlaufen und benachrichtigt dich, wenn es fertig ist.
 • „Fragen“ zeigt seine Aktivität in einem kompakten Block, den du für Details öffnen kannst, und liest lange Transkripte effizienter.

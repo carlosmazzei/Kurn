@@ -1,5 +1,10 @@
 Nouveautés :
 
+• Importez un audio enregistré ailleurs dans une réunion nouvelle ou existante.
+• Choisissez qui répond dans Demander et connectez OpenRouter comme fournisseur.
+• Le nouveau lecteur à voix haute affiche le temps écoulé et la part déjà lue.
+• Les écrans de réunion sont plus clairs et plus accessibles, et le format d’export choisi est mémorisé.
+• Corrections des citations de Connaissances, des filtres enregistrés et de la barre latérale de l’iPad.
 • Le Wiki s'appelle désormais Connaissances. L'article wiki distinct de chaque réunion a été supprimé, et les articles existants sont effacés lors de la mise à jour. Vos enregistrements, transcriptions et résumés sont conservés.
 • La mise à jour des Connaissances pour les anciennes réunions conserve sa progression si l'app se ferme, peut se poursuivre en arrière-plan et vous prévient une fois terminée.
 • Demander affiche son activité dans un seul bloc compact, à ouvrir pour voir les détails, et lit plus efficacement les longues transcriptions.

@@ -1,5 +1,10 @@
 What's new:
 
+• Import audio recorded elsewhere, into a new or existing meeting.
+• Choose who answers inside Ask, and connect OpenRouter as a provider.
+• A new read-aloud player shows the elapsed time and how much has been read.
+• Meeting screens are clearer and more accessible, and the export format you choose is remembered.
+• Fixes for Knowledge citations, saved filters and the iPad sidebar.
 • Wiki is now called Knowledge. The separate per-meeting wiki article has been removed, and existing articles are deleted when you update. Your recordings, transcripts and summaries stay as they are.
 • Updating Knowledge for older meetings keeps its progress if the app closes, can continue in the background and notifies you when it finishes.
 • Ask shows what it is doing in a single compact block you can open for details, and reads long transcripts more efficiently.

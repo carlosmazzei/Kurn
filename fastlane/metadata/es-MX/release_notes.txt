@@ -1,5 +1,10 @@
 Novedades:
 
+• Importa audio grabado en otro lugar, a una reunión nueva o existente.
+• Elige quién responde en Preguntar y conecta OpenRouter como proveedor.
+• El nuevo reproductor de lectura en voz alta muestra el tiempo transcurrido y cuánto se ha leído.
+• Las pantallas de reunión son más claras y accesibles, y se recuerda el formato de exportación que elijas.
+• Correcciones en las citas de Conocimiento, los filtros guardados y la barra lateral del iPad.
 • Wiki ahora se llama Conocimiento. Se eliminó el artículo de wiki independiente de cada reunión, y los artículos existentes se borran al actualizar. Tus grabaciones, transcripciones y resúmenes se mantienen.
 • La actualización del Conocimiento de reuniones antiguas conserva el progreso si la app se cierra, puede continuar en segundo plano y te avisa al terminar.
 • Preguntar muestra lo que está haciendo en un único bloque compacto, que puedes abrir para ver los detalles, y lee las transcripciones largas de forma más eficiente.
