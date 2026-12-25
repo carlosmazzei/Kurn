@@ -308,16 +308,7 @@ jobs:
         env:
           DEVICE_NAME: iPhone 17
         run: |
-          udid=$(xcrun simctl list devices available -j | python3 -c '
-          import json, os, sys
-          devices = json.load(sys.stdin)["devices"]
-          ios = sorted((r for r in devices if ".iOS-" in r),
-                       key=lambda r: [int(p) for p in r.rsplit(".iOS-", 1)[1].split("-")])
-          for runtime in reversed(ios):
-              for device in devices[runtime]:
-                  if device["name"] == os.environ["DEVICE_NAME"]:
-                      print(device["udid"]); sys.exit(0)
-          sys.exit(1)')
+          udid=$(python3 .github/actions/prepare-simulator/find_simulator.py)
           xcrun simctl shutdown "$udid" 2>/dev/null || true
           xcrun simctl erase "$udid"
           xcrun simctl boot "$udid" || true
