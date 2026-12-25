@@ -14,6 +14,10 @@ inputs:
   artifact-name:
     description: Name for the uploaded artifact (must be unique within the job/matrix leg).
     required: true
+  result-bundle-path:
+    description: The -resultBundlePath the test invocation used.
+    required: false
+    default: ${{ runner.temp }}/TestResults.xcresult
 
 runs:
   using: composite
@@ -22,6 +26,8 @@ runs:
       shell: bash
       run: |
         set +e
+        # A job may call this once per suite; each artifact carries its own.
+        rm -rf "$RUNNER_TEMP/failure-diagnostics"
         mkdir -p "$RUNNER_TEMP/failure-diagnostics"
         booted_udid=$(xcrun simctl list devices booted -j | python3 -c "import json, sys; data = json.load(sys.stdin); devices = [d for group in data['devices'].values() for d in group if d.get('state') == 'Booted']; print(devices[0]['udid'] if devices else '')")
         if [ -n "$booted_udid" ]; then
@@ -46,6 +52,6 @@ runs:
       with:
         name: ${{ inputs.artifact-name }}
         path: |
-          ${{ runner.temp }}/TestResults.xcresult
+          ${{ inputs.result-bundle-path }}
           ${{ runner.temp }}/failure-diagnostics
         retention-days: 14

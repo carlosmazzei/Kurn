@@ -7,15 +7,23 @@ on:
         required: false
         type: boolean
         default: true
+      languages:
+        required: false
+        type: string
+        default: en-US
   workflow_dispatch:
     inputs:
+      languages:
+        description: "App Store locales to capture, comma-separated (Snapfile lists them; each adds about half an hour to the one macOS job)"
+        type: string
+        default: en-US
       upload:
         description: "Push screenshots + metadata to App Store Connect (requires a vX.Y.Z workflow ref)"
         type: boolean
         default: false
 
 # A release tag never cancels its own capture: re-running failed jobs on a tag
-# used to cancel the slices still running (swift.yml's concurrency already
+# used to cancel the captures still running (swift.yml's concurrency already
 # exempts tags for the same reason). Branch dispatches still supersede.
 concurrency:
   group: ${{ github.workflow }}-screenshots-${{ github.ref }}
@@ -32,31 +40,26 @@ jobs:
           echo "::error::upload requires dispatching this workflow against a vX.Y.Z release tag"
           exit 1
 
-  # One macOS job per UI language *and device*. A snapshot retry re-runs the
-  # whole device, and "re-run failed jobs" re-runs the whole job, so with one
-  # job per language a single iPad launch flake repeated the ~20 min iPhone
-  # pass as well (en-US alone took ~2 h). Per-device slices keep a retry or a
-  # rerun to the slice that failed, and each slice uploads its own artifact
-  # only after its completeness check, so slices that passed are never
-  # captured again.
+  # One macOS job for every device, in English only by default. It used to be a
+  # matrix of 7 languages x 3 devices: 21 requests for a hosted macOS machine,
+  # each compiling the app again, of which many never got one ("The job was not
+  # acquired by Runner of type hosted") and held the release back. The other
+  # store languages keep their own captions, rendered over these captures
+  # (marketing-screenshots.yml's --fallback-locale). To capture more, dispatch
+  # with `languages`, or change the default above for release tags.
   screenshots:
     if: ${{ !inputs.upload || startsWith(github.ref, 'refs/tags/v') }}
-    name: screenshots (${{ matrix.language }}, ${{ matrix.device }})
     runs-on: macos-26
-    # Worst case is four attempts (`number_of_retries(3)`) of ~20 min for one
-    # device. A hung simulator used to hold a job silent for the whole former
-    # 150 min limit (fr-FR on v1.11.0); the capture step has its own, tighter
-    # limit below so that fails early.
-    timeout-minutes: 100
+    # snapshot retries a failing device up to three times
+    # (`number_of_retries(3)`); a hung test fails on its own time allowance
+    # (Snapfile), so this only bounds a hung simulator.
+    timeout-minutes: ${{ inputs.languages == 'en-US' && 180 || 350 }}
     # No `environment:` here on purpose. Capture never touches App Store
     # Connect and also supports ad-hoc dispatches on arbitrary branches. The
     # environment gate belongs only on the tag-only `upload` job below, which
     # is the one that needs ASC secrets and changes App Store Connect.
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [en-US, pt-BR, es-ES, fr-FR, it, de-DE, zh-Hans]
-        device: [iphone, ipad, watch]
+    env:
+      SCREENSHOT_LANGUAGES: ${{ inputs.languages }}
 
     steps:
       - name: Checkout
@@ -73,74 +76,38 @@ jobs:
       - uses: ./.github/actions/prepare-simulator
 
       - name: Generate screenshots
-        # Far above a healthy slice (~8-20 min, ~40 min with one retry) and
-        # far below a hung simulator, which prints nothing until the job limit.
-        timeout-minutes: 70
-        env:
-          SCREENSHOT_LANGUAGE: ${{ matrix.language }}
-          SCREENSHOT_DEVICE: ${{ matrix.device }}
-        run: bundle exec fastlane screenshots "languages:$SCREENSHOT_LANGUAGE" "device:$SCREENSHOT_DEVICE"
+        run: bundle exec fastlane screenshots "languages:$SCREENSHOT_LANGUAGES"
 
       # Fail here rather than ship a locale with a hole in it: snapshot can
       # report success after its retries gave up on one device.
       - name: Check every screen was captured
-        env:
-          SCREENSHOT_LANGUAGE: ${{ matrix.language }}
-          SCREENSHOT_DEVICE: ${{ matrix.device }}
         run: |
           set -euo pipefail
-          dir="fastlane/screenshots/$SCREENSHOT_LANGUAGE"
-          case "$SCREENSHOT_DEVICE" in
-            iphone) prefix="iPhone 17 Pro Max"; expected=5 ;;
-            ipad)   prefix="iPad Pro 13-inch (M5)"; expected=5 ;;
-            watch)  prefix="Apple Watch Series 11 (46mm)"; expected=1 ;;
-            *) echo "::error::unknown device $SCREENSHOT_DEVICE"; exit 1 ;;
-          esac
-          count=$(find "$dir" -maxdepth 1 -name "$prefix-*.png" | wc -l | tr -d ' ')
-          if [ "$count" -lt "$expected" ]; then
-            echo "::error::$SCREENSHOT_LANGUAGE has $count/$expected screenshots for $prefix"
-            exit 1
-          fi
-
-      - name: Upload screenshots artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: capture-${{ matrix.language }}-${{ matrix.device }}
-          path: fastlane/screenshots/${{ matrix.language }}
-          if-no-files-found: error
-
-  # Recombines the per-language, per-device captures into the one "screenshots" artifact
-  # (screenshots/<locale>/<device>-<screen>.png) that marketing-screenshots.yml
-  # and the upload job below have always read.
-  collect-screenshots:
-    needs: screenshots
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Download per-slice captures
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: capture-*
-          path: per-language
-
-      - name: Arrange by locale
-        run: |
-          set -euo pipefail
-          mkdir -p screenshots
-          # capture-<locale>-<device>; locales contain hyphens, devices do not.
-          for dir in per-language/capture-*/; do
-            locale="$(basename "$dir")"
-            locale="${locale#capture-}"
-            locale="${locale%-*}"
-            mkdir -p "screenshots/$locale"
-            cp -v "$dir"*.png "screenshots/$locale/"
+          failed=0
+          check() {
+            count=$(find "fastlane/screenshots/$1" -maxdepth 1 -name "$2-*.png" | wc -l | tr -d ' ')
+            if [ "$count" -lt "$3" ]; then
+              echo "::error::$1 has $count/$3 screenshots for $2"
+              failed=1
+            fi
+          }
+          IFS=', ' read -ra languages <<< "$SCREENSHOT_LANGUAGES"
+          for language in "${languages[@]}"; do
+            [ -n "$language" ] || continue
+            mkdir -p "fastlane/screenshots/$language"
+            check "$language" "iPhone 17 Pro Max" 5
+            check "$language" "iPad Pro 13-inch (M5)" 5
+            check "$language" "Apple Watch Series 11 (46mm)" 1
           done
+          exit "$failed"
 
+      # screenshots/<locale>/<device>-<screen>.png, which
+      # marketing-screenshots.yml and the upload job below read.
       - name: Upload screenshots artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screenshots
-          path: screenshots
+          path: fastlane/screenshots/*/*.png
           if-no-files-found: error
 
   # Renders the App-Store-ready marketing screenshots (real iPhone/iPad
@@ -150,11 +117,11 @@ jobs:
   # only the raw Apple Watch captures (which this pipeline never frames)
   # still come straight from the `screenshots` artifact.
   marketing-screenshots:
-    needs: collect-screenshots
+    needs: screenshots
     uses: ./.github/workflows/marketing-screenshots.yml
 
   upload:
-    needs: [collect-screenshots, marketing-screenshots]
+    needs: [screenshots, marketing-screenshots]
     if: ${{ inputs.upload && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     # Gated behind the `release` GitHub Environment (required reviewers, if
@@ -198,8 +165,8 @@ jobs:
       # are untouched by either glob, since their names start with "Apple
       # Watch", and they are the one device this pipeline never frames.
       #
-      # render.js also produces store locales that were never captured
-      # (en-GB, es-MX, ...; see marketing-screenshots.yml). Those get the
+      # render.js also produces the store locales that were not captured (all
+      # but en-US by default; see marketing-screenshots.yml). Those get the
       # Apple Watch captures of their own language (en-US when none), so
       # each localization's screenshot set is complete for every device.
       - name: Replace raw iPhone/iPad captures with framed versions

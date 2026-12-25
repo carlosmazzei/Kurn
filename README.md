@@ -558,8 +558,8 @@ logs, against an allow-list baseline that fails when it goes stale),
 `unit-tests` (`KurnTests` + `KurnSwiftDataTests` on a macOS simulator),
 `ui-accessibility-tests` (`KurnUITests`) and `kurncore-linux` (`swift test`
 for `Packages/KurnCore`, `Packages/KurnKnowledge`, `Packages/KurnProviders` and
-`Packages/AgentHarness` on Ubuntu). The simulator jobs run the products of one
-`build-for-testing` job. A push to `main`, and a pull request that changes only
+`Packages/AgentHarness` on Ubuntu). Both simulator checks report
+on one macOS job, `app-tests`, which builds once and runs both suites. A push to `main`, and a pull request that changes only
 documentation or Linux-only tooling, skip the macOS jobs; release tags, the
 weekly schedule and a manual dispatch run everything. `codeql.yml` runs CodeQL
 on the Linux languages (Swift is not analysed).

@@ -22,12 +22,11 @@ devices([
 # Every UI language. Navigation is driven by `.accessibilityIdentifier` only,
 # and the seeded meetings follow the launch language
 # (Kurn/DebugSupport/ScreenshotSeedText.swift), so each store language gets
-# its own app UI rather than English under translated captions. CI captures
-# one language per job (`fastlane screenshots languages:<code>` from the
-# matrix in .github/workflows/screenshots.yml) because all seven in one job
-# would far exceed its time limit; a local run without the option captures
-# them all. Codes are App Store locales (fastlane/metadata/<locale>/), not
-# .lproj names.
+# its own app UI when it is captured. CI captures en-US only
+# (`languages` in .github/workflows/screenshots.yml: hosted macOS runners are
+# too scarce for all seven) and renders the other store languages' captions
+# over it; a local run without the option captures them all. Codes are App
+# Store locales (fastlane/metadata/<locale>/), not .lproj names.
 languages([
   "en-US",
   "pt-BR",
@@ -43,6 +42,13 @@ clear_previous_screenshots(true)
 override_status_bar(true)
 concurrent_simulators(false)
 
+# `concurrent_simulators` is about devices; without the flag below xcodebuild
+# still runs the tests on clones of the one simulator, and a 3-core CI runner
+# cannot boot them in time ("Failed to prepare device 'Clone 2 of ...'"), which
+# failed a test and so repeated the whole device. The time allowance turns a
+# hung test into a failure snapshot can retry.
+xcargs("-parallel-testing-enabled NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600")
+
 # Raised from snapshot's default of 1. These runs lose whole screenshots to
 # simulator flakiness rather than to test bugs: in run #9 of screenshots.yml,
 # `testMeetingDetailSummary` failed on iPhone with "Simulator device failed
@@ -52,7 +58,7 @@ concurrent_simulators(false)
 # success. The same test passed on iPad in that run and on iPhone in the two
 # runs before it. Note a retry re-runs the whole device, not just the failed
 # test, so this multiplies worst-case capture time — screenshots.yml's
-# timeout-minutes was widened to match.
+# timeout-minutes allows for it.
 number_of_retries(3)
 
 # On CI, start every attempt from a clean simulator. The launch flake the

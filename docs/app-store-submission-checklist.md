@@ -21,11 +21,11 @@ This is what's still needed to take a tagged build public, split by who does it.
       through the reusable `App Store Screenshots` workflow, and always uploaded
       as the `screenshots` artifact before their protected upload job starts.
       The workflow can still be dispatched manually for ad-hoc captures.
-      Captured in all **7 UI languages**, one macOS job per language and
-      device (`screenshots.yml`'s matrix, merged back into one artifact); the seeded
-      meetings follow the launch language (`ScreenshotSeedText`), and
-      `render.js` frames every store language with its own captions over the
-      capture of its language (es-MX over es-ES, en-GB over en-US, …).
+      Captured in **English only** by one macOS job, because hosted macOS
+      runners are scarce; `render.js` frames every store language with its own
+      captions over that capture. The workflow's `languages` input captures
+      other UI languages (the seeded meetings follow the launch language,
+      `ScreenshotSeedText`), which their store listings then use.
 - [x] Pushing screenshots + text metadata together — `fastlane store_assets`
       targets the exact `MARKETING_VERSION` and runs automatically for the tag
       after capture, behind its own `release` Environment approval. Screenshot
@@ -116,8 +116,7 @@ information this repo has no business holding):
 ## Note on localization
 
 Text metadata (`fastlane/metadata/`) covers 13 store languages and is
-pushed automatically on every tag (see above). Screenshots are captured in the
-7 UI languages and framed for all 13: a regional store language (`en-GB`,
-`es-MX`, `fr-CA`, `pt-PT`, …) uses the capture of its language with its own
-captions. A new UI language needs a `ScreenshotSeedText` table, a `Snapfile`
-entry and a matrix entry in `screenshots.yml`.
+pushed automatically on every tag (see above). Screenshots are captured in
+English and framed for all 13 with their own captions. A new UI language needs
+a `ScreenshotSeedText` table and a `Snapfile` entry, so that `screenshots.yml`
+can capture it when asked.

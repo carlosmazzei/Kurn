@@ -182,21 +182,29 @@ jobs:
           echo "$changed"
           echo "$changed" | python3 Tools/ci_changes.py | tee -a "$GITHUB_OUTPUT"
 
-  # Build once, test many (docs/roadmap.md): the app and every test bundle are
-  # compiled here, once, and the products plus the generated .xctestrun are
-  # handed to unit-tests and ui-tests, which run
-  # `test-without-building`. Before, each of those three jobs ran its own
-  # `clean test`, so a PR compiled the app three times, and a UI shard compiled
-  # it beside a booted simulator on a 3-core runner (about 15 minutes against
-  # 8 here). No simulator is booted in this job for the same reason.
+  # The whole macOS half of this workflow, on one runner: build once, then the
+  # unit suites, then the UI suites.
   #
-  # Skipped, with the test jobs that need it, on a pull request that changes
-  # documentation only (see `changes`).
-  build-for-testing:
+  # It used to be three jobs (build-for-testing, unit-tests, ui-tests). GitHub
+  # cancels a hosted macOS job that finds no machine after about 15 minutes
+  # ("The job was not acquired by Runner of type hosted"), and in December 2026
+  # that took 77 of 175 jobs in three days, so asking for a machine three times
+  # rarely got all three. One request also leaves the rest of the account's five
+  # concurrent macOS jobs to other pull requests. The cost is wall time (about
+  # 70 minutes) and that re-running a failure rebuilds the app.
+  #
+  # A failing unit suite does not stop the UI suites, so one run reports both.
+  # `unit-tests` and `ui-accessibility-tests` below turn the two outcomes into
+  # separate checks. Skipped on a change that needs no macOS job (see `changes`).
+  app-tests:
     needs: changes
     if: needs.changes.outputs.app == 'true'
     runs-on: macos-26
-    timeout-minutes: 45
+    # The backstop: the unit watchdog (40 min) and the UI step's own limit act first.
+    timeout-minutes: 170
+    outputs:
+      unit: ${{ steps.unit.outcome }}
+      ui: ${{ steps.ui.outcome }}
 
     env:
       XCODE_PROJECT: Kurn.xcodeproj
@@ -216,9 +224,11 @@ jobs:
 
       - uses: ./.github/actions/cache-spm-packages
 
-      # Coverage is compiled in here; the test jobs pass the flag again so
-      # their result bundles carry the coverage archive.
+      # No simulator is booted yet: compiling beside one on a 3-core runner
+      # takes about twice as long. Coverage is compiled in here; the test steps
+      # pass the flag again so their result bundles carry the coverage archive.
       - name: Build for testing
+        id: build
         run: |
           xcodebuild \
             -project "$XCODE_PROJECT" \
@@ -228,68 +238,24 @@ jobs:
             -enableCodeCoverage YES \
             clean build-for-testing
 
-      # Products only: Intermediates are not needed to run or to read
-      # coverage, and would multiply the transfer. tar keeps the bundles'
-      # symlinks and permissions, which the artifact zip would not.
-      - name: Package test products
-        run: tar -C "$RUNNER_TEMP/DerivedData/Build" -cf "$RUNNER_TEMP/test-products.tar" Products
-
-      - name: Upload test products
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-products
-          path: ${{ runner.temp }}/test-products.tar
-          retention-days: 1
-          compression-level: 1
-
-  # Simulator-integration signal: KurnTests (Swift Testing unit/integration
-  # suite) plus KurnSwiftDataTests (split into its own test target for
-  # process isolation — see the scheme's own comment). Reports separately
-  # from ui-accessibility-tests below (H10 PR 24, item 3) so a flaky UI-test
-  # launch can never obscure a deterministic data-integrity failure in this
-  # suite, or vice versa.
-  unit-tests:
-    needs: build-for-testing
-    runs-on: macos-26
-    # A healthy run takes about 10 minutes; the watchdog in "Test" stops a
-    # hung one at 40, and this is the backstop if it cannot.
-    timeout-minutes: 60
-
-    env:
-      IOS_DESTINATION: platform=iOS Simulator,name=iPhone 17
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - uses: ./.github/actions/prepare-simulator
-
-      - name: Download test products
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: test-products
-          path: ${{ runner.temp }}
-
-      - name: Unpack test products
+      - name: Locate the test run
         run: |
-          mkdir -p "$RUNNER_TEMP/DerivedData/Build"
-          tar -C "$RUNNER_TEMP/DerivedData/Build" -xf "$RUNNER_TEMP/test-products.tar"
           xctestrun=$(find "$RUNNER_TEMP/DerivedData/Build/Products" -maxdepth 1 -name '*iphonesimulator*.xctestrun' | head -1)
           test -n "$xctestrun" || { echo "::error::no iphonesimulator .xctestrun in the test products"; exit 1; }
           echo "XCTESTRUN=$xctestrun" >> "$GITHUB_ENV"
 
+      # KurnTests (Swift Testing unit/integration suite) plus KurnSwiftDataTests
+      # (its own test target for process isolation, see the scheme's comment).
+      #
       # A test that never returns used to keep this step running for hours
       # without saying which one it was: Swift Testing runs suites in
       # parallel, so the log shows every suite still started. The watchdog
       # samples the test host's threads after 40 minutes (the stuck call is
       # on its stack) and then stops xcodebuild, so the job fails with that
       # evidence and the failure diagnostics below still run.
-      - name: Test
+      - name: Unit tests
+        id: unit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           watchdog() {
             sleep 2400
@@ -307,7 +273,7 @@ jobs:
           xcodebuild \
             -xctestrun "$XCTESTRUN" \
             -destination "$IOS_DESTINATION" \
-            -resultBundlePath "$RUNNER_TEMP/TestResults.xcresult" \
+            -resultBundlePath "$RUNNER_TEMP/UnitTests.xcresult" \
             -enableCodeCoverage YES \
             -only-testing:KurnTests \
             -only-testing:KurnSwiftDataTests \
@@ -316,71 +282,30 @@ jobs:
           kill "$watchdog_pid" 2>/dev/null || true
           exit "$status"
 
-      - name: Collect failure diagnostics
-        if: failure()
+      - name: Collect unit test failure diagnostics
+        if: ${{ !cancelled() && steps.unit.outcome == 'failure' }}
         uses: ./.github/actions/collect-failure-diagnostics
         with:
           artifact-name: unit-tests-failure-diagnostics
+          result-bundle-path: ${{ runner.temp }}/UnitTests.xcresult
 
-      - name: Export and upload coverage
-        if: always()
+      - name: Export and upload unit test coverage
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: ./.github/actions/upload-xcode-coverage
         with:
           flag: unittests
           output-file: coverage-unit-tests.lcov
+          result-bundle-path: ${{ runner.temp }}/UnitTests.xcresult
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
 
-  # UI/accessibility signal: KurnUITests — AccessibilityAuditUITests,
-  # ModelStoreRecoveryUITests and the flow suites (ScreenshotUITests stays
-  # excluded here exactly as it is in the scheme — it needs fastlane's
-  # snapshot setup and runs via `fastlane screenshots` instead). Split from
-  # unit-tests above for the same reason: a simulator launch/UI flake and a
-  # data-integrity regression should never share one red check.
-  #
-  # The flow suites under KurnUITests/Flows run here since their flake rate
-  # measured 0/5 in reliability-hardening.yml's `ui-flake-rate` lane. A suite that starts flaking goes
-  # back behind a -skip-testing line until it is fixed and re-measured.
-  #
-  # UI tests run serially on one simulator and each relaunches the app, so
-  # the suite runs on one runner rather than on clones of one simulator, which
-  # a 3-core runner would make flakier. It used to be sharded across two
-  # runners (about 14 minutes each); the macOS queue, not the wall time, is
-  # what hurts, so a pull request now holds one runner for about 28 minutes
-  # of tests instead of two for 14. A new test class lands in the suite
-  # without anyone having to list it.
-  #
-  # Test timeouts turn a hung UI test (a dialog nothing dismisses, a wait on
-  # an element that never comes) into a failure with diagnostics after four
-  # minutes, instead of the job sitting until its own timeout. The slowest
-  # flow takes under two.
-  ui-tests:
-    name: ui-tests
-    needs: build-for-testing
-    runs-on: macos-26
-    # Both halves of the suite run here in sequence (about 28 minutes of tests):
-    # one runner instead of two, because a macOS runner is what the queue
-    # waits for. Test timeouts below turn a hang into a failure long before.
-    timeout-minutes: 75
-
-    env:
-      IOS_DESTINATION: platform=iOS Simulator,name=iPhone 17
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - uses: ./.github/actions/prepare-simulator
-
-      # Boot the destination simulator before xcodebuild, so its cold boot is
-      # not spent inside the first UI test's app-launch timeout ("Timed out
-      # while launching application via Xcode"). Picks the named device on the
-      # newest available iOS runtime, the one `name=` resolves to.
-      - name: Boot the simulator
+      # Erased, so the UI suites start from the same clean device they had on a
+      # runner of their own, and booted before xcodebuild, so a cold boot is not
+      # spent inside the first UI test's app-launch timeout ("Timed out while
+      # launching application via Xcode"). Picks the named device on the newest
+      # available iOS runtime, the one `name=` resolves to.
+      - name: Boot a clean simulator
+        id: simulator
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           DEVICE_NAME: iPhone 17
         run: |
@@ -394,24 +319,26 @@ jobs:
                   if device["name"] == os.environ["DEVICE_NAME"]:
                       print(device["udid"]); sys.exit(0)
           sys.exit(1)')
+          xcrun simctl shutdown "$udid" 2>/dev/null || true
+          xcrun simctl erase "$udid"
           xcrun simctl boot "$udid" || true
           xcrun simctl bootstatus "$udid" -b
 
-      - name: Download test products
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: test-products
-          path: ${{ runner.temp }}
-
-      - name: Unpack test products
-        run: |
-          mkdir -p "$RUNNER_TEMP/DerivedData/Build"
-          tar -C "$RUNNER_TEMP/DerivedData/Build" -xf "$RUNNER_TEMP/test-products.tar"
-          xctestrun=$(find "$RUNNER_TEMP/DerivedData/Build/Products" -maxdepth 1 -name '*iphonesimulator*.xctestrun' | head -1)
-          test -n "$xctestrun" || { echo "::error::no iphonesimulator .xctestrun in the test products"; exit 1; }
-          echo "XCTESTRUN=$xctestrun" >> "$GITHUB_ENV"
-
-      - name: Test
+      # KurnUITests: AccessibilityAuditUITests, ModelStoreRecoveryUITests and the
+      # flow suites. ScreenshotUITests needs fastlane's snapshot setup and runs
+      # through `fastlane screenshots`; AccessibilityBaselineUITests runs in
+      # reliability-hardening.yml. A suite that starts flaking goes back behind a
+      # -skip-testing line until it is fixed and re-measured in that workflow's
+      # `ui-flake-rate` lane. The suites run serially: each test relaunches the
+      # app, and clones of one simulator on a 3-core runner are flakier.
+      #
+      # Test timeouts turn a hung UI test (a dialog nothing dismisses, a wait on
+      # an element that never comes) into a failure with diagnostics after four
+      # minutes. The slowest flow takes under two.
+      - name: UI tests
+        id: ui
+        if: ${{ !cancelled() && steps.simulator.outcome == 'success' }}
+        timeout-minutes: 75
         env:
           TEST_SELECTION: >-
             -only-testing:KurnUITests
@@ -423,7 +350,7 @@ jobs:
           xcodebuild \
             -xctestrun "$XCTESTRUN" \
             -destination "$IOS_DESTINATION" \
-            -resultBundlePath "$RUNNER_TEMP/TestResults.xcresult" \
+            -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
             -enableCodeCoverage YES \
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 240 \
@@ -431,22 +358,21 @@ jobs:
             $TEST_SELECTION \
             test-without-building
 
-      # Failed UI/accessibility-audit tests attach their own screenshots to
-      # the .xcresult bundle automatically (XCTest's failure-screenshot
-      # capture); uploading the bundle carries them without a separate
-      # extraction step.
-      - name: Collect failure diagnostics
-        if: failure()
+      # Failed UI/accessibility-audit tests attach their own screenshots to the
+      # .xcresult bundle; uploading the bundle carries them.
+      - name: Collect UI test failure diagnostics
+        if: ${{ !cancelled() && steps.ui.outcome == 'failure' }}
         uses: ./.github/actions/collect-failure-diagnostics
         with:
           artifact-name: ui-tests-failure-diagnostics
+          result-bundle-path: ${{ runner.temp }}/UITests.xcresult
 
       - name: Export UI review previews
         if: always()
         run: |
-          if [ -d "$RUNNER_TEMP/TestResults.xcresult" ]; then
+          if [ -d "$RUNNER_TEMP/UITests.xcresult" ]; then
             xcrun xcresulttool export attachments \
-              --path "$RUNNER_TEMP/TestResults.xcresult" \
+              --path "$RUNNER_TEMP/UITests.xcresult" \
               --output-path "$RUNNER_TEMP/ui-review-previews"
           fi
 
@@ -458,38 +384,63 @@ jobs:
           path: ${{ runner.temp }}/ui-review-previews
           retention-days: 14
 
-      - name: Export and upload coverage
+      - name: Export and upload UI test coverage
         if: always()
         uses: ./.github/actions/upload-xcode-coverage
         with:
           flag: uitests
           output-file: coverage-ui-tests.lcov
+          result-bundle-path: ${{ runner.temp }}/UITests.xcresult
           codecov-token: ${{ secrets.CODECOV_TOKEN }}
 
-  # One stable check for the sharded UI suite, so branch protection, the
-  # release jobs and coverage-gate keep depending on a single
-  # `ui-accessibility-tests` result however many shards there are.
-  #
-  # The only result other than success it accepts is the shards being skipped
-  # because `changes` found a documentation-only pull request. A cancelled or
-  # timed-out shard, or a failed build, still fails this check.
-  ui-accessibility-tests:
-    needs: [changes, ui-tests]
+  # One check per suite, read from app-tests' step outcomes, so a UI flake and a
+  # data-integrity failure never share one red check and branch protection keeps
+  # the names it had when each suite was a job. The only outcome other than
+  # success they accept is app-tests skipped because `changes` found nothing for
+  # it to test; a job that got no runner, was cancelled or timed out fails them.
+  unit-tests:
+    needs: [changes, app-tests]
     if: always()
     runs-on: ubuntu-latest
 
     steps:
-      - name: Require every UI test shard to pass
+      - name: Require the unit tests to pass
         env:
-          SHARDS_RESULT: ${{ needs.ui-tests.result }}
+          JOB_RESULT: ${{ needs.app-tests.result }}
+          OUTCOME: ${{ needs.app-tests.outputs.unit }}
           APP_CHANGED: ${{ needs.changes.outputs.app }}
         run: |
-          echo "ui-tests shards: $SHARDS_RESULT (app jobs needed: $APP_CHANGED)"
-          if [ "$APP_CHANGED" = "false" ] && [ "$SHARDS_RESULT" = "skipped" ]; then
-            echo "documentation-only change: UI tests were not needed"
+          echo "app-tests: $JOB_RESULT, unit tests: ${OUTCOME:-did not run} (app jobs needed: $APP_CHANGED)"
+          if [ "$APP_CHANGED" = "false" ] && [ "$JOB_RESULT" = "skipped" ]; then
+            echo "this change needs no macOS job"
             exit 0
           fi
-          [ "$SHARDS_RESULT" = "success" ]
+          if [ -z "$OUTCOME" ] || [ "$OUTCOME" = "skipped" ]; then
+            echo "::error::the unit tests never ran: app-tests found no macOS runner, or failed before them"
+          fi
+          [ "$OUTCOME" = "success" ]
+
+  ui-accessibility-tests:
+    needs: [changes, app-tests]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Require the UI tests to pass
+        env:
+          JOB_RESULT: ${{ needs.app-tests.result }}
+          OUTCOME: ${{ needs.app-tests.outputs.ui }}
+          APP_CHANGED: ${{ needs.changes.outputs.app }}
+        run: |
+          echo "app-tests: $JOB_RESULT, UI tests: ${OUTCOME:-did not run} (app jobs needed: $APP_CHANGED)"
+          if [ "$APP_CHANGED" = "false" ] && [ "$JOB_RESULT" = "skipped" ]; then
+            echo "this change needs no macOS job"
+            exit 0
+          fi
+          if [ -z "$OUTCOME" ] || [ "$OUTCOME" = "skipped" ]; then
+            echo "::error::the UI tests never ran: app-tests found no macOS runner, or failed before them"
+          fi
+          [ "$OUTCOME" = "success" ]
 
   # Fast, Xcode-free signal for both Foundation-only packages (see CLAUDE.md,
   # "Overview"): runs in seconds on
@@ -600,7 +551,9 @@ jobs:
   # Runs only when every test job passed: a failing test already blocks the
   # change, and a partial report would read as a coverage drop.
   coverage-gate:
-    needs: [unit-tests, ui-accessibility-tests, kurncore-linux]
+    # app-tests by name: when it is skipped the two checks above pass, and only
+    # its own result says there is no report to gate.
+    needs: [app-tests, unit-tests, ui-accessibility-tests, kurncore-linux]
     runs-on: ubuntu-latest
 
     steps:

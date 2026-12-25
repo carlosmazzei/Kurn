@@ -278,8 +278,8 @@
       "titleHighlight": "nuvem só se você quiser",
       "subtitle": "Sem rastreamento, anúncios ou conta. Use sua própria chave de API para IA na nuvem.",
       "cardIcon": "◈",
-      "cardStat": "Código aberto",
-      "cardLabel": "Licença MIT no GitHub"
+      "cardStat": "App em português",
+      "cardLabel": "e em mais 6 idiomas"
     }
   },
   "pt-PT": {
@@ -325,8 +325,8 @@
       "titleHighlight": "nuvem só se quiser",
       "subtitle": "Sem rastreio, anúncios ou conta. Use a sua própria chave de API para IA na nuvem.",
       "cardIcon": "◈",
-      "cardStat": "Código aberto",
-      "cardLabel": "Licença MIT no GitHub"
+      "cardStat": "App em português",
+      "cardLabel": "e em mais 6 idiomas"
     }
   },
   "es-ES": {
@@ -372,8 +372,8 @@
       "titleHighlight": "nube solo si quieres",
       "subtitle": "Sin rastreo, anuncios ni cuenta. Usa tu propia clave de API para la IA en la nube.",
       "cardIcon": "◈",
-      "cardStat": "Código abierto",
-      "cardLabel": "Licencia MIT en GitHub"
+      "cardStat": "App en español",
+      "cardLabel": "y en 6 idiomas más"
     }
   },
   "es-MX": {
@@ -419,8 +419,8 @@
       "titleHighlight": "nube solo si quieres",
       "subtitle": "Sin rastreo, anuncios ni cuenta. Usa tu propia clave de API para la IA en la nube.",
       "cardIcon": "◈",
-      "cardStat": "Código abierto",
-      "cardLabel": "Licencia MIT en GitHub"
+      "cardStat": "App en español",
+      "cardLabel": "y en 6 idiomas más"
     }
   },
   "fr-FR": {
@@ -466,8 +466,8 @@
       "titleHighlight": "cloud si vous le voulez",
       "subtitle": "Aucun pistage, aucune pub, aucun compte. Votre propre clé d'API pour l'IA cloud.",
       "cardIcon": "◈",
-      "cardStat": "Open source",
-      "cardLabel": "Licence MIT sur GitHub"
+      "cardStat": "App en français",
+      "cardLabel": "et en 6 autres langues"
     }
   },
   "fr-CA": {
@@ -513,8 +513,8 @@
       "titleHighlight": "nuage au besoin",
       "subtitle": "Aucun pistage, aucune pub, aucun compte. Votre propre clé d'API pour l'IA infonuagique.",
       "cardIcon": "◈",
-      "cardStat": "Code source ouvert",
-      "cardLabel": "Licence MIT sur GitHub"
+      "cardStat": "App en français",
+      "cardLabel": "et en 6 autres langues"
     }
   },
   "it": {
@@ -560,8 +560,8 @@
       "titleHighlight": "cloud solo se vuoi",
       "subtitle": "Nessun tracciamento, pubblicità o account. Usa la tua chiave API per l'IA cloud.",
       "cardIcon": "◈",
-      "cardStat": "Open source",
-      "cardLabel": "Licenza MIT su GitHub"
+      "cardStat": "App in italiano",
+      "cardLabel": "e in altre 6 lingue"
     }
   },
   "de-DE": {
@@ -607,8 +607,8 @@
       "titleHighlight": "Cloud nur, wenn du willst",
       "subtitle": "Kein Tracking, keine Werbung, kein Konto. Eigener API-Schlüssel für Cloud-KI.",
       "cardIcon": "◈",
-      "cardStat": "Open Source",
-      "cardLabel": "MIT-Lizenz auf GitHub"
+      "cardStat": "App auf Deutsch",
+      "cardLabel": "und in 6 weiteren Sprachen"
     }
   },
   "zh-Hans": {
@@ -654,8 +654,8 @@
       "titleHighlight": "云端由你决定",
       "subtitle": "无追踪、无广告、无需账号。云端 AI 使用你自己的 API 密钥。",
       "cardIcon": "◈",
-      "cardStat": "开源",
-      "cardLabel": "GitHub 上的 MIT 许可证"
+      "cardStat": "支持简体中文界面",
+      "cardLabel": "另有 6 种语言"
     }
   }
 }
