@@ -37,6 +37,7 @@ struct AppSettingsTests {
         "settings.cloudTranscriptionConsentKeys",
         "settings.cloudConsents.v1",
         "settings.logLevel", "settings.meetingsSortOrder", "settings.hideLiveActivityMeetingTitle",
+        "settings.exportFormat",
         AppSettingsKeys.diagnosticReportsConsented, "settings.usageStats"
     ]
 
@@ -143,6 +144,14 @@ struct AppSettingsTests {
             )
             #expect(settings.hasCloudTranscriptionConsent(for: .openAI))
             #expect(settings.pipeline.transcriptionEngine == .whisperAPI)
+        }
+    }
+
+    @Test func exportFormatDefaultsToMarkdownAndIsRemembered() {
+        withScopedDefaults { settings in
+            #expect(settings.exportFormat == .standard)
+            settings.exportFormat = .pdf
+            #expect(AppSettings().exportFormat == .pdf)
         }
     }
 

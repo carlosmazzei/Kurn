@@ -13,6 +13,7 @@ import SwiftUI
 
 struct MeetingBulkExportView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppSettings.self) private var settings
     @State private var model: MeetingBulkExportViewModel
 
     @State private var preparation: Task<Void, Never>?
@@ -57,6 +58,8 @@ struct MeetingBulkExportView: View {
             }
         }
         .presentationDetents([.large])
+        .onAppear { model.export.format = settings.exportFormat }
+        .onChange(of: model.export.format) { _, format in settings.exportFormat = format }
         .interactiveDismissDisabled(model.isPreparing)
         .onChange(of: model.outcome) { _, outcome in
             guard let outcome, !outcome.isRunning else { return }

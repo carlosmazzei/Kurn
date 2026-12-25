@@ -15,6 +15,7 @@ struct MeetingShareSelectionView: View {
     let onShare: ([URL]) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppSettings.self) private var settings
 
     @State private var selection: MeetingShareSelection
     @State private var copiedAll = false
@@ -40,6 +41,10 @@ struct MeetingShareSelectionView: View {
     var body: some View {
         NavigationStack {
             Form {
+                // First, so it is in view however long the lists below are.
+                if !sortedSummaries.isEmpty || !transcribedRecordings.isEmpty {
+                    formatSection
+                }
                 if !sortedSummaries.isEmpty {
                     Section(NSLocalizedString("share.select.summaries", comment: "Summaries")) {
                         ForEach(sortedSummaries) { summary in
@@ -67,9 +72,6 @@ struct MeetingShareSelectionView: View {
                     }
                 }
                 sourceSections(selection.sourceFiles)
-                if !sortedSummaries.isEmpty || !transcribedRecordings.isEmpty {
-                    formatSection
-                }
             }
             .navigationTitle(NSLocalizedString("share.select.title", comment: "Share"))
             .navigationBarTitleDisplayMode(.inline)
@@ -82,26 +84,22 @@ struct MeetingShareSelectionView: View {
             .safeAreaInset(edge: .bottom) { actionBar }
             .errorAlert($shareError)
         }
-        // Sized here rather than at the `.sheet` call site, matching
-        // `CrossMeetingSpeakerMatchView`: this view is only ever presented as
-        // a sheet, so how tall that sheet should be is a property of its own
-        // content. `.large` stays for the ones with a long list.
-        .presentationDetents([.medium, .large])
+        // Full height, like the bulk export: at half height the action bar
+        // covered the list.
+        .presentationDetents([.large])
+        .onAppear { selection.format = settings.exportFormat }
+        .onChange(of: selection.format) { _, format in settings.exportFormat = format }
     }
 
     private var formatSection: some View {
         Section {
-            FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+            Picker(NSLocalizedString("share.format.picker", comment: "Format"), selection: $selection.format) {
                 ForEach(MeetingExportFormat.allCases, id: \.self) { option in
-                    FilterChip(title: option.title, isSelected: selection.format == option) {
-                        selection.format = option
-                    }
+                    Text(option.title).tag(option)
                 }
             }
-            .accessibilityElement(children: .contain)
+            .pickerStyle(.menu)
             .accessibilityIdentifier("share.format_picker")
-        } header: {
-            Text(NSLocalizedString("share.format.picker", comment: "Format"))
         } footer: {
             Text(selection.format.explanation)
                 .accessibilityIdentifier("share.format_explanation")
