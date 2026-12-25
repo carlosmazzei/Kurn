@@ -665,10 +665,12 @@ Open items the owner decided are to be done, each with the step that carries it:
 
 ### Cloud transcription models
 
-- **ElevenLabs `scribe_v3`** is in the picker (2026-12-12) but has no row in `docs/pipeline-evaluation.md`:
-  dispatch the matrix with `whisperAPI:elevenLabs@scribe_v3` (both diarization choices, AMI + the Portuguese
-  corpora) and, if it beats `scribe_v2` as the vendor claims (27% fewer errors), move the "Best quality" preset
-  and `defaultTranscriptionModel` to it. Until then nothing defaults to it (I3).
+- **OpenRouter** transcription (built in since 2026-12-24) has no measurement and the harness cannot run it: add it to
+  `PipelineEvaluationMatrix.cloudProviderKeyVariables`, pass its key in `pipeline-eval.yml` and classify the secret in
+  `Tools/check_workflow_security.py`. `openai/whisper-1` and one `gpt-4o-*` model are enough to show whether the route
+  accepts the upload and returns word timings.
+- **The evaluation workflow stays green when a corpus is missing.** On 2026-12-25 AMI's mirror answered 503 and a run
+  scored LibriSpeech alone; fail it, or say so in the job summary. Pin the CAMOES revision too: its references changed.
 
 ### Topic-aware correction
 

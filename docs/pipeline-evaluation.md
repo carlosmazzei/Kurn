@@ -88,6 +88,7 @@ everything.
 
 | Date | Commit | Scope | Corpora | Workflow run(s) |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | `6b2fbbc` | ElevenLabs `scribe_v2` against `scribe_v3` × `fluidAudio` / native diarization (16 configs); Parakeet v3 and Nemotron Unified with Nemotron 3 diarization (8), in Portuguese (8) and with Pyannote (8, LibriSpeech only). First run on FluidAudio 0.18.7 and the `none` VAD | AMI (3 for Scribe, 2 for Nemotron 3, WER+DER), LibriSpeech (6), CAMOES (40), CORAA (40) | [Scribe](https://github.com/carlosmazzei/Kurn/actions/runs/51796091451), [Nemotron 3](https://github.com/carlosmazzei/Kurn/actions/runs/51796119228), [Portuguese](https://github.com/carlosmazzei/Kurn/actions/runs/51796133202), [Pyannote](https://github.com/carlosmazzei/Kurn/actions/runs/51796104918) |
 | 2026-12-05 | `c67cd8e` | CAM++ asset re-pin check ([#533](https://github.com/carlosmazzei/Kurn/pull/533)): `heuristic` / `fluidAudio` / `sherpaOnnx` × `fluidAudioParakeet` / `whisperCpp@small`, `matrix: full` (24 scored configs, prep × VAD × diarizer × ASR; Apple Speech skipped). Keyless `evals-open` run, so the three Hugging Face corpora were not fetched | AMI (4, WER+DER) | [47512339117](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) |
 | 2026-11-06 | `b8d6db1` | sherpa-onnx 2.0.1 regression check: `sherpaOnnx` × `fluidAudioParakeet`, `matrix: full` (4 configs, prep × VAD) | AMI (4, WER+DER) | [42229034531](https://github.com/carlosmazzei/Kurn/actions/runs/42229034531) |
 | 2026-11-05 | `3a81c91` / `21c414a` | LLM correction before and after the topic-critique rewrite (#312): the same Nemotron Unified matrix (prep × VAD, Pyannote, 4 configs) with `correction: on` (baseline + corrected twin, OpenAI) on the old corrector (`main`) and the new one (branch) | AMI (4, WER+DER), LibriSpeech (6), CAMOES (40), CORAA (40) | [old corrector](https://github.com/carlosmazzei/Kurn/actions/runs/42097203848), [new corrector](https://github.com/carlosmazzei/Kurn/actions/runs/42097769947) |
@@ -132,6 +133,8 @@ Open questions no run has answered yet:
 - **Speed and memory on a phone.** Every run here is a macOS CI simulator;
   none says how the new models behave on an iPhone's ANE or within its
   memory limit (CLAUDE.md, "FluidAudio on-device models").
+- **OpenRouter's transcription route has never been run.** The harness has no entry for its
+  key, so nothing shows whether it accepts the app's upload or returns word timings.
 - **Live preview models are outside the harness.** The preview never goes
   through `TranscriptionService`, so neither automatic nor Unified streaming
   has a number.
@@ -139,6 +142,9 @@ Open questions no run has answered yet:
   turns give the best cpWER measured but a worse raw DER than `fluidAudio`
   (see Cross-run findings), and swing with the VAD choice. Four meetings
   cannot say whether that is the provider or the material.
+
+Answered on 2026-12-25: `scribe_v3` (no better than `scribe_v2` on meetings, worse in
+Portuguese), and that the `none` VAD equals the old `energyThreshold` rows.
 
 Answered on 2026-11-03: Nemotron 3 on AMI; the new FluidAudio ASR models
 against Parakeet v3 on the same code (Phonon-2 ~2.5pp ahead on fused DER at
@@ -178,11 +184,13 @@ qualified.
 | Portuguese, aggregate | `none` + `energyThreshold` + `fluidAudioParakeet@nemotronUnified` | 23.87% | not measured | 2026-11-01 (Parakeet v3: 26.43%, reproduced on 2026-11-03) |
 | Portuguese, spontaneous interviews (CAMOES) | `none` + `energyThreshold` + `fluidAudioParakeet@nemotronUnified` | 35.04% | not measured | 2026-11-01, on-device (best cloud: Groq + LLM correction, 36.13%, 2026-09-26) |
 | Portuguese, short clips (CORAA), on-device | `standardDSP` + `energyThreshold` + `fluidAudioParakeet@nemotronUnified` | 14.54% | not measured | 2026-11-01 (Parakeet v3: 15.31%, 2026-09-26) |
-| Portuguese, short clips (CORAA), cloud | `standardDSP` + `energyThreshold` + `whisperAPI:elevenLabs` | 12.50% | not measured | 2026-09-26 |
+| Portuguese, short clips (CORAA), cloud | `none` + `none` + `whisperAPI:elevenLabs@scribe_v2` | 11.99% | not measured | 2026-12-25 (`scribe_v1`: 12.50%, 2026-09-26; `scribe_v3`: 14.80%) |
 | Speaker turns (VoxConverse, en), on-device | `none` + `energyThreshold` + `fluidAudio@nemotron3` | — | 4.44% (raw **1.39%**) | 2026-11-01, same run as Pyannote's 13.13% (raw 10.61%) |
 
 Rows labeled `energyThreshold` predate its removal. On WAV input, its read loop
-failed at EOF, so those rows behaved as `none`.
+failed at EOF, so those rows behaved as `none`; the 2026-12-25 run reproduced them
+file by file with `none`. That run also scored Nemotron Unified at 33.69% on CAMOES, but
+three CAMOES references had changed upstream, so the 2026-11-01 rows are kept.
 
 The AMI on-device row stays on Parakeet v3, the shipped FluidAudio ASR
 default. On the same code Phonon-2 ties it on WER (22.35–24.73% against
@@ -380,6 +388,104 @@ faithfulness check (which blocks *added* words, not removed ones) changes
 that the ungated path corrects speech that was already right.
 
 ## Runs
+
+### 2026-12-25 — `6b2fbbc` ([Scribe](https://github.com/carlosmazzei/Kurn/actions/runs/51796091451), [Nemotron 3](https://github.com/carlosmazzei/Kurn/actions/runs/51796119228), [Portuguese](https://github.com/carlosmazzei/Kurn/actions/runs/51796133202), [Pyannote, LibriSpeech only](https://github.com/carlosmazzei/Kurn/actions/runs/51796104918))
+
+**First measurement of ElevenLabs `scribe_v3`: it does not beat `scribe_v2`, and is
+worse in Portuguese.** The same dispatches check FluidAudio 0.18.7 (0.18.3 at the last
+recorded run) and the `none` VAD that replaced `energyThreshold`. AMI's mirror answered
+503, so AMI coverage differs per dispatch: three meetings for Scribe (no `IS1009a`), two
+for Nemotron 3 (`IS1009a`, `TS3003a`), none for Pyannote. **AMI totals below are not
+comparable with four-meeting runs**; what is compared with them is compared per file.
+
+- **Meetings: the two Scribe models tie on words.** Pooled over the 22 meeting ×
+  configuration cells both scored, `scribe_v2` is at 17.1% WER and `scribe_v3` at 17.6%.
+- **On the "Best quality" preset's configuration** (`none` + Silero VAD + native turns)
+  `scribe_v2` has the lower cpWER, 15.88% against 18.31%. `scribe_v3` is steadier without a
+  VAD (17.12–19.70% against 18.11–28.54%), but its best is still behind.
+- **Portuguese: `scribe_v3` is worse in all eight corpus × configuration pairs.** Mean
+  over the four configurations: CAMOES 50.6% against 42.9%, CORAA 17.2% against 12.7%.
+  Resampling the clips gives 95% intervals of +0.2 to +15.3pp and +0.7 to +9.8pp, so
+  the direction holds and the size is loose: the two corpora are 671 reference words.
+- **The preset and the default model therefore stay as they are.** The vendor's claim of
+  27% fewer errors did not show on this material.
+- **FluidAudio 0.18.7 shows no regression where it was measured.** Pyannote's raw DER on
+  `EN2002a`, `ES2004a` and `TS3003a` equals 2026-11-03 (31.1%, 9.4%, 11.1%, same seconds
+  missed and confused). With Nemotron 3, Parakeet's WER equals 2026-11-03 on both meetings
+  in all four configurations.
+- **The `none` VAD reproduces the old `energyThreshold` rows** on those files, which
+  confirms that those rows measured no VAD.
+- **Nemotron Unified still leads Parakeet v3 in Portuguese**, by about 6pp on CAMOES and 1pp
+  on CORAA. On CORAA the gap is within noise.
+- **CAMOES changed upstream.** Three references differ from 2026-11-03 (279 words against
+  274; the dataset revision is not pinned), so its figures do not compare exactly with
+  earlier runs. CORAA's total is unchanged at 392 words.
+- LibriSpeech is 0.53% for every engine in every configuration.
+- **Two of the Scribe cells failed** on the network and were not retried: `EN2002a` and
+  `ES2004a`, one configuration each, both `scribe_v2` with Pyannote. The job is marked
+  failed for that; the two rows with 2 meetings are the affected ones and must not be
+  read against their neighbours.
+- Not covered: Nemotron Unified with Pyannote on AMI.
+
+#### ElevenLabs, AMI (sorted by cpWER)
+
+| Preprocessing | VAD | Diarization | ASR | WER | WER (standard) | cpWER | DER (fused) | DER (raw) | Meetings |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| none | fluidAudio | transcriptionProviderNative | whisperAPI:elevenLabs@scribe_v2 | 17.29% | 16.26% | 15.88% | 18.35% | 31.33% | 3 |
+| standardDSP | none | transcriptionProviderNative | whisperAPI:elevenLabs@scribe_v3 | 17.57% | 15.96% | 17.12% | 17.33% | 32.13% | 3 |
+| standardDSP | none | fluidAudio | whisperAPI:elevenLabs@scribe_v2 | 10.78% | 9.56% | 17.68% | 11.09% | 10.50% | 2 |
+| standardDSP | fluidAudio | transcriptionProviderNative | whisperAPI:elevenLabs@scribe_v3 | 18.58% | 17.06% | 18.01% | 18.57% | 32.66% | 3 |
+| standardDSP | none | transcriptionProviderNative | whisperAPI:elevenLabs@scribe_v2 | 17.00% | 15.81% | 18.11% | 17.84% | 37.91% | 3 |
+| standardDSP | fluidAudio | transcriptionProviderNative | whisperAPI:elevenLabs@scribe_v2 | 17.53% | 16.26% | 18.26% | 18.75% | 32.39% | 3 |
+| none | fluidAudio | transcriptionProviderNative | whisperAPI:elevenLabs@scribe_v3 | 18.62% | 17.16% | 18.31% | 18.61% | 32.03% | 3 |
+| none | none | transcriptionProviderNative | whisperAPI:elevenLabs@scribe_v3 | 17.19% | 15.61% | 19.70% | 17.81% | 37.11% | 3 |
+| none | none | transcriptionProviderNative | whisperAPI:elevenLabs@scribe_v2 | 18.29% | 17.06% | 28.54% | 21.37% | 40.85% | 3 |
+| standardDSP | fluidAudio | fluidAudio | whisperAPI:elevenLabs@scribe_v3 | 18.53% | 16.96% | 35.53% | 21.56% | 19.22% | 3 |
+| none | fluidAudio | fluidAudio | whisperAPI:elevenLabs@scribe_v3 | 18.19% | 16.71% | 35.58% | 21.34% | 19.22% | 3 |
+| none | none | fluidAudio | whisperAPI:elevenLabs@scribe_v3 | 17.14% | 15.61% | 35.73% | 20.53% | 19.22% | 3 |
+| standardDSP | none | fluidAudio | whisperAPI:elevenLabs@scribe_v3 | 17.86% | 16.21% | 36.18% | 20.58% | 19.22% | 3 |
+| none | fluidAudio | fluidAudio | whisperAPI:elevenLabs@scribe_v2 | 16.67% | 15.76% | 36.38% | 20.87% | 19.22% | 3 |
+| none | none | fluidAudio | whisperAPI:elevenLabs@scribe_v2 | 18.00% | 16.81% | 38.11% | 20.98% | 19.22% | 3 |
+| standardDSP | fluidAudio | fluidAudio | whisperAPI:elevenLabs@scribe_v2 | 18.67% | 17.50% | 41.36% | 23.30% | 21.86% | 2 |
+
+#### ElevenLabs, Portuguese (WER, 40 clips each)
+
+| Preprocessing | VAD | ASR | CAMOES | CORAA |
+| --- | --- | --- | --- | --- |
+| none | fluidAudio | whisperAPI:elevenLabs@scribe_v2 | 42.29% | 13.01% |
+| none | none | whisperAPI:elevenLabs@scribe_v2 | 45.16% | 11.99% |
+| standardDSP | fluidAudio | whisperAPI:elevenLabs@scribe_v2 | 40.86% | 13.27% |
+| standardDSP | none | whisperAPI:elevenLabs@scribe_v2 | 43.37% | 12.24% |
+| none | fluidAudio | whisperAPI:elevenLabs@scribe_v3 | 51.25% | 16.07% |
+| none | none | whisperAPI:elevenLabs@scribe_v3 | 46.95% | 14.80% |
+| standardDSP | fluidAudio | whisperAPI:elevenLabs@scribe_v3 | 53.05% | 18.37% |
+| standardDSP | none | whisperAPI:elevenLabs@scribe_v3 | 51.25% | 19.13% |
+
+#### Nemotron 3 diarization, AMI (`IS1009a` and `TS3003a`, sorted by cpWER)
+
+| Preprocessing | VAD | Diarization | ASR | WER | WER (standard) | cpWER | DER (fused) | DER (raw) | Meetings |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| standardDSP | none | fluidAudio@nemotron3 | fluidAudioParakeet | 14.81% | 11.76% | 18.55% | 17.23% | 28.97% | 2 |
+| none | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet | 14.36% | 11.85% | 18.83% | 32.48% | 28.97% | 2 |
+| none | none | fluidAudio@nemotron3 | fluidAudioParakeet | 16.06% | 12.62% | 19.60% | 17.59% | 28.97% | 2 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet | 16.50% | 13.77% | 21.13% | 43.73% | 28.97% | 2 |
+| none | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet@nemotronUnified | 22.84% | 19.22% | 23.23% | 34.89% | 28.97% | 2 |
+| none | none | fluidAudio@nemotron3 | fluidAudioParakeet@nemotronUnified | 22.12% | 18.36% | 23.90% | 27.33% | 28.97% | 2 |
+| standardDSP | none | fluidAudio@nemotron3 | fluidAudioParakeet@nemotronUnified | 21.68% | 17.02% | 24.09% | 28.69% | 28.97% | 2 |
+| standardDSP | fluidAudio | fluidAudio@nemotron3 | fluidAudioParakeet@nemotronUnified | 24.00% | 18.74% | 25.62% | 45.36% | 28.97% | 2 |
+
+#### On device, Portuguese (WER, 40 clips each)
+
+| Preprocessing | VAD | ASR | CAMOES | CORAA |
+| --- | --- | --- | --- | --- |
+| none | fluidAudio | fluidAudioParakeet | 40.14% | 16.58% |
+| none | none | fluidAudioParakeet | 39.43% | 15.31% |
+| standardDSP | fluidAudio | fluidAudioParakeet | 39.43% | 17.09% |
+| standardDSP | none | fluidAudioParakeet | 39.43% | 16.58% |
+| none | fluidAudio | fluidAudioParakeet@nemotronUnified | 34.05% | 15.82% |
+| none | none | fluidAudioParakeet@nemotronUnified | 33.69% | 14.80% |
+| standardDSP | fluidAudio | fluidAudioParakeet@nemotronUnified | 33.69% | 15.56% |
+| standardDSP | none | fluidAudioParakeet@nemotronUnified | 33.69% | 15.31% |
 
 ### 2026-12-05 — `c67cd8e` ([workflow run](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117))
 
