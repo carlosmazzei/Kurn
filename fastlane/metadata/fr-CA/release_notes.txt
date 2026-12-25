@@ -10,3 +10,5 @@ Nouveautés :
 • Demander affiche son activité dans un seul bloc compact, à ouvrir pour voir les détails, et lit plus efficacement les longues transcriptions.
 • La traduction des résumés affiche sa progression et recommence quand le résultat est incomplet.
 • La carte du lecteur audio dispose désormais d'un bouton de fermeture.
+• Une apparence plus cohérente sur tous les écrans, avec des indicateurs d'état plus lisibles en mode sombre.
+• L'écran verrouillé n'indique plus qu'un enregistrement en cours s'est peut-être arrêté.

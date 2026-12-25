@@ -10,3 +10,5 @@ Novidades:
 • O Pergunte mostra o que está fazendo em um único bloco compacto, que você pode abrir para ver os detalhes, e lê transcrições longas com mais eficiência.
 • A tradução de resumos mostra o progresso e tenta de novo quando o resultado vem incompleto.
 • O cartão do player de áudio agora tem um botão de fechar.
+• Visual mais consistente em todas as telas, com indicadores de status mais fáceis de ler no modo escuro.
+• A Tela Bloqueada não diz mais que uma gravação em andamento pode ter parado.
