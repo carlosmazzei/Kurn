@@ -142,8 +142,10 @@ extension MeetingsListView {
             )
         }
         .tint(filter.isActive ? Theme.ink : nil)
-        .accessibilityLabel(NSLocalizedString("meetings.list_actions", comment: "List options"))
-        .accessibilityValue(filter.isActive ? "\(filter.activeCount)" : "")
+        // The active count is in the label: iOS 27 drops a toolbar menu's accessibility value.
+        .accessibilityLabel(filter.isActive
+            ? "\(NSLocalizedString("meetings.list_actions", comment: "List options")), \(filterMenuTitle)"
+            : NSLocalizedString("meetings.list_actions", comment: "List options"))
         .accessibilityIdentifier("meetings.actions")
         .accessibilityFocused($deleteFocus, equals: .listActions)
     }
@@ -162,11 +164,15 @@ extension MeetingsListView {
         }
     }
 
+    /// "Filters", with the number of active rules when there are any.
+    private var filterMenuTitle: String {
+        let base = NSLocalizedString("filter.title", comment: "Filters")
+        return filter.isActive ? "\(base) (\(filter.activeCount))" : base
+    }
+
     private var filterMenuButton: some View {
         Button { showingFilterBar = true } label: {
-            let base = NSLocalizedString("filter.title", comment: "Filters")
-            let title = filter.isActive ? "\(base) (\(filter.activeCount))" : base
-            Label(title, systemImage: "line.3.horizontal.decrease")
+            Label(filterMenuTitle, systemImage: "line.3.horizontal.decrease")
         }
         .accessibilityIdentifier("meetings.filters")
     }
