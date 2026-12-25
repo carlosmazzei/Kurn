@@ -1,1 +1,1 @@
-transcription,voice,text,audio,memo,recorder,summary,offline,private,lecture,interview,minutes
+offline,record,voice,speaker,diarization,lecture,interview,minutes,audio,dictation,open source
