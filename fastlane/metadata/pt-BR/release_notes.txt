@@ -16,3 +16,4 @@ Novidades:
 • A atualização do Conhecimento de reuniões antigas mostra o tempo restante e permite tentar de novo só as reuniões que faltaram.
 • Os custos estimados usam os preços do próprio OpenRouter, e respostas longas dos modelos dele não são mais cortadas com tanta facilidade.
 • A exportação de logs mostra o progresso em vez de travar a tela.
+• Resumos, documentos e respostas do Pergunte estão mais confortáveis de ler, com títulos mais claros e mais espaço entre as linhas.

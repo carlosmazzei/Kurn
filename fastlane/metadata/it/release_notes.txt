@@ -16,3 +16,4 @@ Novità:
 • L'aggiornamento della Conoscenza delle riunioni meno recenti mostra il tempo rimanente e permette di riprovare solo le riunioni non completate.
 • I costi stimati usano i prezzi di OpenRouter e le risposte lunghe dei suoi modelli vengono interrotte meno spesso.
 • L'esportazione dei log mostra l'avanzamento invece di bloccare la schermata.
+• Riepiloghi, documenti e risposte di Chiedi sono più comodi da leggere, con titoli più chiari e più spazio tra le righe.

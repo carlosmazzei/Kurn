@@ -16,3 +16,4 @@ Nouveautés :
 • La mise à jour des Connaissances pour les anciennes réunions affiche le temps restant et permet de réessayer seulement les réunions non terminées.
 • Les coûts estimés utilisent les prix d'OpenRouter, et les longues réponses de ses modèles sont moins souvent coupées.
 • L'export des journaux affiche sa progression au lieu de figer l'écran.
+• Les résumés, les documents et les réponses de Demander sont plus agréables à lire, avec des titres plus clairs et des lignes plus espacées.

@@ -16,3 +16,4 @@ Neu in dieser Version:
 • Das Aktualisieren des Wissens für ältere Besprechungen zeigt die verbleibende Zeit, und du kannst nur die offenen Besprechungen erneut versuchen.
 • Geschätzte Kosten nutzen die Preise von OpenRouter, und lange Antworten seiner Modelle werden seltener abgeschnitten.
 • Beim Exportieren von Protokollen wird der Fortschritt angezeigt, statt dass der Bildschirm einfriert.
+• Zusammenfassungen, Dokumente und Antworten in „Fragen“ lassen sich angenehmer lesen, mit klareren Überschriften und mehr Zeilenabstand.
