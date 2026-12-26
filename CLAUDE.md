@@ -3234,7 +3234,8 @@ meetings with a scope chip instead of a "Choose sources" empty state. See
   (user decision, 2026-11-22):** a reply that cannot be trusted still rejects the
   whole pass — unknown fields/vocabularies outside an assertion, most assertions malformed (a repair recovers more),
   duplicate or unresolved refs, coverage outside the supplied segments, any fabricated/stitched/misattributed quote in a
-  well-formed assertion — but (since 2026-12-24) a malformed assertion among well-formed ones
+  well-formed assertion, on the first attempt — on the repair (user decision, 2026-12-26) a fact whose citation does
+  not hold is dropped and the proven ones are kept, unless none is — but (since 2026-12-24) a malformed assertion among well-formed ones
   (`KnowledgeExtractionShape.keepingWellFormedFacts`: a date in words, an unexpected key) and
   a well-formed, cited fact that only breaks a domain rule (predicate/kind/value
   mismatch, inferred where an explicit statement is required, unsupported

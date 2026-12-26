@@ -265,7 +265,7 @@ struct KnowledgeExtractionService: Sendable {
             let elapsed = Int(Date().timeIntervalSince(startedAt))
             do {
                 let report = try KnowledgeExtraction.decodeReport(data, segments: revision.snapshot.sourceSegments,
-                                                                  knownEntities: offered)
+                                                                  knownEntities: offered, keepingVerifiedFacts: attempt == 1)
                 let document = report.extraction
                 Tally.current?.discard(report.discardedAssertions)
                 if report.discardedAssertions + report.discardedEvents > 0 {
@@ -287,6 +287,7 @@ struct KnowledgeExtractionService: Sendable {
                 diagnostic = "\nThe previous response failed host validation (\(error.rawValue) at \(location)). "
                     + "Return ONLY one complete JSON object with exactly the keys described above — no Markdown, no prose, "
                     + "every required key present (use [] for empty arrays), no extra keys."
+                    + (error == .invalidEvidence ? " Copy every quote word for word from the segments it cites." : "")
             }
         }
         // The bounded loop either returns a validated result or throws.
