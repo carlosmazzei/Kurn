@@ -12,3 +12,7 @@ Novidades:
 • O cartão do player de áudio agora tem um botão de fechar.
 • Visual mais consistente em todas as telas, com indicadores de status mais fáceis de ler no modo escuro.
 • A Tela Bloqueada não diz mais que uma gravação em andamento pode ter parado.
+• A transcrição ao vivo é salva como a primeira transcrição da gravação quando você para, ficou mais fácil de acompanhar enquanto grava e pode usar ElevenLabs ou OpenAI. Os ajustes dela agora ficam em Transcrição.
+• A atualização do Conhecimento de reuniões antigas mostra o tempo restante e permite tentar de novo só as reuniões que faltaram.
+• Os custos estimados usam os preços do próprio OpenRouter, e respostas longas dos modelos dele não são mais cortadas com tanta facilidade.
+• A exportação de logs mostra o progresso em vez de travar a tela.

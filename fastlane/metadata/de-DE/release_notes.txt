@@ -12,3 +12,7 @@ Neu in dieser Version:
 • Die Karte des Audioplayers hat jetzt eine Schließen-Taste.
 • Ein einheitlicheres Erscheinungsbild auf allen Bildschirmen, mit besser lesbaren Statusanzeigen im Dunkelmodus.
 • Der Sperrbildschirm meldet nicht mehr, dass eine laufende Aufnahme möglicherweise gestoppt wurde.
+• Die Live-Transkription wird beim Beenden als erstes Transkript der Aufnahme gespeichert, lässt sich während der Aufnahme besser mitlesen und kann ElevenLabs oder OpenAI nutzen. Ihre Einstellungen findest du jetzt unter „Transkription“.
+• Das Aktualisieren des Wissens für ältere Besprechungen zeigt die verbleibende Zeit, und du kannst nur die offenen Besprechungen erneut versuchen.
+• Geschätzte Kosten nutzen die Preise von OpenRouter, und lange Antworten seiner Modelle werden seltener abgeschnitten.
+• Beim Exportieren von Protokollen wird der Fortschritt angezeigt, statt dass der Bildschirm einfriert.
