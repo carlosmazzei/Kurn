@@ -92,7 +92,7 @@ struct KnowledgeCommunityPageView: View {
             SectionLabel(KnowledgeBrowserCopy.text("community_overview")).padding(.top, 4)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(overview.paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                    Text(verbatim: paragraph.text).font(Theme.body)
+                    Text(verbatim: paragraph.text).font(Theme.body).kurnReadingColumn(alignment: .leading)
                     let cited = KnowledgeCommunityPresentation.entries(citedBy: paragraph, in: detail)
                     DisclosureGroup(String(format: KnowledgeBrowserCopy.text("narrative_sources"), cited.count)) {
                         VStack(alignment: .leading, spacing: 10) {

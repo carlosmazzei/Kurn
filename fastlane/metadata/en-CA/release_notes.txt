@@ -16,3 +16,4 @@ What's new:
 • Updating Knowledge for older meetings shows the time left and lets you try again only the meetings that were not finished.
 • Estimated costs use OpenRouter’s own prices, and long answers from its models are no longer cut short as easily.
 • Exporting logs shows progress instead of freezing the screen.
+• Summaries, documents and Ask answers are more comfortable to read, with clearer headings and more space between lines.

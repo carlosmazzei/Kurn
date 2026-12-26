@@ -29,12 +29,25 @@ struct MarkdownText: View {
 struct MarkdownBlocksView: View {
     let blocks: [MarkdownBlock]
 
+    @Environment(\.markdownStyle) private var style
+    @ScaledMetric(relativeTo: .body) private var readingLineSpacing = Theme.Reading.lineSpacing
+
+    private var isReading: Bool { style == .reading }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+        VStack(alignment: .leading, spacing: isReading ? Theme.Reading.blockSpacing : 6) {
+            ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
                 blockView(block)
+                    .padding(.top, extraTopSpacing(for: block, at: index))
             }
         }
+        .lineSpacing(isReading ? readingLineSpacing : 0)
+    }
+
+    /// A heading sits closer to the text it introduces than to the text before.
+    private func extraTopSpacing(for block: MarkdownBlock, at index: Int) -> CGFloat {
+        guard isReading, index > 0, case .heading = block else { return 0 }
+        return Theme.Reading.headingSpacing
     }
 
     @ViewBuilder
@@ -58,47 +71,17 @@ struct MarkdownBlocksView: View {
     }
 
     private func headingView(level: Int, text: String) -> some View {
-        markdownInlineText(text).font(headingFont(level: level))
-    }
-
-    private func headingFont(level: Int) -> Font {
-        MarkdownPresentation.headingFont(level: level)
+        markdownInlineText(text)
+            .font(MarkdownPresentation.headingFont(level: level, style: style))
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func listView(_ items: [MarkdownListItem]) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: isReading ? Theme.Reading.itemSpacing : 4) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                listRow(item)
+                MarkdownListRow(item: item)
             }
         }
-    }
-
-    @ViewBuilder
-    private func listRow(_ item: MarkdownListItem) -> some View {
-        Group {
-            switch item.marker {
-            case .task(let checked):
-                MarkdownTaskRow(checked: checked, text: item.text)
-            case .bullet:
-                HStack(alignment: .top, spacing: 6) {
-                    Text(bulletGlyph(for: item.indent))
-                    markdownInlineText(item.text)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            case .ordered(let number):
-                HStack(alignment: .top, spacing: 6) {
-                    Text("\(number).")
-                        .foregroundStyle(Theme.textSecondary)
-                    markdownInlineText(item.text)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-        }
-        .padding(.leading, CGFloat(item.indent) * 12)
-    }
-
-    private func bulletGlyph(for indent: Int) -> String {
-        MarkdownPresentation.bulletGlyph(indent: indent)
     }
 
     private func blockquoteView(_ inner: [MarkdownBlock]) -> some View {
@@ -122,7 +105,11 @@ struct MarkdownBlocksView: View {
 
     private func tableView(headers: [String], rows: [[String]]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+            Grid(
+                alignment: .leading,
+                horizontalSpacing: isReading ? Theme.Spacing.l : 12,
+                verticalSpacing: isReading ? Theme.Spacing.s : 6
+            ) {
                 GridRow {
                     ForEach(Array(headers.enumerated()), id: \.offset) { _, header in
                         markdownInlineText(header)
@@ -144,25 +131,50 @@ struct MarkdownBlocksView: View {
     }
 }
 
-/// Non-interactive task checkbox row (`- [ ]` / `- [x]`), shared between the
-/// block renderer and `SummaryView`'s section items.
-struct MarkdownTaskRow: View {
-    let checked: Bool
-    let text: String
+/// One list item: the marker in its own column, so wrapped lines hang under
+/// the text. Shared between the block renderer and `SummaryView`'s items. A
+/// task checkbox is not interactive.
+struct MarkdownListRow: View {
+    let item: MarkdownListItem
+
+    @Environment(\.markdownStyle) private var style
+    @ScaledMetric(relativeTo: .body) private var readingMarkerWidth = Theme.Reading.markerWidth
+
+    private var isReading: Bool { style == .reading }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: isReading ? Theme.Spacing.s : 6) {
+            marker
+                .frame(minWidth: isReading ? readingMarkerWidth : nil, alignment: .leading)
+            markdownInlineText(item.text)
+                // Nested detail steps back so the main points can be scanned.
+                .foregroundStyle(isReading && item.indent > 0
+                    ? AnyShapeStyle(Theme.textSecondary) : AnyShapeStyle(.foreground))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.leading, CGFloat(item.indent) * (isReading ? Theme.Spacing.xl : 12))
+    }
+
+    @ViewBuilder
+    private var marker: some View {
+        switch item.marker {
+        case .task(let checked):
             Image(systemName: checked ? "checkmark.square" : "square")
                 .foregroundStyle(checked ? Theme.link : Theme.textSecondary)
                 .font(Theme.subheadline)
-                .padding(.top, 2)
-                .accessibilityLabel(accessibilityLabel)
-            markdownInlineText(text)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(taskAccessibilityLabel(checked: checked))
+        case .bullet:
+            Text(MarkdownPresentation.bulletGlyph(indent: item.indent))
+                .foregroundStyle(isReading ? AnyShapeStyle(Theme.textTertiary) : AnyShapeStyle(.foreground))
+                .accessibilityHidden(true)
+        case .ordered(let number):
+            Text("\(number).")
+                .foregroundStyle(Theme.textSecondary)
+                .monospacedDigit()
         }
     }
 
-    private var accessibilityLabel: Text {
+    private func taskAccessibilityLabel(checked: Bool) -> Text {
         Text(
             checked
                 ? NSLocalizedString("markdown.task.checked", comment: "Checked task accessibility label")

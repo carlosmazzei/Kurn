@@ -44,6 +44,25 @@ extension Theme {
         static let sheet = RoundedRectangle(cornerRadius: Radius.sheet, style: .continuous)
     }
 
+    /// Rhythm of long generated text (summaries, documents), read like an
+    /// article rather than a list of UI rows. The line spacing and the marker
+    /// column are base values that the renderer scales with Dynamic Type.
+    enum Reading {
+        static let lineSpacing: CGFloat = 5
+        /// Between paragraphs, lists and other blocks.
+        static let blockSpacing: CGFloat = 14
+        /// Between the items of one list.
+        static let itemSpacing: CGFloat = 10
+        /// Extra room above a heading inside a section.
+        static let headingSpacing: CGFloat = 10
+        static let sectionSpacing: CGFloat = 32
+        /// The column a bullet, number or checkbox sits in, so wrapped lines
+        /// hang under the text.
+        static let markerWidth: CGFloat = 18
+        /// The longest comfortable measure; wider screens keep margins.
+        static let maxWidth: CGFloat = 680
+    }
+
     /// Fixed geometry shared by several components.
     enum Metrics {
         /// The smallest side of anything that can be tapped.

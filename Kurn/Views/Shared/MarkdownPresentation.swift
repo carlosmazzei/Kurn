@@ -10,8 +10,29 @@
 import Foundation
 import SwiftUI
 
+/// Markdown reads as a page (`reading`) wherever it is shown; a preview inside
+/// a card or box asks for `compact`.
+enum MarkdownStyle {
+    case reading
+    case compact
+}
+
+extension EnvironmentValues {
+    @Entry var markdownStyle = MarkdownStyle.reading
+}
+
 enum MarkdownPresentation {
-    static func headingFont(level: Int) -> Font {
+    /// In the reading style levels 1 to 3 are larger than the body text under
+    /// them, and no deeper level is smaller.
+    static func headingFont(level: Int, style: MarkdownStyle = .reading) -> Font {
+        if style == .reading {
+            switch level {
+            case 1: return Theme.display
+            case 2: return Theme.title
+            case 3: return Theme.title3
+            default: return Theme.headline
+            }
+        }
         switch level {
         case 1: return .title2.bold()
         case 2: return .title3.bold()

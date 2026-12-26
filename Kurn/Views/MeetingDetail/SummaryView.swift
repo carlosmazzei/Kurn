@@ -17,7 +17,7 @@ struct SummaryView: View {
     var onShowPhoto: ((TimeInterval) -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: Theme.Reading.sectionSpacing) {
             ForEach(Array(summary.sections.enumerated()), id: \.offset) { _, section in
                 sectionBlock(section)
             }
@@ -39,15 +39,18 @@ struct SummaryView: View {
             .font(Theme.footnote)
             .foregroundStyle(Theme.textSecondary)
         }
+        .kurnReadingColumn()
     }
 
     @ViewBuilder
     private func sectionBlock(_ section: SummarySection) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Reading.itemSpacing) {
             if !section.title.isEmpty {
+                // A section is a `## ` heading of the summary's Markdown.
                 markdownInlineText(section.title)
-                    .font(Theme.title3)
+                    .font(MarkdownPresentation.headingFont(level: 2))
                     .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, Theme.Spacing.xs)
             }
             if !section.body.isEmpty {
                 MarkdownText(section.body)
@@ -90,15 +93,16 @@ struct SummaryView: View {
             // promoting a leading bare "[ ]"/"[x]" to a "- [ ]" task line so the
             // parser draws the checkbox.
             MarkdownText(Self.asMarkdownBlock(item))
-        } else if let task = MarkdownBlockParser.taskItem(in: item) {
-            MarkdownTaskRow(checked: task.checked, text: task.text)
         } else {
-            HStack(alignment: .top, spacing: 8) {
-                BulletDot()
-                markdownInlineText(item)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            MarkdownListRow(item: Self.listItem(item))
         }
+    }
+
+    private static func listItem(_ item: String) -> MarkdownListItem {
+        if let task = MarkdownBlockParser.taskItem(in: item) {
+            return MarkdownListItem(indent: 0, marker: .task(checked: task.checked), text: task.text)
+        }
+        return MarkdownListItem(indent: 0, marker: .bullet, text: item)
     }
 
     /// Turn a multi-line item into a markdown list so the block renderer draws a

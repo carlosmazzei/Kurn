@@ -10,15 +10,27 @@ import Testing
 
 struct MarkdownPresentationTests {
 
-    @Test func headingFontsStepDownByLevelAndFlattenPastFive() {
-        #expect(MarkdownPresentation.headingFont(level: 1) == .title2.bold())
-        #expect(MarkdownPresentation.headingFont(level: 2) == .title3.bold())
-        #expect(MarkdownPresentation.headingFont(level: 3) == .subheadline.bold())
-        #expect(MarkdownPresentation.headingFont(level: 4) == .subheadline.weight(.semibold))
-        #expect(MarkdownPresentation.headingFont(level: 5) == .footnote.bold())
-        #expect(MarkdownPresentation.headingFont(level: 6) == .footnote.weight(.semibold))
-        #expect(MarkdownPresentation.headingFont(level: 9) == MarkdownPresentation.headingFont(level: 6))
-        #expect(MarkdownPresentation.headingFont(level: 0) == MarkdownPresentation.headingFont(level: 6))
+    @Test func compactHeadingFontsStepDownByLevelAndFlattenPastFive() {
+        #expect(MarkdownPresentation.headingFont(level: 1, style: .compact) == .title2.bold())
+        #expect(MarkdownPresentation.headingFont(level: 2, style: .compact) == .title3.bold())
+        #expect(MarkdownPresentation.headingFont(level: 3, style: .compact) == .subheadline.bold())
+        #expect(MarkdownPresentation.headingFont(level: 4, style: .compact) == .subheadline.weight(.semibold))
+        #expect(MarkdownPresentation.headingFont(level: 5, style: .compact) == .footnote.bold())
+        #expect(MarkdownPresentation.headingFont(level: 6, style: .compact) == .footnote.weight(.semibold))
+        #expect(MarkdownPresentation.headingFont(level: 9, style: .compact) == MarkdownPresentation.headingFont(level: 6, style: .compact))
+        #expect(MarkdownPresentation.headingFont(level: 0, style: .compact) == MarkdownPresentation.headingFont(level: 6, style: .compact))
+    }
+
+    @Test func readingIsTheDefaultStyle() {
+        #expect(EnvironmentValues().markdownStyle == .reading)
+    }
+
+    @Test func readingHeadingsNeverDropBelowTheBodySize() {
+        let fonts = (1...6).map { MarkdownPresentation.headingFont(level: $0) }
+        #expect(fonts == [
+            Theme.display, Theme.title, Theme.title3,
+            Theme.headline, Theme.headline, Theme.headline
+        ])
     }
 
     @Test func bulletGlyphsCycleEveryThreeIndentLevels() {

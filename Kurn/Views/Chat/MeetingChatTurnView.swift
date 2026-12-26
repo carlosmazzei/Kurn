@@ -87,8 +87,10 @@ struct MeetingChatTurnView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .textSelection(.enabled)
                     .kurnAnimation(Theme.Motion.quick, value: isStreaming)
-                    .padding(.horizontal, 14).padding(.vertical, 10)
-                    .kurnCard(padding: 0, isOutlined: true)
+                    // The answer is the page itself, with no bubble: only the
+                    // question is boxed.
+                    .kurnReadingColumn(alignment: .leading)
+                    .padding(.vertical, Theme.Spacing.xs)
                 }
                 agentFooter
                 if isMeetingScope {

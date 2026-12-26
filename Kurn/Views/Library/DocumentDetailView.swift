@@ -31,7 +31,8 @@ struct DocumentDetailView: View {
                 MarkdownText(document.bodyMarkdown)
                     .textSelection(.enabled)
             }
-            .padding(20)
+            .kurnReadingColumn()
+            .padding(Theme.Spacing.screen)
         }
         .background(Theme.readingBackground.ignoresSafeArea())
         .navigationTitle(document.title)

@@ -37,6 +37,7 @@ touch the layout they belong to.
 
 | Need | Take |
 | --- | --- |
+| Generated text to be read (summary, document, answer, note) | `MarkdownText` inside `kurnReadingColumn()`; plain paragraphs take the column alone. Reading is the default style: only a preview in a card or box sets `markdownStyle` to `.compact` |
 | A box on a page | `kurnCard()` |
 | A list of rows on a page | `kurnGroup()` with `RowSeparator` between rows |
 | A box inside a card | `kurnInset()` |
