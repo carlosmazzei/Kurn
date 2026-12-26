@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>Evaluating On-Device Speech Recognition and Speaker Diarization | Kurn</title>
+<meta name="description" content="What WER, DER and cpWER reveal about the trade-offs between recognition and speaker attribution.">
+<link rel="canonical" href="https://carlosmazzei.github.io/Kurn/engineering/speech-pipeline-evaluations/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Evaluating On-Device Speech Recognition and Speaker Diarization | Kurn">
+<meta property="og:description" content="What WER, DER and cpWER reveal about the trade-offs between recognition and speaker attribution.">
+<meta property="og:url" content="https://carlosmazzei.github.io/Kurn/engineering/speech-pipeline-evaluations/">
+<meta property="og:image" content="https://carlosmazzei.github.io/Kurn/img/icon.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="apple-itunes-app" content="app-id=6804278920">
+<link rel="icon" type="image/png" href="../../img/icon.png">
+<link rel="stylesheet" href="../../site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "name": "Evaluating On-Device Speech Recognition and Speaker Diarization", "headline": "Evaluating On-Device Speech Recognition and Speaker Diarization", "description": "What WER, DER and cpWER reveal about the trade-offs between recognition and speaker attribution.", "url": "https://carlosmazzei.github.io/Kurn/engineering/speech-pipeline-evaluations/", "inLanguage": "en", "mainEntityOfPage": "https://carlosmazzei.github.io/Kurn/engineering/speech-pipeline-evaluations/", "publisher": {"@type": "Organization", "name": "Kurn", "url": "https://carlosmazzei.github.io/Kurn/"}, "image": "https://carlosmazzei.github.io/Kurn/img/icon.png", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": {"@type": "Organization", "name": "Kurn", "url": "https://github.com/carlosmazzei/Kurn"}, "isPartOf": {"@type": "CollectionPage", "name": "Engineering & Research", "url": "https://carlosmazzei.github.io/Kurn/engineering/"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav research-nav"><div class="wrap">
+<a class="brand" href="../../"><img src="../../img/icon.png" alt="" width="32" height="32">Kurn</a>
+<a class="research-nav-link" href="../../engineering/" >Engineering &amp; Research</a>
+<a class="research-nav-link research-pt" href="../../pt/#engineering" hreflang="pt-BR" lang="pt-BR">PT</a>
+</div></header>
+<main id="main">
+<article class="article-shell wrap"><nav class="article-breadcrumb" aria-label="Breadcrumb"><a href="../../">Kurn</a><span aria-hidden="true">/</span><a href="../">Engineering &amp; Research</a></nav><header class="article-head"><p class="kicker">Speech evaluation</p><h1>Evaluating On-Device Speech Recognition and Speaker Diarization</h1><p class="lead">What Kurn&#x27;s public pipeline evaluations reveal about word accuracy, speaker attribution and the limitations of choosing a single benchmark winner.</p><p class="article-date"><time datetime="2026-12-26">December 26, 2026</time> · Kurn technical articles</p></header><div class="article-body"><p>Two transcription systems can output almost exactly the same words while producing very different meeting notes. If a decision is attributed to the wrong person, a transcript with a low word error rate may still be misleading. The practical question for a meeting assistant is not simply which speech model has the lowest error rate. It is how the entire processing pipeline behaves.</p>
+<p><a href="https://github.com/carlosmazzei/Kurn">Kurn</a>, an open-source iPhone and iPad meeting assistant, treats recognition, diarization and their interaction as separately measurable engineering problems.</p>
+<h2 id="evaluate-the-production-path">Evaluate the production path</h2>
+<p>The project&#x27;s public evaluation workflow drives the application&#x27;s actual <code>TranscriptionService</code>, rather than a parallel demonstration pipeline. A configuration matrix varies preprocessing, voice activity detection (VAD), diarization and automatic speech recognition (ASR). Some experiments also evaluate optional transcript correction.</p>
+<p>The datasets cover different conditions: AMI meetings, LibriSpeech read English, VoxConverse speaker turns, CAMOES Portuguese interviews and CORAA short Portuguese speech clips. The number of files varies by run; the English meeting comparisons discussed below use four AMI meetings.</p>
+<p>Three complementary metrics matter:</p>
+<div class="table article-table" role="region" aria-label="Evaluation or architecture table" tabindex="0"><table><thead><tr><th scope="col">Metric</th><th scope="col">What it captures</th></tr></thead><tbody><tr><th scope="row">WER</th><td>Word substitutions, deletions and insertions relative to the reference words</td></tr><tr><th scope="row">DER</th><td>Missed speech, false-alarm speech and speaker confusion relative to reference speech time</td></tr><tr><th scope="row">cpWER</th><td>Word errors when the words are grouped by speaker and the speaker labels are optimally matched</td></tr></tbody></table></div>
+<p>All three are error rates, so smaller is better. Kurn distinguishes diarization measured directly on the engine&#x27;s turns (raw DER) from the timing of speakers after fusion with ASR spans. It micro-averages corpus scores rather than averaging file percentages. Its primary DER convention uses a ±0.25-second collar. Different collars, text normalization and test subsets can make external numbers incomparable.</p>
+<p>A reference-tool rescore using jiwer, meeteval and pyannote.metrics provides independent metric checks. The repository records that its native DER matched pyannote.metrics to the reported precision across 1,071 evaluated cells. This checks a scoring implementation, not model correctness.</p>
+<h2 id="what-happens-when-the-best-diarizer-is-not-the-best-speaker-attributed-transcript">What happens when the best diarizer is not the best speaker-attributed transcript?</h2>
+<p>One experiment on November 3, 2026, illustrates why the metrics should be read together. With four AMI meetings on the same code, FluidAudio&#x27;s Pyannote-based path and Nemotron 3 had markedly different raw speaker-turn error.</p>
+<div class="table article-table" role="region" aria-label="Evaluation or architecture table" tabindex="0"><table><thead><tr><th scope="col">Diarizer</th><th scope="col">Raw DER on AMI (±0.25 s collar)</th></tr></thead><tbody><tr><th scope="row">Pyannote via FluidAudio</th><td>18.08%</td></tr><tr><th scope="row">Nemotron 3</th><td>28.26%</td></tr></tbody></table></div>
+<p>Raw DER favors Pyannote on this material, but Nemotron 3 confused substantially less speech between speakers and missed more speech instead. With Parakeet v3, the observed cpWER configurations were roughly 24–27% for Nemotron 3 versus 33–34% for Pyannote.</p>
+<p>These results are not contradictory: recognizing speaker boundaries and attributing the words that matter to the right speaker are related, but different, objectives. A product choosing defaults has to decide what error matters in its actual use case.</p>
+<p>A separate December 5 comparison, again on four AMI meetings after a sherpa-onnx embedding asset change, measured raw DER of 18.11% for FluidAudio&#x27;s Pyannote path and 32.54% for sherpa-onnx under that run&#x27;s conditions. This is useful evidence for configuration decisions, not a verdict on either library across all recordings.</p>
+<h2 id="language-and-recording-conditions-matter">Language and recording conditions matter</h2>
+<p>In the November 1 evaluation, FluidAudio&#x27;s Nemotron Unified recognition path achieved 14.54% WER on short CORAA clips in Portuguese with a specific preprocessing/VAD configuration. Its best recorded CAMOES interview configuration scored 35.04%. Different corpora and configurations are involved. Read the two figures as evidence that changing the type of speech changes the problem, not as a single Portuguese accuracy estimate.</p>
+<p>Kurn does not yet report Portuguese DER: its documented evaluation corpus lacks a suitable public, freely downloadable, multi-speaker Portuguese dataset with reference turn annotations.</p>
+<p>The historical pipeline results also make a less glamorous point: preprocessing and VAD should be treated as experimental variables. An August configuration improved WER while worsening fused DER. Subsequent work identified an EOF defect in the old energy-threshold path; December tests reproduced those WAV rows with no VAD. Recording the old behavior and the correction is more useful than quietly replacing the old table.</p>
+<h2 id="measure-the-system-not-the-marketing-claim">Measure the system, not the marketing claim</h2>
+<p>Kurn keeps results in version-controlled Markdown, with the commit, reproducible workflow and corpus recorded. The raw artifacts and logs attached to a CI run have finite retention, while the report in Git remains diffable. A reported skip is not a zero error rate, and a failed run is not a measurement.</p>
+<p>A few limits are essential to interpreting this evidence:</p>
+<ul><li>Apple Speech, the app&#x27;s default recognizer, has not been measured in the simulator-based workflow because its required locales were unavailable there.</li><li>These configurations ran in a macOS CI simulator. They do not qualify latency, energy, memory or Neural Engine performance on an iPhone.</li><li>Four English meetings are a small sample. A gap in one corpus does not establish broad generalization.</li><li>The December 25 evaluation did not use all the same AMI files as earlier runs; corpus references also changed in part of the Portuguese dataset. Cross-run comparisons should be restricted to demonstrated comparability.</li><li>Optional cloud baselines and LLM correction may incur provider costs. This article reports historical results; no new paid evaluation was conducted.</li></ul>
+<p>There is no universal pass threshold in the published methodology. Instead, record results, change a component, remeasure and document what changed. The most valuable outcome of a benchmark is a better engineering decision and a clear account of what remains unknown.</p>
+<h2 id="inspect-the-evidence">Inspect the evidence</h2>
+<ul><li><a href="https://github.com/carlosmazzei/Kurn/blob/main/docs/pipeline-evaluation.md">Full pipeline evaluation history, methods, configurations and limitations</a></li><li><a href="https://github.com/carlosmazzei/Kurn/tree/main/Tools/evaluation/public_datasets">Public datasets and reproduction guide</a></li><li><a href="https://github.com/carlosmazzei/Kurn/actions/runs/41694750856">November 3 diarization evaluation</a></li><li><a href="https://github.com/carlosmazzei/Kurn/actions/runs/47512339117">December 5 same-run diarizer comparison</a></li><li><a href="https://github.com/carlosmazzei/Kurn">Source code</a> · <a href="https://apps.apple.com/app/id6804278920">App Store</a></li></ul>
+<p><em>Technical snapshot: December 26, 2026. All reported rates are historical, configuration-specific measurements, not guarantees for a new recording.</em></p></div><aside class="article-related"><h2>Continue reading</h2><ul><li><a href="../local-first-architecture/">Building a Local-First AI Meeting Assistant for iOS ↗</a></li><li><a href="../evidence-grounded-knowledge/">From Meeting Transcripts to Evidence-Grounded Knowledge ↗</a></li></ul><a class="more" href="../">All Engineering &amp; Research articles ↗</a></aside></article>
+</main>
+<footer><div class="wrap"><span>Open source · No cookies or analytics.</span><nav aria-label="Project links"><a href="../../">Kurn</a><a href="../../engineering/">Engineering &amp; Research</a><a href="https://github.com/carlosmazzei/Kurn">GitHub</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/LICENSE">MIT</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/PRIVACY.md">Privacy</a></nav></div></footer>
+</body>
+</html>
