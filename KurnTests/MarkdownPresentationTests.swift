@@ -24,8 +24,8 @@ struct MarkdownPresentationTests {
     @Test func readingHeadingsNeverDropBelowTheBodySize() {
         let fonts = (1...6).map { MarkdownPresentation.headingFont(level: $0, style: .reading) }
         #expect(fonts == [
-            Theme.title, Theme.title3, Theme.headline,
-            Theme.subheadlineEmphasized, Theme.subheadlineEmphasized, Theme.subheadlineEmphasized
+            Theme.display, Theme.title, Theme.title3,
+            Theme.headline, Theme.headline, Theme.headline
         ])
     }
 

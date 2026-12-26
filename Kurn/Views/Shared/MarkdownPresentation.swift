@@ -22,14 +22,15 @@ extension EnvironmentValues {
 }
 
 enum MarkdownPresentation {
-    /// In the reading style no heading is smaller than the body text under it.
+    /// In the reading style levels 1 to 3 are larger than the body text under
+    /// them, and no deeper level is smaller.
     static func headingFont(level: Int, style: MarkdownStyle = .compact) -> Font {
         if style == .reading {
             switch level {
-            case 1: return Theme.title
-            case 2: return Theme.title3
-            case 3: return Theme.headline
-            default: return Theme.subheadlineEmphasized
+            case 1: return Theme.display
+            case 2: return Theme.title
+            case 3: return Theme.title3
+            default: return Theme.headline
             }
         }
         switch level {

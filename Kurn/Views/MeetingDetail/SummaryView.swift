@@ -52,7 +52,7 @@ struct SummaryView: View {
         VStack(alignment: .leading, spacing: Theme.Reading.itemSpacing) {
             if !section.title.isEmpty {
                 markdownInlineText(section.title)
-                    .font(Theme.title3)
+                    .font(Theme.title)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, Theme.Spacing.xs)
             }
