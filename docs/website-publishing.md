@@ -1,6 +1,6 @@
 # Kurn website — preview and publish
 
-This documentation-only change adds a static bilingual site to the existing public repository. English lives at `docs/index.html`, Brazilian Portuguese at `docs/pt/index.html`. Both pages share `docs/site.css`. No JavaScript runtime, build tooling, new service, analytics, forms, tracking scripts or additional account is required.
+This documentation-only change adds a static bilingual site to the existing public repository. English lives at `docs/index.html`, Brazilian Portuguese at `docs/pt/index.html`. Both pages share `docs/site.css` and `docs/img/` (app icon and simulator screenshots). No JavaScript, build tooling, new service, analytics, forms, tracking scripts or additional account is required.
 
 ## Preview before deploying
 
@@ -10,7 +10,11 @@ From a checkout of the PR branch, run:
 python3 -m http.server 8000 --directory docs
 ```
 
-Open http://localhost:8000/ and http://localhost:8000/pt/. Check layout on phone and desktop, the language switch, FAQ, App Store links, and evaluation sources. Official App Store screenshots and the existing repository icon are referenced from their public hosts; the site suppresses the Referer header. These image requests still reach Apple/GitHub, and they need network access; no tracking code is included. No binary image copies or externally sourced graphics are checked in.
+Open http://localhost:8000/ and http://localhost:8000/pt/. Check layout on phone and desktop, the language switch, FAQ, App Store links, and benchmark tables and their sources. The page loads nothing from other hosts.
+
+## Screenshots
+
+`docs/img/{en,pt}-{list,summary,transcript,ask,knowledge,entity,timeline,presets}.webp` are dark-mode iPhone simulator captures of a 2.3.0 Debug build, resized to 640 px wide. Meetings, the Ask conversation and the Knowledge facts are synthetic: the capture build extended the `Kurn/DebugSupport` seeds locally so these screens had content (that change is not committed). No provider is called. Recapture them when those screens change.
 
 ## Publish only after approval
 
@@ -26,6 +30,6 @@ If a custom domain is approved later, update the canonical, alternate, Open Grap
 
 ## Updating evaluation results
 
-The website is intentionally static. Refresh numerical claims in both localized pages together whenever the public project documents change. Preserve dates, corpus sizes, lower-is-better direction for WER/DER/cpWER, and limitations. Do not present the 97 mapped harness criteria as passing tests or conflate Knowledge/Ask evaluations with deterministic harness tests. Never dispatch paid evaluation workflows just to refresh the website. The authoritative sources are the existing README, `docs/pipeline-evaluation.md`, `docs/knowledge-evaluation.md`, and `docs/contracts/native-harness-v1.md`.
+The website is intentionally static. Refresh numerical claims in both localized pages together whenever the public project documents change. Preserve dates, corpus sizes, lower-is-better direction for WER/cpWER, and limitations. Never dispatch paid evaluation workflows just to refresh the website. The authoritative sources are `README.md`, `docs/pipeline-evaluation.md` and `docs/knowledge-evaluation.md`.
 
 GitHub Pages documentation: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site

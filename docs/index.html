@@ -4,125 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
 <title>Kurn — Private AI meeting notes for iPhone and iPad</title>
-<meta name="description" content="Free, open-source meeting note taker with on-device transcription, speaker diarization and AI summaries on supported devices. Public pipeline and agent evaluations.">
+<meta name="description" content="Record, transcribe and summarize meetings on iPhone and iPad. Speaker labels, on-device transcription, no account. Free and open source.">
 <link rel="canonical" href="https://carlosmazzei.github.io/Kurn/">
 <link rel="alternate" hreflang="en" href="https://carlosmazzei.github.io/Kurn/">
 <link rel="alternate" hreflang="pt-BR" href="https://carlosmazzei.github.io/Kurn/pt/">
 <link rel="alternate" hreflang="x-default" href="https://carlosmazzei.github.io/Kurn/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kurn — Private AI meeting notes for iPhone and iPad">
-<meta property="og:description" content="Free, open-source meeting note taker with on-device transcription, speaker diarization and AI summaries on supported devices. Public pipeline and agent evaluations.">
+<meta property="og:description" content="Record, transcribe and summarize meetings on iPhone and iPad. Speaker labels, on-device transcription, no account. Free and open source.">
 <meta property="og:url" content="https://carlosmazzei.github.io/Kurn/">
-<meta property="og:image" content="https://raw.githubusercontent.com/carlosmazzei/Kurn/main/assets/icon-rounded.png">
+<meta property="og:image" content="https://carlosmazzei.github.io/Kurn/img/icon.png">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary">
-<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/carlosmazzei/Kurn/main/assets/icon-rounded.png">
+<meta name="apple-itunes-app" content="app-id=6804278920">
+<link rel="icon" type="image/png" href="img/icon.png">
 <link rel="stylesheet" href="site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Kurn", "description": "Free, open-source meeting note taker with on-device transcription, speaker diarization and AI summaries on supported devices. Public pipeline and agent evaluations.", "url": "https://carlosmazzei.github.io/Kurn/", "applicationCategory": "ProductivityApplication", "operatingSystem": "iOS 26+, iPadOS 26+, watchOS 10+ (companion)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://apps.apple.com/app/id6804278920", "license": "https://github.com/carlosmazzei/Kurn/blob/main/LICENSE", "inLanguage": "en"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Kurn", "description": "Record, transcribe and summarize meetings on iPhone and iPad. Speaker labels, on-device transcription, no account. Free and open source.", "url": "https://carlosmazzei.github.io/Kurn/", "applicationCategory": "ProductivityApplication", "operatingSystem": "iOS 26+, iPadOS 26+, watchOS 10+ (companion)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://apps.apple.com/app/id6804278920", "license": "https://github.com/carlosmazzei/Kurn/blob/main/LICENSE", "inLanguage": "en"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="nav">
-  <div class="wrap nav-inner">
-    <a class="brand" href="./" aria-label="Kurn home"><img src="https://raw.githubusercontent.com/carlosmazzei/Kurn/main/assets/icon-rounded.png" alt="" width="38" height="38" referrerpolicy="no-referrer">Kurn</a>
-    <nav class="navlinks" aria-label="Main navigation">
-      <a href="#features">Features</a><a href="#evals">Evaluations</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
-    </nav>
-    <nav class="lang-switch" aria-label="Language"><a href="./" lang="en" hreflang="en" aria-current=page>EN</a><a href="pt/" lang="pt-BR" hreflang="pt-BR" >PT</a></nav>
-  </div>
-</header>
+<header class="nav"><div class="wrap">
+<a class="brand" href="./"><img src="img/icon.png" alt="" width="32" height="32">Kurn</a>
+<nav aria-label="Sections"><a href="#features">Features</a><a href="#knowledge">Knowledge</a><a href="#privacy">Privacy</a><a href="#quality">Benchmarks</a></nav>
+<div class="lang" role="group" aria-label="Language"><a href="./" hreflang="en" aria-current="page">EN</a><a href="pt/" hreflang="pt-BR">PT</a></div>
+</div></header>
 <main id="main">
-  <section class="wrap hero">
-    <div>
-      <p class="kicker">Free · Open source · Local-first</p>
-      <h1>Your meetings.<br><span>Your data.</span></h1>
-      <p class="lead">Record, transcribe and summarize meetings with AI on iPhone and iPad. Identify speakers, capture decisions and keep your conversations on your device by default.</p>
-      <div class="buttons"><a class="button primary" href="https://apps.apple.com/app/id6804278920">Download on the App Store <span aria-hidden="true">↗</span></a><a class="button secondary" href="https://github.com/carlosmazzei/Kurn">View source on GitHub <span aria-hidden="true">↗</span></a></div>
-      <p class="micro">No account or subscription. iOS / iPadOS 26+ · Apple Watch companion.</p>
-      <a class="textlink" href="#evals">Explore our public evaluations ↓</a>
-    </div>
-    <figure class="device-scene">
-      <div class="phone rear"><img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/63/78/09/6378095b-f91e-a0d6-b042-712bcb6f0e89/iPhone_17_Pro_Max-01Meetings.png/230x499bb.webp" width="230" height="499" referrerpolicy="no-referrer" alt="Official Kurn App Store screenshot: meeting library"></div>
-      <div class="phone front"><img src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f9/50/fd/f950fd67-311a-4cb6-d9c3-7a965cd6327c/iPhone_17_Pro_Max-03Transcript.png/230x499bb.webp" width="230" height="499" referrerpolicy="no-referrer" alt="Official Kurn App Store screenshot: transcript with speaker labels"></div>
-      <figcaption class="scene-label">Official App Store screenshots (English)</figcaption>
-    </figure>
-  </section>
-  <div class="wrap trust-strip">
-    <span>Local-first storage</span><span>No required account</span><span>MIT source license</span><span>Public evaluations</span>
-  </div>
-  <section class="wrap section" id="features">
-    <div class="section-head"><h2>From conversation to clarity.</h2><p>A native meeting assistant that fits the way you work, without requiring a meeting bot or cloud recording service.</p></div>
-    <div class="features"><article class="feature"><span class="feature-mark" aria-hidden="true">●</span><h3>Capture naturally</h3><p>Record in-person meetings, classes and interviews. Start, pause and stop from iPhone or Apple Watch.</p></article><article class="feature"><span class="feature-mark" aria-hidden="true">≋</span><h3>Know who said what</h3><p>Transcribe with on-device speech models and separate speaker turns. Revisit the audio from timestamps.</p></article><article class="feature"><span class="feature-mark" aria-hidden="true">✓</span><h3>Find the next step</h3><p>Generate structured summaries, decisions and action items, then organize and export meeting notes.</p></article></div>
-  </section>
-  <section class="eval" id="evals">
-    <div class="wrap">
-      <div class="section-head">
-        <div><p class="kicker">Public evaluations · reproducible methods</p><h2>Measured, not just claimed.</h2></div>
-        <p>Kurn publishes evaluation methods, historical runs and limitations for speech recognition, speaker attribution, agent behavior and knowledge retrieval.</p>
-      </div>
-      <div class="eval-grid">
-        <article class="eval-card">
-          <div class="eval-label">Audio pipeline · on-device ASR</div>
-          <h3>Transcription on public corpora</h3>
-          <p>Word error rate (WER), lower is better. Selected local engines; best preprocessing/VAD configuration per engine, with FluidAudio Pyannote diarization.</p>
-          <div class="table-scroll" role="region" aria-label="Transcription results" tabindex="0">
-          <table>
-            <thead><tr><th scope="col">Engine</th><th scope="col" class="num">AMI<br>Meetings</th><th scope="col" class="num">CORAA<br>PT-BR</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Parakeet v3</th><td class="num"><strong>21.31%</strong></td><td class="num">15.31%</td></tr>
-              <tr><th scope="row">Nemotron Unified 0.6B</th><td class="num">28.07%</td><td class="num"><strong>14.54%</strong></td></tr>
-              <tr><th scope="row">whisper.cpp large-v3-turbo</th><td class="num">26.00%</td><td class="num">19.39%</td></tr>
-            </tbody>
-          </table></div>
-          <p class="note">Runs Nov 1–3, 2026. AMI: four meetings; CORAA: spontaneous Brazilian speech. Different dated runs and normalization are not a controlled comparison. iPhone speed, memory and Apple Speech were not measured.</p>
-          <div class="proof-links"><a href="https://github.com/carlosmazzei/Kurn/blob/main/docs/pipeline-evaluation.md">Full pipeline results ↗</a><a href="https://github.com/carlosmazzei/Kurn/actions/workflows/pipeline-eval.yml">Workflow and runs ↗</a></div>
-        </article>
-        <article class="eval-card">
-          <div class="eval-label">Audio pipeline · speaker attribution</div>
-          <h3>Who said what?</h3>
-          <p>AMI speaker-attributed word error (cpWER) using Parakeet v3; lower is better.</p>
-          <div class="metrics">
-            <div class="metric"><span>FluidAudio Nemotron 3</span><strong>24.49%</strong><div class="track"><i style="width:24.49%"></i></div></div>
-            <div class="metric"><span>FluidAudio Pyannote</span><strong>33.28%</strong><div class="track old"><i style="width:33.28%"></i></div></div>
-            <div class="metric"><span>sherpa-onnx</span><strong>53.03%</strong><div class="track old"><i style="width:53.03%"></i></div></div>
-          </div>
-          <p class="note">AMI: four meetings. FluidAudio runs Nov 3; sherpa-onnx Dec 5, 2026. Raw DER: Nemotron 3 28.26%, Pyannote 18.08%, sherpa-onnx 32.54%. Bars show cpWER on a 0–100% scale.</p>
-          <a class="source" href="https://github.com/carlosmazzei/Kurn#accuracy-and-evaluation">See DER, corpora and run links ↗</a>
-        </article>
-        <article class="eval-card">
-          <div class="eval-label">AgentHarness · contract and runtime tests</div>
-          <h3>An agent runtime you can inspect</h3>
-          <div class="score">97</div>
-          <p>Reference criteria mapped in the native harness contract catalog (C01–C27 and A01–A70). Mapping includes partial evidence and gaps; it is not a pass count or a compatibility guarantee.</p>
-          <p class="note">Independent Foundation-only Swift package. Frozen synthetic fixtures and scripted models/stores exercise the loop, streaming, tool validation, persistence, retries, compaction and vendor wire formats. CI runs swift test on Linux.</p>
-          <div class="proof-links"><a href="https://github.com/carlosmazzei/Kurn/tree/main/Packages/AgentHarness">AgentHarness ↗</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/docs/contracts/native-harness-v1.md">Contract and evidence ↗</a><a href="https://github.com/carlosmazzei/Kurn/actions/workflows/swift.yml">CI ↗</a></div>
-        </article>
-        <article class="eval-card">
-          <div class="eval-label">Agent + Knowledge · Ask evaluation</div>
-          <h3>Answers with evidence</h3>
-          <p>Correct answers with citations that lead to evidence, across 100 questions about 32 synthetic long meetings.</p>
-          <div class="metrics">
-            <div class="metric"><span>Transcripts + summaries</span><strong>79/100</strong><div class="track old"><i style="width:79%"></i></div></div>
-            <div class="metric"><span>With extracted Knowledge</span><strong>91/100</strong><div class="track"><i style="width:91%"></i></div></div>
-          </div>
-          <p class="note">Dec 24, 2026. One run per variant, one answering model; local evaluation runner with cloud LLMs and lexical search, not a real-meeting or on-device model test. Correct answers: 94 vs 98; improved correctness, cost or speed are not established.</p>
-          <div class="proof-links"><a href="https://github.com/carlosmazzei/Kurn/blob/main/docs/knowledge-evaluation.md">Full Knowledge evaluation ↗</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/.github/workflows/knowledge-ask-eval.yml">Ask evaluation workflow ↗</a></div>
-        </article>
-        <article class="eval-card harness">
-          <div><h3>Inspect the methods, not a marketing score.</h3><p>These are recorded project evaluations, not new tests conducted for this website or an independent audit. They are kept as dated results with links to the full methodology.</p></div>
-          <ul><li>Audio: public corpora, WER, DER and cpWER; no arbitrary pass threshold.</li><li>Harness: deterministic tests and a machine-checked catalog; real-provider qualification and gaps are documented separately.</li><li>Knowledge: synthetic corpora, explicit judges and run-level limitations.</li></ul>
-        </article>
-      </div>
-    </div>
-  </section>
-  <section class="wrap section privacy" id="privacy">
-    <div class="copy"><p class="kicker">Privacy by architecture</p><h2>Your conversations stay yours.</h2><p>Recordings, transcripts and meeting data live on your device by default. Kurn has no developer-operated processing server and no required account. You decide when to use cloud AI and whether to share or export your notes.</p><a class="textlink" href="https://github.com/carlosmazzei/Kurn/blob/main/PRIVACY.md">Read the privacy policy ↗</a></div>
-    <div class="privacy-panel"><h3>Where processing happens</h3><dl><dt>On your device</dt><dd>Capture, storage, supported on-device transcription, diarization and Apple Intelligence summaries on compatible devices.</dd><dt>Only if you choose a cloud provider</dt><dd>Configured cloud transcription and summaries send relevant content directly to the provider. Agent chat currently needs a cloud provider. Third parties may charge.</dd><dt>Open and verifiable</dt><dd>MIT-licensed source, published architecture and security documentation. Third-party models have their own licenses.</dd></dl><a class="textlink" href="https://github.com/carlosmazzei/Kurn/blob/main/docs/architecture.md">Explore the architecture ↗</a></div>
-  </section>
-  <section class="wrap section faq" id="faq"><div><h2>Frequently asked questions</h2><a class="textlink" href="https://github.com/carlosmazzei/Kurn/issues">Support and feedback ↗</a></div><div class="faq-list"><details><summary>Does Kurn work without internet?</summary><p>Yes, with a supported on-device transcription engine and any required models downloaded in advance. Apple Intelligence can summarize on supported devices. Agent chat currently requires a configured cloud provider.</p></details><details><summary>Is Kurn free?</summary><p>Yes. No subscription, ads or in-app purchases. Optional third-party AI providers may charge separately for usage.</p></details><details><summary>Which devices are supported?</summary><p>iPhone and iPad running iOS/iPadOS 26 or newer, with an Apple Watch companion requiring watchOS 10 or newer. On-device summary capability depends on Apple Intelligence availability.</p></details><details><summary>Can I distinguish speakers?</summary><p>Yes. Speaker diarization labels different speakers; you can assign names. Supported voiceprints may suggest previously named speakers for confirmation.</p></details><details><summary>Where can I inspect the evaluations?</summary><p>The public repository records pipeline metrics, agent-harness contracts and tests, and Knowledge/Ask evaluation results. The sections above link directly to their methods and limitations.</p></details></div></section>
-  <section class="wrap final-cta"><div><h2>Take better notes. Keep control.</h2><p>Free on the App Store. Open source on GitHub.</p></div><div class="buttons"><a class="button primary" href="https://apps.apple.com/app/id6804278920">Download on the App Store <span aria-hidden="true">↗</span></a></div></section>
+<section class="wrap hero">
+<div>
+<p class="kicker">Free · Open source · No account</p>
+<h1>Your meetings.<span>Your data.</span></h1>
+<p class="lead">Record, transcribe and summarize on your iPhone or iPad. Know who said what and what was decided, with everything stored on your device by default.</p>
+<div class="actions"><a class="button" href="https://apps.apple.com/app/id6804278920">Download on the App Store</a><a class="more" href="https://github.com/carlosmazzei/Kurn">View on GitHub ↗</a></div>
+<p class="fine">iOS / iPadOS 26+ · Apple Watch</p>
+</div>
+<figure><div class="phone"><img src="img/en-list.webp" width="640" height="1391" alt="Kurn meeting library with folders, tags and the record button"></div></figure>
+</section>
+
+<section id="features">
+<div class="wrap intro"><h2>From conversation to decision.</h2><p>One native app, from the first word to the next step. No meeting bot.</p></div>
+
+<div class="wrap row">
+<div class="text"><span class="step">Record</span><h2>One tap, from anywhere.</h2><p>Start from the Home or Lock Screen and keep using your phone. The meeting title stays hidden on the Lock Screen by default.</p>
+<ul class="chips"><li>Widget</li><li>Live Activity</li><li>Dynamic Island</li><li>Control Center</li><li>Siri</li><li>Apple Watch</li></ul></div>
+<div class="recorder" aria-hidden="true"><div class="wave"><i style="--h:14px;--d:-0.00s"></i><i style="--h:22px;--d:-0.14s"></i><i style="--h:39px;--d:-0.29s"></i><i style="--h:36px;--d:-0.43s"></i><i style="--h:55px;--d:-0.57s"></i><i style="--h:55px;--d:-0.71s"></i><i style="--h:47px;--d:-0.86s"></i><i style="--h:64px;--d:-1.00s"></i><i style="--h:45px;--d:-1.14s"></i><i style="--h:55px;--d:-1.29s"></i><i style="--h:38px;--d:-1.43s"></i><i style="--h:33px;--d:-0.00s"></i><i style="--h:30px;--d:-0.14s"></i><i style="--h:21px;--d:-0.29s"></i><i style="--h:18px;--d:-0.43s"></i><i style="--h:27px;--d:-0.57s"></i><i style="--h:44px;--d:-0.71s"></i><i style="--h:63px;--d:-0.86s"></i><i style="--h:60px;--d:-1.00s"></i><i style="--h:58px;--d:-1.14s"></i><i style="--h:82px;--d:-1.29s"></i><i style="--h:46px;--d:-1.43s"></i><i style="--h:73px;--d:-0.00s"></i><i style="--h:48px;--d:-0.14s"></i><i style="--h:37px;--d:-0.29s"></i><i style="--h:30px;--d:-0.43s"></i><i style="--h:24px;--d:-0.57s"></i><i style="--h:14px;--d:-0.71s"></i><i style="--h:22px;--d:-0.86s"></i><i style="--h:37px;--d:-1.00s"></i><i style="--h:49px;--d:-1.14s"></i><i style="--h:50px;--d:-1.29s"></i><i style="--h:62px;--d:-1.43s"></i><i style="--h:47px;--d:-0.00s"></i></div><div class="rec"></div></div>
+</div>
+
+<div class="wrap row flip">
+<div class="text"><span class="step">Transcribe</span><h2>Every voice, in its place.</h2><p>On-device transcription with Apple Speech, Whisper or FluidAudio, and speaker labels you can name. Tap a timestamp to hear the original audio.</p>
+<ul class="chips"><li>Dozens of languages</li><li>Offline with a downloaded model</li><li>Optional cloud engines</li></ul></div>
+<div class="phone"><img src="img/en-transcript.webp" width="640" height="1391" alt="Transcript with named speakers and timestamps" loading=lazy></div>
+</div>
+
+<div class="wrap row">
+<div class="text"><span class="step">Summarize</span><h2>What did we decide?</h2><p>Decisions, action items and open questions, in the template you choose. Listen to it, compare two versions, translate or share.</p>
+<p class="fine">Apple Intelligence, OpenAI, Anthropic, Google, Groq or OpenRouter.</p></div>
+<div class="phone"><img src="img/en-summary.webp" width="640" height="1391" alt="Summary with decisions and next steps" loading=lazy></div>
+</div>
+
+<div class="wrap row flip">
+<div class="text"><span class="step">Ask</span><h2>Ask your meetings.</h2><p>One meeting or your whole library. Answers name the meeting and the moment, so you can check them.</p>
+<p class="fine">Needs a cloud provider, with your own API key.</p></div>
+<div class="phone"><img src="img/en-ask.webp" width="640" height="1391" alt="Ask answering what was decided, with timestamps" loading=lazy></div>
+</div>
+
+<div id="knowledge">
+<div class="wrap intro"><span class="step">Knowledge · optional</span><h2>See when the plan changed.</h2><p>Facts from across your meetings, each tied to its speaker and passage. Off by default; once extracted, readable offline.</p></div>
+<div class="wrap trio">
+<figure><div class="phone"><img src="img/en-knowledge.webp" width="640" height="1391" alt="Knowledge home" loading=lazy></div><figcaption><b>Explore</b>Pages for projects, people and systems.</figcaption></figure>
+<figure><div class="phone"><img src="img/en-entity.webp" width="640" height="1391" alt="Project page with its facts" loading=lazy></div><figcaption><b>Follow a subject</b>Status, owner and blockers, with the source.</figcaption></figure>
+<figure><div class="phone"><img src="img/en-timeline.webp" width="640" height="1391" alt="Timeline of stated facts" loading=lazy></div><figcaption><b>Read the history</b>A timeline placed by the dates that were stated.</figcaption></figure>
+</div>
+</div>
+</section>
+
+<section class="wrap">
+<div class="intro"><h2>And the details that matter.</h2></div>
+<div class="bento"><article class="card wide"><h3>Summaries your way</h3><p>General, Stand-up, Interview and Outline templates, or your own. Compare two summaries side by side and translate any of them.</p></article><article class="card wide"><h3>Six export formats</h3><p>PDF, Word, Markdown, Obsidian, HTML and plain text. One meeting or many at once.</p></article><article class="card"><h3>Bring what you have</h3><p>Import audio and attach PDFs as reference material for summaries.</p></article><article class="card"><h3>Listen back</h3><p>Summaries and documents read aloud with the offline system voice or a cloud voice you choose.</p></article><article class="card"><h3>Stay organized</h3><p>Folders, Smart Folders, tags, favorites and search across every transcript.</p></article><article class="card wide"><h3>iPhone, iPad and Watch</h3><p>A folder sidebar on iPad and recording controls on your wrist.</p></article><article class="card wide"><h3>Accessible by design</h3><p>VoiceOver, Dynamic Type and Reduce Motion, in seven app languages.</p></article></div>
+</section>
+
+<section class="wrap" id="privacy">
+<div class="intro"><h2>Private by default.</h2><p>No account, no developer server, no tracking, no ads. You decide if anything leaves your device.</p></div>
+<div class="split">
+<div class="card"><h3>Stays on your device</h3><ul><li>Recordings and transcripts, encrypted and locked with Face ID, Touch ID or passcode</li><li>On-device transcription and speaker identification</li><li>Apple Intelligence summaries on supported devices</li></ul></div>
+<div class="card"><h3>Leaves only if you choose</h3><ul><li>Cloud transcription and AI send the relevant content straight to the provider you configured</li><li>Your API keys are kept in the iOS Keychain</li><li>Sharing and exporting happen when you ask</li></ul></div>
+</div>
+<p class="center"><a class="more" href="https://github.com/carlosmazzei/Kurn/blob/main/PRIVACY.md">Privacy policy ↗</a></p>
+</section>
+
+<section id="quality">
+<div class="wrap intro"><h2>Measured in the open.</h2><p>The methods, runs and limitations are public in the repository.</p></div>
+<div class="wrap"><div class="stats"><article class="card stat"><strong>14.54%</strong><h3>Word error rate in Brazilian Portuguese</h3><p>Nemotron Unified, on device, short CORAA clips. Lower is better.</p><a class="more" href="https://github.com/carlosmazzei/Kurn/blob/main/docs/pipeline-evaluation.md">Method and limits ↗</a></article><article class="card stat"><strong>24.49%</strong><h3>Error on who said what</h3><p>cpWER, Parakeet v3 with Nemotron 3, four AMI meetings in English. Lower is better.</p><a class="more" href="https://github.com/carlosmazzei/Kurn/blob/main/docs/pipeline-evaluation.md">Method and limits ↗</a></article><article class="card stat"><strong>79→91</strong><h3>Answers correct and cited, out of 100</h3><p>With Knowledge extraction added. Synthetic meetings, cloud model, one run each.</p><a class="more" href="https://github.com/carlosmazzei/Kurn/blob/main/docs/knowledge-evaluation.md">Method and limits ↗</a></article></div></div>
+<div class="wrap row">
+<div class="text"><span class="step">Your choice</span><h2>The numbers are in the app, too.</h2><p>Pick a transcription preset and see what it measured and what it needs before anything is downloaded or sent.</p></div>
+<div class="phone"><img src="img/en-presets.webp" width="640" height="1391" alt="Transcription presets with measured error rates" loading=lazy></div>
+</div>
+<div class="wrap"><div class="bench"><span class="step">Transcription</span><h3>Word error rate</h3><p>WER: the share of words transcribed wrong. Lower is better.</p><div class="table" role="region" tabindex="0" aria-label="Transcription benchmarks"><table><thead><tr><th scope="col">Engine</th><th scope="col">Runs</th><th scope="col">English meetings (AMI)</th><th scope="col">Portuguese, short clips (CORAA)</th><th scope="col">Portuguese, interviews (CAMOES)</th></tr></thead><tbody><tr><th scope="row">ElevenLabs Scribe v2</th><td>Cloud</td><td><b>16.01%</b></td><td><b>11.99%</b></td><td>40.86%</td></tr><tr><th scope="row">Parakeet v3</th><td>On device</td><td>22.27%</td><td>15.31%</td><td>39.43%</td></tr><tr><th scope="row">Whisper large-v3 turbo (whisper.cpp)</th><td>On device</td><td>26.00%</td><td>—</td><td>—</td></tr><tr><th scope="row">Whisper large-v3 turbo (Groq)</th><td>Cloud</td><td>26.38%</td><td>—</td><td>—</td></tr><tr><th scope="row">Whisper small (whisper.cpp)</th><td>On device</td><td>26.84%</td><td>—</td><td>—</td></tr><tr><th scope="row">Nemotron Unified</th><td>On device</td><td>28.07%</td><td>14.54%</td><td><b>35.04%</b></td></tr></tbody></table></div><p class="note">Best measured configuration of each engine. Rows come from runs between November and December 2026, so small differences between them are not conclusive. “—” means not reported here. Apple Speech, the default engine, has not been measured yet. <a class="more" href="https://github.com/carlosmazzei/Kurn/blob/main/docs/pipeline-evaluation.md">Method and every run ↗</a></p></div><div class="bench"><span class="step">Speakers</span><h3>Who spoke, and who said what</h3><p>DER is the share of speech time given to the wrong speaker or missed. cpWER counts word errors including wrong attribution. Lower is better.</p><div class="table" role="region" tabindex="0" aria-label="Speaker separation benchmarks"><table><thead><tr><th scope="col">Diarizer (on device)</th><th scope="col">DER, AMI meetings</th><th scope="col">DER, VoxConverse</th></tr></thead><tbody><tr><th scope="row">Pyannote via FluidAudio (default)</th><td><b>18.11%</b></td><td>10.62%</td></tr><tr><th scope="row">Nemotron 3</th><td>28.26%</td><td><b>1.39%</b></td></tr><tr><th scope="row">sherpa-onnx</th><td>32.54%</td><td>23.32%</td></tr><tr><th scope="row">Heuristic (no download)</th><td>49.9–78.3%</td><td>30.5–40.9%</td></tr></tbody></table></div><div class="table" role="region" tabindex="0" aria-label="Speaker-attributed error on AMI meetings"><table><thead><tr><th scope="col">Transcription + speakers</th><th scope="col">Runs</th><th scope="col">cpWER</th></tr></thead><tbody><tr><th scope="row">ElevenLabs Scribe v2, provider speakers</th><td>Cloud</td><td><b>17.06%</b></td></tr><tr><th scope="row">Parakeet v3 + Nemotron 3</th><td>On device</td><td>24.49%</td></tr><tr><th scope="row">Parakeet v3 + Pyannote</th><td>On device</td><td>33.28%</td></tr><tr><th scope="row">Groq Whisper turbo + Pyannote</th><td>Cloud + device</td><td>34.73%</td></tr></tbody></table></div><p class="note">Four AMI meetings and four VoxConverse files, ±0.25 s collar. No multi-speaker Portuguese corpus was available, so there is no Portuguese DER. <a class="more" href="https://github.com/carlosmazzei/Kurn/blob/main/docs/pipeline-evaluation.md">Method and every run ↗</a></p></div><div class="bench"><span class="step">Agent harness</span><h3>Evals of Ask, the meeting agent</h3><p>Ask runs on AgentHarness, Kurn’s own agent loop with read-only tools over your meetings. These evals score answers about invented meetings, with and without Knowledge. “Cited” means the citation also leads to the evidence.</p><div class="table" role="region" tabindex="0" aria-label="Ask evaluation, 100 questions on long meetings"><table><thead><tr><th scope="col">100 questions, long meetings</th><th scope="col">Correct</th><th scope="col">Correct and cited</th><th scope="col">Tool calls per answer</th></tr></thead><tbody><tr><th scope="row">Transcripts and summaries only</th><td>94</td><td>79</td><td>3.1</td></tr><tr><th scope="row">+ Knowledge extracted by Claude Haiku 5.5</th><td>98</td><td>87</td><td>2.1</td></tr><tr><th scope="row">+ Knowledge extracted by Claude Sonnet 5.5</th><td><b>98</b></td><td><b>91</b></td><td><b>2.0</b></td></tr><tr><th scope="row">+ reference facts (upper bound)</th><td>99</td><td>94</td><td>2.0</td></tr></tbody></table></div><div class="table" role="region" tabindex="0" aria-label="Ask evaluation, 255 short questions"><table><thead><tr><th scope="col">255 questions, short meetings</th><th scope="col">Correct</th><th scope="col">Correct and cited</th><th scope="col">Tool calls per answer</th></tr></thead><tbody><tr><th scope="row">Transcripts and summaries only</th><td>226 (89%)</td><td>207 (81%)</td><td>2.5</td></tr><tr><th scope="row">+ reference facts</th><td><b>237 (93%)</b></td><td><b>228 (89%)</b></td><td><b>1.7</b></td></tr></tbody></table></div><div class="table" role="region" tabindex="0" aria-label="Knowledge extraction over 32 long meetings"><table><thead><tr><th scope="col">Extraction model</th><th scope="col">Facts found, of 288</th><th scope="col">Cost per meeting</th></tr></thead><tbody><tr><th scope="row">Claude Sonnet 5.5</th><td><b>274 (95%)</b></td><td>$0.32</td></tr><tr><th scope="row">Claude Haiku 5.5</th><td>241 (84%)</td><td><b>$0.04</b></td></tr></tbody></table></div><p class="note">Local runs (December 2026): the app’s prompts and tools under AgentHarness, lexical search only, Claude Sonnet 5.5 answering and Claude Opus 5.6 judging, one run each. The citation gain held statistically; being merely right more often did not (p ≥ 0.05). Not measured on an iPhone. <a class="more" href="https://github.com/carlosmazzei/Kurn/blob/main/docs/knowledge-evaluation.md">Method and every run ↗</a></p></div>
+<p class="caveat">Dated project evaluations, not an independent audit. Results on your meetings may differ.</p></div>
+</section>
+
+<section class="wrap" id="faq">
+<div class="intro"><h2>Questions</h2></div>
+<div class="faq"><details><summary>Does Kurn work without internet?</summary><p>Yes, for recording and on-device transcription, once any required model has been downloaded. Apple Intelligence can summarize on supported devices. Ask, the meeting chat, needs a cloud provider.</p></details><details><summary>Is it really free?</summary><p>Yes: no subscription, ads or in-app purchases, and the source is MIT licensed. If you choose a cloud AI provider, you use your own API key and that provider may charge you.</p></details><details><summary>Which devices are supported?</summary><p>iPhone and iPad with iOS or iPadOS 26 or later. The Apple Watch companion needs watchOS 10 or later.</p></details><details><summary>Does a bot join my calls?</summary><p>No. Kurn records with your device microphone or imports an audio file. No one else joins the meeting. Ask participants for consent before recording.</p></details></div>
+</section>
+
+<section class="wrap cta">
+<img src="img/icon.png" alt="" width="88" height="88">
+<h2>Take notes. Keep control.</h2>
+<p>Free on the App Store, open on GitHub.</p>
+<div class="actions"><a class="button" href="https://apps.apple.com/app/id6804278920">Download on the App Store</a></div>
+</section>
 </main>
-<footer class="footer"><div class="wrap"><div class="footer-inner"><a class="brand" href="./">Kurn</a><nav class="footer-links" aria-label="Footer"><a href="https://github.com/carlosmazzei/Kurn">GitHub</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/LICENSE">MIT</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/TERMS.md">Terms</a><a href="https://github.com/carlosmazzei/Kurn/issues">Support</a></nav></div><p class="footer-note">This site uses no analytics, cookies or sign-up forms. App images are served from the public GitHub and Apple App Store image hosts.</p></div></footer>
+<footer><div class="wrap"><span>iOS / iPadOS 26+ · watchOS 10+ · This site uses no cookies or analytics.</span><nav aria-label="Project links"><a href="https://github.com/carlosmazzei/Kurn">GitHub</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/LICENSE">MIT</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/carlosmazzei/Kurn/blob/main/TERMS.md">Terms</a><a href="https://github.com/carlosmazzei/Kurn/issues">Support</a></nav></div></footer>
 </body>
 </html>
