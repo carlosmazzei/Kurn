@@ -10,8 +10,28 @@
 import Foundation
 import SwiftUI
 
+/// `compact` fits text inside a chat bubble or card; `reading` is for a page
+/// whose whole purpose is the text.
+enum MarkdownStyle {
+    case compact
+    case reading
+}
+
+extension EnvironmentValues {
+    @Entry var markdownStyle = MarkdownStyle.compact
+}
+
 enum MarkdownPresentation {
-    static func headingFont(level: Int) -> Font {
+    /// In the reading style no heading is smaller than the body text under it.
+    static func headingFont(level: Int, style: MarkdownStyle = .compact) -> Font {
+        if style == .reading {
+            switch level {
+            case 1: return Theme.title
+            case 2: return Theme.title3
+            case 3: return Theme.headline
+            default: return Theme.subheadlineEmphasized
+            }
+        }
         switch level {
         case 1: return .title2.bold()
         case 2: return .title3.bold()

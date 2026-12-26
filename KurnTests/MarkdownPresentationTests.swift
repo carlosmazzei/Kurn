@@ -21,6 +21,14 @@ struct MarkdownPresentationTests {
         #expect(MarkdownPresentation.headingFont(level: 0) == MarkdownPresentation.headingFont(level: 6))
     }
 
+    @Test func readingHeadingsNeverDropBelowTheBodySize() {
+        let fonts = (1...6).map { MarkdownPresentation.headingFont(level: $0, style: .reading) }
+        #expect(fonts == [
+            Theme.title, Theme.title3, Theme.headline,
+            Theme.subheadlineEmphasized, Theme.subheadlineEmphasized, Theme.subheadlineEmphasized
+        ])
+    }
+
     @Test func bulletGlyphsCycleEveryThreeIndentLevels() {
         #expect(MarkdownPresentation.bulletGlyph(indent: 0) == "•")
         #expect(MarkdownPresentation.bulletGlyph(indent: 1) == "◦")
