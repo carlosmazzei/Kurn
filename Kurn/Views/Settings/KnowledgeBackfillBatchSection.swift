@@ -11,6 +11,8 @@ import SwiftUI
 
 struct KnowledgeBackfillBatchSection: View {
     let management: KnowledgeSettingsCoordinator
+    /// Read from the library now, so a relaunched batch still names its meetings.
+    let titles: [UUID: String]
 
     var body: some View {
         if let status = KnowledgeBackfillBatchStatus(batch: management.batch, storageFailed: management.batchStorageFailed) {
@@ -42,12 +44,13 @@ struct KnowledgeBackfillBatchSection: View {
                 if status.state == .finished, let report = management.report {
                     if management.failed { Text(KnowledgeSettingsCopy.text("failed")) }
                     KnowledgeBackfillResultRows(outcome: management.outcome, presentation: OperationBatchPresentation(
-                        report: report, titles: management.reportTitles, operation: KnowledgeSettingsCoordinator.operationName))
+                        report: report, titles: titles, operation: KnowledgeSettingsCoordinator.operationName))
                 }
                 ForEach(status.actions, id: \.self) { action in
-                    Button(KnowledgeBackfillBatchStatus.title(action), role: action == .cancel ? .destructive : nil) {
+                    Button(status.title(action), role: action == .cancel ? .destructive : nil) {
                         perform(action)
                     }
+                    .disabled(action == .retry && !management.canRetry)
                     .accessibilityIdentifier("knowledge.settings.batch." + action.rawValue)
                 }
             }
@@ -59,6 +62,7 @@ struct KnowledgeBackfillBatchSection: View {
         case .pause: management.pauseBatch()
         case .resume: management.continueBatch()
         case .cancel: management.cancelBatch()
+        case .retry: management.retryNotDone()
         case .dismiss: Task { await management.dismissBatch() }
         }
     }

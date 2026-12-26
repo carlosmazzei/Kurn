@@ -22,7 +22,7 @@ struct OperationBatchPresentation {
     let titles: [UUID: String]
     let operation: String
 
-    static let maximumFailureRows = 5
+    static let maximumFailureRows = 20
 
     /// "3 pages written · 1 already current · 1 not written"
     var summary: String {

@@ -18,19 +18,38 @@ extension KnowledgeSettingsCoordinator {
         guard task == nil, batch?.isActive != true else { return }
         let ids = plan.pending.map(\.id)
         guard !ids.isEmpty else { return }
-        reportTitles = Dictionary(plan.read.sources.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
         begin(mode: .selected, meetingIDs: ids, rebuildGeneration: plan.rebuild ? plan.id : nil, controls: plan.controls,
               refusal: plan.requiresRebuild ? "recompile_required" : nil)
     }
 
     /// Every meeting of `meetingIDs` the Knowledge controls allow, in that order; those already current are passed over
     /// as the runner reaches them, so the preview of a whole library costs nothing up front.
-    func startAllMissing(meetingIDs: [UUID], titles: [UUID: String]) {
+    func startAllMissing(meetingIDs: [UUID]) {
         guard task == nil, batch?.isActive != true, let controls = settings.knowledgeControls else { return }
         let ids = Array(meetingIDs.filter { controls.allows($0) }.prefix(KnowledgeBackfillBatch.maximumMeetings))
         guard !ids.isEmpty else { return }
-        reportTitles = titles
         begin(mode: .allMissing, meetingIDs: ids, rebuildGeneration: nil, controls: controls, refusal: nil)
+    }
+
+    /// A new batch with only the meetings the finished one left undone.
+    func retryNotDone() {
+        guard task == nil, let finished = batch, let controls = settings.knowledgeControls else { return }
+        let ids = finished.retryIDs.filter { controls.allows($0) }
+        guard !ids.isEmpty else { return }
+        begin(mode: finished.mode, meetingIDs: ids, rebuildGeneration: finished.rebuildGeneration, controls: controls, refusal: nil)
+    }
+
+    /// The queue tries a failed meeting again on its own, so one the batch reported may have its Knowledge by now. A
+    /// recompile is left as reported: its meetings already had Knowledge, which says nothing about the new one.
+    func settleFinishedLater() async {
+        guard let finished = batch, finished.rebuildGeneration == nil else { return }
+        var settled = finished
+        for id in finished.retryIDs {
+            guard let source = try? await read(meetingIDs: [id]).sources.first, source.isCurrent else { continue }
+            settled.settle(id)
+        }
+        guard settled != finished, batch == finished else { return }
+        await persist(settled)
     }
 
     private func begin(mode: KnowledgeBackfillBatch.Selection, meetingIDs: [UUID], rebuildGeneration: UUID?,
@@ -52,13 +71,14 @@ extension KnowledgeSettingsCoordinator {
         }
     }
 
-    /// Continues a stored batch: at launch, on returning to the foreground, after the person resumes it.
+    /// Continues a stored batch, or brings a finished one up to date: at launch, on returning to the foreground, after
+    /// the person resumes it.
     func resumeBatch() {
         guard task == nil else { return }
         task = Task { [weak self] in
             guard let self else { return }
             await self.loadIfNeeded()
-            if self.batch?.next != nil { await self.runBatch() }
+            if self.batch?.next != nil { await self.runBatch() } else { await self.settleFinishedLater() }
             self.task = nil
         }
     }
@@ -114,7 +134,6 @@ extension KnowledgeSettingsCoordinator {
         do {
             try await storage.clear()
             batch = nil
-            reportTitles = [:]
             batchStorageFailed = false
         } catch {
             batchStorageFailed = true
@@ -152,7 +171,8 @@ extension KnowledgeSettingsCoordinator {
                 scope.skip(code: "waiting", stage: "batch")
                 return
             case .finished:
-                finish(latest, scope: scope)
+                await settleFinishedLater()
+                finish(batch ?? latest, scope: scope)
                 return
             }
         }
@@ -186,7 +206,6 @@ extension KnowledgeSettingsCoordinator {
         } catch {
             return .failed(code: "source_unavailable")
         }
-        if reportTitles[meetingID] == nil { reportTitles[meetingID] = source.title }
         guard source.segments > 0 else { return .deferred(code: "no_transcript") }
         if batch.rebuildGeneration == nil, source.isCurrent { return .upToDate }
         // A source compiled under the same identity and then changed needs a fresh generation; the batch's own id is

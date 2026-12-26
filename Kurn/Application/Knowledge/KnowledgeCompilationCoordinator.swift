@@ -352,7 +352,10 @@ final class KnowledgeCompilationCoordinator {
             AppLog.knowledge.atNotice.notice("knowledge compilation obsolete reason=\(obsolete.rawValue, privacy: .public)")
             throw obsolete
         } catch {
-            await providerCircuitBreaker.recordFailure(providerID: handle.work.provider.id, failure: ProviderCircuitFailure(error: error))
+            // A reply that breaks the contract is about this meeting: the provider answered, so it must not block others.
+            let unusable = error is KnowledgeExtractionError || error is KnowledgeExtractionServiceError
+            await providerCircuitBreaker.recordFailure(providerID: handle.work.provider.id,
+                                                       failure: unusable ? .contentLimit : ProviderCircuitFailure(error: error))
             let code = Self.failureCode(error)
             AppLog.knowledge.atError.error("knowledge compilation failed code=\(code, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
             scope.fail(code: code)

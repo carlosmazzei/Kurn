@@ -3912,7 +3912,10 @@ reached it), up to three times on device; after that it is left for Retry.
 Another provider, meeting scope or reset, Knowledge turned off or the automatic
 grant withdrawn ends the batch with that reason, never by skipping every meeting.
 Pause takes effect after the meeting in progress; Cancel stops it (nothing is
-published). A batch that finishes out of sight posts one local notification with
+published). A finished batch
+names every meeting it left undone and "Try again only the ones not done" starts a new batch with just those
+(`retryNotDone`); one the queue finished on its own afterwards is counted as done (`settleFinishedLater`). A reply that
+breaks the extraction contract does not open the provider's circuit. A batch that finishes out of sight posts one local notification with
 counts only (`KnowledgeBatchAlert`, provisional authorization). A failed save
 stops the runner and offers only to clear the batch; meetings already compiled
 keep their Knowledge.

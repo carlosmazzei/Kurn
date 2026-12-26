@@ -5,11 +5,13 @@ import KurnKnowledge
 /// Pure, so the wording and the choice of buttons are tested outside the view.
 struct KnowledgeBackfillBatchStatus: Equatable {
     enum State: Equatable { case running, paused, finished, unreadable }
-    enum Action: String, Equatable { case pause, resume, cancel, dismiss }
+    enum Action: String, Equatable { case pause, resume, cancel, retry, dismiss }
 
     let state: State
     let processed: Int
     let total: Int
+    /// Meetings a finished batch left undone.
+    var retryCount = 0
 
     init?(batch: KnowledgeBackfillBatch?, storageFailed: Bool) {
         if storageFailed, batch?.isActive != false {
@@ -23,6 +25,7 @@ struct KnowledgeBackfillBatchStatus: Equatable {
         case .finished: .finished
         }
         self.init(state: state, processed: batch.processed, total: batch.total)
+        retryCount = batch.retryIDs.count
     }
 
     private init(state: State, processed: Int, total: Int) {
@@ -66,11 +69,15 @@ struct KnowledgeBackfillBatchStatus: Equatable {
         switch state {
         case .running: [.pause, .cancel]
         case .paused: [.resume, .cancel]
-        case .finished, .unreadable: [.dismiss]
+        case .finished: retryCount > 0 ? [.retry, .dismiss] : [.dismiss]
+        case .unreadable: [.dismiss]
         }
     }
 
-    static func title(_ action: Action) -> String { text("batch_" + action.rawValue) }
+    func title(_ action: Action) -> String {
+        let title = Self.text("batch_" + action.rawValue)
+        return action == .retry ? String(format: title, retryCount) : title
+    }
 
     private static func text(_ key: String) -> String {
         NSLocalizedString("knowledge.settings." + key, comment: "Knowledge backfill status")

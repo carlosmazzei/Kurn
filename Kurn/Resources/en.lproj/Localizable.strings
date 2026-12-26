@@ -1735,6 +1735,7 @@
 "knowledge.settings.batch_pause" = "Pause after this meeting";
 "knowledge.settings.batch_resume" = "Continue";
 "knowledge.settings.batch_cancel" = "Cancel batch";
+"knowledge.settings.batch_retry" = "Try again only the ones not done (%d)";
 "knowledge.settings.batch_dismiss" = "Clear result";
 "knowledge.backfill.alert.title" = "Knowledge updated";
 "knowledge.backfill.alert.body" = "%d meetings are up to date.";

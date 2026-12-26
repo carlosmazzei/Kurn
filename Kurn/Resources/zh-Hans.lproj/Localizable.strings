@@ -1735,6 +1735,7 @@
 "knowledge.settings.batch_pause" = "在此会议后暂停";
 "knowledge.settings.batch_resume" = "继续";
 "knowledge.settings.batch_cancel" = "取消批次";
+"knowledge.settings.batch_retry" = "仅重试未完成的会议（%d）";
 "knowledge.settings.batch_dismiss" = "清除结果";
 "knowledge.backfill.alert.title" = "知识已更新";
 "knowledge.backfill.alert.body" = "%d 个会议已是最新。";

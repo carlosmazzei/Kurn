@@ -1735,6 +1735,7 @@
 "knowledge.settings.batch_pause" = "Nach dieser Besprechung anhalten";
 "knowledge.settings.batch_resume" = "Fortsetzen";
 "knowledge.settings.batch_cancel" = "Stapel abbrechen";
+"knowledge.settings.batch_retry" = "Nur die offenen erneut versuchen (%d)";
 "knowledge.settings.batch_dismiss" = "Ergebnis entfernen";
 "knowledge.backfill.alert.title" = "Wissen aktualisiert";
 "knowledge.backfill.alert.body" = "%d Besprechungen sind aktuell.";

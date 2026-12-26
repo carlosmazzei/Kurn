@@ -1735,6 +1735,7 @@
 "knowledge.settings.batch_pause" = "Pausar após esta reunião";
 "knowledge.settings.batch_resume" = "Continuar";
 "knowledge.settings.batch_cancel" = "Cancelar lote";
+"knowledge.settings.batch_retry" = "Tentar de novo só as que faltaram (%d)";
 "knowledge.settings.batch_dismiss" = "Limpar resultado";
 "knowledge.backfill.alert.title" = "Conhecimento atualizado";
 "knowledge.backfill.alert.body" = "%d reuniões estão atualizadas.";
