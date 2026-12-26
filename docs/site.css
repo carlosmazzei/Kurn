@@ -141,3 +141,61 @@ footer nav{display:flex;flex-wrap:wrap;gap:20px}
  th,td{padding:11px 8px}th:first-child{min-width:150px}.table{padding:4px 14px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.button:hover{transform:none}}
+
+/* Engineering & Research — continues the app's dark surface and typography. */
+.mobile-research{display:none;font-size:.8rem;white-space:nowrap}
+.research-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:44px}
+.research-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);transition:border-color .2s,background .2s}
+.research-card:hover,.research-card:focus-within{background:var(--card2);border-color:#55555b}
+.research-tag{font-size:.78rem;color:var(--orange);font-weight:650;margin-bottom:18px}
+.research-card h3{font-size:clamp(1.3rem,2.1vw,1.72rem);line-height:1.2}
+.research-card h3 a{text-decoration:none}
+.research-card p:not(.research-tag){font-size:.95rem;margin:15px 0 24px}
+.research-link{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;color:var(--link);font-weight:500;font-size:.9rem;text-decoration:none}
+.research-link:hover{text-decoration:underline}
+.research-section{padding-bottom:clamp(20px,3vw,44px)}
+.research-index{padding-block:clamp(48px,8vw,108px)}
+.research-hero{max-width:860px}
+.research-hero .lead{max-width:48em}
+.research-evidence{max-width:780px;margin:clamp(72px,11vw,140px) auto 0}
+.research-evidence h2,.article-related h2{font-size:clamp(1.55rem,3vw,2.3rem)}
+.research-evidence>p{margin-top:16px}
+.research-source-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:30px}
+.research-source-links a{display:block;padding:18px 20px;border-radius:16px;background:var(--card);text-decoration:none;color:var(--link);font-size:.95rem}
+.research-source-links a:hover{text-decoration:underline}
+.research-nav .wrap{gap:18px}
+.research-nav-link{font-size:.88rem}
+.article-shell{max-width:920px;padding-top:clamp(36px,5vw,68px);padding-bottom:100px}
+.article-breadcrumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.86rem}
+.article-breadcrumb a{text-decoration:none;color:var(--muted)}
+.article-breadcrumb a:hover{color:var(--text)}
+.article-head{margin:clamp(36px,6vw,76px) 0 52px}
+.article-head h1{font-size:clamp(2.3rem,5.7vw,4.65rem);line-height:1.06;text-wrap:balance}
+.article-head .lead{max-width:42em}
+.article-date{font-size:.82rem;margin-top:22px}
+.article-body{max-width:760px;margin-inline:auto;line-height:1.8;overflow-wrap:anywhere}
+.article-body p{margin:0 0 22px;color:#d1d1d6}
+.article-body h2{font-size:clamp(1.5rem,3vw,2.05rem);line-height:1.2;margin:54px 0 20px;scroll-margin-top:88px;text-wrap:pretty}
+.article-body ul{margin:0 0 24px;padding-left:1.2em;color:#d1d1d6}
+.article-body li{padding:4px 0}
+.article-body a,.article-related a{color:var(--link)}
+.article-body code{font-size:.86em;background:var(--card2);padding:.1em .3em;border-radius:4px}
+.article-body .article-table{margin:26px 0 32px}
+.article-table th,.article-table td{white-space:normal;overflow-wrap:normal;vertical-align:top;text-align:left}
+.article-table th:first-child{min-width:135px}
+.article-table td{min-width:100px}
+.article-related{border-top:1px solid var(--line);max-width:760px;margin:64px auto 0;padding-top:30px}
+.article-related ul{list-style:none;margin:22px 0}
+.article-related li{margin:14px 0}
+.pipeline-diagram{display:flex;flex-direction:column;align-items:center;padding:24px 18px;background:var(--card);border:1px solid var(--line);border-radius:22px;margin:26px 0 32px;line-height:1.4}
+.pipeline-stage{background:var(--card2);border:1px solid var(--line);border-radius:12px;width:min(100%,340px);text-align:center;color:var(--text);padding:12px;font-size:.9rem}
+.pipeline-arrow{color:var(--muted);padding:2px 0}
+.pipeline-parallel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(100%,480px)}
+.pipeline-result{border-color:var(--orange)}
+.pipeline-diagram figcaption{color:var(--muted);font-size:.8rem;margin-top:16px}
+@media(max-width:900px){.research-grid{grid-template-columns:1fr 1fr}.research-card:last-child:nth-child(odd){grid-column:span 2}.nav .wrap{gap:16px}.nav nav{gap:15px}}
+@media(max-width:650px){.research-grid,.research-source-links{grid-template-columns:1fr}.research-card:last-child:nth-child(odd){grid-column:auto}.article-head{margin-bottom:36px}.article-shell{padding-bottom:64px}.research-nav .wrap{gap:12px}.research-nav-link{font-size:.76rem}}
+@media(max-width:600px){.mobile-research{display:block}.nav .wrap{gap:12px}.research-nav .brand{font-size:1.2rem}}
+@media(prefers-reduced-motion:reduce){.research-card{transition:none}}
+
+@media(max-width:800px){.nav:not(.research-nav) nav{display:none}.mobile-research{display:block}}
