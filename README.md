@@ -14,20 +14,50 @@
 ![Architecture](https://img.shields.io/badge/architecture-local--first-2F855A.svg)
 ![Privacy](https://img.shields.io/badge/privacy-no%20tracking-2F855A.svg)
 
-Kurn is a local-first iOS and watchOS app for recording meetings,
-transcribing audio, identifying speakers, and generating structured AI
-summaries. It is built with Swift 6, SwiftUI, SwiftData, AVFoundation, Apple's
-Speech framework, ActivityKit, and WatchConnectivity.
+## What is Kurn?
 
-Recordings and meeting data are stored on device by default. Transcription
-runs locally unless the user chooses a cloud (Whisper-compatible) provider;
-optional on-device models require an explicit download. Cloud AI features
-send data only to the configured provider.
+Kurn is a free, open-source AI meeting note taker for iPhone and iPad,
+with an Apple Watch companion. It records in-person meetings, lectures,
+interviews and voice notes, converts speech to text with speaker labels,
+and generates structured AI summaries and action items.
 
-> **Kurn is available on the App Store:**
-> [apps.apple.com/app/id6804278920](https://apps.apple.com/app/id6804278920).
-> You can also build it yourself from this repo (see
-> [Getting Started](#getting-started)).
+Kurn is local-first: recordings and meeting data stay on your device by
+default. The app does not require an account, subscription or developer-hosted
+backend. On-device transcription and summarization are available on compatible
+devices; optional cloud features use your own provider credentials.
+
+| At a glance | Details |
+| --- | --- |
+| Download | [Free on the App Store](https://apps.apple.com/app/id6804278920) |
+| Platform | iPhone and iPad (iOS/iPadOS 26+), Apple Watch companion (watchOS 10+) |
+| License | [MIT](LICENSE) for Kurn's source code; third-party models have their own licenses |
+| Local transcription | Apple Speech, Whisper via whisper.cpp, and FluidAudio models |
+| Speaker diarization | Built-in, FluidAudio, or sherpa-onnx engines |
+| Local AI summaries | Apple Intelligence on supported devices |
+| Privacy | [Privacy policy](PRIVACY.md), [security model](SECURITY_MODEL.md) |
+| Technical details | [Architecture](docs/architecture.md), [pipeline evaluation](docs/pipeline-evaluation.md) |
+
+### Frequently asked questions
+
+**Can Kurn transcribe meetings offline?** Yes, with a supported on-device
+engine and any required model downloaded in advance. No cloud account or API
+key is needed for local transcription.
+
+**Does Kurn identify different speakers?** Yes. Speaker diarization separates
+speaker turns and lets you assign names; compatible voiceprints may suggest
+previously named speakers for confirmation.
+
+**Can it summarize meetings without uploading them?** Yes, through Apple
+Intelligence on supported devices. Optional cloud transcription, summaries
+and agent chat use a configured provider and explicit permissions; agent chat
+currently requires a cloud provider.
+
+**Is Kurn really free?** The app is free without ads, in-app purchases or a
+subscription. Optional cloud providers can charge separately for usage.
+
+**Where can I inspect the source code or contribute?** This repository contains
+the source code, [contribution guide](CONTRIBUTING.md), and
+[third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Current App
 
