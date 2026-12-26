@@ -2,4 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>https://carlosmazzei.github.io/Kurn/</loc><xhtml:link rel="alternate" hreflang="en" href="https://carlosmazzei.github.io/Kurn/"/><xhtml:link rel="alternate" hreflang="pt-BR" href="https://carlosmazzei.github.io/Kurn/pt/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://carlosmazzei.github.io/Kurn/"/></url>
   <url><loc>https://carlosmazzei.github.io/Kurn/pt/</loc><xhtml:link rel="alternate" hreflang="en" href="https://carlosmazzei.github.io/Kurn/"/><xhtml:link rel="alternate" hreflang="pt-BR" href="https://carlosmazzei.github.io/Kurn/pt/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://carlosmazzei.github.io/Kurn/"/></url>
+  <url><loc>https://carlosmazzei.github.io/Kurn/engineering/</loc></url>
+  <url><loc>https://carlosmazzei.github.io/Kurn/engineering/local-first-architecture/</loc></url>
+  <url><loc>https://carlosmazzei.github.io/Kurn/engineering/speech-pipeline-evaluations/</loc></url>
+  <url><loc>https://carlosmazzei.github.io/Kurn/engineering/evidence-grounded-knowledge/</loc></url>
 </urlset>
