@@ -89,7 +89,7 @@ struct TagPickerView: View {
             }
             // Each row draws its own surface so a swiped card moves whole.
             .listStyle(.plain)
-            .scrollContentBackground(.hidden)
+            .kurnHalfSheetPage()
             .navigationTitle(NSLocalizedString("tag.title", comment: "Tags"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -129,7 +129,7 @@ struct TagPickerView: View {
         .errorAlert($saveError)
         // A short tag list is a quick toggle task; a large tag library can
         // still grow into `.large` instead of always opening full-height.
-        .presentationDetents([.medium, .large])
+        .kurnHalfSheet()
     }
 
     private func tagRow(_ tag: Tag) -> some View {

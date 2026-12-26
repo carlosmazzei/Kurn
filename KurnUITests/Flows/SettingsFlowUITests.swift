@@ -18,6 +18,17 @@ import XCTest
 
 final class SettingsFlowUITests: FlowUITestCase {
 
+    // MARK: - Diagnostics
+
+    /// The log is read off the main thread: the row answers the tap at once, then the share sheet opens.
+    func testExportingLogsOpensTheShareSheet() {
+        openSettingsScreen("settings.link.diagnostics")
+        let export = app.buttons["settings.diagnostics.export"]
+        XCTAssertTrue(scrollUntilExists(export))
+        export.tap()
+        XCTAssertTrue(app.otherElements["ActivityListView"].firstMatch.waitForExistence(timeout: 30))
+    }
+
     // MARK: - Privacy & Cloud
 
     func testPrivacyCloudRendersEditableToggles() {
@@ -90,7 +101,7 @@ final class SettingsFlowUITests: FlowUITestCase {
         XCTAssertTrue(dialogTitle.waitForExistence(timeout: 5))
         XCTAssertEqual(dialogTitle.label, "Stop automatic sending?")
         let bulkMessage = app.staticTexts.matching(
-            NSPredicate(format: "label CONTAINS %@", "Cloud transcription")
+            NSPredicate(format: "label CONTAINS %@", "Cloud and live transcription")
         ).firstMatch
         XCTAssertTrue(bulkMessage.waitForExistence(timeout: 5))
         app.buttons["dialog.primary"].tap()
@@ -258,7 +269,7 @@ final class SettingsFlowUITests: FlowUITestCase {
         XCTAssertEqual(pickerValue(picker), before)
         XCTAssertTrue(picker.isEnabled)
         let batch = anyElement("settings.fluid_audio.segmentation_batch")
-        XCTAssertTrue(scrollUntilExists(batch), "Cancelling must preserve Pyannote's segmentation controls")
+        XCTAssertTrue(scrollGentlyUntilExists(batch), "Cancelling must preserve Pyannote's segmentation controls")
         let batchValue = pickerValue(batch)
         XCTAssertTrue(batchValue.contains("32"), "The preserved batch default should be 32, got \(batchValue)")
         XCTAssertTrue(batch.isEnabled)
@@ -271,11 +282,14 @@ final class SettingsFlowUITests: FlowUITestCase {
     }
 
     func testDecliningUnifiedLiveModelKeepsAutomaticAndPreviewOff() throws {
-        openSettingsScreen("settings.link.recording")
+        openAdvancedTranscription()
+        let live = app.buttons["settings.transcription.live"]
+        XCTAssertTrue(live.waitForExistence(timeout: 5))
+        XCTAssertTrue(live.label.contains("Off"), "The row should say live transcription is off, got \(live.label)")
 
-        let preview = app.switches["Live Transcription Preview"]
-        XCTAssertTrue(scrollUntilExists(preview))
-        XCTAssertEqual(preview.value as? String, "0", "Fresh install should leave live transcription preview off")
+        let preview = app.switches["Live Transcription"]
+        XCTAssertTrue(tap(live, until: preview))
+        XCTAssertEqual(preview.value as? String, "0", "Fresh install should leave live transcription off")
 
         let picker = anyElement("settings.fluid_audio.live_model")
         XCTAssertTrue(scrollUntilExists(picker), "The live preview model picker is missing")
@@ -295,6 +309,37 @@ final class SettingsFlowUITests: FlowUITestCase {
         XCTAssertEqual(preview.value as? String, "0", "Cancelling model consent must not enable live preview")
         XCTAssertTrue(preview.isEnabled)
         try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+
+        let back = app.navigationBars["Live Transcription"].buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        back.tap()
+        XCTAssertTrue(live.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        XCTAssertTrue(app.buttons["Advanced"].isSelected, "Coming back must keep the chosen mode")
+    }
+
+    func testCloudLivePermissionCoversTheScreenAndCancelKeepsTheModel() {
+        app.terminate()
+        app.launchArguments.append("UI-Testing-AskReview")
+        app.launch()
+        openAdvancedTranscription()
+        let preview = app.switches["Live Transcription"]
+        XCTAssertTrue(tap(app.buttons["settings.transcription.live"], until: preview))
+        let picker = anyElement("settings.fluid_audio.live_model")
+        XCTAssertTrue(scrollUntilExists(picker))
+        let before = pickerValue(picker)
+        let cloud = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Scribe")).firstMatch
+        XCTAssertTrue(tap(picker, until: cloud), "The cloud model is missing with a saved key")
+        cloud.tap()
+
+        let title = app.staticTexts["dialog.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        // Attached to the picker's row, the dialog was cut to it: only its buttons could be seen.
+        XCTAssertTrue(title.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        XCTAssertTrue(app.staticTexts["dialog.message"].isHittable)
+        XCTAssertFalse(preview.isHittable, "The dialog must cover the whole screen")
+        app.buttons["dialog.secondary"].tap()
+        XCTAssertTrue(title.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(pickerValue(picker), before)
     }
 
     // MARK: - Storage / Health & Recovery

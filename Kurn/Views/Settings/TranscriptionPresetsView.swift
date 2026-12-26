@@ -46,7 +46,7 @@ struct TranscriptionPresetsView: View {
             }
             .padding(16)
         }
-        .background(Theme.background.ignoresSafeArea())
+        .kurnPageBackground()
     }
 }
 

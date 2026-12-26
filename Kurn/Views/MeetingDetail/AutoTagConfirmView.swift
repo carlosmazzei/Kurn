@@ -82,6 +82,7 @@ struct AutoTagConfirmView: View {
                         .foregroundStyle(Theme.textTertiary)
                 }
             }
+            .kurnHalfSheetPage()
             .navigationTitle(NSLocalizedString("tag.auto_suggest", comment: "Suggest tags"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -105,7 +106,7 @@ struct AutoTagConfirmView: View {
         }
         // A handful of suggested tags is a quick review task, not one that
         // needs the full screen.
-        .presentationDetents([.medium, .large])
+        .kurnHalfSheet()
     }
 
     private var existingTags: [Tag] {

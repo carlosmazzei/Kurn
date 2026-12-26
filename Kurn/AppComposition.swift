@@ -121,7 +121,12 @@ final class AppComposition {
             knowledgeSettings: knowledgeSettings,
             knowledgeBackground: KnowledgeBackgroundWorkRunner(queue: jobs, backfill: knowledgeSettings),
             knowledgeDeletion: KnowledgeDeletionCoordinator(queue: jobs),
-            recordingSession: RecordingSessionController(modelContext: context, settings: settings, onActivityChanged: { jobs.setRecording($0) }),
+            recordingSession: RecordingSessionController(
+                modelContext: context,
+                settings: settings,
+                onLiveTranscript: { [weak transcription] in transcription?.saveLiveTranscript($1, recordingID: $0) },
+                onActivityChanged: { jobs.setRecording($0) }
+            ),
             recordingLauncher: RecordingLauncher(modelContext: context, settings: settings),
             reviewPrompt: reviewPrompt,
             chatConversations: ChatConversationHost(makeConversation: {

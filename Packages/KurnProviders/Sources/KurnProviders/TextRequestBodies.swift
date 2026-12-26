@@ -131,9 +131,11 @@ public enum OpenAIChatRequest {
     /// A buffered chat, document or extraction request.
     ///
     /// - Parameters:
-    ///   - isOfficialOpenAI: the built-in OpenAI provider. Only it is sent low
-    ///     reasoning effort for GPT-5 and later and the extraction prompt cache
-    ///     key: a compatible vendor may reject a parameter it does not implement.
+    ///   - isOfficialOpenAI: the built-in OpenAI provider. Only it is sent the
+    ///     extraction prompt cache key: a compatible vendor may reject a
+    ///     parameter it does not implement.
+    ///   - reasoningEffort: the caller's choice for a model whose hidden
+    ///     reasoning would otherwise use up `maxOutputTokens`; nil sends none.
     ///   - supportsJSONMode: the endpoint documents `response_format`
     ///     `json_object` (OpenAI, Groq).
     public static func chat(
@@ -143,7 +145,8 @@ public enum OpenAIChatRequest {
         systemPrompt: String,
         turns: [TextTurn],
         isOfficialOpenAI: Bool,
-        supportsJSONMode: Bool
+        supportsJSONMode: Bool,
+        reasoningEffort: String?
     ) -> [String: Any] {
         var messages: [[String: String]] = [["role": "system", "content": systemPrompt]]
         messages += turns.map { ["role": $0.role.rawValue, "content": $0.content] }
@@ -153,12 +156,7 @@ public enum OpenAIChatRequest {
             "max_completion_tokens": maxOutputTokens,
             "messages": messages
         ]
-        // GPT-5's completion budget includes hidden reasoning tokens. For a
-        // concise meeting answer, low effort prevents reasoning from consuming
-        // the entire budget and leaving `message.content` empty.
-        if isOfficialOpenAI, usesLowReasoningEffort(model) {
-            body["reasoning_effort"] = "low"
-        }
+        if let reasoningEffort { body["reasoning_effort"] = reasoningEffort }
         if let format = jsonResponseFormat(requiresCompleteJSON: requiresCompleteJSON, supportsJSONMode: supportsJSONMode) {
             body["response_format"] = format
             // The Responses API rejects JSON mode unless an *input* message

@@ -17,6 +17,32 @@ struct BoundedSessionQueueTests {
         queue.invalidate()
     }
 
+    @Test func aClosedSessionDrainsWhatItHoldsThenEnds() async {
+        let queue = BoundedSessionQueue<Int>()
+        let token = queue.begin()
+        queue.activate(token)
+        queue.enqueue(1, cost: 1, for: token)
+        queue.enqueue(2, cost: 1, for: token)
+        queue.close(token)
+        #expect(queue.receivingToken == nil)
+        #expect(!queue.enqueue(3, cost: 1, for: token))
+        #expect(await queue.next(for: token) == 1)
+        #expect(await queue.next(for: token) == 2)
+        #expect(await queue.next(for: token) == nil)
+        #expect(queue.isCurrent(token))
+    }
+
+    @Test func closingReleasesAWaitingPump() async {
+        let queue = BoundedSessionQueue<Int>()
+        let token = queue.begin()
+        queue.activate(token)
+        let pump = Task { await queue.next(for: token) }
+        await Task.yield()
+        queue.close(token)
+        #expect(await pump.value == nil)
+        #expect(queue.isCurrent(token))
+    }
+
     @Test func buffersRemainOrderedWhileThePumpIsBusy() async {
         let queue = BoundedSessionQueue<Int>()
         let token = queue.begin()

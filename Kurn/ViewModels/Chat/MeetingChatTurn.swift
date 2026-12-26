@@ -45,11 +45,11 @@ extension MeetingChatViewModel {
         }
 
         /// The live reply's steps, usage and estimated cost from the run's trace so far.
-        mutating func show(_ trace: AgentRunTrace, model: String) {
+        mutating func show(_ trace: AgentRunTrace, provider: AIProvider, model: String) {
             steps = trace.steps
             usage = trace.hasUsage
                 ? TokenUsage(promptTokens: trace.usage.inputTokens, completionTokens: trace.usage.outputTokens) : nil
-            costUSD = trace.hasUsage ? ModelPricing.estimatedCostUSD(model: model, usage: trace.usage) : nil
+            costUSD = trace.hasUsage ? ModelPricing.estimatedCostUSD(provider: provider, model: model, usage: trace.usage) : nil
         }
 
         /// `id` defaults to a fresh `UUID` for a brand-new turn; restoring a

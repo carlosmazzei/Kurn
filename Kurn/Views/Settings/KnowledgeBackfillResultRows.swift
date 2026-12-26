@@ -21,7 +21,7 @@ struct KnowledgeBackfillResultRows: View {
         }
         ForEach(presentation.rows) { row in
             VStack(alignment: .leading, spacing: 2) {
-                Text(row.title).font(Theme.footnote).foregroundStyle(Theme.textPrimary)
+                Text(row.title).font(Theme.body).foregroundStyle(Theme.textPrimary)
                 Text(row.reason).font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

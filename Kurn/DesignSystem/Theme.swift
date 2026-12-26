@@ -24,6 +24,10 @@ import SwiftUI
 ///
 /// Red never appears outside `record`/`destructive`.
 ///
+/// In dark mode a sheet is raised above the screen behind it, and iOS lightens
+/// its own colours there. The page, card, fill, separator and status colours
+/// do the same, so a sheet never shows the black of the main screens.
+///
 /// Layout, motion and dark-stage tokens are in `Theme+Layout.swift`,
 /// `Theme+Motion.swift` and `Theme+Stage.swift`; the components built from all
 /// of them are in `Views/Shared/Components/`. `docs/design/design-system.md`
@@ -31,17 +35,22 @@ import SwiftUI
 enum Theme {
     // MARK: - Palette
 
-    /// App background (behind scroll content). Pure black in dark mode.
-    static let background = adaptive(dark: 0x000000, light: nil, lightSystem: .systemGroupedBackground)
+    /// App background (behind scroll content). Pure black in dark mode,
+    /// #1C1C1E in a sheet.
+    static let background = adaptive(dark: 0x000000, raised: 0x1C1C1E, light: nil, lightSystem: .systemGroupedBackground)
     /// "Paper" surface for long reading text (summary, transcript, wiki,
     /// documents).
     static let readingBackground = Color(uiColor: .systemBackground)
-    /// Elevated surface for cards / grouped rows (#1C1C1E in dark).
-    static let surface = adaptive(dark: 0x1C1C1E, light: nil, lightSystem: .secondarySystemGroupedBackground)
-    /// Subtle fill (chips, icon wells) — opaque #2C2C2E in dark.
+    /// Elevated surface for cards / grouped rows (#1C1C1E in dark,
+    /// #2C2C2E in a sheet).
+    static let surface = adaptive(dark: 0x1C1C1E, raised: 0x2C2C2E, light: nil, lightSystem: .secondarySystemGroupedBackground)
+    /// Subtle fill (chips, icon wells) — opaque #2C2C2E in dark, #3A3A3C
+    /// in a sheet.
     static let fill = Color(uiColor: UIColor { t in
         if t.userInterfaceStyle == .dark {
-            return UIColor(rgb: t.accessibilityContrast == .high ? 0x3A3A3C : 0x2C2C2E)
+            let isHigh = t.accessibilityContrast == .high
+            if t.userInterfaceLevel == .elevated { return UIColor(rgb: isHigh ? 0x48484A : 0x3A3A3C) }
+            return UIColor(rgb: isHigh ? 0x3A3A3C : 0x2C2C2E)
         }
         return t.accessibilityContrast == .high ? UIColor.systemGray4 : UIColor.systemGray5
     })
@@ -51,14 +60,14 @@ enum Theme {
     /// on light cards and status badges meet WCAG AA 4.5:1 contrast.
     ///
     /// Deprecated in spirit: use `record` or `destructive`; no new call sites.
-    static let accent = adaptive(dark: 0xFF453A, light: 0xB31912, lightSystem: .systemRed)
+    static let accent = adaptive(dark: 0xFF453A, raised: 0xFF7066, light: 0xB31912, lightSystem: .systemRed)
     /// Filled button background for destructive primary actions with white text
-    /// (#D92B21 in both appearances: 4.86:1 with white text and 3.50:1 against #1C1C1E).
-    static let accentFill = Color(hex: "#D92B21")
+    /// (#D92B21: 4.86:1 with white text and 3.50:1 against #1C1C1E; #DE3027 in a dark sheet, 3.02:1 against #2C2C2E).
+    static let accentFill = adaptive(dark: 0xD92B21, raised: 0xDE3027, light: 0xD92B21, lightSystem: .systemRed)
     /// Status green: #32D74B in dark (8.9:1 on #1C1C1E), #116629 in light (7.07:1 on white, >6.0:1 on tinted pill).
     static let success = adaptive(dark: 0x32D74B, light: 0x116629, lightSystem: .systemGreen)
     /// Interactive / informational blue: #409CFF in dark (6.1:1 on #1C1C1E), #004A9F in light (8.4:1 on white).
-    static let info = adaptive(dark: 0x409CFF, light: 0x004A9F, lightSystem: .systemBlue)
+    static let info = adaptive(dark: 0x409CFF, raised: 0x5AAAFF, light: 0x004A9F, lightSystem: .systemBlue)
     /// Status amber: #FF9F0A in dark (8.3:1 on #1C1C1E), #854600 in light (7.16:1 on white, >6.0:1 on tinted pill).
     static let warning = adaptive(dark: 0xFF9F0A, light: 0x854600, lightSystem: .systemOrange)
     /// Camera viewfinder focus/zoom accent over dark live preview.
@@ -67,7 +76,9 @@ enum Theme {
     /// Hairline separator matching the mock (#38383A opaque in dark; boosted under Increase Contrast).
     static let separator = Color(uiColor: UIColor { t in
         if t.userInterfaceStyle == .dark {
-            return UIColor(rgb: t.accessibilityContrast == .high ? 0x545458 : 0x38383A)
+            let isHigh = t.accessibilityContrast == .high
+            if t.userInterfaceLevel == .elevated { return UIColor(rgb: isHigh ? 0x636366 : 0x48484A) }
+            return UIColor(rgb: isHigh ? 0x545458 : 0x38383A)
         }
         return t.accessibilityContrast == .high ? UIColor.opaqueSeparator : UIColor.separator
     })
@@ -75,12 +86,14 @@ enum Theme {
     // MARK: - Colour roles
 
     /// Label colour (black in light, white in dark): selected chips, primary
-    /// filled buttons, active toolbar controls, progress fills.
-    static let ink = Color.primary
+    /// filled buttons, active toolbar controls, progress fills. Not
+    /// `Color.primary`, which a translucent sheet blends into its glass.
+    static let ink = Color(uiColor: .label)
     /// Text/glyph drawn on an `ink`-filled control.
     static let onInk = Color(uiColor: .systemBackground)
-    /// Red: the Record action and the live recording state only.
-    static let record = accent
+    /// Red: the Record action and the live recording state only. The same red
+    /// in a sheet, because it fills the control.
+    static let record = adaptive(dark: 0xFF453A, light: 0xB31912, lightSystem: .systemRed)
     /// Red: delete/remove/reset actions and failure states only.
     static let destructive = accent
     /// Blue: inline text actions ("Add…", checkmarks in selectable lists,
@@ -215,9 +228,12 @@ enum Theme {
 
     // MARK: - Helpers
 
-    private static func adaptive(dark: Int, light: Int?, lightSystem: UIColor) -> Color {
+    /// `raised` replaces `dark` in a sheet.
+    private static func adaptive(dark: Int, raised: Int? = nil, light: Int?, lightSystem: UIColor) -> Color {
         Color(uiColor: UIColor { t in
-            if t.userInterfaceStyle == .dark { return UIColor(rgb: dark) }
+            if t.userInterfaceStyle == .dark {
+                return UIColor(rgb: t.userInterfaceLevel == .elevated ? raised ?? dark : dark)
+            }
             if let light { return UIColor(rgb: light) }
             return lightSystem
         })

@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d (recomendado)";
 "settings.fluid_audio.segmentation_batch_footer" = "Los lotes más pequeños reducen el uso máximo de memoria durante la segmentación con Pyannote. El valor predeterminado es 32; se recomienda 8 para reducir el uso de memoria.";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 admite hasta 8 hablantes y detecta su número automáticamente. No dispone de huellas de voz compatibles. Revisa los nombres de los hablantes después de volver a procesar: las etiquetas numeradas no confirman la identidad de la voz.";
-"settings.fluid_audio.live_model" = "Modelo de vista previa en directo";
+"settings.fluid_audio.live_model" = "Modelo en directo";
 "settings.fluid_audio.live_automatic" = "Automático (%@)";
-"settings.fluid_audio.live_model_footer" = "Este modelo solo se usa para la vista previa en directo durante la grabación. Su selección y descarga son independientes del modelo de transcripción final en los ajustes de Transcripción.";
+"settings.fluid_audio.live_model_footer" = "Este modelo solo se usa para transcribir durante la grabación. Su selección y descarga son independientes del modelo que transcribe las grabaciones terminadas.";
 "settings.fluid_audio.download_selected" = "Descargar el modelo seleccionado";
 "settings.fluid_audio.download_message" = "¿Descargar %@ (aproximadamente %@) para usarlo en este dispositivo? El modelo solo se descarga una vez. El audio permanece en tu dispositivo.";
 "ack.fluid_audio_model_licenses" = "Licencias de los modelos de FluidAudio";
@@ -259,8 +259,9 @@
 "recorder.permission.title" = "Kurn necesita el micrófono";
 "recorder.permission.message" = "Permite el acceso al micrófono en Ajustes. Vuelve y toca Reintentar.";
 "recorder.live_listening" = "Escuchando…";
-"recorder.live_loading" = "Preparando transcripción en vivo…";
-"recorder.live_unavailable" = "Transcripción en vivo no disponible.";
+"recorder.live_latest" = "Ir al texto más reciente";
+"recorder.live_loading" = "Preparando transcripción en directo…";
+"recorder.live_unavailable" = "Transcripción en directo no disponible.";
 "recorder.connecting" = "Conectando…";
 "recorder.choose_mic.title" = "Elegir micrófono";
 "recorder.minimize" = "Minimizar grabadora";
@@ -512,6 +513,7 @@
 "detail.transcript.corrupted.subtitle" = "La transcripción guardada parece estar dañada. Volver a transcribir esta grabación la reemplazará.";
 "detail.transcript.corrupted_banner" = "La transcripción de esta grabación parece estar dañada y no se pudo cargar.";
 "detail.transcript.warnings_banner" = "Completado con advertencias en: %@";
+"detail.transcript.live_banner" = "Transcripción en directo, hecha durante la grabación. Los participantes no están separados. Retranscribe para obtener un resultado más completo.";
 "detail.summary.empty.title" = "Todavía no hay resumen";
 "detail.section" = "Sección";
 "tab.recordings" = "Audio";
@@ -588,7 +590,6 @@
 "settings.summary" = "Resumen";
 "settings.recording" = "Grabación";
 "settings.recording_section_capture" = "Captura";
-"settings.recording_section_live_transcription" = "Transcripción en Vivo";
 "settings.recording_section_playback" = "Reproducción";
 "settings.recording_section_privacy" = "Privacidad";
 "settings.model" = "Modelo";
@@ -700,8 +701,14 @@
 "settings.storage.enhanced_audio_delete" = "Eliminar Audio Mejorado";
 "settings.storage.enhanced_audio_message" = "¿Eliminar todas las copias de audio mejorado generadas? Las grabaciones originales se conservarán.";
 "settings.on_device_auto_language" = "Detectar Idioma en el Dispositivo (Auto)";
-"settings.live_transcription" = "Vista Previa de Transcripción en Vivo";
-"settings.live_transcription_footer" = "Una vista previa de la transcripción en el dispositivo mientras grabas. Nunca reemplaza la transcripción final, que se genera después de finalizar la grabación.";
+"settings.live_transcription" = "Transcripción en directo";
+"settings.live_transcription_footer" = "Muestra la transcripción mientras grabas y la guarda como primera transcripción al detener. Los participantes no se separan, y solo se guarda si se escuchó toda la grabación. Retranscribe cuando quieras un resultado más completo.";
+"settings.live_cloud.option" = "%@ (nube)";
+"settings.live_cloud.title" = "¿Enviar el audio durante la grabación?";
+"settings.live_cloud.allow" = "Permitir";
+"settings.live_cloud.message" = "Mientras grabas, el audio se envía a %1$@ (%2$@) a medida que se habla, en todas las grabaciones, hasta que cambies esta opción. Usa unos %3$ld MB por hora, sigue tu política de red para transferencias grandes y lo cobra el proveedor.";
+"settings.live_cloud.footer" = "El audio se envía a %@ mientras grabas y lo cobra el proveedor. Si se corta la conexión, la grabación continúa y el audio pendiente se envía cuando vuelve.";
+"settings.live_cloud.needs_key" = "Para transcribir en directo en la nube, añade una clave de %@ en Proveedores de IA.";
 "settings.model_download.title" = "Descarga Única de Modelo";
 "settings.model_download.message" = "Esta función descarga un modelo de FluidAudio desde Hugging Face. Según la función, la descarga única puede alcanzar aproximadamente 1 GB y queda almacenada después.";
 "settings.model_download.allow" = "Permitir y Descargar";
@@ -731,7 +738,7 @@
 "ack.models" = "Modelos de Aprendizaje Automático";
 "ack.footer" = "Los modelos se descargan bajo demanda y no vienen incluidos en la app. Toca un elemento para abrir su proyecto y la licencia completa. La NVIDIA Open Model License que cubre Sortformer tiene sus propios términos.";
 "settings.models.none" = "No hay modelos descargados";
-"settings.models.live" = "Transcripción en Vivo";
+"settings.models.live" = "Transcripción en directo";
 "settings.models.on_device_language" = "Detección de Idioma en el Dispositivo";
 "settings.models.diarization" = "Diarización de Hablantes";
 "settings.models.vad" = "Detección de Actividad de Voz";
@@ -1720,12 +1727,15 @@
 "knowledge.settings.all_confirm" = "¿Procesar todas las reuniones sin Conocimiento?";
 "knowledge.settings.batch_running" = "Procesando: %1$d de %2$d reuniones";
 "knowledge.settings.batch_paused" = "En pausa en %1$d de %2$d reuniones";
+"knowledge.settings.batch_elapsed" = "Esta reunión: %@";
+"knowledge.settings.batch_remaining" = "faltan unos %@";
 "knowledge.settings.batch_finished" = "Lote terminado";
 "knowledge.settings.batch_unreadable" = "No se pudo leer ni guardar el lote. Bórralo y empieza de nuevo; las reuniones ya procesadas conservan su Conocimiento.";
 "knowledge.settings.batch_waiting" = "Puedes salir de Kurn: el lote continúa en segundo plano cuando iOS lo permite, y donde se detuvo cuando vuelvas.";
 "knowledge.settings.batch_pause" = "Pausar tras esta reunión";
 "knowledge.settings.batch_resume" = "Continuar";
 "knowledge.settings.batch_cancel" = "Cancelar lote";
+"knowledge.settings.batch_retry" = "Reintentar solo las pendientes (%d)";
 "knowledge.settings.batch_dismiss" = "Borrar resultado";
 "knowledge.backfill.alert.title" = "Conocimiento actualizado";
 "knowledge.backfill.alert.body" = "%d reuniones están actualizadas.";
@@ -1742,7 +1752,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Privacidad y nube";
-"privacy.cloud.rule" = "El contenido solo sale de este dispositivo hacia un proveedor que permitiste. A petición: solo cuando lo pides (resúmenes, Preguntar, documentos). Automático: en cada grabación (títulos automáticos, Conocimiento, corrección). Envío de audio: transcripción en la nube, con su propio permiso.";
+"privacy.cloud.rule" = "El contenido solo sale de este dispositivo hacia un proveedor que permitiste. A petición: solo cuando lo pides (resúmenes, Preguntar, documentos). Automático: en cada grabación (títulos automáticos, Conocimiento, corrección). Envío de audio: transcripción en la nube y en directo, cada una con su propio permiso.";
 "privacy.cloud.none" = "Ningún proveedor en la nube está permitido. Todo se queda en este dispositivo.";
 "privacy.cloud.other" = "Otros usos compartidos";
 "privacy.cloud.downloads" = "Las descargas de modelos en el dispositivo solo obtienen archivos de modelo; no se envía nada de tu contenido. Gestiónalas en Almacenamiento.";
@@ -1755,9 +1765,10 @@
 "privacy.cloud.revoke_title" = "¿Detener el envío automático?";
 "privacy.cloud.revoke_text_title" = "¿Detener el envío automático de texto?";
 "privacy.cloud.revoke_automatic" = "Detener envío automático";
-"privacy.cloud.revoke_detail" = "La transcripción en la nube, los títulos automáticos, Conocimiento y la corrección dejan de enviar a este proveedor y se desactivan para él. Pedir un resumen o una respuesta en Preguntar sigue funcionando.";
+"privacy.cloud.revoke_detail" = "La transcripción en la nube y en directo, los títulos automáticos, Conocimiento y la corrección dejan de enviar a este proveedor y se desactivan para él. Pedir un resumen o una respuesta en Preguntar sigue funcionando.";
 "privacy.cloud.revoke_text_detail" = "Los títulos automáticos, Conocimiento y la corrección se desactivan para este proveedor. El envío de audio para la transcripción en la nube no cambia; desactívalo por separado. Pedir un resumen o una respuesta en Preguntar sigue funcionando.";
 "privacy.cloud.feature.transcription" = "Transcripción en la nube";
+"privacy.cloud.feature.live" = "Transcripción en directo";
 "privacy.cloud.feature.title" = "Títulos automáticos";
 "privacy.cloud.feature.correction" = "Corrección de la transcripción";
 "privacy.cloud.feature.knowledge" = "Conocimiento";
@@ -2009,6 +2020,7 @@
 "recorder.mini.recording_elapsed" = "Grabando · %@";
 "recorder.mini.paused_elapsed" = "En pausa · %@";
 "recorder.live_caption" = "En directo";
+"recorder.live_caption_cloud" = "En directo · audio enviado a %@";
 "recorder.permission.open_settings" = "Abrir Ajustes";
 "recorder.saved_announcement" = "Grabación guardada";
 "attach.attach" = "Adjuntar";

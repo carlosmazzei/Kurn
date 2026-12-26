@@ -25,6 +25,11 @@
       "reason": "App Intents run only from Siri/Shortcuts; no test target executes them yet."
     },
     {
+      "pattern": "Kurn/Services/Transcription/LiveTranscriptionSocket.swift",
+      "reason": "Adapter: wraps URLSessionWebSocketTask, which needs a live server. The address, headers and network policy are built in CloudLiveTranscription, and connecting, resending and giving up live in CloudLiveTranscriber over the LiveTranscriptionSocket protocol (all tested).",
+      "maxLines": 62
+    },
+    {
       "pattern": "Kurn/Services/Pipeline/WhisperCppTranscriber.swift",
       "reason": "Adapter: drives whisper.cpp, which needs a downloaded GGML model. Segment assembly, confidence, progress and thread budget live in KurnCore's WhisperSegmentAssembly/ChunkedProgress (tested).",
       "maxLines": 449
@@ -62,7 +67,7 @@
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioAutomaticStreamingRuntime+Models.swift",
       "reason": "Adapter: locally loads native EOU and multilingual streaming managers. Language, backend choice, complete-cache validation and installation policy remain in measured FluidAudioAutomaticStreamingRuntime and FluidAudioRuntimePolicy.",
-      "maxLines": 30
+      "maxLines": 31
     },
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioUnifiedStreamingManager+Models.swift",
@@ -87,7 +92,7 @@
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioMultilingualStreamingManager.swift",
       "reason": "Adapter: forwards the streaming protocol to a downloaded native model. Cache completeness and local-only load requirements live in measured FluidAudioAutomaticStreamingRuntime and FluidAudioRuntimePolicy. Budget grows by seven lines for local-only loading and callback wiring, not new decision logic.",
-      "maxLines": 109
+      "maxLines": 114
     },
     {
       "pattern": "Kurn/Services/RecordingControl/LockScreenRecordingController.swift",

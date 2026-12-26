@@ -21,11 +21,7 @@ final class BulkSelectionFlowUITests: FlowUITestCase {
     /// Enters selection mode from the list-options menu and waits for its chrome.
     private func beginSelecting() {
         let actions = app.buttons["meetings.actions"]
-        // SwiftUI Menu items do not always surface accessibility identifiers;
-        // accept either the identifier or the pinned English label.
-        let select = app.buttons.matching(
-            NSPredicate(format: "identifier == %@ OR label == %@", "meetings.select", "Select")
-        ).firstMatch
+        let select = menuItem(identifier: "meetings.select", label: "Select")
         XCTAssertTrue(actions.waitForExistence(timeout: 10))
         XCTAssertTrue(tap(actions, until: select), "List options menu did not open")
         XCTAssertTrue(tap(select, until: app.buttons["meetings.selection.done"]), "Selection mode did not start")
@@ -90,10 +86,14 @@ final class BulkSelectionFlowUITests: FlowUITestCase {
         XCTAssertTrue(ready.waitForExistence(timeout: 5))
         XCTAssertEqual(ready.label, "Files ready: 1")
 
-        let closeShare = app.buttons["header.closeButton"].firstMatch
-        XCTAssertTrue(tap(share, until: closeShare, timeout: 10), app.debugDescription)
-        closeShare.tap()
-        XCTAssertTrue(closeShare.waitForNonExistence(timeout: 5))
+        let systemShare = app.otherElements["ActivityListView"].firstMatch
+        XCTAssertTrue(tap(share, until: systemShare, timeout: 10), "iOS sharing did not open")
+        // Its content is out of the test's reach on iOS 27; the picture is for review.
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = "bulk-export-ios-share-sheet"
+        picture.lifetime = .keepAlways
+        add(picture)
+        XCTAssertTrue(dismissSystemShareSheet(systemShare), "iOS sharing did not close")
         XCTAssertTrue(ready.waitForExistence(timeout: 5), "Closing iOS sharing keeps the prepared files")
         XCTAssertTrue(share.isEnabled)
 

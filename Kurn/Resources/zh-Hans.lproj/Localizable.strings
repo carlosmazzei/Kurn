@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d（推荐）";
 "settings.fluid_audio.segmentation_batch_footer" = "较小的批次可降低 Pyannote 分段时的峰值内存占用。默认值为 32；建议选择 8 以减少内存占用。";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 最多支持 8 位说话人，并自动检测人数。它没有兼容的声纹。重新处理后请核对说话人名称：编号标签不能确认声音的身份。";
-"settings.fluid_audio.live_model" = "实时预览模型";
+"settings.fluid_audio.live_model" = "实时模型";
 "settings.fluid_audio.live_automatic" = "自动（%@）";
-"settings.fluid_audio.live_model_footer" = "此模型仅用于录制时的实时预览。其选择和下载独立于“转录”设置中的最终转录模型。";
+"settings.fluid_audio.live_model_footer" = "此模型仅用于录制时的转录。其选择和下载独立于转录已完成录音的模型。";
 "settings.fluid_audio.download_selected" = "下载所选模型";
 "settings.fluid_audio.download_message" = "要下载 %@（约 %@）以在此设备上使用吗？模型只需下载一次。音频会保留在你的设备上。";
 "ack.fluid_audio_model_licenses" = "FluidAudio 模型许可";
@@ -259,6 +259,7 @@
 "recorder.permission.title" = "Kurn 需要使用麦克风";
 "recorder.permission.message" = "请在“设置”中允许访问麦克风，然后返回并轻点“重试”。";
 "recorder.live_listening" = "正在聆听…";
+"recorder.live_latest" = "跳到最新文字";
 "recorder.live_loading" = "正在准备实时转录…";
 "recorder.live_unavailable" = "实时转录不可用。";
 "recorder.connecting" = "正在连接…";
@@ -512,6 +513,7 @@
 "detail.transcript.corrupted.subtitle" = "已保存的转录内容似乎已损坏。重新转录此录音将替换它。";
 "detail.transcript.corrupted_banner" = "此录音的转录内容似乎已损坏，无法加载。";
 "detail.transcript.warnings_banner" = "已完成，但以下环节有警告：%@";
+"detail.transcript.live_banner" = "录制时生成的实时转录，未区分说话人。重新转录可获得更完整的结果。";
 "detail.summary.empty.title" = "暂无摘要";
 "detail.section" = "板块";
 "tab.recordings" = "音频";
@@ -588,7 +590,6 @@
 "settings.summary" = "摘要";
 "settings.recording" = "录音";
 "settings.recording_section_capture" = "录制";
-"settings.recording_section_live_transcription" = "实时转录";
 "settings.recording_section_playback" = "播放";
 "settings.recording_section_privacy" = "隐私";
 "settings.model" = "模型";
@@ -700,8 +701,14 @@
 "settings.storage.enhanced_audio_delete" = "删除增强音频";
 "settings.storage.enhanced_audio_message" = "删除所有生成的增强音频副本？原始录音将会保留。";
 "settings.on_device_auto_language" = "设备端语言检测（自动）";
-"settings.live_transcription" = "实时转录预览";
-"settings.live_transcription_footer" = "在录制过程中于设备上实时预览转录内容。它绝不会替代录制结束后生成的最终转录。";
+"settings.live_transcription" = "实时转录";
+"settings.live_transcription_footer" = "录制时显示转录内容，并在停止后将其保存为首个转录。它不区分说话人，且仅在完整听取整段录音时才会保存。可随时重新转录以获得更完整的结果。";
+"settings.live_cloud.option" = "%@（云端）";
+"settings.live_cloud.title" = "录制时发送音频？";
+"settings.live_cloud.allow" = "允许";
+"settings.live_cloud.message" = "录制时，音频会随说话实时发送到 %1$@（%2$@），适用于每次录音，直到你更改此设置。每小时约使用 %3$ld MB，遵循你的大文件传输网络策略，费用由提供商收取。";
+"settings.live_cloud.footer" = "录制时音频会发送到 %@，费用由提供商收取。如果连接中断，录音会继续，恢复后再发送遗漏的音频。";
+"settings.live_cloud.needs_key" = "要在云端实时转录，请在“AI 提供方”中添加 %@ 密钥。";
 "settings.model_download.title" = "一次性模型下载";
 "settings.model_download.message" = "此功能会从 Hugging Face 下载 FluidAudio 设备端模型。根据功能不同，一次性下载最多约为 1 GB，之后会保存在设备上。";
 "settings.model_download.allow" = "允许并下载";
@@ -1720,12 +1727,15 @@
 "knowledge.settings.all_confirm" = "处理所有缺少知识的会议？";
 "knowledge.settings.batch_running" = "正在处理：第 %1$d 个，共 %2$d 个会议";
 "knowledge.settings.batch_paused" = "已暂停：%1$d / %2$d 个会议";
+"knowledge.settings.batch_elapsed" = "当前会议：%@";
+"knowledge.settings.batch_remaining" = "预计还需 %@";
 "knowledge.settings.batch_finished" = "批次已完成";
 "knowledge.settings.batch_unreadable" = "无法读取或保存该批次。请清除后重新开始；已处理的会议会保留其知识。";
 "knowledge.settings.batch_waiting" = "你可以离开 Kurn：批次会在 iOS 允许时于后台继续，返回时从中断处继续。";
 "knowledge.settings.batch_pause" = "在此会议后暂停";
 "knowledge.settings.batch_resume" = "继续";
 "knowledge.settings.batch_cancel" = "取消批次";
+"knowledge.settings.batch_retry" = "仅重试未完成的会议（%d）";
 "knowledge.settings.batch_dismiss" = "清除结果";
 "knowledge.backfill.alert.title" = "知识已更新";
 "knowledge.backfill.alert.body" = "%d 个会议已是最新。";
@@ -1742,7 +1752,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "隐私与云端";
-"privacy.cloud.rule" = "内容只会发送到你允许的提供商。按需：仅在你请求时（摘要、提问、文档）。自动：每次录音时（自动标题、知识、校正）。音频上传：云端转写，需单独授权。";
+"privacy.cloud.rule" = "内容只会发送到你允许的提供商。按需：仅在你请求时（摘要、提问、文档）。自动：每次录音时（自动标题、知识、校正）。音频上传：云端转写和实时转录，均需单独授权。";
 "privacy.cloud.none" = "未允许任何云端提供商。所有内容都保留在此设备上。";
 "privacy.cloud.other" = "其他共享";
 "privacy.cloud.downloads" = "设备端模型下载只获取模型文件，不会发送你的任何内容。可在“存储”中管理。";
@@ -1755,9 +1765,10 @@
 "privacy.cloud.revoke_title" = "停止自动发送？";
 "privacy.cloud.revoke_text_title" = "停止自动发送文本？";
 "privacy.cloud.revoke_automatic" = "停止自动发送";
-"privacy.cloud.revoke_detail" = "云端转写、自动标题、知识和校正将停止向此提供商发送并对其关闭。按需请求摘要或提问回答仍可使用。";
+"privacy.cloud.revoke_detail" = "云端转写、实时转录、自动标题、知识和校正将停止向此提供商发送并对其关闭。按需请求摘要或提问回答仍可使用。";
 "privacy.cloud.revoke_text_detail" = "自动标题、知识 和校正将对此提供商关闭。云端转写的音频上传不受影响，请单独关闭。按需请求摘要或提问回答仍可使用。";
 "privacy.cloud.feature.transcription" = "云端转写";
+"privacy.cloud.feature.live" = "实时转录";
 "privacy.cloud.feature.title" = "自动标题";
 "privacy.cloud.feature.correction" = "转写校正";
 "privacy.cloud.feature.knowledge" = "知识";
@@ -2009,6 +2020,7 @@
 "recorder.mini.recording_elapsed" = "录制中 · %@";
 "recorder.mini.paused_elapsed" = "已暂停 · %@";
 "recorder.live_caption" = "实时";
+"recorder.live_caption_cloud" = "实时 · 音频发送到 %@";
 "recorder.permission.open_settings" = "打开设置";
 "recorder.saved_announcement" = "录音已保存";
 "attach.attach" = "附加";

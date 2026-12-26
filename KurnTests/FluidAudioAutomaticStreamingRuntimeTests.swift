@@ -20,7 +20,7 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
             "streaming_encoder.mlmodelc", "decoder.mlmodelc", "joint_decision.mlmodelc", "vocab.json"
         ])
         #expect(Set(FluidAudioAutomaticStreamingRuntime.multilingualBaseFiles) == [
-            "encoder.mlmodelc", "metadata.json", "tokenizer.json"
+            "metadata.json", "tokenizer.json"
         ])
     }
 
@@ -41,6 +41,26 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
                 $0 != missing && complete.contains($0)
             }))
         }
+    }
+
+    @Test(arguments: [["encoder.mlmodelc"], ["encoder_v2.mlmodelc"], ["encoder.mlmodelc", "encoder_v2.mlmodelc"]])
+    func eitherPublishedMultilingualEncoderCountsAsInstalled(encoders: [String]) {
+        let present = englishPaths.union(multilingualPaths(encoders: encoders))
+        #expect(FluidAudioAutomaticStreamingRuntime.installed(enumerate: { _ in [] }, fileExists: { present.contains($0) }))
+    }
+
+    @Test func multilingualNeedsAnEncoderAndACompleteV2WhenPresent() {
+        let none = multilingualPaths(encoders: [])
+        #expect(!FluidAudioAutomaticStreamingRuntime.multilingualIsInstalled(
+            enumerate: { _ in [] }, fileExists: { none.contains($0) }
+        ))
+        // The loader prefers v2, so a complete older encoder cannot stand in for a broken one.
+        let both = multilingualPaths(encoders: ["encoder.mlmodelc", "encoder_v2.mlmodelc"])
+        let marker = FluidAudioAutomaticStreamingRuntime.multilingualDirectory()
+            .appendingPathComponent("encoder_v2.mlmodelc/coremldata.bin").path
+        #expect(!FluidAudioAutomaticStreamingRuntime.multilingualIsInstalled(
+            enumerate: { _ in [] }, fileExists: { $0 != marker && both.contains($0) }
+        ))
     }
 
     @Test func partialWeightsInEitherFamilyRequireExplicitRepair() {
@@ -90,8 +110,9 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
         let selected = Recorded<FluidAudioAutomaticStreamingRuntime.Backend>()
         let session = AutomaticStreamingSession()
         let loaded = try await FluidAudioAutomaticStreamingRuntime.load(
-            language: language, isInstalled: { true }, factory: { backend in
+            language: language, isInstalled: { true }, factory: { backend, spoken in
                 selected.append(backend)
+                #expect(spoken == language)
                 return session
             }
         )
@@ -104,7 +125,7 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
             _ = try await FluidAudioAutomaticStreamingRuntime.load(
                 language: .russian,
                 isInstalled: { Issue.record("Unsupported languages must not probe files"); return true },
-                factory: { _ in Issue.record("Unsupported languages must not load models"); throw CancellationError() }
+                factory: { _, _ in Issue.record("Unsupported languages must not load models"); throw CancellationError() }
             )
         } throws: { error in
             if case .transcriptionLanguageUnsupported = error as? AppError { return true }
@@ -116,7 +137,7 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
         await #expect {
             _ = try await FluidAudioAutomaticStreamingRuntime.load(
                 language: .english, isInstalled: { false },
-                factory: { _ in Issue.record("Missing models require explicit repair"); throw CancellationError() }
+                factory: { _, _ in Issue.record("Missing models require explicit repair"); throw CancellationError() }
             )
         } throws: { error in
             if case .modelDownloadRequired = error as? AppError { return true }
@@ -127,7 +148,7 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
     @Test func localLoadFailuresArePropagatedWithoutRecoveryDownloads() async {
         await #expect(throws: CancellationError.self) {
             _ = try await FluidAudioAutomaticStreamingRuntime.load(
-                language: .autoDetect, isInstalled: { true }, factory: { _ in throw CancellationError() }
+                language: .autoDetect, isInstalled: { true }, factory: { _, _ in throw CancellationError() }
             )
         }
     }
@@ -136,8 +157,10 @@ struct FluidAudioAutomaticStreamingRuntimeTests {
         paths(FluidAudioAutomaticStreamingRuntime.englishFiles, in: FluidAudioAutomaticStreamingRuntime.englishDirectory)
     }
 
-    private func multilingualPaths(_ optional: [String] = ["decoder.mlmodelc", "joint.mlmodelc"]) -> Set<String> {
-        paths(FluidAudioAutomaticStreamingRuntime.multilingualBaseFiles + optional,
+    private func multilingualPaths(
+        _ optional: [String] = ["decoder.mlmodelc", "joint.mlmodelc"], encoders: [String] = ["encoder_v2.mlmodelc"]
+    ) -> Set<String> {
+        paths(FluidAudioAutomaticStreamingRuntime.multilingualBaseFiles + encoders + optional,
               in: FluidAudioAutomaticStreamingRuntime.multilingualDirectory())
     }
 

@@ -41,7 +41,7 @@ struct ChatChangeConfirmationSheet: View {
             .navigationTitle(String(format: NSLocalizedString("chat.confirm.replace.title", comment: "Replace document?"),
                                     request.documentTitle))
             .navigationBarTitleDisplayMode(.inline)
-            .background(Theme.background.ignoresSafeArea())
+            .kurnHalfSheetPage()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(NSLocalizedString("chat.confirm.replace.deny", comment: "Don't replace")) { answer(false) }
@@ -54,7 +54,7 @@ struct ChatChangeConfirmationSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .kurnHalfSheet()
         .interactiveDismissDisabled()
     }
 }

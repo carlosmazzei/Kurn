@@ -14,6 +14,18 @@ public protocol ProviderModelPage: Decodable {
     var nextPageItem: URLQueryItem? { get }
 }
 
+/// What a listing says about a model beyond its limits. Only aggregators such as OpenRouter say this much.
+public struct ListedModelFacts: Codable, Sendable, Equatable {
+    /// The model thinks unless told otherwise and can be told to think little.
+    public let canLowerReasoning: Bool
+    public let price: ModelPrice?
+
+    public init(canLowerReasoning: Bool = false, price: ModelPrice? = nil) {
+        self.canLowerReasoning = canLowerReasoning
+        self.price = price
+    }
+}
+
 public struct OpenAIModelListResponse: ProviderModelPage {
     public struct Model: Decodable {
         public struct TopProvider: Decodable {
@@ -29,12 +41,57 @@ public struct OpenAIModelListResponse: ProviderModelPage {
                 maxCompletionTokens = values.positiveInt(.maxCompletionTokens)
             }
         }
+        /// OpenRouter's reasoning facts. Without a `supported_efforts` key the model takes no effort; null means any.
+        private struct Reasoning: Decodable {
+            let mandatory: Bool?
+            let enabledByDefault: Bool?
+            let defaultEffort: String?
+            let takesLowEffort: Bool
+            enum CodingKeys: String, CodingKey {
+                case mandatory
+                case enabledByDefault = "default_enabled"
+                case defaultEffort = "default_effort"
+                case efforts = "supported_efforts"
+            }
+            init(from decoder: Decoder) throws {
+                let values = try decoder.container(keyedBy: CodingKeys.self)
+                mandatory = try? values.decodeIfPresent(Bool.self, forKey: .mandatory)
+                enabledByDefault = try? values.decodeIfPresent(Bool.self, forKey: .enabledByDefault)
+                defaultEffort = try? values.decodeIfPresent(String.self, forKey: .defaultEffort)
+                let efforts = try? values.decodeIfPresent([String].self, forKey: .efforts)
+                takesLowEffort = efforts?.contains("low") ?? values.contains(.efforts)
+            }
+            var isOnByDefault: Bool {
+                mandatory == true || (enabledByDefault ?? (defaultEffort.map { $0 != "none" } ?? false))
+            }
+        }
+        /// OpenRouter's rates, USD per token as decimal strings. A router with no price of its own quotes -1. The
+        /// higher rates past a prompt size or at some hours (`overrides`) are not applied.
+        private struct Pricing: Decodable {
+            let price: ModelPrice?
+            enum CodingKeys: String, CodingKey {
+                case prompt, completion
+                case cacheRead = "input_cache_read"
+                case cacheWrite = "input_cache_write"
+            }
+            init(from decoder: Decoder) throws {
+                let values = try decoder.container(keyedBy: CodingKeys.self)
+                func rate(_ key: CodingKeys) -> Double? {
+                    guard let text = try? values.decode(String.self, forKey: key), let value = Double(text),
+                          value.isFinite, value >= 0 else { return nil }
+                    return value
+                }
+                guard let input = rate(.prompt), let output = rate(.completion) else { price = nil; return }
+                price = ModelPrice(input: input, output: output, cacheRead: rate(.cacheRead), cacheWrite: rate(.cacheWrite))
+            }
+        }
         public let id: String
         public let active: Bool?
         public let limits: AgentModelLimits
+        public let facts: ListedModelFacts
 
         enum CodingKeys: String, CodingKey {
-            case id, active
+            case id, active, reasoning, pricing
             case contextWindow = "context_window"
             case contextLength = "context_length"
             case maxCompletionTokens = "max_completion_tokens"
@@ -51,6 +108,10 @@ public struct OpenAIModelListResponse: ProviderModelPage {
             let output = [values.positiveInt(.maxCompletionTokens), routed?.maxCompletionTokens]
                 .compactMap { $0 }.filter { $0 > 0 }.min()
             limits = AgentModelLimits(contextWindowTokens: context, maxOutputTokens: output)
+            let reasoning = try? values.decodeIfPresent(Reasoning.self, forKey: .reasoning)
+            let pricing = try? values.decodeIfPresent(Pricing.self, forKey: .pricing)
+            facts = ListedModelFacts(canLowerReasoning: reasoning.map { $0.isOnByDefault && $0.takesLowEffort } ?? false,
+                                     price: pricing?.price)
         }
     }
     public let data: [Model]

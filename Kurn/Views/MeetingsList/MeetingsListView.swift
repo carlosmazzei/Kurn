@@ -347,7 +347,7 @@ struct MeetingsListView: View {
         }
         .sheet(isPresented: $showingSidebar) {
             FolderSidebarView(selection: $selection, filter: $filter)
-                .presentationDetents([.medium, .large])
+                .kurnHalfSheet()
         }
         .sheet(isPresented: $showingFilterBar) {
             FilterBarView(filter: $filter, matchCount: matchCount(for:)) { name in

@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d (empfohlen)";
 "settings.fluid_audio.segmentation_batch_footer" = "Kleinere Batches verringern den Spitzenspeicherbedarf bei der Pyannote-Segmentierung. Der Standardwert ist 32; zur Senkung des Speicherbedarfs wird 8 empfohlen.";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 unterstützt bis zu 8 Sprecher und erkennt deren Anzahl automatisch. Es verfügt über keine kompatiblen Stimmprofile. Überprüfe die Sprechernamen nach einer erneuten Verarbeitung: Nummerierte Bezeichnungen bestätigen nicht die Identität einer Stimme.";
-"settings.fluid_audio.live_model" = "Modell für die Live-Vorschau";
+"settings.fluid_audio.live_model" = "Live-Modell";
 "settings.fluid_audio.live_automatic" = "Automatisch (%@)";
-"settings.fluid_audio.live_model_footer" = "Dieses Modell dient nur der Live-Vorschau während der Aufnahme. Auswahl und Download sind unabhängig vom endgültigen Transkriptionsmodell in den Transkriptionseinstellungen.";
+"settings.fluid_audio.live_model_footer" = "Dieses Modell transkribiert nur während der Aufnahme. Auswahl und Download sind unabhängig vom Modell, das fertige Aufnahmen transkribiert.";
 "settings.fluid_audio.download_selected" = "Ausgewähltes Modell herunterladen";
 "settings.fluid_audio.download_message" = "%@ (ungefähr %@) herunterladen, um es auf diesem Gerät zu verwenden? Das Modell wird einmalig heruntergeladen. Audiodaten bleiben auf deinem Gerät.";
 "ack.fluid_audio_model_licenses" = "Lizenzen der FluidAudio-Modelle";
@@ -259,6 +259,7 @@
 "recorder.permission.title" = "Kurn benötigt das Mikrofon";
 "recorder.permission.message" = "Erlaube den Mikrofonzugriff in den Einstellungen. Kehre zurück und tippe auf Erneut versuchen.";
 "recorder.live_listening" = "Hört zu…";
+"recorder.live_latest" = "Zum neuesten Text";
 "recorder.live_loading" = "Live-Transkription wird vorbereitet…";
 "recorder.live_unavailable" = "Live-Transkription nicht verfügbar.";
 "recorder.connecting" = "Verbindung wird hergestellt…";
@@ -512,6 +513,7 @@
 "detail.transcript.corrupted.subtitle" = "Das gespeicherte Transkript scheint beschädigt zu sein. Eine erneute Transkription dieser Aufnahme ersetzt es.";
 "detail.transcript.corrupted_banner" = "Das Transkript dieser Aufnahme scheint beschädigt zu sein und konnte nicht geladen werden.";
 "detail.transcript.warnings_banner" = "Abgeschlossen mit Warnungen bei: %@";
+"detail.transcript.live_banner" = "Live-Transkript, während der Aufnahme erstellt. Sprecher sind nicht getrennt. Für ein vollständigeres Ergebnis neu transkribieren.";
 "detail.summary.empty.title" = "Noch keine Zusammenfassung";
 "detail.section" = "Bereich";
 "tab.recordings" = "Audio";
@@ -588,7 +590,6 @@
 "settings.summary" = "Zusammenfassung";
 "settings.recording" = "Aufnahme";
 "settings.recording_section_capture" = "Erfassung";
-"settings.recording_section_live_transcription" = "Live-Transkription";
 "settings.recording_section_playback" = "Wiedergabe";
 "settings.recording_section_privacy" = "Datenschutz";
 "settings.model" = "Modell";
@@ -700,8 +701,14 @@
 "settings.storage.enhanced_audio_delete" = "Verbessertes Audio löschen";
 "settings.storage.enhanced_audio_message" = "Alle erzeugten verbesserten Audiokopien löschen? Die Originalaufnahmen bleiben erhalten.";
 "settings.on_device_auto_language" = "Sprache auf dem Gerät erkennen (Auto)";
-"settings.live_transcription" = "Live-Transkriptionsvorschau";
-"settings.live_transcription_footer" = "Eine Live-Vorschau der Transkription auf dem Gerät während der Aufnahme. Sie ersetzt niemals die endgültige Transkription, die nach Abschluss der Aufnahme erstellt wird.";
+"settings.live_transcription" = "Live-Transkription";
+"settings.live_transcription_footer" = "Zeigt das Transkript während der Aufnahme und speichert es beim Stoppen als erstes Transkript. Sprecher werden nicht getrennt, und es wird nur gespeichert, wenn die ganze Aufnahme gehört wurde. Für ein vollständigeres Ergebnis jederzeit neu transkribieren.";
+"settings.live_cloud.option" = "%@ (Cloud)";
+"settings.live_cloud.title" = "Audio während der Aufnahme senden?";
+"settings.live_cloud.allow" = "Erlauben";
+"settings.live_cloud.message" = "Während der Aufnahme wird das Audio fortlaufend an %1$@ (%2$@) gesendet, bei jeder Aufnahme, bis du dies änderst. Das braucht etwa %3$ld MB pro Stunde, folgt deiner Netzwerkrichtlinie für große Übertragungen und wird vom Anbieter berechnet.";
+"settings.live_cloud.footer" = "Audio wird während der Aufnahme an %@ gesendet und vom Anbieter berechnet. Bricht die Verbindung ab, läuft die Aufnahme weiter, und das fehlende Audio wird gesendet, sobald sie wieder besteht.";
+"settings.live_cloud.needs_key" = "Für Live-Transkription in der Cloud füge unter KI-Anbieter einen Schlüssel für %@ hinzu.";
 "settings.model_download.title" = "Einmaliger Modell-Download";
 "settings.model_download.message" = "Diese Funktion lädt ein FluidAudio-Modell von Hugging Face. Je nach Funktion kann der einmalige Download bis zu etwa 1 GB groß sein und wird anschließend gespeichert.";
 "settings.model_download.allow" = "Erlauben und herunterladen";
@@ -1720,12 +1727,15 @@
 "knowledge.settings.all_confirm" = "Alle Besprechungen ohne Wissen verarbeiten?";
 "knowledge.settings.batch_running" = "Verarbeitung: %1$d von %2$d Besprechungen";
 "knowledge.settings.batch_paused" = "Angehalten bei %1$d von %2$d Besprechungen";
+"knowledge.settings.batch_elapsed" = "Diese Besprechung: %@";
+"knowledge.settings.batch_remaining" = "noch etwa %@";
 "knowledge.settings.batch_finished" = "Stapel abgeschlossen";
 "knowledge.settings.batch_unreadable" = "Der Stapel konnte nicht gelesen oder gespeichert werden. Lösche ihn und beginne neu; bereits verarbeitete Besprechungen behalten ihr Wissen.";
 "knowledge.settings.batch_waiting" = "Du kannst Kurn verlassen: Der Stapel läuft im Hintergrund weiter, wenn iOS es erlaubt, und setzt fort, wenn du zurückkehrst.";
 "knowledge.settings.batch_pause" = "Nach dieser Besprechung anhalten";
 "knowledge.settings.batch_resume" = "Fortsetzen";
 "knowledge.settings.batch_cancel" = "Stapel abbrechen";
+"knowledge.settings.batch_retry" = "Nur die offenen erneut versuchen (%d)";
 "knowledge.settings.batch_dismiss" = "Ergebnis entfernen";
 "knowledge.backfill.alert.title" = "Wissen aktualisiert";
 "knowledge.backfill.alert.body" = "%d Besprechungen sind aktuell.";
@@ -1742,7 +1752,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Datenschutz & Cloud";
-"privacy.cloud.rule" = "Inhalte verlassen dieses Gerät nur zu einem Anbieter, den du erlaubt hast. Auf Anfrage: nur wenn du es anforderst (Zusammenfassungen, Fragen, Dokumente). Automatisch: bei jeder Aufnahme (automatische Titel, Wissen, Korrektur). Audio-Upload: Cloud-Transkription, mit eigener Berechtigung.";
+"privacy.cloud.rule" = "Inhalte verlassen dieses Gerät nur zu einem Anbieter, den du erlaubt hast. Auf Anfrage: nur wenn du es anforderst (Zusammenfassungen, Fragen, Dokumente). Automatisch: bei jeder Aufnahme (automatische Titel, Wissen, Korrektur). Audio-Upload: Cloud- und Live-Transkription, jeweils mit eigener Berechtigung.";
 "privacy.cloud.none" = "Kein Cloud-Anbieter ist erlaubt. Alles bleibt auf diesem Gerät.";
 "privacy.cloud.other" = "Weitere Freigaben";
 "privacy.cloud.downloads" = "Downloads von On-Device-Modellen laden nur Modelldateien; keine deiner Inhalte werden gesendet. Verwalte sie unter Speicher.";
@@ -1755,9 +1765,10 @@
 "privacy.cloud.revoke_title" = "Automatisches Senden beenden?";
 "privacy.cloud.revoke_text_title" = "Automatisches Senden von Text stoppen?";
 "privacy.cloud.revoke_automatic" = "Automatisches Senden beenden";
-"privacy.cloud.revoke_detail" = "Cloud-Transkription, automatische Titel, Wissen und Korrektur senden nicht mehr an diesen Anbieter und werden für ihn ausgeschaltet. Zusammenfassungen und Antworten in Fragen auf Anfrage funktionieren weiter.";
+"privacy.cloud.revoke_detail" = "Cloud- und Live-Transkription, automatische Titel, Wissen und Korrektur senden nicht mehr an diesen Anbieter und werden für ihn ausgeschaltet. Zusammenfassungen und Antworten in Fragen auf Anfrage funktionieren weiter.";
 "privacy.cloud.revoke_text_detail" = "Automatische Titel, Wissen und Korrektur werden für diesen Anbieter ausgeschaltet. Der Audio-Upload für die Cloud-Transkription bleibt unverändert; schalte ihn separat aus. Zusammenfassungen und Antworten in Fragen auf Anfrage funktionieren weiter.";
 "privacy.cloud.feature.transcription" = "Cloud-Transkription";
+"privacy.cloud.feature.live" = "Live-Transkription";
 "privacy.cloud.feature.title" = "Automatische Titel";
 "privacy.cloud.feature.correction" = "Transkriptkorrektur";
 "privacy.cloud.feature.knowledge" = "Wissen";
@@ -2009,6 +2020,7 @@
 "recorder.mini.recording_elapsed" = "Aufnahme · %@";
 "recorder.mini.paused_elapsed" = "Pausiert · %@";
 "recorder.live_caption" = "Live";
+"recorder.live_caption_cloud" = "Live · Audio geht an %@";
 "recorder.permission.open_settings" = "Einstellungen öffnen";
 "recorder.saved_announcement" = "Aufnahme gespeichert";
 "attach.attach" = "Anhängen";

@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   smoke:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 60
     # The provider keys live in the `paid-evals` GitHub Environment, which releases them only after its
     # reviewer approves and only to runs of `main`; a workflow that names them without declaring it is
@@ -47,8 +47,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      - uses: ./.github/actions/select-xcode
 
       - uses: ./.github/actions/prepare-simulator
 

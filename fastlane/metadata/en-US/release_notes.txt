@@ -12,3 +12,7 @@ What's new:
 • The audio player card now has a close button.
 • A more consistent look on every screen, with status labels that are easier to read in dark mode.
 • The Lock Screen no longer says that a recording in progress may have stopped.
+• Live transcription is saved as the recording’s first transcript when you stop, is easier to follow while you record, and can use ElevenLabs or OpenAI. Its settings are now under Transcription.
+• Updating Knowledge for older meetings shows the time left and lets you try again only the meetings that were not finished.
+• Estimated costs use OpenRouter’s own prices, and long answers from its models are no longer cut short as easily.
+• Exporting logs shows progress instead of freezing the screen.

@@ -40,4 +40,36 @@ struct ProviderModelResponsesTests {
         #expect(model.requestID == "plain-model")
         #expect(model.limits.contextWindowTokens == nil)
     }
+
+    @Test(arguments: [
+        (#"{"mandatory":false,"default_enabled":true,"supported_efforts":["high","low","none"],"default_effort":"high"}"#, true),
+        (#"{"mandatory":false,"supported_efforts":["high","low"],"default_effort":"high"}"#, true),
+        (#"{"mandatory":true,"supported_efforts":null}"#, true),
+        (#"{"default_enabled":true,"supported_efforts":["xhigh","high","none"]}"#, false),
+        (#"{"default_enabled":true}"#, false),
+        (#"{"default_enabled":false,"supported_efforts":["low"],"default_effort":"high"}"#, false),
+        (#"{"supported_efforts":["low"],"default_effort":"none"}"#, false),
+        (#"{"supported_efforts":["low"]}"#, false),
+        (#""unexpected""#, false)
+    ])
+    func onlyAModelThatThinksByDefaultAndTakesLowEffortCanBeLowered(reasoning: String, expected: Bool) throws {
+        let data = Data(#"{"data":[{"id":"a","reasoning":\#(reasoning)},{"id":"b"}]}"#.utf8)
+        let models = try JSONDecoder().decode(OpenAIModelListResponse.self, from: data).data
+        #expect(models.map(\.facts.canLowerReasoning) == [expected, false])
+    }
+
+    @Test(arguments: [
+        (#"{"prompt":"0.00000002","completion":"0.0000001","input_cache_read":"0.000000018","overrides":[{"prompt":"1"}]}"#,
+         ModelPrice(input: 0.00000002, output: 0.0000001, cacheRead: 0.000000018)),
+        (#"{"prompt":"0","completion":"0"}"#, ModelPrice(input: 0, output: 0)),
+        (#"{"prompt":"-1","completion":"-1"}"#, nil),
+        (#"{"prompt":"0.1"}"#, nil),
+        (#"{"prompt":"nan","completion":"1"}"#, nil),
+        (#""free""#, nil)
+    ] as [(String, ModelPrice?)])
+    func aListedPriceIsReadPerToken(pricing: String, expected: ModelPrice?) throws {
+        let data = Data(#"{"data":[{"id":"a","pricing":\#(pricing)},{"id":"b"}]}"#.utf8)
+        let models = try JSONDecoder().decode(OpenAIModelListResponse.self, from: data).data
+        #expect(models.map(\.facts.price) == [expected, nil])
+    }
 }

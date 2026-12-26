@@ -36,21 +36,19 @@ struct TextGenerationOptions: Sendable, Equatable {
     /// Structured extraction needs an intact JSON document; prose may stop naturally.
     var requiresCompleteJSON = false
     /// The budget is a floor: a vendor client raises it to the model's own
-    /// output limit (`resolved(forModel:)`). Extraction states its own.
+    /// output limit (`resolved(for:)`). Extraction states its own.
     var scalesWithModel = false
 
-    /// These options with `maxOutputTokens` read from the model table: never below
-    /// the stated budget, and the table's output limit for a model
-    /// the catalogs know. A model they do not know keeps the stated one.
-    func resolved(forModel model: String) -> Self {
-        guard scalesWithModel, let budget = LLMHTTP.tableOutputBudget(forModel: model) else { return self }
+    /// These options with the model's own output budget: never below the stated one, which a model of unknown limit keeps.
+    func resolved(for profile: TextModelProfile) -> Self {
+        guard scalesWithModel, let budget = profile.outputBudget else { return self }
         var copy = self
         copy.maxOutputTokens = max(maxOutputTokens, budget)
         return copy
     }
 
     /// The extraction's output budget follows the model's published output
-    /// limit (`modelOutputLimit`, from the model catalog) up to a cap, so
+    /// limit (`modelOutputLimit`, from `TextModelProfile`) up to a cap, so
     /// a long meeting is not cut and re-split at a fixed 8k; the deadline grows
     /// with it (300 s per 8k-equivalent, at most 600 s). The cap is 32k for a
     /// buffered request and 64k on Anthropic, whose extraction is streamed: a

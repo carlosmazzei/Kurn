@@ -10,6 +10,7 @@
 //
 
 import Foundation
+import KurnCore
 
 enum CompatibleVendor: Sendable, Equatable {
     case openAI, groq, openRouter, generic
@@ -32,6 +33,9 @@ enum CompatibleVendor: Sendable, Equatable {
         case .openAI, .generic: "whisper-1"
         }
     }
+
+    /// Streamed while recording. A service that copies the shape rarely copies this.
+    var liveTranscriptionModels: [CloudLiveModel] { self == .openAI ? [.gptLiveTranscribe] : [] }
 
     // MARK: - Read aloud (`/audio/speech`)
 

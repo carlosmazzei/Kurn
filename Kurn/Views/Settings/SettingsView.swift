@@ -26,7 +26,7 @@ struct SettingsView: View {
     @Environment(TranscriptionCoordinator.self) var transcription: TranscriptionCoordinator?
     @Environment(ChatConversationHost.self) var chatConversations: ChatConversationHost?
 
-    /// The FluidAudio download state shared by the Transcription, Recording and
+    /// The FluidAudio download state shared by the Transcription, Live transcription and
     /// Storage screens. Owned by `KurnApp` rather than here: the diarization
     /// models are also offered from a meeting's transcript, and a second
     /// controller would track a download this one knows nothing about.
@@ -214,7 +214,7 @@ struct SettingsView: View {
     /// environment object installed inside the root — every other object the
     /// screens read (`AppSettings`, the coordinators) comes from `KurnApp`, above
     /// the stack, which is why only the three screens reading `downloads`
-    /// (Recording, Transcription, Storage) crashed on a missing object.
+    /// (Transcription, Live transcription, Storage) crashed on a missing object.
     private func link<Destination: View>(
         _ title: String,
         systemImage: String,

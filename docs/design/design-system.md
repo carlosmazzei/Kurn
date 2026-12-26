@@ -27,6 +27,9 @@ behind it.
 | Spacing | `Spacing.xs s m l xl` (4 8 12 16 20); `.screen` page margin, `.card` card padding, `.row` row inset |
 | Motion | `Motion.quick` in place, `.standard` layout, `.surface` arriving or leaving, through `kurnAnimation`; `Motion.scroll(reduceMotion:)` for a scroll |
 
+In dark mode the page, card, fill, separator and status colours are lighter in a sheet, as iOS does with its own. Use
+the token and it follows; a raw or fixed dark value stays black there.
+
 Most existing padding is still written as a number. Use the spacing tokens in new code, and move old values when you
 touch the layout they belong to.
 
@@ -37,9 +40,10 @@ touch the layout they belong to.
 | A box on a page | `kurnCard()` |
 | A list of rows on a page | `kurnGroup()` with `RowSeparator` between rows |
 | A box inside a card | `kurnInset()` |
+| A sheet that opens at half height | `kurnHalfSheet()`, and `kurnHalfSheetPage()` on the list inside it: glass at half height, `background` at full height |
 | A problem with the content below it, and what settles it | `NoticeBanner` |
 | The result of an operation the person waited for | `OperationFeedbackBanner` |
-| A question before something happens | `kurnDialog` |
+| A question before something happens | `kurnDialog`, attached to the screen: on a row, card or button it covers only that |
 | The one action of a screen | `inkProminent()` |
 | The action beside it, or inside a `NoticeBanner` | `inkSecondary()` |
 | A secondary action on a page | `ActionChip` (`ActionChipLabel` inside a `NavigationLink` or `Menu`; `opensMenu` when it offers a choice) |

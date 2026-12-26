@@ -165,6 +165,15 @@ public struct KnowledgeBackfillBatch: Codable, Equatable, Sendable {
         phase = .finished
     }
 
+    /// What "Try again" takes: nothing while the batch can still reach a meeting by itself.
+    public var retryIDs: [UUID] { phase == .finished ? report.retryIDs : [] }
+
+    /// A meeting a finished batch left undone was compiled afterwards (the queue tries a failed job again on its own).
+    public mutating func settle(_ meetingID: UUID) {
+        guard phase == .finished else { return }
+        report.settle(meetingID)
+    }
+
     /// The batch as stored, refused when it is from a newer version or does not hold together.
     public func validated() throws -> Self {
         guard version == Self.currentVersion else { throw Failure.unsupportedVersion }

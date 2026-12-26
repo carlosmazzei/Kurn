@@ -182,10 +182,12 @@ the source code, [contribution guide](CONTRIBUTING.md), and
 - Supports high, standard, and low audio quality presets.
 - Handles audio interruptions and route changes, including automatic pause on
   relevant route changes.
-- Optional live transcription preview while recording (opt-in, off by
-  default) — a rolling on-device preview that never replaces the full
-  transcript generated afterward. Choose automatic Parakeet EOU / Nemotron
-  Multilingual (the default) or Nemotron Unified with its own streaming download.
+- Optional live transcription while recording (opt-in, off by default).
+  When you stop, it is saved as the recording's first transcript,
+  without speaker separation; re-transcribe for the full result. Choose automatic Parakeet EOU / Nemotron
+  Multilingual (the default), Nemotron Unified with its own streaming download,
+  or a cloud model (ElevenLabs Scribe or OpenAI), which sends the audio to that
+  provider while you record.
 - Cleans audio before transcription with preprocessing, while falling back to
   the original file if preprocessing fails.
 - Transcribes on device with Apple's Speech framework, Whisper via whisper.cpp,
@@ -494,8 +496,8 @@ Kurn is designed to avoid a backend service controlled by the app.
 ## Requirements
 
 - macOS with Xcode installed.
-- Xcode 26 or newer (the iOS 26 SDK is required). The project has been opened
-  with Xcode 26.5.
+- Xcode 27 (the iOS 27 SDK), which CI and the App Store build use. The app still
+  runs on iOS 26.
 - iOS 26.0 or newer for the main app.
 - watchOS 10.0 or newer for the Watch app.
 - An iOS simulator or a physical iPhone/iPad.

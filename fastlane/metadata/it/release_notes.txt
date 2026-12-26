@@ -12,3 +12,7 @@ Novità:
 • La scheda del lettore audio ora ha un pulsante di chiusura.
 • Un aspetto più coerente in tutte le schermate, con indicatori di stato più leggibili in modalità scura.
 • La schermata di blocco non segnala più che una registrazione in corso potrebbe essersi interrotta.
+• La trascrizione dal vivo viene salvata come prima trascrizione quando interrompi la registrazione, è più facile da seguire mentre registri e può usare ElevenLabs o OpenAI. Le sue impostazioni ora sono in Trascrizione.
+• L'aggiornamento della Conoscenza delle riunioni meno recenti mostra il tempo rimanente e permette di riprovare solo le riunioni non completate.
+• I costi stimati usano i prezzi di OpenRouter e le risposte lunghe dei suoi modelli vengono interrotte meno spesso.
+• L'esportazione dei log mostra l'avanzamento invece di bloccare la schermata.

@@ -219,6 +219,7 @@ struct LiveTranscriptionServiceTests {
             await Task.yield()
         }
         #expect(service.partialText == "new partial")
+        #expect(service.paragraphs == ["new partial"])
         await old.emit("old partial")
         for _ in 0..<20 { await Task.yield() }
         #expect(service.partialText == "new partial")

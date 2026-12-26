@@ -16,7 +16,7 @@ enum ProviderCircuitFailure: Equatable, Sendable {
     case ambiguous
     case configuration
     /// The request's own content outgrew the output limit (a very long
-    /// meeting). The provider works, so it must not block other automatic
+    /// meeting) or its reply could not be used. The provider works, so it must not block other automatic
     /// work (titles, other meetings): the circuit stays as it is.
     case contentLimit
 

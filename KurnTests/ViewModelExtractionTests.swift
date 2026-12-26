@@ -103,13 +103,13 @@ struct ViewModelExtractionTests {
         var trace = AgentRunTrace()
         trace.apply(.turnStarted(index: 0))
 
-        reply.show(trace, model: "unpriced-model")
+        reply.show(trace, provider: .openAI, model: "unpriced-model")
         #expect(reply.steps.count == 1)
         #expect(reply.usage == nil)
         #expect(reply.costUSD == nil)
 
         trace.apply(.usage(AgentUsage(inputTokens: 120, outputTokens: 30)))
-        reply.show(trace, model: "unpriced-model")
+        reply.show(trace, provider: .openAI, model: "unpriced-model")
         #expect(reply.usage?.promptTokens == 120)
         #expect(reply.usage?.completionTokens == 30)
     }

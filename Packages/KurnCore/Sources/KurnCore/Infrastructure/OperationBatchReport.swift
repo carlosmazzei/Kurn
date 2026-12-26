@@ -47,6 +47,13 @@ public struct OperationBatchReport: Codable, Equatable, Sendable {
         items.append(Item(id: id, result: result))
     }
 
+    /// An item the run left undone was finished later by other work: it counts as done and is no longer one to retry.
+    public mutating func settle(_ id: UUID) {
+        guard retryIDs.contains(id) else { return }
+        items.removeAll { $0.id == id }
+        items.append(Item(id: id, result: .done))
+    }
+
     /// The run ended before reaching every planned item.
     public mutating func stop(_ reason: Stop) {
         stop = reason

@@ -5,11 +5,13 @@ import KurnKnowledge
 /// Pure, so the wording and the choice of buttons are tested outside the view.
 struct KnowledgeBackfillBatchStatus: Equatable {
     enum State: Equatable { case running, paused, finished, unreadable }
-    enum Action: String, Equatable { case pause, resume, cancel, dismiss }
+    enum Action: String, Equatable { case pause, resume, cancel, retry, dismiss }
 
     let state: State
     let processed: Int
     let total: Int
+    /// Meetings a finished batch left undone.
+    var retryCount = 0
 
     init?(batch: KnowledgeBackfillBatch?, storageFailed: Bool) {
         if storageFailed, batch?.isActive != false {
@@ -23,6 +25,7 @@ struct KnowledgeBackfillBatchStatus: Equatable {
         case .finished: .finished
         }
         self.init(state: state, processed: batch.processed, total: batch.total)
+        retryCount = batch.retryIDs.count
     }
 
     private init(state: State, processed: Int, total: Int) {
@@ -43,6 +46,22 @@ struct KnowledgeBackfillBatchStatus: Equatable {
         }
     }
 
+    /// "This meeting: 1:12 · about 35 min left"; nil while no meeting is being compiled. Once paused, only the meeting
+    /// in progress still counts.
+    func timing(_ pace: KnowledgeBatchPace, at now: Date) -> String? {
+        guard state == .running || state == .paused, let elapsed = pace.elapsed(at: now) else { return nil }
+        let meeting = String(format: Self.text("batch_elapsed"), elapsed.clockDisplay)
+        guard state == .running, let left = pace.remaining(meetings: total - processed, at: now) else { return meeting }
+        return meeting + " · " + String(format: Self.text("batch_remaining"), Self.approximate(left))
+    }
+
+    /// Whole minutes, in fives past ten: more would claim a precision the estimate does not have.
+    static func approximate(_ seconds: TimeInterval) -> String {
+        let minutes = max(1, (seconds / 60).rounded(.up))
+        let shown = minutes <= 10 ? minutes : (minutes / 5).rounded(.up) * 5
+        return Duration.seconds(shown * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
+
     /// While it runs, the person learns it does not need the screen open.
     var hint: String? { state == .running ? Self.text("batch_waiting") : nil }
 
@@ -50,11 +69,15 @@ struct KnowledgeBackfillBatchStatus: Equatable {
         switch state {
         case .running: [.pause, .cancel]
         case .paused: [.resume, .cancel]
-        case .finished, .unreadable: [.dismiss]
+        case .finished: retryCount > 0 ? [.retry, .dismiss] : [.dismiss]
+        case .unreadable: [.dismiss]
         }
     }
 
-    static func title(_ action: Action) -> String { text("batch_" + action.rawValue) }
+    func title(_ action: Action) -> String {
+        let title = Self.text("batch_" + action.rawValue)
+        return action == .retry ? String(format: title, retryCount) : title
+    }
 
     private static func text(_ key: String) -> String {
         NSLocalizedString("knowledge.settings." + key, comment: "Knowledge backfill status")

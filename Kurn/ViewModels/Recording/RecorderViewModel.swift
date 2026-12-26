@@ -43,9 +43,10 @@ final class RecorderViewModel {
     private let modelContext: ModelContext
     private let defaultMode: TranscriptionMode
     private let alwaysUseBuiltInMic: Bool
-    private let liveTranscriptionEnabled: Bool
+    let liveTranscriptionEnabled: Bool
     private let liveTranscriptionModelsConsented: Bool
     private let liveTranscriptionModel: FluidAudioLiveModel
+    private let cloudLiveTranscription: CloudLiveTranscription?
     private let largeTransferPolicy: LargeTransferPolicy
     private let fileFinalizer: any RecordingFileFinalizing
     private let lifecycleSaver: any RecordingLifecycleSaving
@@ -63,6 +64,11 @@ final class RecorderViewModel {
     /// bump the local usage counter without threading `AppSettings` through
     /// this view model.
     private let onRecordingSaved: () -> Void
+    /// Receives the live transcript of a recording that was kept, to be saved
+    /// as its first transcript (`RecorderViewModel+LiveTranscript`).
+    let onLiveTranscript: LiveTranscriptHandler
+    /// The live model's load, which `finishLiveTranscription` waits for.
+    @ObservationIgnored var liveStartTask: Task<Void, Never>?
 
     init(
         meeting: Meeting,
@@ -74,6 +80,7 @@ final class RecorderViewModel {
         fileFinalizer: any RecordingFileFinalizing = RecordingFileFinalizer(),
         lifecycleSaver: any RecordingLifecycleSaving = ModelContextRecordingLifecycleSaver(),
         onRecordingSaved: @escaping () -> Void = {},
+        onLiveTranscript: @escaping LiveTranscriptHandler = { _, _ in },
         continuityWindow: any BackgroundExecutionWindow = BackgroundActivity(),
         captureAlerts: any CaptureAlertPosting = UserNotificationCaptureAlerts()
     ) {
@@ -88,9 +95,11 @@ final class RecorderViewModel {
         self.liveTranscriptionEnabled = options.liveTranscriptionEnabled
         self.liveTranscriptionModelsConsented = options.liveTranscriptionModelsConsented
         self.liveTranscriptionModel = options.liveTranscriptionModel
+        self.cloudLiveTranscription = options.cloudLiveTranscription
         self.largeTransferPolicy = options.largeTransferPolicy
         self.surfaces = RecordingSurfaceMirror(hidesTitle: options.hideLiveActivityMeetingTitle) { [meeting] in meeting.title }
         self.onRecordingSaved = onRecordingSaved
+        self.onLiveTranscript = onLiveTranscript
         self.recorder.micPickup = options.micPickup
         self.recorder.audioBitRate = options.audioQuality.bitRate
         self.recorder.forceBuiltInMic = options.alwaysUseBuiltInMic
@@ -135,13 +144,15 @@ final class RecorderViewModel {
         )
     }
 
-    var livePartialText: String { liveTranscription.partialText }
+    var liveParagraphs: [String] { liveTranscription.paragraphs }
     var isLiveTranscriptionLoading: Bool { liveTranscription.isLoading }
     var isLiveTranscriptionUnavailable: Bool { liveTranscription.isUnavailable }
     /// True whenever the recorder was launched with the live preview enabled —
     /// drives whether the UI reserves space for the preview area (loading,
     /// listening, or unavailable messages) even before models finish loading.
     var isLiveTranscriptionRequested: Bool { liveTranscriptionEnabled }
+    /// Who receives the audio while recording, when that is not this device.
+    var liveTranscriptionProviderName: String? { cloudLiveTranscription?.provider.displayName }
 
     var state: AudioRecorderService.State { recorder.state }
     var level: Float { recorder.level }
@@ -353,14 +364,15 @@ final class RecorderViewModel {
         let fileName = recording.fileName
 
         let liveLanguage = meeting.language
-        let liveStartTask: Task<Void, Never>? = liveTranscriptionEnabled && liveTranscriptionModelsConsented
+        liveStartTask = liveTranscriptionEnabled && (liveTranscriptionModelsConsented || cloudLiveTranscription != nil)
             ? Task { @MainActor [weak self] in
                 guard let self else { return }
                 await liveTranscription.start(
                     language: liveLanguage,
                     modelsConsented: liveTranscriptionModelsConsented,
                     policy: largeTransferPolicy,
-                    model: liveTranscriptionModel
+                    model: liveTranscriptionModel,
+                    cloud: cloudLiveTranscription
                 )
             }
             : nil
@@ -448,20 +460,6 @@ final class RecorderViewModel {
         }
     }
 
-    /// Stop the optional live-transcription preview. Fired from the synchronous
-    /// teardown paths (`stopAndSave`/`cancel`), which the Watch / Live Activity
-    /// command router invokes through a non-async closure, so the stop can't be
-    /// awaited here. It captures the service directly — not `self` — so finishing
-    /// the ASR engine never keeps the whole view model (and its model context and
-    /// recorder) alive past teardown; only the small preview service is retained
-    /// until it finishes. The finalized preview text isn't persisted (the real
-    /// transcript comes from the full pipeline later), so not awaiting is safe.
-    private func stopLiveTranscription() {
-        guard liveTranscriptionEnabled else { return }
-        let live = liveTranscription
-        Task { await live.stop() }
-    }
-
     /// Stop, save the segment to SwiftData, and flag completion. Returns
     /// whether the recording was durably finalized to disk — `false` for a
     /// recovery-needed outcome or a persistence failure, `true` otherwise
@@ -473,8 +471,8 @@ final class RecorderViewModel {
     func stopAndSave() -> Bool {
         AppLog.recorderUI.atNotice.notice("stopAndSave: called state=\(String(describing: self.recorder.state), privacy: .public)")
         OperationLogStore.note("Recorder", "stop requested state=\(recorder.state)")
-        stopLiveTranscription()
         guard let recording = activeRecording else {
+            stopLiveTranscription()
             finishExternalRecordingState()
             return true
         }
@@ -486,6 +484,11 @@ final class RecorderViewModel {
         }
         let result = recorder.stop()
         let finalized = finalizeCapture(recording, result: result)
+        if finalized, savedRecordingKept {
+            finishLiveTranscription(of: recording)
+        } else {
+            stopLiveTranscription()
+        }
         finishExternalRecordingState()
         return finalized
     }

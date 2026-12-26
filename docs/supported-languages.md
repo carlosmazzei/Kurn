@@ -75,18 +75,18 @@ Measured accuracy for every model is in
 most accurate on-device model measured (2026-11-01); neither corpus is a
 substitute for testing on your own meetings.
 
-Live preview has an independent model choice and download:
+Live transcription has an independent model choice and download:
 
-| Live-preview choice | Explicit languages | Auto-detect |
+| Live choice | Explicit languages | Auto-detect |
 | --- | --- | --- |
 | Automatic Parakeet EOU / Nemotron Multilingual (default) | English (`en`, EOU); Chinese (`zh`), French (`fr`), German (`de`), Italian (`it`), Japanese (`ja`), Portuguese (`pt`), Spanish (`es`) through the multilingual model | Yes, through the multilingual model |
 | Nemotron Unified 0.6B | The same 25 European languages as Unified batch ASR | Yes |
 
 Unified live uses an fp16 streaming encoder distinct from its batch encoder;
 installing one does not install the other. They share a Storage folder, so
-deleting it removes both. Live output is a temporary preview, not the saved
-transcript or a detected-language result. Selecting a batch ASR model does not
-change live preview or the optional language detector: FluidAudio language
+deleting it removes both. Live output becomes the recording's first transcript
+when the whole recording was heard; it is not a detected-language result.
+Selecting a batch ASR model does not change live transcription or the optional language detector: FluidAudio language
 detection still uses Parakeet v3 under its own consented setting.
 
 Language pickers warn about unsupported selections, Settings disables incompatible

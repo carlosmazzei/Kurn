@@ -14,10 +14,13 @@ import KurnCore
 struct LogEntriesListView: View {
     @State private var entries: [LogEntrySnapshot] = []
     @State private var fetchError: AppError?
+    @State private var isLoading = true
 
     var body: some View {
         List {
-            if entries.isEmpty {
+            if entries.isEmpty, isLoading {
+                ProgressView().frame(maxWidth: .infinity)
+            } else if entries.isEmpty {
                 Text(NSLocalizedString("settings.view_logs.empty", comment: "No recent log entries"))
                     .foregroundStyle(Theme.textSecondary)
             } else {
@@ -48,22 +51,25 @@ struct LogEntriesListView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    refresh()
+                    Task { await refresh() }
                 } label: {
                     Image(systemName: "arrow.clockwise")
                 }
                 .accessibilityLabel(NSLocalizedString("common.refresh", comment: "Refresh"))
+                .disabled(isLoading)
             }
         }
-        .onAppear { refresh() }
+        .task { await refresh() }
         .errorAlert($fetchError)
     }
 
-    private func refresh() {
+    private func refresh() async {
+        isLoading = true
+        defer { isLoading = false }
         do {
             // Newest first, for a live-debugging view; `fetchRecentEntries`
             // returns oldest-first (matching the export file's order).
-            entries = try LogExport.fetchRecentEntries().reversed()
+            entries = try await LogExport.recentEntries().reversed()
         } catch {
             fetchError = .logExportFailed(error.localizedDescription)
         }

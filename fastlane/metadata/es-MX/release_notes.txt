@@ -12,3 +12,7 @@ Novedades:
 • La tarjeta del reproductor de audio ya tiene un botón para cerrarla.
 • Un aspecto más uniforme en todas las pantallas, con indicadores de estado más fáciles de leer en modo oscuro.
 • La pantalla bloqueada ya no indica que una grabación en curso puede haberse detenido.
+• La transcripción en vivo se guarda como la primera transcripción de la grabación al detenerla, es más fácil de seguir mientras grabas y puede usar ElevenLabs u OpenAI. Sus ajustes están ahora en Transcripción.
+• La actualización del Conocimiento de reuniones antiguas muestra el tiempo restante y permite reintentar solo las reuniones pendientes.
+• Los costos estimados usan los precios del propio OpenRouter, y las respuestas largas de sus modelos ya no se cortan con tanta facilidad.
+• La exportación de registros muestra el progreso en lugar de bloquear la pantalla.

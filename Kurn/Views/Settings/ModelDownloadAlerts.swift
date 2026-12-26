@@ -3,7 +3,7 @@
 //  Kurn
 //
 //  The model-download consent dialogs and progress row the Transcription,
-//  Recording and Storage screens share, split out of `SettingsProviderViews`.
+//  Live transcription and Storage screens share, split out of `SettingsProviderViews`.
 //
 
 import KurnCore

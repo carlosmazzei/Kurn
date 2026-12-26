@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d (recommandé)";
 "settings.fluid_audio.segmentation_batch_footer" = "Des lots plus petits réduisent le pic d'utilisation de la mémoire lors de la segmentation avec Pyannote. La valeur par défaut est 32 ; 8 est recommandé pour réduire l'utilisation de la mémoire.";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 prend en charge jusqu'à 8 locuteurs et détecte automatiquement leur nombre. Il ne dispose pas d'empreintes vocales compatibles. Vérifiez les noms des locuteurs après un nouveau traitement : les étiquettes numérotées ne confirment pas l'identité vocale.";
-"settings.fluid_audio.live_model" = "Modèle d'aperçu en direct";
+"settings.fluid_audio.live_model" = "Modèle en direct";
 "settings.fluid_audio.live_automatic" = "Automatique (%@)";
-"settings.fluid_audio.live_model_footer" = "Ce modèle sert uniquement à l'aperçu en direct pendant l'enregistrement. Sa sélection et son téléchargement sont indépendants du modèle de transcription finale choisi dans les réglages de transcription.";
+"settings.fluid_audio.live_model_footer" = "Ce modèle sert uniquement à transcrire pendant l'enregistrement. Sa sélection et son téléchargement sont indépendants du modèle qui transcrit les enregistrements terminés.";
 "settings.fluid_audio.download_selected" = "Télécharger le modèle sélectionné";
 "settings.fluid_audio.download_message" = "Télécharger %@ (environ %@) pour l'utiliser sur cet appareil ? Le modèle n'est téléchargé qu'une seule fois. L'audio reste sur votre appareil.";
 "ack.fluid_audio_model_licenses" = "Licences des modèles FluidAudio";
@@ -259,6 +259,7 @@
 "recorder.permission.title" = "Kurn a besoin du micro";
 "recorder.permission.message" = "Autorisez l’accès au micro dans Réglages, puis revenez et touchez Réessayer.";
 "recorder.live_listening" = "Écoute…";
+"recorder.live_latest" = "Aller au texte le plus récent";
 "recorder.live_loading" = "Préparation de la transcription en direct…";
 "recorder.live_unavailable" = "Transcription en direct indisponible.";
 "recorder.connecting" = "Connexion…";
@@ -512,6 +513,7 @@
 "detail.transcript.corrupted.subtitle" = "La transcription enregistrée semble endommagée. Retranscrire cet enregistrement la remplacera.";
 "detail.transcript.corrupted_banner" = "La transcription de cet enregistrement semble endommagée et n'a pas pu être chargée.";
 "detail.transcript.warnings_banner" = "Terminé avec des avertissements pour : %@";
+"detail.transcript.live_banner" = "Transcription en direct, faite pendant l'enregistrement. Les intervenants ne sont pas séparés. Retranscrivez pour un résultat plus complet.";
 "detail.summary.empty.title" = "Aucun résumé pour l'instant";
 "detail.section" = "Section";
 "tab.recordings" = "Audio";
@@ -588,7 +590,6 @@
 "settings.summary" = "Résumé";
 "settings.recording" = "Enregistrement";
 "settings.recording_section_capture" = "Capture";
-"settings.recording_section_live_transcription" = "Transcription en direct";
 "settings.recording_section_playback" = "Lecture";
 "settings.recording_section_privacy" = "Confidentialité";
 "settings.model" = "Modèle";
@@ -700,8 +701,14 @@
 "settings.storage.enhanced_audio_delete" = "Supprimer l'audio amélioré";
 "settings.storage.enhanced_audio_message" = "Supprimer toutes les copies audio améliorées générées ? Les enregistrements originaux seront conservés.";
 "settings.on_device_auto_language" = "Détecter la langue sur l'appareil (Auto)";
-"settings.live_transcription" = "Aperçu de transcription en direct";
-"settings.live_transcription_footer" = "Un aperçu de la transcription sur l'appareil pendant l'enregistrement. Il ne remplace jamais la transcription finale, générée une fois l'enregistrement terminé.";
+"settings.live_transcription" = "Transcription en direct";
+"settings.live_transcription_footer" = "Affiche la transcription pendant l'enregistrement et la garde comme première transcription à l'arrêt. Les intervenants ne sont pas séparés, et elle n'est gardée que si tout l'enregistrement a été entendu. Retranscrivez à tout moment pour un résultat plus complet.";
+"settings.live_cloud.option" = "%@ (cloud)";
+"settings.live_cloud.title" = "Envoyer l'audio pendant l'enregistrement ?";
+"settings.live_cloud.allow" = "Autoriser";
+"settings.live_cloud.message" = "Pendant l'enregistrement, l'audio est envoyé à %1$@ (%2$@) au fur et à mesure, pour chaque enregistrement, jusqu'à ce que vous changiez ce réglage. Cela utilise environ %3$ld Mo par heure, suit votre politique réseau pour les transferts volumineux et est facturé par le fournisseur.";
+"settings.live_cloud.footer" = "L'audio est envoyé à %@ pendant l'enregistrement et facturé par ce fournisseur. Si la connexion est coupée, l'enregistrement continue et l'audio manquant est envoyé à son retour.";
+"settings.live_cloud.needs_key" = "Pour transcrire en direct dans le cloud, ajoutez une clé %@ dans Fournisseurs d'IA.";
 "settings.model_download.title" = "Téléchargement unique de modèle";
 "settings.model_download.message" = "Cette fonction télécharge un modèle FluidAudio depuis Hugging Face. Selon la fonction, le téléchargement unique peut atteindre environ 1 Go et reste ensuite en cache.";
 "settings.model_download.allow" = "Autoriser et télécharger";
@@ -1720,12 +1727,15 @@
 "knowledge.settings.all_confirm" = "Traiter toutes les réunions sans Connaissances ?";
 "knowledge.settings.batch_running" = "Traitement : %1$d réunions sur %2$d";
 "knowledge.settings.batch_paused" = "En pause à %1$d réunions sur %2$d";
+"knowledge.settings.batch_elapsed" = "Cette réunion : %@";
+"knowledge.settings.batch_remaining" = "encore %@ environ";
 "knowledge.settings.batch_finished" = "Lot terminé";
 "knowledge.settings.batch_unreadable" = "Le lot n’a pas pu être lu ni enregistré. Effacez-le et recommencez ; les réunions déjà traitées gardent leurs Connaissances.";
 "knowledge.settings.batch_waiting" = "Vous pouvez quitter Kurn : le lot continue en arrière-plan quand iOS le permet, et là où il s’était arrêté à votre retour.";
 "knowledge.settings.batch_pause" = "Mettre en pause après cette réunion";
 "knowledge.settings.batch_resume" = "Continuer";
 "knowledge.settings.batch_cancel" = "Annuler le lot";
+"knowledge.settings.batch_retry" = "Réessayer seulement celles qui restent (%d)";
 "knowledge.settings.batch_dismiss" = "Effacer le résultat";
 "knowledge.backfill.alert.title" = "Connaissances mises à jour";
 "knowledge.backfill.alert.body" = "%d réunions sont à jour.";
@@ -1742,7 +1752,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Confidentialité et cloud";
-"privacy.cloud.rule" = "Le contenu ne quitte cet appareil que vers un fournisseur que vous avez autorisé. Sur demande : seulement quand vous le demandez (résumés, Demander, documents). Automatique : à chaque enregistrement (titres automatiques, Connaissances, correction). Envoi audio : transcription cloud, avec sa propre autorisation.";
+"privacy.cloud.rule" = "Le contenu ne quitte cet appareil que vers un fournisseur que vous avez autorisé. Sur demande : seulement quand vous le demandez (résumés, Demander, documents). Automatique : à chaque enregistrement (titres automatiques, Connaissances, correction). Envoi audio : transcription cloud et en direct, chacune avec sa propre autorisation.";
 "privacy.cloud.none" = "Aucun fournisseur cloud n’est autorisé. Tout reste sur cet appareil.";
 "privacy.cloud.other" = "Autres partages";
 "privacy.cloud.downloads" = "Les téléchargements de modèles sur l’appareil ne récupèrent que des fichiers de modèle ; aucun de vos contenus n’est envoyé. Gérez-les dans Stockage.";
@@ -1755,9 +1765,10 @@
 "privacy.cloud.revoke_title" = "Arrêter l’envoi automatique ?";
 "privacy.cloud.revoke_text_title" = "Arrêter l’envoi automatique de texte ?";
 "privacy.cloud.revoke_automatic" = "Arrêter l’envoi automatique";
-"privacy.cloud.revoke_detail" = "La transcription cloud, les titres automatiques, les Connaissances et la correction cessent d’envoyer à ce fournisseur et sont désactivés pour lui. Demander un résumé ou une réponse dans Demander fonctionne toujours.";
+"privacy.cloud.revoke_detail" = "La transcription cloud et en direct, les titres automatiques, les Connaissances et la correction cessent d’envoyer à ce fournisseur et sont désactivés pour lui. Demander un résumé ou une réponse dans Demander fonctionne toujours.";
 "privacy.cloud.revoke_text_detail" = "Les titres automatiques, les Connaissances et la correction sont désactivés pour ce fournisseur. L’envoi audio pour la transcription cloud ne change pas ; désactivez-le séparément. Demander un résumé ou une réponse dans Demander fonctionne toujours.";
 "privacy.cloud.feature.transcription" = "Transcription cloud";
+"privacy.cloud.feature.live" = "Transcription en direct";
 "privacy.cloud.feature.title" = "Titres automatiques";
 "privacy.cloud.feature.correction" = "Correction de la transcription";
 "privacy.cloud.feature.knowledge" = "Connaissances";
@@ -2009,6 +2020,7 @@
 "recorder.mini.recording_elapsed" = "Enregistrement · %@";
 "recorder.mini.paused_elapsed" = "En pause · %@";
 "recorder.live_caption" = "En direct";
+"recorder.live_caption_cloud" = "En direct · audio envoyé à %@";
 "recorder.permission.open_settings" = "Ouvrir Réglages";
 "recorder.saved_announcement" = "Enregistrement sauvegardé";
 "attach.attach" = "Joindre";

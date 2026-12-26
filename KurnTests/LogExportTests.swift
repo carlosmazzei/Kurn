@@ -57,6 +57,13 @@ struct LogExportTests {
         #expect(text.contains("Entries: "))
     }
 
+    @Test func aScreenGetsTheSameFileWithoutBlockingItsActor() async throws {
+        let url = try await LogExport.prepareFile()
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        #expect(try String(contentsOf: url, encoding: .utf8).contains("# Environment"))
+        _ = try await LogExport.recentEntries()
+    }
+
     @Test func environmentHeaderStatesBuildLevelAndDiskWithoutContent() {
         let text = LogExport.environmentHeader(logLevel: .debug, freeBytes: 2_000_000_000)
         #expect(text.contains("App: Kurn"))

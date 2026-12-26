@@ -83,6 +83,9 @@ class FlowUITestCase: XCTestCase {
         for _ in 0..<2 {
             element.tap()
             if waitUntil(element, "hittable == false", timeout: timeout) { return true }
+            // On a slow runner one check can outlast the wait, and the element may
+            // have left the hierarchy since: it is covered, not to be tapped again.
+            guard element.exists, element.isHittable else { return true }
         }
         return false
     }
@@ -143,6 +146,35 @@ class FlowUITestCase: XCTestCase {
         back.tap()
     }
 
+    /// An item of an open SwiftUI `Menu`. Menu items do not always surface the
+    /// identifier set on them (iOS 27 drops it), so match either the
+    /// identifier or the start of the pinned English label.
+    func menuItem(identifier: String, label: String) -> XCUIElement {
+        app.buttons.matching(
+            NSPredicate(format: "identifier == %@ OR label BEGINSWITH %@", identifier, label)
+        ).firstMatch
+    }
+
+    /// Closes iOS's own share sheet. iOS 27 draws its content in another
+    /// process, so its close button is not in the app's element tree; there the
+    /// sheet is dragged down like a person would, from its large height to the
+    /// medium one first if it opened that tall.
+    @discardableResult
+    func dismissSystemShareSheet(_ sheet: XCUIElement) -> Bool {
+        let close = app.buttons["header.closeButton"].firstMatch
+        if close.exists {
+            close.tap()
+            return sheet.waitForNonExistence(timeout: 5)
+        }
+        for _ in 0..<3 where sheet.exists {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98))
+            start.press(forDuration: 0.1, thenDragTo: end)
+            if sheet.waitForNonExistence(timeout: 5) { return true }
+        }
+        return !sheet.exists
+    }
+
     /// Swipe-action buttons do not always expose the identifier set on them,
     /// so match either the identifier or the visible label.
     func swipeActionButton(identifier: String, label: String) -> XCUIElement {
@@ -171,6 +203,18 @@ class FlowUITestCase: XCTestCase {
         for _ in 0..<maxSwipes {
             if element.waitForExistence(timeout: 2) { return true }
             app.swipeUp()
+        }
+        return element.waitForExistence(timeout: 2)
+    }
+
+    /// Like `scrollUntilExists`, a third of a screen at a time: a whole swipe
+    /// can carry a row of a short list past the top, where it is recycled.
+    @discardableResult
+    func scrollGentlyUntilExists(_ element: XCUIElement, maxDrags: Int = 10) -> Bool {
+        for _ in 0..<maxDrags {
+            if element.waitForExistence(timeout: 1) { return true }
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.8))
+            start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)))
         }
         return element.waitForExistence(timeout: 2)
     }

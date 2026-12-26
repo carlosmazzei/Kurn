@@ -15,7 +15,7 @@ final class LibraryFlowUITests: FlowUITestCase {
 
     func testActiveFilterCanBeSavedAndClearedFromTheFiltersSheet() {
         let actions = app.buttons["meetings.actions"]
-        let menuFilters = app.buttons["meetings.filters"]
+        let menuFilters = menuItem(identifier: "meetings.filters", label: "Filters")
         let withSummary = app.buttons["With summary"]
         let show = app.buttons["filter.apply"]
         let showSidebar = app.buttons["meetings.library.show_sidebar"]
@@ -33,7 +33,7 @@ final class LibraryFlowUITests: FlowUITestCase {
         show.tap()
 
         // The menu button carries the number of active rules.
-        XCTAssertTrue(waitUntil(actions, "value == '1'"))
+        XCTAssertTrue(waitUntil(actions, "label == 'List options, Filters (1)'"))
         let noSummary = app.buttons["No summary"]
         noSummary.tap()
         XCTAssertTrue(app.staticTexts["No meetings match"].waitForExistence(timeout: 5))
@@ -58,7 +58,7 @@ final class LibraryFlowUITests: FlowUITestCase {
         scrollIntoSafeArea(clear)
         clear.tap()
         show.tap()
-        XCTAssertTrue(waitUntil(actions, "value == ''"))
+        XCTAssertTrue(waitUntil(actions, "label == 'List options'"))
         app.buttons["All"].tap()
         XCTAssertTrue(app.buttons["meetingCard"].firstMatch.waitForExistence(timeout: 5))
 
@@ -82,7 +82,7 @@ final class LibraryFlowUITests: FlowUITestCase {
         name.tap()
         name.typeText("Applied on save")
         app.buttons["smart_folder.save.confirm"].tap()
-        XCTAssertTrue(waitUntil(actions, "value == '1'"))
+        XCTAssertTrue(waitUntil(actions, "label == 'List options, Filters (1)'"))
     }
 
     func testSearchAndDurationSortReturnToTheSameInboxRow() {

@@ -17,6 +17,7 @@ struct ProviderModelMetadataService: Sendable {
         // Detail routes also report capabilities, so cached limits alone are not a fresh answer there.
         let reportsCapabilities = [.anthropic, .googleGemini].contains(provider.kind)
         if !force && windows.hasFreshCompleteLimits(for: provider, model: model)
+            && (!Self.readsListing(provider) || windows.hasListing(for: provider))
             && (!reportsCapabilities || windows.capabilitiesAreFresh(for: provider, model: model)) { return .cacheFresh }
         guard !(provider.kind == .openAICompatible && provider.compatibleVendor == .openAI) else { return .unsupported }
         let key = apiKey ?? keychain.value(for: provider.keychainAccount) ?? ""
@@ -33,6 +34,11 @@ struct ProviderModelMetadataService: Sendable {
         }
         try Task.checkCancellation()
         return status
+    }
+
+    /// OpenRouter and custom compatible APIs have no universal model-detail route: their listing carries every fact.
+    private static func readsListing(_ provider: AIProvider) -> Bool {
+        provider.kind == .openAICompatible && ![.openAI, .groq].contains(provider.compatibleVendor)
     }
 
     private func fetch(provider: AIProvider, model: String, key: String) async -> AgentMetadataRefresh {
@@ -67,7 +73,6 @@ struct ProviderModelMetadataService: Sendable {
                 guard !result.id.isEmpty, result.active != false else { return .notReported }
                 value = result.limits
             default:
-                // OpenRouter/custom compatible APIs have no universal model-detail route.
                 let previous = windows.limits(for: provider, model: model)?.contextTimestamp
                 _ = try await ProviderModelsService(session: session, apiKey: key, contextWindows: windows,
                                                     requestTimeout: 8).models(for: provider)

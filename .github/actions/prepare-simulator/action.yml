@@ -3,7 +3,15 @@ description: >
   Runs Xcode's first-launch setup and ensures iOS/watchOS simulator runtimes
   are installed. Used by every macOS job that boots a simulator (iOS CI's
   unit-tests/ui-accessibility-tests, the reliability-hardening lane,
-  pipeline-eval), so it lives here once instead of six copies.
+  pipeline-eval), so it lives here once instead of six copies. Run
+  `select-xcode` first.
+
+inputs:
+  devices:
+    description: >
+      Simulators the job needs by name, one per line. One the image does not
+      ship is created from its device type on the newest matching runtime.
+    default: ""
 
 runs:
   using: composite
@@ -20,3 +28,10 @@ runs:
         if ! xcrun simctl list runtimes available | grep -q "watchOS"; then
           xcodebuild -downloadPlatform watchOS
         fi
+
+    - name: Create missing simulators
+      if: inputs.devices != ''
+      shell: bash
+      env:
+        DEVICES: ${{ inputs.devices }}
+      run: python3 "$GITHUB_ACTION_PATH/create_simulators.py"

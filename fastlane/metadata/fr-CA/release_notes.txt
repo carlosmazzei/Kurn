@@ -12,3 +12,7 @@ Nouveautés :
 • La carte du lecteur audio dispose désormais d'un bouton de fermeture.
 • Une apparence plus cohérente sur tous les écrans, avec des indicateurs d'état plus lisibles en mode sombre.
 • L'écran verrouillé n'indique plus qu'un enregistrement en cours s'est peut-être arrêté.
+• La transcription en direct est enregistrée comme première transcription à l'arrêt de l'enregistrement, se suit plus facilement et peut utiliser ElevenLabs ou OpenAI. Ses réglages se trouvent désormais dans Transcription.
+• La mise à jour des Connaissances pour les anciennes réunions affiche le temps restant et permet de réessayer seulement les réunions non terminées.
+• Les coûts estimés utilisent les prix d'OpenRouter, et les longues réponses de ses modèles sont moins souvent coupées.
+• L'export des journaux affiche sa progression au lieu de figer l'écran.

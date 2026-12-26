@@ -19,14 +19,20 @@ struct GoogleProvider: LLMProvider {
 
     private let apiKey: String
     private let session: URLSession
+    private let modelFacts: ModelContextWindowStore
     private let model: String
 
-    init(provider: AIProvider = .google, apiKey: String, model: String = "gemini-1.5-pro", session: URLSession = .shared) {
+    init(provider: AIProvider = .google, apiKey: String, model: String = "gemini-1.5-pro", session: URLSession = .shared,
+         modelFacts: ModelContextWindowStore = .shared) {
+        self.modelFacts = modelFacts
         self.provider = provider
         self.apiKey = apiKey
         self.model = model
         self.session = session
     }
+
+    /// Read per request: the provider's report may have arrived since the client was made.
+    private var profile: TextModelProfile { .resolve(provider: provider, model: model, facts: modelFacts) }
 
     func summarize(systemPrompt: String, userPrompt: String) async throws -> SummaryResult {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
@@ -34,7 +40,7 @@ struct GoogleProvider: LLMProvider {
         let request = try makeRequest(
             timeout: LLMHTTP.summaryTimeout,
             body: GeminiTextRequest.summary(systemPrompt: systemPrompt, userPrompt: userPrompt,
-                                           maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model))
+                                           maxOutputTokens: profile.summaryOutputTokens)
         )
 
         let (data, _) = try await LLMHTTP.sendValidated(request, session: session)
@@ -60,7 +66,7 @@ struct GoogleProvider: LLMProvider {
         let request = try makeStreamRequest(
             timeout: LLMHTTP.summaryTimeout,
             body: GeminiTextRequest.summary(systemPrompt: systemPrompt, userPrompt: userPrompt,
-                                           maxOutputTokens: LLMHTTP.summaryMaxOutputTokens(forModel: model))
+                                           maxOutputTokens: profile.summaryOutputTokens)
         )
 
         let accumulator = StreamingAccumulator()
@@ -94,7 +100,7 @@ struct GoogleProvider: LLMProvider {
         options: TextGenerationOptions
     ) async throws -> String {
         try LLMHTTP.requireAPIKey(apiKey, provider: provider)
-        let options = options.resolved(forModel: model)
+        let options = options.resolved(for: profile)
 
         let request = try makeRequest(
             timeout: options.timeout,

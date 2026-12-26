@@ -604,7 +604,9 @@ or the README and delete them from the roadmap. Code comments cite types or
 
 ## Commands
 
-Builds/tests require macOS with Xcode 26+ (the iOS 26 SDK). CI uses `iPhone 17` as the simulator
+Builds/tests require macOS with Xcode 27 (the iOS 27 SDK, which App Store Connect requires from April 2027; the
+deployment target stays iOS 26.0). CI's macOS jobs run on the `xcode-27` image with the Xcode that
+`.github/actions/select-xcode` pins, and use `iPhone 17` as the simulator
 destination (see `.github/workflows/swift.yml`); substitute an installed simulator
 name locally if needed.
 
@@ -2269,7 +2271,9 @@ legacy v3), Pyannote/Nemotron diarization, automatic live, and Unified live
 load local files only. `FluidAudioASRModelRuntime`,
 `FluidAudioDiarizationModelRuntime`, `FluidAudioAutomaticStreamingRuntime`, and
 `FluidAudioModelAvailability` check the relevant artifacts rather than trusting
-a consent flag or a folder's existence. Compiled-model contents and partial
+a consent flag or a folder's existence. The multilingual live model's encoder is `encoder_v2.mlmodelc`
+since FluidAudio 0.18.7 (`encoder.mlmodelc` only in older caches; either counts): on every FluidAudio
+bump, compare these hand-listed files with what its downloader fetches. Compiled-model contents and partial
 artifacts are checked; Pyannote additionally validates its cached revision and
 PLDA parameters locally (`PyannoteDiarizationCache`, `PyannotePLDAParameters`).
 Missing/corrupt weights require a user download/repair, not a framework
@@ -2388,12 +2392,13 @@ instead of restarting from scratch:
   cleanly instead of being frozen mid-chunk when the system reclaims the
   window.
 
-### Live transcription preview (`Services/Transcription/LiveTranscriptionService.swift`)
+### Live transcription (`Services/Transcription/LiveTranscriptionService.swift`)
 
-An opt-in (`AppSettings.capture.liveTranscriptionEnabled`, off by default),
-preview-only transcript shown while recording — nothing it produces is
-persisted; the authoritative transcript still comes from `TranscriptionService`
-after the recording stops. `RecorderViewModel` feeds it live audio buffers
+An opt-in (`AppSettings.capture.liveTranscriptionEnabled`, off by default)
+transcript shown while recording and, since 2026-12-25, saved as the recording's
+first transcript when it stops (below). The pipeline's own run is still the full
+result: it separates speakers and replaces the live text whenever it is asked for.
+`RecorderViewModel` feeds it live audio buffers
 through a `nonisolated append(_:)` entry point wired to
 `AudioRecorderService.onAudioBuffer`. `AppSettings.pipeline.fluidAudioLiveModel` is
 independent of the post-recording ASR model:
@@ -2411,13 +2416,50 @@ independent of the post-recording ASR model:
   though decoder/vocabulary files and the folder are shared.
 
 Both paths load local models only and expose missing-model repair through the
-shared download controller. `BoundedSessionQueue` keeps up to eight seconds of
-copied audio behind one session pump; buffers are dropped oldest-first only
+shared download controller. `BoundedSessionQueue` keeps up to two minutes of
+copied audio (what is said while the model loads included) behind one session pump; buffers are dropped oldest-first only
 when that bound is exceeded. Session tokens prevent a stopped or stale load,
 callback or pump from mutating a later recording. Appending from the render
 thread creates no per-buffer task. Preview remains best-effort, not a measured
-latency guarantee. Unified drains consumed token timings because preview text
-is not a durable word-timing transcript.
+latency guarantee. Unified drains consumed token timings: saved times come from
+the timeline below, not from tokens.
+
+**The service drives a `LiveTranscriber`**, never an engine: `FluidAudioLiveTranscriber` adapts FluidAudio's
+`StreamingAsrManager`s and `CloudLiveTranscriber` any cloud provider. `LiveTranscriptionSource` (on-device model or
+`CloudLiveTranscription`) is the one place that builds one. The queue, the timeline, the coverage rule and saving are the
+service's, the same for all.
+
+**A cloud provider can transcribe live too**, over a WebSocket. What differs between providers is a `LiveSpeechWire`
+(KurnProviders: address, headers, sample rate, messages, events, commit limits); `LiveSpeechSession` decides what to send,
+commit, hold and show, and `CloudLiveTranscriber` connects, resends and gives up. Commits are the client's, in a pause
+after 15 s and at 45 s at most, so the audio a settled text covers is always known and only unconfirmed audio is sent
+again on a new connection. A drop never touches the recording; a permanent refusal, 12 failures without text or five
+minutes of held audio end the live text (`LiveTranscriptionStopped`), and then nothing is saved. **To add a provider:**
+a wire type with its tests, its models in `CloudLiveModel` and `CloudLiveModel.wire(language:)`, and
+`AIProvider.liveTranscriptionModels` (through `CompatibleVendor` for one behind the OpenAI shape); settings, permission,
+recorder and transcriber need no change. There are two: ElevenLabs Scribe (`ScribeLiveWire`, 16 kHz) and OpenAI's Realtime
+API in a transcription session (`OpenAILiveWire`, `gpt-live-transcribe`, 24 kHz, `api.openai.com` only). OpenAI names each
+commit's item and may answer out of order, so events carry an item ID and the session settles texts in spoken order. Both
+wire shapes were read from the vendors' SDKs (2.86.0 and 7.82.1) and have not been run against the services in CI.
+
+Choosing a cloud model is a permission of its own, for one destination (`capture.cloudLiveDestination`), apart from the
+upload of finished recordings: `AppSettings.activeCloudLiveModel` is nil without the permission or the key, revoking audio
+in Privacy & Cloud or losing the key turns live transcription off, and the recorder names the provider while audio leaves
+the device.
+
+**The live text becomes the first transcript.** `RecorderViewModel.stopAndSave` calls
+`finishLiveTranscription` only for a recording that was kept: under its own background window it waits
+for the model's load, `LiveTranscriptionService.finish(recorded:)` closes the queue, processes what it still holds and
+returns a `LiveTranscript`; any other ending calls `stop`, which discards the text. KurnCore's
+`LiveTranscriptTimeline` times it for any engine: it keeps the text length reached at each audio position and
+cuts the final text there, so the text is the engine's own and only the times are approximate (within its chunk).
+The recorder shows the same cuts as paragraphs while it records (`LiveTranscriptBox`), following the newest text until the
+person scrolls back. The multilingual model is told the meeting's language (`setLanguage`, after its load, which resets it).
+A pass that did not hear the recording whole (more than 5 s or 2% missing: dropped buffers, failed chunks) is never
+saved. `TranscriptionCoordinator.saveLiveTranscript` only fills an absence — a transcript, a run in progress or a
+status other than `.none` wins — and then runs the usual post-transcription work (title, index, Knowledge) under
+its usual consents; re-transcribing runs it again. All text is `Speaker 1`; `PipelineReport.live` marks the transcript (`isLive`), which
+the Transcript tab says with a re-transcribe button.
 
 ### Providers (`Providers/`)
 
@@ -2574,6 +2616,19 @@ map-reduce pass (condense each block, then summarize the combined notes); it
 raises the output budget/timeout (8192 tokens, 300s) so long transcripts don't
 truncate mid-JSON or time out; a truncated response surfaces as
 `AppError.summaryTruncated` instead of a confusing decode error.
+
+**What a text request asks of a model is decided once, for every provider**, in `TextModelProfile` (Providers/): how
+much it may write and the reasoning effort sent. The vendor clients, `ContextBudget.resolve` and Knowledge extraction read
+it; none has a rule of its own. **What the provider's API reported within the last day comes first; the catalog fills in
+what it leaves out**, and an older report counts only where the catalog has nothing. The same order gives the price of an
+estimated cost (`ModelContextWindowStore.price`). A reported output limit is capped at 32,768 for a model the catalog does
+not know. A compatible listing that says a model thinks by default and takes a low effort, or quotes its price
+(OpenRouter), is kept as `ListedModelFacts`; the first sends `reasoning_effort: low`, as OpenAI's GPT-5 and later always
+get. Thinking counts against the output budget, so without this an OpenRouter model could spend all 8,192 tokens before
+answering. A router that quotes no price of its own stays unpriced, and OpenRouter's higher rates past a prompt size or at
+some hours are not applied. The facts are refreshed, at most once a day per model, on activation for the models in use
+(`ProviderModelMetadataService.modelsInUse`), in the pickers, before a chat run and before a meeting's Knowledge
+extraction. Summaries never carry an effort, and Anthropic and Gemini are sent none.
 
 **The single-pass budget is per model, in tokens** (`ContextBudget`, KurnProviders; its per-provider
 `resolve` lives beside `ModelContextWindowStore` in Providers/).
@@ -3179,15 +3234,16 @@ meetings with a scope chip instead of a "Choose sources" empty state. See
   (user decision, 2026-11-22):** a reply that cannot be trusted still rejects the
   whole pass — unknown fields/vocabularies outside an assertion, most assertions malformed (a repair recovers more),
   duplicate or unresolved refs, coverage outside the supplied segments, any fabricated/stitched/misattributed quote in a
-  well-formed assertion — but (since 2026-12-24) a malformed assertion among well-formed ones
+  well-formed assertion, on the first attempt — on the repair (user decision, 2026-12-26) a fact whose citation does
+  not hold is dropped and the proven ones are kept, unless none is — but (since 2026-12-24) a malformed assertion among well-formed ones
   (`KnowledgeExtractionShape.keepingWellFormedFacts`: a date in words, an unexpected key) and
   a well-formed, cited fact that only breaks a domain rule (predicate/kind/value
   mismatch, inferred where an explicit statement is required, unsupported
   authority status, invalid date) is dropped with its events and the rest of the
   pass is kept (`decodeReport` returns the counts; the service logs them). An omitted `aliases` reads as none. The
   prompt labels segments `s1…sN` per pass and the service maps them back to the
-  real IDs before validation; the extraction's output budget follows the model
-  catalog's output limit (32k cap; 64k on Anthropic), thinking included. On Anthropic the extraction is
+  real IDs before validation; the extraction's output budget follows the model's
+  output limit (`TextModelProfile`; 32k cap; 64k on Anthropic), thinking included. On Anthropic the extraction is
   streamed (`AnthropicProvider.chat` with `requiresCompleteJSON`, under `HTTPPolicy.streamingSummary`),
   because every non-streaming Messages call clamps `max_tokens` to
   `AnthropicTextRequest.nonStreamingMaxOutputTokens` (16,384, KurnProviders): the vendor rejects
@@ -3857,10 +3913,15 @@ reached it), up to three times on device; after that it is left for Retry.
 Another provider, meeting scope or reset, Knowledge turned off or the automatic
 grant withdrawn ends the batch with that reason, never by skipping every meeting.
 Pause takes effect after the meeting in progress; Cancel stops it (nothing is
-published). A batch that finishes out of sight posts one local notification with
+published). A finished batch
+names every meeting it left undone and "Try again only the ones not done" starts a new batch with just those
+(`retryNotDone`); one the queue finished on its own afterwards is counted as done (`settleFinishedLater`). A reply that
+breaks the extraction contract does not open the provider's circuit. A batch that finishes out of sight posts one local notification with
 counts only (`KnowledgeBatchAlert`, provisional authorization). A failed save
 stops the runner and offers only to clear the batch; meetings already compiled
 keep their Knowledge.
+While it runs, the section counts the time on the meeting being compiled and, once one was compiled, estimates the rest
+(KurnKnowledge's `KnowledgeBatchPace`: the average compiled meeting times those left; never stored).
 
 `KnowledgeSettingsViewModel` owns asynchronous presentation, request epochs,
 source/control checks and recoverable errors; stale/cancelled responses cannot
@@ -4815,6 +4876,7 @@ Knowledge uses the same grants: Settings → Knowledge lists on-device and every
 keyed cloud provider, and choosing a cloud provider without the automatic grant
 asks first (`knowledge.settings.cloud_message`). Extraction needs the automatic
 grant and Ask the on-request one.
+Live transcription by a cloud provider has a third audio permission of its own ("Live transcription").
 On-device model downloads keep their own per-model consent because none of
 the user's content is sent.
 
@@ -4832,6 +4894,7 @@ Settings is a **hub, not one long form**. `SettingsView` is a short list of
 `NavigationLink` rows grouped into Intelligence / Capture / Library / System,
 each pushing a focused screen in `Views/Settings/` (`ProvidersSettingsView`,
 `SummarySettingsView`, `SemanticSearchSettingsView`, `RecordingSettingsView`,
+`LiveTranscriptionSettingsView` (opened from a row above Transcription's modes),
 `TranscriptionSettingsView`, `TagsSettingsView`, `KnowledgeSettingsView` (the
 one Knowledge screen; the former `WikiSettingsView` merged into it),
 `StorageSettingsView`, `DiagnosticsSettingsView`, `AboutSettingsView`). Only
@@ -4862,7 +4925,7 @@ on-device model becoming unavailable.
 FluidAudio download machinery — which `ModelSet` is in flight, the per-feature
 consent dialogs, the engine choices deferred until a download succeeds, and the
 installed-model list. It is created in `KurnApp` and injected app-wide: the
-Transcription, Recording and Storage screens all read `isDownloading` and can
+Transcription, Live transcription and Storage screens all read `isDownloading` and can
 all start a download, and so can the diarization prompt on a meeting's
 transcript — two controllers would each track a download the other knew nothing
 about. Screens that can trigger one attach `.modelDownloadAlerts(_:settings:)`.
@@ -4937,7 +5000,9 @@ by their effect on the task, accessibility or a current product requirement.
   `textTertiary` (the prototype's lighter grey fails 3:1). `favorite` is the
   amber star. `Theme.accent` is kept only as the red both roles alias; add no
   new call site. Dark mode is pure black (`background`) with `#1C1C1E` groups
-  and opaque `#2C2C2E` fills; reading screens (summary, transcript, wiki,
+  and opaque `#2C2C2E` fills, and a sheet raises each one step (`#1C1C1E`, `#2C2C2E`, `#3A3A3C`) as iOS does
+  with its own colours; a sheet that opens at half height is `kurnHalfSheet()`, translucent there and opaque when
+  pulled up; reading screens (summary, transcript, wiki,
   documents) sit on `Theme.readingBackground` (system background), lists and
   settings on the grouped background. `Theme.Spacing`/`Theme.Radius` hold the
   spacing and radius tokens (card 18, sheet 26), `Theme.Corner` the same radii as shapes.

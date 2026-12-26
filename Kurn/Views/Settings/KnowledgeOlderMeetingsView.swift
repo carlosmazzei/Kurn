@@ -79,19 +79,17 @@ struct KnowledgeOlderMeetingsView: View {
             title: KnowledgeSettingsCopy.text("all_confirm"),
             message: costText + " " + KnowledgeSettingsCopy.text("all_detail"),
             primaryTitle: KnowledgeSettingsCopy.text("start"),
-            primaryAction: {
-                let candidates = allCandidates
-                management.startAllMissing(meetingIDs: candidates.map(\.id),
-                    titles: Dictionary(candidates.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first }))
-            },
+            primaryAction: { management.startAllMissing(meetingIDs: allCandidates.map(\.id)) },
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
         )
-        .task { management.resumeBatch() }
+        // Also when a compilation ends: a meeting the batch reported as failed may just have been finished by the queue.
+        .task(id: management.compilation.compilationProgress.isEmpty) { management.resumeBatch() }
     }
 
     private func form(_ controls: KnowledgeControls) -> some View {
         Form {
-            KnowledgeBackfillBatchSection(management: management)
+            KnowledgeBackfillBatchSection(management: management, titles: Dictionary(
+                allMeetings.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first }))
             if !isRunning { allMissingSection(controls) }
             Section {
                 Button { showingSources = true } label: { Label(KnowledgeSettingsCopy.text("choose"), systemImage: "checklist") }

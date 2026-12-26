@@ -140,6 +140,28 @@ struct KnowledgeExtractionTests {
         }
     }
 
+    @Test func onTheLastAttemptOnlyTheUnprovenFactIsDropped() throws {
+        for unproven in [
+            adding { $0["evidence"] = [["segmentIDs": ["s1"], "quote": "The migration was approved."]] },
+            adding { $0["evidence"] = [["segmentIDs": ["missing"], "quote": sources[0].text]] },
+            adding { $0["evidence"] = [["segmentIDs": ["s1"], "quote": sources[0].text], ["segmentIDs": ["s1"], "quote": "Invented."]] },
+            adding { $0["attributedToSegmentID"] = "s2" },
+            adding { $0["evidence"] = [] as [Any] }
+        ] {
+            let data = try JSONSerialization.data(withJSONObject: unproven)
+            let report = try KnowledgeExtraction.decodeReport(data, segments: sources, keepingVerifiedFacts: true)
+            #expect(report.extraction.assertions.map(\.ref) == ["a1"] && report.extraction.events.map(\.ref) == ["v1"])
+            #expect(report.discardedAssertions == 1 && report.discardedEvents == 1)
+            // What is kept passes the strict check the commit makes.
+            #expect(try KnowledgeExtraction.decode(JSONEncoder().encode(report.extraction), segments: sources).assertions.count == 1)
+        }
+        // With nothing proven, the reply is no result at all.
+        let invented = changingAssertion { $0["evidence"] = [["segmentIDs": ["s1"], "quote": "The migration was approved."]] }
+        #expect(throws: KnowledgeExtractionError.invalidEvidence) {
+            try KnowledgeExtraction.decodeReport(JSONSerialization.data(withJSONObject: invented), segments: sources, keepingVerifiedFacts: true)
+        }
+    }
+
     @Test func aReplyWithMostFactsMalformedIsRefusedSoARepairCanRecoverThem() throws {
         var root = adding { $0["modality"] = "certain" }
         let facts = try #require(root["assertions"] as? [[String: Any]])

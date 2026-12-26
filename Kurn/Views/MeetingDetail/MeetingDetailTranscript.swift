@@ -28,6 +28,7 @@ extension MeetingDetailView {
                     diarizationWarningBanner(warning)
                 }
                 pipelineWarningsBanner(for: recording)
+                liveTranscriptBanner(for: recording)
             }
             if transcribed.isEmpty {
                 transcriptEmptyPlaceholder
@@ -218,6 +219,26 @@ extension MeetingDetailView {
                 }
                 .inkProminent()
                 .disabled(downloads.isDownloading)
+            }
+        }
+    }
+
+    /// Says a transcript was made while recording, so its missing speakers read
+    /// as a first version rather than as a result, and offers the full run.
+    @ViewBuilder
+    func liveTranscriptBanner(for recording: Recording) -> some View {
+        if recording.transcript?.pipelineReport?.isLive == true, transcription?.isTranscribing(recording) != true {
+            NoticeBanner(message: NSLocalizedString(
+                "detail.transcript.live_banner",
+                comment: "Transcript made while recording, without speakers"
+            )) {
+                Button {
+                    pendingRetranscribe = recording
+                } label: {
+                    Text(NSLocalizedString("detail.retranscribe", comment: "Re-transcribe"))
+                        .font(Theme.footnoteEmphasized)
+                }
+                .inkSecondary()
             }
         }
     }

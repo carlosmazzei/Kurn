@@ -90,6 +90,10 @@ extension KnowledgeExtraction {
     /// invalid date, and events that are inconsistent or point at a discarded
     /// assertion. Use `decodeReport` to learn how many were dropped.
     ///
+    /// `keepingVerifiedFacts` (user decision, 2026-12-26) is for a reply nothing more can be asked of: a fact whose
+    /// citation does not hold is dropped like one that breaks a rule, and the proven ones stay. A reply with no proven
+    /// fact is still rejected, since an empty result would replace the Knowledge the meeting had.
+    ///
     /// `knownEntities` (G2) is the set of known entities offered to the pass, by ID with its kind: a `knownEntity`
     /// outside it is an unresolved reference and rejects the pass, while one of another kind is only dropped (the
     /// entity stays). Nil checks only that the value is an ID, as the commit does: the host checks the target in the
@@ -100,14 +104,14 @@ extension KnowledgeExtraction {
     }
 
     public static func decodeReport(_ data: Data, segments: [KnowledgeSourceSegment],
-                                    knownEntities: [UUID: KnowledgeEntityKind]? = nil) throws
+                                    knownEntities: [UUID: KnowledgeEntityKind]? = nil, keepingVerifiedFacts: Bool = false) throws
         -> (extraction: Self, discardedAssertions: Int, discardedEvents: Int) {
         guard data.count <= 2_000_000 else { throw KnowledgeExtractionError.responseTooLarge }
         do {
             let reply = KnowledgeExtractionShape.keepingWellFormedFacts(data)
             try KnowledgeExtractionShape.check(reply.data)
             let result = try JSONDecoder().decode(Self.self, from: reply.data)
-            let report = try result.resolvingKnownEntities(knownEntities).validated(segments: segments)
+            let report = try result.resolvingKnownEntities(knownEntities).validated(segments: segments, keepingVerifiedFacts: keepingVerifiedFacts)
             return (report.extraction, report.discardedAssertions + reply.assertions, report.discardedEvents + reply.events)
         } catch let error as KnowledgeExtractionError {
             throw error
@@ -116,7 +120,7 @@ extension KnowledgeExtraction {
         }
     }
 
-    private func validated(segments: [KnowledgeSourceSegment]) throws
+    private func validated(segments: [KnowledgeSourceSegment], keepingVerifiedFacts: Bool) throws
         -> (extraction: Self, discardedAssertions: Int, discardedEvents: Int) {
         guard version == 1 else { throw KnowledgeExtractionError.unsupportedVersion }
         let refs = entities.map(\.ref) + assertions.map(\.ref) + events.map(\.ref)
@@ -135,17 +139,16 @@ extension KnowledgeExtraction {
         }
         let validator = KnowledgeEvidenceValidator(segments: segments)
         var kept: [Assertion] = []
+        var hasUnverified = false
         for assertion in assertions {
             guard let subject = entitiesByID[assertion.subject],
                   assertion.object == nil || entitiesByID[assertion.object ?? ""] != nil else {
                 throw KnowledgeExtractionError.unknownReference
             }
-            let cited = Set(assertion.evidence.flatMap(\.segmentIDs))
-            guard !assertion.evidence.isEmpty, cited.isSubset(of: examined), cited.contains(assertion.attributedToSegmentID) else {
-                throw KnowledgeExtractionError.invalidEvidence
-            }
-            for evidence in assertion.evidence {
-                guard case .success = validator.validate(evidence.claim) else { throw KnowledgeExtractionError.invalidEvidence }
+            guard Self.isVerified(assertion, examined: examined, validator: validator) else {
+                guard keepingVerifiedFacts else { throw KnowledgeExtractionError.invalidEvidence }
+                hasUnverified = true
+                continue
             }
             let ruleHolds = assertion.predicate.violation(subjectKind: subject.kind,
                 objectKind: assertion.object.flatMap { entitiesByID[$0]?.kind }, value: assertion.value) == nil
@@ -154,6 +157,7 @@ extension KnowledgeExtraction {
                 && (try? Self.checkDates(from: assertion.validFrom, to: assertion.validTo)) != nil
             if ruleHolds { kept.append(assertion) }
         }
+        if hasUnverified, kept.isEmpty { throw KnowledgeExtractionError.invalidEvidence }
         let keptRefs = Set(kept.map(\.ref))
         var keptEvents: [Event] = []
         for event in events {
@@ -168,6 +172,13 @@ extension KnowledgeExtraction {
         let extraction = KnowledgeExtraction(version: version, entities: entities, assertions: kept,
                                              events: keptEvents, examinedSegmentIDs: examinedSegmentIDs)
         return (extraction, assertions.count - kept.count, events.count - keptEvents.count)
+    }
+
+    /// Every quote is in the segments it cites, which the pass examined, the speaker's among them.
+    private static func isVerified(_ assertion: Assertion, examined: Set<String>, validator: KnowledgeEvidenceValidator) -> Bool {
+        let cited = Set(assertion.evidence.flatMap(\.segmentIDs))
+        guard !assertion.evidence.isEmpty, cited.isSubset(of: examined), cited.contains(assertion.attributedToSegmentID) else { return false }
+        return assertion.evidence.allSatisfy { if case .success = validator.validate($0.claim) { true } else { false } }
     }
 
     /// Checks every `knownEntity` against what was offered and drops a hint whose kind differs.

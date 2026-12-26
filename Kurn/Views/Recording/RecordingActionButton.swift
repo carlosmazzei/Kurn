@@ -8,7 +8,8 @@ struct RecordingActionButton: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppSettings.self) private var settings
     @Environment(RecordingSessionController.self) private var session
-    @State private var saveError: AppError?
+    /// Shown by the screen: a dialog on this button would cover only the button.
+    @Binding var saveError: AppError?
 
     private var title: String {
         guard session.isActive else {
@@ -32,7 +33,6 @@ struct RecordingActionButton: View {
             .accessibilityHint(session.isActive
                 ? NSLocalizedString("recorder.mini.hint", comment: "Opens the full recorder") : "")
             .accessibilityIdentifier("meetings.record")
-            .errorAlert($saveError)
     }
 
     private func startRecording() {

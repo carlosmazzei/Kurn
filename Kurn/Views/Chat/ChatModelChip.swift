@@ -149,6 +149,7 @@ struct ChatModelSheet: View {
                     Text(NSLocalizedString("chat.reasoning.footer", comment: "What the level does"))
                 }
             }
+            .kurnHalfSheetPage()
             .navigationTitle(NSLocalizedString("chat.model.title", comment: "Model and reasoning"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -162,7 +163,7 @@ struct ChatModelSheet: View {
                 await picker.refresh(current: model)
             }
         }
-        .presentationDetents([.medium, .large])
+        .kurnHalfSheet()
     }
 
     private func choiceRow(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {

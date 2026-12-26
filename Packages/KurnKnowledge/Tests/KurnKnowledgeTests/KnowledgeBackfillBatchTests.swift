@@ -23,6 +23,21 @@ struct KnowledgeBackfillBatchTests {
         #expect(run.apply(.completed, for: ids[0], canContinue: true) == .finished)
     }
 
+    @Test func aMeetingFinishedLaterLeavesTheOnesToRetry() throws {
+        var run = try batch()
+        _ = run.apply(.completed, for: ids[0], canContinue: true)
+        _ = run.apply(.failed(code: "invalid_evidence"), for: ids[1], canContinue: true)
+        _ = run.apply(.failed(code: "invalid_evidence"), for: ids[2], canContinue: true)
+        run.settle(ids[1])
+        #expect(run.retryIDs.isEmpty && run.report.failures.count == 2, "A running batch is not settled")
+        _ = run.apply(.upToDate, for: ids[3], canContinue: true)
+        #expect(run.retryIDs == [ids[1], ids[2]])
+        run.settle(ids[1])
+        run.settle(ids[0])
+        #expect(run.retryIDs == [ids[2]] && run.report.doneCount == 2 && run.processed == 4)
+        #expect(try run.validated() == run)
+    }
+
     @Test func anInterruptedCloudRequestIsSentAgainOnceThenWaitsForRetry() throws {
         var run = try batch(cloud: true)
         #expect(run.apply(.deferred(code: "explicit_retry_required"), for: ids[0], canContinue: true) == .retry)

@@ -46,10 +46,14 @@ struct OperationBatchPresentationTests {
     }
 
     @Test func rowsCarryTheTitleAndTheReasonAndAreBounded() {
-        let titles = Dictionary(uniqueKeysWithValues: ids.enumerated().map { ($1, "Meeting \($0)") })
-        let failures = Array(repeating: OperationBatchReport.Result.failed(code: "offline"), count: 7)
-        let run = presentation([.done] + failures, titles: titles)
-        #expect(run.rows.count == OperationBatchPresentation.maximumFailureRows)
+        let limit = OperationBatchPresentation.maximumFailureRows
+        let many = (0..<limit + 3).map { _ in UUID() }
+        var report = OperationBatchReport(operation: KnowledgeSettingsCoordinator.operationName, planned: many)
+        report.record(.done, for: many[0])
+        for id in many.dropFirst() { report.record(.failed(code: "offline"), for: id) }
+        let run = OperationBatchPresentation(report: report, titles: Dictionary(uniqueKeysWithValues: many.enumerated().map { ($1, "Meeting \($0)") }),
+                                             operation: KnowledgeSettingsCoordinator.operationName)
+        #expect(run.rows.count == limit)
         #expect(run.rows.first?.title == "Meeting 1")
         #expect(run.rows.first?.reason.contains("offline") == true)
         #expect(run.hiddenRowCount == 2)

@@ -23,6 +23,7 @@ actor FluidAudioMultilingualStreamingManager: StreamingAsrManager {
     private let manager = StreamingNemotronMultilingualAsrManager()
     private let audioConverter = AudioConverter()
     private let chunkMs: Int
+    private let language: MeetingLanguage
 
     /// Resampled audio waiting to be drained by `processBufferedAudio()`.
     /// Buffered locally (instead of inside `manager`) so `appendAudio`,
@@ -36,7 +37,8 @@ actor FluidAudioMultilingualStreamingManager: StreamingAsrManager {
     private var cachedPartialText = ""
     private var externalCallback: (@Sendable (String) -> Void)?
 
-    init(chunkMs: Int = 2240) {
+    init(language: MeetingLanguage, chunkMs: Int = 2240) {
+        self.language = language
         self.chunkMs = chunkMs
     }
 
@@ -47,6 +49,8 @@ actor FluidAudioMultilingualStreamingManager: StreamingAsrManager {
             throw AppError.modelDownloadRequired(FluidAudioLiveModel.automatic.displayName)
         }
         try await manager.loadModels(from: FluidAudioAutomaticStreamingRuntime.multilingualDirectory(chunkMs: chunkMs))
+        // After loading, which puts the model back on its own guess.
+        await manager.setLanguage(language.localeIdentifier)
         await manager.setPartialCallback { [weak self] text in
             Task { await self?.handlePartial(text) }
         }
@@ -59,6 +63,7 @@ actor FluidAudioMultilingualStreamingManager: StreamingAsrManager {
             progressHandler: progressHandler
         )
         try await manager.loadModels(from: directory)
+        await manager.setLanguage(language.localeIdentifier)
         await manager.setPartialCallback { [weak self] text in
             Task { await self?.handlePartial(text) }
         }

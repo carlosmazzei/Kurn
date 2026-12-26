@@ -80,4 +80,12 @@ struct ModelPricingTests {
             model: "gpt-6.1-terra", usage: AgentUsage(inputTokens: 27_234, outputTokens: 5_716)))
         #expect(abs(cost - (27_234 * 1e-6 + 5_716 * 5e-6)) < 1e-9)
     }
+
+    @Test func theProvidersOwnPriceComesBeforeTheCatalogs() throws {
+        let usage = AgentUsage(inputTokens: 1_000, outputTokens: 100, cacheReadTokens: 400, cacheWriteTokens: 100)
+        let price = ModelPrice(input: 0.01, output: 0.1, cacheRead: 0.001)
+        let cost = try #require(ModelPricing.estimatedCostUSD(model: "gpt-4o", usage: usage, price: price))
+        #expect(abs(cost - (500 * 0.01 + 400 * 0.001 + 100 * 0.01 + 100 * 0.1)) < 1e-9)
+        #expect(ModelPricing.estimatedCostUSD(model: "unlisted", usage: usage, price: ModelPrice(input: 0, output: 0)) == 0)
+    }
 }

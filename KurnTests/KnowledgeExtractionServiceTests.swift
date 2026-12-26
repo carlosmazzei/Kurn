@@ -93,6 +93,40 @@ struct KnowledgeExtractionServiceTests {
         #expect(llm.chatCalls[0].messages == llm.chatCalls[1].messages)
     }
 
+    /// A project the transcript says is open, and one claim per quote.
+    private static func reply(ids: [String], quotes: [String]) throws -> String {
+        let assertions = quotes.enumerated().map { index, quote -> [String: Any] in
+            ["ref": "a\(index)", "subject": "e1", "predicate": "hasStatus", "value": ["type": "enum", "value": "open"],
+             "modality": "reported", "polarity": "positive", "claimKind": "internalStatusReport", "authorityStatus": "attributed",
+             "confidence": "high", "attributedToSegmentID": ids[0], "evidence": [["segmentIDs": [ids[0]], "quote": quote]]]
+        }
+        let data = try JSONSerialization.data(withJSONObject: ["version": 1,
+            "entities": [["ref": "e1", "kind": "project", "name": "Example project", "aliases": []] as [String: Any]],
+            "assertions": assertions, "events": [], "examinedSegmentIDs": ids] as [String: Any])
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    /// Asked once more for exact quotes; what is still unproven then is dropped, never the proven facts beside it.
+    @Test func aWrongQuoteIsAskedForAgainAndThenOnlyThatFactIsDropped() async throws {
+        let llm = ScriptedLLMProvider(chat: { call, _ in
+            try Self.reply(ids: Self.inputIDs(call), quotes: ["Example project is open.", "Words nobody said."])
+        })
+        let result = try await KnowledgeExtractionService().extract(segments: segments(), language: "en", context: context,
+            llm: llm, budget: budget, authorization: { Self.allowed() })
+        #expect(llm.chatCalls.count == 2)
+        #expect(llm.chatCalls[1].systemPrompt.contains("word for word"))
+        #expect(result.passes.flatMap(\.assertions).map(\.ref) == ["a0"] && result.discardedFacts == 1)
+    }
+
+    @Test func aReplyWithNoProvenFactStillFails() async {
+        let llm = ScriptedLLMProvider(chat: { call, _ in try Self.reply(ids: Self.inputIDs(call), quotes: ["Words nobody said."]) })
+        await #expect(throws: KnowledgeExtractionError.invalidEvidence) {
+            try await KnowledgeExtractionService().extract(segments: segments(), language: "en", context: context,
+                llm: llm, budget: budget, authorization: { Self.allowed() })
+        }
+        #expect(llm.chatCalls.count == 2)
+    }
+
     @Test func twoInvalidRepliesAbortWithoutAThirdAttempt() async {
         let llm = ScriptedLLMProvider(chat: { _, _ in "{}" })
         await #expect(throws: KnowledgeExtractionError.invalidSchema) {

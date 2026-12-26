@@ -77,14 +77,16 @@ private struct RecorderContent: View {
                             statusLine.padding(.top, 6)
                         }
                         waveform
-                            .padding(.top, 40)
+                            .padding(.top, showsLiveText ? 20 : 40)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 56)
+                    .padding(.top, showsLiveText ? 20 : 56)
+                    // The text takes all the height the controls leave.
                     liveTranscriptArea
-                        .padding(.top, 36)
+                        .padding(.top, 24)
                     routeMessage
-                    Spacer()
+                    Spacer(minLength: 20)
+                        .layoutPriority(-1)
                     controls
                 }
                 .padding(.horizontal, 24)
@@ -244,6 +246,8 @@ private struct RecorderContent: View {
         }
     }
 
+    private var showsLiveText: Bool { vm.isLiveTranscriptionRequested }
+
     // MARK: - Subviews
 
     @ViewBuilder
@@ -319,40 +323,35 @@ private struct RecorderContent: View {
     @ViewBuilder
     private var liveTranscriptArea: some View {
         if vm.isLiveTranscriptionRequested {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(NSLocalizedString("recorder.live_caption", comment: "Live transcript caption"))
-                    .font(Theme.caption2Emphasized)
-                    .tracking(1.5)
-                    .foregroundStyle(Theme.Stage.tertiary)
-                ScrollView {
-                    Text(liveTranscriptText)
-                        .font(Theme.subheadline)
-                        .foregroundStyle(liveTranscriptColor)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(maxHeight: 90)
-            }
-            .padding(14)
-            .background(Theme.Stage.fill, in: Theme.Corner.card)
+            LiveTranscriptBox(
+                caption: liveTranscriptCaption,
+                paragraphs: vm.liveParagraphs,
+                status: liveTranscriptStatus,
+                isWarning: vm.isLiveTranscriptionUnavailable
+            )
         }
     }
 
-    private var liveTranscriptText: String {
+    /// Names the provider while the audio is leaving the device.
+    private var liveTranscriptCaption: String {
+        guard let provider = vm.liveTranscriptionProviderName else {
+            return NSLocalizedString("recorder.live_caption", comment: "Live transcript caption")
+        }
+        return String(
+            format: NSLocalizedString("recorder.live_caption_cloud", comment: "Live transcript caption while audio is sent to a provider"),
+            provider
+        )
+    }
+
+    /// What the box says while it has no text, or once there will be no more.
+    private var liveTranscriptStatus: String? {
         if vm.isLiveTranscriptionUnavailable {
             return NSLocalizedString("recorder.live_unavailable", comment: "Live transcription unavailable")
         }
         if vm.isLiveTranscriptionLoading {
             return NSLocalizedString("recorder.live_loading", comment: "Preparing live transcription")
         }
-        if !vm.livePartialText.isEmpty {
-            return vm.livePartialText
-        }
-        return NSLocalizedString("recorder.live_listening", comment: "Listening…")
-    }
-
-    private var liveTranscriptColor: Color {
-        if vm.isLiveTranscriptionUnavailable { return Theme.warning }
-        return vm.livePartialText.isEmpty ? Theme.Stage.tertiary : Theme.Stage.primary
+        return vm.liveParagraphs.isEmpty ? NSLocalizedString("recorder.live_listening", comment: "Listening…") : nil
     }
 
     @ViewBuilder

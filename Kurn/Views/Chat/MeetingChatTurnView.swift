@@ -15,6 +15,8 @@ struct MeetingChatTurnView: View {
     var branch: ChatTurnBranchActions?
     /// The undo action of a document card, nil when its latest change cannot be undone.
     var undoAction: ((ChatDocumentArtifact) -> (() -> Void)?)?
+    /// Shows a document card's failure over the whole chat.
+    var onError: (AppError) -> Void = { _ in }
     /// Tool calls still being written, shown after the live reply's steps.
     var writingSteps: [AgentRunStep] = []
     /// The run's status, set on the reply that is streaming.
@@ -142,7 +144,7 @@ struct MeetingChatTurnView: View {
             ForEach(turn.artifacts) { reference in
                 if let artifact = ChatArtifactPresentation.latest(reference, in: artifacts), let artifactSession {
                     ChatArtifactCard(reference: reference, artifact: artifact, session: artifactSession,
-                                     undo: undoAction?(artifact))
+                                     undo: undoAction?(artifact), onError: onError)
                 }
             }
         }

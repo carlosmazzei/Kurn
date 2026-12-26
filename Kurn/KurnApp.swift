@@ -306,6 +306,7 @@ struct KurnApp: App {
             // Reviewed model capacities and prices published between releases; daily at most,
             // and only while a cloud provider is in use.
             Task { await composition.modelCatalog.refreshIfDue() }
+            Task { await ProviderModelMetadataService().refresh(ProviderModelMetadataService.modelsInUse(settings)) }
             // Reattach any orphaned recording (and end stuck Live
             // Activities) without waiting for the next cold launch. No-op
             // while a recorder session is live.

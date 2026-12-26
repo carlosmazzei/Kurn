@@ -51,6 +51,7 @@ final class RecordingSessionController {
         settings: AppSettings,
         makeViewModel: (@MainActor (Meeting, ModelContext) -> RecorderViewModel)? = nil,
         prepare: @escaping @MainActor (RecorderViewModel) async -> Void = { await $0.prepareToRecord() },
+        onLiveTranscript: @escaping LiveTranscriptHandler = { _, _ in },
         onActivityChanged: @escaping @MainActor (Bool) -> Void = { _ in }
     ) {
         self.onActivityChanged = onActivityChanged
@@ -59,7 +60,9 @@ final class RecordingSessionController {
             self.makeViewModel = makeViewModel
         } else {
             self.makeViewModel = { meeting, context in
-                RecordingSessionController.defaultViewModel(meeting: meeting, modelContext: context, settings: settings)
+                RecordingSessionController.defaultViewModel(
+                    meeting: meeting, modelContext: context, settings: settings, onLiveTranscript: onLiveTranscript
+                )
             }
         }
         self.prepare = prepare
@@ -178,7 +181,8 @@ final class RecordingSessionController {
     private static func defaultViewModel(
         meeting: Meeting,
         modelContext: ModelContext,
-        settings: AppSettings
+        settings: AppSettings,
+        onLiveTranscript: @escaping LiveTranscriptHandler
     ) -> RecorderViewModel {
         RecorderViewModel(
             meeting: meeting,
@@ -192,9 +196,11 @@ final class RecordingSessionController {
                 liveTranscriptionModelsConsented: settings.pipeline.selectedFluidAudioLiveModelsConsented,
                 largeTransferPolicy: settings.pipeline.largeTransferPolicy,
                 hideLiveActivityMeetingTitle: settings.capture.hideLiveActivityMeetingTitle,
-                liveTranscriptionModel: settings.pipeline.fluidAudioLiveModel
+                liveTranscriptionModel: settings.pipeline.fluidAudioLiveModel,
+                cloudLiveTranscription: settings.cloudLiveTranscription
             ),
-            onRecordingSaved: { [weak settings] in settings?.recordRecordingCompleted() }
+            onRecordingSaved: { [weak settings] in settings?.recordRecordingCompleted() },
+            onLiveTranscript: onLiveTranscript
         )
     }
 }

@@ -24,6 +24,9 @@ struct KnowledgeBackfillBatchTests {
         let provider: AIProvider
         let gate: Gate?
         var calls = 0
+        /// Quotes words nobody said while set, as a model that paraphrases does.
+        private var paraphrases = false
+        func setParaphrases(_ value: Bool) { paraphrases = value }
         init(_ provider: AIProvider, gate: Gate? = nil) { self.provider = provider; self.gate = gate }
         func summarize(systemPrompt: String, userPrompt: String) async throws -> SummaryResult { SummaryResult(sections: []) }
         func chat(systemPrompt: String, messages: [ChatMessage], options: TextGenerationOptions) async throws -> String {
@@ -34,7 +37,8 @@ struct KnowledgeBackfillBatchTests {
             let input = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
             let segments = try #require(input["segments"] as? [[String: Any]])
             let segment = try #require(segments.first)
-            let id = try #require(segment["id"] as? String), quote = try #require(segment["text"] as? String)
+            let id = try #require(segment["id"] as? String), spoken = try #require(segment["text"] as? String)
+            let quote = paraphrases ? "Words nobody said" : spoken
             let wire: [String: Any] = ["version": 1,
                 "entities": [["ref": "e1", "kind": "topic", "name": "Example topic", "aliases": []]],
                 "assertions": [["ref": "a1", "subject": "e1", "predicate": "hasStatus", "value": ["type": "enum", "value": "open"],
@@ -75,7 +79,6 @@ struct KnowledgeBackfillBatchTests {
         let compiler: KnowledgeCompilationCoordinator
         let provider: Provider
         var ids: [UUID] { meetings.map(\.id) }
-        var titles: [UUID: String] { Dictionary(uniqueKeysWithValues: meetings.map { ($0.id, $0.title) }) }
 
         func coordinator(storage: KnowledgeBackfillBatchStorage? = nil, alerts: Alerts? = nil) -> KnowledgeSettingsCoordinator {
             KnowledgeSettingsCoordinator(compilation: compiler, storage: storage, alerts: alerts)
@@ -133,7 +136,7 @@ struct KnowledgeBackfillBatchTests {
     @Test func aBatchStartedOutOfSightIsStoredAndANewProcessFinishesIt() async throws {
         let f = try fixture(foreground: false)
         let first = f.coordinator()
-        first.startAllMissing(meetingIDs: f.ids, titles: f.titles)
+        first.startAllMissing(meetingIDs: f.ids)
         await first.waitUntilIdle()
         // Nothing may run while the app is in the background without a window: the batch waits, saved.
         #expect(await f.provider.calls == 0)
@@ -158,7 +161,7 @@ struct KnowledgeBackfillBatchTests {
         let coordinator = f.coordinator(alerts: alerts)
         let runner = KnowledgeBackgroundWorkRunner(queue: f.queue, backfill: coordinator)
         #expect(await runner.backgroundDemand() == .none)
-        coordinator.startAllMissing(meetingIDs: f.ids, titles: f.titles)
+        coordinator.startAllMissing(meetingIDs: f.ids)
         await coordinator.waitUntilIdle()
         #expect(alerts.prepared == 1)
         #expect(await runner.backgroundDemand() == .network)
@@ -176,7 +179,7 @@ struct KnowledgeBackfillBatchTests {
         let gate = Gate()
         let f = try fixture(meetings: 1, cloud: true, gate: gate)
         let coordinator = f.coordinator()
-        coordinator.startAllMissing(meetingIDs: f.ids, titles: f.titles)
+        coordinator.startAllMissing(meetingIDs: f.ids)
         try await wait(gate)
         // The app leaves while the request is out: the meeting is cut short and the batch waits.
         f.queue.setForeground(false)
@@ -195,7 +198,7 @@ struct KnowledgeBackfillBatchTests {
         let f = try fixture()
         #expect(await f.compiler.compile(meetingID: f.ids[0], trigger: .explicit) == .completed)
         let coordinator = f.coordinator()
-        coordinator.startAllMissing(meetingIDs: f.ids, titles: f.titles)
+        coordinator.startAllMissing(meetingIDs: f.ids)
         await coordinator.waitUntilIdle()
         #expect(await f.provider.calls == 2)
         let report = try #require(coordinator.report)
@@ -208,14 +211,14 @@ struct KnowledgeBackfillBatchTests {
         let flaky = FlakyStorage()
         flaky.setFailing(true)
         let coordinator = f.coordinator(storage: flaky.storage(f.queue.storeHost))
-        coordinator.startAllMissing(meetingIDs: f.ids, titles: f.titles)
+        coordinator.startAllMissing(meetingIDs: f.ids)
         await coordinator.waitUntilIdle()
         #expect(coordinator.batchStorageFailed && coordinator.batch == nil)
         #expect(await f.provider.calls == 0)
         #expect(KnowledgeBackfillBatchStatus(batch: nil, storageFailed: true)?.state == .unreadable)
         // Saving works again: the batch starts, and a failure after the first meeting leaves it resumable.
         flaky.setFailing(false)
-        coordinator.startAllMissing(meetingIDs: f.ids, titles: f.titles)
+        coordinator.startAllMissing(meetingIDs: f.ids)
         await coordinator.waitUntilIdle()
         #expect(coordinator.batch?.phase == .finished && !coordinator.batchStorageFailed)
     }
@@ -224,12 +227,14 @@ struct KnowledgeBackfillBatchTests {
         let gate = Gate()
         let f = try fixture(gate: gate)
         let coordinator = f.coordinator()
-        coordinator.startAllMissing(meetingIDs: f.ids, titles: f.titles)
+        coordinator.startAllMissing(meetingIDs: f.ids)
         try await wait(gate)
+        #expect(coordinator.pace.meetingStartedAt != nil)
         coordinator.pauseBatch()
         #expect(coordinator.batch?.phase == .paused)
         await gate.release()
         await coordinator.waitUntilIdle()
+        #expect(coordinator.pace.meetingStartedAt == nil)
         let paused = try #require(try await stored(f))
         #expect(paused.phase == .paused && paused.report.doneCount == 1 && paused.next == nil)
         #expect(KnowledgeBackfillBatchStatus(batch: paused, storageFailed: false)?.actions == [.resume, .cancel])
@@ -247,12 +252,44 @@ struct KnowledgeBackfillBatchTests {
         let f = try fixture()
         let coordinator = f.coordinator()
         var controls = try #require(f.settings.knowledgeControls)
-        coordinator.startAllMissing(meetingIDs: f.ids, titles: f.titles)
+        coordinator.startAllMissing(meetingIDs: f.ids)
         controls.excludedMeetingIDs = [f.ids[1]]
         try f.settings.saveKnowledgeControls(controls)
         await coordinator.waitUntilIdle()
         #expect(coordinator.failed)
         #expect(coordinator.report?.stop == .failure(code: "backfill_changed_or_unavailable"))
+    }
+
+    @Test func onlyTheMeetingsLeftUndoneAreTriedAgain() async throws {
+        let f = try fixture()
+        #expect(await f.compiler.compile(meetingID: f.ids[0], trigger: .explicit) == .completed)
+        await f.provider.setParaphrases(true)
+        let coordinator = f.coordinator()
+        coordinator.startAllMissing(meetingIDs: f.ids)
+        await coordinator.waitUntilIdle()
+        #expect(coordinator.batch?.retryIDs == [f.ids[1]])
+        #expect(KnowledgeBackfillBatchStatus(batch: coordinator.batch, storageFailed: false)?.actions == [.retry, .dismiss])
+
+        await f.provider.setParaphrases(false)
+        coordinator.retryNotDone()
+        await coordinator.waitUntilIdle()
+        #expect(coordinator.batch?.meetingIDs == [f.ids[1]] && coordinator.batch?.retryIDs.isEmpty == true)
+        #expect(try await stored(f) == coordinator.batch)
+    }
+
+    @Test func aFailedMeetingFinishedAfterTheBatchNoLongerReadsAsFailed() async throws {
+        let f = try fixture(meetings: 1)
+        await f.provider.setParaphrases(true)
+        let coordinator = f.coordinator()
+        coordinator.startAllMissing(meetingIDs: f.ids)
+        await coordinator.waitUntilIdle()
+        #expect(coordinator.batch?.retryIDs == f.ids)
+        await f.provider.setParaphrases(false)
+        #expect(await f.compiler.compile(meetingID: f.ids[0], trigger: .explicit) == .completed)
+        coordinator.resumeBatch()
+        await coordinator.waitUntilIdle()
+        #expect(coordinator.batch?.retryIDs.isEmpty == true && coordinator.report?.doneCount == 1)
+        #expect(try await stored(f)?.report.failures.isEmpty == true)
     }
 }
 }

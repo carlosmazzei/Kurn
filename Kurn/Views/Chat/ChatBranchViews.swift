@@ -98,6 +98,7 @@ struct ChatBranchTreeView: View {
                 .accessibilityAddTraits(node.isShown ? .isSelected : [])
                 .accessibilityIdentifier("chat.branch.tree.node")
             }
+            .kurnHalfSheetPage()
             .navigationTitle(NSLocalizedString("chat.branch.tree", comment: "Every branch of the conversation"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -106,6 +107,6 @@ struct ChatBranchTreeView: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .kurnHalfSheet()
     }
 }

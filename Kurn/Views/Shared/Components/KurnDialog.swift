@@ -3,7 +3,8 @@
 //  Kurn
 //
 //  The app's confirmation dialog. When to use it rather than a sheet is
-//  "Modal weight" in `Theme.swift`.
+//  "Modal weight" in `Theme.swift`. It covers only the view it is attached to,
+//  so it goes on the screen, never on a row, a card or a button.
 //
 
 import SwiftUI

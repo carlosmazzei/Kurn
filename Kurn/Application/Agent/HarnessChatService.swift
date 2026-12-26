@@ -166,9 +166,12 @@ struct HarnessChatService {
         let plannedLimits: AgentLimits
         if let limits { plannedLimits = limits }
         else { plannedLimits = AgentBudgetPlanner.limits(for: reader.workload) }
-        // The run's cost comes from the app's price table; a model it cannot price stays unknown.
+        // The provider's quote, else the catalog's; a model neither prices stays unknown.
+        let price = contextWindows.price(for: provider, model: modelIdentifier)
         let harness = NativeHarness(model: model, limits: plannedLimits,
-                                    costEstimator: { ModelPricing.estimatedCostUSD(model: modelIdentifier, usage: $0) },
+                                    costEstimator: { usage in
+                                        price.flatMap { ModelPricing.estimatedCostUSD(model: modelIdentifier, usage: usage, price: $0) }
+                                    },
                                     contextPolicy: AgentContextPolicy(contextWindow: resolution.contextWindowTokens,
                                                                       summaryPrompts: ChatCompactionPrompts.profile,
                                                                       maxOutputTokens: resolution.maxOutputTokens),

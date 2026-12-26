@@ -10,7 +10,7 @@ enum FluidAudioAutomaticStreamingRuntime {
         case multilingual
     }
 
-    typealias Factory = @Sendable (Backend) async throws -> any StreamingAsrManager
+    typealias Factory = @Sendable (Backend, MeetingLanguage) async throws -> any StreamingAsrManager
 
     static func backend(for language: MeetingLanguage) -> Backend {
         language.usesEnglishOnlyStreamingModel ? .english : .multilingual
@@ -30,8 +30,16 @@ enum FluidAudioAutomaticStreamingRuntime {
     }
 
     static var multilingualBaseFiles: [String] {
-        [ModelNames.NemotronMultilingualStreaming.encoderFile,
-         ModelNames.NemotronMultilingualStreaming.metadata, ModelNames.NemotronMultilingualStreaming.tokenizer]
+        [ModelNames.NemotronMultilingualStreaming.metadata, ModelNames.NemotronMultilingualStreaming.tokenizer]
+    }
+
+    /// The encoder FluidAudio loads: since 0.18.7 the 560/1120/2240 ms downloads bring `encoder_v2.mlmodelc`
+    /// instead of `encoder.mlmodelc`, which only caches from earlier versions have. The loader takes v2
+    /// whenever its bundle is present, so a present but incomplete v2 needs repair even beside the old one.
+    static func multilingualEncoderFile(in directory: URL, fileExists: (String) -> Bool) -> String {
+        let encoderV2 = ModelNames.NemotronMultilingualStreaming.encoderV2File
+        return fileExists(directory.appendingPathComponent(encoderV2).path)
+            ? encoderV2 : ModelNames.NemotronMultilingualStreaming.encoderFile
     }
 
     static var multilingualOptionalModels: [String] {
@@ -47,8 +55,9 @@ enum FluidAudioAutomaticStreamingRuntime {
     ) -> Bool {
         let directory = multilingualDirectory(chunkMs: chunkMs)
         let present = multilingualOptionalModels.filter { fileExists(directory.appendingPathComponent($0).path) }
+        let encoder = multilingualEncoderFile(in: directory, fileExists: fileExists)
         guard FluidAudioRuntimePolicy.missingFiles(
-            multilingualBaseFiles + present, in: directory, enumerate: enumerate, fileExists: fileExists
+            multilingualBaseFiles + [encoder] + present, in: directory, enumerate: enumerate, fileExists: fileExists
         ).isEmpty else { return false }
         let barePair = present.contains(ModelNames.NemotronMultilingualStreaming.decoderFile)
             && present.contains(ModelNames.NemotronMultilingualStreaming.jointFile)
@@ -82,7 +91,7 @@ enum FluidAudioAutomaticStreamingRuntime {
         guard isInstalled() else {
             throw AppError.modelDownloadRequired(FluidAudioLiveModel.automatic.displayName)
         }
-        return try await factory(backend(for: language))
+        return try await factory(backend(for: language), language)
     }
 }
 #endif

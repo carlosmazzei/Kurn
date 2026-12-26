@@ -11,8 +11,8 @@ final class KnowledgeSettingsCoordinator {
     let compilation: KnowledgeCompilationCoordinator
     /// The stored batch, running, paused or finished; nil before any batch or once dismissed.
     var batch: KnowledgeBackfillBatch?
-    /// Titles of the batch's meetings, for the screen only: never stored or logged. A relaunched batch looks them up again.
-    var reportTitles: [UUID: String] = [:]
+    /// How long the batch spends on its meetings, for the time shown while it runs.
+    var pace = KnowledgeBatchPace()
     /// The batch could not be read or saved: it is not advanced, and the person can cancel it.
     var batchStorageFailed = false
 
@@ -49,6 +49,8 @@ final class KnowledgeSettingsCoordinator {
         guard let provider = settings.knowledgeProvider else { return false }
         return settings.allowsCloud(provider, for: .automatic) && ProviderFactory.liveUsability(provider)
     }
+
+    var canRetry: Bool { settings.knowledgeEnabled && settings.knowledgeControls?.isPaused == false && canCompile }
 
     func preview(meetingIDs: Set<UUID>, rebuild: Bool) async throws -> KnowledgeBackfillPlan {
         guard settings.knowledgeEnabled, let controls = settings.knowledgeControls, let provider = settings.knowledgeProvider,

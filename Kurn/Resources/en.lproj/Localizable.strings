@@ -88,9 +88,9 @@
 "settings.fluid_audio.batch_recommended" = "%d (recommended)";
 "settings.fluid_audio.segmentation_batch_footer" = "Smaller batches reduce peak memory use for Pyannote segmentation. The default is 32; 8 is recommended to reduce memory use.";
 "settings.fluid_audio.nemotron_diarization_footer" = "Nemotron 3 supports up to 8 speakers and detects the count automatically. It has no compatible voiceprints. Review speaker names after reprocessing: numbered labels do not confirm voice identity.";
-"settings.fluid_audio.live_model" = "Live Preview Model";
+"settings.fluid_audio.live_model" = "Live Model";
 "settings.fluid_audio.live_automatic" = "Automatic (%@)";
-"settings.fluid_audio.live_model_footer" = "This model is only for the live preview while recording. Its selection and download are separate from the final transcription model in Transcription settings.";
+"settings.fluid_audio.live_model_footer" = "This model is only for transcribing while you record. Its selection and download are separate from the model that transcribes finished recordings.";
 "settings.fluid_audio.download_selected" = "Download selected model";
 "settings.fluid_audio.download_message" = "Download %@ (approximately %@) to use it on this device? This is a one-time model download. Audio stays on your device.";
 "ack.fluid_audio_model_licenses" = "FluidAudio Model Licenses";
@@ -259,6 +259,7 @@
 "recorder.permission.title" = "Kurn needs the microphone";
 "recorder.permission.message" = "Allow microphone access in Settings, then return and tap Try again.";
 "recorder.live_listening" = "Listening…";
+"recorder.live_latest" = "Go to the latest text";
 "recorder.live_loading" = "Preparing live transcription…";
 "recorder.live_unavailable" = "Live transcription unavailable.";
 "recorder.connecting" = "Connecting…";
@@ -512,6 +513,7 @@
 "detail.transcript.corrupted.subtitle" = "The saved transcript appears damaged. Re-transcribing this recording will replace it.";
 "detail.transcript.corrupted_banner" = "This recording's transcript appears damaged and could not be loaded.";
 "detail.transcript.warnings_banner" = "Completed with warnings in: %@";
+"detail.transcript.live_banner" = "Live transcript, made while recording. Speakers are not separated. Re-transcribe for a more complete result.";
 "detail.summary.empty.title" = "No summary yet";
 "detail.section" = "Section";
 "tab.recordings" = "Audio";
@@ -588,7 +590,6 @@
 "settings.summary" = "Summary";
 "settings.recording" = "Recording";
 "settings.recording_section_capture" = "Capture";
-"settings.recording_section_live_transcription" = "Live Transcription";
 "settings.recording_section_playback" = "Playback";
 "settings.recording_section_privacy" = "Privacy";
 "settings.model" = "Model";
@@ -700,8 +701,14 @@
 "settings.storage.enhanced_audio_delete" = "Delete Enhanced Audio";
 "settings.storage.enhanced_audio_message" = "Delete all generated enhanced audio copies? The original recordings will be kept.";
 "settings.on_device_auto_language" = "Detect Language On-Device (Auto)";
-"settings.live_transcription" = "Live Transcription Preview";
-"settings.live_transcription_footer" = "An on-device live preview of the transcript while you record. It never replaces the final transcript, which is generated after the recording finishes.";
+"settings.live_transcription" = "Live Transcription";
+"settings.live_transcription_footer" = "Shows the transcript while you record and saves it as the first transcript when you stop. Speakers are not separated, and it is saved only if the whole recording was heard. Re-transcribe at any time for a more complete result.";
+"settings.live_cloud.option" = "%@ (cloud)";
+"settings.live_cloud.title" = "Send Audio While Recording?";
+"settings.live_cloud.allow" = "Allow";
+"settings.live_cloud.message" = "While you record, the audio is sent to %1$@ (%2$@) as it is spoken, for every recording until you change this. It uses about %3$ld MB per hour, follows your network policy for large transfers, and is billed by the provider.";
+"settings.live_cloud.footer" = "Audio is sent to %@ while you record, and billed by it. If the connection drops, the recording continues and the missed audio is sent when it returns.";
+"settings.live_cloud.needs_key" = "To transcribe live in the cloud, add an %@ key in AI Providers.";
 "settings.model_download.title" = "One-Time Model Download";
 "settings.model_download.message" = "This feature downloads an on-device model from FluidAudio on Hugging Face. Depending on the feature, the one-time download can be up to about 1 GB and is cached afterward.";
 "settings.model_download.allow" = "Allow and Download";
@@ -1720,12 +1727,15 @@
 "knowledge.settings.all_confirm" = "Process every meeting missing Knowledge?";
 "knowledge.settings.batch_running" = "Processing: %1$d of %2$d meetings";
 "knowledge.settings.batch_paused" = "Paused at %1$d of %2$d meetings";
+"knowledge.settings.batch_elapsed" = "This meeting: %@";
+"knowledge.settings.batch_remaining" = "about %@ left";
 "knowledge.settings.batch_finished" = "Batch finished";
 "knowledge.settings.batch_unreadable" = "The batch could not be read or saved. Clear it and start again; meetings already processed keep their Knowledge.";
 "knowledge.settings.batch_waiting" = "You can leave Kurn: the batch continues in the background when iOS allows, and where it stopped when you return.";
 "knowledge.settings.batch_pause" = "Pause after this meeting";
 "knowledge.settings.batch_resume" = "Continue";
 "knowledge.settings.batch_cancel" = "Cancel batch";
+"knowledge.settings.batch_retry" = "Try again only the ones not done (%d)";
 "knowledge.settings.batch_dismiss" = "Clear result";
 "knowledge.backfill.alert.title" = "Knowledge updated";
 "knowledge.backfill.alert.body" = "%d meetings are up to date.";
@@ -1742,7 +1752,7 @@
 
 /* Privacy and cloud settings */
 "privacy.cloud.title" = "Privacy & Cloud";
-"privacy.cloud.rule" = "Content leaves this device only for a provider you allowed. On request: only when you ask (summaries, Ask, documents). Automatic: on every recording (automatic titles, Knowledge, correction). Audio upload: cloud transcription, with its own permission.";
+"privacy.cloud.rule" = "Content leaves this device only for a provider you allowed. On request: only when you ask (summaries, Ask, documents). Automatic: on every recording (automatic titles, Knowledge, correction). Audio upload: cloud and live transcription, each with its own permission.";
 "privacy.cloud.none" = "No cloud provider is allowed. Everything stays on this device.";
 "privacy.cloud.other" = "Other sharing";
 "privacy.cloud.downloads" = "On-device model downloads only fetch model files; none of your content is sent. Manage them in Storage.";
@@ -1755,9 +1765,10 @@
 "privacy.cloud.revoke_title" = "Stop automatic sending?";
 "privacy.cloud.revoke_text_title" = "Stop automatic text sending?";
 "privacy.cloud.revoke_automatic" = "Stop automatic sending";
-"privacy.cloud.revoke_detail" = "Cloud transcription, automatic titles, Knowledge, and correction stop sending to this provider and are turned off for it. Asking for a summary or an Ask answer still works.";
+"privacy.cloud.revoke_detail" = "Cloud and live transcription, automatic titles, Knowledge, and correction stop sending to this provider and are turned off for it. Asking for a summary or an Ask answer still works.";
 "privacy.cloud.revoke_text_detail" = "Automatic titles, Knowledge, and correction are turned off for this provider. Audio upload for cloud transcription is not changed; turn it off separately. Asking for a summary or an Ask answer still works.";
 "privacy.cloud.feature.transcription" = "Cloud transcription";
+"privacy.cloud.feature.live" = "Live transcription";
 "privacy.cloud.feature.title" = "Automatic titles";
 "privacy.cloud.feature.correction" = "Transcript correction";
 "privacy.cloud.feature.knowledge" = "Knowledge";
@@ -2009,6 +2020,7 @@
 "recorder.mini.recording_elapsed" = "Recording · %@";
 "recorder.mini.paused_elapsed" = "Paused · %@";
 "recorder.live_caption" = "Live";
+"recorder.live_caption_cloud" = "Live · audio sent to %@";
 "recorder.permission.open_settings" = "Open Settings";
 "recorder.saved_announcement" = "Recording saved";
 "attach.attach" = "Attach";
