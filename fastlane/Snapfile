@@ -42,6 +42,12 @@ clear_previous_screenshots(true)
 override_status_bar(true)
 concurrent_simulators(false)
 
+# snapshot's default is a folder under /var, which macOS links to /private/var.
+# Xcode 27 then refuses to extract onnxruntime's XCFrameworks ("symlink
+# 'Resources' points to ... which is outside ..."), so nothing builds and every
+# retry fails the same way. Any folder that is not behind a link works.
+derived_data_path(File.expand_path("~/Library/Developer/Xcode/DerivedData/KurnScreenshots"))
+
 # `concurrent_simulators` is about devices; without the flag below xcodebuild
 # still runs the tests on clones of the one simulator, and a 3-core CI runner
 # cannot boot them in time ("Failed to prepare device 'Clone 2 of ...'"), which
