@@ -25,6 +25,9 @@ extension AgentTurnResponse {
 
 enum AgentResponseAudit {
     /// This is audit data, not tool execution. Successful recovery keeps it out of retry context.
+    /// Never inlined: Xcode 27.2's optimizer crashes splitting the caller (`NativeHarness.wrapUp`), which only
+    /// shows in Release builds, so an archive fails while the Debug tests pass.
+    @inline(never)
     static func appendBlocked(_ response: AgentTurnResponse, state: inout AgentRunState,
                               events: AsyncThrowingStream<AgentEvent, Error>.Continuation,
                               trace: AgentTraceEmitter, toContext: Bool,
