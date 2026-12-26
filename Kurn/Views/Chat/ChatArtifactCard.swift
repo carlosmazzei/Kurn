@@ -46,6 +46,7 @@ struct ChatArtifactCard: View {
                                                          localize: { NSLocalizedString($0, comment: "Artifact version") }))
                         .font(Theme.caption)
                     MarkdownText(ChatArtifactPresentation.preview(artifact))
+                        .environment(\.markdownStyle, .compact)
                         .font(Theme.subheadline)
                         .lineLimit(4)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -63,8 +64,8 @@ struct ChatArtifactCard: View {
                 ScrollView {
                     MarkdownText(artifact.markdown)
                         .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(20)
+                        .kurnReadingColumn()
+                        .padding(Theme.Spacing.screen)
                 }
                 .navigationTitle(artifact.title)
                 .navigationBarTitleDisplayMode(.inline)

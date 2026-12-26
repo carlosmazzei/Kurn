@@ -22,8 +22,6 @@ struct MeetingChatTurnView: View {
     /// The run's status, set on the reply that is streaming.
     var live: ChatLiveStatus?
 
-    @ScaledMetric(relativeTo: .body) private var lineSpacing = Theme.Reading.lineSpacing
-
     var body: some View {
         switch turn.role {
         case .user:
@@ -91,10 +89,7 @@ struct MeetingChatTurnView: View {
                     .kurnAnimation(Theme.Motion.quick, value: isStreaming)
                     // The answer is the page itself, with no bubble: only the
                     // question is boxed.
-                    .lineSpacing(lineSpacing)
-                    .environment(\.markdownStyle, .reading)
-                    .frame(maxWidth: Theme.Reading.maxWidth, alignment: .leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .kurnReadingColumn(alignment: .leading)
                     .padding(.vertical, Theme.Spacing.xs)
                 }
                 agentFooter

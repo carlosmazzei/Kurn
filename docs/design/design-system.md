@@ -23,7 +23,6 @@ behind it.
 | A state | `success`, `warning`, `info`; `wash(_:)` for a surface tinted with the state's own colour |
 | The recorder and the camera, dark in both appearances | `Theme.Stage` |
 | Type | the `Theme` fonts (`display` … `caption2`, `…Emphasized`, `…Monospaced`); each follows Dynamic Type |
-| Long generated text to be read (summary, document, chat answer) | `markdownStyle` `.reading` in the environment, with `Theme.Reading` |
 | Corners | `Corner.small` wells and code, `.control` boxes inside something, `.card` cards and bubbles, `.sheet` floating surfaces |
 | Spacing | `Spacing.xs s m l xl` (4 8 12 16 20); `.screen` page margin, `.card` card padding, `.row` row inset |
 | Motion | `Motion.quick` in place, `.standard` layout, `.surface` arriving or leaving, through `kurnAnimation`; `Motion.scroll(reduceMotion:)` for a scroll |
@@ -38,6 +37,7 @@ touch the layout they belong to.
 
 | Need | Take |
 | --- | --- |
+| Generated text to be read (summary, document, answer, note) | `MarkdownText` inside `kurnReadingColumn()`; plain paragraphs take the column alone. Reading is the default style: only a preview in a card or box sets `markdownStyle` to `.compact` |
 | A box on a page | `kurnCard()` |
 | A list of rows on a page | `kurnGroup()` with `RowSeparator` between rows |
 | A box inside a card | `kurnInset()` |

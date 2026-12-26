@@ -22,6 +22,7 @@ struct DesignSystemGallery: View {
                     surfaces
                     rows
                     controls
+                    reading
                 }
                 .padding(.horizontal, Theme.Spacing.screen)
                 .padding(.vertical, Theme.Spacing.l)
@@ -94,6 +95,23 @@ struct DesignSystemGallery: View {
         }
         .kurnGroup()
     }
+
+    @ViewBuilder
+    private var reading: some View {
+        SectionLabel("Reading")
+        MarkdownText(Self.markdownSample).kurnReadingColumn()
+        MarkdownText(Self.markdownSample)
+            .environment(\.markdownStyle, .compact)
+            .kurnCard()
+    }
+
+    private static let markdownSample = """
+    ## Heading
+    A paragraph with **strong** words, read like an article.
+    - A point that wraps under its own text when it is long enough
+      - A detail
+    - [ ] A task
+    """
 
     @ViewBuilder
     private var controls: some View {

@@ -32,6 +32,7 @@ struct ChatChangeConfirmationSheet: View {
                             .font(Theme.subheadline)
                     }
                     MarkdownText(request.markdown)
+                        .environment(\.markdownStyle, .compact)
                         .font(Theme.subheadline)
                         .kurnInset(fill: Theme.surface)
                         .accessibilityIdentifier("chat.confirm.replace.preview")

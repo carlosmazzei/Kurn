@@ -16,8 +16,6 @@ struct SummaryView: View {
     /// added) doesn't need to pass anything.
     var onShowPhoto: ((TimeInterval) -> Void)?
 
-    @ScaledMetric(relativeTo: .body) private var lineSpacing = Theme.Reading.lineSpacing
-
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Reading.sectionSpacing) {
             ForEach(Array(summary.sections.enumerated()), id: \.offset) { _, section in
@@ -41,18 +39,16 @@ struct SummaryView: View {
             .font(Theme.footnote)
             .foregroundStyle(Theme.textSecondary)
         }
-        .lineSpacing(lineSpacing)
-        .frame(maxWidth: Theme.Reading.maxWidth, alignment: .leading)
-        .frame(maxWidth: .infinity)
-        .environment(\.markdownStyle, .reading)
+        .kurnReadingColumn()
     }
 
     @ViewBuilder
     private func sectionBlock(_ section: SummarySection) -> some View {
         VStack(alignment: .leading, spacing: Theme.Reading.itemSpacing) {
             if !section.title.isEmpty {
+                // A section is a `## ` heading of the summary's Markdown.
                 markdownInlineText(section.title)
-                    .font(Theme.title)
+                    .font(MarkdownPresentation.headingFont(level: 2))
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, Theme.Spacing.xs)
             }

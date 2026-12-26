@@ -10,21 +10,21 @@
 import Foundation
 import SwiftUI
 
-/// `compact` fits text inside a chat bubble or card; `reading` is for a page
-/// whose whole purpose is the text.
+/// Markdown reads as a page (`reading`) wherever it is shown; a preview inside
+/// a card or box asks for `compact`.
 enum MarkdownStyle {
-    case compact
     case reading
+    case compact
 }
 
 extension EnvironmentValues {
-    @Entry var markdownStyle = MarkdownStyle.compact
+    @Entry var markdownStyle = MarkdownStyle.reading
 }
 
 enum MarkdownPresentation {
     /// In the reading style levels 1 to 3 are larger than the body text under
     /// them, and no deeper level is smaller.
-    static func headingFont(level: Int, style: MarkdownStyle = .compact) -> Font {
+    static func headingFont(level: Int, style: MarkdownStyle = .reading) -> Font {
         if style == .reading {
             switch level {
             case 1: return Theme.display

@@ -95,7 +95,7 @@ struct KnowledgeEntityPageView: View {
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(Array(narrative.paragraphs.enumerated()), id: \.offset) { _, paragraph in
-                    Text(verbatim: paragraph.text).font(Theme.body)
+                    Text(verbatim: paragraph.text).font(Theme.body).kurnReadingColumn(alignment: .leading)
                     let cited = page.entries(citedBy: paragraph)
                     DisclosureGroup {
                         VStack(alignment: .leading, spacing: 10) {

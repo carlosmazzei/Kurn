@@ -29,11 +29,9 @@ struct DocumentDetailView: View {
                 ReadAloudControl(item: readAloudItem, ghost: true)
 
                 MarkdownText(document.bodyMarkdown)
-                    .environment(\.markdownStyle, .reading)
                     .textSelection(.enabled)
             }
-            .frame(maxWidth: Theme.Reading.maxWidth, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            .kurnReadingColumn()
             .padding(Theme.Spacing.screen)
         }
         .background(Theme.readingBackground.ignoresSafeArea())
