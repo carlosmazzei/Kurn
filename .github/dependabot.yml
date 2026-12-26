@@ -37,7 +37,8 @@ updates:
       # so any bump of its pin in Package.resolved is unsatisfiable — SPM
       # re-resolves it back down on every build and the committed file ends
       # up inconsistent. Only sherpa-onnx itself can move this pin.
-      - dependency-name: "onnxruntime-libs"
+      # Dependabot names Swift packages by their repository URL.
+      - dependency-name: "github.com/csukuangfj/onnxruntime-libs"
 
   # scripts/screenshots/package.json (Playwright, marketing screenshot renderer).
   - package-ecosystem: "npm"
