@@ -38,11 +38,15 @@ enum ScreenshotSeedData {
         try context.save()
     }
 
-    static func seed(into context: ModelContext, text: ScreenshotSeedText = .current()) {
+    /// Launch argument of the App Store capture: its samples show no failed transcription.
+    static let storeImagesArgument = "UI-Testing-StoreImages"
+
+    static func seed(into context: ModelContext, text: ScreenshotSeedText = .current(),
+                     includesFailedTake: Bool = true) {
         seedRoadmapMeeting(into: context, text: text)
         seedDesignReviewMeeting(into: context, text: text)
         seedOnboardingMeeting(into: context, text: text)
-        seedCustomerInterviewMeeting(into: context, text: text)
+        seedCustomerInterviewMeeting(into: context, text: text, includesFailedTake: includesFailedTake)
         seedArchivedStandup(into: context, text: text)
         try? context.save()
     }
@@ -294,7 +298,8 @@ enum ScreenshotSeedData {
     // the grey subtitle — the case a cross-time-zone `isDefaultTitle` miss
     // used to break.
 
-    private static func seedCustomerInterviewMeeting(into context: ModelContext, text: ScreenshotSeedText) {
+    private static func seedCustomerInterviewMeeting(into context: ModelContext, text: ScreenshotSeedText,
+                                                     includesFailedTake: Bool) {
         let createdAt = Date().addingTimeInterval(-3600 * 30)
         let meeting = Meeting(
             title: Meeting.generatedTitle(for: createdAt),
@@ -322,14 +327,16 @@ enum ScreenshotSeedData {
 
         // A second take whose transcription failed — exercises the Audio
         // tab's failed row (destructive status line, icon-only retry).
-        let failedTake = Recording(
-            meeting: meeting,
-            fileName: AudioFileStore.fileName(meetingID: meeting.id),
-            duration: 94,
-            transcriptionStatus: .failed
-        )
-        context.insert(failedTake)
-        writeSilentAudioFile(fileName: failedTake.fileName)
+        if includesFailedTake {
+            let failedTake = Recording(
+                meeting: meeting,
+                fileName: AudioFileStore.fileName(meetingID: meeting.id),
+                duration: 94,
+                transcriptionStatus: .failed
+            )
+            context.insert(failedTake)
+            writeSilentAudioFile(fileName: failedTake.fileName)
+        }
 
         let summary = Summary(
             meeting: meeting,

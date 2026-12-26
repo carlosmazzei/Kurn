@@ -19,7 +19,7 @@ final class ScreenshotUITests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         setupSnapshot(app)
-        app.launchArguments += ["UI-Testing-Screenshots"]
+        app.launchArguments += ["UI-Testing-Screenshots", "UI-Testing-StoreImages"]
         app.launch()
     }
 
@@ -29,6 +29,8 @@ final class ScreenshotUITests: XCTestCase {
 
     func testMeetingDetailRecordings() throws {
         openFirstMeeting()
+        // A meeting with a summary opens on Summary.
+        app.buttons["tab.recordings"].tap()
         snapshot("02MeetingRecordings")
     }
 

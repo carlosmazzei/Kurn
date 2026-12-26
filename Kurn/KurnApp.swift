@@ -399,7 +399,10 @@ struct KurnApp: App {
             if ProcessInfo.processInfo.arguments.contains("UI-Testing-EmptyLibrary") {
                 return container
             }
-            ScreenshotSeedData.seed(into: container.mainContext)
+            ScreenshotSeedData.seed(
+                into: container.mainContext,
+                includesFailedTake: !ProcessInfo.processInfo.arguments.contains(ScreenshotSeedData.storeImagesArgument)
+            )
             if ProcessInfo.processInfo.arguments.contains("UI-Testing-AskReview") {
                 try AskReviewSeed.seed(in: container.mainContext)
             }
