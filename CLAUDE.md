@@ -645,7 +645,7 @@ If `xcodebuild`/SwiftLint can't find SourceKit, point the toolchain at Xcode:
 
 ### Releasing
 
-`fastlane/Fastfile` has eight public lanes.
+`fastlane/Fastfile` has nine public lanes.
 `bump_version type:{patch,minor,major}` bumps
 `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` across all targets via direct text
 substitution on `project.pbxproj` (not `increment_version_number`/`xcodeproj`,
@@ -660,7 +660,11 @@ sync them with all localized metadata to the exact project `MARKETING_VERSION`.
 This uses deliver's beta `sync_screenshots` path (enabled only inside the
 `store_assets` lane), which removes remote extras before uploading missing
 images; the legacy uploader retries before Apple exposes checksums and can create
-duplicates.
+duplicates. `store_assets` also keeps the app's asset library (`fastlane/asset_library.rb`): before the upload it deletes
+the unused screenshots earlier uploads left there (only files our capture names, in no placement, not reviewed), since
+removing a screenshot from a version leaves it in the library and the library has a limit; after it, it places the header
+and search artwork of `fastlane/creative/` (worded files for English, the wordless `universal.png` elsewhere). Neither
+step fails the upload: a problem is a warning on the run.
 `beta` and the assets upload each use the protected `release` GitHub Environment,
 so every App Store Connect mutation waits for administrator approval. Once both
 succeed, the dependent protected `submit` job runs `submit_review`; that lane
