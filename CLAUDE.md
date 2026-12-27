@@ -657,14 +657,13 @@ GitHub Release; `beta` signs via readonly `fastlane match`, uploads to TestFligh
 and waits for Apple processing; and `store-assets` calls the reusable
 `.github/workflows/screenshots.yml` to capture iPhone/iPad/Watch screenshots and
 sync them with all localized metadata to the exact project `MARKETING_VERSION`.
-This uses deliver's beta `sync_screenshots` path (enabled only inside the
-`store_assets` lane), which removes remote extras before uploading missing
-images; the legacy uploader retries before Apple exposes checksums and can create
-duplicates. `store_assets` also keeps the app's asset library (`fastlane/asset_library.rb`): before the upload it deletes
-the unused screenshots earlier uploads left there (only files our capture names, in no placement, not reviewed), since
-removing a screenshot from a version leaves it in the library and the library has a limit; after it, it places the header
-and search artwork of `fastlane/creative/` (worded files for English, the wordless `universal.png` elsewhere). Neither
-step fails the upload: a problem is a warning on the run.
+Images go through the app's asset library (`fastlane/asset_library.rb`): a distinct file is uploaded once, known by its
+digest, and placed in every store language that shows it, so languages and later releases reuse it. The device groups and
+accepted sizes are read from Apple's reference data at run time. If that fails, deliver's beta `sync_screenshots` path
+(enabled only there) uploads one copy per language. `store_assets` also places the header and search artwork of
+`fastlane/creative/` (worded files for English, the wordless `universal.png` elsewhere) and, before and after the upload,
+deletes unused screenshots from the library, which has a limit and keeps an image removed from a version: only files our
+capture names, in no placement, not reviewed. A failure in any of these steps is a warning on the run.
 `beta` and the assets upload each use the protected `release` GitHub Environment,
 so every App Store Connect mutation waits for administrator approval. Once both
 succeed, the dependent protected `submit` job runs `submit_review`; that lane
