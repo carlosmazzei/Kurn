@@ -1,4 +1,5 @@
 require_relative "accessibility_labels"
+require_relative "asset_library"
 
 # fastlane gives `xcodebuild -showBuildSettings` 3 seconds, doubled on each of 4
 # tries. On a CI runner with Xcode 27 and a simulator still booted it needs more
@@ -7,6 +8,8 @@ ENV["FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT"] ||= "60"
 
 XCODEPROJ_PBXPROJ = File.expand_path("../Kurn.xcodeproj/project.pbxproj", __dir__)
 ACCESSIBILITY_CONFIG = File.expand_path("accessibility.json", __dir__)
+CREATIVE_ASSETS = File.expand_path("creative", __dir__)
+SCREENSHOTS = File.expand_path("screenshots", __dir__)
 
 def kurn_marketing_version
   version = File.read(XCODEPROJ_PBXPROJ)[/MARKETING_VERSION = ([\d.]+);/, 1]
@@ -274,19 +277,43 @@ lane :store_assets do
     key_content: ENV["ASC_KEY_CONTENT"],
     is_key_content_base64: true
   )
-  ENV["FASTLANE_ENABLE_BETA_DELIVER_SYNC_SCREENSHOTS"] = "1"
-
-  deliver(
+  listing = {
     api_key: api_key,
     app_version: kurn_marketing_version,
     skip_binary_upload: true,
-    skip_screenshots: false,
-    sync_screenshots: true,
     precheck_include_in_app_purchases: false,
     force: true
-  )
+  }
 
+  # The text first: it creates the version and its languages.
+  deliver(**listing, skip_screenshots: true)
+
+  # Cleaned before the upload, which needs room, and after it, when the images it
+  # replaced are no longer used.
+  sync_asset_library(api_key: api_key, clean: true)
+  unless sync_asset_library(api_key: api_key, screenshots: true)
+    # The older API uploads one copy per language, but a release still gets its images.
+    ENV["FASTLANE_ENABLE_BETA_DELIVER_SYNC_SCREENSHOTS"] = "1"
+    deliver(**listing, skip_metadata: true, skip_screenshots: false, sync_screenshots: true)
+  end
+  sync_asset_library(api_key: api_key, artwork: true)
+  sync_asset_library(api_key: api_key, clean: true)
   sync_accessibility_labels(api_key: api_key, publish: false)
+end
+
+# Counts the images in the app's asset library. `clean:true` also deletes the
+# leftover screenshots of earlier uploads, `artwork:true` puts the header and
+# search artwork on the version being prepared, `screenshots:true` the images in
+# fastlane/screenshots.
+lane :asset_library do |options|
+  api_key = app_store_connect_api_key(
+    key_id: ENV["ASC_KEY_ID"],
+    issuer_id: ENV["ASC_ISSUER_ID"],
+    key_content: ENV["ASC_KEY_CONTENT"],
+    is_key_content_base64: true
+  )
+  steps = %i[clean screenshots artwork].to_h { |step| [step, options[step].to_s == "true"] }
+  sync_asset_library(api_key: api_key, strict: true, **steps)
 end
 
 lane :submit_review do |options|
@@ -350,6 +377,39 @@ lane :accessibility_labels do |options|
     is_key_content_base64: true
   )
   sync_accessibility_labels(api_key: api_key, publish: publish)
+end
+
+# Returns whether the step worked. Inside `store_assets` a failure is a warning on
+# the run, not a failed upload: a release does not depend on the artwork or on the
+# clean-up, and its screenshots have the older API to fall back to.
+def sync_asset_library(api_key:, clean: false, screenshots: false, artwork: false, strict: false)
+  client = Spaceship::ConnectAPI::Client.new(token: Spaceship::ConnectAPI::Token.from(hash: api_key))
+  app = Spaceship::ConnectAPI::App.find("ai.kurn.app", client: client)
+  raise "Could not find ai.kurn.app in App Store Connect" if app.nil?
+
+  library = AssetLibrary.new(client: client.tunes_request_client, app_id: app.id)
+  if screenshots || artwork
+    version = app.get_edit_app_store_version(client: client, platform: Spaceship::ConnectAPI::Platform::IOS)
+    raise "No App Store version is being prepared" if version.nil?
+
+    localizations = version.get_app_store_version_localizations(client: client).to_h { |item| [item.locale, item.id] }
+    lines = screenshots ? library.place_screenshots(directory: SCREENSHOTS, localizations: localizations) : []
+    lines += library.place_artwork(directory: CREATIVE_ASSETS, localizations: localizations) if artwork
+    lines.each { |line| UI.success(line) }
+  end
+
+  if clean || !(screenshots || artwork)
+    images = library.images
+    library.report(images).each { |line| UI.message(line) }
+    UI.success(library.prune(images, keep: Dir[File.join(SCREENSHOTS, "*", "*.png")])) if clean
+  end
+  true
+rescue StandardError => error
+  raise if strict
+
+  UI.error("Asset library: #{error.message}")
+  puts("::warning title=App Store asset library::#{error.message.to_s.lines.first.to_s.strip}") if FastlaneCore::Helper.ci?
+  false
 end
 
 private_lane :sync_accessibility_labels do |options|
