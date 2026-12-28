@@ -32,7 +32,6 @@ extension FluidAudioASRModelRuntime {
             )
         }
         onProgress(ModelDownloadStatus(fractionCompleted: 1, phase: .compiling))
-        try await ResourceGuard.requireModelDownloadHeadroom(ModelSet.fluidAudioASR(model).requiredFreeBytes)
     }
 
     static func downloadUnifiedStreaming(
@@ -48,7 +47,6 @@ extension FluidAudioASRModelRuntime {
         }
         await manager.cleanup()
         onProgress(ModelDownloadStatus(fractionCompleted: 1, phase: .compiling))
-        try await ResourceGuard.requireModelDownloadHeadroom(ModelSet.fluidAudioUnifiedStreaming.requiredFreeBytes)
     }
 
     static func progressHandler(

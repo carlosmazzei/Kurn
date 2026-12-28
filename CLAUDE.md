@@ -2297,6 +2297,9 @@ handled outside the FluidAudio import branch.
 Every consent dialog names its own set's size (`ModelSet.approximateBytes`, measured from the
 repositories' file listings), and a download asks for `ModelSet.requiredFreeBytes` of free space (twice the
 size plus 300 MB, never above the 2.5 GB floor).
+That is asked **once, before anything is fetched**: the download uses the space, so a check after it
+would report an installed model as a failure and never apply its consent. Loading an installed model
+downloads nothing and asks only for the pipeline's `requireTranscriptionHeadroom()`.
 
 The model-to-consent mapping is explicit (`Models/FluidAudioModels+ModelSet.swift`,
 `PipelineSettings+Selection.swift`):

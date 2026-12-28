@@ -52,15 +52,41 @@ struct ModelDownloadConsent {
         }
     }
 
+    /// Fetches, verifies and loads one set. Production is `fetchModels`; tests
+    /// inject a script.
+    typealias Fetch = @Sendable (
+        ModelSet,
+        LargeTransferPolicy,
+        NetworkPathSnapshot,
+        @escaping @Sendable (ModelDownloadStatus) -> Void
+    ) async throws -> Void
+
+    /// Free space is required only before anything is fetched: the download
+    /// uses that space, so asking again afterwards would report a model that is
+    /// already installed as a failure and never apply its consent.
     static func download(
         _ set: ModelSet,
         policy: LargeTransferPolicy = .wifiOnly,
         network: some NetworkPathSnapshotProviding = NetworkPathObserver.shared,
         isInstalled: @escaping @Sendable (ModelSet) -> Bool = { $0.isInstalled },
+        requireHeadroom: @Sendable (Int64) async throws -> Void = {
+            try await ResourceGuard.requireModelDownloadHeadroom($0)
+        },
+        fetch: Fetch = { try await fetchModels($0, policy: $1, snapshot: $2, onProgress: $3) },
         onProgress: @escaping @Sendable (ModelDownloadStatus) -> Void = { _ in }
     ) async throws {
         try policy.validate(network.snapshot)
-        try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
+        try await requireHeadroom(set.requiredFreeBytes)
+        try await fetch(set, policy, network.snapshot, onProgress)
+        try Task.checkCancellation()
+    }
+
+    static func fetchModels(
+        _ set: ModelSet,
+        policy: LargeTransferPolicy,
+        snapshot: NetworkPathSnapshot,
+        onProgress: @escaping @Sendable (ModelDownloadStatus) -> Void
+    ) async throws {
         // Handled before the FluidAudio branch below: whisper.cpp brings its own
         // downloader, so this set must work in a build without FluidAudio linked.
         if case .whisperCppASR(let model) = set {
@@ -69,7 +95,6 @@ struct ModelDownloadConsent {
                 policy: policy,
                 onProgress: onProgress
             )
-            try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
             return
         }
         // Same reasoning as `.whisperCppASR` above: sherpa-onnx brings its own
@@ -80,7 +105,6 @@ struct ModelDownloadConsent {
                 policy: policy,
                 onProgress: onProgress
             )
-            try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
             return
         }
         if set.isFluidAudioVariant {
@@ -88,15 +112,14 @@ struct ModelDownloadConsent {
                 try await withResourceReservation(.modelLoading) {
                     try await downloadFluidAudioVariant(set, onProgress: onProgress)
                 }
-                try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
             } catch {
                 if error is CancellationError { throw error }
-                throw downloadFailure(for: error, policy: policy, snapshot: network.snapshot)
+                throw downloadFailure(for: error, policy: policy, snapshot: snapshot)
             }
             return
         }
         #if canImport(FluidAudio)
-        try await downloadFluidAudioModels(set, policy: policy, network: network, onProgress: onProgress)
+        try await downloadFluidAudioModels(set, policy: policy, snapshot: snapshot, onProgress: onProgress)
         #else
         throw AppError.modelDownloadRequired(
             NSLocalizedString("settings.fluid_audio.package_missing", comment: "FluidAudio package missing")
