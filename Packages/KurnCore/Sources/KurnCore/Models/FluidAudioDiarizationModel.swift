@@ -19,7 +19,7 @@ public enum FluidAudioDiarizationModel: String, Codable, Sendable, CaseIterable,
 
     public var approximateBytes: Int64 {
         switch self {
-        case .pyannote: return 100_000_000
+        case .pyannote: return 22_000_000
         case .nemotron3: return 190_000_000
         }
     }

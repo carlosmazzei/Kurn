@@ -60,7 +60,7 @@ struct ModelDownloadConsent {
         onProgress: @escaping @Sendable (ModelDownloadStatus) -> Void = { _ in }
     ) async throws {
         try policy.validate(network.snapshot)
-        try await ResourceGuard.requireModelDownloadHeadroom()
+        try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
         // Handled before the FluidAudio branch below: whisper.cpp brings its own
         // downloader, so this set must work in a build without FluidAudio linked.
         if case .whisperCppASR(let model) = set {
@@ -69,7 +69,7 @@ struct ModelDownloadConsent {
                 policy: policy,
                 onProgress: onProgress
             )
-            try await ResourceGuard.requireModelDownloadHeadroom()
+            try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
             return
         }
         // Same reasoning as `.whisperCppASR` above: sherpa-onnx brings its own
@@ -80,7 +80,7 @@ struct ModelDownloadConsent {
                 policy: policy,
                 onProgress: onProgress
             )
-            try await ResourceGuard.requireModelDownloadHeadroom()
+            try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
             return
         }
         if set.isFluidAudioVariant {
@@ -88,7 +88,7 @@ struct ModelDownloadConsent {
                 try await withResourceReservation(.modelLoading) {
                     try await downloadFluidAudioVariant(set, onProgress: onProgress)
                 }
-                try await ResourceGuard.requireModelDownloadHeadroom()
+                try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
             } catch {
                 if error is CancellationError { throw error }
                 throw downloadFailure(for: error, policy: policy, snapshot: network.snapshot)

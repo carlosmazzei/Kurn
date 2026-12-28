@@ -710,7 +710,6 @@
 "settings.live_cloud.footer" = "O áudio é enviado a %@ enquanto você grava, e o uso é cobrado pelo provedor. Se a conexão cair, a gravação continua e o áudio que faltou é enviado quando ela voltar.";
 "settings.live_cloud.needs_key" = "Para transcrever ao vivo na nuvem, adicione uma chave de %@ em Provedores de IA.";
 "settings.model_download.title" = "Download Único de Modelo";
-"settings.model_download.message" = "Este recurso baixa um modelo no dispositivo do FluidAudio no Hugging Face. Dependendo do recurso, o download único pode chegar a cerca de 1 GB e fica armazenado depois.";
 "settings.model_download.allow" = "Permitir e Baixar";
 "settings.model_download.downloading" = "Baixando modelo…";
 "settings.model_download.preparing" = "Preparando modelo…";

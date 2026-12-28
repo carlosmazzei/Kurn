@@ -22,8 +22,10 @@ enum ResourceGuard {
         try await requireHealthyResources(minimumFreeStorage: minimumFreeStorageForTranscription)
     }
 
-    static func requireModelDownloadHeadroom() async throws {
-        try await requireHealthyResources(minimumFreeStorage: minimumFreeStorageForModelDownload)
+    static func requireModelDownloadHeadroom(
+        _ requiredBytes: Int64 = minimumFreeStorageForModelDownload
+    ) async throws {
+        try await requireHealthyResources(minimumFreeStorage: requiredBytes)
     }
 
     static func requireHealthyResources(minimumFreeStorage: Int64) async throws {

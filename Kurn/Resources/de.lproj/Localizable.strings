@@ -710,7 +710,6 @@
 "settings.live_cloud.footer" = "Audio wird während der Aufnahme an %@ gesendet und vom Anbieter berechnet. Bricht die Verbindung ab, läuft die Aufnahme weiter, und das fehlende Audio wird gesendet, sobald sie wieder besteht.";
 "settings.live_cloud.needs_key" = "Für Live-Transkription in der Cloud füge unter KI-Anbieter einen Schlüssel für %@ hinzu.";
 "settings.model_download.title" = "Einmaliger Modell-Download";
-"settings.model_download.message" = "Diese Funktion lädt ein FluidAudio-Modell von Hugging Face. Je nach Funktion kann der einmalige Download bis zu etwa 1 GB groß sein und wird anschließend gespeichert.";
 "settings.model_download.allow" = "Erlauben und herunterladen";
 "settings.model_download.downloading" = "Modell wird heruntergeladen…";
 "settings.model_download.preparing" = "Modell wird vorbereitet…";
