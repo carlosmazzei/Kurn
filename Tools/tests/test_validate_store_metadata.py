@@ -135,6 +135,21 @@ class ValidateTests(unittest.TestCase):
             self.assertTrue(any("subtitle.txt" in e for e in errors))
             self.assertTrue(any("en-US/05/badge" in e for e in errors))
 
+    def test_creative_artwork_must_have_apples_size_and_no_alpha(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def png(name, width, height, color):
+                chunk = b"IHDR" + width.to_bytes(4, "big") + height.to_bytes(4, "big") + bytes([8, color])
+                (root / name).write_bytes(b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + chunk)
+
+            png("header.png", 3840, 1646, 2)
+            png("search.png", 100, 100, 6)
+            problems = [(path.name, problem) for path, problem in vsm.creative_problems(root)]
+            self.assertEqual([name for name, _ in problems], ["search.png", "search.png", "universal.png"])
+            self.assertIn("found 100 x 100", problems[0][1])
+            self.assertIn("alpha", problems[1][1])
+
     def test_repository_metadata_is_valid(self):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(vsm.main(), 0)

@@ -24,10 +24,14 @@ storefronts, Spanish (Mexico) of Latin America and the United States, so
 those directories exist even though the app's UI has one English and one
 Spanish localization. Only languages the app's UI is translated into are
 listed; a store page in a language the app does not speak would mislead.
+
+The header and search artwork (fastlane/creative) must have the exact sizes
+Apple accepts, as PNG without transparency.
 """
 
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -100,6 +104,8 @@ PRICE_WORDS = {
 PRICE_SUBSTRINGS = ("免费",)
 CAPTIONS = ROOT / "scripts" / "screenshots" / "config.json"
 CAPTION_FIELDS = ("badge", "title", "titleHighlight", "subtitle", "cardStat", "cardLabel")
+CREATIVE = ROOT / "fastlane" / "creative"
+CREATIVE_SIZES = {"header.png": (3840, 1646), "search.png": (3840, 2560), "universal.png": (5244, 2950)}
 WORD = re.compile(r"[^\W_]+", re.UNICODE)
 CJK = re.compile(r"[぀-ヿ㐀-䶿一-鿿가-힯]")
 
@@ -160,6 +166,22 @@ def caption_problems(captions: dict) -> list:
             for field in CAPTION_FIELDS:
                 for problem in price_problems(str(copy.get(field, ""))):
                     problems.append((f"{locale}/{screen}/{field}", problem))
+    return problems
+
+
+def creative_problems(directory: Path) -> list:
+    problems = []
+    for name, expected in CREATIVE_SIZES.items():
+        path = directory / name
+        header = path.read_bytes()[:26] if path.is_file() else b""
+        if len(header) < 26 or header[:8] != b"\x89PNG\r\n\x1a\n":
+            problems.append((path, "must be a PNG image"))
+            continue
+        size = struct.unpack(">II", header[16:24])
+        if size != expected:
+            problems.append((path, f"must be {expected[0]} x {expected[1]} pixels; found {size[0]} x {size[1]}"))
+        if header[25] in (4, 6):
+            problems.append((path, "must not have an alpha channel"))
     return problems
 
 
@@ -244,6 +266,9 @@ def validate(metadata: Path, locales: set = LOCALES, captions_path: Path = CAPTI
 
 def main() -> int:
     errors = validate(METADATA)
+    for path, problem in creative_problems(CREATIVE):
+        errors.append(f"{path.name}: {problem}")
+        print(f"::error file={path.relative_to(ROOT)}::{problem}")
     if errors:
         print(f"App Store metadata validation failed with {len(errors)} error(s).")
         return 1

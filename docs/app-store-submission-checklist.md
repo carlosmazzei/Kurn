@@ -28,11 +28,30 @@ This is what's still needed to take a tagged build public, split by who does it.
       `ScreenshotSeedText`), which their store listings then use.
 - [x] Pushing screenshots + text metadata together — `fastlane store_assets`
       targets the exact `MARKETING_VERSION` and runs automatically for the tag
-      after capture, behind its own `release` Environment approval. Screenshot
-      sync reconciles App Store Connect with the local set, deleting stale or
-      duplicate images instead of appending until Apple's 10-image limit. A
+      after capture, behind its own `release` Environment approval. Each
+      distinct file is uploaded once to the app's asset library and placed in
+      every store language that shows it (97 files for the 143 images of a
+      version), and a later release reuses the unchanged ones. If the library
+      refuses, the older API uploads one copy per language and the run shows a
+      warning. A
       manual dispatch with `upload: false` still captures from any branch without
       touching App Store Connect; manual upload requires a `vX.Y.Z` ref.
+- [x] Header and search artwork — `fastlane/creative/` holds the three images
+      Apple defines for iOS 27: `header.png` (top of the product page),
+      `search.png` (search results) and `universal.png`, which fits both. A
+      version has only those two places, so the English listings get `header`
+      and `search`, whose sentence is in English, and every other language gets
+      `universal`, which has no words. `store_assets` puts them on the version
+      after the screenshots, uploading a file only when it changed.
+- [x] Asset library clean-up — a screenshot removed from a version stays in the
+      app's asset library, so each upload used to leave a whole set (143
+      images) behind until App Store Connect refused new ones. `store_assets`
+      deletes the unused ones before and after the upload: only files named by
+      our own capture, in no placement and not yet reviewed. `fastlane
+      asset_library` only counts; `clean:true`, `screenshots:true` and
+      `artwork:true` run one step alone.
+- [ ] GitHub social preview — `docs/img/social-preview.png`, set by hand in the
+      repository's Settings → General (GitHub has no API for it).
 - [x] Static metadata validation — `Tools/validate_store_metadata.py` runs in
       the regular `iOS CI` workflow and checks locale/file completeness, Apple's
       text limits (including the 100-byte keyword limit), HTTPS URLs, and the

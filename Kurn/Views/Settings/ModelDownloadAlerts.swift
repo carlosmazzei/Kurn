@@ -23,37 +23,39 @@ struct ModelDownloadAlerts: ViewModifier {
         content
             .modelDownloadDialog(
                 isPresented: $downloads.showingASRConsent,
+                message: Self.consentMessage(for: .liveTranscriptionASR, nameKey: "settings.models.live"),
                 onConfirm: { downloads.confirmLiveTranscriptionASR(settings: settings) },
                 onCancel: { decline { downloads.clearPendingFluidAudioSelection(for: .liveTranscriptionASR) } }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingBatchASRConsent,
+                message: Self.consentMessage(for: .onDeviceASR, nameKey: "settings.models.on_device_language"),
                 onConfirm: { downloads.confirmBatchASR(settings: settings) },
                 onCancel: { decline(downloads.cancelBatchASR) }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingDiarizationConsent,
+                message: Self.consentMessage(for: .diarization, nameKey: "settings.models.diarization"),
                 onConfirm: { downloads.confirmDiarization(settings: settings) },
                 onCancel: { decline(downloads.cancelDiarization) }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingSherpaOnnxConsent,
-                // Distinct copy: CPU-only (no ANE), a different download size,
-                // and a different vendor than the shared FluidAudio message.
-                messageKey: "settings.model_download.message_sherpa_onnx",
+                // Distinct copy: CPU-only (no ANE) and another vendor.
+                message: NSLocalizedString("settings.model_download.message_sherpa_onnx", comment: ""),
                 onConfirm: { downloads.confirmSherpaOnnx(settings: settings) },
                 onCancel: { decline(downloads.cancelSherpaOnnx) }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingVADConsent,
+                message: Self.consentMessage(for: .vad, nameKey: "settings.models.vad"),
                 onConfirm: { downloads.confirmVAD(settings: settings) },
                 onCancel: { decline(downloads.cancelVAD) }
             )
             .modelDownloadDialog(
                 isPresented: $downloads.showingWhisperCppConsent,
-                // The shared message names FluidAudio; whisper.cpp weights come
-                // from elsewhere and are much larger, so it gets its own text.
-                messageKey: "settings.model_download.message_whisper_cpp",
+                // whisper.cpp weights come from elsewhere and get their own text.
+                message: NSLocalizedString("settings.model_download.message_whisper_cpp", comment: ""),
                 onConfirm: { downloads.confirmWhisperCpp(settings: settings) },
                 onCancel: { decline(downloads.cancelWhisperCpp) }
             )
@@ -78,6 +80,13 @@ struct ModelDownloadAlerts: ViewModifier {
             }
             .fluidAudioModelDownloadConsent(downloads, settings: settings, onDecline: onDecline)
             .errorAlert($downloads.error)
+    }
+
+    private static func consentMessage(for set: ModelSet, nameKey: String) -> String {
+        FluidAudioModelPresentation.consentMessage(
+            modelName: NSLocalizedString(nameKey, comment: "Model name"),
+            approximateBytes: set.approximateBytes
+        )
     }
 
     private func decline(_ cancel: () -> Void) {
@@ -187,7 +196,7 @@ private struct ModelDownloadProgressRow: View {
 private extension View {
     func modelDownloadDialog(
         isPresented: Binding<Bool>,
-        messageKey: String = "settings.model_download.message",
+        message: String,
         onConfirm: @escaping () -> Void,
         onCancel: @escaping () -> Void
     ) -> some View {
@@ -196,7 +205,7 @@ private extension View {
             iconSystemName: "arrow.down.circle.fill",
             iconTint: Theme.info,
             title: NSLocalizedString("settings.model_download.title", comment: "One-time model download"),
-            message: NSLocalizedString(messageKey, comment: ""),
+            message: message,
             primaryTitle: NSLocalizedString("settings.model_download.allow", comment: "Allow and Download"),
             primaryAction: onConfirm,
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel"),

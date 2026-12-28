@@ -645,7 +645,7 @@ If `xcodebuild`/SwiftLint can't find SourceKit, point the toolchain at Xcode:
 
 ### Releasing
 
-`fastlane/Fastfile` has eight public lanes.
+`fastlane/Fastfile` has nine public lanes.
 `bump_version type:{patch,minor,major}` bumps
 `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` across all targets via direct text
 substitution on `project.pbxproj` (not `increment_version_number`/`xcodeproj`,
@@ -657,10 +657,13 @@ GitHub Release; `beta` signs via readonly `fastlane match`, uploads to TestFligh
 and waits for Apple processing; and `store-assets` calls the reusable
 `.github/workflows/screenshots.yml` to capture iPhone/iPad/Watch screenshots and
 sync them with all localized metadata to the exact project `MARKETING_VERSION`.
-This uses deliver's beta `sync_screenshots` path (enabled only inside the
-`store_assets` lane), which removes remote extras before uploading missing
-images; the legacy uploader retries before Apple exposes checksums and can create
-duplicates.
+Images go through the app's asset library (`fastlane/asset_library.rb`): a distinct file is uploaded once, known by its
+digest, and placed in every store language that shows it, so languages and later releases reuse it. The device groups and
+accepted sizes are read from Apple's reference data at run time. If that fails, deliver's beta `sync_screenshots` path
+(enabled only there) uploads one copy per language. `store_assets` also places the header and search artwork of
+`fastlane/creative/` (worded files for English, the wordless `universal.png` elsewhere) and, before and after the upload,
+deletes unused screenshots from the library, which has a limit and keeps an image removed from a version: only files our
+capture names, in no placement, not reviewed. A failure in any of these steps is a warning on the run.
 `beta` and the assets upload each use the protected `release` GitHub Environment,
 so every App Store Connect mutation waits for administrator approval. Once both
 succeed, the dependent protected `submit` job runs `submit_review`; that lane
@@ -2290,6 +2293,10 @@ not block installed local inference merely because the device is on cellular.
 `ResourceGuard.requireModelDownloadHeadroom()` (2.5GB disk floor) and the model
 loading resource reservation also gate downloads. Whisper/sherpa sets remain
 handled outside the FluidAudio import branch.
+
+Every consent dialog names its own set's size (`ModelSet.approximateBytes`, measured from the
+repositories' file listings), and a download asks for `ModelSet.requiredFreeBytes` of free space (twice the
+size plus 300 MB, never above the 2.5 GB floor).
 
 The model-to-consent mapping is explicit (`Models/FluidAudioModels+ModelSet.swift`,
 `PipelineSettings+Selection.swift`):
