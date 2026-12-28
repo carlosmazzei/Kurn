@@ -135,10 +135,11 @@ struct ModelDownloadFeedback: View {
                         failureDetail: downloads.downloadFailure?.errorDescription
                     )
                     if case .networkPolicyRestricted? = downloads.downloadFailure, let onOpenNetworkSettings {
-                        Button(action: onOpenNetworkSettings) {
-                            Text(NSLocalizedString("error.network_policy_restricted.open_settings", comment: "Open network transfer settings"))
-                        }
-                        .buttonStyle(.borderless)
+                        ActionChip(
+                            title: NSLocalizedString("error.network_policy_restricted.open_settings", comment: "Open network transfer settings"),
+                            systemImage: "network",
+                            action: onOpenNetworkSettings
+                        )
                     }
                 }
             }
@@ -152,33 +153,34 @@ private struct ModelDownloadProgressRow: View {
     let onCancel: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+            HStack(spacing: Theme.Spacing.m) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(phaseLabel)
+                        .font(Theme.subheadlineEmphasized)
+                        .foregroundStyle(Theme.textPrimary)
                     if let progress {
                         Text(progress.fractionCompleted, format: .percent.precision(.fractionLength(0)))
-                            .monospacedDigit()
+                            .font(Theme.footnote.monospacedDigit())
+                            .foregroundStyle(Theme.textSecondary)
                     }
                 }
-                .foregroundStyle(Theme.textSecondary)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("operation.outcome.running")
-                Spacer()
-                Button(role: .cancel, action: onCancel) {
-                    Text(NSLocalizedString("common.cancel", comment: "Cancel"))
-                        .font(Theme.footnoteEmphasized)
-                        .frame(minHeight: Theme.Metrics.touchTarget)
+                Spacer(minLength: 0)
+                GenerationCancelButton(action: onCancel)
+                    .accessibilityIdentifier("settings.model_download.cancel")
+            }
+            Group {
+                if let progress {
+                    ProgressView(value: progress.fractionCompleted)
+                } else {
+                    ProgressView().frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("settings.model_download.cancel")
             }
-            if let progress {
-                ProgressView(value: progress.fractionCompleted)
-            } else {
-                ProgressView()
-            }
+            .tint(Theme.ink)
         }
+        .kurnFeedbackSurface()
     }
 
     private var phaseLabel: String {

@@ -44,6 +44,7 @@ touch the layout they belong to.
 | A sheet that opens at half height | `kurnHalfSheet()`, and `kurnHalfSheetPage()` on the list inside it: glass at half height, `background` at full height |
 | A problem with the content below it, and what settles it | `NoticeBanner` |
 | The result of an operation the person waited for | `OperationFeedbackBanner` |
+| The progress of a long operation with its own cancel | `kurnFeedbackSurface()`, `ProgressView` in `ink`, `GenerationCancelButton` |
 | A question before something happens | `kurnDialog`, attached to the screen: on a row, card or button it covers only that |
 | The one action of a screen | `inkProminent()` |
 | The action beside it, or inside a `NoticeBanner` | `inkSecondary()` |
@@ -52,7 +53,7 @@ touch the layout they belong to.
 | A cited moment | `TimestampChip` |
 | Any other capsule | `kurnChip(_:)`; `isInteractive: true` when it is a button's label |
 | A round icon button | `kurnRoundControl(diameter:fill:)` |
-| Cancel a running generation | `GenerationCancelButton` |
+| Cancel a running generation or download | `GenerationCancelButton` |
 | A section title on a page of cards | `SectionLabel` (a `Form` keeps its native header) |
 | A row that opens something | `LinkRow`, or `DisclosureChevron` at the end of a custom row |
 | A row's leading glyph | `IconWell`; tinted only to report a state |

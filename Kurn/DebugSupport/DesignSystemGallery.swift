@@ -58,6 +58,7 @@ struct DesignSystemGallery: View {
             Text(verbatim: "An inset box").font(Theme.subheadline).kurnInset()
         }
         .kurnCard()
+        Text(verbatim: "Operation surface").font(Theme.subheadline).kurnFeedbackSurface()
         NoticeBanner(message: "Something to know about the content below.") {
             Button("Settle it") {}.inkSecondary()
         }

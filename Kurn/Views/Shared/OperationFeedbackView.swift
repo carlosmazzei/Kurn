@@ -97,8 +97,7 @@ struct OperationFeedbackBanner: View {
                 .accessibilityIdentifier("operation.outcome.dismiss")
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 10)
-        .glassEffect(in: .rect(cornerRadius: Theme.Radius.card))
+        .kurnFeedbackSurface()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("operation.outcome.\(Self.identifier(for: presentation.tone))")
     }
