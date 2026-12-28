@@ -15,12 +15,14 @@ extension AgentWireState {
         guard let choice = value["choices"].array.first(where: { ($0["index"].int ?? 0) == 0 }) else { return }
         let fragment = choice["delta"]
         try AgentChatReasoning.merge(fragment["reasoning_details"].array, into: &chatReasoningDetails)
-        if let thinking = fragment["reasoning_content"].string ?? fragment["reasoning"].string
+        // Some providers send the field they are not using as "" (OpenRouter's `content` beside
+        // reasoning). An empty string must not switch kinds, or every fragment opens a new block.
+        if let thinking = Self.nonEmpty(fragment["reasoning_content"]) ?? Self.nonEmpty(fragment["reasoning"])
             ?? Self.reasoningDetailsText(fragment["reasoning_details"]) {
             let slot = chatTextSlot(thinking: true)
             try text(thinking, slot: slot, thinking: true)
         }
-        if let content = fragment["content"].string {
+        if let content = Self.nonEmpty(fragment["content"]) {
             let slot = chatTextSlot(thinking: false)
             try text(content, slot: slot)
         }
@@ -55,6 +57,10 @@ extension AgentWireState {
             : ["tool_calls", "function_call"].contains(reason) ? .toolUse : .other(reason)
         if stopReason != .maxTokens { try finishCalls() }
         terminal = true
+    }
+
+    private static func nonEmpty(_ value: JSONValue) -> String? {
+        value.string.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// OpenRouter's structured reasoning, read only when a delta carries no

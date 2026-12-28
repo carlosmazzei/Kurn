@@ -7,7 +7,7 @@ extension AgentWireFormat {
     func contentParts(_ message: AgentContentMessage, model: String, omitsThinking: Bool = false) -> [JSONValue] {
         let compatible = AgentReplayProjection(format: self, model: model).compatible(message)
         // Replayed reasoning travels beside the content (`reasoning_details`), not as parts.
-        return Self.parts(of: message, omitsThinking: omitsThinking).compactMap { block in
+        return parts(of: message, omitsThinking: omitsThinking).compactMap { block in
             switch block.content {
             case .text(let text, let signature):
                 if self == .gemini {
@@ -49,8 +49,16 @@ extension AgentWireFormat {
         }
     }
 
-    private static func parts(of message: AgentContentMessage, omitsThinking: Bool) -> [AgentContentBlock] {
-        guard omitsThinking else { return message.blocks }
+    private func parts(of message: AgentContentMessage, omitsThinking: Bool) -> [AgentContentBlock] {
+        // Chat Completions takes no reasoning parts, and a marker in an assistant's own words is
+        // something a model repeats in its answer. It stays only when nothing else would.
+        let speaks = message.blocks.contains {
+            switch $0.content {
+            case .text, .toolCall: true
+            case .thinking, .image: false
+            }
+        }
+        guard omitsThinking || self == .openAI && speaks else { return message.blocks }
         return message.blocks.filter { if case .thinking = $0.content { return false }; return true }
     }
 

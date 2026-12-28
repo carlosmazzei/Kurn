@@ -76,7 +76,9 @@ extension AgentWireState {
             if block(slot) == nil { try start(slot, content) } else { try update(slot, content) }
         case "reasoning":
             responsesReasoning[index] = item
-            let summary = item["summary"].array.compactMap { $0["text"].string }.joined()
+            // Each part is its own paragraph, as it was while streaming.
+            let summary = item["summary"].array.compactMap { $0["text"].string }
+                .filter { !$0.isEmpty }.joined(separator: "\n\n")
             let content = AgentContentBlock.Content.thinking(text: summary.isEmpty ? nil : summary,
                 signature: item["encrypted_content"].string, redacted: item["encrypted_content"].string != nil && summary.isEmpty, metadata: item)
             if block(slot) == nil { try start(slot, content) } else { try update(slot, content) }
