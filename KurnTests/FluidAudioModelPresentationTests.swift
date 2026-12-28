@@ -84,6 +84,17 @@ struct FluidAudioModelPresentationTests {
         #expect(!message.contains("%@"))
     }
 
+    @Test func smallModelDoesNotDemandTheGeneralFreeSpaceFloor() {
+        #expect(ModelSet.vad.approximateBytes < 10_000_000)
+        #expect(ModelSet.vad.requiredFreeBytes < 500_000_000)
+    }
+
+    @Test(arguments: [ModelSet.onDeviceASR, .vad, .fluidAudioASR(.nemotronTranscribeLite), .whisperCppASR(.largeTurbo)])
+    func requiredFreeSpaceCoversTheModelWithoutExceedingTheFloor(modelSet: ModelSet) {
+        #expect(modelSet.requiredFreeBytes > modelSet.approximateBytes)
+        #expect(modelSet.requiredFreeBytes <= ResourceGuard.minimumFreeStorageForModelDownload)
+    }
+
     @Test(arguments: [ModelSet.onDeviceASR, .whisperCppASR(.base), .fluidAudioASR(.bark3), .fluidAudioASR(.nemotronUnified)])
     func transcriptionProgressStaysInTheRecognitionSection(modelSet: ModelSet) {
         #expect(FluidAudioModelPresentation.downloadSection(for: modelSet) == .transcription)

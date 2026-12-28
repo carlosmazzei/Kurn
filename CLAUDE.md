@@ -2294,6 +2294,10 @@ not block installed local inference merely because the device is on cellular.
 loading resource reservation also gate downloads. Whisper/sherpa sets remain
 handled outside the FluidAudio import branch.
 
+Every consent dialog names its own set's size (`ModelSet.approximateBytes`, measured from the
+repositories' file listings), and a download asks for `ModelSet.requiredFreeBytes` of free space (twice the
+size plus 300 MB, never above the 2.5 GB floor).
+
 The model-to-consent mapping is explicit (`Models/FluidAudioModels+ModelSet.swift`,
 `PipelineSettings+Selection.swift`):
 

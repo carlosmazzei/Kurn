@@ -710,7 +710,6 @@
 "settings.live_cloud.footer" = "录制时音频会发送到 %@，费用由提供商收取。如果连接中断，录音会继续，恢复后再发送遗漏的音频。";
 "settings.live_cloud.needs_key" = "要在云端实时转录，请在“AI 提供方”中添加 %@ 密钥。";
 "settings.model_download.title" = "一次性模型下载";
-"settings.model_download.message" = "此功能会从 Hugging Face 下载 FluidAudio 设备端模型。根据功能不同，一次性下载最多约为 1 GB，之后会保存在设备上。";
 "settings.model_download.allow" = "允许并下载";
 "settings.model_download.downloading" = "正在下载模型…";
 "settings.model_download.preparing" = "正在准备模型…";

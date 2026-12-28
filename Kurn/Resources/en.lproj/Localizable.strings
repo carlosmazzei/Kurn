@@ -710,7 +710,6 @@
 "settings.live_cloud.footer" = "Audio is sent to %@ while you record, and billed by it. If the connection drops, the recording continues and the missed audio is sent when it returns.";
 "settings.live_cloud.needs_key" = "To transcribe live in the cloud, add an %@ key in AI Providers.";
 "settings.model_download.title" = "One-Time Model Download";
-"settings.model_download.message" = "This feature downloads an on-device model from FluidAudio on Hugging Face. Depending on the feature, the one-time download can be up to about 1 GB and is cached afterward.";
 "settings.model_download.allow" = "Allow and Download";
 "settings.model_download.downloading" = "Downloading model…";
 "settings.model_download.preparing" = "Preparing model…";

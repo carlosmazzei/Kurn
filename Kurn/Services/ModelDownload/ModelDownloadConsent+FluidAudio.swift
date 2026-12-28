@@ -75,7 +75,7 @@ extension ModelDownloadConsent {
             break
         }
         onProgress(ModelDownloadStatus(fractionCompleted: 1, phase: .compiling))
-        try await ResourceGuard.requireModelDownloadHeadroom()
+        try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
     }
 
     private static func scaledProgress(
