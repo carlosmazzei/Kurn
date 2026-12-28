@@ -117,7 +117,7 @@ struct FluidAudioModelCatalogTests {
         #expect(!FluidAudioDiarizationModel.nemotron3.supportsPinnedSpeakerCount)
         #expect(FluidAudioDiarizationModel.pyannote.maximumSpeakers == nil)
         #expect(FluidAudioDiarizationModel.nemotron3.maximumSpeakers == 8)
-        #expect(FluidAudioDiarizationModel.pyannote.approximateBytes == 100_000_000)
+        #expect(FluidAudioDiarizationModel.pyannote.approximateBytes == 22_000_000)
         #expect(FluidAudioDiarizationModel.nemotron3.approximateBytes == 190_000_000)
         #expect(FluidAudioDiarizationModel.pyannote.folderName == "speaker-diarization")
         #expect(FluidAudioDiarizationModel.nemotron3.folderName == "nemotron-3-diarization")
