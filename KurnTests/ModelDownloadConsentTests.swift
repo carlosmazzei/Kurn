@@ -84,6 +84,14 @@ struct ModelDownloadConsentTests {
         #expect(urlError.code == .notConnectedToInternet)
     }
 
+    // MARK: - Free space
+
+    @Test func aDownloadIsRefusedWhenItsRequiredSpaceIsNotFree() async {
+        await #expect(throws: AppError.self) {
+            try await ResourceGuard.requireModelDownloadHeadroom(.max)
+        }
+    }
+
     // MARK: - Network gate
 
     @Test(arguments: [
