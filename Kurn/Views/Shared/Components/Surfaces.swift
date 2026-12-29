@@ -128,6 +128,13 @@ extension View {
         modifier(KurnComposerSurfaceModifier())
     }
 
+    /// The floating glass card of an operation: its progress while it runs and its result after.
+    func kurnFeedbackSurface() -> some View {
+        padding(.horizontal, Theme.Spacing.l)
+            .padding(.vertical, Theme.Spacing.group)
+            .kurnFloatingSurface(Theme.Corner.card)
+    }
+
     /// The backdrop of a scrolling page of cards.
     func kurnPageBackground() -> some View {
         background(Theme.background.ignoresSafeArea())

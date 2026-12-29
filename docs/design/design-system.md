@@ -51,6 +51,7 @@ recorder's layout) and may stay a number.
 | A sheet that opens at half height | `kurnHalfSheet()`, and `kurnHalfSheetPage()` on the list inside it: glass at half height, `background` at full height |
 | A problem with the content below it, and what settles it | `NoticeBanner` |
 | The result of an operation the person waited for | `OperationFeedbackBanner` |
+| The progress of a long operation with its own cancel | `kurnFeedbackSurface()`, `ProgressView` in `ink`, `GenerationCancelButton` |
 | A question before something happens | `kurnDialog`, attached to the screen: on a row, card or button it covers only that |
 | The one action of a screen | `inkProminent()`; `recordProminent()` for Record alone |
 | The action beside it, or inside a `NoticeBanner` | `inkSecondary()` |
@@ -64,7 +65,7 @@ recorder's layout) and may stay a number.
 | Any other icon-only button | `kurnTouchTarget()` on its label |
 | Close, remove or cancel one row | `DismissButton` |
 | Copy, beside a sheet's primary action | `CopyButton` |
-| Cancel a running generation | `GenerationCancelButton` |
+| Cancel a running generation or download | `GenerationCancelButton` |
 | A section title on a page of cards | `SectionLabel` (a `Form` keeps its native header) |
 | A row that opens something | `LinkRow`, or `DisclosureChevron` at the end of a custom row; `DisclosureButton` when only the chevron opens it |
 | A row's leading glyph | `IconWell`; tinted only to report a state |
