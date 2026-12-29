@@ -149,8 +149,9 @@ struct ColorDot: View {
         Circle()
             .fill(color)
             .frame(width: size.rawValue, height: size.rawValue)
+            // Nothing after this: `accessibilityIgnoresInvertColors` outside it
+            // brings the dot back as an element with no description.
             .accessibilityHidden(true)
-            .accessibilityIgnoresInvertColors(true)
     }
 }
 

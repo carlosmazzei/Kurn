@@ -71,7 +71,10 @@ class FlowUITestCase: XCTestCase {
     @discardableResult
     func waitUntil(_ element: XCUIElement, _ predicate: String, timeout: TimeInterval = 5) -> Bool {
         let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: element)
-        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+        if XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed { return true }
+        // On a slow runner the only check can outlast the wait, so the state it
+        // was waiting for is read once more before giving up.
+        return element.exists && NSPredicate(format: predicate).evaluate(with: element)
     }
 
     /// Taps an element that pushes or presents a screen, and confirms the new
