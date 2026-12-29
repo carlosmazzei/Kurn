@@ -50,11 +50,13 @@ actor FluidAudioModelStore {
     /// The shared manager, loaded on first call. Failures aren't cached — the
     /// next call retries.
     func manager() async throws -> AsrManager {
-        try await ResourceGuard.requireModelDownloadHeadroom(ModelSet.onDeviceASR.requiredFreeBytes)
+        // Loading an installed model downloads nothing, so it asks for the
+        // pipeline's working space, not the model download's.
+        try await ResourceGuard.requireTranscriptionHeadroom()
         if let manager = await loader.current { return manager }
         do {
             let manager = try await loader.value {
-                try await ResourceGuard.requireModelDownloadHeadroom(ModelSet.onDeviceASR.requiredFreeBytes)
+                try await ResourceGuard.requireTranscriptionHeadroom()
                 // H8 PR 17: acquired once for the whole coalesced load, not per
                 // caller — concurrent callers already await this one load
                 // rather than each starting their own.
