@@ -330,8 +330,7 @@ struct RecordingSegmentRow: View {
         } label: {
             Image(systemName: "ellipsis.circle")
                 .foregroundStyle(Theme.ink)
-                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                .contentShape(Rectangle())
+                .kurnTouchTarget()
         }
         .accessibilityLabel(NSLocalizedString("detail.recording.actions", comment: "Recording actions"))
         .accessibilityIdentifier("recording.actions")

@@ -111,8 +111,7 @@ struct FolderFormView: View {
                             iconName == symbol ? Theme.fill : .clear,
                             in: Theme.Corner.small
                         )
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                        .contentShape(Rectangle())
+                        .kurnTouchTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(FolderIconCatalog.accessibleName(for: symbol))

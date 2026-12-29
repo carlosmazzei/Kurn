@@ -160,7 +160,7 @@ struct SummaryCompareView: View {
                 .font(Theme.headline)
                 .foregroundStyle(Theme.textPrimary)
             SummaryView(summary: current)
-            Divider().overlay(Theme.separator)
+            RowSeparator()
             Text(title(of: other))
                 .font(Theme.headline)
                 .foregroundStyle(Theme.textPrimary)

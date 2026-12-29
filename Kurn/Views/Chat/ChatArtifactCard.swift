@@ -69,7 +69,7 @@ struct ChatArtifactCard: View {
                 }
                 .navigationTitle(artifact.title)
                 .navigationBarTitleDisplayMode(.inline)
-                .background(Theme.background.ignoresSafeArea())
+                .kurnPageBackground()
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
                         Button(NSLocalizedString("common.done", comment: "Done")) { showingPreview = false }
@@ -138,8 +138,7 @@ struct ChatArtifactCard: View {
                 }
             } label: {
                 Image(systemName: "ellipsis.circle")
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .accessibilityLabel(NSLocalizedString("chat.artifact.actions", comment: "Document actions"))
             .accessibilityIdentifier("chat.artifact.actions.\(artifact.id.uuidString)")

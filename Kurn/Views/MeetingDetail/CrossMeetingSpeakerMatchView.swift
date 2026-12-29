@@ -19,14 +19,7 @@ struct CrossMeetingSpeakerMatchView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 20) {
-                Circle()
-                    .fill(Color(hex: match.matchedSpeaker.color))
-                    .frame(width: 44, height: 44)
-                    .overlay {
-                        Image(systemName: "person.fill")
-                            .foregroundStyle(Theme.onAccent)
-                            .accessibilityHidden(true)
-                    }
+                SpeakerAvatar(name: match.matchedSpeaker.name, colorHex: match.matchedSpeaker.color, isProminent: true)
 
                 Text(
                     String(

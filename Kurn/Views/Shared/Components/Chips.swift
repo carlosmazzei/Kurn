@@ -160,8 +160,7 @@ struct FilterChip: View {
                             .strokeBorder(isSelected ? selectedForeground.opacity(0.4) : Theme.separator, lineWidth: 1)
                     }
                 }
-                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                .contentShape(Rectangle())
+                .kurnTouchTarget()
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

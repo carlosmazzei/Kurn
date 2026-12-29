@@ -482,9 +482,7 @@ private struct OnDeviceStatusLabel: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            Circle()
-                .fill(reason == nil ? Theme.success : Theme.textTertiary)
-                .frame(width: 6, height: 6)
+            ColorDot(color: reason == nil ? Theme.success : Theme.textTertiary, size: .inline)
             Text(reason ?? NSLocalizedString("settings.on_device_available", comment: "Available on this device"))
                 .font(Theme.caption)
                 .foregroundStyle(Theme.textSecondary)

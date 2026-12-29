@@ -120,9 +120,7 @@ struct FilterBarView: View {
                         selectionRow(
                             text: tag.name,
                             leading: AnyView(
-                                Circle()
-                                    .fill(Color(hex: tag.colorHex))
-                                    .frame(width: 10, height: 10)
+                                ColorDot(color: Color(hex: tag.colorHex))
                             ),
                             isSelected: isSelected
                         )

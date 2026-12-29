@@ -183,8 +183,6 @@ private struct RecordingSessionPresenter: ViewModifier {
 struct RecordingMiniBar: View {
     let vm: RecorderViewModel
     let onExpand: () -> Void
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorSchemeContrast) private var contrast
 
     /// The round controls are fixed geometry, so they scale from their own
     /// base and the subtree caps Dynamic Type, like `RecorderView`.
@@ -270,7 +268,7 @@ struct RecordingMiniBar: View {
         .padding(.trailing, 8)
         .padding(.vertical, 8)
         .frame(maxWidth: 560)
-        .modifier(RecordingMiniBarSurfaceModifier(reduceTransparency: reduceTransparency, contrast: contrast))
+        .kurnFloatingSurface(Capsule(), isInteractive: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .sensoryFeedback(.selection, trigger: vm.state)
     }
@@ -310,23 +308,5 @@ struct RecordingMiniBar: View {
         return isPaused
             ? NSLocalizedString("recorder.mini.paused", comment: "Mini recorder bar: paused")
             : NSLocalizedString("recorder.mini.recording", comment: "Mini recorder bar: recording")
-    }
-}
-
-private struct RecordingMiniBarSurfaceModifier: ViewModifier {
-    let reduceTransparency: Bool
-    let contrast: ColorSchemeContrast
-
-    func body(content: Content) -> some View {
-        if reduceTransparency || contrast == .increased {
-            let borderColor = contrast == .increased ? Theme.textTertiary : Theme.separator
-            content
-                // static-policy:allow design-chip - the opaque form of the glass mini bar
-                .background(Theme.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(borderColor, lineWidth: contrast == .increased ? 1.5 : 1))
-        } else {
-            content
-                .glassEffect(.regular.interactive(), in: .capsule)
-        }
     }
 }

@@ -48,8 +48,7 @@ struct FirstRecordingPrompt: View {
             .frame(minHeight: Theme.Metrics.touchTarget)
             .padding(.horizontal, 24)
         }
-        .buttonStyle(.glassProminent)
-        .tint(Theme.record)
+        .recordProminent()
         .accessibilityLabel(title)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -131,100 +130,6 @@ struct LockedRecordingsView: View {
         }
         .padding(.horizontal, 36)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-}
-
-/// Where a meetings-list row sits in its day group; decides which corners round.
-enum MeetingRowPosition {
-    case only, first, middle, last
-
-    init(index: Int, count: Int) {
-        switch (index == 0, index == count - 1) {
-        case (true, true): self = .only
-        case (true, false): self = .first
-        case (false, true): self = .last
-        case (false, false): self = .middle
-        }
-    }
-
-    var roundsTop: Bool { self == .only || self == .first }
-    var roundsBottom: Bool { self == .only || self == .last }
-}
-
-/// The surface of one meetings-list row, drawn by the row itself.
-///
-/// An inset-grouped `List` keeps its rounded section mask fixed while a row is
-/// swiped, so the text slid under a stationary left edge and the card looked
-/// cut rather than moved. Each row now carries its own corners (and its own
-/// hairline), so the whole card — shape included — travels with the swipe.
-struct MeetingRowBackground: View {
-    let position: MeetingRowPosition
-
-    var body: some View {
-        let radius = Theme.Radius.card
-        UnevenRoundedRectangle(
-            topLeadingRadius: position.roundsTop ? radius : 0,
-            bottomLeadingRadius: position.roundsBottom ? radius : 0,
-            bottomTrailingRadius: position.roundsBottom ? radius : 0,
-            topTrailingRadius: position.roundsTop ? radius : 0,
-            style: .continuous
-        )
-        .fill(Theme.surface)
-        .overlay(alignment: .bottom) {
-            if !position.roundsBottom {
-                Rectangle()
-                    .fill(Theme.separator)
-                    .frame(height: 0.5)
-                    .padding(.leading, 16)
-            }
-        }
-        // A plain `List` paints a row background across the whole cell and ignores
-        // `listRowInsets`, so the card's side margin is drawn here instead.
-        .padding(.horizontal, MeetingRowBackground.sideMargin)
-    }
-
-    /// The gap between the screen edge and the card.
-    static let sideMargin: CGFloat = 16
-}
-
-extension View {
-    /// Makes a plain-`List` row draw its own rounded surface, like the meetings
-    /// list, so the whole card travels with a swipe instead of sliding under a
-    /// stationary grouped-section mask. The list must use `.listStyle(.plain)`.
-    func swipeableCardRow(position: MeetingRowPosition) -> some View {
-        self
-            .padding(.horizontal, MeetingRowBackground.sideMargin + 16)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .listRowBackground(MeetingRowBackground(position: position))
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets())
-    }
-}
-
-extension View {
-    /// A section title as its own flat row above card rows (a plain `List`
-    /// would pin a real `Section` header).
-    func cardSectionHeader(topPadding: CGFloat = 0) -> some View {
-        self
-            .font(Theme.footnoteEmphasized)
-            .foregroundStyle(Theme.textSecondary)
-            .padding(.top, topPadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
-    }
-
-    /// Small explanatory text under a group of card rows.
-    func cardSectionFooter() -> some View {
-        self
-            .font(Theme.footnote)
-            .foregroundStyle(Theme.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 0, trailing: 20))
     }
 }
 
@@ -353,10 +258,7 @@ struct MeetingCard: View {
                 }
                 ForEach(visibleTags) { tag in
                     HStack(spacing: 4) {
-                        Circle()
-                            .fill(Color(hex: tag.colorHex))
-                            .frame(width: 6, height: 6)
-                            .accessibilityHidden(true)
+                        ColorDot(color: Color(hex: tag.colorHex), size: .inline)
                         Text(tag.name)
                             .lineLimit(1)
                     }

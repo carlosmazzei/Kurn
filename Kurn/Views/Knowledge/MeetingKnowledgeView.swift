@@ -451,7 +451,7 @@ private struct KnowledgeUpdateProblemRow: View {
                 Button(action: action) {
                     Image(systemName: opensSettings ? "gearshape" : "arrow.clockwise")
                         .font(Theme.bodyEmphasized).foregroundStyle(Theme.ink)
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget).contentShape(Rectangle())
+                        .kurnTouchTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(opensSettings ? NSLocalizedString("settings.title", comment: "Settings")

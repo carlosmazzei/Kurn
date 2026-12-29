@@ -353,16 +353,7 @@ struct SummaryTab: View {
             .font(Theme.subheadline)
             .foregroundStyle(Theme.textPrimary)
             Spacer(minLength: 0)
-            Button {
-                onCancelTranslateSummary()
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Theme.textTertiary)
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(NSLocalizedString("detail.summary.cancel_translate", comment: "Cancel translation"))
+            DismissButton(label: NSLocalizedString("detail.summary.cancel_translate", comment: "Cancel translation"), action: onCancelTranslateSummary)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 2)

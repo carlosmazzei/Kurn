@@ -44,16 +44,8 @@ struct SegmentPlaybackScrubber: View {
                 Spacer(minLength: 8)
                 Text("-\(remainingTime.clockDisplay)")
                 if let onClose {
-                    Button(action: onClose) {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(Theme.title3)
-                            .foregroundStyle(Theme.textTertiary)
-                            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(NSLocalizedString("detail.close_player", comment: "Close player"))
-                    .accessibilityIdentifier("detail.player.close")
+                    DismissButton(label: NSLocalizedString("detail.close_player", comment: "Close player"), action: onClose)
+                        .accessibilityIdentifier("detail.player.close")
                 }
             }
             .font(Theme.footnote)
@@ -137,8 +129,7 @@ struct SegmentPlaybackScrubber: View {
                 .accessibilityHidden(true)
                 .font(Theme.bodyEmphasized)
                 .foregroundStyle(Theme.ink)
-                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                .contentShape(Rectangle())
+                .kurnTouchTarget()
         }
         .buttonStyle(.plain)
         .disabled(playableDuration <= 0)

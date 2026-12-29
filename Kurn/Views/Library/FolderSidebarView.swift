@@ -316,16 +316,7 @@ struct FolderSidebarView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("folders.row.\(folder.name)")
 
-            Button { path.append(folder) } label: {
-                Image(systemName: "chevron.right")
-                    .font(Theme.footnoteEmphasized)
-                    .foregroundStyle(Theme.textTertiary)
-                    .padding(.leading, 10)
-                    .padding(.vertical, 6)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(NSLocalizedString("folder.open_subfolders", comment: "Open subfolders"))
+            DisclosureButton(label: NSLocalizedString("folder.open_subfolders", comment: "Open subfolders")) { path.append(folder) }
         }
         .contextMenu {
             Button {
@@ -388,9 +379,7 @@ struct FolderSidebarView: View {
             dismiss()
         } label: {
             HStack(spacing: 6) {
-                Circle()
-                    .fill(Color(hex: tag.colorHex))
-                    .frame(width: 6, height: 6)
+                ColorDot(color: Color(hex: tag.colorHex), size: .inline)
                 Text(tag.name)
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textPrimary)

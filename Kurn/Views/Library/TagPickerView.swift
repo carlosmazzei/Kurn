@@ -138,9 +138,7 @@ struct TagPickerView: View {
             toggleTag(tag)
         } label: {
             HStack(spacing: 12) {
-                Circle()
-                    .fill(Color(hex: tag.colorHex))
-                    .frame(width: 10, height: 10)
+                ColorDot(color: Color(hex: tag.colorHex))
                 Text(tag.name)
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()

@@ -79,8 +79,7 @@ struct MeetingDetailSummaryBar: View {
                 Image(systemName: "square.and.arrow.up")
                     .font(Theme.body)
                     .foregroundStyle(Theme.ink)
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NSLocalizedString("detail.summary.share_title", comment: "Share summary"))
@@ -173,8 +172,7 @@ struct MeetingDetailSummaryBar: View {
                             Circle()
                                 .fill(summary.id == selected.id ? Theme.ink : Theme.textTertiary)
                                 .frame(width: 8, height: 8)
-                                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                                .contentShape(Rectangle())
+                                .kurnTouchTarget()
                         }
                         .buttonStyle(.plain)
                         .id(summary.id)

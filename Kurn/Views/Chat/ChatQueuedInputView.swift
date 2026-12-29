@@ -39,14 +39,7 @@ struct ChatQueuedInputView: View {
             .accessibilityLabel("\(Self.label(for: item.kind)): \(item.text)")
             .accessibilityHint(NSLocalizedString("chat.queue.edit", comment: "Edit queued message"))
 
-            Button { remove(item) } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Theme.textTertiary)
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(NSLocalizedString("chat.queue.remove", comment: "Remove queued message"))
+            DismissButton(label: NSLocalizedString("chat.queue.remove", comment: "Remove queued message")) { remove(item) }
         }
         .padding(.leading, 12)
         .padding(.vertical, 4)

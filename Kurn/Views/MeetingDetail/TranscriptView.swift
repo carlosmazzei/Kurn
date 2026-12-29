@@ -60,8 +60,7 @@ struct TranscriptView: View {
                         .font(Theme.footnote)
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                        .contentShape(Rectangle())
+                        .kurnTouchTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(
@@ -81,8 +80,7 @@ struct TranscriptView: View {
                             Image(systemName: "bookmark.fill")
                                 .font(Theme.caption2)
                                 .foregroundStyle(Theme.warning)
-                                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                                .contentShape(Rectangle())
+                                .kurnTouchTarget()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(NSLocalizedString("transcript.jump_to_highlight", comment: "Jump to highlight"))
@@ -94,8 +92,7 @@ struct TranscriptView: View {
                             Image(systemName: "camera.fill")
                                 .font(Theme.caption2)
                                 .foregroundStyle(Theme.link)
-                                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                                .contentShape(Rectangle())
+                                .kurnTouchTarget()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(NSLocalizedString("transcript.view_photo", comment: "View photo"))

@@ -99,20 +99,17 @@ struct ReadAloudControl: View {
         HStack(spacing: 4) {
             Button { controller.skip(by: -1) } label: {
                 Image(systemName: "backward.end.fill")
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .accessibilityLabel(NSLocalizedString("read_aloud.previous", comment: "Previous paragraph"))
             Button { controller.skip(by: 1) } label: {
                 Image(systemName: "forward.end.fill")
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .accessibilityLabel(NSLocalizedString("read_aloud.next", comment: "Next paragraph"))
             Button { controller.stop() } label: {
                 Image(systemName: "stop.fill")
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .accessibilityLabel(NSLocalizedString("read_aloud.stop", comment: "Stop reading"))
             .accessibilityIdentifier("readAloud.stop")
@@ -122,7 +119,7 @@ struct ReadAloudControl: View {
     }
 
     private func errorRow(_ error: AppError) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(Theme.warning)
                 .accessibilityHidden(true)
@@ -130,12 +127,7 @@ struct ReadAloudControl: View {
                 .font(Theme.caption)
                 .foregroundStyle(Theme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button { controller.clearError() } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Theme.textTertiary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(NSLocalizedString("read_aloud.dismiss_error", comment: "Dismiss read-aloud error"))
+            DismissButton(label: NSLocalizedString("read_aloud.dismiss_error", comment: "Dismiss read-aloud error")) { controller.clearError() }
         }
     }
 

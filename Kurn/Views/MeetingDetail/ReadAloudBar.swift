@@ -154,8 +154,7 @@ struct ReadAloudBar: View {
             Image(systemName: icon)
                 .font(Theme.calloutEmphasized)
                 .foregroundStyle(Theme.ink)
-                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                .contentShape(Rectangle())
+                .kurnTouchTarget()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

@@ -59,7 +59,7 @@ struct DiagnosticReportsListView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .kurnPageBackground()
         .navigationTitle(NSLocalizedString("settings.diagnostic_reports.view", comment: "View diagnostic reports"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { refresh() }

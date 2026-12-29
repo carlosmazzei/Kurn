@@ -167,16 +167,7 @@ struct FolderPickerView: View {
             .buttonStyle(.plain)
 
             if hasChildren {
-                Button { path.append(folder) } label: {
-                    Image(systemName: "chevron.right")
-                        .font(Theme.footnoteEmphasized)
-                        .foregroundStyle(Theme.textTertiary)
-                        .padding(.leading, 10)
-                        .padding(.vertical, 6)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(NSLocalizedString("folder.open_subfolders", comment: "Open subfolders"))
+                DisclosureButton(label: NSLocalizedString("folder.open_subfolders", comment: "Open subfolders")) { path.append(folder) }
             }
         }
     }

@@ -210,16 +210,10 @@ struct MeetingBulkExportView: View {
     }
 
     private var copyButton: some View {
-        Button { model.copyAll() } label: {
-            Label(
-                NSLocalizedString("share.copy_all", comment: "Copy All"),
-                systemImage: model.didCopy ? "checkmark" : "doc.on.doc"
-            )
+        CopyButton(label: NSLocalizedString("share.copy_all", comment: "Copy All"), didCopy: model.didCopy) {
+            model.copyAll()
         }
-        .buttonStyle(.glass)
-        .labelStyle(.iconOnly)
         .disabled(!model.export.canExport)
-        .accessibilityLabel(NSLocalizedString("share.copy_all", comment: "Copy All"))
         .accessibilityIdentifier("bulk_export.copy_all")
     }
 

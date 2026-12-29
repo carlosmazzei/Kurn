@@ -187,7 +187,7 @@ struct KnowledgeLibraryEntityView: View {
                                 .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                                 .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, 8)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(.bar)
+                                .background(Theme.readingBackground)
                                 .accessibilityIdentifier("knowledge.library.omitted")
                         }
                     }

@@ -107,7 +107,7 @@ struct MeetingDetailHeader: View {
                 }
                 ForEach(meeting.orderedTags) { tag in
                     outlinedChip {
-                        Circle().fill(Color(hex: tag.colorHex)).frame(width: 6, height: 6)
+                        ColorDot(color: Color(hex: tag.colorHex), size: .inline)
                     } label: {
                         Text(tag.name)
                     }

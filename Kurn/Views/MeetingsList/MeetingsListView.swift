@@ -296,7 +296,7 @@ struct MeetingsListView: View {
         // Search field sits flush above the chips.
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .kurnPageBackground()
         .navigationTitle(listSelection.navigationTitle(visible: visible))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(

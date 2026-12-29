@@ -98,7 +98,7 @@ struct DocumentsListView: View {
         // Each row draws its own surface so a swiped card moves whole.
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .kurnPageBackground()
         .searchable(
             text: $searchText,
             prompt: NSLocalizedString("documents.search", comment: "Search documents")

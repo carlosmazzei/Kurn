@@ -168,7 +168,7 @@ struct PhotoCaptureView: View {
                         .fixedSize(horizontal: true, vertical: false)
                         .foregroundStyle(isActive ? Theme.cameraAccent : Theme.Stage.primary)
                         .padding(.horizontal, 8)
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
+                        .kurnTouchTarget()
                         // static-policy:allow design-chip - a control over the camera image
                         .background(Theme.Stage.scrim, in: Capsule())
                         .contentShape(Capsule())
@@ -234,8 +234,7 @@ struct PhotoCaptureView: View {
             .background(Theme.Stage.scrim, in: Circle())
             .rotationEffect(.degrees(iconRotation))
             .kurnAnimation(Theme.Motion.quick, value: iconRotation)
-            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-            .contentShape(Rectangle())
+            .kurnTouchTarget()
     }
 
     // MARK: - Capture

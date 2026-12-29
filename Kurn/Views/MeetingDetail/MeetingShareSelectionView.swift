@@ -108,15 +108,12 @@ struct MeetingShareSelectionView: View {
 
     private var actionBar: some View {
         HStack(spacing: 12) {
-            Button {
-                copyAll()
-            } label: {
-                Image(systemName: copiedAll ? "checkmark" : "doc.on.doc")
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.glass)
+            CopyButton(
+                label: NSLocalizedString("share.copy_text", comment: "Copy selected text"),
+                didCopy: copiedAll,
+                action: copyAll
+            )
             .disabled(!selection.hasDocumentSelection || isExporting)
-            .accessibilityLabel(NSLocalizedString("share.copy_text", comment: "Copy selected text"))
             .accessibilityIdentifier("share.copy_all")
 
             Button {

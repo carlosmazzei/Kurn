@@ -1,8 +1,15 @@
 """The design-system rules catch a hand-drawn look and leave the tokens alone."""
 
+import re
 import unittest
+from pathlib import Path
 
 from Tools import check_static_policy as policy
+
+ROOT = Path(__file__).resolve().parents[2]
+SHARED = ROOT / "Kurn/Views/Shared"
+GUIDE = ROOT / "docs/design/design-system.md"
+GALLERY = ROOT / "Kurn/DebugSupport/DesignSystemGallery.swift"
 
 SCREEN = "Kurn/Views/Chat/Example.swift"
 COMPONENT = "Kurn/Views/Shared/Components/Example.swift"
@@ -26,10 +33,26 @@ VIOLATIONS = {
         ".tint(isOn ? .green : Theme.ink)",
         ".background(.black.opacity(0.4))",
         "Color.red.opacity(0.2)",
+        ".background(Color(uiColor: .systemBackground))",
+        'Color(hex: "#FFD60A")',
     ),
     "design-chip": (
         ".background(Theme.fill, in: Capsule())",
         ".background(isOn ? Theme.ink : Theme.fill, in: .capsule)",
+    ),
+    "design-button": (
+        ".buttonStyle(.glassProminent)",
+        ".buttonStyle(.bordered)",
+        ".buttonStyle(.borderedProminent)",
+    ),
+    "design-surface": (
+        ".glassEffect(in: Capsule())",
+        "AnyShapeStyle(.regularMaterial)",
+        ".background(.bar)",
+    ),
+    "design-touch": (
+        ".frame(minWidth: 44, minHeight: 44)",
+        ".frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)",
     ),
     "design-motion": (
         "withAnimation { proxy.scrollTo(id) }",
@@ -49,9 +72,13 @@ ALLOWED = {
         ".foregroundStyle(Theme.textSecondary)",
         ".foregroundStyle(Theme.Stage.primary)",
         "Color.clear",
+        "Color(hex: tag.colorHex)",
         "name.trimmingCharacters(in: .whitespacesAndNewlines)",
     ),
     "design-chip": (".kurnChip(.compact)", ".glassEffect(in: Capsule())", ".clipShape(Capsule())"),
+    "design-button": (".inkProminent()", ".buttonStyle(.plain)", ".buttonStyle(.borderless)"),
+    "design-surface": (".kurnFloatingSurface(Capsule())", ".background(Theme.surface)"),
+    "design-touch": (".kurnTouchTarget()", ".frame(minHeight: Theme.Metrics.touchTarget)"),
     "design-motion": (
         ".kurnAnimation(Theme.Motion.quick, value: isOpen)",
         "withAnimation(Theme.Motion.scroll(reduceMotion: reduceMotion)) { proxy.scrollTo(id) }",
@@ -82,14 +109,58 @@ class DesignSystemRuleTests(unittest.TestCase):
                 self.assertFalse(rule.applies_to("Kurn/DesignSystem/Theme.swift"))
                 self.assertFalse(rule.applies_to("KurnWatch/WatchRecorderView.swift"))
 
-    def test_only_the_components_draw_a_chip(self):
-        self.assertFalse(policy.RULES_BY_NAME["design-chip"].applies_to(COMPONENT))
+    def test_only_the_components_draw_the_shared_shapes(self):
+        for name in ("design-chip", "design-button", "design-surface", "design-touch"):
+            self.assertFalse(policy.RULES_BY_NAME[name].applies_to(COMPONENT), name)
         self.assertTrue(policy.RULES_BY_NAME["design-color"].applies_to(COMPONENT))
 
     def test_no_design_debt_is_grandfathered(self):
         baseline = policy.load_baseline()
         for name in VIOLATIONS:
             self.assertEqual(baseline[name], set(), name)
+
+
+def shared_components():
+    """Every view and modifier a screen can take from the shared components."""
+    files = [
+        *sorted((SHARED / "Components").glob("*.swift")),
+        SHARED / "MarkdownText.swift",
+        SHARED / "OperationFeedbackView.swift",
+        SHARED / "StreamingIndicators.swift",
+    ]
+    names = set()
+    for path in files:
+        source = path.read_text(encoding="utf-8")
+        names.update(re.findall(r"^struct (\w+)(?:<.*>)?: View\b", source, re.MULTILINE))
+        for block in re.findall(r"^extension View \{\n(.*?)^\}", source, re.MULTILINE | re.DOTALL):
+            names.update(re.findall(r"^    func (\w+)", block, re.MULTILINE))
+    return names
+
+
+# What a listed component is made of.
+PARTS = {"MarkdownBlocksView", "MarkdownListRow", "MeetingRowBackground"}
+
+
+class DesignSystemCompletenessTests(unittest.TestCase):
+    def test_the_scan_finds_views_and_modifiers(self):
+        self.assertLessEqual({"NoticeBanner", "ColorDot", "kurnCard", "kurnDialog", "MarkdownText"}, shared_components())
+
+    def test_the_guide_names_every_component(self):
+        guide = GUIDE.read_text(encoding="utf-8")
+        missing = {name for name in shared_components() - PARTS if not re.search(rf"\b{name}\b", guide)}
+        self.assertEqual(missing, set(), "add these to the tables of docs/design/design-system.md")
+
+    def test_the_gallery_shows_every_component(self):
+        gallery = GALLERY.read_text(encoding="utf-8")
+        missing = {name for name in shared_components() - PARTS if not re.search(rf"\b{name}\b", gallery)}
+        self.assertEqual(missing, set(), "add these to DesignSystemGallery")
+
+    def test_the_guide_names_every_colour_role(self):
+        guide = GUIDE.read_text(encoding="utf-8")
+        theme = (ROOT / "Kurn/DesignSystem/Theme.swift").read_text(encoding="utf-8")
+        roles = set(re.findall(r"^    static let (\w+) = (?!Font\.)", theme, re.MULTILINE))
+        self.assertIn("surface", roles)
+        self.assertEqual({role for role in roles if not re.search(rf"\b{role}\b", guide)}, set())
 
 
 if __name__ == "__main__":

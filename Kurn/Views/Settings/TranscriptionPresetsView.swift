@@ -68,9 +68,7 @@ struct TranscriptionPresetCard: View {
                         .foregroundStyle(Theme.textPrimary)
                     Spacer()
                     if isCurrent {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(Theme.ink)
-                            .accessibilityHidden(true)
+                        SelectionCheckmark()
                     }
                 }
                 Text(subtitle)

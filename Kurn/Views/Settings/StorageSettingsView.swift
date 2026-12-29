@@ -366,7 +366,7 @@ struct StorageSettingsView: View {
 
     private func legendDot(_ color: Color, _ label: String, _ bytes: Int64) -> some View {
         HStack(spacing: 4) {
-            Circle().fill(color).frame(width: 7, height: 7)
+            ColorDot(color: color, size: .inline)
             Text("\(label) \(AudioFileStore.formattedSize(bytes))")
         }
     }

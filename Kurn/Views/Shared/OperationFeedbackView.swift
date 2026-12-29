@@ -82,7 +82,7 @@ struct OperationFeedbackBanner: View {
                 if let onRetry {
                     Button(action: onRetry) {
                         Image(systemName: "arrow.clockwise").font(Theme.bodyEmphasized).foregroundStyle(Theme.ink)
-                            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget).contentShape(Rectangle())
+                            .kurnTouchTarget()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(NSLocalizedString("detail.try_again", comment: "Try again"))
@@ -90,7 +90,7 @@ struct OperationFeedbackBanner: View {
                 }
                 Button(action: onDismiss) {
                     Image(systemName: "xmark").font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget).contentShape(Rectangle())
+                        .kurnTouchTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(NSLocalizedString("operation.outcome.dismiss", comment: "Dismiss a result"))
@@ -98,7 +98,7 @@ struct OperationFeedbackBanner: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
-        .glassEffect(in: .rect(cornerRadius: Theme.Radius.card))
+        .kurnFloatingSurface(Theme.Corner.card)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("operation.outcome.\(Self.identifier(for: presentation.tone))")
     }

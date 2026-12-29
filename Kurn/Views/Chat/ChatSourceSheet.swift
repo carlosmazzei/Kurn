@@ -100,12 +100,11 @@ struct ChatSourceSheet: View {
             if !selection.selectedIDs.insert(id).inserted { selection.selectedIDs.remove(id) }
             scope = selection
         } label: {
-            HStack {
+            HStack(spacing: Theme.Spacing.m) {
+                SelectionCircle(isSelected: scope.selectedIDs.contains(id))
                 Image(systemName: symbol).accessibilityHidden(true)
                 Text(title).foregroundStyle(Theme.textPrimary)
                 Spacer()
-                Image(systemName: scope.selectedIDs.contains(id) ? "checkmark.circle.fill" : "circle")
-                    .accessibilityHidden(true)
             }
             .frame(minHeight: Theme.Metrics.touchTarget)
             .contentShape(Rectangle())

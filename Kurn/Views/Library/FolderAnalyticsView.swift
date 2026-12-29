@@ -79,9 +79,7 @@ struct FolderAnalyticsView: View {
             } else {
                 ForEach(analytics.tagCounts, id: \.tag.id) { entry in
                     HStack(spacing: 12) {
-                        Circle()
-                            .fill(Color(hex: entry.tag.colorHex))
-                            .frame(width: 10, height: 10)
+                        ColorDot(color: Color(hex: entry.tag.colorHex))
                         Text(entry.tag.name)
                         Spacer()
                         Text("\(entry.count)")

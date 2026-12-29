@@ -17,8 +17,6 @@ struct AskBar: View {
     var accessibilityID = "detail.ask"
     let action: () -> Void
 
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -47,14 +45,7 @@ struct AskBar: View {
             .frame(maxWidth: .infinity)
             .background {
                 // Glass lets the text underneath run through the label.
-                if reduceTransparency || contrast == .increased {
-                    Capsule()
-                        .fill(Theme.surface)
-                        .overlay(Capsule().strokeBorder(Theme.separator, lineWidth: 1))
-                } else {
-                    Color.clear
-                        .glassEffect(in: Capsule())
-                }
+                Color.clear.kurnFloatingSurface(Capsule())
             }
         }
         .buttonStyle(.plain)

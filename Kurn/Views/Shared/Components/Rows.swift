@@ -114,16 +114,41 @@ struct SelectionCircle: View {
 struct SpeakerAvatar: View {
     let name: String
     let colorHex: String
-    @ScaledMetric(relativeTo: .caption2) private var side = Theme.Metrics.avatar
+    /// The person a sheet is about, rather than one beside a line of text.
+    var isProminent = false
+    @ScaledMetric(relativeTo: .caption2) private var smallSide = Theme.Metrics.avatar
 
     var body: some View {
         let color = Color(hex: colorHex)
+        let side = isProminent ? smallSide * 2 : smallSide
         Text(String(name.prefix(1)).uppercased())
-            .font(Theme.caption2Emphasized)
+            .font(isProminent ? Theme.title3 : Theme.caption2Emphasized)
             .foregroundStyle(Theme.textPrimary)
             .frame(width: side, height: side)
             .background(Theme.wash(color), in: Circle())
             .overlay(Circle().strokeBorder(color, lineWidth: 1.5))
+            .accessibilityHidden(true)
+            .accessibilityIgnoresInvertColors(true)
+    }
+}
+
+/// The dot that shows a tag's or a series' colour beside its name. The name
+/// carries the meaning, so the dot is decoration to assistive technologies.
+struct ColorDot: View {
+    enum Size: CGFloat {
+        /// Beside a word in a line, a chip or a legend.
+        case inline = 6
+        /// Leading a list row.
+        case row = 10
+    }
+
+    let color: Color
+    var size: Size = .row
+
+    var body: some View {
+        Circle()
+            .fill(color)
+            .frame(width: size.rawValue, height: size.rawValue)
             .accessibilityHidden(true)
             .accessibilityIgnoresInvertColors(true)
     }
@@ -144,8 +169,7 @@ struct ColorSwatch: View {
                     Circle().stroke(Color(hex: hex), lineWidth: 2)
                 }
             }
-            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-            .contentShape(Rectangle())
+            .kurnTouchTarget()
             .accessibilityIgnoresInvertColors(true)
     }
 }

@@ -68,7 +68,7 @@ struct ModelStoreRecoveryView: View {
             .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background.ignoresSafeArea())
+        .kurnPageBackground()
         .disabled(viewModel.isPerformingAction)
         .overlay {
             if viewModel.isPerformingAction {

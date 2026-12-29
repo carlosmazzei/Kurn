@@ -66,7 +66,7 @@ struct MarkdownBlocksView: View {
         case .table(let headers, let rows):
             tableView(headers: headers, rows: rows)
         case .horizontalRule:
-            Divider()
+            RowSeparator()
         }
     }
 

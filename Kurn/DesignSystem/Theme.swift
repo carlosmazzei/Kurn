@@ -181,13 +181,15 @@ enum Theme {
     //   let you do — Stop recording, download a model, confirm a share):
     //   `.buttonStyle(.glassProminent)` with `.tint(Theme.ink)` and the label
     //   in `Theme.onInk`. The Record button and destructive primaries use
-    //   `Theme.record` / `Theme.destructive` instead (white label). This is
-    //   the Liquid Glass default; prefer it over `.borderedProminent` (kept
-    //   only where the OS itself renders the control, e.g. inside a native
-    //   `.alert`).
+    //   `Theme.record` / `Theme.destructive` instead (white label). Apply it
+    //   as `inkProminent()` or `recordProminent()`, never by hand; it is the
+    //   Liquid Glass default, and `.borderedProminent` is not used.
     // - **Secondary action alongside a primary one** (Cancel next to
     //   Generate, a form's secondary button): `inkSecondary()`, which is
     //   `.bordered` tinted `Theme.ink`.
+    // - **One of several buttons in a single `Form` or `List` row**:
+    //   `.buttonStyle(.borderless)`, without which a tap anywhere in the row
+    //   triggers all of them.
     // - **Confirmation/destructive decision** (delete, reset, restore):
     //   `kurnDialog` (`KurnDialog.swift`), not a bespoke button — the
     //   deliberate app-wide convention (`errorAlert` wraps it), required

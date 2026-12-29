@@ -45,6 +45,28 @@ private struct KurnComposerSurfaceModifier: ViewModifier {
     }
 }
 
+private struct KurnFloatingSurfaceModifier<Surface: InsettableShape>: ViewModifier {
+    let shape: Surface
+    let isInteractive: Bool
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func body(content: Content) -> some View {
+        if reduceTransparency || contrast == .increased {
+            content
+                .background(Theme.surface, in: shape)
+                .overlay {
+                    shape.strokeBorder(
+                        contrast == .increased ? Theme.textTertiary : Theme.separator,
+                        lineWidth: contrast == .increased ? 1.5 : Theme.Metrics.stroke
+                    )
+                }
+        } else {
+            content.glassEffect(isInteractive ? .regular.interactive() : .regular, in: shape)
+        }
+    }
+}
+
 /// Something the person should know about the content under it, with the
 /// actions that settle it. For a finished operation use `OperationFeedbackBanner`.
 struct NoticeBanner<Actions: View>: View {
@@ -92,6 +114,13 @@ extension View {
         padding(Theme.Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(fill, in: Theme.Corner.control)
+    }
+
+    /// Glass that floats over a page: a bar, a result, a wait. Opaque with an
+    /// outline under Reduce Transparency or Increase Contrast. `isInteractive`
+    /// is for a surface that carries the controls itself.
+    func kurnFloatingSurface(_ shape: some InsettableShape, isInteractive: Bool = false) -> some View {
+        modifier(KurnFloatingSurfaceModifier(shape: shape, isInteractive: isInteractive))
     }
 
     /// Floating composer surface, opaque with Reduce Transparency or Increase Contrast.
