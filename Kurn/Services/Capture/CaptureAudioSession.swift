@@ -59,6 +59,31 @@ enum CaptureAudioSession {
         }
     }
 
+    /// The inputs the recorder's picker offers (`CaptureInputListing`).
+    /// `@concurrent` because changing the category blocks its thread while the
+    /// session is active, as it is when the picker opens during a recording.
+    @concurrent
+    static func availableInputs(isCapturing: Bool) async -> [MicInputOption] {
+        let session = AVAudioSession.sharedInstance()
+        if let change = CaptureInputListing.change(
+            category: session.category,
+            options: session.categoryOptions,
+            isCapturing: isCapturing
+        ) {
+            let preferred = session.preferredInput
+            do {
+                try session.setCategory(change.category, mode: .default, options: change.options)
+                // Opening the picker must not move a live capture to another mic.
+                if isCapturing, let preferred { try session.setPreferredInput(preferred) }
+            } catch {
+                AppLog.recorder.atError.error("availableInputs: session change failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+            }
+        }
+        return (session.availableInputs ?? []).map {
+            MicInputOption(id: $0.uid, name: $0.portName, isBuiltIn: $0.portType == .builtInMic)
+        }
+    }
+
     /// Activate the session, retrying through a Bluetooth profile switch
     /// (`SessionActivationRetry`).
     private static func activate(_ session: AVAudioSession) async throws {

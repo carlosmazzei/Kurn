@@ -52,6 +52,9 @@ final class RecorderViewModel {
     private let lifecycleSaver: any RecordingLifecycleSaving
     private var activeRecording: Recording?
     private var cancellationRequested = false
+    /// Reads the inputs the mic chooser offers, given whether a capture is live.
+    private let listMicInputs: @Sendable (Bool) async -> [MicInputOption]
+    @ObservationIgnored private var isListingMics = false
     private var micChoiceContinuation: CheckedContinuation<String?, Never>?
     private var finishAfterErrorDismissal = false
     /// The Live Activity and the Watch; built in `init`, which knows the title setting.
@@ -79,6 +82,9 @@ final class RecorderViewModel {
         liveTranscription: LiveTranscriptionService = LiveTranscriptionService(),
         fileFinalizer: any RecordingFileFinalizing = RecordingFileFinalizer(),
         lifecycleSaver: any RecordingLifecycleSaving = ModelContextRecordingLifecycleSaver(),
+        listMicInputs: @escaping @Sendable (Bool) async -> [MicInputOption] = {
+            await CaptureAudioSession.availableInputs(isCapturing: $0)
+        },
         onRecordingSaved: @escaping () -> Void = {},
         onLiveTranscript: @escaping LiveTranscriptHandler = { _, _ in },
         continuityWindow: any BackgroundExecutionWindow = BackgroundActivity(),
@@ -91,6 +97,7 @@ final class RecorderViewModel {
         self.liveTranscription = liveTranscription
         self.fileFinalizer = fileFinalizer
         self.lifecycleSaver = lifecycleSaver
+        self.listMicInputs = listMicInputs
         self.alwaysUseBuiltInMic = options.alwaysUseBuiltInMic
         self.liveTranscriptionEnabled = options.liveTranscriptionEnabled
         self.liveTranscriptionModelsConsented = options.liveTranscriptionModelsConsented
@@ -191,19 +198,14 @@ final class RecorderViewModel {
     /// one-row dialog. `alwaysUseBuiltInMic` short-circuits first so the
     /// session category is not switched and Bluetooth inputs are not
     /// enumerated for a choice Settings has already made.
-    func presentMicChoices() {
-        guard !alwaysUseBuiltInMic, micChoices.isEmpty else { return }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(
-            .playAndRecord,
-            mode: .default,
-            options: [.defaultToSpeaker, .allowBluetoothHFP]
-        )
-        let inputs = session.availableInputs ?? []
-        guard inputs.count > 1 else { return }
-        micChoices = inputs.map {
-            MicInputOption(id: $0.uid, name: $0.portName, isBuiltIn: $0.portType == .builtInMic)
-        }
+    func presentMicChoices() async {
+        guard !alwaysUseBuiltInMic, micChoices.isEmpty, !isListingMics else { return }
+        isListingMics = true
+        defer { isListingMics = false }
+        let inputs = await listMicInputs(recorder.state != .idle)
+        // The recording may have ended, or been discarded, during the read.
+        guard inputs.count > 1, micChoices.isEmpty, !didSaveRecording, !cancellationRequested else { return }
+        micChoices = inputs
     }
 
     /// Entry point from the recorder sheet: resolve which microphone to use —
@@ -214,29 +216,15 @@ final class RecorderViewModel {
         isStarting = true
         defer { isStarting = false }
         if !alwaysUseBuiltInMic {
-            let session = AVAudioSession.sharedInstance()
-            // `availableInputs` only lists a Bluetooth accessory once the
-            // session's category allows Bluetooth HFP input. On a fresh
-            // launch the session is still at its default category (no
-            // recording has configured it yet), so without this the very
-            // first recording only ever sees the built-in mic and silently
-            // skips the picker — setting the category here (without
-            // activating) is enough for the query below to see a connected
-            // accessory too, even before `AudioRecorderService` runs its own
-            // (activating) `configureSession`.
-            try? session.setCategory(
-                .playAndRecord,
-                mode: .default,
-                options: [.defaultToSpeaker, .allowBluetoothHFP]
-            )
-            let inputs = session.availableInputs ?? []
+            // Lists a connected Bluetooth accessory even on a fresh launch,
+            // before `AudioRecorderService` configures the session.
+            let inputs = await listMicInputs(false)
+            guard !cancellationRequested else { return }
             if inputs.count > 1 {
                 AppLog.recorderUI.atDebug.debug("prepareToRecord: \(inputs.count, privacy: .public) inputs available, asking user")
                 let uid = await withCheckedContinuation { (continuation: CheckedContinuation<String?, Never>) in
                     storeMicChoiceContinuation(continuation)
-                    micChoices = inputs.map {
-                        MicInputOption(id: $0.uid, name: $0.portName, isBuiltIn: $0.portType == .builtInMic)
-                    }
+                    micChoices = inputs
                 }
                 recorder.preferredInputUID = uid
             }

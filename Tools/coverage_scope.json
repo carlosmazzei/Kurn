@@ -116,8 +116,8 @@
     },
     {
       "pattern": "Kurn/Services/Capture/CaptureAudioSession.swift",
-      "reason": "Adapter: configures the shared AVAudioSession, whose inputs and ports need real audio hardware. Input choice, category, polar-pattern order and activation retry live in CaptureInputSelection/SessionActivationRetry (tested).",
-      "maxLines": 113
+      "reason": "Adapter: configures the shared AVAudioSession, whose inputs and ports need real audio hardware. Input choice, category, polar-pattern order and activation retry live in CaptureInputSelection/SessionActivationRetry, and the category the microphone picker reads the inputs under in CaptureInputListing (tested). Budget raised from 113 for that read, moved here from the view model.",
+      "maxLines": 138
     },
     {
       "pattern": "Kurn/Services/Capture/AVFoundationCaptureEngine.swift",

@@ -16,11 +16,3 @@ struct RecorderOptions {
     /// Set when a cloud provider transcribes live, in place of the model above.
     var cloudLiveTranscription: CloudLiveTranscription?
 }
-
-/// One entry in the microphone picker shown before recording starts when more
-/// than one input is available and `alwaysUseBuiltInMic` is off.
-struct MicInputOption: Identifiable, Equatable, Sendable {
-    let id: String
-    let name: String
-    let isBuiltIn: Bool
-}

@@ -65,6 +65,37 @@ enum CaptureInputSelection: Equatable, Sendable {
     }
 }
 
+/// One entry in the recorder's microphone picker.
+struct MicInputOption: Identifiable, Equatable, Sendable {
+    let id: String
+    let name: String
+    let isBuiltIn: Bool
+}
+
+/// The session setup under which `availableInputs` lists Bluetooth
+/// microphones, for the recorder's picker.
+struct CaptureInputListing: Equatable {
+    let category: AVAudioSession.Category
+    let options: AVAudioSession.CategoryOptions
+
+    /// What to change before reading the inputs, or nil when the session
+    /// already lists them. A live capture on the built-in mic stays under
+    /// `.record`: `.playAndRecord` would open the output route that switches
+    /// hearing aids into streaming, for a picker the person may just close.
+    static func change(
+        category: AVAudioSession.Category,
+        options: AVAudioSession.CategoryOptions,
+        isCapturing: Bool
+    ) -> CaptureInputListing? {
+        let takesInput = category == .record || category == .playAndRecord
+        if takesInput, options.contains(.allowBluetoothHFP) { return nil }
+        if isCapturing, category == .record {
+            return CaptureInputListing(category: .record, options: [.allowBluetoothHFP])
+        }
+        return CaptureInputListing(category: .playAndRecord, options: [.defaultToSpeaker, .allowBluetoothHFP])
+    }
+}
+
 /// Activation with a short retry/backoff. Requesting `.playAndRecord` while a
 /// Bluetooth headset is connected forces the accessory to switch profile
 /// (A2DP/idle → HFP), an asynchronous radio handshake that can make
