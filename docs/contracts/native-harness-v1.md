@@ -239,7 +239,9 @@ errors instead of dispatching an unqualified builtin. Namespace loss in wire rep
 Supplied declared diagnostics/thinking/reasoning protocol facts remain private metadata and
 are never blindly forwarded. IDs are normalized/relinked
 without touching canonical IDs. Invalid/incomplete arguments become `{}` only in a replay copy
-paired with their error result. Unsupported images/thinking use explicit omission markers;
+paired with their error result. Unsupported images/thinking use explicit omission markers, except that
+Chat Completions drops unreplayable thinking from a message that has text or tool calls (a marker in an
+assistant's own words is something the model repeats), counted in `omittedThinkingBlocks`;
 signed thinking and Gemini signatures are replayed only to the compatible API/model. Aliases
 without a qualified identity mapping remain conservative. No new image picker or model-level
 image/thinking capability claim is introduced; the per-model capability snapshot is NH07.
