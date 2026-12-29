@@ -108,7 +108,7 @@ struct RecorderMicChoiceTests {
     /// `alwaysUseBuiltInMic` keeps the mic button inert: the picker never
     /// opens (and so never switches the session category or enumerates
     /// Bluetooth inputs) and the view can disable it via `micPickerDisabled`.
-    @Test func alwaysUseBuiltInMicSkipsTheChooser() {
+    @Test func alwaysUseBuiltInMicSkipsTheChooser() async {
         let container = TestModelContainer.make()
         let context = container.mainContext
         let meeting = Meeting(title: "Mic choice")
@@ -122,8 +122,39 @@ struct RecorderMicChoiceTests {
         )
 
         #expect(viewModel.micPickerDisabled)
-        viewModel.presentMicChoices()
+        await viewModel.presentMicChoices()
         #expect(viewModel.micChoices.isEmpty)
+    }
+
+    /// The mic button during a live capture asks for the inputs as a capture
+    /// in progress, and shows them only when there is something to choose.
+    @Test(arguments: [1, 2])
+    func theMicButtonListsTheInputsOfALiveCapture(inputCount: Int) async throws {
+        let container = TestModelContainer.make()
+        let context = container.mainContext
+        let meeting = Meeting(title: "Mic choice")
+        context.insert(meeting)
+        try context.save()
+        let service = AudioRecorderService(engine: FakeAudioCaptureEngine(),
+                                           sink: FakeAudioSinkWriting(), stallInterval: 3_600,
+                                           microphonePermission: { true })
+        try await service.start(fileName: "mic-list-\(UUID().uuidString).m4a")
+        let inputs = (0..<inputCount).map { MicInputOption(id: "\($0)", name: "Mic \($0)", isBuiltIn: $0 == 0) }
+        let viewModel = RecorderViewModel(
+            meeting: meeting,
+            modelContext: context,
+            defaultMode: .onDevice,
+            recorder: service,
+            listMicInputs: { isCapturing in isCapturing ? inputs : [] }
+        )
+
+        await viewModel.presentMicChoices()
+
+        #expect(viewModel.micChoices == (inputCount > 1 ? inputs : []))
+        viewModel.dismissMicChoices()
+        #expect(viewModel.micChoices.isEmpty)
+        #expect(service.state == .recording)
+        _ = service.stop()
     }
 
     @Test func dismissMicChoicesWithoutAPendingContinuationIsANoOp() {

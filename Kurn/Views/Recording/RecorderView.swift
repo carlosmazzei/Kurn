@@ -432,7 +432,7 @@ private struct RecorderContent: View {
             }
 
             controlCircle(size: 64, disabled: vm.micPickerDisabled) {
-                vm.presentMicChoices()
+                Task { await vm.presentMicChoices() }
             } label: {
                 Image(systemName: "mic")
                     // static-policy:allow design-font - glyph in a fixed transport control

@@ -1388,7 +1388,10 @@ hearing aids or earbuds and switch them into their streaming program for the
 whole meeting, even when the iPhone mic is capturing and nothing is played.
 `.playAndRecord` + Bluetooth HFP is kept only when an external input is chosen
 or the system route is left alone. `CaptureInputSelection` is the pure,
-unit-tested decision.
+unit-tested decision. The recorder's microphone picker reads its inputs through
+`CaptureAudioSession.availableInputs`, off the main actor because a category change blocks
+while the session is active; during a built-in capture it stays under `.record` and only
+adds Bluetooth HFP (`CaptureInputListing`), so opening the picker opens no output route.
 
 `Recording.fileSize` caches each file's byte count (`0` = not measured yet, which
 is also what lets the field be added without a SwiftData migration plan).
