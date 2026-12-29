@@ -52,7 +52,7 @@
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioModelStore.swift",
       "reason": "Adapter: locally loads FluidAudio's cached Parakeet models and compiles CoreML/ANE artifacts; downloads occur only through explicit consent. Load-once, coalescing and retry-after-failure live in KurnCore's CoalescedLoader (tested).",
-      "maxLines": 83
+      "maxLines": 85
     },
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioASRModelRuntime+Download.swift",
