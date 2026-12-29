@@ -13,7 +13,7 @@ struct ChatToolGroupRow: View {
     var body: some View {
         let status = ChatActivityPresentation.groupStatus(steps)
         let symbol = ChatStepPresentation(step: steps[0], meetingTitles: meetingTitles, documentTitles: documentTitles).symbol
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Button {
                 expanded.toggle()
             } label: {

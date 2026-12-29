@@ -50,7 +50,7 @@ struct ThinkingRow: View {
     private var label: String { NSLocalizedString("chat.thinking", comment: "Assistant thinking") }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             Image(systemName: "ellipsis")
                 .font(Theme.caption)
                 .accessibilityHidden(true)

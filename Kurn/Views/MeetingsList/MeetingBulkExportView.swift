@@ -154,7 +154,7 @@ struct MeetingBulkExportView: View {
         if !failures.isEmpty {
             Section {
                 ForEach(failures) { file in
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                         Text(file.item.suggestedName)
                         Text(file.failure == .diskFull
                             ? NSLocalizedString("bulk_export.storage_full", comment: "Free storage to retry")
@@ -180,7 +180,7 @@ struct MeetingBulkExportView: View {
     }
 
     private var shareBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Spacing.m) {
             if model.files.isEmpty {
                 copyButton
                 Button {
@@ -205,8 +205,8 @@ struct MeetingBulkExportView: View {
                 .accessibilityIdentifier("bulk_export.share_button")
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.horizontal, Theme.Spacing.l)
+        .padding(.vertical, Theme.Spacing.group)
     }
 
     private var copyButton: some View {

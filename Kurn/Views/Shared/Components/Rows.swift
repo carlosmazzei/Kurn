@@ -165,7 +165,7 @@ struct ColorSwatch: View {
             .frame(width: 34, height: 34)
             .overlay {
                 if isSelected {
-                    Circle().stroke(Theme.surface, lineWidth: 3).padding(2)
+                    Circle().stroke(Theme.surface, lineWidth: 3).padding(Theme.Spacing.xxs)
                     Circle().stroke(Color(hex: hex), lineWidth: 2)
                 }
             }
@@ -234,7 +234,7 @@ struct SettingsRowLabel: View {
     let detail: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(title)
             Text(detail)
                 .font(Theme.footnote)

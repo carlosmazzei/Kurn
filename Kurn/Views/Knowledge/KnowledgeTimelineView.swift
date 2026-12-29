@@ -43,7 +43,7 @@ struct KnowledgeTimelineView: View {
                 }
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 12) {
+                    LazyVStack(alignment: .leading, spacing: Theme.Spacing.m) {
                         if let note = restricted.note {
                             Text(note)
                                 .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
@@ -62,7 +62,7 @@ struct KnowledgeTimelineView: View {
                             months(timeline.periods.map { .init(month: $0.month, entries: $0.entries) }, undated: timeline.undated)
                         }
                     }
-                    .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
+                    .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.l).padding(.bottom, Theme.Spacing.xxl)
                 }
                 .accessibilityIdentifier("knowledge.timeline")
             }
@@ -79,11 +79,11 @@ struct KnowledgeTimelineView: View {
     private func months(_ months: [KnowledgeTimelinePresentation.ContextMonth], undated: [KnowledgeTimeline.Entry]) -> some View {
         Group {
             ForEach(months, id: \.month.text) { period in
-                SectionLabel(KnowledgeTimelinePresentation.monthTitle(period.month)).padding(.top, 8)
+                SectionLabel(KnowledgeTimelinePresentation.monthTitle(period.month)).padding(.top, Theme.Spacing.s)
                 entries(period.entries)
             }
             if !undated.isEmpty {
-                SectionLabel(KnowledgeTimelinePresentation.text("undated")).padding(.top, 8)
+                SectionLabel(KnowledgeTimelinePresentation.text("undated")).padding(.top, Theme.Spacing.s)
                     .accessibilityIdentifier("knowledge.timeline.undated")
                 entries(undated)
                 Text(KnowledgeTimelinePresentation.text("undated_footer"))
@@ -96,13 +96,13 @@ struct KnowledgeTimelineView: View {
     /// A context's name, with its kind beneath when the name is its own: the group is named in words, never by
     /// position alone.
     private func contextHeader(_ lane: KnowledgeGraphPresentation.Lane) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             Text(verbatim: lane.title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
             if let detail = lane.detail {
                 Text(verbatim: detail).font(Theme.caption).foregroundStyle(Theme.textSecondary)
             }
         }
-        .padding(.top, 16)
+        .padding(.top, Theme.Spacing.l)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("knowledge.timeline.context")
@@ -167,7 +167,7 @@ struct KnowledgeTimelineView: View {
     }
 
     private func entries(_ entries: [KnowledgeTimeline.Entry]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             ForEach(Array(entries.enumerated()), id: \.element.factID) { index, entry in
                 if index > 0 { RowSeparator() }
                 row(entry)
@@ -180,19 +180,20 @@ struct KnowledgeTimelineView: View {
     private func row(_ entry: KnowledgeTimeline.Entry) -> some View {
         let row = KnowledgeTimelinePresentation.row(entry, meetingTitles: read.meetingTitles)
         let proposed = entry.item.fact.qualifiers.modality == .proposed || entry.item.fact.qualifiers.modality == .hypothetical
-        let content = HStack(alignment: .top, spacing: 12) {
+        let content = HStack(alignment: .top, spacing: Theme.Spacing.m) {
             // An ink dot — hollow for a proposed fact — on the timeline's line.
             VStack(spacing: 0) {
                 Circle()
                     .strokeBorder(Theme.ink, lineWidth: proposed ? 1.5 : 0)
                     .background(proposed ? Color.clear : Theme.ink, in: Circle())
                     .frame(width: 9, height: 9)
+                    // static-policy:allow design-spacing - level with the first line of text
                     .padding(.top, 5)
                 Rectangle().fill(Theme.decorationTertiary).frame(width: 1).frame(maxHeight: .infinity)
             }
             .frame(width: 9)
             .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(verbatim: row.claim).font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
                 Text(verbatim: [entry.item.subject.name, row.stated].compactMap { $0 }.joined(separator: " · "))
                     .font(Theme.caption).foregroundStyle(Theme.textPrimary)
@@ -206,7 +207,7 @@ struct KnowledgeTimelineView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         if let route = row.evidence {
             NavigationLink(value: route) {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     content
                     DisclosureChevron()
                 }

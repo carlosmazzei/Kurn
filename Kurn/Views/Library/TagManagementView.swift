@@ -30,7 +30,7 @@ struct TagManagementView: View {
                 // Flat rows with their own rounded surface (`swipeableCardRow`),
                 // so a swiped tag moves as a whole card like the meetings list.
                 Text(NSLocalizedString("tag.new", comment: "New tag")).cardSectionHeader()
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     TextField(
                         NSLocalizedString("tag.name_placeholder", comment: "Tag name"),
                         text: $newTagName
@@ -48,7 +48,7 @@ struct TagManagementView: View {
                 }
                 .swipeableCardRow(position: .only)
 
-                Text(NSLocalizedString("tag.title", comment: "Tags")).cardSectionHeader(topPadding: 16)
+                Text(NSLocalizedString("tag.title", comment: "Tags")).cardSectionHeader(topPadding: Theme.Spacing.l)
                 if tags.isEmpty {
                     Text(NSLocalizedString("tag.empty", comment: "No tags yet"))
                         .foregroundStyle(Theme.textSecondary)
@@ -103,7 +103,7 @@ struct TagManagementView: View {
     }
 
     private func tagRow(_ tag: Tag) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Spacing.m) {
             ColorDot(color: Color(hex: tag.colorHex))
             Text(tag.name)
                 .foregroundStyle(Theme.textPrimary)
@@ -192,7 +192,7 @@ struct TagEditorView: View {
                     )
                 }
                 Section(NSLocalizedString("tag.color", comment: "Color")) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 12) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: Theme.Spacing.m) {
                         ForEach(TagColorPalette.colors, id: \.self) { hex in
                             Button {
                                 colorHex = hex
@@ -204,7 +204,7 @@ struct TagEditorView: View {
                             .accessibilityAddTraits(colorHex == hex ? .isSelected : [])
                         }
                     }
-                    .padding(.vertical, 8)
+                    .padding(.vertical, Theme.Spacing.s)
                 }
             }
             .navigationTitle(NSLocalizedString("tag.edit", comment: "Edit Tag"))
@@ -256,7 +256,7 @@ struct TagMergeView: View {
                             onMerge(tag)
                             dismiss()
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: Theme.Spacing.m) {
                                 ColorDot(color: Color(hex: tag.colorHex))
                                 Text(tag.name)
                                     .foregroundStyle(Theme.textPrimary)

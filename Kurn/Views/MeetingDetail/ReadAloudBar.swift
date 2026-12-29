@@ -36,7 +36,7 @@ struct ReadAloudBar: View {
                 errorRow(readError)
             } else {
                 TimelineView(.periodic(from: .now, by: 0.5)) { context in
-                    VStack(spacing: 6) {
+                    VStack(spacing: Theme.Spacing.label) {
                         transportRow(at: context.date)
                         // One height for both states, so the bar does not jump.
                         progressRow.frame(minHeight: progressHeight)
@@ -49,23 +49,23 @@ struct ReadAloudBar: View {
                 }
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, Theme.Spacing.row)
+        .padding(.vertical, Theme.Spacing.group)
         // Opaque: small figures over a page of text do not read through glass.
         .background(Theme.surface, in: Theme.Corner.sheet)
         .overlay(
             Theme.Corner.sheet
                 .strokeBorder(Theme.separator, lineWidth: contrast == .increased ? 1.5 : 1)
         )
-        .padding(.horizontal, 14)
-        .padding(.bottom, 6)
+        .padding(.horizontal, Theme.Spacing.row)
+        .padding(.bottom, Theme.Spacing.label)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
     }
 
     private func errorRow(_ error: AppError) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Theme.Spacing.group) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(title)
                     .font(Theme.subheadlineEmphasized)
                     .foregroundStyle(Theme.textPrimary)
@@ -73,7 +73,7 @@ struct ReadAloudBar: View {
                     .font(Theme.caption)
                     .foregroundStyle(Theme.destructive)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: Theme.Spacing.s)
             transportButton(icon: "xmark",
                             label: NSLocalizedString("read_aloud.dismiss_error", comment: "Dismiss")) {
                 controller.clearError(for: item.id)
@@ -83,8 +83,8 @@ struct ReadAloudBar: View {
 
     /// What is happening and for how long, then the transport and close.
     private func transportRow(at date: Date) -> some View {
-        HStack(spacing: 6) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: Theme.Spacing.label) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(statusText)
                     .font(Theme.subheadlineEmphasized)
                     .foregroundStyle(Theme.textPrimary)
@@ -96,7 +96,7 @@ struct ReadAloudBar: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .accessibilityElement(children: .combine)
-            Spacer(minLength: 8)
+            Spacer(minLength: Theme.Spacing.s)
             transportButton(icon: "backward.fill",
                             label: NSLocalizedString("read_aloud.previous", comment: "Previous paragraph")) {
                 controller.skip(by: -1)
@@ -130,7 +130,7 @@ struct ReadAloudBar: View {
                 .accessibilityLabel(NSLocalizedString("read_aloud.preparing", comment: "Preparing audio"))
         } else {
             let fraction = controller.readFraction
-            HStack(spacing: 10) {
+            HStack(spacing: Theme.Spacing.group) {
                 ProgressView(value: fraction)
                     .progressViewStyle(.linear)
                     .tint(Theme.ink)
@@ -229,14 +229,14 @@ struct ReadAloudListenButton: View {
 
     var body: some View {
         Button { controller.toggle(item, settings: settings) } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Spacing.label) {
                 Image(systemName: "speaker.wave.2")
                     .accessibilityHidden(true)
                 Text(NSLocalizedString("detail.summary.listen", comment: "Listen"))
             }
             .font(Theme.footnote)
             .foregroundStyle(Theme.textSecondary)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Theme.Spacing.m)
             .frame(minHeight: Theme.Metrics.touchTarget)
             .contentShape(Rectangle())
         }

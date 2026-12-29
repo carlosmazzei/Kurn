@@ -82,7 +82,7 @@ struct KnowledgeReviewInboxView: View {
     private func inbox(_ read: KnowledgeReviewRead) -> some View {
         let open = read.candidates.filter { !$0.isDismissed }
         return ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
+            LazyVStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 notices(read)
                 Picker(KnowledgeReviewCopy.text("title"), selection: $segment) {
                     Text("\(KnowledgeReviewCopy.text("pending")) · \(open.count)").tag(ReviewSegment.pending)
@@ -91,10 +91,10 @@ struct KnowledgeReviewInboxView: View {
                     Text(KnowledgeReviewCopy.text("automatic")).tag(ReviewSegment.automatic)
                 }
                 .pickerStyle(.segmented)
-                .padding(.top, 4)
+                .padding(.top, Theme.Spacing.xs)
                 segmentContent(read, open: open)
             }
-            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.l).padding(.bottom, Theme.Spacing.xxl)
         }
         .kurnPageBackground()
         .accessibilityIdentifier("knowledge.review.inbox")
@@ -104,7 +104,7 @@ struct KnowledgeReviewInboxView: View {
     private func segmentContent(_ read: KnowledgeReviewRead, open: [KnowledgeReviewRead.Candidate]) -> some View {
         switch segment {
         case .pending:
-            SectionLabel(KnowledgeReviewCopy.text("identities")).padding(.top, 8)
+            SectionLabel(KnowledgeReviewCopy.text("identities")).padding(.top, Theme.Spacing.s)
             if open.isEmpty { emptyCard } else {
                 VStack(spacing: 0) {
                     ForEach(Array(open.enumerated()), id: \.element.id) { index, candidate in
@@ -114,7 +114,7 @@ struct KnowledgeReviewInboxView: View {
                 }
                 .kurnGroup()
             }
-            SectionLabel(KnowledgeReviewCopy.text("warnings")).padding(.top, 8)
+            SectionLabel(KnowledgeReviewCopy.text("warnings")).padding(.top, Theme.Spacing.s)
             if read.warnings.isEmpty { emptyCard } else {
                 ForEach(read.warnings) { warning in warningCard(warning) }
             }
@@ -141,7 +141,7 @@ struct KnowledgeReviewInboxView: View {
 
     @ViewBuilder
     private func notices(_ read: KnowledgeReviewRead) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
             notice(KnowledgeReviewCopy.text("intro"))
             if !read.allowsMutation { notice(KnowledgeReviewCopy.text("read_only")) }
             if read.isTruncated { notice(KnowledgeReviewCopy.text("limited")) }
@@ -164,7 +164,7 @@ struct KnowledgeReviewInboxView: View {
 
     private func warningCard(_ warning: KnowledgeReviewRead.Warning) -> some View {
         DisclosureGroup {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.group) {
                 notice(KnowledgeReviewCopy.text(warning.kind.copyKey + "_detail"))
                 ForEach(Array(warning.entries.prefix(16)), id: \.fact.id) { entry in
                     RowSeparator()
@@ -181,9 +181,9 @@ struct KnowledgeReviewInboxView: View {
                     notice(KnowledgeReviewCopy.text("limited"))
                 }
             }
-            .padding(.top, 10)
+            .padding(.top, Theme.Spacing.group)
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Spacing.m) {
                 IconWell(systemImage: warning.kind.systemImage, tint: Theme.warning)
                 Text(KnowledgeReviewCopy.text(warning.kind.copyKey))
                     .font(Theme.headline).foregroundStyle(Theme.textPrimary)
@@ -194,10 +194,10 @@ struct KnowledgeReviewInboxView: View {
     }
 
     private func mergeCard(_ merge: KnowledgeReviewRead.Merge, allowsMutation: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.group) {
+            HStack(spacing: Theme.Spacing.m) {
                 IconWell(systemImage: "arrow.triangle.merge")
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(verbatim: merge.sourceName + " → " + merge.targetName)
                         .font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
                     if merge.origin != .review {
@@ -219,9 +219,9 @@ struct KnowledgeReviewInboxView: View {
 
     private func candidateLink(_ candidate: KnowledgeReviewRead.Candidate) -> some View {
         LinkRow(route: candidate.id) {
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Spacing.m) {
                 IconWell(systemImage: candidate.isDismissed ? "person.2.slash" : "person.2")
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(verbatim: candidate.source.name + " · " + candidate.target.name)
                         .font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
                     Text(candidate.isDismissed

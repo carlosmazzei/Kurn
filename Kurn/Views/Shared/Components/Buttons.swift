@@ -69,14 +69,14 @@ struct GenerationCancelButton: View {
 
     var body: some View {
         Button(role: .cancel, action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Spacing.label) {
                 Image(systemName: "xmark.circle")
                     .accessibilityHidden(true)
                 Text(NSLocalizedString("common.cancel", comment: "Cancel"))
             }
             .font(Theme.footnote)
             .foregroundStyle(Theme.textSecondary)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, Theme.Spacing.m)
             .frame(minHeight: Theme.Metrics.touchTarget)
         }
         .buttonStyle(.plain)

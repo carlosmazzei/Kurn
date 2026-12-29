@@ -49,7 +49,7 @@ struct MeetingRowBackground: View {
                 Rectangle()
                     .fill(Theme.separator)
                     .frame(height: 0.5)
-                    .padding(.leading, 16)
+                    .padding(.leading, Theme.Spacing.l)
             }
         }
         // A plain `List` paints a row background across the whole cell and ignores
@@ -58,7 +58,7 @@ struct MeetingRowBackground: View {
     }
 
     /// The gap between the screen edge and the card.
-    static let sideMargin: CGFloat = 16
+    static let sideMargin = Theme.Spacing.l
 }
 
 extension View {
@@ -67,8 +67,8 @@ extension View {
     /// stationary grouped-section mask. The list must use `.listStyle(.plain)`.
     func swipeableCardRow(position: MeetingRowPosition) -> some View {
         self
-            .padding(.horizontal, MeetingRowBackground.sideMargin + 16)
-            .padding(.vertical, 12)
+            .padding(.horizontal, MeetingRowBackground.sideMargin + Theme.Spacing.l)
+            .padding(.vertical, Theme.Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
             .listRowBackground(MeetingRowBackground(position: position))
             .listRowSeparator(.hidden)
@@ -87,7 +87,7 @@ extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
+            .listRowInsets(EdgeInsets(top: Theme.Spacing.s, leading: Theme.Spacing.screen, bottom: Theme.Spacing.xs, trailing: Theme.Spacing.screen))
     }
 
     /// Small explanatory text under a group of card rows.
@@ -98,6 +98,6 @@ extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 0, trailing: 20))
+            .listRowInsets(EdgeInsets(top: Theme.Spacing.xs, leading: Theme.Spacing.screen, bottom: 0, trailing: Theme.Spacing.screen))
     }
 }

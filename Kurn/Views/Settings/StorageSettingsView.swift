@@ -54,9 +54,9 @@ struct StorageSettingsView: View {
     var body: some View {
         Form {
             Section(NSLocalizedString("settings.storage", comment: "Storage")) {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     StorageUsageBar(audio: usageAudio, models: usageModels, other: usageOther)
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.Spacing.m) {
                         legendDot(Theme.ink, NSLocalizedString("settings.storage.audio", comment: "Audio"), usageAudio)
                         legendDot(Theme.textSecondary, NSLocalizedString("settings.models", comment: "On-device models"), usageModels)
                         legendDot(Theme.info, NSLocalizedString("settings.storage.other", comment: "Other"), usageOther)
@@ -64,7 +64,7 @@ struct StorageSettingsView: View {
                     .font(Theme.caption)
                     .foregroundStyle(Theme.textSecondary)
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, Theme.Spacing.xs)
                 .accessibilityElement(children: .combine)
                 LabeledContent(
                     NSLocalizedString("settings.free_space", comment: "Free space"),
@@ -289,8 +289,8 @@ struct StorageSettingsView: View {
             } else {
                 ForEach(downloads.installedModels) { model in
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 4) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+                            HStack(spacing: Theme.Spacing.xs) {
                                 Text(model.displayName)
                                 if case .verified = model.verificationState {
                                     Image(systemName: "checkmark.seal.fill")
@@ -365,7 +365,7 @@ struct StorageSettingsView: View {
     }
 
     private func legendDot(_ color: Color, _ label: String, _ bytes: Int64) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             ColorDot(color: color, size: .inline)
             Text("\(label) \(AudioFileStore.formattedSize(bytes))")
         }
@@ -419,7 +419,7 @@ struct StorageUsageBar: View {
     var body: some View {
         let total = max(audio + models + other, 1)
         GeometryReader { geo in
-            HStack(spacing: 2) {
+            HStack(spacing: Theme.Spacing.xxs) {
                 segment(Theme.ink, fraction: CGFloat(audio) / CGFloat(total), width: geo.size.width)
                 segment(Theme.textSecondary, fraction: CGFloat(models) / CGFloat(total), width: geo.size.width)
                 segment(Theme.info, fraction: CGFloat(other) / CGFloat(total), width: geo.size.width)

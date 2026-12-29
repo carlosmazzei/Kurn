@@ -22,7 +22,7 @@ struct ChatStepTimelineView: View {
         if live != nil || !activity.isEmpty {
             let summary = activity.summary(duration: duration, documentTitles: documentTitles, localize: localize)
                 ?? (activity.entries.isEmpty ? localize("chat.activity.reply") : nil)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                 if let live {
                     liveHeader(live, activity: activity)
                 } else if let summary {
@@ -57,7 +57,7 @@ struct ChatStepTimelineView: View {
         Button {
             expanded.toggle()
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Spacing.label) {
                 Image(systemName: "sparkle")
                     .font(Theme.caption)
                     .accessibilityHidden(true)
@@ -91,7 +91,7 @@ struct ChatStepTimelineView: View {
                 if !activity.details.isEmpty { details(activity) }
             }
         }
-        .padding(.leading, 12)
+        .padding(.leading, Theme.Spacing.m)
         .overlay(alignment: .leading) {
             Rectangle().fill(Theme.separator).frame(width: 2).accessibilityHidden(true)
         }
@@ -117,7 +117,7 @@ struct ChatStepTimelineView: View {
 
     private func details(_ activity: ChatActivityPresentation) -> some View {
         DisclosureGroup(isExpanded: $showsDetails) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 if !steps.contains(where: { $0.contextResolution != nil }) {
                     Text(NSLocalizedString("chat.context.unknown", comment: "Legacy context origin"))
                         .font(Theme.caption)
@@ -126,7 +126,7 @@ struct ChatStepTimelineView: View {
                     ChatStepRow(step: step, meetingTitles: meetingTitles, documentTitles: documentTitles)
                 }
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, Theme.Spacing.xs)
         } label: {
             Text(NSLocalizedString("chat.activity.details", comment: "Technical details of a reply"))
                 .font(Theme.caption)
@@ -155,11 +155,11 @@ private struct ChatThinkingRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
             Button {
                 expanded.toggle()
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: Theme.Spacing.label) {
                     Image(systemName: "sparkle")
                         .font(Theme.caption)
                         .foregroundStyle(Theme.textSecondary)
@@ -191,7 +191,7 @@ private struct ChatThinkingRow: View {
                     .truncationMode(.head)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 10)
+                    .padding(.leading, Theme.Spacing.group)
                     .overlay(alignment: .leading) {
                         Rectangle().fill(Theme.separator).frame(width: 2).accessibilityHidden(true)
                     }
@@ -206,7 +206,7 @@ private struct ChatNarrationRow: View {
     let text: String
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
             Image(systemName: "text.bubble")
                 .font(Theme.caption)
                 .foregroundStyle(Theme.textSecondary)
@@ -218,7 +218,7 @@ private struct ChatNarrationRow: View {
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, Theme.Spacing.label)
         .accessibilityIdentifier("chat.activity.narration")
     }
 }
@@ -237,7 +237,7 @@ struct ChatToolRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Button {
                 expanded.toggle()
             } label: {
@@ -249,7 +249,7 @@ struct ChatToolRow: View {
             .buttonStyle(.plain)
             .accessibilityHint(NSLocalizedString("chat.activity.tool.hint", comment: "Shows the tool's arguments and result"))
             if expanded {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     if let arguments = step.argumentsSummary { ChatStepDetail(key: "chat.steps.arguments", text: arguments) }
                     if let output = step.outputSummary { ChatStepDetail(key: "chat.steps.output", text: output) }
                 }
@@ -268,7 +268,7 @@ struct ChatToolLine: View {
     let status: AgentRunStep.Status
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
             Image(systemName: status == .failed ? "exclamationmark.circle" : symbol)
                 .font(Theme.caption)
                 .foregroundStyle(status == .failed ? Theme.destructive : Theme.textSecondary)
@@ -318,7 +318,7 @@ private struct ChatStepDetail: View {
     let text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(NSLocalizedString(key, comment: "Step detail")).font(Theme.captionEmphasized)
             Text(ChatStepPresentation.preview(text))
                 .font(Theme.captionMonospaced)
@@ -339,7 +339,7 @@ private struct ChatStepRow: View {
 
     var body: some View {
         DisclosureGroup {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                 if let resolution = step.contextResolution {
                     contextDetails(resolution)
                 }
@@ -357,13 +357,13 @@ private struct ChatStepRow: View {
                         .font(Theme.caption)
                 }
             }
-            .padding(.leading, 24)
+            .padding(.leading, Theme.Spacing.xxl)
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
                 Image(systemName: step.status == .failed ? "exclamationmark.circle" : presentation.symbol)
                     .foregroundStyle(step.status == .failed ? Theme.destructive : Theme.textSecondary)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Text(presentation.title { NSLocalizedString($0, comment: "Agent step") })
                         .fixedSize(horizontal: false, vertical: true)
                     if step.status == .failed {
@@ -385,7 +385,7 @@ private struct ChatStepRow: View {
     }
 
     private func contextDetails(_ resolution: AgentHarness.AgentContextResolution) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(NSLocalizedString(ChatContextPresentation.sourceKey(resolution), comment: "Context origin"))
             if let refresh = resolution.metadataRefresh {
                 Text(NSLocalizedString("chat.context.refresh.\(refresh.rawValue)", comment: "Metadata refresh outcome"))
@@ -409,7 +409,7 @@ private struct ChatStepRow: View {
     }
 
     private func detail(_ key: String, text: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(NSLocalizedString(key, comment: "Step detail")).font(Theme.captionEmphasized)
             Text(ChatStepPresentation.preview(text))
                 .font(Theme.captionMonospaced)

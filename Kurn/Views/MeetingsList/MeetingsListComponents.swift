@@ -19,7 +19,7 @@ struct FirstRecordingPrompt: View {
         let explanation = Text(NSLocalizedString("meetings.empty.subtitle", comment: ""))
         if dynamicTypeSize.isAccessibilitySize {
             // Keep the action above the longer explanation when it fills a screen.
-            VStack(spacing: 16) {
+            VStack(spacing: Theme.Spacing.l) {
                 Text(title).font(Theme.headline).accessibilityAddTraits(.isHeader)
                 recordButton
                 explanation.foregroundStyle(Theme.textSecondary)
@@ -46,7 +46,7 @@ struct FirstRecordingPrompt: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(minHeight: Theme.Metrics.touchTarget)
-            .padding(.horizontal, 24)
+            .padding(.horizontal, Theme.Spacing.xxl)
         }
         .recordProminent()
         .accessibilityLabel(title)
@@ -80,7 +80,7 @@ struct LockedRecordingsView: View {
     }()
 
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: Theme.Spacing.l) {
             Image(systemName: "lock.fill")
                 .font(Theme.heroGlyph)
                 .foregroundStyle(Theme.textSecondary)
@@ -111,10 +111,10 @@ struct LockedRecordingsView: View {
                 .font(Theme.subheadlineEmphasized)
                 .foregroundStyle(Theme.onInk)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
+                .padding(.vertical, Theme.Spacing.xs)
             }
             .inkProminent()
-            .padding(.top, 4)
+            .padding(.top, Theme.Spacing.xs)
             // Only when the device cannot authenticate at all; see
             // `RecordingAccessGate.offersSettingsEscapeHatch`.
             if gate.offersSettingsEscapeHatch {
@@ -143,8 +143,8 @@ struct MeetingCard: View {
     var showsDate = false
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 5) {
+        HStack(alignment: .top, spacing: Theme.Spacing.m) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                 // The generated default title is a timestamp, not prose: it
                 // stays on one line even beside the trailing indicators,
                 // shrinking before it ever wraps. Typed and AI titles keep
@@ -169,7 +169,7 @@ struct MeetingCard: View {
 
                 classifiers
             }
-            Spacer(minLength: 12)
+            Spacer(minLength: Theme.Spacing.m)
             indicators
         }
         .contentShape(Rectangle())
@@ -196,7 +196,7 @@ struct MeetingCard: View {
     private var statusOrMetadata: some View {
         switch meeting.aggregateStatus {
         case .inProgress:
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Spacing.label) {
                 ProgressView()
                     .controlSize(.mini)
                     .accessibilityHidden(true)
@@ -246,9 +246,9 @@ struct MeetingCard: View {
         let visibleTags = Array(meeting.orderedTags.prefix(3))
         let overflowCount = max(0, meeting.tags.count - visibleTags.count)
         if meeting.folder != nil || !meeting.tags.isEmpty {
-            FlowLayout(horizontalSpacing: 10, verticalSpacing: 4) {
+            FlowLayout(horizontalSpacing: Theme.Spacing.group, verticalSpacing: Theme.Spacing.xs) {
                 if let folder = meeting.folder {
-                    HStack(spacing: 4) {
+                    HStack(spacing: Theme.Spacing.xs) {
                         Image(systemName: "folder.fill")
                             .foregroundStyle(Color(hex: folder.colorHex))
                             .accessibilityHidden(true)
@@ -257,7 +257,7 @@ struct MeetingCard: View {
                     }
                 }
                 ForEach(visibleTags) { tag in
-                    HStack(spacing: 4) {
+                    HStack(spacing: Theme.Spacing.xs) {
                         ColorDot(color: Color(hex: tag.colorHex), size: .inline)
                         Text(tag.name)
                             .lineLimit(1)
@@ -276,7 +276,7 @@ struct MeetingCard: View {
     /// Trailing grey glyphs, read top-aligned against the title line.
     @ViewBuilder
     private var indicators: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             if meeting.isFavorite {
                 Image(systemName: "star.fill")
                     .accessibilityHidden(true)
@@ -286,7 +286,7 @@ struct MeetingCard: View {
                     .accessibilityHidden(true)
             }
             if !meeting.summaries.isEmpty {
-                HStack(spacing: 2) {
+                HStack(spacing: Theme.Spacing.xxs) {
                     Image(systemName: "sparkles")
                         .accessibilityHidden(true)
                     if meeting.summaries.count > 1 {

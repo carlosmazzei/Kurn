@@ -37,7 +37,7 @@ struct PhotoViewerView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                     if let uiImage = UIImage(contentsOfFile: photo.fileURL.path) {
                         Image(uiImage: uiImage)
                             .resizable()
@@ -60,7 +60,7 @@ struct PhotoViewerView: View {
                         .font(Theme.footnote)
                         .foregroundStyle(Theme.textSecondary)
                     if let text = photo.recognizedText, !text.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                             SectionLabel(NSLocalizedString("photo.recognized_text", comment: "Recognized text"))
                             Text(text)
                                 .font(Theme.subheadline)

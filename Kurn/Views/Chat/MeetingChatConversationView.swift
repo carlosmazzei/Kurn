@@ -178,7 +178,7 @@ struct MeetingChatConversationView: View {
             // ScrollView's declaration, not to the modifier call site.
             // swiftlint:disable:next accessibility_trait_for_button
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14) {
+                LazyVStack(alignment: .leading, spacing: Theme.Spacing.l) {
                     if vm.turns.isEmpty { starterHint }
                     ForEach(vm.turns) { turn in
                         MeetingChatTurnView(turn: turn, isStreaming: isStreaming(turn), isMeetingScope: meeting != nil,
@@ -216,14 +216,14 @@ struct MeetingChatConversationView: View {
                     }
                 }
                 .padding(.horizontal, Theme.Spacing.screen)
-                .padding(.top, 16)
+                .padding(.top, Theme.Spacing.l)
                 // The ScrollView below runs to the screen's bottom edge (so
                 // the transcript itself doesn't resize when the keyboard
                 // shows), which means nothing reserves room for the composer
                 // card or the keyboard — without this, `proxy.scrollTo(anchor:
                 // .bottom)` would park the latest message right behind them
                 // instead of above them.
-                .padding(.bottom, 16 + composerHeight + bottomInset)
+                .padding(.bottom, Theme.Spacing.l + composerHeight + bottomInset)
                 .kurnAnimation(Theme.Motion.standard, value: bottomInset)
             }
             .scrollDismissesKeyboard(.interactively)
@@ -334,7 +334,7 @@ struct MeetingChatConversationView: View {
     // MARK: - Composer
 
     private var composer: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             if let sourceValidation { ChatSourceValidationView(validation: sourceValidation) }
             if vm.editingQuestionID != nil { editingBanner }
             if !vm.queued.isEmpty {
@@ -355,11 +355,11 @@ struct MeetingChatConversationView: View {
 
             if separateSourcesRow { sourcesChip }
             if canQueue {
-                FlowLayout(horizontalSpacing: 8, verticalSpacing: 4) {
+                FlowLayout(horizontalSpacing: Theme.Spacing.s, verticalSpacing: Theme.Spacing.xs) {
                     queueButtons
                 }
             }
-            HStack(spacing: 10) {
+            HStack(spacing: Theme.Spacing.group) {
                 if vm.isResponding {
                     Text(vm.phase.statusText(retryDelaySeconds: vm.runProgress.retryDelaySeconds))
                         .font(Theme.footnote)
@@ -374,12 +374,12 @@ struct MeetingChatConversationView: View {
                 sendOrStopButton
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 14)
-        .padding(.bottom, 10)
+        .padding(.horizontal, Theme.Spacing.l)
+        .padding(.top, Theme.Spacing.l)
+        .padding(.bottom, Theme.Spacing.group)
         .kurnComposerSurface()
-        .padding(.horizontal, 12)
-        .padding(.bottom, 8)
+        .padding(.horizontal, Theme.Spacing.m)
+        .padding(.bottom, Theme.Spacing.s)
     }
 
     private var separateSourcesRow: Bool {
@@ -388,7 +388,7 @@ struct MeetingChatConversationView: View {
 
     /// Shown while a saved question is being edited: sending asks it again in its place.
     private var editingBanner: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             Label(NSLocalizedString("chat.branch.editing", comment: "Editing a question"), systemImage: "pencil")
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
@@ -433,7 +433,7 @@ struct MeetingChatConversationView: View {
             dismissKeyboard()
             showingSources = true
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Spacing.label) {
                 Image(systemName: "books.vertical")
                     .accessibilityHidden(true)
                 Text(sourceSummary)

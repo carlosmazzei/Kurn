@@ -74,7 +74,7 @@ struct NoticeBanner<Actions: View>: View {
     @ViewBuilder let actions: () -> Actions
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.group) {
             Label(message, systemImage: "exclamationmark.triangle.fill")
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.warning)
@@ -139,6 +139,6 @@ extension View {
         self
             .listRowSeparator(.hidden)
             .listRowBackground(Color.clear)
-            .listRowInsets(insets ?? EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 20))
+            .listRowInsets(insets ?? EdgeInsets(top: Theme.Spacing.xs, leading: Theme.Spacing.screen, bottom: Theme.Spacing.xs, trailing: Theme.Spacing.screen))
     }
 }

@@ -49,7 +49,7 @@ struct SummaryCompareView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                     if others.count > 1 {
                         Picker(NSLocalizedString("detail.compare.against", comment: "Compare against"),
                                selection: $otherID) {
@@ -83,8 +83,8 @@ struct SummaryCompareView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .padding(.horizontal, Theme.Spacing.screen)
-                .padding(.top, 16)
-                .padding(.bottom, 24)
+                .padding(.top, Theme.Spacing.l)
+                .padding(.bottom, Theme.Spacing.xxl)
             }
             .background(Theme.readingBackground.ignoresSafeArea())
             .navigationTitle(NSLocalizedString("detail.summary.compare", comment: "Compare side by side"))
@@ -128,19 +128,19 @@ struct SummaryCompareView: View {
     }
 
     private func differenceGroup(heading: String, sides: [SummaryComparison.Side]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.group) {
             Text(heading)
                 .font(Theme.headline)
                 .foregroundStyle(Theme.textPrimary)
             ForEach(Array(sides.enumerated()), id: \.offset) { _, side in
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                     if !side.title.isEmpty {
                         Text(side.title)
                             .font(Theme.subheadlineEmphasized)
                             .foregroundStyle(Theme.textSecondary)
                     }
                     ForEach(Array(side.lines.enumerated()), id: \.offset) { _, line in
-                        HStack(alignment: .top, spacing: 8) {
+                        HStack(alignment: .top, spacing: Theme.Spacing.s) {
                             BulletDot()
                             Text(line)
                                 .font(Theme.body)
@@ -155,7 +155,7 @@ struct SummaryCompareView: View {
 
     /// Both summaries in full, one after the other, each under its name.
     private func fullBody(current: Summary, other: Summary) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
             Text(title(of: current))
                 .font(Theme.headline)
                 .foregroundStyle(Theme.textPrimary)

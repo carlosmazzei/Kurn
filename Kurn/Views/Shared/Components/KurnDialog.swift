@@ -42,8 +42,8 @@ struct KurnDialogModifier: ViewModifier {
                             .accessibilityHidden(true)
 
                         dialog
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 12)
+                            .padding(.horizontal, Theme.Spacing.xxl)
+                            .padding(.vertical, Theme.Spacing.m)
                     }
                     .transition(.opacity.combined(with: .scale(scale: 0.98)))
                     .zIndex(100)
@@ -56,17 +56,17 @@ struct KurnDialogModifier: ViewModifier {
 
     private var dialog: some View {
         ViewThatFits(in: .vertical) {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                 dialogHeading
                 dialogActions
             }
             .fixedSize(horizontal: false, vertical: true)
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                 ScrollView { dialogHeading }
                 dialogActions
             }
         }
-        .padding(18)
+        .padding(Theme.Spacing.l)
         .frame(maxWidth: 380, alignment: .leading)
         .background(Theme.surface, in: Theme.Corner.card)
         .overlay(
@@ -84,7 +84,7 @@ struct KurnDialogModifier: ViewModifier {
     }
 
     private var dialogHeading: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: Theme.Spacing.m) {
             ZStack {
                 Circle()
                     .fill(Theme.wash(iconTint))
@@ -95,7 +95,7 @@ struct KurnDialogModifier: ViewModifier {
             }
             .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                 Text(title)
                     .font(Theme.headline)
                     .foregroundStyle(Theme.textPrimary)
@@ -117,11 +117,11 @@ struct KurnDialogModifier: ViewModifier {
 
     private var dialogActions: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
+            HStack(spacing: Theme.Spacing.group) {
                 secondaryButton(singleLine: true)
                 primaryButton(singleLine: true)
             }
-            VStack(spacing: 10) {
+            VStack(spacing: Theme.Spacing.group) {
                 primaryButton(singleLine: false)
                 secondaryButton(singleLine: false)
             }
@@ -187,8 +187,8 @@ struct KurnDialogModifier: ViewModifier {
                 .lineLimit(singleLine ? 1 : nil)
                 .fixedSize(horizontal: singleLine, vertical: true)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.horizontal, Theme.Spacing.m)
+                .padding(.vertical, Theme.Spacing.s)
                 .frame(maxWidth: .infinity, minHeight: 46)
                 .foregroundStyle(foreground)
                 .background(background, in: Capsule())

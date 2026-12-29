@@ -130,7 +130,7 @@ struct ChatSourceSheet: View {
                                 identifier: "chat.sources.override.\(item.id.uuidString)")
             }
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(item.title)
                 if scope.partOverrides[item.id] != nil {
                     Text(NSLocalizedString("chat.sources.custom", comment: "Custom parts"))

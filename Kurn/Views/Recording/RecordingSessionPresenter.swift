@@ -66,8 +66,8 @@ private struct MiniBarSlot: View {
     var body: some View {
         if let vm = session.viewModel, !session.isExpanded, !placement.isKeyboardVisible {
             RecordingMiniBar(vm: vm, onExpand: { if let expand { expand() } else { session.expand() } })
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
+                .padding(.horizontal, Theme.Spacing.l)
+                .padding(.bottom, Theme.Spacing.s)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
@@ -191,11 +191,11 @@ struct RecordingMiniBar: View {
     private var isPaused: Bool { vm.state == .paused }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.Spacing.group) {
             Button(action: onExpand) {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     statusIndicator
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                         Text(vm.titleOrProvisional)
                             .font(Theme.subheadlineEmphasized)
                             .foregroundStyle(Theme.textPrimary)
@@ -204,7 +204,7 @@ struct RecordingMiniBar: View {
                             .font(Theme.caption)
                             .foregroundStyle(isPaused ? Theme.warning : vm.state == .recording ? Theme.record : Theme.textSecondary)
                     }
-                    Spacer(minLength: 8)
+                    Spacer(minLength: Theme.Spacing.s)
                 }
                 .contentShape(Rectangle())
             }
@@ -264,9 +264,9 @@ struct RecordingMiniBar: View {
             .accessibilityIdentifier("recorder.mini.stop")
             .disabled(vm.state == .idle)
         }
-        .padding(.leading, 16)
-        .padding(.trailing, 8)
-        .padding(.vertical, 8)
+        .padding(.leading, Theme.Spacing.l)
+        .padding(.trailing, Theme.Spacing.s)
+        .padding(.vertical, Theme.Spacing.s)
         .frame(maxWidth: 560)
         .kurnFloatingSurface(Capsule(), isInteractive: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)

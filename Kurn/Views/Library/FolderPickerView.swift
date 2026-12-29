@@ -100,14 +100,14 @@ struct FolderPickerView: View {
         .navigationTitle(NSLocalizedString("folder.move_to", comment: "Move to folder"))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 10) {
+            VStack(spacing: Theme.Spacing.group) {
                 Text(NSLocalizedString("folder.picker.footer", comment: "One folder per meeting"))
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 4)
+            .padding(.horizontal, Theme.Spacing.xxl)
+            .padding(.bottom, Theme.Spacing.xs)
         }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -173,7 +173,7 @@ struct FolderPickerView: View {
     }
 
     private func row(systemImage: String, tint: Color, text: String, isSelected: Bool) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Spacing.m) {
             Image(systemName: systemImage)
                 .frame(width: 26, alignment: .center)
                 .foregroundStyle(tint)

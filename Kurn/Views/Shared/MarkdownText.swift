@@ -35,7 +35,7 @@ struct MarkdownBlocksView: View {
     private var isReading: Bool { style == .reading }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: isReading ? Theme.Reading.blockSpacing : 6) {
+        VStack(alignment: .leading, spacing: isReading ? Theme.Reading.blockSpacing : Theme.Spacing.label) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
                 blockView(block)
                     .padding(.top, extraTopSpacing(for: block, at: index))
@@ -77,7 +77,7 @@ struct MarkdownBlocksView: View {
     }
 
     private func listView(_ items: [MarkdownListItem]) -> some View {
-        VStack(alignment: .leading, spacing: isReading ? Theme.Reading.itemSpacing : 4) {
+        VStack(alignment: .leading, spacing: isReading ? Theme.Reading.itemSpacing : Theme.Spacing.xs) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 MarkdownListRow(item: item)
             }
@@ -85,7 +85,7 @@ struct MarkdownBlocksView: View {
     }
 
     private func blockquoteView(_ inner: [MarkdownBlock]) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: Theme.Spacing.s) {
             QuoteBar()
             MarkdownBlocksView(blocks: inner)
                 .foregroundStyle(Theme.textSecondary)
@@ -98,7 +98,7 @@ struct MarkdownBlocksView: View {
             Text(code)
                 .font(Theme.footnoteMonospaced)
                 .textSelection(.enabled)
-                .padding(10)
+                .padding(Theme.Spacing.group)
         }
         .background(Theme.fill, in: Theme.Corner.small)
     }
@@ -107,8 +107,8 @@ struct MarkdownBlocksView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             Grid(
                 alignment: .leading,
-                horizontalSpacing: isReading ? Theme.Spacing.l : 12,
-                verticalSpacing: isReading ? Theme.Spacing.s : 6
+                horizontalSpacing: isReading ? Theme.Spacing.l : Theme.Spacing.m,
+                verticalSpacing: isReading ? Theme.Spacing.s : Theme.Spacing.label
             ) {
                 GridRow {
                     ForEach(Array(headers.enumerated()), id: \.offset) { _, header in
@@ -126,7 +126,7 @@ struct MarkdownBlocksView: View {
                     }
                 }
             }
-            .padding(.vertical, 2)
+            .padding(.vertical, Theme.Spacing.xxs)
         }
     }
 }
@@ -143,7 +143,7 @@ struct MarkdownListRow: View {
     private var isReading: Bool { style == .reading }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: isReading ? Theme.Spacing.s : 6) {
+        HStack(alignment: .firstTextBaseline, spacing: isReading ? Theme.Spacing.s : Theme.Spacing.label) {
             marker
                 .frame(minWidth: isReading ? readingMarkerWidth : nil, alignment: .leading)
             markdownInlineText(item.text)
@@ -152,7 +152,7 @@ struct MarkdownListRow: View {
                     ? AnyShapeStyle(Theme.textSecondary) : AnyShapeStyle(.foreground))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.leading, CGFloat(item.indent) * (isReading ? Theme.Spacing.xl : 12))
+        .padding(.leading, CGFloat(item.indent) * (isReading ? Theme.Spacing.xl : Theme.Spacing.m))
     }
 
     @ViewBuilder

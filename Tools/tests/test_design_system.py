@@ -54,6 +54,13 @@ VIOLATIONS = {
         ".frame(minWidth: 44, minHeight: 44)",
         ".frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)",
     ),
+    "design-spacing": (
+        ".padding(16)",
+        ".padding(.top, isFirst ? 0 : 16)",
+        "VStack(alignment: .leading, spacing: 8) {",
+        "HStack(spacing: isOpen ? 6 : 0) {",
+        ".listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))",
+    ),
     "design-motion": (
         "withAnimation { proxy.scrollTo(id) }",
         "withAnimation(.easeInOut) { isOpen = true }",
@@ -79,6 +86,13 @@ ALLOWED = {
     "design-button": (".inkProminent()", ".buttonStyle(.plain)", ".buttonStyle(.borderless)"),
     "design-surface": (".kurnFloatingSurface(Capsule())", ".background(Theme.surface)"),
     "design-touch": (".kurnTouchTarget()", ".frame(minHeight: Theme.Metrics.touchTarget)"),
+    "design-spacing": (
+        ".padding(.horizontal, Theme.Spacing.screen)",
+        "VStack(spacing: 0) {",
+        ".padding(.bottom, 96)",
+        "HStack(spacing: Theme.Spacing.s) { Text(verbatim: \"12\") }",
+        ".frame(width: 12, height: 12)",
+    ),
     "design-motion": (
         ".kurnAnimation(Theme.Motion.quick, value: isOpen)",
         "withAnimation(Theme.Motion.scroll(reduceMotion: reduceMotion)) { proxy.scrollTo(id) }",
@@ -110,7 +124,7 @@ class DesignSystemRuleTests(unittest.TestCase):
                 self.assertFalse(rule.applies_to("KurnWatch/WatchRecorderView.swift"))
 
     def test_only_the_components_draw_the_shared_shapes(self):
-        for name in ("design-chip", "design-button", "design-surface", "design-touch"):
+        for name in ("design-chip", "design-button", "design-surface", "design-touch", "design-spacing"):
             self.assertFalse(policy.RULES_BY_NAME[name].applies_to(COMPONENT), name)
         self.assertTrue(policy.RULES_BY_NAME["design-color"].applies_to(COMPONENT))
 

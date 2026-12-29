@@ -43,28 +43,28 @@ struct RecordingSegmentRow: View {
     var body: some View {
         Group {
             if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     recordingDetails
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.Spacing.m) {
                         playWell
                         Spacer(minLength: 0)
                         trailingControls
                     }
                 }
             } else {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     playWell
                     recordingDetails.layoutPriority(1)
                     trailingControls.fixedSize()
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Theme.Spacing.xs)
         .contextMenu { menuItems }
     }
 
     private var recordingDetails: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             Text(String(format: NSLocalizedString("detail.recording_n", comment: ""), index + 1))
                 .font(Theme.body)
                 .foregroundStyle(Theme.textPrimary)
@@ -86,7 +86,7 @@ struct RecordingSegmentRow: View {
     }
 
     private var trailingControls: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             trailingStatus
             actionsMenu
         }
@@ -158,7 +158,7 @@ struct RecordingSegmentRow: View {
             .font(Theme.caption2)
             .foregroundStyle(Theme.warning)
         } else if let postTranscriptionPhase {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Spacing.label) {
                 ProgressView()
                     .progressViewStyle(.circular)
                     .controlSize(.mini)
@@ -203,7 +203,7 @@ struct RecordingSegmentRow: View {
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
         case .failed(let code, let action):
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(failureText)
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.destructive)

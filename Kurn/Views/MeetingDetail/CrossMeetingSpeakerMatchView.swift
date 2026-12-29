@@ -18,7 +18,7 @@ struct CrossMeetingSpeakerMatchView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
+            VStack(spacing: Theme.Spacing.xl) {
                 SpeakerAvatar(name: match.matchedSpeaker.name, colorHex: match.matchedSpeaker.color, isProminent: true)
 
                 Text(
@@ -66,7 +66,7 @@ struct CrossMeetingSpeakerMatchView: View {
                 }
                 .inkSecondary()
             }
-            .padding(24)
+            .padding(Theme.Spacing.xxl)
             .navigationTitle(NSLocalizedString("speaker.cross_meeting_match.title", comment: "Familiar voice"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

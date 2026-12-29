@@ -104,7 +104,7 @@ struct ChatSessionListView: View {
             dismiss()
         } label: {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(session.title)
                         .font(Theme.subheadline)
                         .foregroundStyle(Theme.textPrimary)

@@ -254,7 +254,7 @@ struct MeetingsListView: View {
                 libraryFilterControls
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                    .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.l, bottom: 0, trailing: Theme.Spacing.l))
             }
 
             if visible.isEmpty {
@@ -267,11 +267,11 @@ struct MeetingsListView: View {
                 let daySections = DaySections.group(visible, date: { $0.createdAt })
                 ForEach(Array(daySections.enumerated()), id: \.element.day) { index, section in
                     dayHeader(for: section.day)
-                        .padding(.top, index == 0 ? 0 : 16)
+                        .padding(.top, index == 0 ? 0 : Theme.Spacing.l)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+                        .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.screen, bottom: 0, trailing: Theme.Spacing.screen))
                     ForEach(Array(section.items.enumerated()), id: \.element.id) { itemIndex, meeting in
                         meetingRow(
                             meeting,
@@ -453,8 +453,8 @@ extension MeetingsListView {
             if !listSelection.handleTap(on: meeting.id) { selectedMeeting = meeting }
         } label: {
             selectableCard(for: meeting, showsDate: showsDate)
-                .padding(.horizontal, MeetingRowBackground.sideMargin + 16)
-                .padding(.vertical, 12)
+                .padding(.horizontal, MeetingRowBackground.sideMargin + Theme.Spacing.l)
+                .padding(.vertical, Theme.Spacing.m)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -553,7 +553,7 @@ extension MeetingsListView {
         let calendar = Calendar.current
         let isToday = calendar.isDateInToday(day)
         let isYesterday = calendar.isDateInYesterday(day)
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             Text(
                 isToday
                     ? NSLocalizedString("meetings.day.today", comment: "Today")
@@ -572,7 +572,7 @@ extension MeetingsListView {
             }
         }
         .textCase(nil)
-        .padding(.bottom, 6)
+        .padding(.bottom, Theme.Spacing.label)
         .accessibilityAddTraits(.isHeader)
     }
 

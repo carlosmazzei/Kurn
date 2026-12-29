@@ -21,7 +21,7 @@ struct AskBar: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: Theme.Spacing.group) {
                 Image(systemName: "sparkles")
                     .foregroundStyle(Theme.textSecondary)
                     .accessibilityHidden(true)
@@ -29,7 +29,7 @@ struct AskBar: View {
                     .font(Theme.body)
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
+                Spacer(minLength: Theme.Spacing.s)
                 Image(systemName: "arrow.up")
                     // static-policy:allow design-font - glyph in a fixed 38pt circle
                     .font(.system(size: 15, weight: .bold))
@@ -38,9 +38,9 @@ struct AskBar: View {
                     .background(Theme.ink, in: Circle())
                     .accessibilityHidden(true)
             }
-            .padding(.leading, 16)
-            .padding(.trailing, 7)
-            .padding(.vertical, 7)
+            .padding(.leading, Theme.Spacing.l)
+            // static-policy:allow design-spacing - centres the 38pt circle in the 52pt bar
+            .padding([.trailing, .vertical], 7)
             .frame(minHeight: 52)
             .frame(maxWidth: .infinity)
             .background {
@@ -51,8 +51,8 @@ struct AskBar: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier(accessibilityID)
         .accessibilityLabel(prompt)
-        .padding(.horizontal, 14)
-        .padding(.bottom, 6)
+        .padding(.horizontal, Theme.Spacing.row)
+        .padding(.bottom, Theme.Spacing.label)
     }
 }
 
@@ -75,7 +75,7 @@ struct MeetingAskSheet: View {
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.horizontal, Theme.Spacing.screen)
-                    .padding(.bottom, 6)
+                    .padding(.bottom, Theme.Spacing.label)
                 MeetingChatView(meeting: meeting, onJumpToTime: onJumpToTime.map { jump in
                     { time in
                         dismiss()

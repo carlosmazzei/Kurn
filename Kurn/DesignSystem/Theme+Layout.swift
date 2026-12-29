@@ -10,16 +10,24 @@ import SwiftUI
 
 extension Theme {
     enum Spacing {
+        /// Lines of one text block: a title over its caption.
+        static let xxs: CGFloat = 2
         static let xs: CGFloat = 4
         static let s: CGFloat = 8
         static let m: CGFloat = 12
         static let l: CGFloat = 16
         static let xl: CGFloat = 20
+        /// Around a state or a block that stands alone.
+        static let xxl: CGFloat = 24
+        /// Between a glyph or dot and its word, and between small chips.
+        static let label: CGFloat = 6
+        /// Between the parts of one control or notice.
+        static let group: CGFloat = 10
         /// Side margin of a scrolling page.
         static let screen = xl
         /// Padding inside a card.
         static let card = l
-        /// Leading inset of a row inside a grouped card.
+        /// Inset of a row in a grouped card, or of a compact bar.
         static let row: CGFloat = 14
     }
 

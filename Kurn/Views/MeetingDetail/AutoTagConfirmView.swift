@@ -60,7 +60,7 @@ struct AutoTagConfirmView: View {
                                 Button {
                                     toggleNewTag(name)
                                 } label: {
-                                    HStack(spacing: 12) {
+                                    HStack(spacing: Theme.Spacing.m) {
                                         SelectionCircle(isSelected: selectedNewTagNames.contains(name))
                                         Image(systemName: "sparkles")
                                             .foregroundStyle(Theme.textSecondary)
@@ -121,7 +121,7 @@ struct AutoTagConfirmView: View {
                 selectedTagIDs.insert(tag.id)
             }
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Spacing.m) {
                 SelectionCircle(isSelected: selectedTagIDs.contains(tag.id))
                 ColorDot(color: Color(hex: tag.colorHex))
                 Text(tag.name)

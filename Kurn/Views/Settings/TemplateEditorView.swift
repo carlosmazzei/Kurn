@@ -14,9 +14,9 @@ struct TemplateRow: View {
     let template: SummaryTemplate
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Spacing.m) {
             IconWell(systemImage: template.iconName)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(template.displayName).font(Theme.subheadlineEmphasized)
                 Text(template.summaryDescription)
                     .font(Theme.caption)

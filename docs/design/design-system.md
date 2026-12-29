@@ -26,15 +26,15 @@ behind it.
 | The recorder and the camera, dark in both appearances | `Theme.Stage`; `cameraAccent` for the active lens |
 | Type | the `Theme` fonts (`display` … `caption2`, `…Emphasized`, `…Monospaced`); each follows Dynamic Type |
 | Corners | `Corner.small` wells and code, `.control` boxes inside something, `.card` cards and bubbles, `.sheet` floating surfaces |
-| Spacing | `Spacing.xs s m l xl` (4 8 12 16 20); `.screen` page margin, `.card` card padding, `.row` row inset |
+| Spacing | `Spacing.xxs xs s m l xl xxl` (2 4 8 12 16 20 24); by role: `.screen` page margin, `.card` card padding, `.row` row or compact bar inset (14), `.label` a glyph and its word (6), `.group` the parts of one control (10) |
 | Fixed sizes | `Metrics.touchTarget iconWell avatar stroke`; long text takes `Reading` through its components |
 | Motion | `Motion.quick` in place, `.standard` layout, `.surface` arriving or leaving, through `kurnAnimation`; `Motion.scroll(reduceMotion:)` for a scroll |
 
 In dark mode the page, card, fill, separator and status colours are lighter in a sheet, as iOS does with its own. Use
 the token and it follows; a raw or fixed dark value stays black there.
 
-Most existing padding is still written as a number. Use the spacing tokens in new code, and move old values when you
-touch the layout they belong to.
+No spacing up to 24 is written as a number. A larger one is an offset of one screen (room for a floating bar, the
+recorder's layout) and may stay a number.
 
 ## Components
 
@@ -93,7 +93,7 @@ Lists and settings stay native (`List`, `Form`), toolbars are the system's, and 
 `Tools/check_static_policy.py` fails on a literal look in `Kurn/Views/`: `design-corner` (a numeric radius),
 `design-font` (a system font or size), `design-color` (a raw colour), `design-chip` (a capsule background outside the
 components), `design-button` (a glass or bordered style by hand), `design-surface` (glass, a material or a bar by hand),
-`design-touch` (a hand-written 44 pt target) and `design-motion` (an animation that is not a `Theme.Motion` token).
+`design-touch` (a hand-written 44 pt target), `design-spacing` (a padding or stack spacing of 1–24 as a number) and `design-motion` (an animation that is not a `Theme.Motion` token).
 `Tools/tests/test_design_system.py` checks that this page names every colour role and that this page and the gallery
 hold every component. There is no baseline. A real exception
 says why on the line above it:

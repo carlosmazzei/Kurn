@@ -5015,9 +5015,9 @@ by their effect on the task, accessibility or a current product requirement.
   spacing and radius tokens (card 18, sheet 26), `Theme.Corner` the same radii as shapes.
 - **A View takes its look from tokens and components, and CI enforces it.** `Tools/check_static_policy.py` fails on a
   literal corner radius, a system font, a raw colour, a hand-drawn chip capsule, a glass or bordered button style, glass
-  or a material, a hand-written 44 pt target or an animation that is not a `Theme.Motion` token in `Kurn/Views/`
+  or a material, a hand-written 44 pt target, a padding or stack spacing of 1–24 or an animation that is not a `Theme.Motion` token in `Kurn/Views/`
   (`design-corner`, `design-font`, `design-color`, `design-chip`, `design-button`, `design-surface`, `design-touch`,
-  `design-motion`; no baseline). An exception carries `// static-policy:allow <check> - reason`.
+  `design-spacing`, `design-motion`; no baseline). An exception carries `// static-policy:allow <check> - reason`.
   `Tools/tests/test_design_system.py` fails when a shared component is missing from the guide or from
   `DesignSystemGallery`, or a colour role from the guide. The rule for every UI change is in "Conventions".
 - **Primary action** = `inkProminent()` (glass prominent in `Theme.ink`, label in

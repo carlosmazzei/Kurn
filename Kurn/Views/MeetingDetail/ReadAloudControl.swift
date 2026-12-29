@@ -24,8 +24,8 @@ struct ReadAloudControl: View {
 
     var body: some View {
         let phase = controller.phase(for: item.id)
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            HStack(spacing: Theme.Spacing.m) {
                 toggleButton(phase)
                 if phase != .idle {
                     transportButtons
@@ -74,7 +74,7 @@ struct ReadAloudControl: View {
     }
 
     private func toggleLabel(_ phase: ReadAloudController.Phase, spinnerTint: Color) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Spacing.label) {
             // Fixed-size slot: a ProgressView's intrinsic size can measure
             // differently from the static icon it replaces on its first
             // layout pass, which is what let the button's width fluctuate
@@ -96,7 +96,7 @@ struct ReadAloudControl: View {
     }
 
     private var transportButtons: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             Button { controller.skip(by: -1) } label: {
                 Image(systemName: "backward.end.fill")
                     .kurnTouchTarget()
@@ -119,7 +119,7 @@ struct ReadAloudControl: View {
     }
 
     private func errorRow(_ error: AppError) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(Theme.warning)
                 .accessibilityHidden(true)

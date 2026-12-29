@@ -54,7 +54,7 @@
 #   same reason. Infrastructure/ holds utilities only, so it names nothing
 #   declared in Models/, Services/, Providers/, Persistence/ or Settings/.
 # - design-corner, design-font, design-color, design-chip, design-button,
-#   design-surface, design-touch, design-motion: a
+#   design-surface, design-touch, design-spacing, design-motion: a
 #   View takes its look from `Theme` and the shared components
 #   (docs/design/design-system.md), not from a literal. A real exception
 #   carries an inline allow comment with its reason.
@@ -379,6 +379,17 @@ RULES = [
         name="design-touch",
         pattern=re.compile(r"\bminWidth:\s*(?:44|Theme\.Metrics\.touchTarget),\s*minHeight:\s*(?:44|Theme\.Metrics\.touchTarget)\b"),
         description="Use kurnTouchTarget() on the label of an icon-only control.",
+        scope=(VIEWS_DIR,),
+        exempt=(COMPONENTS_DIR,),
+    ),
+    Rule(
+        name="design-spacing",
+        pattern=re.compile(
+            r"(?:\.padding\((?:[^()]|\([^()]*\))*?|\bEdgeInsets\([^()]*?"
+            r"|\b(?:spacing|horizontalSpacing|verticalSpacing|minLength|topPadding|padding):[^,()]*?)"
+            r"(?<![\w.])(?:[1-9]|1\d|2[0-4])(?![\w.])"
+        ),
+        description="Use a Theme.Spacing token. A number above 24 is an offset of one screen and may stay.",
         scope=(VIEWS_DIR,),
         exempt=(COMPONENTS_DIR,),
     ),

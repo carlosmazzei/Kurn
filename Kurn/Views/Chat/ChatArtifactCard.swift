@@ -36,10 +36,10 @@ struct ChatArtifactCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             // The document itself opens its preview; the card only adds Save and a menu.
             Button { showingPreview = true } label: {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     Label(artifact.title, systemImage: "doc.text")
                         .font(Theme.headline)
                     Text(ChatArtifactPresentation.version(reference, latest: artifact,
@@ -113,7 +113,7 @@ struct ChatArtifactCard: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: Theme.Spacing.l) {
             if action == .saved, let document = documents.first {
                 Button { openedDocument = document } label: {
                     Label(NSLocalizedString("chat.artifact.open_saved", comment: "Open saved document"),

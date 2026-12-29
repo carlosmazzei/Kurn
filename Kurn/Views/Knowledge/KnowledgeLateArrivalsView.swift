@@ -10,13 +10,13 @@ struct KnowledgeLateArrivalsView: View {
     var body: some View {
         let items = KnowledgeLateArrivalPresentation.items(page: page)
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionLabel(KnowledgeLateArrivalPresentation.copy("header")).padding(.top, 4)
+            VStack(alignment: .leading, spacing: Theme.Spacing.group) {
+                SectionLabel(KnowledgeLateArrivalPresentation.copy("header")).padding(.top, Theme.Spacing.xs)
                 Text(KnowledgeLateArrivalPresentation.copy("footer"))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.group) {
                         Text(verbatim: item.title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
                         ForEach(Array(item.stretches.enumerated()), id: \.offset) { _, stretch in
                             Text(verbatim: stretch.title).font(Theme.caption2Emphasized).foregroundStyle(Theme.textSecondary)
@@ -37,7 +37,7 @@ struct KnowledgeChangeRow: View {
     var identifier: String?
 
     var body: some View {
-        let content = VStack(alignment: .leading, spacing: 4) {
+        let content = VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             if let before = row.before {
                 Text(verbatim: before).font(Theme.caption).foregroundStyle(Theme.textSecondary)
             }
@@ -49,7 +49,7 @@ struct KnowledgeChangeRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         if let route = row.evidence {
             NavigationLink(value: route) {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     content
                     DisclosureChevron()
                 }

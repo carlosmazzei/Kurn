@@ -62,7 +62,7 @@ struct AttachToMeetingView: View {
                     ProgressView(viewModel.includesAudio
                         ? NSLocalizedString("audio_import.importing", comment: "Importing audio")
                         : NSLocalizedString("detail.attachments.adding", comment: "Adding PDF"))
-                        .padding(20)
+                        .padding(Theme.Spacing.xl)
                         .kurnFloatingSurface(Theme.Corner.card)
                         .accessibilityAddTraits(.isModal)
                 }
@@ -96,7 +96,7 @@ struct AttachToMeetingView: View {
                         selectedMeeting = meeting
                     } label: {
                         HStack {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                                 Text(meeting.title)
                                     .font(Theme.body)
                                     .foregroundStyle(Theme.textPrimary)
@@ -127,9 +127,9 @@ struct AttachToMeetingView: View {
     /// The incoming file as a card: `doc.text` on a grey well, filename, and
     /// the file size when the sandbox copy lets us stat it.
     private func fileCard(_ file: URL) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Spacing.m) {
             IconWell(systemImage: ImportableFileKind(url: file) == .audio ? "waveform" : "doc.text")
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(file.lastPathComponent)
                     .font(Theme.subheadlineEmphasized)
                     .foregroundStyle(Theme.textPrimary)

@@ -24,7 +24,7 @@ extension MeetingsListView {
         libraryIsEmpty: Bool, query: String, onClearSearch: @escaping () -> Void
     ) -> some View {
         if !query.isEmpty {
-            VStack(spacing: 4) {
+            VStack(spacing: Theme.Spacing.xs) {
                 ContentUnavailableView.search(text: query)
                 Button(action: onClearSearch) {
                     Text(NSLocalizedString("meetings.search.clear", comment: "Clear search"))
