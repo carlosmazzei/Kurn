@@ -92,6 +92,73 @@ struct ModelDownloadConsentTests {
         }
     }
 
+    /// Free space as a download sees it: enough until something was fetched.
+    private actor SpaceSpentByTheDownload {
+        private(set) var requested: [Int64] = []
+        private(set) var fetched = 0
+        private let available: Int64
+
+        init(available: Int64) { self.available = available }
+
+        func require(_ bytes: Int64) throws {
+            requested.append(bytes)
+            if fetched > 0 || bytes > available { throw AppError.resourceUnavailable("low") }
+        }
+
+        func fetch() { fetched += 1 }
+    }
+
+    @Test(arguments: [
+        ModelSet.onDeviceASR, .diarization, .fluidAudioDiarization(.nemotron3),
+        .whisperCppASR(.base), .sherpaOnnxDiarization
+    ])
+    func aFinishedDownloadSucceedsWhateverSpaceItLeft(_ set: ModelSet) async throws {
+        let space = SpaceSpentByTheDownload(available: .max)
+        try await ModelDownloadConsent.download(
+            set,
+            network: FixedNetworkPath(snapshot: Self.wifi),
+            requireHeadroom: { try await space.require($0) },
+            fetch: { _ in await space.fetch() }
+        )
+        #expect(await space.requested == [set.requiredFreeBytes])
+        #expect(await space.fetched == 1)
+    }
+
+    @Test func theProductionSpaceCheckLetsASmallSetBeFetched() async throws {
+        let space = SpaceSpentByTheDownload(available: 0)
+        try await ModelDownloadConsent.download(
+            .vad,
+            network: FixedNetworkPath(snapshot: Self.wifi),
+            fetch: { _ in await space.fetch() }
+        )
+        #expect(await space.fetched == 1)
+    }
+
+    @Test func nothingIsFetchedWithoutTheRequiredSpace() async {
+        let space = SpaceSpentByTheDownload(available: 0)
+        await #expect(throws: AppError.self) {
+            try await ModelDownloadConsent.download(
+                .diarization,
+                network: FixedNetworkPath(snapshot: Self.wifi),
+                requireHeadroom: { try await space.require($0) },
+                fetch: { _ in await space.fetch() }
+            )
+        }
+        #expect(await space.fetched == 0)
+    }
+
+    @Test func aDownloadCancelledWhileFetchingIsNotReportedAsSuccess() async {
+        let task = Task {
+            try await ModelDownloadConsent.download(
+                .diarization,
+                network: FixedNetworkPath(snapshot: Self.wifi),
+                requireHeadroom: { _ in },
+                fetch: { _ in withUnsafeCurrentTask { $0?.cancel() } }
+            )
+        }
+        await #expect(throws: CancellationError.self) { try await task.value }
+    }
+
     // MARK: - Network gate
 
     @Test(arguments: [

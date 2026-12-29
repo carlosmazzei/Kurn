@@ -52,15 +52,26 @@ struct ModelDownloadConsent {
         }
     }
 
+    /// Free space is required only before anything is fetched: the download
+    /// uses that space, so asking again afterwards would report a model that is
+    /// already installed as a failure and never apply its consent. `fetch`
+    /// replaces the real downloaders in tests.
     static func download(
         _ set: ModelSet,
         policy: LargeTransferPolicy = .wifiOnly,
         network: some NetworkPathSnapshotProviding = NetworkPathObserver.shared,
         isInstalled: @escaping @Sendable (ModelSet) -> Bool = { $0.isInstalled },
+        requireHeadroom: @Sendable (Int64) async throws -> Void = { try await ResourceGuard.requireModelDownloadHeadroom($0) },
+        fetch: (@Sendable (ModelSet) async throws -> Void)? = nil,
         onProgress: @escaping @Sendable (ModelDownloadStatus) -> Void = { _ in }
     ) async throws {
         try policy.validate(network.snapshot)
-        try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
+        try await requireHeadroom(set.requiredFreeBytes)
+        if let fetch {
+            try await fetch(set)
+            try Task.checkCancellation()
+            return
+        }
         // Handled before the FluidAudio branch below: whisper.cpp brings its own
         // downloader, so this set must work in a build without FluidAudio linked.
         if case .whisperCppASR(let model) = set {
@@ -69,7 +80,6 @@ struct ModelDownloadConsent {
                 policy: policy,
                 onProgress: onProgress
             )
-            try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
             return
         }
         // Same reasoning as `.whisperCppASR` above: sherpa-onnx brings its own
@@ -80,7 +90,6 @@ struct ModelDownloadConsent {
                 policy: policy,
                 onProgress: onProgress
             )
-            try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
             return
         }
         if set.isFluidAudioVariant {
@@ -88,7 +97,6 @@ struct ModelDownloadConsent {
                 try await withResourceReservation(.modelLoading) {
                     try await downloadFluidAudioVariant(set, onProgress: onProgress)
                 }
-                try await ResourceGuard.requireModelDownloadHeadroom(set.requiredFreeBytes)
             } catch {
                 if error is CancellationError { throw error }
                 throw downloadFailure(for: error, policy: policy, snapshot: network.snapshot)
