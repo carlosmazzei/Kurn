@@ -25,6 +25,7 @@ VIOLATIONS = {
         ".font(.subheadline.weight(.semibold))",
         ".font(.title2)",
         ".font(.system(size: 14))",
+        ".font(isSmall ? .system(size: 11) : Theme.footnote)",
         "let font = Font.system(.body)",
     ),
     "design-color": (
@@ -115,13 +116,14 @@ class DesignSystemRuleTests(unittest.TestCase):
                 with self.subTest(rule=name, line=line):
                     self.assertIsNone(policy.RULES_BY_NAME[name].pattern.search(line))
 
-    def test_the_rules_cover_the_views_only(self):
+    def test_the_rules_cover_every_target_that_draws(self):
         for name in VIOLATIONS:
             rule = policy.RULES_BY_NAME[name]
             with self.subTest(rule=name):
                 self.assertTrue(rule.applies_to(SCREEN))
                 self.assertFalse(rule.applies_to("Kurn/DesignSystem/Theme.swift"))
-                self.assertFalse(rule.applies_to("KurnWatch/WatchRecorderView.swift"))
+                self.assertTrue(rule.applies_to("KurnWatch/WatchRecorderView.swift"))
+                self.assertTrue(rule.applies_to("KurnLiveActivityExtension/StartRecordingWidget.swift"))
 
     def test_only_the_components_draw_the_shared_shapes(self):
         for name in ("design-chip", "design-button", "design-surface", "design-touch", "design-spacing"):
@@ -171,10 +173,30 @@ class DesignSystemCompletenessTests(unittest.TestCase):
 
     def test_the_guide_names_every_colour_role(self):
         guide = GUIDE.read_text(encoding="utf-8")
-        theme = (ROOT / "Kurn/DesignSystem/Theme.swift").read_text(encoding="utf-8")
+        theme = (ROOT / "Kurn/DesignSystem/Theme+Color.swift").read_text(encoding="utf-8")
         roles = set(re.findall(r"^    static let (\w+) = (?!Font\.)", theme, re.MULTILINE))
         self.assertIn("surface", roles)
         self.assertEqual({role for role in roles if not re.search(rf"\b{role}\b", guide)}, set())
+
+
+class SharedTokenTests(unittest.TestCase):
+    """The tokens the Watch and the widget target compile have to build there."""
+
+    SHARED = ("Theme.swift", "Theme+Layout.swift", "Theme+Stage.swift")
+
+    def test_the_shared_token_files_use_swiftui_only(self):
+        for name in self.SHARED:
+            source = (ROOT / "Kurn/DesignSystem" / name).read_text(encoding="utf-8")
+            code = re.sub(r"//.*", "", source)
+            with self.subTest(file=name):
+                self.assertEqual(re.findall(r"^import (\w+)", code, re.MULTILINE), ["SwiftUI"])
+                self.assertNotRegex(code, r"\bUI(?:Color|Font|Kit)\b|uiColor|\bhex:")
+
+    def test_both_targets_compile_the_shared_token_files(self):
+        project = (ROOT / "Kurn.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+        for name in self.SHARED:
+            entry = f"/* Kurn/DesignSystem/{name} in Sources */,"
+            self.assertEqual(project.count(entry), 2, name)
 
 
 if __name__ == "__main__":

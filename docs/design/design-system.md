@@ -23,8 +23,8 @@ behind it.
 | A red button that is not Record | `accentFill`, with `onAccent` on top of either red fill. `accent` is only the red they share: no new use |
 | A grey glyph in a list row; the favourite star | `indicator`; `favorite` |
 | A state | `success`, `warning`, `info`; `wash(_:)` for a surface tinted with the state's own colour |
-| The recorder and the camera, dark in both appearances | `Theme.Stage`; `cameraAccent` for the active lens |
-| Type | the `Theme` fonts (`display` … `caption2`, `…Emphasized`, `…Monospaced`); each follows Dynamic Type |
+| The recorder, the camera, the Watch app, the Live Activity and the widget, dark in both appearances | `Theme.Stage`, with `Stage.record`, `Stage.recordFill` (a red button with words) and `Stage.warning` for its states; `cameraAccent` for the active lens |
+| Type | the `Theme` fonts (`display` … `caption2`, `…Emphasized`, `…Monospaced`, `timer`); each follows Dynamic Type |
 | Corners | `Corner.small` wells and code, `.control` boxes inside something, `.card` cards and bubbles, `.sheet` floating surfaces |
 | Spacing | `Spacing.xxs xs s m l xl xxl` (2 4 8 12 16 20 24); by role: `.screen` page margin, `.card` card padding, `.row` row or compact bar inset (14), `.label` a glyph and its word (6), `.group` the parts of one control (10) |
 | Fixed sizes | `Metrics.touchTarget iconWell avatar stroke`; long text takes `Reading` through its components |
@@ -90,7 +90,8 @@ Lists and settings stay native (`List`, `Form`), toolbars are the system's, and 
 
 ## What CI checks
 
-`Tools/check_static_policy.py` fails on a literal look in `Kurn/Views/`: `design-corner` (a numeric radius),
+`Tools/check_static_policy.py` fails on a literal look in `Kurn/Views/`, `KurnWatch/` and
+`KurnLiveActivityExtension/`: `design-corner` (a numeric radius),
 `design-font` (a system font or size), `design-color` (a raw colour), `design-chip` (a capsule background outside the
 components), `design-button` (a glass or bordered style by hand), `design-surface` (glass, a material or a bar by hand),
 `design-touch` (a hand-written 44 pt target), `design-spacing` (a padding or stack spacing of 1–24 as a number) and `design-motion` (an animation that is not a `Theme.Motion` token).
@@ -103,4 +104,10 @@ says why on the line above it:
 .font(.system(size: 14, weight: .bold))
 ```
 
-The Watch app and the Live Activity are separate targets with their own small styles and are not covered.
+## The Watch app and the Live Activity
+
+Both are separate targets that compile the same `Theme.swift` (type), `Theme+Layout.swift` and `Theme+Stage.swift`, so
+those three files use SwiftUI only. The adaptive colours (`Theme+Color.swift`) and the shared components need UIKit or
+the app and stay out: these surfaces are always dark, take `Theme.Stage`, and keep their few shapes beside the view that
+draws them (`watchRoundControl`, `KurnLogo`, the Live Activity's command button). Text inside the Dynamic Island has a
+fixed size because its height is fixed.

@@ -72,6 +72,9 @@ def make_repo(root):
         "Kurn/Infrastructure/RecordingActivityAttributes.swift",
         "Kurn/AppIntents/RecordingControlIntent.swift",
         "Kurn/Services/WatchSessionProtocol.swift",
+        "Kurn/DesignSystem/Theme.swift",
+        "Kurn/DesignSystem/Theme+Layout.swift",
+        "Kurn/DesignSystem/Theme+Stage.swift",
     ):
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)

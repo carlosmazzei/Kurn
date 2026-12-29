@@ -2770,11 +2770,10 @@ counting over a stopped or paused recording. Pause applies
 `ContentState.togglingPause(at:)` to the state read *before* the recorder acts,
 and only when `RecordingCommandRouter.handle` reports a live session handled it.
 
-The watchOS target does **not** share source files with the app — types like
-`WatchCommand` and the wire-contract constants in `WatchSessionProtocol.swift`
-(the `WCSession` application-context/message dictionary keys and state
-strings) are intentionally duplicated byte-for-byte in `KurnWatch/`. Keep both
-copies in sync.
+The watchOS target compiles a few app files by explicit reference in `project.pbxproj`, never a copy:
+`Kurn/Services/WatchSessionProtocol.swift` (`WatchCommand` and the `WCSession` dictionary keys and state strings) and
+the design tokens `Theme.swift`, `Theme+Layout.swift` and `Theme+Stage.swift`, which the Live Activity extension
+compiles too. Those files must build on watchOS (SwiftUI or Foundation only).
 
 `AppSettings.capture.hideLiveActivityMeetingTitle` (**default on**) is applied in
 `RecorderViewModel.displayTitle`, which substitutes a generic localized string
@@ -2787,9 +2786,8 @@ those surfaces should honor the same setting through the same property rather
 than reading `meeting.title` directly.
 
 `RecordingActivityAttributes` (`Infrastructure/RecordingActivityAttributes.swift`)
-is, by contrast, a single file compiled into both the `Kurn` and
-`KurnLiveActivityExtension` targets — unlike `WatchCommand`, there was no reason
-for it to drift, so it's shared rather than duplicated.
+is likewise a single file compiled into both the `Kurn` and
+`KurnLiveActivityExtension` targets.
 
 ### Minimizable recorder (`ViewModels/Recording/RecordingSessionController.swift`)
 
@@ -4996,7 +4994,7 @@ HTML prototype in `docs/design/` provides historical context. The implementation
 evolved independently. Preserve useful later changes and justify proposed changes
 by their effect on the task, accessibility or a current product requirement.
 
-- **Colour roles, not raw colours** (`Theme.swift`, top-of-file table). `ink`
+- **Colour roles, not raw colours** (`Theme+Color.swift`, top-of-file table). `ink`
   (the label colour) fills primary buttons, selected chips and segments, the
   active toolbar control and progress; `onInk` is the text on it. `link`
   (blue; also the asset-catalog `AccentColor`) is for inline text actions
@@ -5015,8 +5013,8 @@ by their effect on the task, accessibility or a current product requirement.
   spacing and radius tokens (card 18, sheet 26), `Theme.Corner` the same radii as shapes.
 - **A View takes its look from tokens and components, and CI enforces it.** `Tools/check_static_policy.py` fails on a
   literal corner radius, a system font, a raw colour, a hand-drawn chip capsule, a glass or bordered button style, glass
-  or a material, a hand-written 44 pt target, a padding or stack spacing of 1–24 or an animation that is not a `Theme.Motion` token in `Kurn/Views/`
-  (`design-corner`, `design-font`, `design-color`, `design-chip`, `design-button`, `design-surface`, `design-touch`,
+  or a material, a hand-written 44 pt target, a padding or stack spacing of 1–24 or an animation that is not a `Theme.Motion` token in `Kurn/Views/`,
+  `KurnWatch/` or `KurnLiveActivityExtension/` (`design-corner`, `design-font`, `design-color`, `design-chip`, `design-button`, `design-surface`, `design-touch`,
   `design-spacing`, `design-motion`; no baseline). An exception carries `// static-policy:allow <check> - reason`.
   `Tools/tests/test_design_system.py` fails when a shared component is missing from the guide or from
   `DesignSystemGallery`, or a colour role from the guide. The rule for every UI change is in "Conventions".
