@@ -19,7 +19,7 @@ extension ModelDownloadConsent {
     static func downloadFluidAudioModels(
         _ set: ModelSet,
         policy: LargeTransferPolicy,
-        snapshot: NetworkPathSnapshot,
+        network: some NetworkPathSnapshotProviding,
         onProgress: @escaping @Sendable (ModelDownloadStatus) -> Void
     ) async throws {
         do {
@@ -29,7 +29,7 @@ extension ModelDownloadConsent {
                 try await loadFluidAudioModels(set, onProgress: onProgress)
             }
         } catch {
-            throw downloadFailure(for: error, policy: policy, snapshot: snapshot)
+            throw downloadFailure(for: error, policy: policy, snapshot: network.snapshot)
         }
     }
 

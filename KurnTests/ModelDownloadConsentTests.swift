@@ -118,9 +118,19 @@ struct ModelDownloadConsentTests {
             set,
             network: FixedNetworkPath(snapshot: Self.wifi),
             requireHeadroom: { try await space.require($0) },
-            fetch: { _, _, _, _ in await space.fetch() }
+            fetch: { _ in await space.fetch() }
         )
         #expect(await space.requested == [set.requiredFreeBytes])
+        #expect(await space.fetched == 1)
+    }
+
+    @Test func theProductionSpaceCheckLetsASmallSetBeFetched() async throws {
+        let space = SpaceSpentByTheDownload(available: 0)
+        try await ModelDownloadConsent.download(
+            .vad,
+            network: FixedNetworkPath(snapshot: Self.wifi),
+            fetch: { _ in await space.fetch() }
+        )
         #expect(await space.fetched == 1)
     }
 
@@ -131,7 +141,7 @@ struct ModelDownloadConsentTests {
                 .diarization,
                 network: FixedNetworkPath(snapshot: Self.wifi),
                 requireHeadroom: { try await space.require($0) },
-                fetch: { _, _, _, _ in await space.fetch() }
+                fetch: { _ in await space.fetch() }
             )
         }
         #expect(await space.fetched == 0)
@@ -143,7 +153,7 @@ struct ModelDownloadConsentTests {
                 .diarization,
                 network: FixedNetworkPath(snapshot: Self.wifi),
                 requireHeadroom: { _ in },
-                fetch: { _, _, _, _ in withUnsafeCurrentTask { $0?.cancel() } }
+                fetch: { _ in withUnsafeCurrentTask { $0?.cancel() } }
             )
         }
         await #expect(throws: CancellationError.self) { try await task.value }
