@@ -292,10 +292,7 @@ struct SummaryTab: View {
                     .tint(Theme.ink)
             }
             if let progress = summaryProgress, progress.total > 0 {
-                Text(String(
-                    format: NSLocalizedString("detail.summary.stage", comment: "Condensing part n of m"),
-                    progress.stage, progress.total
-                ))
+                Text(SummaryStatusLine.stageText(stage: progress.stage, total: progress.total))
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
             }

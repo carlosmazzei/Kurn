@@ -46,4 +46,11 @@ struct SummaryStatusLineTests {
         #expect(SummaryStatusLine.completedFraction(stage: 5, total: 5) == 0.8)
         #expect(SummaryStatusLine.completedFraction(stage: 1, total: 0) == nil)
     }
+
+    @Test func theLastStageIsNamedAndNotCountedAsAPart() {
+        let part = String(format: NSLocalizedString("detail.summary.stage", comment: ""), 4, 4)
+        #expect(SummaryStatusLine.stageText(stage: 4, total: 5) == part)
+        #expect(SummaryStatusLine.stageText(stage: 5, total: 5)
+            == NSLocalizedString("detail.summary.stage.final", comment: ""))
+    }
 }

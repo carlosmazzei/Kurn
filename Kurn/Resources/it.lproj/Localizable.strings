@@ -2125,6 +2125,7 @@
 "meetings.status.next.recoverQuarantinedAudio" = "Recupera l’audio in Salute e ripristino";
 "meetings.status.next.exportDiagnostics" = "Esporta la diagnostica";
 "detail.summary.stage" = "Sintesi della parte %d di %d…";
+"detail.summary.stage.final" = "Scrittura del riepilogo finale";
 "detail.summary.fallback_staged" = "La trascrizione era troppo lunga per una sola richiesta, quindi viene riassunta a parti.";
 "settings.compact.nothing_title" = "Niente da compattare";
 "settings.compact.nothing_message" = "Tutte le registrazioni sono già alla qualità attuale o inferiore.";

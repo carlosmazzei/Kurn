@@ -5362,7 +5362,7 @@ enforced by lint and by a CI audit test, not just convention:
   recording row's transcription line is decided by `RecordingStatusLine` (reason plus the `AppError.recoveryAction`
   step, "Queued to resume — attempt n of 3", "Completed with warnings (n)"); after a relaunch only the fixed failure
   code remains, read back from the reliability store by `OperationFailureIndex` (the `transcription` events carry the
-  recording's `subject` reference; no schema change). The Summary tab names the staged part ("Condensing part n of m…")
+  recording's `subject` reference; no schema change). The Summary tab names the staged part ("Condensing part n of m…", then "Writing the final summary", which is not counted as a part)
   and says when a rejected single request fell back to stages (`onFellBackToStaged`). Storage compaction reports
   complete / stopped early / nothing done (`RecordingCompactionResult`, never "compacted" after a stop), and a PDF
   import batch reports files without readable or with truncated text (`AttachmentImportSummary`). Their mappings to

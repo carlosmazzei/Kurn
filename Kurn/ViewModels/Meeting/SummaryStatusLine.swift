@@ -32,6 +32,18 @@ enum SummaryStatusLine {
         return parts.joined(separator: " · ")
     }
 
+    /// The step of a staged run. Its last stage is not another part: it writes
+    /// the summary from the parts' notes, so it is named and not counted.
+    static func stageText(stage: Int, total: Int) -> String {
+        guard stage < total else {
+            return NSLocalizedString("detail.summary.stage.final", comment: "Writing the summary from the condensed parts")
+        }
+        return String(
+            format: NSLocalizedString("detail.summary.stage", comment: "Condensing part n of m"),
+            stage, total - 1
+        )
+    }
+
     /// How full the bar is while part `stage` of `total` is being worked on:
     /// only the parts before it are done, so the bar never reads as finished
     /// during the last one.
