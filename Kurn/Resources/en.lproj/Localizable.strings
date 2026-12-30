@@ -1851,8 +1851,7 @@
 "detail.summary.delete" = "Delete this summary";
 "detail.summary.listen" = "Listen";
 "detail.summary.translating_to" = "Translating to %1$@…";
-"detail.summary.generating.stats" = "%1$@ · %2$ds · %3$d words";
-"detail.summary.generating.stats.no_model" = "%1$ds · %2$d words";
+"detail.summary.generating.words" = "%d words";
 "detail.summary.empty.hint" = "Choose a template and Kurn writes the summary from the transcript.";
 "detail.summary.delete_confirm.title_named" = "Delete the summary \"%1$@\"?";
 "transcript.seek_to" = "Seek to %@";

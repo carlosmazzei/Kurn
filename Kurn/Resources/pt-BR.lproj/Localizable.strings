@@ -1851,8 +1851,7 @@
 "detail.summary.delete" = "Excluir este resumo";
 "detail.summary.listen" = "Ouvir";
 "detail.summary.translating_to" = "Traduzindo para %1$@…";
-"detail.summary.generating.stats" = "%1$@ · %2$ds · %3$d palavras";
-"detail.summary.generating.stats.no_model" = "%1$ds · %2$d palavras";
+"detail.summary.generating.words" = "%d palavras";
 "detail.summary.empty.hint" = "Escolha um modelo e a Kurn escreve o resumo a partir da transcrição.";
 "detail.summary.delete_confirm.title_named" = "Excluir o resumo \"%1$@\"?";
 "transcript.seek_to" = "Ir para %@";

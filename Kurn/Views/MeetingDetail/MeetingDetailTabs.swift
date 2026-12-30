@@ -283,7 +283,9 @@ struct SummaryTab: View {
     /// discreet status line underneath; no card, no border.
     private var generatingState: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SummaryDraftView(draft: summaryDraft, startedAt: summaryRequestStartedAt)
+            if !summaryDraft.isEmpty {
+                SummaryDraftView(draft: summaryDraft)
+            }
             if let progressValue {
                 ProgressView(value: progressValue)
                     .progressViewStyle(.linear)
@@ -316,20 +318,12 @@ struct SummaryTab: View {
         .padding(.top, 8)
     }
 
-    /// "<model> · 12s · 348 words"
     private func generatingStats(at now: Date) -> String {
-        let model = settings.summaryModel(for: settings.aiProvider)
-        let elapsed = Int(now.timeIntervalSince(summaryRequestStartedAt ?? now))
-        let words = summaryWordsReceived ?? 0
-        if model.isEmpty {
-            return String(
-                format: NSLocalizedString("detail.summary.generating.stats.no_model", comment: "elapsed and words"),
-                elapsed, words
-            )
-        }
-        return String(
-            format: NSLocalizedString("detail.summary.generating.stats", comment: "model, elapsed, words"),
-            model, elapsed, words
+        SummaryStatusLine.text(
+            model: settings.summaryModel(for: settings.aiProvider),
+            elapsed: now.timeIntervalSince(summaryRequestStartedAt ?? now),
+            words: summaryWordsReceived ?? 0,
+            isStaged: progressValue != nil
         )
     }
 
@@ -397,39 +391,34 @@ struct SummaryTab: View {
 
 private struct SummaryDraftView: View {
     let draft: String
-    let startedAt: Date?
 
     private static let endID = "summary.draft.end"
 
     var body: some View {
-        if draft.isEmpty {
-            ThinkingRow(startedAt: startedAt ?? Date())
-        } else {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(NSLocalizedString("detail.summary.draft.title", comment: "Live unformatted summary draft"))
-                    .font(Theme.caption2Emphasized)
-                    .foregroundStyle(Theme.textTertiary)
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        HStack(alignment: .lastTextBaseline, spacing: 4) {
-                            Text(draft)
-                                .font(Theme.footnote)
-                                .italic()
-                                .foregroundStyle(Theme.textSecondary)
-                            StreamingCursor()
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Color.clear
-                            .frame(height: 1)
-                            .id(Self.endID)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(NSLocalizedString("detail.summary.draft.title", comment: "Live unformatted summary draft"))
+                .font(Theme.caption2Emphasized)
+                .foregroundStyle(Theme.textTertiary)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    HStack(alignment: .lastTextBaseline, spacing: 4) {
+                        Text(draft)
+                            .font(Theme.footnote)
+                            .italic()
+                            .foregroundStyle(Theme.textSecondary)
+                        StreamingCursor()
                     }
-                    .frame(maxHeight: 200)
-                    .onChange(of: draft) {
-                        proxy.scrollTo(Self.endID, anchor: .bottom)
-                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Color.clear
+                        .frame(height: 1)
+                        .id(Self.endID)
                 }
-                .kurnInset()
+                .frame(maxHeight: 200)
+                .onChange(of: draft) {
+                    proxy.scrollTo(Self.endID, anchor: .bottom)
+                }
             }
+            .kurnInset()
         }
     }
 }

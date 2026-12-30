@@ -1851,8 +1851,7 @@
 "detail.summary.delete" = "删除此摘要";
 "detail.summary.listen" = "收听";
 "detail.summary.translating_to" = "正在翻译为%1$@…";
-"detail.summary.generating.stats" = "%1$@ · %2$d 秒 · %3$d 字";
-"detail.summary.generating.stats.no_model" = "%1$d 秒 · %2$d 字";
+"detail.summary.generating.words" = "%d 字";
 "detail.summary.empty.hint" = "选择模板，Kurn 会根据转录内容撰写摘要。";
 "detail.summary.delete_confirm.title_named" = "删除摘要“%1$@”？";
 "transcript.seek_to" = "跳转到 %@";

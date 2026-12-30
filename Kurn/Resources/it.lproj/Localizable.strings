@@ -1851,8 +1851,7 @@
 "detail.summary.delete" = "Elimina questo riepilogo";
 "detail.summary.listen" = "Ascolta";
 "detail.summary.translating_to" = "Traduzione in %1$@…";
-"detail.summary.generating.stats" = "%1$@ · %2$ds · %3$d parole";
-"detail.summary.generating.stats.no_model" = "%1$ds · %2$d parole";
+"detail.summary.generating.words" = "%d parole";
 "detail.summary.empty.hint" = "Scegli un modello e Kurn scrive il riepilogo dalla trascrizione.";
 "detail.summary.delete_confirm.title_named" = "Eliminare il riepilogo \"%1$@\"?";
 "transcript.seek_to" = "Vai a %@";
