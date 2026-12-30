@@ -10,8 +10,8 @@ import SwiftUI
 /// Compact wrapping layout for metadata and chips. Items move to the next line
 /// as a unit, so an icon never becomes separated from its label.
 struct FlowLayout: Layout {
-    var horizontalSpacing: CGFloat = 6
-    var verticalSpacing: CGFloat = 6
+    var horizontalSpacing: CGFloat = Theme.Spacing.label
+    var verticalSpacing: CGFloat = Theme.Spacing.label
 
     func sizeThatFits(
         proposal: ProposedViewSize,

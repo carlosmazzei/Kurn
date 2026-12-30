@@ -56,7 +56,7 @@ struct KnowledgeGraphView: View {
     private func content(_ scene: KnowledgeGraphPresentation.Scene, suggestions: KnowledgeGraphPresentation.Suggestions,
                          days: KnowledgeGraphPresentation.Days) -> some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
+            LazyVStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 scopeCard(KnowledgeGraphPresentation.scope(scene, pages: read.pages, meetingTitles: read.meetingTitles))
                 modeCard(days: days)
                 if let legend = KnowledgeGraphPresentation.legend(exploration.mode) { footnote(legend) }
@@ -65,7 +65,7 @@ struct KnowledgeGraphView: View {
                     Text(KnowledgeGraphPresentation.copy("view.list")).tag(true)
                 }
                 .pickerStyle(.segmented)
-                .padding(.top, 4)
+                .padding(.top, Theme.Spacing.xs)
                 .accessibilityIdentifier("knowledge.graph.view")
                 if !isList {
                     KnowledgeGraphCanvas(scene: scene, selected: selected,
@@ -88,7 +88,7 @@ struct KnowledgeGraphView: View {
                     nodeCard(node, edges: scene.edges(touching: node.id), derived: scene.derived(touching: node.id))
                 }
             }
-            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.l).padding(.bottom, Theme.Spacing.xxl)
         }
         .kurnPageBackground()
     }
@@ -96,7 +96,7 @@ struct KnowledgeGraphView: View {
     /// Which entity the graph is centred on and which selected meetings its relationships come from, with the
     /// way to change that selection: the graph never reads beyond it.
     private func scopeCard(_ header: KnowledgeGraphPresentation.ScopeHeader) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
             Text(verbatim: header.title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("knowledge.graph.scope")
@@ -104,7 +104,7 @@ struct KnowledgeGraphView: View {
             if let onChooseSources {
                 ActionChip(title: KnowledgeBrowserCopy.text("choose_sources"), systemImage: "list.bullet",
                                     action: onChooseSources)
-                    .padding(.top, 4)
+                    .padding(.top, Theme.Spacing.xs)
                     .accessibilityIdentifier("knowledge.graph.chooseSources")
             }
         }
@@ -114,7 +114,7 @@ struct KnowledgeGraphView: View {
 
     /// The mode, and the days the evolution and compare modes read.
     private func modeCard(days: KnowledgeGraphPresentation.Days) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.group) {
             Picker(KnowledgeGraphPresentation.copy("mode"), selection: $exploration.mode) {
                 ForEach(KnowledgeGraphPresentation.GraphMode.allCases) { Text($0.displayName).tag($0) }
             }
@@ -155,7 +155,7 @@ struct KnowledgeGraphView: View {
 
     @ViewBuilder
     private func summary(_ scene: KnowledgeGraphPresentation.Scene) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             footnote(scene.summary)
             footnote(String(format: KnowledgeGraphPresentation.copy("footer_counts"), scene.nodes.count, scene.edges.count))
             if scene.isTruncated { footnote(KnowledgeGraphPresentation.copy("truncated")) }
@@ -169,16 +169,16 @@ struct KnowledgeGraphView: View {
 
     private func nodeCard(_ node: KnowledgeGraphPresentation.Node, edges: [KnowledgeGraphPresentation.Edge],
                           derived: [KnowledgeGraphPresentation.Derived]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+            HStack(spacing: Theme.Spacing.m) {
                 IconWell(systemImage: node.isRoot ? "scope" : "circle.hexagongrid")
                 Text(verbatim: node.name).font(Theme.headline).foregroundStyle(Theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("knowledge.graph.selected")
             }
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { nodeActions(node) }
-                VStack(alignment: .leading, spacing: 8) { nodeActions(node) }
+                HStack(spacing: Theme.Spacing.s) { nodeActions(node) }
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) { nodeActions(node) }
             }
             ForEach(edges) { edge in
                 RowSeparator()
@@ -226,7 +226,7 @@ struct KnowledgeGraphView: View {
     @ViewBuilder
     private func suggestionsCard(_ suggestions: KnowledgeGraphPresentation.Suggestions) -> some View {
         if !suggestions.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 SectionLabel(KnowledgeGraphPresentation.copy("suggestions.title"))
                 footnote(KnowledgeGraphPresentation.copy("suggestions.footer"))
                 if suggestions.isTruncated { footnote(KnowledgeGraphPresentation.copy("suggestions.truncated")) }
@@ -242,14 +242,14 @@ struct KnowledgeGraphView: View {
 
     @ViewBuilder
     private func suggestionRow(_ suggestion: KnowledgeGraphPresentation.Suggestion) -> some View {
-        let content = VStack(alignment: .leading, spacing: 4) {
+        let content = VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(verbatim: suggestion.text).font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
             Text(verbatim: suggestion.detail).font(Theme.caption2Emphasized).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         if let route = suggestion.evidence {
             NavigationLink(value: route) {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     content
                     DisclosureChevron()
                 }
@@ -265,7 +265,7 @@ struct KnowledgeGraphView: View {
     /// A derived relation beside the stated claims, marked inferred in words like its dotted line.
     @ViewBuilder
     private func derivedRow(_ relation: KnowledgeGraphPresentation.Derived) -> some View {
-        let content = VStack(alignment: .leading, spacing: 4) {
+        let content = VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(verbatim: relation.text).font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
             Text(verbatim: KnowledgeGraphPresentation.derivedNote(relation)).font(Theme.caption2Emphasized)
                 .foregroundStyle(Theme.textSecondary)
@@ -273,7 +273,7 @@ struct KnowledgeGraphView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         if let route = relation.evidence {
             NavigationLink(value: route) {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     content
                     DisclosureChevron()
                 }
@@ -289,7 +289,7 @@ struct KnowledgeGraphView: View {
     @ViewBuilder
     private func edgeRow(_ edge: KnowledgeGraphPresentation.Edge) -> some View {
         let notes = KnowledgeGraphPresentation.notes(edge)
-        let content = VStack(alignment: .leading, spacing: 4) {
+        let content = VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(verbatim: edge.text).font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
             if !notes.isEmpty {
                 Text(verbatim: notes.joined(separator: " · ")).font(Theme.caption2Emphasized).foregroundStyle(Theme.textSecondary)
@@ -298,17 +298,17 @@ struct KnowledgeGraphView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         if !edge.corroboration.isEmpty {
             // A folded relationship: one passage per meeting that said it, so every claim stays reachable.
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                 content.accessibilityIdentifier("knowledge.graph.claim")
                 ForEach(edge.corroboration) { source in
                     if let route = source.evidence {
                         NavigationLink(value: route) {
-                            HStack(spacing: 8) {
+                            HStack(spacing: Theme.Spacing.s) {
                                 Text(verbatim: source.meeting).font(Theme.caption).foregroundStyle(Theme.textSecondary)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 DisclosureChevron()
                             }
-                            .padding(.leading, 12)
+                            .padding(.leading, Theme.Spacing.m)
                             .frame(minHeight: 32)
                             .contentShape(Rectangle())
                         }
@@ -319,7 +319,7 @@ struct KnowledgeGraphView: View {
             }
         } else if let route = edge.evidence {
             NavigationLink(value: route) {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     content
                     DisclosureChevron()
                 }

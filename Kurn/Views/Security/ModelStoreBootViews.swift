@@ -49,7 +49,7 @@ struct ModelStoreRecoveryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 18) {
+            VStack(spacing: Theme.Spacing.l) {
                 header
                 retryButton
                 if failure.reason.offersStoreFileActions {
@@ -64,11 +64,11 @@ struct ModelStoreRecoveryView: View {
                 }
             }
             .padding(.horizontal, 36)
-            .padding(.vertical, 24)
+            .padding(.vertical, Theme.Spacing.xxl)
             .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background.ignoresSafeArea())
+        .kurnPageBackground()
         .disabled(viewModel.isPerformingAction)
         .overlay {
             if viewModel.isPerformingAction {
@@ -117,7 +117,7 @@ struct ModelStoreRecoveryView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: Theme.Spacing.l) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(Theme.heroGlyph)
                 .foregroundStyle(Theme.warning)
@@ -141,14 +141,14 @@ struct ModelStoreRecoveryView: View {
             Text(NSLocalizedString("store_recovery.retry", comment: "Retry"))
                 .font(Theme.subheadlineEmphasized)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
+                .padding(.vertical, Theme.Spacing.xs)
         }
         .inkProminent()
         .accessibilityIdentifier("storeRecovery.retryButton")
     }
 
     private var backupsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.group) {
             Text(NSLocalizedString("store_recovery.backups_title", comment: "Restore from Backup"))
                 .font(Theme.subheadlineEmphasized)
                 .foregroundStyle(Theme.textPrimary)
@@ -173,7 +173,7 @@ struct ModelStoreRecoveryView: View {
     }
 
     private var salvageSection: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Theme.Spacing.group) {
             secondaryButton(
                 title: NSLocalizedString("store_recovery.salvage_button", comment: "Attempt Data Recovery"),
                 identifier: "storeRecovery.salvageButton",
@@ -206,7 +206,7 @@ struct ModelStoreRecoveryView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(Theme.warning)
-        .padding(.top, 8)
+        .padding(.top, Theme.Spacing.s)
         .accessibilityIdentifier("storeRecovery.startFreshButton")
     }
 
@@ -215,7 +215,7 @@ struct ModelStoreRecoveryView: View {
             Text(title)
                 .font(Theme.subheadlineEmphasized)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+                .padding(.vertical, Theme.Spacing.m)
                 .foregroundStyle(Theme.ink)
                 .overlay(Theme.Corner.control.stroke(Theme.ink, lineWidth: 1))
         }

@@ -106,10 +106,10 @@ struct TranscriptTab: View {
         // Read once: each of these walks every decoded segment.
         let speakers = sortedSpeakers
         let speakerStyles = TranscriptSpeakerStyle.styles(for: meeting.speakers)
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
             if !speakers.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Theme.Spacing.s) {
                         FilterChip(title: NSLocalizedString("filter.all", comment: "All"),
                                    isSelected: selectedSpeaker == nil) { selectedSpeaker = nil }
                         ForEach(speakers) { speaker in
@@ -139,7 +139,7 @@ struct TranscriptTab: View {
             }
 
             if !speakers.isEmpty {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     SectionLabel(NSLocalizedString("detail.participants", comment: "Participants"))
                     VStack(spacing: 0) {
                         ForEach(Array(speakers.enumerated()), id: \.element.id) { index, speaker in
@@ -153,7 +153,7 @@ struct TranscriptTab: View {
                     Text(NSLocalizedString("detail.speakers.note", comment: "Auto-detected note"))
                         .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                 }
-                .padding(.top, 8)
+                .padding(.top, Theme.Spacing.s)
             }
         }
         .sheet(item: $presentedPhoto) { photo in
@@ -169,13 +169,13 @@ private struct SpeakerRow: View {
     let onCommit: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Theme.Spacing.group) {
             SpeakerAvatar(name: speaker.displayName, colorHex: speaker.color)
             TextField(speaker.label, text: $speaker.name).onSubmit(onCommit)
             Text(speaker.label).font(Theme.caption2).foregroundStyle(Theme.textTertiary)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Theme.Spacing.row)
+        .padding(.vertical, Theme.Spacing.m)
     }
 }
 
@@ -237,7 +237,7 @@ struct SummaryTab: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
             if isSummarizing || selectedSummary != nil {
                 MeetingDetailSummaryBar(
                     meeting: meeting,
@@ -282,7 +282,7 @@ struct SummaryTab: View {
     /// "<template> · writing…" above and this streams the raw draft with one
     /// discreet status line underneath; no card, no border.
     private var generatingState: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.group) {
             if !summaryDraft.isEmpty {
                 SummaryDraftView(draft: summaryDraft)
             }
@@ -302,7 +302,7 @@ struct SummaryTab: View {
                     .foregroundStyle(Theme.textSecondary)
             }
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.label) {
                     Image(systemName: "ellipsis")
                         .font(Theme.caption)
                         .accessibilityHidden(true)
@@ -322,7 +322,7 @@ struct SummaryTab: View {
             // Outside the timeline, so its ticks never restart the pulse.
             .modifier(BreathingOpacity())
         }
-        .padding(.top, 8)
+        .padding(.top, Theme.Spacing.s)
     }
 
     private func generatingStats(at now: Date, model: String) -> String {
@@ -342,7 +342,7 @@ struct SummaryTab: View {
     /// and starts from an already-visible summary, so it gets one line with a
     /// cancel glyph, nothing more.
     private func translatingRow(to language: MeetingLanguage) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             ProgressView()
                 .controlSize(.small)
                 .accessibilityHidden(true)
@@ -353,19 +353,10 @@ struct SummaryTab: View {
             .font(Theme.subheadline)
             .foregroundStyle(Theme.textPrimary)
             Spacer(minLength: 0)
-            Button {
-                onCancelTranslateSummary()
-            } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Theme.textTertiary)
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(NSLocalizedString("detail.summary.cancel_translate", comment: "Cancel translation"))
+            DismissButton(label: NSLocalizedString("detail.summary.cancel_translate", comment: "Cancel translation"), action: onCancelTranslateSummary)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 2)
+        .padding(.horizontal, Theme.Spacing.row)
+        .padding(.vertical, Theme.Spacing.xxs)
         .background(Theme.fill, in: Theme.Corner.card)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("summary.translating")
@@ -401,13 +392,13 @@ private struct SummaryDraftView: View {
     private static let endID = "summary.draft.end"
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
             Text(NSLocalizedString("detail.summary.draft.title", comment: "Live unformatted summary draft"))
                 .font(Theme.caption2Emphasized)
                 .foregroundStyle(Theme.textTertiary)
             ScrollViewReader { proxy in
                 ScrollView {
-                    HStack(alignment: .lastTextBaseline, spacing: 4) {
+                    HStack(alignment: .lastTextBaseline, spacing: Theme.Spacing.xs) {
                         Text(draft)
                             .font(Theme.footnote)
                             .italic()
@@ -476,7 +467,7 @@ struct MeetingGenerateEmptyState: View {
                 }
             }
         }
-        .padding(.top, 24)
+        .padding(.top, Theme.Spacing.xxl)
     }
 
     /// The shared footnote under the generate button: "Will use <provider> ·

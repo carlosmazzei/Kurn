@@ -85,7 +85,7 @@ struct KnowledgeSettingsView: View {
             Section {
                 Toggle(KnowledgeSettingsCopy.text("enable"), isOn: Binding(get: { settings.knowledgeEnabled }, set: { settings.knowledgeEnabled = $0 }))
                     .accessibilityIdentifier("knowledge.settings.enabled")
-                HStack(spacing: 10) {
+                HStack(spacing: Theme.Spacing.group) {
                     Label(status.text, systemImage: status.systemImage)
                         .foregroundStyle(status == .off ? Theme.textSecondary : Theme.textPrimary)
                     if status.isRunning { Spacer(); ProgressView() }
@@ -146,7 +146,7 @@ struct KnowledgeSettingsView: View {
             } header: {
                 Text(KnowledgeSettingsCopy.text("section_more"))
             } footer: {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                     Text(KnowledgeSettingsCopy.text("auto_links_footer"))
                     Text(KnowledgeSettingsCopy.text("export_footer"))
                 }

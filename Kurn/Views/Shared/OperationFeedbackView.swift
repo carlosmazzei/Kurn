@@ -46,8 +46,8 @@ struct OperationFeedbackBanner: View {
     }
 
     private func runningRow(_ outcome: OperationOutcome, presentation: OperationOutcomePresentation) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
+            HStack(spacing: Theme.Spacing.s) {
                 ProgressView().controlSize(.small)
                 Text(OperationFeedbackText.title(for: outcome))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
@@ -65,11 +65,11 @@ struct OperationFeedbackBanner: View {
 
     private func capsule(_ outcome: OperationOutcome, presentation: OperationOutcomePresentation) -> some View {
         let reason = failureDetail ?? OperationFeedbackText.detail(for: outcome)
-        return HStack(alignment: .center, spacing: 10) {
+        return HStack(alignment: .center, spacing: Theme.Spacing.group) {
             Image(systemName: Self.symbol(for: presentation.tone))
                 .foregroundStyle(Self.color(for: presentation.tone))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(OperationFeedbackText.title(for: outcome))
                     .font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
                 if let reason, presentation.staysOnScreen {
@@ -82,7 +82,7 @@ struct OperationFeedbackBanner: View {
                 if let onRetry {
                     Button(action: onRetry) {
                         Image(systemName: "arrow.clockwise").font(Theme.bodyEmphasized).foregroundStyle(Theme.ink)
-                            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget).contentShape(Rectangle())
+                            .kurnTouchTarget()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(NSLocalizedString("detail.try_again", comment: "Try again"))
@@ -90,7 +90,7 @@ struct OperationFeedbackBanner: View {
                 }
                 Button(action: onDismiss) {
                     Image(systemName: "xmark").font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget).contentShape(Rectangle())
+                        .kurnTouchTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(NSLocalizedString("operation.outcome.dismiss", comment: "Dismiss a result"))

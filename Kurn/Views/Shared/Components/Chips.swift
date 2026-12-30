@@ -81,7 +81,7 @@ struct ActionChipLabel: View {
     var opensMenu = false
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Spacing.label) {
             if let systemImage {
                 Image(systemName: systemImage).accessibilityHidden(true)
             }
@@ -118,7 +118,7 @@ struct TimestampChip: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 5) {
+            HStack(spacing: Theme.Spacing.label) {
                 Image(systemName: systemImage).font(Theme.caption2).accessibilityHidden(true)
                 Text(time.clockDisplay).font(Theme.captionEmphasized)
             }
@@ -160,8 +160,7 @@ struct FilterChip: View {
                             .strokeBorder(isSelected ? selectedForeground.opacity(0.4) : Theme.separator, lineWidth: 1)
                     }
                 }
-                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                .contentShape(Rectangle())
+                .kurnTouchTarget()
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

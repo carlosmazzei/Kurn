@@ -16,7 +16,7 @@ extension MeetingDetailView {
     @ViewBuilder
     var transcriptTab: some View {
         let transcribed = sortedRecordings.filter { $0.transcript?.segments.isEmpty == false }
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             if FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel) == .diarization {
                 ModelDownloadFeedback(downloads: downloads) { showingNetworkSettings = true }
             }
@@ -93,7 +93,7 @@ extension MeetingDetailView {
             } description: {
                 Text(NSLocalizedString("detail.transcript.no_speech.subtitle", comment: ""))
             }
-            .padding(.top, 24)
+            .padding(.top, Theme.Spacing.xxl)
         } else {
             ContentUnavailableView {
                 Label(
@@ -110,7 +110,7 @@ extension MeetingDetailView {
                 }
                 .inkProminent()
             }
-            .padding(.top, 24)
+            .padding(.top, Theme.Spacing.xxl)
         }
     }
 
@@ -127,7 +127,7 @@ extension MeetingDetailView {
         return ContentUnavailableView {
             Label(title, systemImage: "waveform")
         } description: {
-            VStack(spacing: 10) {
+            VStack(spacing: Theme.Spacing.group) {
                 ProgressView(value: active.fractionComplete)
                     .tint(Theme.ink)
                     .frame(width: 200)
@@ -137,7 +137,7 @@ extension MeetingDetailView {
                 Text(NSLocalizedString("detail.transcript.leave_hint", comment: "You can leave this screen"))
             }
         } actions: {
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Spacing.m) {
                 Button {
                     cancelTranscription(recording)
                 } label: {
@@ -152,7 +152,7 @@ extension MeetingDetailView {
                 .inkSecondary()
             }
         }
-        .padding(.top, 24)
+        .padding(.top, Theme.Spacing.xxl)
     }
 
     /// The last run failed: the error itself, a reassurance the audio is
@@ -184,7 +184,7 @@ extension MeetingDetailView {
             }
             .buttonStyle(.plain)
         }
-        .padding(.top, 24)
+        .padding(.top, Theme.Spacing.xxl)
     }
 
     /// Shown per recording (like `diarizationWarningBanner` below) rather
@@ -261,7 +261,7 @@ extension MeetingDetailView {
                 ),
                 report.warnings.map { $0.stage.displayName }.joined(separator: ", ")
             )) {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.s) {
                     if report.warnings.contains(where: { $0.stage == .correction }) {
                         let isRetrying = transcription?.correctionRetryIDs.contains(recording.id) == true
                         Button {

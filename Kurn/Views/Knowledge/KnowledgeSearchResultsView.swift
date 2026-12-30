@@ -22,13 +22,13 @@ struct KnowledgeSearchResultsView: View {
                 ContentUnavailableView.search(text: query)
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 10) {
+                    LazyVStack(alignment: .leading, spacing: Theme.Spacing.group) {
                         SectionLabel(String(format: KnowledgeBrowserCopy.text("scope"), scopeCount))
                         ForEach([KnowledgeSearchDocument.Kind.page, .alias, .assertion], id: \.self) { kind in
                             // The same statement from several meetings is one result (G5); its page lists every claim.
                             let group = KnowledgeSearchIndex.folding(hits.filter { $0.kind == kind })
                             if !group.isEmpty {
-                                SectionLabel(sectionTitle(kind)).padding(.top, 8)
+                                SectionLabel(sectionTitle(kind)).padding(.top, Theme.Spacing.s)
                                 VStack(spacing: 0) {
                                     ForEach(Array(group.enumerated()), id: \.element.document.id) { index, hit in
                                         if index > 0 { RowSeparator(inset: .icon) }
@@ -39,7 +39,7 @@ struct KnowledgeSearchResultsView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, Theme.Spacing.screen).padding(.top, 12).padding(.bottom, 24)
+                    .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.m).padding(.bottom, Theme.Spacing.xxl)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .accessibilityIdentifier("knowledge.search.results")
@@ -58,9 +58,9 @@ struct KnowledgeSearchResultsView: View {
     private func resultRow(_ hit: KnowledgeSearchHit) -> some View {
         let document = hit.document
         return LinkRow(route: route(document)) {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: Theme.Spacing.m) {
                 IconWell(systemImage: document.assertionID == nil ? "book" : "text.quote")
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     Text(verbatim: document.title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
                     Text(KnowledgeBrowserCopy.text("search_" + document.kind.rawValue))
                         .font(Theme.caption2Emphasized).foregroundStyle(Theme.textSecondary)

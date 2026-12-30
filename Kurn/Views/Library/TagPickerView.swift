@@ -58,7 +58,7 @@ struct TagPickerView: View {
     var body: some View {
         NavigationStack {
             List {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     TextField(
                         NSLocalizedString("tag.search_or_create", comment: "Search or create a tag"),
                         text: $newTagName
@@ -72,7 +72,7 @@ struct TagPickerView: View {
                 }
                 .swipeableCardRow(position: .only)
 
-                Text(NSLocalizedString("tag.select", comment: "Select tags")).cardSectionHeader(topPadding: 16)
+                Text(NSLocalizedString("tag.select", comment: "Select tags")).cardSectionHeader(topPadding: Theme.Spacing.l)
                 if allTags.isEmpty {
                     Text(NSLocalizedString("tag.empty", comment: "No tags yet"))
                         .foregroundStyle(Theme.textSecondary)
@@ -137,10 +137,8 @@ struct TagPickerView: View {
         return Button {
             toggleTag(tag)
         } label: {
-            HStack(spacing: 12) {
-                Circle()
-                    .fill(Color(hex: tag.colorHex))
-                    .frame(width: 10, height: 10)
+            HStack(spacing: Theme.Spacing.m) {
+                ColorDot(color: Color(hex: tag.colorHex))
                 Text(tag.name)
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()

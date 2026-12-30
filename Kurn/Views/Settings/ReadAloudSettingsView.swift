@@ -36,7 +36,7 @@ struct ReadAloudSettingsView: View {
                         providerBinding.wrappedValue = option.id
                     } label: {
                         HStack {
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                                 Text(option.displayName).foregroundStyle(Theme.textPrimary)
                                 Text(modelSubtitle(for: option))
                                     .font(Theme.caption)

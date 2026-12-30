@@ -100,12 +100,11 @@ struct ChatSourceSheet: View {
             if !selection.selectedIDs.insert(id).inserted { selection.selectedIDs.remove(id) }
             scope = selection
         } label: {
-            HStack {
+            HStack(spacing: Theme.Spacing.m) {
+                SelectionCircle(isSelected: scope.selectedIDs.contains(id))
                 Image(systemName: symbol).accessibilityHidden(true)
                 Text(title).foregroundStyle(Theme.textPrimary)
                 Spacer()
-                Image(systemName: scope.selectedIDs.contains(id) ? "checkmark.circle.fill" : "circle")
-                    .accessibilityHidden(true)
             }
             .frame(minHeight: Theme.Metrics.touchTarget)
             .contentShape(Rectangle())
@@ -131,7 +130,7 @@ struct ChatSourceSheet: View {
                                 identifier: "chat.sources.override.\(item.id.uuidString)")
             }
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(item.title)
                 if scope.partOverrides[item.id] != nil {
                     Text(NSLocalizedString("chat.sources.custom", comment: "Custom parts"))

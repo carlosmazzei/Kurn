@@ -72,7 +72,7 @@ struct DocumentsListView: View {
                     .clearListRow()
                 }
             } else if shown.isEmpty {
-                VStack(spacing: 4) {
+                VStack(spacing: Theme.Spacing.xs) {
                     ContentUnavailableView.search(text: searchText)
                     Button(NSLocalizedString("meetings.search.clear", comment: "Clear search")) { searchText = "" }
                         .buttonStyle(.borderless)
@@ -98,7 +98,7 @@ struct DocumentsListView: View {
         // Each row draws its own surface so a swiped card moves whole.
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
-        .background(Theme.background.ignoresSafeArea())
+        .kurnPageBackground()
         .searchable(
             text: $searchText,
             prompt: NSLocalizedString("documents.search", comment: "Search documents")
@@ -132,7 +132,7 @@ struct DocumentsListView: View {
                     .frame(maxWidth: .infinity)
                     // Same 20pt side margins as the list's inset groups.
                     .padding(.horizontal, Theme.Spacing.xl)
-                    .padding(.bottom, 6)
+                    .padding(.bottom, Theme.Spacing.label)
             }
         }
         .navigationDestination(item: $selectedDocument) { document in
@@ -192,9 +192,9 @@ struct DocumentsListView: View {
     }
 
     private func documentRow(_ document: GeneratedDocument) -> some View {
-        HStack(alignment: .center, spacing: 14) {
+        HStack(alignment: .center, spacing: Theme.Spacing.l) {
             IconWell(systemImage: "doc.text")
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                 Text(document.title)
                     .font(Theme.headline)
                     .foregroundStyle(Theme.textPrimary)
@@ -207,7 +207,7 @@ struct DocumentsListView: View {
             Spacer(minLength: 0)
             DisclosureChevron()
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, Theme.Spacing.label)
     }
 
     /// "From: <meeting title or N meetings> · <relative day>".

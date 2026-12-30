@@ -20,7 +20,7 @@ struct KnowledgeBackfillResultRows: View {
                 .accessibilityIdentifier("knowledge.settings.backfill.stopped")
         }
         ForEach(presentation.rows) { row in
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(row.title).font(Theme.body).foregroundStyle(Theme.textPrimary)
                 Text(row.reason).font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

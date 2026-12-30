@@ -93,7 +93,7 @@ struct FilterBarView: View {
 
     private var periodSection: some View {
         Section(NSLocalizedString("filter.date", comment: "Period")) {
-            FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+            FlowLayout(horizontalSpacing: Theme.Spacing.s, verticalSpacing: Theme.Spacing.s) {
                 ForEach(MeetingDateFilter.allCases) { option in
                     FilterChip(
                         title: option.title,
@@ -120,9 +120,7 @@ struct FilterBarView: View {
                         selectionRow(
                             text: tag.name,
                             leading: AnyView(
-                                Circle()
-                                    .fill(Color(hex: tag.colorHex))
-                                    .frame(width: 10, height: 10)
+                                ColorDot(color: Color(hex: tag.colorHex))
                             ),
                             isSelected: isSelected
                         )
@@ -212,7 +210,7 @@ struct FilterBarView: View {
                     }
                 }
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.Spacing.xs) {
                     Text(value.map(filterDuration) ?? NSLocalizedString("filter.duration.any", comment: "Any"))
                         .foregroundStyle(Theme.textSecondary)
                     Image(systemName: "chevron.up.chevron.down")
@@ -256,7 +254,7 @@ struct FilterBarView: View {
     /// Shared row: optional leading decoration, title, blue checkmark when
     /// selected.
     private func selectionRow(text: String, leading: AnyView?, isSelected: Bool) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Spacing.m) {
             if let leading { leading }
             Text(text)
                 .foregroundStyle(Theme.textPrimary)

@@ -66,7 +66,7 @@ private struct RecorderContent: View {
                 VStack(alignment: .leading, spacing: 0) {
                     headerLine
                     titleField
-                        .padding(.top, 4)
+                        .padding(.top, Theme.Spacing.xs)
                     // The timer, state line and waveform are centred as one
                     // block under the left-aligned header, as in the prototype.
                     VStack(spacing: 0) {
@@ -74,22 +74,22 @@ private struct RecorderContent: View {
                         if vm.state == .idle {
                             startingIndicator
                         } else {
-                            statusLine.padding(.top, 6)
+                            statusLine.padding(.top, Theme.Spacing.label)
                         }
                         waveform
-                            .padding(.top, showsLiveText ? 20 : 40)
+                            .padding(.top, showsLiveText ? Theme.Spacing.xl : 40)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.top, showsLiveText ? 20 : 56)
+                    .padding(.top, showsLiveText ? Theme.Spacing.xl : 56)
                     // The text takes all the height the controls leave.
                     liveTranscriptArea
-                        .padding(.top, 24)
+                        .padding(.top, Theme.Spacing.xxl)
                     routeMessage
-                    Spacer(minLength: 20)
+                    Spacer(minLength: Theme.Spacing.xl)
                         .layoutPriority(-1)
                     controls
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, Theme.Spacing.xxl)
                 .padding(.bottom, 40)
             }
         }
@@ -253,20 +253,20 @@ private struct RecorderContent: View {
     @ViewBuilder
     private var startingIndicator: some View {
         if vm.isStarting {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.s) {
                 ProgressView()
                     .tint(Theme.Stage.primary)
                 Text(NSLocalizedString("recorder.connecting", comment: "Setting up the microphone before recording starts"))
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.Stage.secondary)
             }
-            .padding(.top, 10)
+            .padding(.top, Theme.Spacing.group)
         }
     }
 
     @ViewBuilder
     private var timer: some View {
-        let content = VStack(spacing: 4) {
+        let content = VStack(spacing: Theme.Spacing.xs) {
             Text(vm.elapsed.clockDisplay)
                 // static-policy:allow design-font - timer sized by its own ScaledMetric
                 .font(.system(size: timerFontSize, weight: .ultraLight, design: .default))
@@ -361,7 +361,7 @@ private struct RecorderContent: View {
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.warning)
                 .multilineTextAlignment(.center)
-                .padding(.top, 16)
+                .padding(.top, Theme.Spacing.l)
         }
     }
 
@@ -369,7 +369,7 @@ private struct RecorderContent: View {
     /// bars sit flat and dimmed, idle bars are a faint resting line.
     private var waveform: some View {
         let paused = vm.state == .paused
-        return HStack(alignment: .center, spacing: 4) {
+        return HStack(alignment: .center, spacing: Theme.Spacing.xs) {
             ForEach(levels.indices, id: \.self) { i in
                 Capsule()
                     .fill(Theme.Stage.primary.opacity(barOpacity))
@@ -432,7 +432,7 @@ private struct RecorderContent: View {
             }
 
             controlCircle(size: 64, disabled: vm.micPickerDisabled) {
-                vm.presentMicChoices()
+                Task { await vm.presentMicChoices() }
             } label: {
                 Image(systemName: "mic")
                     // static-policy:allow design-font - glyph in a fixed transport control
@@ -496,7 +496,7 @@ private extension RecorderContent {
     /// comes from the live route, so it follows a mid-recording switch to a
     /// headset.
     private var statusLine: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             if vm.state == .recording {
                 PulsingDot(color: Theme.record, size: 9)
                     .accessibilityHidden(true)
@@ -534,7 +534,7 @@ private extension RecorderContent {
     /// button that discards the (empty) session exactly as the old OK did.
     private var permissionDeniedContent: some View {
         ZStack(alignment: .topTrailing) {
-            VStack(spacing: 14) {
+            VStack(spacing: Theme.Spacing.l) {
                 Spacer()
                 Image(systemName: "mic.slash")
                     .font(Theme.heroGlyph)
@@ -559,7 +559,7 @@ private extension RecorderContent {
                 .inkProminent()
                 .controlSize(.large)
                 .disabled(vm.isStarting)
-                .padding(.top, 6)
+                .padding(.top, Theme.Spacing.label)
                 Button(NSLocalizedString("detail.try_again", comment: "Try again")) {
                     session.retryMicrophonePermission()
                 }
@@ -576,11 +576,11 @@ private extension RecorderContent {
                 Image(systemName: "xmark")
                     .font(Theme.bodyEmphasized)
                     .foregroundStyle(Theme.Stage.secondary)
-                    .padding(14)
+                    .padding(Theme.Spacing.row)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(NSLocalizedString("common.close", comment: "Close"))
-            .padding(10)
+            .padding(Theme.Spacing.group)
         }
     }
 

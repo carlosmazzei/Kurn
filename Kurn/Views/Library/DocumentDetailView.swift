@@ -21,7 +21,7 @@ struct DocumentDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xl) {
                 Text(metaLine)
                     .font(Theme.subheadline)
                     .foregroundStyle(Theme.textSecondary)
@@ -188,7 +188,7 @@ struct DocumentDetailView: View {
     }
 
     private func detailRow(title: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(title)
                 .font(Theme.captionEmphasized)
                 .foregroundStyle(Theme.textTertiary)

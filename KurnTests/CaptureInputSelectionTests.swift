@@ -136,3 +136,31 @@ struct SessionActivationRetryTests {
         #expect(calls == 1)
     }
 }
+
+/// Opening the microphone picker must not give a live built-in capture an
+/// output route, nor touch a session that already lists every input.
+struct CaptureInputListingTests {
+    @Test func aLiveBuiltInCaptureStaysRecordOnly() {
+        let change = CaptureInputListing.change(category: .record, options: [], isCapturing: true)
+        #expect(change == CaptureInputListing(category: .record, options: [.allowBluetoothHFP]))
+    }
+
+    @Test(arguments: [true, false])
+    func aSessionThatListsBluetoothInputsIsLeftAlone(isCapturing: Bool) {
+        for category in [AVAudioSession.Category.record, .playAndRecord] {
+            #expect(CaptureInputListing.change(
+                category: category,
+                options: [.allowBluetoothHFP],
+                isCapturing: isCapturing
+            ) == nil)
+        }
+    }
+
+    @Test func anIdleSessionIsSetUpToListBluetoothInputs() {
+        for category in [AVAudioSession.Category.soloAmbient, .playback, .record] {
+            let change = CaptureInputListing.change(category: category, options: [], isCapturing: false)
+            #expect(change?.category == .playAndRecord)
+            #expect(change?.options.contains(.allowBluetoothHFP) == true)
+        }
+    }
+}

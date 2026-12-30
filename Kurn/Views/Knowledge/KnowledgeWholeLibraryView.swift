@@ -89,7 +89,7 @@ struct KnowledgeWholeLibraryView: View {
 
     private var list: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                 Text(verbatim: summaryLine)
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                     .accessibilityIdentifier("knowledge.library.summary")
@@ -99,9 +99,9 @@ struct KnowledgeWholeLibraryView: View {
                             RowSeparator(inset: .icon)
                         }
                         LinkRow(route: entity.id) {
-                            HStack(spacing: 12) {
+                            HStack(spacing: Theme.Spacing.m) {
                                 IconWell(systemImage: "book")
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                                     Text(verbatim: entity.name).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                                     Text(verbatim: subtitle(entity)).font(Theme.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
                                 }
@@ -119,7 +119,7 @@ struct KnowledgeWholeLibraryView: View {
                     .accessibilityIdentifier("knowledge.library.more")
                 }
             }
-            .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, 12)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, Theme.Spacing.m)
         }
     }
 
@@ -185,9 +185,9 @@ struct KnowledgeLibraryEntityView: View {
                             Text(String(format: NSLocalizedString("knowledge.library.omitted", comment: "Claims a stored page leaves out"),
                                         omitted))
                                 .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-                                .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, 8)
+                                .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, Theme.Spacing.s)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(.bar)
+                                .background(Theme.readingBackground)
                                 .accessibilityIdentifier("knowledge.library.omitted")
                         }
                     }

@@ -8,7 +8,7 @@ struct KnowledgeCommunitiesView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.group) {
                 Text(header(overview))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                 VStack(spacing: 0) {
@@ -17,9 +17,9 @@ struct KnowledgeCommunitiesView: View {
                             RowSeparator(inset: .icon)
                         }
                         LinkRow(route: KnowledgeBrowserRoute.community(row.memberHash)) {
-                            HStack(spacing: 12) {
+                            HStack(spacing: Theme.Spacing.m) {
                                 IconWell(systemImage: "circle.hexagongrid")
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                                     Text(verbatim: row.title).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                                     Text(verbatim: subtitle(row))
                                         .font(Theme.caption).foregroundStyle(Theme.textSecondary)
@@ -33,7 +33,7 @@ struct KnowledgeCommunitiesView: View {
                 Text(KnowledgeBrowserCopy.text("communities_note"))
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
             }
-            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 12).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.m).padding(.bottom, Theme.Spacing.xxl)
         }
         .accessibilityIdentifier("knowledge.browser.communities.list")
     }
@@ -65,13 +65,13 @@ struct KnowledgeCommunityPageView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                 overviewSection
                 membersSection
                 claimsSection
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 8).padding(.bottom, 96)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.s).padding(.bottom, 96)
         }
         .background(Theme.readingBackground.ignoresSafeArea())
         .toolbar {
@@ -89,16 +89,16 @@ struct KnowledgeCommunityPageView: View {
     @ViewBuilder
     private var overviewSection: some View {
         if let overview = detail.overview {
-            SectionLabel(KnowledgeBrowserCopy.text("community_overview")).padding(.top, 4)
-            VStack(alignment: .leading, spacing: 8) {
+            SectionLabel(KnowledgeBrowserCopy.text("community_overview")).padding(.top, Theme.Spacing.xs)
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                 ForEach(Array(overview.paragraphs.enumerated()), id: \.offset) { _, paragraph in
                     Text(verbatim: paragraph.text).font(Theme.body).kurnReadingColumn(alignment: .leading)
                     let cited = KnowledgeCommunityPresentation.entries(citedBy: paragraph, in: detail)
                     DisclosureGroup(String(format: KnowledgeBrowserCopy.text("narrative_sources"), cited.count)) {
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.group) {
                             ForEach(cited, id: \.fact.id) { KnowledgeClaimReadView(entry: $0) }
                         }
-                        .padding(.top, 6)
+                        .padding(.top, Theme.Spacing.label)
                     }
                     .font(Theme.footnote)
                     .tint(Theme.textSecondary)
@@ -113,14 +113,14 @@ struct KnowledgeCommunityPageView: View {
 
     @ViewBuilder
     private var membersSection: some View {
-        SectionLabel(KnowledgeBrowserCopy.text("community_members")).padding(.top, 4)
+        SectionLabel(KnowledgeBrowserCopy.text("community_members")).padding(.top, Theme.Spacing.xs)
         VStack(spacing: 0) {
             ForEach(Array(detail.members.enumerated()), id: \.element.id) { index, member in
                 if index > 0 { RowSeparator(inset: .icon) }
                 LinkRow(route: KnowledgeBrowserRoute.entity(member.id)) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.Spacing.m) {
                         IconWell(systemImage: "book")
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                             Text(verbatim: member.name).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                             Text(verbatim: subtitle(member)).font(Theme.caption).foregroundStyle(Theme.textSecondary)
                         }
@@ -148,13 +148,13 @@ struct KnowledgeCommunityPageView: View {
     @ViewBuilder
     private var claimsSection: some View {
         if !detail.claims.isEmpty {
-            SectionLabel(KnowledgeBrowserCopy.text("community_claims")).padding(.top, 4)
+            SectionLabel(KnowledgeBrowserCopy.text("community_claims")).padding(.top, Theme.Spacing.xs)
             let shown = detail.claims.prefix(Self.claimLimit)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element.fact.id) { index, entry in
                     if index > 0 { RowSeparator(inset: .text) }
                     KnowledgeClaimReadView(entry: entry)
-                        .padding(.horizontal, 14).padding(.vertical, 12)
+                        .padding(.horizontal, Theme.Spacing.row).padding(.vertical, Theme.Spacing.m)
                 }
             }
             .kurnGroup()

@@ -70,7 +70,7 @@ struct SummaryTranslateLanguagePicker: View {
             onSelect(language)
             dismiss()
         } label: {
-            HStack(spacing: 14) {
+            HStack(spacing: Theme.Spacing.l) {
                 Text(language.displayName)
                     .font(Theme.calloutEmphasized)
                     .foregroundStyle(Theme.textPrimary)

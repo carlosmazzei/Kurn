@@ -25,14 +25,14 @@ extension MeetingDetailView {
     @ViewBuilder
     var photosSection: some View {
         if !allPhotos.isEmpty {
-            Text(NSLocalizedString("detail.photos", comment: "Photos")).cardSectionHeader(topPadding: 16)
+            Text(NSLocalizedString("detail.photos", comment: "Photos")).cardSectionHeader(topPadding: Theme.Spacing.l)
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: 14) {
+                HStack(alignment: .top, spacing: Theme.Spacing.l) {
                     ForEach(allPhotos) { photo in
                         Button {
                             presentedPhoto = photo
                         } label: {
-                            VStack(spacing: 4) {
+                            VStack(spacing: Theme.Spacing.xs) {
                                 PhotoThumbnail(photo: photo, size: 84)
                                 Text(meetingRelativeTime(of: photo).clockDisplay)
                                     .font(Theme.caption)
@@ -43,7 +43,7 @@ extension MeetingDetailView {
                         .buttonStyle(.plain)
                     }
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, Theme.Spacing.xs)
             }
             .clearListRow()
         }

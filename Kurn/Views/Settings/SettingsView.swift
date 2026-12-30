@@ -226,7 +226,7 @@ struct SettingsView: View {
             destination()
                 .environment(downloads)
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Spacing.m) {
                 IconWell(systemImage: systemImage)
                 Text(title)
                 Spacer()

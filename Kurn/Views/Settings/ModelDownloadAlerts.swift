@@ -128,7 +128,7 @@ struct ModelDownloadFeedback: View {
             if outcome.isRunning {
                 ModelDownloadProgressRow(progress: downloads.downloadProgress, onCancel: downloads.cancelDownload)
             } else {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                     OperationFeedbackBanner(
                         outcome: outcome,
                         onDismiss: downloads.dismissDownloadOutcome,
@@ -155,7 +155,7 @@ private struct ModelDownloadProgressRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             HStack(spacing: Theme.Spacing.m) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(phaseLabel)
                         .font(Theme.subheadlineEmphasized)
                         .foregroundStyle(Theme.textPrimary)

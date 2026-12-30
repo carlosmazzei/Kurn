@@ -23,15 +23,15 @@ struct KnowledgeEvidenceDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                 Text(verbatim: "\(source.meetingTitle) · \(source.fileName)")
                     .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
                 Text(verbatim: MeetingKnowledgeClaimPresentation.text(source.entry))
                     .font(Theme.bodyEmphasized).foregroundStyle(Theme.textPrimary)
                     .accessibilityIdentifier("knowledge.browser.claim")
                 playerCard
-                SectionLabel(KnowledgeBrowserCopy.text("evidence")).padding(.top, 4)
-                VStack(alignment: .leading, spacing: 12) {
+                SectionLabel(KnowledgeBrowserCopy.text("evidence")).padding(.top, Theme.Spacing.xs)
+                VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                     QuoteBlock(text: source.evidence.quote)
                         .accessibilityIdentifier("knowledge.browser.quote")
                     Text(String(format: NSLocalizedString("detail.knowledge.attribution", comment: "Attribution"), source.evidence.attributedSpeaker))
@@ -46,7 +46,7 @@ struct KnowledgeEvidenceDetailView: View {
                 .kurnCard()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.l).padding(.bottom, Theme.Spacing.xxl)
         }
         .kurnPageBackground()
     }
@@ -54,7 +54,7 @@ struct KnowledgeEvidenceDetailView: View {
     /// The recordings' own player, over the cited recording: the passage's m:ss
     /// range above it, and no enhanced voice or close button.
     private var playerCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
             Text(verbatim: range)
                 .font(Theme.footnote.monospacedDigit()).foregroundStyle(Theme.textSecondary)
             SegmentPlaybackScrubber(
@@ -81,8 +81,8 @@ struct KnowledgeSourceTranscriptView: View {
     let onPlay: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.m) {
+            HStack(spacing: Theme.Spacing.m) {
                 Text(verbatim: source.meetingTitle)
                     .font(Theme.headline).foregroundStyle(Theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
@@ -93,12 +93,12 @@ struct KnowledgeSourceTranscriptView: View {
                     .disabled(isLoadingAudio)
                     .accessibilityIdentifier("knowledge.browser.play")
             }
-            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 12)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.m)
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 10) {
+                    LazyVStack(alignment: .leading, spacing: Theme.Spacing.group) {
                         ForEach(source.segments) { segment in
-                            VStack(alignment: .leading, spacing: 6) {
+                            VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                                 Text(verbatim: segment.speakerLabel + " · " + segment.startTime.clockDisplay)
                                     .font(Theme.caption2Emphasized).foregroundStyle(Theme.textSecondary)
                                 Text(verbatim: segment.text).font(Theme.body).foregroundStyle(Theme.textPrimary)
@@ -110,7 +110,7 @@ struct KnowledgeSourceTranscriptView: View {
                             .id(segment.id)
                         }
                     }
-                    .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, 12)
+                    .padding(.horizontal, Theme.Spacing.screen).padding(.vertical, Theme.Spacing.m)
                 }
                 .task(id: source.transcriptFingerprint) {
                     await Task.yield()

@@ -32,7 +32,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     }
 
     func testMeetingsList() throws {
-        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+        try audit()
     }
 
     /// The four Meeting Detail tabs share one launch: every test here
@@ -57,7 +57,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                 XCTAssertTrue(button.waitForExistence(timeout: 10), "Tab \(tab) missing")
                 button.tap()
                 do {
-                    try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+                    try audit()
                 } catch {
                     XCTFail("Accessibility audit of the \(tab) tab failed: \(error)")
                 }
@@ -70,7 +70,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             XCTAssertTrue(ask.waitForExistence(timeout: 10), "Ask bar missing")
             ask.tap()
             do {
-                try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+                try audit()
             } catch {
                 XCTFail("Accessibility audit of the Ask sheet failed: \(error)")
             }
@@ -82,7 +82,17 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
         settings.tap()
         XCTAssertTrue(app.buttons["settings.link.providers"].waitForExistence(timeout: 10))
-        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait])
+        try audit()
+    }
+
+    /// Runs the audit and logs which element each finding is about, since the
+    /// failure alone only says "Element has no description". Every finding
+    /// still fails the test.
+    private func audit() throws {
+        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .trait]) { issue in
+            NSLog("[A11Y_FINDING] %@ | %@", issue.compactDescription, String(issue.element?.debugDescription.prefix(600) ?? "no element"))
+            return false
+        }
     }
 
     private func openFirstMeeting() {

@@ -21,7 +21,7 @@ struct ChatStarterSuggestions: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.group) {
             ForEach(Self.suggestionKeys, id: \.self) { key in
                 let text = NSLocalizedString(key, comment: "Starter suggestion")
                 Button {
@@ -31,8 +31,8 @@ struct ChatStarterSuggestions: View {
                         .font(Theme.footnote)
                         .foregroundStyle(Theme.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, Theme.Spacing.row)
+                        .padding(.vertical, Theme.Spacing.group)
                         .kurnCard(padding: 0, isOutlined: true)
                 }
                 .buttonStyle(.plain)
@@ -51,7 +51,7 @@ struct ChatRetryButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Spacing.label) {
                 Image(systemName: "arrow.clockwise")
                     .font(Theme.caption)
                     .accessibilityHidden(true)

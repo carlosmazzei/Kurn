@@ -85,8 +85,8 @@ struct TranscriptionSettingsView: View {
                 }
             }
             .pickerStyle(.segmented)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .padding(.horizontal, Theme.Spacing.l)
+            .padding(.vertical, Theme.Spacing.s)
             .accessibilityIdentifier("settings.transcription.mode")
             .disabled(downloads.isDownloading)
 
@@ -170,7 +170,7 @@ struct TranscriptionSettingsView: View {
     @ViewBuilder
     private var transcriptionDownloadFeedback: some View {
         if mode == .simple, let pendingPreset {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                 Text(String(
                     format: NSLocalizedString("settings.preset.preparing", comment: "Preparing the selected profile"),
                     pendingPreset.target.title
@@ -183,13 +183,13 @@ struct TranscriptionSettingsView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
+            .padding(.horizontal, Theme.Spacing.l)
+            .padding(.bottom, Theme.Spacing.s)
         } else if let section = FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel),
                   section != .live {
             ModelDownloadFeedback(downloads: downloads)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
+                .padding(.horizontal, Theme.Spacing.l)
+                .padding(.bottom, Theme.Spacing.s)
         }
     }
 

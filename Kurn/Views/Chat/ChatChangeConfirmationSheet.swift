@@ -21,7 +21,7 @@ struct ChatChangeConfirmationSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.m) {
                     Text(NSLocalizedString("chat.confirm.replace.message", comment: "What replacing a document does"))
                         .font(Theme.subheadline)
                         .foregroundStyle(Theme.textSecondary)
@@ -37,7 +37,7 @@ struct ChatChangeConfirmationSheet: View {
                         .kurnInset(fill: Theme.surface)
                         .accessibilityIdentifier("chat.confirm.replace.preview")
                 }
-                .padding(20)
+                .padding(Theme.Spacing.xl)
             }
             .navigationTitle(String(format: NSLocalizedString("chat.confirm.replace.title", comment: "Replace document?"),
                                     request.documentTitle))
