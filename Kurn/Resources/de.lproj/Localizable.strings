@@ -826,7 +826,7 @@
 "error.embedding_no_model" = "Für dieses Gerät ist kein Embedding-Modell verfügbar.";
 "error.embedding_no_assets" = "Das Sprachmodell konnte nicht auf das Gerät geladen werden.";
 "tab.chat" = "Fragen";
-"chat.thinking" = "Denkt nach …";
+"chat.thinking" = "Denkt nach";
 "chat.placeholder" = "Stelle eine Frage …";
 "chat.send" = "Senden";
 "chat.model_chip" = "Modell: %@";

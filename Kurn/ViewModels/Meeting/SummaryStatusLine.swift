@@ -11,9 +11,9 @@
 import Foundation
 
 enum SummaryStatusLine {
-    /// "Thinking… · <model> · 0:12" before the first word, then
+    /// "Thinking · <model> · 0:12" before the first word, then
     /// "<model> · 0:48 · 348 words". A staged run already names its step
-    /// ("Condensing part n of m…"), so it does not also say "Thinking…".
+    /// ("Condensing part n of m…"), so it does not also say "Thinking".
     /// An empty `model` gives the shorter line for when the full one does not fit.
     static func text(model: String, elapsed: TimeInterval, words: Int, isStaged: Bool) -> String {
         var parts: [String] = []

@@ -826,7 +826,7 @@
 "error.embedding_no_model" = "Aucun modèle d'embedding sur l'appareil n'est disponible pour cet appareil.";
 "error.embedding_no_assets" = "Impossible de télécharger le modèle de langue sur l'appareil.";
 "tab.chat" = "Demander";
-"chat.thinking" = "Réflexion…";
+"chat.thinking" = "Réflexion";
 "chat.placeholder" = "Posez une question…";
 "chat.send" = "Envoyer";
 "chat.model_chip" = "Modèle : %@";

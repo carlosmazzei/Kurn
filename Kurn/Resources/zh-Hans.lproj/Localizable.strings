@@ -826,7 +826,7 @@
 "error.embedding_no_model" = "此设备没有可用的设备端嵌入模型。";
 "error.embedding_no_assets" = "无法下载设备端语言模型。";
 "tab.chat" = "提问";
-"chat.thinking" = "思考中…";
+"chat.thinking" = "思考中";
 "chat.placeholder" = "输入问题…";
 "chat.send" = "发送";
 "chat.model_chip" = "模型：%@";
