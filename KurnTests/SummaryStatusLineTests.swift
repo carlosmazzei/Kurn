@@ -40,4 +40,10 @@ struct SummaryStatusLineTests {
         let line = SummaryStatusLine.text(model: "", elapsed: -1, words: 5, isStaged: false)
         #expect(line == "0:00 · \(words(5))")
     }
+
+    @Test func theBarCountsOnlyFinishedParts() {
+        #expect(SummaryStatusLine.completedFraction(stage: 1, total: 5) == 0)
+        #expect(SummaryStatusLine.completedFraction(stage: 5, total: 5) == 0.8)
+        #expect(SummaryStatusLine.completedFraction(stage: 1, total: 0) == nil)
+    }
 }

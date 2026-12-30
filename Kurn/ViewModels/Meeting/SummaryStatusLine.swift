@@ -32,6 +32,14 @@ enum SummaryStatusLine {
         return parts.joined(separator: " · ")
     }
 
+    /// How full the bar is while part `stage` of `total` is being worked on:
+    /// only the parts before it are done, so the bar never reads as finished
+    /// during the last one.
+    static func completedFraction(stage: Int, total: Int) -> Double? {
+        guard total > 0 else { return nil }
+        return Double(min(max(stage - 1, 0), total)) / Double(total)
+    }
+
     /// An aggregator's ID is "vendor/model"; the line has room for the model only.
     private static func shortName(of model: String) -> String {
         model.split(separator: "/").last.map(String.init) ?? ""

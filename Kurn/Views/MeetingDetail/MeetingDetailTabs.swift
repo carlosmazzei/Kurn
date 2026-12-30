@@ -338,8 +338,7 @@ struct SummaryTab: View {
     }
 
     private var progressValue: Double? {
-        guard let progress = summaryProgress, progress.total > 0 else { return nil }
-        return Double(progress.stage) / Double(progress.total)
+        summaryProgress.flatMap { SummaryStatusLine.completedFraction(stage: $0.stage, total: $0.total) }
     }
 
     /// Same spot and weight as the generating state — a translation is quick
