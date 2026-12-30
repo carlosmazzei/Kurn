@@ -305,9 +305,9 @@ struct SummaryTab: View {
                     .foregroundStyle(Theme.textSecondary)
             }
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                HStack(spacing: 6) {
-                    ProgressView()
-                        .controlSize(.mini)
+                HStack(spacing: 8) {
+                    Image(systemName: "ellipsis")
+                        .font(Theme.caption)
                         .accessibilityHidden(true)
                     // One line: the model's name goes first when it does not fit.
                     ViewThatFits(in: .horizontal) {
@@ -322,6 +322,8 @@ struct SummaryTab: View {
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
             }
+            // Outside the timeline, so its ticks never restart the pulse.
+            .modifier(BreathingOpacity())
         }
         .padding(.top, 8)
     }

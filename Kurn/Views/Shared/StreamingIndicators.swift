@@ -2,9 +2,9 @@
 //  StreamingIndicators.swift
 //  Kurn
 //
-//  The cue shared by everything that streams a model's output into view —
-//  the chat's reply and the summary's live draft: the blinking cursor
-//  trailing text that is still being written.
+//  The cues for a model's output on its way into view: the blinking cursor
+//  trailing text that is still being written (the chat's reply and the
+//  summary's live draft) and the slow pulse of a summary's status line.
 //
 
 import SwiftUI
@@ -28,6 +28,26 @@ struct StreamingCursor: View {
                 guard !reduceMotion else { return }
                 // static-policy:allow design-motion - a loop started only when Reduce Motion is off
                 withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
+                    dim = true
+                }
+            }
+    }
+}
+
+/// A slow, looping opacity pulse on a line that says a model is working, so a
+/// long wait still reads as active. Reduce Motion keeps the line at full
+/// opacity, matching `StreamingCursor`.
+struct BreathingOpacity: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var dim = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(dim ? 0.55 : 1)
+            .onAppear {
+                guard !reduceMotion else { return }
+                // static-policy:allow design-motion - a loop started only when Reduce Motion is off
+                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
                     dim = true
                 }
             }
