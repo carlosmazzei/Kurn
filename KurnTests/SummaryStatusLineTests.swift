@@ -19,6 +19,13 @@ struct SummaryStatusLineTests {
         #expect(line == "\(thinking) · kimi · 0:02")
     }
 
+    @Test func anAggregatorModelLosesItsVendor() {
+        let line = SummaryStatusLine.text(
+            model: "~moonshotai/kimi-pro-latest", elapsed: 2, words: 0, isStaged: false
+        )
+        #expect(line == "\(thinking) · kimi-pro-latest · 0:02")
+    }
+
     @Test func aStagedRunLeavesTheStepToItsOwnLine() {
         let line = SummaryStatusLine.text(model: "on-device", elapsed: 180, words: 0, isStaged: true)
         #expect(line == "on-device · 3:00")

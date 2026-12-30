@@ -309,7 +309,15 @@ struct SummaryTab: View {
                     ProgressView()
                         .controlSize(.mini)
                         .accessibilityHidden(true)
-                    Text(generatingStats(at: context.date))
+                    // One line: the model's name goes first when it does not fit.
+                    ViewThatFits(in: .horizontal) {
+                        Text(generatingStats(
+                            at: context.date,
+                            model: settings.summaryModel(for: settings.aiProvider)
+                        ))
+                        .lineLimit(1)
+                        Text(generatingStats(at: context.date, model: ""))
+                    }
                 }
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
@@ -318,9 +326,9 @@ struct SummaryTab: View {
         .padding(.top, 8)
     }
 
-    private func generatingStats(at now: Date) -> String {
+    private func generatingStats(at now: Date, model: String) -> String {
         SummaryStatusLine.text(
-            model: settings.summaryModel(for: settings.aiProvider),
+            model: model,
             elapsed: now.timeIntervalSince(summaryRequestStartedAt ?? now),
             words: summaryWordsReceived ?? 0,
             isStaged: progressValue != nil

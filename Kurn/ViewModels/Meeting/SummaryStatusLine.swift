@@ -14,12 +14,14 @@ enum SummaryStatusLine {
     /// "Thinking… · <model> · 0:12" before the first word, then
     /// "<model> · 0:48 · 348 words". A staged run already names its step
     /// ("Condensing part n of m…"), so it does not also say "Thinking…".
+    /// An empty `model` gives the shorter line for when the full one does not fit.
     static func text(model: String, elapsed: TimeInterval, words: Int, isStaged: Bool) -> String {
         var parts: [String] = []
         if words == 0, !isStaged {
             parts.append(NSLocalizedString("chat.thinking", comment: "Assistant thinking"))
         }
-        if !model.isEmpty { parts.append(model) }
+        let name = shortName(of: model)
+        if !name.isEmpty { parts.append(name) }
         parts.append(max(0, elapsed).rounded(.down).clockDisplay)
         if words > 0 {
             parts.append(String(
@@ -28,5 +30,10 @@ enum SummaryStatusLine {
             ))
         }
         return parts.joined(separator: " · ")
+    }
+
+    /// An aggregator's ID is "vendor/model"; the line has room for the model only.
+    private static func shortName(of model: String) -> String {
+        model.split(separator: "/").last.map(String.init) ?? ""
     }
 }

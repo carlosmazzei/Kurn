@@ -2676,7 +2676,7 @@ connection by `sendValidated`'s rules (Retry-After honoured, ambiguous
 timeouts not replayed) but never after the first payload; chat does not opt
 in. While it streams, the Summary tab shows a live, unformatted draft the way
 the chat shows its reply. One status line (`SummaryStatusLine`) is the only place that shows the time:
-"Thinking… · model · 0:12" until the first fragment, then model, time and word count, below
+"Thinking… · model · 0:12" until the first fragment, then model, time and word count (the model without its vendor, and left out when the line does not fit), below
 the text growing in a bounded window with a trailing cursor, replaced by the
 formatted summary when generation finishes. The raw stream is Markdown, and
 KurnCore's `SummaryDraftPreview` passes it through character by character with
