@@ -136,6 +136,17 @@ struct ThemeContrastTests {
             #expect(contrastRatio(foreground: token, background: Theme.Stage.backdrop, traits: dark) >= 4.5)
             #expect(rgba(token, traits: light) == rgba(token, traits: dark))
         }
+        for token in [Theme.Stage.record, Theme.Stage.warning] {
+            #expect(contrastRatio(foreground: token, background: Theme.Stage.backdrop, traits: dark) >= 4.5)
+        }
+        #expect(contrastRatio(foreground: Theme.Stage.primary, background: Theme.Stage.recordFill, traits: dark) >= 4.5)
+        #expect(contrastRatio(foreground: Theme.Stage.primary, background: Theme.Stage.record, traits: dark) >= 3)
+        // The status colours are the adaptive ones as they look in dark.
+        for (stage, adaptive) in [
+            (Theme.Stage.record, Theme.record), (Theme.Stage.recordFill, Theme.accentFill), (Theme.Stage.warning, Theme.warning)
+        ] {
+            #expect(contrastRatio(foreground: stage, background: adaptive, traits: dark) < 1.01)
+        }
         #expect(rgba(Theme.Stage.backdrop, traits: light) == rgba(Theme.Stage.backdrop, traits: dark))
     }
 

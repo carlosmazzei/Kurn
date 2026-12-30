@@ -18,7 +18,7 @@ struct TranscriptionPresetsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 12) {
+            VStack(spacing: Theme.Spacing.m) {
                 if current == nil {
                     TranscriptionPresetCard(
                         title: NSLocalizedString("settings.preset.custom", comment: "Custom preset"),
@@ -42,9 +42,9 @@ struct TranscriptionPresetsView: View {
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, Theme.Spacing.xs)
             }
-            .padding(16)
+            .padding(Theme.Spacing.l)
         }
         .kurnPageBackground()
     }
@@ -61,23 +61,21 @@ struct TranscriptionPresetCard: View {
         Button {
             action?()
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.group) {
                 HStack {
                     Text(title)
                         .font(Theme.subheadlineEmphasized)
                         .foregroundStyle(Theme.textPrimary)
                     Spacer()
                     if isCurrent {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(Theme.ink)
-                            .accessibilityHidden(true)
+                        SelectionCheckmark()
                     }
                 }
                 Text(subtitle)
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
                 if !rows.isEmpty {
-                    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 12, verticalSpacing: 4) {
+                    Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Theme.Spacing.m, verticalSpacing: Theme.Spacing.xs) {
                         ForEach(rows, id: \.label) { row in
                             GridRow {
                                 Text(row.label)

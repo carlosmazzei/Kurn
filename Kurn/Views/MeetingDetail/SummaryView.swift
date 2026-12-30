@@ -22,7 +22,7 @@ struct SummaryView: View {
                 sectionBlock(section)
             }
 
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Spacing.label) {
                 Image(systemName: "sparkles")
                     .accessibilityHidden(true)
                 Text(
@@ -70,7 +70,7 @@ struct SummaryView: View {
     private func photoReferenceChips(_ timestamps: [TimeInterval]) -> some View {
         if !timestamps.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.s) {
                     ForEach(timestamps, id: \.self) { time in
                         TimestampChip(time: time, systemImage: "camera.fill") { onShowPhoto?(time) }
                         .disabled(onShowPhoto == nil)

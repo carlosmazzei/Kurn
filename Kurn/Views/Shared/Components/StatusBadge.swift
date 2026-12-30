@@ -16,7 +16,7 @@ struct StatusBadge: View {
 
     var body: some View {
         if let label {
-            HStack(spacing: 4) {
+            HStack(spacing: Theme.Spacing.xs) {
                 if differentiateWithoutColor {
                     Image(systemName: symbolName)
                         .font(Theme.caption2Emphasized)
@@ -30,8 +30,7 @@ struct StatusBadge: View {
                 Text(label)
                     .font(Theme.caption2Emphasized)
             }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 3)
+            .padding(KurnChipSize.tag.insets)
             .background(Theme.wash(color), in: Capsule())
             .overlay {
                 if contrast == .increased {

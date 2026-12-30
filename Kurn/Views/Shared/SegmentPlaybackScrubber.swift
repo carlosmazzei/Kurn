@@ -38,22 +38,14 @@ struct SegmentPlaybackScrubber: View {
     private var rateLabel: String { PlaybackScrubberLayout.rateLabel(playbackRate) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
             HStack {
                 Text(boundedCurrentTime.clockDisplay)
-                Spacer(minLength: 8)
+                Spacer(minLength: Theme.Spacing.s)
                 Text("-\(remainingTime.clockDisplay)")
                 if let onClose {
-                    Button(action: onClose) {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(Theme.title3)
-                            .foregroundStyle(Theme.textTertiary)
-                            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(NSLocalizedString("detail.close_player", comment: "Close player"))
-                    .accessibilityIdentifier("detail.player.close")
+                    DismissButton(label: NSLocalizedString("detail.close_player", comment: "Close player"), action: onClose)
+                        .accessibilityIdentifier("detail.player.close")
                 }
             }
             .font(Theme.footnote)
@@ -78,7 +70,7 @@ struct SegmentPlaybackScrubber: View {
             .accessibilityIdentifier(positionIdentifier)
 
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     rateChip
                     skipButton(interval: -AudioPlayerService.skipInterval,
                                icon: "gobackward.15",
@@ -89,8 +81,8 @@ struct SegmentPlaybackScrubber: View {
                                label: NSLocalizedString("detail.skip_forward", comment: "Skip forward 15 seconds"))
                     if onToggleEnhancement != nil { voiceChip }
                 }
-                VStack(spacing: 8) {
-                    HStack(spacing: 12) {
+                VStack(spacing: Theme.Spacing.s) {
+                    HStack(spacing: Theme.Spacing.m) {
                         skipButton(interval: -AudioPlayerService.skipInterval,
                                    icon: "gobackward.15",
                                    label: NSLocalizedString("detail.skip_backward", comment: "Skip back 15 seconds"))
@@ -99,7 +91,7 @@ struct SegmentPlaybackScrubber: View {
                                    icon: "goforward.15",
                                    label: NSLocalizedString("detail.skip_forward", comment: "Skip forward 15 seconds"))
                     }
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.Spacing.m) {
                         rateChip
                         if onToggleEnhancement != nil { voiceChip }
                     }
@@ -137,8 +129,7 @@ struct SegmentPlaybackScrubber: View {
                 .accessibilityHidden(true)
                 .font(Theme.bodyEmphasized)
                 .foregroundStyle(Theme.ink)
-                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                .contentShape(Rectangle())
+                .kurnTouchTarget()
         }
         .buttonStyle(.plain)
         .disabled(playableDuration <= 0)
@@ -170,7 +161,7 @@ struct SegmentPlaybackScrubber: View {
     /// while it is on.
     private var voiceChip: some View {
         Button { onToggleEnhancement?() } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: Theme.Spacing.label) {
                 if isEnhancing {
                     ProgressView()
                         .progressViewStyle(.circular)

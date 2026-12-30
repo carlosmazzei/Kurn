@@ -94,7 +94,7 @@ struct KnowledgeGraphCanvas: View {
     /// Zoom out, zoom in and, once zoomed, centre on the selected node and show the whole graph: pinching has
     /// no equivalent for a switch or VoiceOver user, these buttons are it.
     private func controls(in size: CGSize) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Spacing.label) {
             if viewport.isZoomed {
                 control("fit", systemImage: "arrow.down.right.and.arrow.up.left", identifier: "knowledge.graph.fit") {
                     viewport = .fit
@@ -116,7 +116,7 @@ struct KnowledgeGraphCanvas: View {
                 }
             }
         }
-        .padding(8)
+        .padding(Theme.Spacing.s)
     }
 
     private func control(_ key: String, systemImage: String, identifier: String, action: @escaping () -> Void) -> some View {

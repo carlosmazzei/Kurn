@@ -22,9 +22,9 @@ struct ChatModelChip: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             Button { showingChoice = true } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: Theme.Spacing.xs) {
                     Text(label)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -56,7 +56,7 @@ struct ChatContextGaugeView: View {
     let gauge: ChatContextGauge
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             ZStack {
                 Circle().stroke(Theme.separator, lineWidth: 2)
                 Circle()

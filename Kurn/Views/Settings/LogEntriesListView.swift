@@ -25,7 +25,7 @@ struct LogEntriesListView: View {
                     .foregroundStyle(Theme.textSecondary)
             } else {
                 ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                         HStack {
                             Text(entry.category)
                                 .font(Theme.captionEmphasized)
@@ -42,7 +42,7 @@ struct LogEntriesListView: View {
                             .font(Theme.footnote)
                             .foregroundStyle(Theme.textPrimary)
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, Theme.Spacing.xxs)
                 }
             }
         }

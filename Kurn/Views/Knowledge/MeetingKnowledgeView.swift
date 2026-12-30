@@ -30,7 +30,7 @@ struct MeetingKnowledgeView<Header: View>: View {
     var body: some View {
         ScrollView {
             header()
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                 if case let .loaded(read) = shownState, !read.contributions.isEmpty {
                     headerRow(read)
                     knowledgeProgressRow(hasFacts: true)
@@ -55,7 +55,7 @@ struct MeetingKnowledgeView<Header: View>: View {
                 }
             }
             // The same insets as the Transcript and Summary tabs.
-            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.l).padding(.bottom, Theme.Spacing.xxl)
         }
         .accessibilityIdentifier("knowledge.content")
         .onChange(of: state, initial: true) { _, new in
@@ -109,11 +109,11 @@ struct MeetingKnowledgeView<Header: View>: View {
             let title = progress.phase.displayName.trimmingCharacters(in: CharacterSet(charactersIn: "…."))
             Group {
                 if hasFacts {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                         HStack(alignment: .center) {
                             Text(NSLocalizedString("knowledge.update.title", comment: "Updating knowledge"))
                                 .font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
-                            Spacer(minLength: 8)
+                            Spacer(minLength: Theme.Spacing.s)
                             stopUpdateButton
                         }
                         TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -123,13 +123,13 @@ struct MeetingKnowledgeView<Header: View>: View {
                         }
                         ProgressView(value: progress.fraction).tint(Theme.ink)
                     }
-                    .padding(.leading, 16).padding(.trailing, 4).padding(.bottom, 16).padding(.top, 4)
+                    .padding(.leading, Theme.Spacing.l).padding(.trailing, Theme.Spacing.xs).padding(.bottom, Theme.Spacing.l).padding(.top, Theme.Spacing.xs)
                     .background(Theme.surface, in: Theme.Corner.card)
                 } else {
                     ContentUnavailableView {
                         Label(title, systemImage: "sparkles")
                     } description: {
-                        VStack(spacing: 10) {
+                        VStack(spacing: Theme.Spacing.group) {
                             ProgressView(value: progress.fraction).tint(Theme.ink).frame(width: 200)
                             Text("\(percent)%").font(Theme.footnote).monospacedDigit().foregroundStyle(Theme.textSecondary)
                             TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -141,7 +141,7 @@ struct MeetingKnowledgeView<Header: View>: View {
                     } actions: {
                         stopUpdateButton
                     }
-                    .padding(.top, 24)
+                    .padding(.top, Theme.Spacing.xxl)
                 }
             }
             .accessibilityElement(children: .contain)
@@ -239,12 +239,12 @@ struct MeetingKnowledgeView<Header: View>: View {
     }
 
     private func factsSections(_ read: MeetingKnowledgeRead) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
             SectionLabel(NSLocalizedString("detail.knowledge.facts_title", comment: "Knowledge from this meeting"))
             ForEach(factGroups(read), id: \.0) { kind, entries in
                 Text(NSLocalizedString("knowledge.browser.section." + kind.rawValue, comment: "Fact section"))
                     .font(Theme.footnoteEmphasized).foregroundStyle(Theme.textSecondary)
-                    .padding(.top, 8)
+                    .padding(.top, Theme.Spacing.s)
                     .accessibilityAddTraits(.isHeader)
                 VStack(spacing: 0) {
                     ForEach(Array(entries.enumerated()), id: \.element.fact.id) { index, entry in
@@ -260,10 +260,10 @@ struct MeetingKnowledgeView<Header: View>: View {
     /// The entity pages this meeting touched — one compact chip row, each chip
     /// opens the page in the Knowledge reader sheet.
     private func pagesChips(_ read: MeetingKnowledgeRead) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
             SectionLabel(NSLocalizedString("knowledge.browser.pages", comment: "Pages"))
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.s) {
                     ForEach(read.contributions) { contribution in
                         Button { selectedEntityID = contribution.id } label: {
                             ActionChipLabel(title: contribution.name, systemImage: "book")
@@ -305,7 +305,7 @@ struct MeetingKnowledgeView<Header: View>: View {
         case .idle, .loading:
             ProgressView(NSLocalizedString("detail.knowledge.loading", comment: "Loading contributions"))
                 .font(Theme.footnote).foregroundStyle(Theme.textSecondary)
-                .frame(maxWidth: .infinity).padding(.top, 24)
+                .frame(maxWidth: .infinity).padding(.top, Theme.Spacing.xxl)
         case .unavailable:
             ContentUnavailableView(NSLocalizedString("detail.knowledge.unavailable", comment: "Knowledge unavailable"), systemImage: "lock.doc",
                 description: Text(NSLocalizedString("detail.knowledge.unavailable_detail", comment: "Access or source data changed")))
@@ -394,7 +394,7 @@ private struct MeetingFactRow: View {
     let onSeek: (UUID, TimeInterval) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
             Button(action: onOpen) {
                 Text(verbatim: MeetingKnowledgeClaimPresentation.sentence(entry))
                     .font(Theme.body).foregroundStyle(Theme.textPrimary)
@@ -408,7 +408,7 @@ private struct MeetingFactRow: View {
                     .font(Theme.caption2Emphasized).foregroundStyle(Theme.textSecondary)
             }
             if let evidence = entry.fact.source.evidence.first {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
                     Text(verbatim: evidence.quote)
                         .font(Theme.footnote).italic().foregroundStyle(Theme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -427,7 +427,7 @@ private struct MeetingFactRow: View {
                 }
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 12)
+        .padding(.horizontal, Theme.Spacing.row).padding(.vertical, Theme.Spacing.m)
     }
 }
 
@@ -440,8 +440,8 @@ private struct KnowledgeUpdateProblemRow: View {
     let blocked: Bool
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .center, spacing: Theme.Spacing.m) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(title).font(Theme.subheadlineEmphasized).foregroundStyle(Theme.textPrimary)
                 Text(reason).font(Theme.footnote).foregroundStyle(blocked ? Theme.textSecondary : Theme.destructive)
                     .fixedSize(horizontal: false, vertical: true)
@@ -451,7 +451,7 @@ private struct KnowledgeUpdateProblemRow: View {
                 Button(action: action) {
                     Image(systemName: opensSettings ? "gearshape" : "arrow.clockwise")
                         .font(Theme.bodyEmphasized).foregroundStyle(Theme.ink)
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget).contentShape(Rectangle())
+                        .kurnTouchTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(opensSettings ? NSLocalizedString("settings.title", comment: "Settings")

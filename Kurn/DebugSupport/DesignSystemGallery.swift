@@ -8,11 +8,14 @@
 //
 
 #if DEBUG
+import KurnCore
 import SwiftUI
 
 struct DesignSystemGallery: View {
     @State private var filter = 0
     @State private var showsHalfSheet = false
+    @State private var showsDialog = false
+    @State private var outcome: OperationOutcome?
 
     var body: some View {
         NavigationStack {
@@ -29,6 +32,17 @@ struct DesignSystemGallery: View {
             }
             .kurnPageBackground()
         }
+        .kurnDialog(
+            isPresented: $showsDialog,
+            iconSystemName: "trash.circle.fill",
+            iconTint: Theme.destructive,
+            title: "A question",
+            message: "What is lost if the answer is yes.",
+            primaryTitle: "Delete",
+            primaryRole: .destructive,
+            primaryAction: {},
+            secondaryTitle: "Cancel"
+        )
     }
 
     @ViewBuilder
@@ -42,6 +56,7 @@ struct DesignSystemGallery: View {
         FlowLayout(horizontalSpacing: Theme.Spacing.s, verticalSpacing: Theme.Spacing.xs) {
             ActionChip(title: "Action", systemImage: "sparkles") {}
             ActionChip(title: "Choice", systemImage: "list.bullet", opensMenu: true) {}
+            Menu { Button("One") {} } label: { ActionChipLabel(title: "Menu", opensMenu: true) }
             TimestampChip(time: 754, systemImage: "clock") {}
             Text(verbatim: "Metadata").font(Theme.footnote).kurnChip(.compact, isOutlined: true)
             Text(verbatim: "Tag").font(Theme.caption2Emphasized).kurnChip(.tag)
@@ -62,6 +77,15 @@ struct DesignSystemGallery: View {
         NoticeBanner(message: "Something to know about the content below.") {
             Button("Settle it") {}.inkSecondary()
         }
+        OperationFeedbackBanner(outcome: outcome) { outcome = nil }
+        Text(verbatim: "Floats over a page")
+            .font(Theme.subheadline)
+            .padding(Theme.Spacing.m)
+            .kurnFloatingSurface(Theme.Corner.card)
+        Text(verbatim: "Composer")
+            .font(Theme.subheadline)
+            .padding(Theme.Spacing.l)
+            .kurnComposerSurface()
     }
 
     @ViewBuilder
@@ -80,6 +104,7 @@ struct DesignSystemGallery: View {
                 Text(verbatim: "Reports a state").font(Theme.subheadline)
                 Spacer()
                 SelectionCheckmark()
+                DisclosureChevron()
             }
             .padding(.horizontal, Theme.Spacing.row)
             .padding(.vertical, Theme.Spacing.m)
@@ -93,14 +118,45 @@ struct DesignSystemGallery: View {
             }
             .padding(.horizontal, Theme.Spacing.row)
             .padding(.vertical, Theme.Spacing.m)
+            RowSeparator(inset: .text)
+            HStack(spacing: Theme.Spacing.m) {
+                ColorDot(color: Theme.success)
+                SettingsRowLabel(title: "Setting", detail: "What it changes, under its name.")
+                Spacer()
+                DismissButton(label: "Remove") {}
+                DisclosureButton(label: "Open") {}
+            }
+            .padding(.horizontal, Theme.Spacing.row)
+            .padding(.vertical, Theme.Spacing.m)
         }
         .kurnGroup()
+        List {
+            Text(verbatim: "Swipeable card rows").cardSectionHeader()
+            ForEach(0..<2, id: \.self) { index in
+                Text(verbatim: "Row \(index + 1)").swipeableCardRow(position: .init(index: index, count: 2))
+            }
+            Text(verbatim: "What the group is for.").cardSectionFooter()
+            Text(verbatim: "Free content").clearListRow()
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .frame(height: 260)
     }
 
     @ViewBuilder
     private var reading: some View {
         SectionLabel("Reading")
         MarkdownText(Self.markdownSample).kurnReadingColumn()
+        HStack(alignment: .top, spacing: Theme.Spacing.s) {
+            BulletDot()
+            Text(verbatim: "A point outside Markdown").font(Theme.body)
+        }
+        HStack(spacing: Theme.Spacing.s) {
+            QuoteBar()
+            ThinkingRow(startedAt: .now)
+            StreamingCursor()
+        }
+        .fixedSize(horizontal: false, vertical: true)
         MarkdownText(Self.markdownSample)
             .environment(\.markdownStyle, .compact)
             .kurnCard()
@@ -121,6 +177,22 @@ struct DesignSystemGallery: View {
             Button("Primary") {}.inkProminent()
             Button("Secondary") {}.inkSecondary()
             GenerationCancelButton {}
+        }
+        HStack(spacing: Theme.Spacing.m) {
+            Button("Record") {}.recordProminent()
+            CopyButton(label: "Copy", didCopy: false) {}
+            Button {} label: {
+                Image(systemName: "pause.fill").foregroundStyle(Theme.ink).kurnRoundControl(diameter: 36)
+            }
+            .accessibilityLabel(Text(verbatim: "Pause"))
+            Button {} label: {
+                Image(systemName: "arrow.clockwise").foregroundStyle(Theme.ink).kurnTouchTarget()
+            }
+            .accessibilityLabel(Text(verbatim: "Retry"))
+        }
+        HStack(spacing: Theme.Spacing.m) {
+            Button("Dialog") { showsDialog = true }.inkSecondary()
+            Button("Outcome") { outcome = OperationOutcome(operation: "gallery", state: .succeeded) }.inkSecondary()
         }
         Button("Half sheet") { showsHalfSheet = true }
             .inkSecondary()

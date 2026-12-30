@@ -15,7 +15,7 @@ extension MeetingDetailView {
     var detailHeader: some View {
         VStack(spacing: 0) {
             MeetingDetailHeader(meeting: meeting, expanded: true, duration: totalDuration)
-            sectionPicker.padding(.horizontal, Theme.Spacing.screen).padding(.bottom, 12)
+            sectionPicker.padding(.horizontal, Theme.Spacing.screen).padding(.bottom, Theme.Spacing.m)
         }
     }
 
@@ -44,7 +44,7 @@ struct MeetingDetailHeader: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: expanded ? 6 : 0) {
+        VStack(alignment: .leading, spacing: expanded ? Theme.Spacing.label : 0) {
             // The user asked for a one-line title like the prototype; AX
             // text sizes get a second line so the label stays readable, and
             // VoiceOver still gets the full title via accessibilityLabel.
@@ -70,8 +70,8 @@ struct MeetingDetailHeader: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Theme.Spacing.screen)
-        .padding(.top, expanded ? 12 : 4)
-        .padding(.bottom, expanded ? 14 : 10)
+        .padding(.top, expanded ? Theme.Spacing.m : Theme.Spacing.xs)
+        .padding(.bottom, expanded ? Theme.Spacing.row : Theme.Spacing.group)
         .kurnAnimation(Theme.Motion.quick, value: expanded)
     }
 
@@ -92,7 +92,7 @@ struct MeetingDetailHeader: View {
     private var chips: some View {
         let namedSpeakers = meeting.orderedSpeakers.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty }
         if !namedSpeakers.isEmpty || meeting.folder != nil || !meeting.tags.isEmpty {
-            FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+            FlowLayout(horizontalSpacing: Theme.Spacing.s, verticalSpacing: Theme.Spacing.s) {
                 ForEach(namedSpeakers) { speaker in
                     SpeakerChip(speaker: speaker)
                 }
@@ -107,7 +107,7 @@ struct MeetingDetailHeader: View {
                 }
                 ForEach(meeting.orderedTags) { tag in
                     outlinedChip {
-                        Circle().fill(Color(hex: tag.colorHex)).frame(width: 6, height: 6)
+                        ColorDot(color: Color(hex: tag.colorHex), size: .inline)
                     } label: {
                         Text(tag.name)
                     }
@@ -120,7 +120,7 @@ struct MeetingDetailHeader: View {
         @ViewBuilder icon: () -> Icon,
         @ViewBuilder label: () -> Label
     ) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Spacing.label) {
             icon()
             label()
         }
@@ -136,7 +136,7 @@ private struct SpeakerChip: View {
     let speaker: Speaker
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Spacing.label) {
             SpeakerAvatar(name: speaker.displayName, colorHex: speaker.color)
             Text(speaker.displayName)
         }

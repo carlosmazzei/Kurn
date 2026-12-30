@@ -239,14 +239,14 @@ extension HealthRecoveryView {
         if !recentFailures.isEmpty {
             Section {
                 ForEach(Array(recentFailures.enumerated()), id: \.offset) { _, event in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                         Text(event.logLine)
                             .font(Theme.footnoteMonospaced)
                         Text(event.recordedAt.meetingDisplay)
                             .font(Theme.caption2)
                             .foregroundStyle(Theme.textSecondary)
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, Theme.Spacing.xxs)
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("health.recent_failure")
                 }
@@ -267,11 +267,11 @@ extension HealthRecoveryView {
     }
 
     func rowLabel(title: String, subtitle: String, systemImage: String, tint: Color) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(alignment: .top, spacing: Theme.Spacing.s) {
             Image(systemName: systemImage)
                 .foregroundStyle(tint)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(title)
                 Text(subtitle)
                     .font(Theme.caption)

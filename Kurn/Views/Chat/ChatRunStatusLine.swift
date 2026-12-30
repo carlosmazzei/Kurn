@@ -29,7 +29,7 @@ struct ChatRunStatusLine: View {
                                                           documentTitles: documentTitles, localize: localize)
             ?? status.phase.statusText(retryDelaySeconds: status.retryDelaySeconds)
         let tokens = status.outputTokens.flatMap { ChatActivityPresentation.tokenText($0, localize: localize) }
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Spacing.label) {
             Image(systemName: "sparkle")
                 .font(Theme.caption)
                 .foregroundStyle(Theme.textSecondary)

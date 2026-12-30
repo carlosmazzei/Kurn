@@ -53,7 +53,7 @@ struct FolderFormView: View {
         NavigationStack {
             Form {
                 Section(NSLocalizedString("folder.name_section", comment: "Name")) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.Spacing.m) {
                         Image(systemName: iconName)
                             .frame(width: 32, height: 32)
                             .background(Theme.wash(Color(hex: colorHex)), in: Circle())
@@ -99,8 +99,8 @@ struct FolderFormView: View {
     // MARK: - Subviews
 
     private var iconGrid: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 6)
-        return LazyVGrid(columns: columns, spacing: 8) {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.s), count: 6)
+        return LazyVGrid(columns: columns, spacing: Theme.Spacing.s) {
             ForEach(FolderIconCatalog.icons, id: \.self) { symbol in
                 Button { iconName = symbol } label: {
                     Image(systemName: symbol)
@@ -111,20 +111,19 @@ struct FolderFormView: View {
                             iconName == symbol ? Theme.fill : .clear,
                             in: Theme.Corner.small
                         )
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                        .contentShape(Rectangle())
+                        .kurnTouchTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(FolderIconCatalog.accessibleName(for: symbol))
                 .accessibilityAddTraits(iconName == symbol ? .isSelected : [])
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Theme.Spacing.xs)
     }
 
     private var colorRow: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 6)
-        return LazyVGrid(columns: columns, spacing: 10) {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: Theme.Spacing.group), count: 6)
+        return LazyVGrid(columns: columns, spacing: Theme.Spacing.group) {
             ForEach(FolderColorPalette.colors, id: \.self) { hex in
                 Button { colorHex = hex } label: {
                     ColorSwatch(hex: hex, isSelected: colorHex == hex)
@@ -134,7 +133,7 @@ struct FolderFormView: View {
                 .accessibilityAddTraits(colorHex == hex ? .isSelected : [])
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Theme.Spacing.xs)
     }
 
     // MARK: - Lifecycle

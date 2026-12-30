@@ -114,18 +114,44 @@ struct SelectionCircle: View {
 struct SpeakerAvatar: View {
     let name: String
     let colorHex: String
-    @ScaledMetric(relativeTo: .caption2) private var side = Theme.Metrics.avatar
+    /// The person a sheet is about, rather than one beside a line of text.
+    var isProminent = false
+    @ScaledMetric(relativeTo: .caption2) private var smallSide = Theme.Metrics.avatar
 
     var body: some View {
         let color = Color(hex: colorHex)
+        let side = isProminent ? smallSide * 2 : smallSide
         Text(String(name.prefix(1)).uppercased())
-            .font(Theme.caption2Emphasized)
+            .font(isProminent ? Theme.title3 : Theme.caption2Emphasized)
             .foregroundStyle(Theme.textPrimary)
             .frame(width: side, height: side)
             .background(Theme.wash(color), in: Circle())
             .overlay(Circle().strokeBorder(color, lineWidth: 1.5))
             .accessibilityHidden(true)
             .accessibilityIgnoresInvertColors(true)
+    }
+}
+
+/// The dot that shows a tag's or a series' colour beside its name. The name
+/// carries the meaning, so the dot is decoration to assistive technologies.
+struct ColorDot: View {
+    enum Size: CGFloat {
+        /// Beside a word in a line, a chip or a legend.
+        case inline = 6
+        /// Leading a list row.
+        case row = 10
+    }
+
+    let color: Color
+    var size: Size = .row
+
+    var body: some View {
+        Circle()
+            .fill(color)
+            .frame(width: size.rawValue, height: size.rawValue)
+        // No accessibility modifier, not even `accessibilityHidden`: a bare shape
+        // is no element at all, and any of them makes it one without a
+        // description, which the accessibility audit reports.
     }
 }
 
@@ -140,12 +166,11 @@ struct ColorSwatch: View {
             .frame(width: 34, height: 34)
             .overlay {
                 if isSelected {
-                    Circle().stroke(Theme.surface, lineWidth: 3).padding(2)
+                    Circle().stroke(Theme.surface, lineWidth: 3).padding(Theme.Spacing.xxs)
                     Circle().stroke(Color(hex: hex), lineWidth: 2)
                 }
             }
-            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-            .contentShape(Rectangle())
+            .kurnTouchTarget()
             .accessibilityIgnoresInvertColors(true)
     }
 }
@@ -210,7 +235,7 @@ struct SettingsRowLabel: View {
     let detail: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
             Text(title)
             Text(detail)
                 .font(Theme.footnote)

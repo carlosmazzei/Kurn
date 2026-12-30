@@ -60,8 +60,8 @@ struct AutoTagConfirmView: View {
                                 Button {
                                     toggleNewTag(name)
                                 } label: {
-                                    HStack(spacing: 12) {
-                                        selectionIndicator(selectedNewTagNames.contains(name))
+                                    HStack(spacing: Theme.Spacing.m) {
+                                        SelectionCircle(isSelected: selectedNewTagNames.contains(name))
                                         Image(systemName: "sparkles")
                                             .foregroundStyle(Theme.textSecondary)
                                             .accessibilityHidden(true)
@@ -121,11 +121,9 @@ struct AutoTagConfirmView: View {
                 selectedTagIDs.insert(tag.id)
             }
         } label: {
-            HStack(spacing: 12) {
-                selectionIndicator(selectedTagIDs.contains(tag.id))
-                Circle()
-                    .fill(Color(hex: tag.colorHex))
-                    .frame(width: 10, height: 10)
+            HStack(spacing: Theme.Spacing.m) {
+                SelectionCircle(isSelected: selectedTagIDs.contains(tag.id))
+                ColorDot(color: Color(hex: tag.colorHex))
                 Text(tag.name)
                     .foregroundStyle(Theme.textPrimary)
                 Spacer()
@@ -147,9 +145,5 @@ struct AutoTagConfirmView: View {
         } else {
             selectedNewTagNames.insert(name)
         }
-    }
-
-    private func selectionIndicator(_ selected: Bool) -> some View {
-        SelectionCircle(isSelected: selected)
     }
 }

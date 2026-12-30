@@ -15,7 +15,7 @@ import UniformTypeIdentifiers
 extension MeetingDetailView {
     var importAudioRow: some View {
         Button { audioImport.requestImport() } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.s) {
                 if audioImport.isImporting {
                     ProgressView()
                         .controlSize(.small)

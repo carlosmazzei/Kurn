@@ -17,11 +17,9 @@ struct WatchRecorderView: View {
     /// app comes to the foreground.
     @State private var startQueued = false
 
-    private static let buttonGrey = Color(red: 0x2c / 255, green: 0x2c / 255, blue: 0x2e / 255)
-
     var body: some View {
         ScrollView {
-            VStack(spacing: 12) {
+            VStack(spacing: Theme.Spacing.m) {
                 switch connectivity.state {
                 case .idle:
                     idleView
@@ -47,13 +45,13 @@ struct WatchRecorderView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 8)
+            .padding(.horizontal, Theme.Spacing.label)
+            .padding(.vertical, Theme.Spacing.s)
         }
     }
 
     private var idleView: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Theme.Spacing.s) {
             // The phone owns capture; this button only asks it to start —
             // a red disc inside a dark circle, like the recorder's Stop.
             Button {
@@ -61,10 +59,10 @@ struct WatchRecorderView: View {
             } label: {
                 ZStack {
                     Circle()
-                        .fill(Self.buttonGrey)
+                        .fill(Theme.Stage.fill)
                         .frame(width: 84, height: 84)
                     Circle()
-                        .fill(.red)
+                        .fill(Theme.Stage.record)
                         .frame(width: 34, height: 34)
                 }
             }
@@ -77,20 +75,20 @@ struct WatchRecorderView: View {
             }
 
             Text("watch.start.subtitle")
-                .font(.footnote)
+                .font(Theme.footnote)
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.Stage.secondary)
 
             if startQueued {
                 Text("watch.start.queued")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(Theme.caption2)
+                    .foregroundStyle(Theme.Stage.secondary)
             }
 
             if connectivity.lastCommandFailed {
                 Text("watch.unreachable")
-                    .font(.caption2)
-                    .foregroundStyle(.red)
+                    .font(Theme.caption2)
+                    .foregroundStyle(Theme.Stage.record)
             }
         }
     }
@@ -122,32 +120,29 @@ struct WatchRecorderView: View {
         accumulatedElapsed: TimeInterval,
         highlightCount: Int
     ) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Theme.Spacing.s) {
             Text("\(Text(isPaused ? "watch.state.paused" : "watch.state.recording")) · \(title)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(Theme.caption)
+                .foregroundStyle(Theme.Stage.secondary)
                 .lineLimit(1)
 
             timerText()
-                .font(.title2)
-                .monospacedDigit()
+                .font(Theme.timer)
                 .accessibilityAddTraits(isPaused ? [] : .updatesFrequently)
 
             if highlightCount > 0 {
                 Label("\(highlightCount)", systemImage: "bookmark.fill")
-                    .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .font(Theme.caption2)
+                    .foregroundStyle(Theme.Stage.warning)
                     .accessibilityLabel(Self.highlightCountLabel(highlightCount))
             }
 
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.s) {
                 Button {
                     Task { await connectivity.send(isPaused ? .resume : .pause) }
                 } label: {
                     Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                        .frame(minWidth: 44, maxWidth: 52, minHeight: 44, maxHeight: 52)
-                        .aspectRatio(1, contentMode: .fit)
-                        .background(Self.buttonGrey, in: Circle())
+                        .watchRoundControl()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(isPaused ? "watch.resume" : "watch.pause"))
@@ -156,10 +151,7 @@ struct WatchRecorderView: View {
                     Task { await connectivity.send(.stop) }
                 } label: {
                     Image(systemName: "stop.fill")
-                        .foregroundStyle(.white)
-                        .frame(minWidth: 44, maxWidth: 52, minHeight: 44, maxHeight: 52)
-                        .aspectRatio(1, contentMode: .fit)
-                        .background(.red, in: Circle())
+                        .watchRoundControl(fill: Theme.Stage.record)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("watch.stop"))
@@ -168,9 +160,7 @@ struct WatchRecorderView: View {
                     Task { await connectivity.send(.highlight) }
                 } label: {
                     Image(systemName: "bookmark.fill")
-                        .frame(minWidth: 44, maxWidth: 52, minHeight: 44, maxHeight: 52)
-                        .aspectRatio(1, contentMode: .fit)
-                        .background(Self.buttonGrey, in: Circle())
+                        .watchRoundControl()
                         .opacity(isPaused ? 0.35 : 1)
                 }
                 .buttonStyle(.plain)
@@ -180,8 +170,8 @@ struct WatchRecorderView: View {
 
             if connectivity.lastCommandFailed {
                 Text("watch.unreachable")
-                    .font(.caption2)
-                    .foregroundStyle(.red)
+                    .font(Theme.caption2)
+                    .foregroundStyle(Theme.Stage.record)
             }
         }
     }
@@ -191,6 +181,20 @@ struct WatchRecorderView: View {
             ? NSLocalizedString("watch.highlights.one", comment: "One highlight")
             : NSLocalizedString("watch.highlights.other", comment: "Multiple highlights")
         return String(format: format, count)
+    }
+}
+
+private extension View {
+    /// The round button of the recording controls: a full target that grows a
+    /// little on the larger watches.
+    func watchRoundControl(fill: Color = Theme.Stage.fill) -> some View {
+        foregroundStyle(Theme.Stage.primary)
+            .frame(
+                minWidth: Theme.Metrics.touchTarget, maxWidth: 52,
+                minHeight: Theme.Metrics.touchTarget, maxHeight: 52
+            )
+            .aspectRatio(1, contentMode: .fit)
+            .background(fill, in: Circle())
     }
 }
 

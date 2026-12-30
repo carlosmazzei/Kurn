@@ -26,7 +26,7 @@ extension MeetingsListView {
         let card = MeetingCard(meeting: meeting, showsDate: showsDate)
         if listSelection.isActive {
             let isSelected = listSelection.isSelected(meeting.id)
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Spacing.m) {
                 SelectionCircle(isSelected: isSelected)
                 card
             }

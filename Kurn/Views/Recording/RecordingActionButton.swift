@@ -27,8 +27,7 @@ struct RecordingActionButton: View {
 
     var body: some View {
         Button(action: startRecording) { Label(title, systemImage: symbol) }
-            .tint(Theme.record)
-            .buttonStyle(.glassProminent)
+            .recordProminent()
             .accessibilityLabel(title)
             .accessibilityHint(session.isActive
                 ? NSLocalizedString("recorder.mini.hint", comment: "Opens the full recorder") : "")

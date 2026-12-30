@@ -24,8 +24,8 @@ struct ReadAloudControl: View {
 
     var body: some View {
         let phase = controller.phase(for: item.id)
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            HStack(spacing: Theme.Spacing.m) {
                 toggleButton(phase)
                 if phase != .idle {
                     transportButtons
@@ -74,7 +74,7 @@ struct ReadAloudControl: View {
     }
 
     private func toggleLabel(_ phase: ReadAloudController.Phase, spinnerTint: Color) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Spacing.label) {
             // Fixed-size slot: a ProgressView's intrinsic size can measure
             // differently from the static icon it replaces on its first
             // layout pass, which is what let the button's width fluctuate
@@ -96,23 +96,20 @@ struct ReadAloudControl: View {
     }
 
     private var transportButtons: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             Button { controller.skip(by: -1) } label: {
                 Image(systemName: "backward.end.fill")
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .accessibilityLabel(NSLocalizedString("read_aloud.previous", comment: "Previous paragraph"))
             Button { controller.skip(by: 1) } label: {
                 Image(systemName: "forward.end.fill")
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .accessibilityLabel(NSLocalizedString("read_aloud.next", comment: "Next paragraph"))
             Button { controller.stop() } label: {
                 Image(systemName: "stop.fill")
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .accessibilityLabel(NSLocalizedString("read_aloud.stop", comment: "Stop reading"))
             .accessibilityIdentifier("readAloud.stop")
@@ -122,7 +119,7 @@ struct ReadAloudControl: View {
     }
 
     private func errorRow(_ error: AppError) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(Theme.warning)
                 .accessibilityHidden(true)
@@ -130,12 +127,7 @@ struct ReadAloudControl: View {
                 .font(Theme.caption)
                 .foregroundStyle(Theme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button { controller.clearError() } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Theme.textTertiary)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(NSLocalizedString("read_aloud.dismiss_error", comment: "Dismiss read-aloud error"))
+            DismissButton(label: NSLocalizedString("read_aloud.dismiss_error", comment: "Dismiss read-aloud error")) { controller.clearError() }
         }
     }
 

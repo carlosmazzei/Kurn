@@ -68,7 +68,7 @@ private struct StartRecordingWidgetView: View {
             if family.isAccessory {
                 AccessoryWidgetBackground()
             } else {
-                Color.kurnActivityBackground
+                Theme.Stage.backdrop
             }
         }
     }
@@ -78,24 +78,24 @@ private struct StartRecordingWidgetView: View {
         switch family {
         case .accessoryCircular:
             RecordGlyph()
-                .padding(10)
+                .padding(Theme.Spacing.group)
         case .accessoryRectangular:
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.s) {
                 RecordGlyph()
                     .frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("widget.startRecording.title")
-                        .font(.headline)
+                        .font(Theme.headline)
                         .widgetAccentable()
                     Text("widget.startRecording.subtitle")
-                        .font(.caption)
+                        .font(Theme.caption)
                         .lineLimit(2)
                 }
                 Spacer(minLength: 0)
             }
         case .systemMedium:
-            HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: Theme.Spacing.l) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                     KurnLogo(size: 28)
                     Spacer(minLength: 0)
                     titleStack
@@ -119,13 +119,13 @@ private struct StartRecordingWidgetView: View {
     }
 
     private var titleStack: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             Text("widget.startRecording.title")
-                .font(.headline)
-                .foregroundStyle(.white)
+                .font(Theme.headline)
+                .foregroundStyle(Theme.Stage.primary)
             Text("widget.startRecording.subtitle")
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.7))
+                .font(Theme.caption)
+                .foregroundStyle(Theme.Stage.secondary)
                 .lineLimit(2)
         }
         .minimumScaleFactor(0.8)
@@ -139,7 +139,7 @@ private struct StartRecordingWidgetView: View {
 private struct RecordButtonDisc: View {
     var useFixedColor = true
 
-    private var discColor: Color { useFixedColor ? .kurnAccent : .primary }
+    private var discColor: Color { useFixedColor ? Theme.Stage.record : Theme.Stage.primary }
 
     var body: some View {
         ZStack {
@@ -147,9 +147,10 @@ private struct RecordButtonDisc: View {
                 .fill(discColor.opacity(0.18))
             Circle()
                 .stroke(discColor, lineWidth: 3)
-                .padding(4)
+                .padding(Theme.Spacing.xs)
             Circle()
                 .fill(discColor)
+                // static-policy:allow design-spacing - proportion of the drawn disc
                 .padding(14)
         }
         .widgetAccentable()

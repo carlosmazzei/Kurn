@@ -32,7 +32,7 @@ struct KnowledgeCompareView: View {
             : KnowledgeComparePresentation.compareRecordings(entityID: page.entity.id, on: statedDay, knownBy: earlier,
                                                              and: later, pages: pages)
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.l) {
                 Picker(KnowledgeComparePresentation.copy("mode"), selection: $mode) {
                     ForEach(KnowledgeComparePresentation.Axis.allCases, id: \.self) { mode in
                         Text(KnowledgeComparePresentation.copy("mode." + mode.rawValue)).tag(mode)
@@ -40,7 +40,7 @@ struct KnowledgeCompareView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("knowledge.compare.mode")
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.group) {
                     if mode == .recordings {
                         DatePicker(KnowledgeComparePresentation.copy("stated_day"), selection: $statedDay, displayedComponents: .date)
                             .accessibilityIdentifier("knowledge.compare.stated_day")
@@ -59,7 +59,7 @@ struct KnowledgeCompareView: View {
                         .accessibilityIdentifier("knowledge.compare.basis")
                     }
                 }
-                .padding(.horizontal, 14).padding(.vertical, 8)
+                .padding(.horizontal, Theme.Spacing.row).padding(.vertical, Theme.Spacing.s)
                 .font(Theme.subheadline)
                 .kurnGroup()
                 Text(KnowledgeComparePresentation.copy(mode == .days ? "basis." + basis.rawValue + ".footer" : "mode.recordings.footer"))
@@ -70,16 +70,16 @@ struct KnowledgeCompareView: View {
                     if sections.isEmpty {
                         Text(KnowledgeComparePresentation.copy(mode == .days ? "empty" : "empty_recordings"))
                             .font(Theme.subheadline).foregroundStyle(Theme.textSecondary)
-                            .frame(maxWidth: .infinity).padding(.top, 16)
+                            .frame(maxWidth: .infinity).padding(.top, Theme.Spacing.l)
                             .accessibilityIdentifier("knowledge.compare.empty")
                     }
                     ForEach(sections, id: \.kind) { section in
-                        SectionLabel(section.title).padding(.top, 4)
+                        SectionLabel(section.title).padding(.top, Theme.Spacing.xs)
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(Array(section.rows.enumerated()), id: \.offset) { index, row in
                                 if index > 0 { RowSeparator(inset: .text) }
                                 KnowledgeChangeRow(row: row, identifier: "knowledge.compare.change")
-                                    .padding(.horizontal, 14).padding(.vertical, 10)
+                                    .padding(.horizontal, Theme.Spacing.row).padding(.vertical, Theme.Spacing.group)
                             }
                         }
                         .kurnGroup()
@@ -87,7 +87,7 @@ struct KnowledgeCompareView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
+            .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.l).padding(.bottom, Theme.Spacing.xxl)
         }
         .kurnPageBackground()
         .accessibilityIdentifier("knowledge.compare")

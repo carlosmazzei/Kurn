@@ -10,7 +10,7 @@ struct ChatQueuedInputView: View {
     let remove: (AgentInputQueue.Item) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
             ForEach(queued.steering + queued.followUp) { item in
                 row(item)
             }
@@ -20,9 +20,9 @@ struct ChatQueuedInputView: View {
     }
 
     private func row(_ item: AgentInputQueue.Item) -> some View {
-        HStack(alignment: .center, spacing: 8) {
+        HStack(alignment: .center, spacing: Theme.Spacing.s) {
             Button { edit(item) } label: {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(Self.label(for: item.kind))
                         .font(Theme.captionEmphasized)
                         .foregroundStyle(Theme.textSecondary)
@@ -39,17 +39,10 @@ struct ChatQueuedInputView: View {
             .accessibilityLabel("\(Self.label(for: item.kind)): \(item.text)")
             .accessibilityHint(NSLocalizedString("chat.queue.edit", comment: "Edit queued message"))
 
-            Button { remove(item) } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .foregroundStyle(Theme.textTertiary)
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(NSLocalizedString("chat.queue.remove", comment: "Remove queued message"))
+            DismissButton(label: NSLocalizedString("chat.queue.remove", comment: "Remove queued message")) { remove(item) }
         }
-        .padding(.leading, 12)
-        .padding(.vertical, 4)
+        .padding(.leading, Theme.Spacing.m)
+        .padding(.vertical, Theme.Spacing.xs)
         .background(Theme.fill, in: Theme.Corner.control)
     }
 

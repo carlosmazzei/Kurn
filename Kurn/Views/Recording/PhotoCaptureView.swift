@@ -64,7 +64,7 @@ struct PhotoCaptureView: View {
                     Spacer()
                 }
                 if controller.lensStops.count > 1 {
-                    lensRow.padding(.bottom, 16)
+                    lensRow.padding(.bottom, Theme.Spacing.l)
                 }
                 bottomBar
             }
@@ -94,12 +94,12 @@ struct PhotoCaptureView: View {
     // MARK: - Controls
 
     private var topBar: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Spacing.m) {
             if shotCount > 0 {
                 Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
                     .font(Theme.headline)
                     .foregroundStyle(Theme.Stage.primary)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, Theme.Spacing.l)
                     .frame(height: 40)
                     // static-policy:allow design-chip - a control over the camera image
                     .background(Theme.Stage.scrim, in: Capsule())
@@ -146,14 +146,14 @@ struct PhotoCaptureView: View {
                 lensButtonsRow(active: active)
             }
         }
-        .padding(4)
+        .padding(Theme.Spacing.xs)
         // static-policy:allow design-chip - a control over the camera image
         .background(Theme.Stage.scrimSoft, in: Capsule())
         .kurnAnimation(Theme.Motion.quick, value: controller.zoomFactor)
     }
 
     private func lensButtonsRow(active: PhotoLensStop?) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             ForEach(controller.lensStops, id: \.deviceFactor) { stop in
                 let isActive = stop == active
                 let label = isActive
@@ -167,8 +167,8 @@ struct PhotoCaptureView: View {
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
                         .foregroundStyle(isActive ? Theme.cameraAccent : Theme.Stage.primary)
-                        .padding(.horizontal, 8)
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
+                        .padding(.horizontal, Theme.Spacing.s)
+                        .kurnTouchTarget()
                         // static-policy:allow design-chip - a control over the camera image
                         .background(Theme.Stage.scrim, in: Capsule())
                         .contentShape(Capsule())
@@ -234,8 +234,7 @@ struct PhotoCaptureView: View {
             .background(Theme.Stage.scrim, in: Circle())
             .rotationEffect(.degrees(iconRotation))
             .kurnAnimation(Theme.Motion.quick, value: iconRotation)
-            .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-            .contentShape(Rectangle())
+            .kurnTouchTarget()
     }
 
     // MARK: - Capture
