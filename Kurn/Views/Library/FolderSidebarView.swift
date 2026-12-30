@@ -104,13 +104,13 @@ struct FolderSidebarView: View {
             }
             if !smartFolders.isEmpty {
                 Text(NSLocalizedString("smart_folder.title", comment: "Smart Folders"))
-                    .cardSectionHeader(topPadding: 16)
+                    .cardSectionHeader(topPadding: Theme.Spacing.l)
                 ForEach(Array(smartFolders.enumerated()), id: \.element.id) { index, smartFolder in
                     smartFolderRow(smartFolder)
                         .swipeableCardRow(position: .init(index: index, count: smartFolders.count))
                 }
             }
-            folderSection(folders: rootFolders, parent: nil, topPadding: 16)
+            folderSection(folders: rootFolders, parent: nil, topPadding: Theme.Spacing.l)
             if filter != nil, !tags.isEmpty {
                 tagsSection
             }
@@ -196,7 +196,7 @@ struct FolderSidebarView: View {
         .padding(.top, topPadding)
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20))
+        .listRowInsets(EdgeInsets(top: Theme.Spacing.s, leading: Theme.Spacing.screen, bottom: Theme.Spacing.xs, trailing: Theme.Spacing.screen))
         if folders.isEmpty {
             Text(NSLocalizedString("folder.empty", comment: "No folders yet"))
                 .font(Theme.footnote)
@@ -220,7 +220,7 @@ struct FolderSidebarView: View {
             selection = .bucket(bucket)
             dismiss()
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Spacing.m) {
                 Image(systemName: bucket.systemImage)
                     .frame(width: 26, alignment: .center)
                     .foregroundStyle(Theme.textSecondary)
@@ -249,7 +249,7 @@ struct FolderSidebarView: View {
             selection = .smartFolder(smartFolder.id)
             dismiss()
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Spacing.m) {
                 Image(systemName: smartFolder.iconName)
                     .frame(width: 26, alignment: .center)
                     .foregroundStyle(Theme.textSecondary)
@@ -296,7 +296,7 @@ struct FolderSidebarView: View {
                 selection = .folder(folder.persistentModelID)
                 dismiss()
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     Image(systemName: folder.iconName)
                         .frame(width: 26, alignment: .center)
                         .foregroundStyle(Color(hex: folder.colorHex))
@@ -316,16 +316,7 @@ struct FolderSidebarView: View {
             .buttonStyle(.plain)
             .accessibilityIdentifier("folders.row.\(folder.name)")
 
-            Button { path.append(folder) } label: {
-                Image(systemName: "chevron.right")
-                    .font(Theme.footnoteEmphasized)
-                    .foregroundStyle(Theme.textTertiary)
-                    .padding(.leading, 10)
-                    .padding(.vertical, 6)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(NSLocalizedString("folder.open_subfolders", comment: "Open subfolders"))
+            DisclosureButton(label: NSLocalizedString("folder.open_subfolders", comment: "Open subfolders")) { path.append(folder) }
         }
         .contextMenu {
             Button {
@@ -371,8 +362,8 @@ struct FolderSidebarView: View {
     /// single tag and dismisses the sheet.
     private var tagsSection: some View {
         Group {
-            Text(NSLocalizedString("tag.title", comment: "Tags")).cardSectionHeader(topPadding: 16)
-            FlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
+            Text(NSLocalizedString("tag.title", comment: "Tags")).cardSectionHeader(topPadding: Theme.Spacing.l)
+            FlowLayout(horizontalSpacing: Theme.Spacing.s, verticalSpacing: Theme.Spacing.s) {
                 ForEach(tags) { tag in
                     tagChip(tag)
                 }
@@ -387,10 +378,8 @@ struct FolderSidebarView: View {
             filter?.wrappedValue.tagIDs = [tag.id]
             dismiss()
         } label: {
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(Color(hex: tag.colorHex))
-                    .frame(width: 6, height: 6)
+            HStack(spacing: Theme.Spacing.label) {
+                ColorDot(color: Color(hex: tag.colorHex), size: .inline)
                 Text(tag.name)
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textPrimary)

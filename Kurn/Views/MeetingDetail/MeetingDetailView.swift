@@ -366,7 +366,7 @@ struct MeetingDetailView: View {
         case .transcript:
             ScrollView {
                 scrollableDetailHeader
-                transcriptTab.padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
+                transcriptTab.padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.l).padding(.bottom, Theme.Spacing.xxl)
             }
         case .summary:
             ScrollView {
@@ -396,7 +396,7 @@ struct MeetingDetailView: View {
                     onCopySummary: { MeetingPasteboard.copy(SummaryService.markdownText(from: $0.sections)) },
                     onShowPhoto: allPhotos.isEmpty ? nil : { showPhoto(atMeetingRelativeTime: $0) }
                 )
-                .padding(.horizontal, Theme.Spacing.screen).padding(.top, 16).padding(.bottom, 24)
+                .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.l).padding(.bottom, Theme.Spacing.xxl)
             }
             .onChange(of: meeting.summaries.count) { _, _ in
                 selectedSummaryID = meeting.latestSummary?.id
@@ -514,7 +514,7 @@ struct MeetingDetailView: View {
     // MARK: - Shared bits
 
     func placeholder(icon: String, title: String, subtitle: String) -> some View {
-        VStack(spacing: 10) {
+        VStack(spacing: Theme.Spacing.group) {
             Image(systemName: icon).font(Theme.heroGlyph).foregroundStyle(Theme.textTertiary)
                 .accessibilityHidden(true)
             Text(title).font(Theme.headline).foregroundStyle(Theme.textPrimary)
@@ -550,7 +550,7 @@ private extension MeetingDetailView {
     /// capture cannot start alongside it.
     var addRecordingRow: some View {
         Button { recordingSession.begin(meeting: meeting) } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.s) {
                 Image(systemName: recordingSession.isActive ? "waveform" : "plus")
                     .foregroundStyle(recordingSession.isActive ? Theme.record : Theme.link)
                     .accessibilityHidden(true)

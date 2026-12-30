@@ -42,8 +42,8 @@ struct MeetingDetailSummaryBar: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
+            HStack(spacing: Theme.Spacing.group) {
                 if isSummarizing {
                     pillLabel(
                         title: "\(generatingTitle) · \(NSLocalizedString("detail.summary.writing", comment: "writing…"))",
@@ -53,7 +53,7 @@ struct MeetingDetailSummaryBar: View {
                     cancelGhost
                 } else if let selected {
                     if dynamicTypeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                             summaryMenu(selected: selected)
                             summaryActions
                         }
@@ -73,14 +73,13 @@ struct MeetingDetailSummaryBar: View {
     }
 
     private var summaryActions: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: Theme.Spacing.s) {
             if let listenItem { ReadAloudListenButton(item: listenItem) }
             Button(action: onShare) {
                 Image(systemName: "square.and.arrow.up")
                     .font(Theme.body)
                     .foregroundStyle(Theme.ink)
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .buttonStyle(.plain)
             .accessibilityLabel(NSLocalizedString("detail.summary.share_title", comment: "Share summary"))
@@ -89,7 +88,7 @@ struct MeetingDetailSummaryBar: View {
     }
 
     private func pillLabel(title: String, interactive: Bool = true) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Theme.Spacing.label) {
             Image(systemName: "sparkles")
                 .accessibilityHidden(true)
             Text(title)
@@ -173,8 +172,7 @@ struct MeetingDetailSummaryBar: View {
                             Circle()
                                 .fill(summary.id == selected.id ? Theme.ink : Theme.textTertiary)
                                 .frame(width: 8, height: 8)
-                                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                                .contentShape(Rectangle())
+                                .kurnTouchTarget()
                         }
                         .buttonStyle(.plain)
                         .id(summary.id)

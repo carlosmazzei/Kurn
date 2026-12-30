@@ -25,7 +25,7 @@ struct MeetingChatTurnView: View {
     var body: some View {
         switch turn.role {
         case .user:
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                 if let label = branch?.label {
                     HStack { Spacer(minLength: 40); ChatTurnLabel(text: label) }
                 }
@@ -34,7 +34,7 @@ struct MeetingChatTurnView: View {
                     Text(turn.text)
                         .textSelection(.enabled)
                         .foregroundStyle(Theme.textPrimary)
-                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .padding(.horizontal, Theme.Spacing.row).padding(.vertical, Theme.Spacing.group)
                         .background(Theme.fill, in: Theme.Corner.card)
                         .contextMenu { branchMenu }
                 }
@@ -59,12 +59,12 @@ struct MeetingChatTurnView: View {
                 agentFooter
             }
         case .assistant, .system:
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                 ChatStepTimelineView(steps: isStreaming ? turn.steps + writingSteps : turn.steps,
                                      meetingTitles: meetingTitles, documentTitles: documentTitles,
                                      live: isStreaming ? live : nil, duration: turn.elapsedSeconds)
                 if !turn.text.isEmpty {
-                    HStack(alignment: .lastTextBaseline, spacing: 4) {
+                    HStack(alignment: .lastTextBaseline, spacing: Theme.Spacing.xs) {
                         // Claude/ChatGPT-style "not yet confirmed" cue: while a
                         // reply is streaming in, its text is plain (not
                         // Markdown-rendered) and reads as provisional — italic
@@ -134,7 +134,7 @@ struct MeetingChatTurnView: View {
     }
 
     private var agentFooter: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.s) {
             if let notice = ChatRunNotice.text(steps: turn.steps, hasAnswer: turn.role == .assistant,
                                               localize: { NSLocalizedString($0, comment: "Run limit") }) {
                 Label(notice, systemImage: "exclamationmark.triangle")
@@ -180,7 +180,7 @@ struct MeetingChatTurnView: View {
         // Only where a time leads somewhere: a meeting's Ask. Elsewhere the text keeps it.
         if !times.isEmpty, onJumpToTime != nil {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: Theme.Spacing.s) {
                     ForEach(times, id: \.self) { time in
                         TimestampChip(time: time, systemImage: "clock") { onJumpToTime?(time) }
                     }

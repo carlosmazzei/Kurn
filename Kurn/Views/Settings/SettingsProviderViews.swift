@@ -456,9 +456,9 @@ struct ProviderRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Spacing.m) {
             IconWell(systemImage: "cpu")
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(provider.displayName).font(Theme.subheadlineEmphasized)
                 Text(status)
                     .font(Theme.caption)
@@ -481,10 +481,8 @@ private struct OnDeviceStatusLabel: View {
     let reason: String?
 
     var body: some View {
-        HStack(spacing: 5) {
-            Circle()
-                .fill(reason == nil ? Theme.success : Theme.textTertiary)
-                .frame(width: 6, height: 6)
+        HStack(spacing: Theme.Spacing.label) {
+            ColorDot(color: reason == nil ? Theme.success : Theme.textTertiary, size: .inline)
             Text(reason ?? NSLocalizedString("settings.on_device_available", comment: "Available on this device"))
                 .font(Theme.caption)
                 .foregroundStyle(Theme.textSecondary)

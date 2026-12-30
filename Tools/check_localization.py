@@ -25,14 +25,18 @@ CODE_RESOURCE_ROOTS = {
     "KurnLiveActivityExtension": Path("KurnLiveActivityExtension"),
 }
 
+_SHARED_THEME = tuple(
+    Path("Kurn/DesignSystem") / name for name in ("Theme.swift", "Theme+Layout.swift", "Theme+Stage.swift")
+)
 # These app sources have explicit file references in Kurn.xcodeproj/project.pbxproj.
 SHARED_SOURCE_TARGETS = {
     "KurnLiveActivityExtension": (
         Path("Kurn/Infrastructure/RecordingActivityAttributes.swift"),
         Path("Kurn/AppIntents/StartRecordingIntent.swift"),
         Path("Kurn/AppIntents/RecordingControlIntent.swift"),
+        *_SHARED_THEME,
     ),
-    "KurnWatch": (Path("Kurn/Services/WatchSessionProtocol.swift"),),
+    "KurnWatch": (Path("Kurn/Services/WatchSessionProtocol.swift"), *_SHARED_THEME),
 }
 
 _QUOTED_STRING = r'"(?:\\.|[^"\\])*"'

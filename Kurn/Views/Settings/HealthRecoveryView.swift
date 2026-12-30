@@ -67,12 +67,12 @@ struct HealthRecoveryView: View {
     var body: some View {
         List {
             Section {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     Image(systemName: isEmpty ? "checkmark.circle" : "exclamationmark.triangle")
                         .font(Theme.title)
                         .foregroundStyle(isEmpty ? Theme.success : Theme.warning)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                         Text(isEmpty
                              ? NSLocalizedString("health.all_clear", comment: "Nothing needs attention")
                              : NSLocalizedString("health.needs_attention", comment: "Needs attention"))
@@ -84,7 +84,7 @@ struct HealthRecoveryView: View {
                             .foregroundStyle(Theme.textSecondary)
                     }
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, Theme.Spacing.xs)
                 .accessibilityIdentifier(isEmpty ? "health.all_clear" : "health.needs_attention")
             }
             if !isEmpty {

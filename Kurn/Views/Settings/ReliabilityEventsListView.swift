@@ -30,7 +30,7 @@ struct ReliabilityEventsListView: View {
                 // `events` is only ever replaced wholesale by `refresh()`,
                 // never reordered in place, so a plain positional id is safe.
                 ForEach(Array(events.enumerated()), id: \.offset) { _, event in
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                         HStack {
                             Text(event.logLine)
                                 .font(Theme.footnoteMonospaced)
@@ -40,7 +40,7 @@ struct ReliabilityEventsListView: View {
                             .font(Theme.caption2)
                             .foregroundStyle(Theme.textSecondary)
                     }
-                    .padding(.vertical, 2)
+                    .padding(.vertical, Theme.Spacing.xxs)
                 }
             }
         }

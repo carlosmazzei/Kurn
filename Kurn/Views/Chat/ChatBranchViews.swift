@@ -25,11 +25,10 @@ struct ChatVersionSwitcher: View {
     let showVersion: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Theme.Spacing.xs) {
             Button { showVersion(-1) } label: {
                 Image(systemName: "chevron.left")
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .disabled(!isEnabled || versions.entryID(offset: -1) == nil)
             .accessibilityLabel(NSLocalizedString("chat.branch.previous", comment: "Previous version of a question"))
@@ -39,8 +38,7 @@ struct ChatVersionSwitcher: View {
                 .foregroundStyle(Theme.textSecondary)
             Button { showVersion(1) } label: {
                 Image(systemName: "chevron.right")
-                    .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+                    .kurnTouchTarget()
             }
             .disabled(!isEnabled || versions.entryID(offset: 1) == nil)
             .accessibilityLabel(NSLocalizedString("chat.branch.next", comment: "Next version of a question"))
@@ -83,16 +81,16 @@ struct ChatBranchTreeView: View {
                     if !node.isShown { open(node.id) }
                     dismiss()
                 } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.s) {
                         SelectionCircle(isSelected: node.isShown)
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                             if let label = node.label {
                                 Text(label).font(Theme.caption2).foregroundStyle(Theme.textSecondary)
                             }
                             Text(node.text).lineLimit(2).foregroundStyle(Theme.textPrimary)
                         }
                     }
-                    .padding(.leading, CGFloat(min(node.depth, 6)) * 16)
+                    .padding(.leading, CGFloat(min(node.depth, 6)) * Theme.Spacing.l)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(node.isShown ? .isSelected : [])

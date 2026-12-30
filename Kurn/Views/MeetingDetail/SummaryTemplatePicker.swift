@@ -110,9 +110,9 @@ struct SummaryTemplatePicker: View {
 
     private func row(_ template: SummaryTemplate) -> some View {
         let isSelected = template.id == selectedID
-        return HStack(spacing: 14) {
+        return HStack(spacing: Theme.Spacing.l) {
             IconWell(systemImage: template.iconName)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
                 Text(template.displayName)
                     .font(Theme.calloutEmphasized)
                     .foregroundStyle(Theme.textPrimary)

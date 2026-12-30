@@ -2773,11 +2773,10 @@ counting over a stopped or paused recording. Pause applies
 `ContentState.togglingPause(at:)` to the state read *before* the recorder acts,
 and only when `RecordingCommandRouter.handle` reports a live session handled it.
 
-The watchOS target does **not** share source files with the app — types like
-`WatchCommand` and the wire-contract constants in `WatchSessionProtocol.swift`
-(the `WCSession` application-context/message dictionary keys and state
-strings) are intentionally duplicated byte-for-byte in `KurnWatch/`. Keep both
-copies in sync.
+The watchOS target compiles a few app files by explicit reference in `project.pbxproj`, never a copy:
+`Kurn/Services/WatchSessionProtocol.swift` (`WatchCommand` and the `WCSession` dictionary keys and state strings) and
+the design tokens `Theme.swift`, `Theme+Layout.swift` and `Theme+Stage.swift`, which the Live Activity extension
+compiles too. Those files must build on watchOS (SwiftUI or Foundation only).
 
 `AppSettings.capture.hideLiveActivityMeetingTitle` (**default on**) is applied in
 `RecorderViewModel.displayTitle`, which substitutes a generic localized string
@@ -2790,9 +2789,8 @@ those surfaces should honor the same setting through the same property rather
 than reading `meeting.title` directly.
 
 `RecordingActivityAttributes` (`Infrastructure/RecordingActivityAttributes.swift`)
-is, by contrast, a single file compiled into both the `Kurn` and
-`KurnLiveActivityExtension` targets — unlike `WatchCommand`, there was no reason
-for it to drift, so it's shared rather than duplicated.
+is likewise a single file compiled into both the `Kurn` and
+`KurnLiveActivityExtension` targets.
 
 ### Minimizable recorder (`ViewModels/Recording/RecordingSessionController.swift`)
 
@@ -4999,7 +4997,7 @@ HTML prototype in `docs/design/` provides historical context. The implementation
 evolved independently. Preserve useful later changes and justify proposed changes
 by their effect on the task, accessibility or a current product requirement.
 
-- **Colour roles, not raw colours** (`Theme.swift`, top-of-file table). `ink`
+- **Colour roles, not raw colours** (`Theme+Color.swift`, top-of-file table). `ink`
   (the label colour) fills primary buttons, selected chips and segments, the
   active toolbar control and progress; `onInk` is the text on it. `link`
   (blue; also the asset-catalog `AccentColor`) is for inline text actions
@@ -5017,12 +5015,14 @@ by their effect on the task, accessibility or a current product requirement.
   settings on the grouped background. `Theme.Spacing`/`Theme.Radius` hold the
   spacing and radius tokens (card 18, sheet 26), `Theme.Corner` the same radii as shapes.
 - **A View takes its look from tokens and components, and CI enforces it.** `Tools/check_static_policy.py` fails on a
-  literal corner radius, a system font, a raw colour, a hand-drawn chip capsule or an animation that is not a
-  `Theme.Motion` token in `Kurn/Views/` (`design-corner`, `design-font`, `design-color`, `design-chip`,
-  `design-motion`; no baseline). An exception carries `// static-policy:allow <check> - reason`. Before drawing something
-  new read `docs/design/design-system.md`; a new component goes into its table and into `DesignSystemGallery`.
-- **Primary action** = `.buttonStyle(.glassProminent)` + `.tint(Theme.ink)` with
-  the label in `Theme.onInk` (Record and destructive primaries keep red);
+  literal corner radius, a system font, a raw colour, a hand-drawn chip capsule, a glass or bordered button style, glass
+  or a material, a hand-written 44 pt target, a padding or stack spacing of 1–24 or an animation that is not a `Theme.Motion` token in `Kurn/Views/`,
+  `KurnWatch/` or `KurnLiveActivityExtension/` (`design-corner`, `design-font`, `design-color`, `design-chip`, `design-button`, `design-surface`, `design-touch`,
+  `design-spacing`, `design-motion`; no baseline). An exception carries `// static-policy:allow <check> - reason`.
+  `Tools/tests/test_design_system.py` fails when a shared component is missing from the guide or from
+  `DesignSystemGallery`, or a colour role from the guide. The rule for every UI change is in "Conventions".
+- **Primary action** = `inkProminent()` (glass prominent in `Theme.ink`, label in
+  `Theme.onInk`); Record is `recordProminent()`, the one red one;
   `kurnDialog` primaries are ink capsules, destructive ones red. Sheets: Cancel
   leading, the one primary action trailing in ink; short pickers at
   `.medium/.large`.
@@ -5077,7 +5077,7 @@ toolbar would be the wrong control**:
   bottom items (library/filter/Ask/Documents, or with Knowledge on the four
   places) share one glass capsule and
   `ToolbarSpacer(.flexible, placement: .bottomBar)` gives the record button
-  (`.buttonStyle(.glassProminent)`, `.tint(Theme.accent)`) a capsule of its own.
+  (`recordProminent()`) a capsule of its own.
   `MeetingDetailView`'s `toolbarContent` uses `ToolbarSpacer(.fixed,
   placement: .topBarTrailing)` the same way to separate the favorite toggle from
   the overflow menu.
@@ -5117,7 +5117,7 @@ toolbar would be the wrong control**:
   sheet — see "Organization" above for the binding it shares with
   `MeetingsListView`.
 - **Button language** — `Theme.swift`'s "Button language" table is the one
-  decision per situation: `.glassProminent` + `Theme.accent` for a screen's
+  decision per situation: `inkProminent()` for a screen's
   primary action, `inkSecondary()` (`.bordered` in ink) for a secondary action beside it, `kurnDialog`
   for a confirmation/destructive decision, and `.plain` for list/menu rows and
   chips (correct there, not an oversight). `.borderedProminent` is not used.
@@ -5242,8 +5242,8 @@ enforced by lint and by a CI audit test, not just convention:
   chevrons, dashed borders) and `Theme.indicator` stays at `textTertiary`. `Theme.accent`, `success`, `info` and
   `warning` have light-mode variants that reach 4.5:1 for text and 3:1 for glyphs; views route status colours through
   them rather than `.green`/`.red`/`.orange`. The shared components in `Views/Shared/Components/` read the display
-  settings once so a screen need not: Reduce Transparency and Increase Contrast swap `RecordingMiniBar`, `AskBar` and
-  `.kurnComposerSurface` to the opaque `Theme.surface`; Increase Contrast (`colorSchemeContrast`) strengthens strokes on `kurnCard`, `StatusBadge`,
+  settings once so a screen need not: Reduce Transparency and Increase Contrast swap every `kurnFloatingSurface`
+  (`RecordingMiniBar`, `AskBar`, `OperationFeedbackBanner`) and `.kurnComposerSurface` to the opaque `Theme.surface`; Increase Contrast (`colorSchemeContrast`) strengthens strokes on `kurnCard`, `StatusBadge`,
   `FilterChip`, `kurnChip`, the mini bar and the composer; Differentiate Without Color gives `StatusBadge` a
   symbol instead of a colour-only dot; Button Shapes outlines `FilterChip` and every interactive `kurnChip` in a capsule.
   `.accessibilityIgnoresInvertColors(true)` is on meeting photos, the photo viewer, the camera thumbnail and speaker
@@ -5445,6 +5445,14 @@ enforced by lint and by a CI audit test, not just convention:
   push it, and open a pull request. Only merge through the GitHub PR workflow so
   CI runs before the change lands on `main`. The only exceptions are fastlane
   version/tag bumps run explicitly by a maintainer.
+- **Every UI change respects the design system or extends it.** Before writing or changing a view, read
+  `docs/design/design-system.md` and build the screen from its tokens and components; never draw by hand what one of
+  them already offers. When nothing there fits, extend the design system in the same change instead of styling the
+  screen: add a parameter to an existing component, or a new token (`Kurn/DesignSystem/`) or component
+  (`Kurn/Views/Shared/Components/`), with its accessibility built in, its row in the guide and its place in
+  `DesignSystemGallery`. A shape or value one screen needs once may stay there, made of tokens; the second use moves it.
+  A View already off the design system is brought back to it when the change touches it. An allow comment is for what the
+  design system should not hold, never for saving the work.
 - **Accessibility is not optional on any UI change:** every new icon-only
   control needs an `.accessibilityLabel`, every view carrying a tap/long-press
   gesture needs either an `.isButton`/`.isLink` trait or a documented

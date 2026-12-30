@@ -13,7 +13,7 @@ struct PrivacyCoverView: View {
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
-            VStack(spacing: 14) {
+            VStack(spacing: Theme.Spacing.l) {
                 Image(systemName: "lock.fill")
                     .font(Theme.heroGlyph)
                     .foregroundStyle(Theme.textSecondary)

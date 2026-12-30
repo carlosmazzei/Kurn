@@ -19,7 +19,7 @@ extension StorageSettingsView {
         if let compaction, compaction.candidateCount > 0 || compaction.isRunning {
             Section {
                 if compaction.isRunning {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.s) {
                         ProgressView(value: compaction.progress ?? 0)
                         HStack {
                             Text(NSLocalizedString("settings.compact.running", comment: "Compacting recordings"))
@@ -68,7 +68,7 @@ extension StorageSettingsView {
             Section {
                 ForEach(quarantineItems) { item in
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                             Text(item.quarantinedAt, format: .dateTime.year().month().day().hour().minute())
                                 .lineLimit(1)
                             Text(item.reason.localizedDescription)
@@ -119,7 +119,7 @@ extension StorageSettingsView {
             Section {
                 ForEach(compaction.largestMeetings) { usage in
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                             Text(usage.title)
                                 .lineLimit(1)
                             Text(usage.duration.clockDisplay)

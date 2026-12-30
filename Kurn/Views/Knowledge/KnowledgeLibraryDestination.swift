@@ -185,7 +185,7 @@ struct KnowledgeMeetingSelectionView: View {
                 if let onWholeLibrary {
                     Section {
                         Button(action: onWholeLibrary) {
-                            HStack(spacing: 12) {
+                            HStack(spacing: Theme.Spacing.m) {
                                 IconWell(systemImage: "books.vertical")
                                 Text(NSLocalizedString("knowledge.library.open", comment: "Read the whole library"))
                                     .font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
@@ -203,9 +203,9 @@ struct KnowledgeMeetingSelectionView: View {
                 Section {
                     ForEach(meetings) { meeting in
                         Button { toggle(meeting.id) } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: Theme.Spacing.m) {
                                 SelectionCircle(isSelected: selectedIDs.contains(meeting.id))
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                                     Text(verbatim: meeting.title).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                                     Text(meeting.createdAt.relativeDay).font(Theme.caption).foregroundStyle(Theme.textSecondary)
                                 }

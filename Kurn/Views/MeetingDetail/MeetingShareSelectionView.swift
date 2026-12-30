@@ -107,16 +107,13 @@ struct MeetingShareSelectionView: View {
     }
 
     private var actionBar: some View {
-        HStack(spacing: 12) {
-            Button {
-                copyAll()
-            } label: {
-                Image(systemName: copiedAll ? "checkmark" : "doc.on.doc")
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(.glass)
+        HStack(spacing: Theme.Spacing.m) {
+            CopyButton(
+                label: NSLocalizedString("share.copy_text", comment: "Copy selected text"),
+                didCopy: copiedAll,
+                action: copyAll
+            )
             .disabled(!selection.hasDocumentSelection || isExporting)
-            .accessibilityLabel(NSLocalizedString("share.copy_text", comment: "Copy selected text"))
             .accessibilityIdentifier("share.copy_all")
 
             Button {
@@ -125,7 +122,7 @@ struct MeetingShareSelectionView: View {
                 // A long meeting's PDF takes a moment to typeset; the spinner
                 // keeps the button from reading as unresponsive meanwhile.
                 ZStack {
-                    HStack(spacing: 8) {
+                    HStack(spacing: Theme.Spacing.s) {
                         Image(systemName: "square.and.arrow.up")
                             .accessibilityHidden(true)
                         Text(selection.shareButtonTitle)
@@ -143,8 +140,8 @@ struct MeetingShareSelectionView: View {
             .disabled(!hasSelection || isExporting)
             .accessibilityIdentifier("share.share_button")
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, Theme.Spacing.l)
+        .padding(.vertical, Theme.Spacing.s)
     }
 
     private func selectableRow(
@@ -154,9 +151,9 @@ struct MeetingShareSelectionView: View {
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            HStack(spacing: 12) {
+            HStack(spacing: Theme.Spacing.m) {
                 SelectionCircle(isSelected: isSelected)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     Text(title)
                         .font(Theme.subheadlineEmphasized)
                         .foregroundStyle(Theme.textPrimary)

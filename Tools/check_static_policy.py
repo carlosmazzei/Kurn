@@ -53,7 +53,8 @@
 #   dependencies; a top-level name declared in two layers is ignored for the
 #   same reason. Infrastructure/ holds utilities only, so it names nothing
 #   declared in Models/, Services/, Providers/, Persistence/ or Settings/.
-# - design-corner, design-font, design-color, design-chip, design-motion: a
+# - design-corner, design-font, design-color, design-chip, design-button,
+#   design-surface, design-touch, design-spacing, design-motion: a
 #   View takes its look from `Theme` and the shared components
 #   (docs/design/design-system.md), not from a literal. A real exception
 #   carries an inline allow comment with its reason.
@@ -137,6 +138,8 @@ class Rule:
 VIEWS_DIR = "Kurn/Views/"
 # The shared components, the one place that draws a chip's capsule.
 COMPONENTS_DIR = "Kurn/Views/Shared/Components/"
+# Everything that draws a screen, the Watch and the widget target included.
+SCREEN_DIRS = (VIEWS_DIR, "KurnWatch/", "KurnLiveActivityExtension/")
 VIEW_MODELS_DIR = "Kurn/ViewModels/"
 # UI tokens only the Views read; measured by coverage, unlike Views/.
 DESIGN_SYSTEM_DIR = "Kurn/DesignSystem/"
@@ -330,40 +333,73 @@ RULES = [
         name="design-corner",
         pattern=re.compile(r"\bcornerRadius(?:\(|:)\s*\d"),
         description="Use Theme.Corner or Theme.Radius (docs/design/design-system.md) instead of a literal corner radius.",
-        scope=(VIEWS_DIR,),
+        scope=SCREEN_DIRS,
     ),
     Rule(
         name="design-font",
         pattern=re.compile(
-            r"\bFont\.system\(|\.font\(\s*\.(?:system|largeTitle|title[23]?|headline|subheadline|body|callout|"
+            r"\bFont\.system\(|\.font\([^()]*[?:]\s*\.system\(|\.font\(\s*\.(?:system|largeTitle|title[23]?|headline|subheadline|body|callout|"
             r"footnote|caption2?)\b"
         ),
         description="Use a Theme font, which follows Dynamic Type, instead of a system font or size.",
-        scope=(VIEWS_DIR,),
+        scope=SCREEN_DIRS,
     ),
     Rule(
         name="design-color",
         pattern=re.compile(
             r"\bColor\.(?:black|white|gr[ae]y|red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|"
             r"primary|secondary|accentColor)\b"
+            r"|\bColor\(\s*(?:uiColor:|red:|white:|hue:|\.sRGB|hex:\s*\")"
             r"|[(:,?]\s*\.(?:black|white|gr[ae]y|red|orange|yellow|green|blue|purple|pink)\b"
             r"|\.foregroundStyle\(\s*\.(?:primary|secondary|tertiary|quaternary|tint)\b"
         ),
-        description="Use a Theme colour role (Theme.Stage on the recorder and camera) instead of a raw colour.",
-        scope=(VIEWS_DIR,),
+        description="Use a Theme colour role (Theme.Stage where the backdrop is always dark) instead of a raw colour.",
+        scope=SCREEN_DIRS,
     ),
     Rule(
         name="design-chip",
         pattern=re.compile(r"\.background\(.*\bin:\s*(?:Capsule\(|\.capsule\b)"),
         description="Use kurnChip, ActionChip, TimestampChip or FilterChip, which carry the 44pt target and the display settings.",
-        scope=(VIEWS_DIR,),
+        scope=SCREEN_DIRS,
+        exempt=(COMPONENTS_DIR,),
+    ),
+    Rule(
+        name="design-button",
+        pattern=re.compile(r"\.buttonStyle\(\s*\.(?:glass|glassProminent|bordered|borderedProminent)\b"),
+        description="Use inkProminent, inkSecondary, recordProminent or CopyButton (\"Button language\" in Theme.swift).",
+        scope=SCREEN_DIRS,
+        exempt=(COMPONENTS_DIR,),
+    ),
+    Rule(
+        name="design-surface",
+        pattern=re.compile(r"\.glassEffect\(|\.(?:ultraThin|thin|regular|thick|ultraThick)Material\b|\.background\(\s*\.bar\b"),
+        description="Use kurnFloatingSurface or kurnComposerSurface, which turn opaque with Reduce Transparency and Increase Contrast.",
+        scope=SCREEN_DIRS,
+        exempt=(COMPONENTS_DIR,),
+    ),
+    Rule(
+        name="design-touch",
+        pattern=re.compile(r"\bminWidth:\s*(?:44|Theme\.Metrics\.touchTarget),\s*minHeight:\s*(?:44|Theme\.Metrics\.touchTarget)\b"),
+        description="Use kurnTouchTarget() on the label of an icon-only control.",
+        scope=SCREEN_DIRS,
+        exempt=(COMPONENTS_DIR,),
+    ),
+    Rule(
+        name="design-spacing",
+        pattern=re.compile(
+            r"(?:\.padding\((?:[^()]|\([^()]*\))*?|\bEdgeInsets\([^()]*?"
+            r"|\b(?:spacing|horizontalSpacing|verticalSpacing|minLength|topPadding|padding):[^,()]*?)"
+            r"(?<![\w.])(?:[1-9]|1\d|2[0-4])(?![\w.])"
+        ),
+        description="Use a Theme.Spacing token. A number above 24 is an offset of one screen and may stay.",
+        scope=SCREEN_DIRS,
         exempt=(COMPONENTS_DIR,),
     ),
     Rule(
         name="design-motion",
         pattern=re.compile(r"\bwithAnimation\s*(?:\{|\(\s*\.)|\.(?:kurnAnimation|animation)\(\s*\."),
         description="Use kurnAnimation with a Theme.Motion token, or Theme.Motion.scroll(reduceMotion:) for a scroll.",
-        scope=(VIEWS_DIR,),
+        scope=SCREEN_DIRS,
     ),
 ]
 

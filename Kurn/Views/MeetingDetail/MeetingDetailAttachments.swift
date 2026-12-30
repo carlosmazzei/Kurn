@@ -20,7 +20,7 @@ extension MeetingDetailView {
         let items = meeting.sortedAttachments
         let rowCount = items.count + 1
         Text(NSLocalizedString("detail.attachments", comment: "Documents attached to the meeting"))
-            .cardSectionHeader(topPadding: 16)
+            .cardSectionHeader(topPadding: Theme.Spacing.l)
         ForEach(Array(items.enumerated()), id: \.element.id) { index, attachment in
             Button { attachments.preview(attachment) } label: {
                 AttachmentRow(attachment: attachment)
@@ -44,7 +44,7 @@ extension MeetingDetailView {
                 .clearListRow()
         }
         if attachments.isImporting {
-            HStack(spacing: 6) {
+            HStack(spacing: Theme.Spacing.label) {
                 ProgressView()
                     .controlSize(.mini)
                 Text(String(
@@ -58,7 +58,7 @@ extension MeetingDetailView {
 
     private var addAttachmentRow: some View {
         Button { attachments.requestImport() } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: Theme.Spacing.s) {
                 if attachments.isImporting {
                     ProgressView()
                         .controlSize(.small)
@@ -137,9 +137,9 @@ private struct AttachmentRow: View {
     let attachment: MeetingAttachment
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Theme.Spacing.m) {
             IconWell(systemImage: "doc.text")
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(attachment.displayName)
                     .font(Theme.subheadlineEmphasized)
                     .foregroundStyle(Theme.textPrimary)

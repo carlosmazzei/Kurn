@@ -166,7 +166,7 @@ struct AcknowledgementsView: View {
 
     @ViewBuilder
     private func creditRow(_ credit: Credit) -> some View {
-        let content = VStack(alignment: .leading, spacing: 2) {
+        let content = VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
             Text(credit.name)
                 .font(Theme.subheadlineEmphasized)
                 .foregroundStyle(Theme.textPrimary)

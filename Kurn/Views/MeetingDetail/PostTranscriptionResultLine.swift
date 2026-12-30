@@ -24,7 +24,7 @@ struct PostTranscriptionResultLine: View {
             showsReasons.toggle()
             if showsReasons { onSeen() }
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                 Text(summary)
                     .font(Theme.caption2)
                     .foregroundStyle(Theme.warning)

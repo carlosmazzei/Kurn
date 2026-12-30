@@ -396,21 +396,21 @@ struct KnowledgeHomeView: View {
             }
         } else {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 10) {
+                LazyVStack(alignment: .leading, spacing: Theme.Spacing.group) {
                     scopeChip
-                    SectionLabel(KnowledgeBrowserCopy.text("explore")).padding(.top, 14)
+                    SectionLabel(KnowledgeBrowserCopy.text("explore")).padding(.top, Theme.Spacing.l)
                     VStack(spacing: 0) {
                         exploreRow
                         if let onOpenReview {
                             RowSeparator(inset: .icon)
                             Button(action: onOpenReview) {
-                                HStack(spacing: 12) {
+                                HStack(spacing: Theme.Spacing.m) {
                                     IconWell(systemImage: "tray.full")
                                     Text(KnowledgeReviewCopy.text("title")).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                                     Spacer()
                                     DisclosureChevron()
                                 }
-                                .padding(.horizontal, 14).padding(.vertical, 12)
+                                .padding(.horizontal, Theme.Spacing.row).padding(.vertical, Theme.Spacing.m)
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -421,18 +421,18 @@ struct KnowledgeHomeView: View {
                     let today = updatedToday
                     let rest = read.pages.filter { page in !today.contains(where: { $0.entity.id == page.entity.id }) }
                     if !today.isEmpty {
-                        SectionLabel(KnowledgeBrowserCopy.text("updated_today")).padding(.top, 14)
+                        SectionLabel(KnowledgeBrowserCopy.text("updated_today")).padding(.top, Theme.Spacing.l)
                         pageGroup(today)
                         if !rest.isEmpty {
-                            SectionLabel(KnowledgeBrowserCopy.text("all_pages")).padding(.top, 14)
+                            SectionLabel(KnowledgeBrowserCopy.text("all_pages")).padding(.top, Theme.Spacing.l)
                             pageGroup(rest)
                         }
                     } else {
-                        SectionLabel(KnowledgeBrowserCopy.text("pages")).padding(.top, 14)
+                        SectionLabel(KnowledgeBrowserCopy.text("pages")).padding(.top, Theme.Spacing.l)
                         pageGroup(read.pages)
                     }
                 }
-                .padding(.horizontal, Theme.Spacing.screen).padding(.top, 12).padding(.bottom, 24)
+                .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.m).padding(.bottom, Theme.Spacing.xxl)
             }
             .accessibilityIdentifier("knowledge.browser.home")
         }
@@ -456,7 +456,7 @@ struct KnowledgeHomeView: View {
     private var exploreRow: some View {
         VStack(spacing: 0) {
             LinkRow(route: KnowledgeBrowserRoute.timeline) {
-                HStack(spacing: 12) {
+                HStack(spacing: Theme.Spacing.m) {
                     IconWell(systemImage: "clock")
                     Text(KnowledgeBrowserCopy.text("timeline")).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                 }
@@ -465,7 +465,7 @@ struct KnowledgeHomeView: View {
             if showsCommunities {
                 RowSeparator(inset: .icon)
                 LinkRow(route: KnowledgeBrowserRoute.communities) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.Spacing.m) {
                         IconWell(systemImage: "circle.hexagongrid")
                         Text(KnowledgeBrowserCopy.text("communities"))
                             .font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
@@ -476,7 +476,7 @@ struct KnowledgeHomeView: View {
             if let root = mostMentionedPage {
                 RowSeparator(inset: .icon)
                 LinkRow(route: KnowledgeBrowserRoute.graph(root.entity.id)) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.Spacing.m) {
                         IconWell(systemImage: "point.3.connected.trianglepath.dotted")
                         Text(KnowledgeBrowserCopy.text("relations")).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                     }
@@ -496,9 +496,9 @@ struct KnowledgeHomeView: View {
             ForEach(Array(pages.enumerated()), id: \.element.entity.id) { index, page in
                 if index > 0 { RowSeparator(inset: .icon) }
                 LinkRow(route: KnowledgeBrowserRoute.entity(page.entity.id)) {
-                    HStack(spacing: 12) {
+                    HStack(spacing: Theme.Spacing.m) {
                         IconWell(systemImage: "book")
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                             Text(verbatim: page.entity.name).font(Theme.subheadline).foregroundStyle(Theme.textPrimary)
                             Text(verbatim: subtitle(page)).font(Theme.caption).foregroundStyle(Theme.textSecondary).lineLimit(1)
                         }

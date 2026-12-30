@@ -31,7 +31,7 @@ struct TranscriptView: View {
     var onShowPhoto: ((MeetingPhoto) -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.l) {
             ForEach(segments) { segment in
                 segmentRow(segment)
             }
@@ -46,8 +46,8 @@ struct TranscriptView: View {
         let matchingHighlights = highlights.filter { $0.timestamp >= segment.startTime && $0.timestamp < segment.endTime }
         let matchingPhotos = photos.filter { $0.capturedAt >= segment.startTime && $0.capturedAt < segment.endTime }
 
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+            HStack(spacing: Theme.Spacing.s) {
                 SpeakerAvatar(name: name, colorHex: style?.colorHex ?? "#888888")
                 Text(name)
                     .font(Theme.subheadlineEmphasized)
@@ -60,8 +60,7 @@ struct TranscriptView: View {
                         .font(Theme.footnote)
                         .monospacedDigit()
                         .foregroundStyle(Theme.textSecondary)
-                        .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                        .contentShape(Rectangle())
+                        .kurnTouchTarget()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(
@@ -73,7 +72,7 @@ struct TranscriptView: View {
             .frame(minHeight: 28)
 
             if !matchingHighlights.isEmpty || !matchingPhotos.isEmpty {
-                FlowLayout(horizontalSpacing: 4, verticalSpacing: 4) {
+                FlowLayout(horizontalSpacing: Theme.Spacing.xs, verticalSpacing: Theme.Spacing.xs) {
                     ForEach(matchingHighlights) { highlight in
                         Button {
                             onSeek(highlight.timestamp)
@@ -81,8 +80,7 @@ struct TranscriptView: View {
                             Image(systemName: "bookmark.fill")
                                 .font(Theme.caption2)
                                 .foregroundStyle(Theme.warning)
-                                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                                .contentShape(Rectangle())
+                                .kurnTouchTarget()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(NSLocalizedString("transcript.jump_to_highlight", comment: "Jump to highlight"))
@@ -94,8 +92,7 @@ struct TranscriptView: View {
                             Image(systemName: "camera.fill")
                                 .font(Theme.caption2)
                                 .foregroundStyle(Theme.link)
-                                .frame(minWidth: Theme.Metrics.touchTarget, minHeight: Theme.Metrics.touchTarget)
-                                .contentShape(Rectangle())
+                                .kurnTouchTarget()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(NSLocalizedString("transcript.view_photo", comment: "View photo"))
@@ -118,8 +115,8 @@ struct TranscriptView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, isActive ? 10 : 0)
-        .padding(.vertical, isActive ? 8 : 0)
+        .padding(.horizontal, isActive ? Theme.Spacing.group : 0)
+        .padding(.vertical, isActive ? Theme.Spacing.s : 0)
         .background(
             isActive ? AnyShapeStyle(Theme.fill) : AnyShapeStyle(.clear),
             in: Theme.Corner.small
