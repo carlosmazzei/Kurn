@@ -682,6 +682,8 @@
 "settings.delete_all" = "Supprimer toutes les données";
 "settings.delete_all.confirm" = "Supprimer toutes les réunions et enregistrements ?";
 "settings.delete_all.message" = "Cela supprime définitivement chaque réunion, transcription, fichier audio, photo, conversation et document généré, y compris les copies de récupération. Les tags et dossiers sont conservés. Cette action est irréversible.";
+"settings.delete_all.with_keys" = "Supprimer toutes les données et les clés API";
+"settings.delete_all.keys_note" = "Vos réglages et vos clés API sont conservés, sauf si vous supprimez aussi les clés.";
 "settings.delete_all.residual" = "%d fichier(s) audio n'ont pas pu être supprimés et restent sur l'appareil. Réessayez ou libérez de l'espace.";
 "settings.diarization_engine" = "Moteur de diarisation";
 "settings.diarization_engine_footer" = "Les moteurs neuronaux sont plus précis mais nécessitent un téléchargement ; l'Heuristique fonctionne hors ligne immédiatement.";

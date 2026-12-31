@@ -94,6 +94,14 @@ final class CredentialStore {
         return outcome
     }
 
+    /// Removes every stored key. Like `saveKey`, a failure still invalidates.
+    @discardableResult
+    func removeAllKeys() -> KeychainWriteOutcome {
+        let outcome = keychain.deleteAll()
+        invalidate()
+        return outcome
+    }
+
     /// Forgets every cached answer and notifies observers — for changes the
     /// store can't see itself, such as a provider's kind being edited.
     func invalidate() {

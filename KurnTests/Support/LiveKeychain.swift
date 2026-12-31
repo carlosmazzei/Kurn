@@ -21,4 +21,10 @@ final class LiveKeychain: KeychainAccessing {
         values.withLock { $0[account] = nil }
         return .success
     }
+
+    @discardableResult
+    func deleteAll() -> KeychainWriteOutcome {
+        values.withLock { $0.removeAll() }
+        return .success
+    }
 }
