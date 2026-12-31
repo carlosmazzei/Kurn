@@ -21,6 +21,15 @@ extension ProviderHTTPTests {
         "https://10.0.0.1/v1",
         "https://192.168.1.1/v1",
         "https://8.8.8.8/v1",
+        "https://127.1/v1",
+        "https://10.1/v1",
+        "https://127.0.1/v1",
+        "https://0x7f.0.0.1/v1",
+        "https://0177.0.0.1/v1",
+        "https://192.168.0x1/v1",
+        "https://0x7f000001/v1",
+        "https://2130706433/v1",
+        "https://api.example.0x/v1",
         "https://256.1.2.3/v1",
         "https://192.300.1.1/v1",
         "https://[::1]/v1",
@@ -41,7 +50,9 @@ extension ProviderHTTPTests {
         "https://api.openai.com/v1",
         "https://api.anthropic.com/v1",
         "https://generativelanguage.googleapis.com/v1beta",
-        "https://gateway.example.com:443/openai/v1"
+        "https://gateway.example.com:443/openai/v1",
+        "https://123.example.com/v1",
+        "https://api.0x1.example.com/v1"
     ])
     func publicHTTPSProviderBaseURLIsAccepted(_ baseURLString: String) {
         #expect(LLMHTTP.isValidBaseURL(baseURLString))

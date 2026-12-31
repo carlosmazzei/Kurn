@@ -129,10 +129,13 @@ extension LLMHTTP {
         return isIPv4Literal(host)
     }
 
+    /// The resolver reads a host as IPv4 when it parses as one to four
+    /// decimal, octal (leading `0`) or hex (`0x`) parts, so — like the WHATWG
+    /// URL parser — any host whose last label is a number is an IPv4 literal.
     private static func isIPv4Literal(_ host: String) -> Bool {
-        let octets = host.split(separator: ".", omittingEmptySubsequences: false)
-        return octets.count == 4 && octets.allSatisfy { octet in
-            !octet.isEmpty && octet.allSatisfy(\.isNumber)
-        }
+        guard let lastLabel = host.split(separator: ".").last else { return false }
+        let lowered = lastLabel.lowercased()
+        if lowered.hasPrefix("0x") { return lowered.dropFirst(2).allSatisfy(\.isHexDigit) }
+        return lastLabel.allSatisfy(\.isNumber)
     }
 }
