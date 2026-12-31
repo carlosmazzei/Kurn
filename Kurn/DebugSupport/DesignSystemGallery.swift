@@ -153,7 +153,10 @@ struct DesignSystemGallery: View {
         }
         HStack(spacing: Theme.Spacing.s) {
             QuoteBar()
-            ThinkingRow(startedAt: .now)
+            WorkingSparkle()
+            Text(SummaryStatusLine.text(model: "model", elapsed: 12, words: 0, isStaged: false))
+                .font(Theme.footnote)
+                .foregroundStyle(Theme.textSecondary)
             StreamingCursor()
         }
         .fixedSize(horizontal: false, vertical: true)

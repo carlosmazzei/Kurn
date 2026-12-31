@@ -146,7 +146,6 @@ private struct ChatThinkingRow: View {
     let seconds: Int?
     let isRunning: Bool
     @State private var expanded = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var label: String {
         ChatActivityPresentation.thinkingLabel(seconds: seconds, isRunning: isRunning) {
@@ -160,11 +159,7 @@ private struct ChatThinkingRow: View {
                 expanded.toggle()
             } label: {
                 HStack(spacing: Theme.Spacing.label) {
-                    Image(systemName: "sparkle")
-                        .font(Theme.caption)
-                        .foregroundStyle(Theme.textSecondary)
-                        .symbolEffect(.pulse, isActive: isRunning && !reduceMotion)
-                        .accessibilityHidden(true)
+                    WorkingSparkle(isActive: isRunning)
                     Text(label)
                         .font(Theme.footnote.italic())
                         .foregroundStyle(Theme.textSecondary)

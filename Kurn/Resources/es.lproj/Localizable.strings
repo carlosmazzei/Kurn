@@ -826,7 +826,7 @@
 "error.embedding_no_model" = "No hay ningún modelo de embeddings disponible en este dispositivo.";
 "error.embedding_no_assets" = "No se pudo descargar el modelo de lenguaje en el dispositivo.";
 "tab.chat" = "Preguntar";
-"chat.thinking" = "Pensando…";
+"chat.thinking" = "Pensando";
 "chat.placeholder" = "Haz una pregunta…";
 "chat.send" = "Enviar";
 "chat.model_chip" = "Modelo: %@";
@@ -1851,8 +1851,7 @@
 "detail.summary.delete" = "Eliminar este resumen";
 "detail.summary.listen" = "Escuchar";
 "detail.summary.translating_to" = "Traduciendo a %1$@…";
-"detail.summary.generating.stats" = "%1$@ · %2$ds · %3$d palabras";
-"detail.summary.generating.stats.no_model" = "%1$ds · %2$d palabras";
+"detail.summary.generating.words" = "%d palabras";
 "detail.summary.empty.hint" = "Elige una plantilla y Kurn escribe el resumen a partir de la transcripción.";
 "detail.summary.delete_confirm.title_named" = "¿Eliminar el resumen \"%1$@\"?";
 "transcript.seek_to" = "Ir a %@";
@@ -2126,6 +2125,7 @@
 "meetings.status.next.recoverQuarantinedAudio" = "Recupera el audio en Salud y recuperación";
 "meetings.status.next.exportDiagnostics" = "Exporta los diagnósticos";
 "detail.summary.stage" = "Condensando parte %d de %d…";
+"detail.summary.stage.final" = "Escribiendo el resumen final";
 "detail.summary.fallback_staged" = "La transcripción era demasiado larga para una sola solicitud, así que se resume por partes.";
 "settings.compact.nothing_title" = "Nada que compactar";
 "settings.compact.nothing_message" = "Todas las grabaciones ya están en la calidad actual o por debajo.";

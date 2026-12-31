@@ -20,7 +20,6 @@ struct ChatRunStatusLine: View {
     var documentTitles: [UUID: String] = [:]
     /// Whether the block below is open, nil when there is nothing to open.
     var isExpanded: Bool?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private func localize(_ key: String) -> String { NSLocalizedString(key, comment: "Live run status") }
 
@@ -30,11 +29,7 @@ struct ChatRunStatusLine: View {
             ?? status.phase.statusText(retryDelaySeconds: status.retryDelaySeconds)
         let tokens = status.outputTokens.flatMap { ChatActivityPresentation.tokenText($0, localize: localize) }
         HStack(spacing: Theme.Spacing.label) {
-            Image(systemName: "sparkle")
-                .font(Theme.caption)
-                .foregroundStyle(Theme.textSecondary)
-                .symbolEffect(.pulse, isActive: !reduceMotion)
-                .accessibilityHidden(true)
+            WorkingSparkle()
             Text(activity)
                 .font(Theme.footnote.italic())
                 .foregroundStyle(Theme.textSecondary)

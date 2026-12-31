@@ -2678,8 +2678,8 @@ the stream's final finish/stop reason, exactly as the buffered parse did.
 connection by `sendValidated`'s rules (Retry-After honoured, ambiguous
 timeouts not replayed) but never after the first payload; chat does not opt
 in. While it streams, the Summary tab shows a live, unformatted draft the way
-the chat shows its reply: a "thinking for Ns" row (`ThinkingRow`, shared with
-the chat in `Views/Shared/StreamingIndicators.swift`) until the first fragment, then
+the chat shows its reply. One status line (`SummaryStatusLine`) is the only place that shows the time:
+"Thinking · model · 0:12" until the first fragment, then model, time and word count (the model without its vendor, and left out when the line does not fit), below
 the text growing in a bounded window with a trailing cursor, replaced by the
 formatted summary when generation finishes. The raw stream is Markdown, and
 KurnCore's `SummaryDraftPreview` passes it through character by character with
@@ -2691,7 +2691,7 @@ start of a line while it could still be one of those; plus a word count
 reduce — and `SummaryViewModel.recordSummaryDraft` ignores one that lands
 after a newer snapshot or after the run ended. The on-device model and test
 doubles fall back to the extension default, which is just `summarize`, so
-they show only the thinking row. Summary generation is
+they show only the status line. Summary generation is
 owned by `SummaryViewModel.startSummary`, which keeps the Summary tab in a
 non-reentrant progress state and supports cooperative cancellation.
 
@@ -5365,7 +5365,7 @@ enforced by lint and by a CI audit test, not just convention:
   recording row's transcription line is decided by `RecordingStatusLine` (reason plus the `AppError.recoveryAction`
   step, "Queued to resume — attempt n of 3", "Completed with warnings (n)"); after a relaunch only the fixed failure
   code remains, read back from the reliability store by `OperationFailureIndex` (the `transcription` events carry the
-  recording's `subject` reference; no schema change). The Summary tab names the staged part ("Condensing part n of m…")
+  recording's `subject` reference; no schema change). The Summary tab names the staged part ("Condensing part n of m…", then "Writing the final summary", which is not counted as a part)
   and says when a rejected single request fell back to stages (`onFellBackToStaged`). Storage compaction reports
   complete / stopped early / nothing done (`RecordingCompactionResult`, never "compacted" after a stop), and a PDF
   import batch reports files without readable or with truncated text (`AttachmentImportSummary`). Their mappings to
