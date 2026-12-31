@@ -284,5 +284,13 @@ diff --git a/Old.swift b/Old.swift
         self.assertEqual(coverage_gate.ranges([5, 1, 2, 3, 9]), "1-3, 5, 9")
 
 
+class RepositoryFloorTests(unittest.TestCase):
+    def test_every_package_in_scope_has_a_floor(self):
+        tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(tools, "coverage_scope.json")) as scope, open(os.path.join(tools, "coverage_floor.json")) as floor:
+            packages = {root.removesuffix("/Sources/") for root in json.load(scope)["include"] if root.startswith("Packages/")}
+            self.assertEqual(packages - set(json.load(floor)["layers"]), set())
+
+
 if __name__ == "__main__":
     unittest.main()
