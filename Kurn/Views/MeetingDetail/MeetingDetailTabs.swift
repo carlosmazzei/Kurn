@@ -301,11 +301,9 @@ struct SummaryTab: View {
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
             }
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                HStack(spacing: Theme.Spacing.label) {
-                    Image(systemName: "sparkle")
-                        .font(Theme.caption)
-                        .accessibilityHidden(true)
+            HStack(spacing: Theme.Spacing.label) {
+                WorkingSparkle()
+                TimelineView(.periodic(from: .now, by: 1)) { context in
                     // One line: the model's name goes first when it does not fit.
                     ViewThatFits(in: .horizontal) {
                         Text(generatingStats(
@@ -319,8 +317,6 @@ struct SummaryTab: View {
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
             }
-            // Outside the timeline, so its ticks never restart the pulse.
-            .modifier(BreathingOpacity())
         }
         .padding(.top, Theme.Spacing.s)
     }

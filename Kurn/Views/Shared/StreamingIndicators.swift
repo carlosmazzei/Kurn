@@ -4,7 +4,8 @@
 //
 //  The cues for a model's output on its way into view: the blinking cursor
 //  trailing text that is still being written (the chat's reply and the
-//  summary's live draft) and the slow pulse of a summary's status line.
+//  summary's live draft) and the pulsing sparkle of a line that says a model
+//  is working.
 //
 
 import SwiftUI
@@ -34,22 +35,19 @@ struct StreamingCursor: View {
     }
 }
 
-/// A slow, looping opacity pulse on a line that says a model is working, so a
-/// long wait still reads as active. Reduce Motion keeps the line at full
-/// opacity, matching `StreamingCursor`.
-struct BreathingOpacity: ViewModifier {
+/// The sparkle that starts every line saying a model is working (Ask's status
+/// and reasoning lines, the summary's status line). It pulses while the work
+/// runs and stays still under Reduce Motion; the words beside it carry the
+/// meaning, so it is hidden from VoiceOver.
+struct WorkingSparkle: View {
+    var isActive = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var dim = false
 
-    func body(content: Content) -> some View {
-        content
-            .opacity(dim ? 0.55 : 1)
-            .onAppear {
-                guard !reduceMotion else { return }
-                // static-policy:allow design-motion - a loop started only when Reduce Motion is off
-                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
-                    dim = true
-                }
-            }
+    var body: some View {
+        Image(systemName: "sparkle")
+            .font(Theme.caption)
+            .foregroundStyle(Theme.textSecondary)
+            .symbolEffect(.pulse, isActive: isActive && !reduceMotion)
+            .accessibilityHidden(true)
     }
 }
