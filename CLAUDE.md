@@ -673,7 +673,9 @@ version keeps the previous images and `submit` sends the text itself), while an 
 derives version/build from the tagged project, verifies the `vX.Y.Z` tag,
 attaches the processed build, and submits it to App Review with
 `automatic_release: false`. The standalone
-`.github/workflows/app-store-submit.yml` remains a manual retry path.
+`.github/workflows/app-store-submit.yml` remains a manual retry path. Both refuse a version with no device test recorded
+in `docs/release-device-checks.json` on `main` (`Tools/check_release_device_checks.py`: eight checks, each passed or
+waived with a reason).
 `Tools/validate_store_metadata.py` checks locale/file completeness, text limits,
 URLs and the App Store search rules the listing is written against (no keyword
 that repeats the name, subtitle, brand or a category; no competitor names; no
