@@ -68,7 +68,6 @@
 /* Motori di diarizzazione */
 "diarization.heuristic" = "Euristico";
 "diarization.fluid_audio" = "FluidAudio";
-"diarization.sherpa_onnx" = "Sherpa-ONNX";
 "diarization.transcription_provider_native" = "Nativa (provider di trascrizione)";
 
 /* Correction engines */
@@ -715,9 +714,7 @@
 "settings.model_download.preparing" = "Preparazione del modello…";
 "settings.model_download.compiling" = "Compilazione del modello…";
 "settings.fluid_audio.package_missing" = "Aggiungi il pacchetto Swift FluidAudio al target Kurn prima di usare questa funzione.";
-"settings.sherpa_onnx.package_missing" = "Aggiungi il pacchetto Swift sherpa-onnx al target Kurn prima di usare questa funzione.";
 "settings.model_download.message_whisper_cpp" = "Questo motore scarica da Hugging Face il modello Whisper della dimensione scelta per la trascrizione interamente locale. Il modello viene conservato e segue la tua politica per i trasferimenti di grandi dimensioni.";
-"settings.model_download.message_sherpa_onnx" = "Questo motore scarica da Hugging Face modelli di segmentazione e identificazione vocale (circa 35 MB in totale) per la diarizzazione interamente locale, senza accelerazione Apple Neural Engine. I modelli vengono conservati.";
 "settings.whisper_cpp.package_missing" = "Aggiungi il pacchetto Swift whisper.cpp al target Kurn prima di usare questa funzione.";
 "settings.whisper_cpp.model" = "Modello Whisper";
 "settings.whisper_cpp.model_footer" = "I modelli più grandi trascrivono in modo più accurato ma scaricano più dati e sono più lenti. Ognuno si scarica separatamente e può essere eliminato in Archiviazione.";
@@ -743,7 +740,6 @@
 "settings.models.vad" = "Rilevamento Attività Vocale";
 "settings.models.other" = "Altri Modelli FluidAudio";
 "settings.models.whisper_cpp" = "Whisper sul Dispositivo";
-"settings.models.sherpa_onnx" = "Diarizzazione Sherpa-ONNX";
 "settings.models.installed" = "Installato";
 "settings.models.delete" = "Elimina Modello";
 "settings.models.delete_confirm" = "Eliminare questo modello?";

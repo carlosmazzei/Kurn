@@ -32,7 +32,7 @@ devices; optional cloud features use your own provider credentials.
 | Platform | iPhone and iPad (iOS/iPadOS 26+), Apple Watch companion (watchOS 10+) |
 | License | [MIT](LICENSE) for Kurn's source code; third-party models have their own licenses |
 | Local transcription | Apple Speech, Whisper via whisper.cpp, and FluidAudio models |
-| Speaker diarization | Built-in, FluidAudio, or sherpa-onnx engines |
+| Speaker diarization | Built-in or FluidAudio engines |
 | Local AI summaries | Apple Intelligence on supported devices |
 | Privacy | [Privacy policy](PRIVACY.md), [security model](SECURITY_MODEL.md) |
 | Technical details | [Architecture](docs/architecture.md), [pipeline evaluation](docs/pipeline-evaluation.md) |
@@ -200,12 +200,10 @@ the source code, [contribution guide](CONTRIBUTING.md), and
   `whisper-1`, `gpt-4o-transcribe`, or `gpt-4o-mini-transcribe` — Groq,
   ElevenLabs Scribe, OpenRouter, or a custom OpenAI-compatible endpoint) is chosen
   independently of the summary provider.
-- Runs speaker diarization with a choice of three on-device engines — a
-  lightweight built-in heuristic, FluidAudio's neural engine, or sherpa-onnx's
-  segmentation-first engine (a collapse-resistant alternative for far-field
-  audio, CPU-only) — and fuses speaker turns with transcript spans. A
+- Runs speaker diarization with a choice of two on-device engines — a
+  lightweight built-in heuristic or FluidAudio's neural engine — and fuses speaker turns with transcript spans. A
   transcription provider whose own response already includes speaker turns
-  (currently ElevenLabs Scribe) can be used as a fourth, no-download
+  (currently ElevenLabs Scribe) can be used as a third, no-download
   diarization source instead.
 - Voice-activity detection and language detection are each independently
   configurable between an always-available built-in engine and a FluidAudio
@@ -295,7 +293,7 @@ lower is better):
 | --- | --- | --- | --- | --- |
 | FluidAudio Nemotron 3 | 28.26% | **24.49%** | **1.39%** | 2026-11-03 ([AMI](https://github.com/carlosmazzei/Kurn/actions/runs/41694750856)), [2026-11-01](https://github.com/carlosmazzei/Kurn/actions/runs/41339676563) |
 | FluidAudio Pyannote (default) | **18.08%** | 33.28% | 10.62% | 2026-11-03 ([AMI](https://github.com/carlosmazzei/Kurn/actions/runs/41693244971)), [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36258369898) |
-| sherpa-onnx | 32.54% | 53.03% | 23.32% | [2026-12-05](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) (VoxConverse: [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36258371882), before the CAM++ asset was replaced) |
+| sherpa-onnx (removed) | 32.54% | 53.03% | 23.32% | [2026-12-05](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117) (VoxConverse: [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36258371882), before the CAM++ asset was replaced) |
 | Heuristic | 49.92% | 65.53% | 30.54% | [2026-09-26](https://github.com/carlosmazzei/Kurn/actions/runs/36258369898) (cpWER: [2026-12-05](https://github.com/carlosmazzei/Kurn/actions/runs/47512339117)) |
 
 cpWER is the word error rate of the speaker-attributed transcript, the closest
@@ -840,13 +838,11 @@ invariants.
   the Summary tab. ElevenLabs is transcription-only and never appears here.
 - Voice-activity detection, transcription, and language detection are each
   independently configurable between a built-in engine (available offline, no
-  download) and a FluidAudio on-device engine. Speaker diarization has two
-  further options: sherpa-onnx's segmentation-first engine, offered alongside
-  FluidAudio's neural engine as a collapse-resistant alternative for far-field
-  audio (CPU-only, no Apple Neural Engine acceleration); and, no download
-  either, using the selected cloud transcription provider's own speaker turns
+  download) and a FluidAudio on-device engine. Speaker diarization has one
+  further option, with no download
+  either: using the selected cloud transcription provider's own speaker turns
   when it supports native diarization (ElevenLabs Scribe today). The built-in
-  diarizer is heuristic and approximate by design; both neural engines require
+  diarizer is heuristic and approximate by design; the neural engine requires
   a one-time, opt-in download.
 - On-device transcription availability depends on Apple's Speech framework
   or the downloaded FluidAudio model, simulator/device support, and the
@@ -896,12 +892,6 @@ NVIDIA's Nemotron Unified, Transcribe Lite, and Nemotron 3 diarization choices
 use OpenMDW-1.1; Bark 3.0/Clean (Conway Research) and Phonon-2 (Fermion
 Research) use CC-BY-4.0. Parakeet, Pyannote / WeSpeaker / NVIDIA Sortformer,
 and Silero VAD retain their respective licenses and notices.
-
-The optional third diarization engine depends on
-[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0) and
-downloads pyannote's segmentation-3.0 model (MIT) and a 3D-Speaker CAM++
-speaker-embedding model (Apache 2.0), both converted to ONNX by the
-sherpa-onnx project.
 
 The full attribution list and license details are in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). **Settings → Acknowledgements**

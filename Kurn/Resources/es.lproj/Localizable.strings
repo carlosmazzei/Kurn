@@ -68,7 +68,6 @@
 /* Motores de diarización */
 "diarization.heuristic" = "Heurístico";
 "diarization.fluid_audio" = "FluidAudio";
-"diarization.sherpa_onnx" = "Sherpa-ONNX";
 "diarization.transcription_provider_native" = "Nativa (proveedor de transcripción)";
 
 /* Correction engines */
@@ -715,9 +714,7 @@
 "settings.model_download.preparing" = "Preparando modelo…";
 "settings.model_download.compiling" = "Compilando modelo…";
 "settings.fluid_audio.package_missing" = "Añade el paquete Swift de FluidAudio al target de Kurn antes de usar esta función.";
-"settings.sherpa_onnx.package_missing" = "Añade el paquete Swift de sherpa-onnx al target de Kurn antes de usar esta función.";
 "settings.model_download.message_whisper_cpp" = "Este motor descarga desde Hugging Face el modelo Whisper del tamaño seleccionado para transcripción totalmente local. El modelo se conserva y sigue tu política de transferencias grandes.";
-"settings.model_download.message_sherpa_onnx" = "Este motor descarga desde Hugging Face modelos de segmentación e identificación de voz (unos 35 MB en total) para diarización totalmente local, sin aceleración del Apple Neural Engine. Los modelos se conservan.";
 "settings.whisper_cpp.package_missing" = "Añade el paquete Swift whisper.cpp al target de Kurn antes de usar esta función.";
 "settings.whisper_cpp.model" = "Modelo de Whisper";
 "settings.whisper_cpp.model_footer" = "Los modelos más grandes transcriben con mayor precisión, pero descargan más datos y son más lentos. Cada uno se descarga por separado y puede eliminarse en Almacenamiento.";
@@ -743,7 +740,6 @@
 "settings.models.vad" = "Detección de Actividad de Voz";
 "settings.models.other" = "Otros Modelos de FluidAudio";
 "settings.models.whisper_cpp" = "Whisper en el Dispositivo";
-"settings.models.sherpa_onnx" = "Diarización Sherpa-ONNX";
 "settings.models.installed" = "Instalado";
 "settings.models.delete" = "Eliminar Modelo";
 "settings.models.delete_confirm" = "¿Eliminar este modelo?";

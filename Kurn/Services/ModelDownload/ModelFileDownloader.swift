@@ -3,8 +3,8 @@
 //  Kurn
 //
 //  Shared transfer-and-install mechanics for the app's direct model
-//  downloads (`WhisperCppModelDownloader`, `SherpaOnnxModelDownloader`).
-//  Each downloader keeps its own catalog — URLs, plausible sizes, folder
+//  download (`WhisperCppModelDownloader`).
+//  The downloader keeps its own catalog — URLs, plausible sizes, folder
 //  layout — and delegates the fetch → verify → stage → atomically-install
 //  sequence here.
 //
@@ -26,7 +26,7 @@
 //  valid model exactly as it was, never absent and never silently corrupt.
 //
 //  Since then, every catalog entry passes `pinnedSHA256`: a digest taken
-//  from the publisher's own artifact (the sherpa-onnx release archive, the
+//  from the publisher's own artifact (the
 //  Git LFS object ID at whisper.cpp's pinned Hugging Face commit) and checked
 //  against the received bytes regardless of what the origin's headers say.
 //  The origin's own `X-Linked-ETag`, when present, is checked as well. A

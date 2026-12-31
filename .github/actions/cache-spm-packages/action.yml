@@ -1,7 +1,7 @@
 name: Cache resolved SPM packages
 description: >
   Caches the resolved/checked-out SPM packages (FluidAudio, KurnCore, and the
-  two large ones: the whisper.cpp binary XCFramework and sherpa-onnx), not
+  large one, the whisper.cpp binary XCFramework), not
   compiled build products. `xcodebuild clean` only wipes
   `<DerivedDataPath>/Build/`, never `SourcePackages`, so this is safe
   alongside a `clean test` build — it cannot serve a stale compiled artifact,

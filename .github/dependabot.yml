@@ -21,8 +21,8 @@ updates:
       interval: "weekly"
     labels: ["dependencies"]
 
-  # Kurn.xcodeproj declares its Swift Package dependencies (FluidAudio,
-  # sherpa-onnx) directly in project.pbxproj rather than a top-level
+  # Kurn.xcodeproj declares its Swift Package dependency (FluidAudio)
+  # directly in project.pbxproj rather than a top-level
   # Package.swift. This entry needs a committed
   # Kurn.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
   # to have anything to act on — see .gitignore's exception for that file.
@@ -35,13 +35,6 @@ updates:
     schedule:
       interval: "weekly"
     labels: ["dependencies"]
-    ignore:
-      # sherpa-onnx's Package.swift requires onnxruntime-libs with `exact:`,
-      # so any bump of its pin in Package.resolved is unsatisfiable — SPM
-      # re-resolves it back down on every build and the committed file ends
-      # up inconsistent. Only sherpa-onnx itself can move this pin.
-      # Dependabot names Swift packages by their repository URL.
-      - dependency-name: "github.com/csukuangfj/onnxruntime-libs"
 
   # scripts/screenshots/package.json (Playwright, marketing screenshot renderer).
   - package-ecosystem: "npm"

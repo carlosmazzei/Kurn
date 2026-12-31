@@ -89,7 +89,7 @@ enum FluidAudioModelPresentation {
         switch modelSet {
         case .onDeviceASR, .whisperCppASR, .fluidAudioASR:
             return .transcription
-        case .diarization, .sherpaOnnxDiarization, .vad, .fluidAudioDiarization:
+        case .diarization, .vad, .fluidAudioDiarization:
             return .diarization
         case .liveTranscriptionASR, .fluidAudioUnifiedStreaming:
             return .live

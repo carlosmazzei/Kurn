@@ -213,12 +213,12 @@ struct ResourceSchedulerTests {
 
     @Test func onDeviceTranscriptionNeverFitsAlongsideNeuralDiarization() {
         // Mirrors `TranscriptionService.transcribe`'s own hardcoded rule:
-        // any on-device engine is never run concurrently with FluidAudio or
-        // sherpa-onnx diarization, because doing so risks a jetsam. The
+        // any on-device engine is never run concurrently with FluidAudio
+        // diarization, because doing so risks a jetsam. The
         // scheduler's weights must refuse the same combination rather than
         // silently allowing it.
         let onDeviceEngines: [TranscriptionEngine] = [.appleSpeech, .fluidAudioParakeet, .whisperCpp]
-        let neuralDiarizers: [DiarizationEngine] = [.fluidAudio, .sherpaOnnx]
+        let neuralDiarizers: [DiarizationEngine] = [.fluidAudio]
         for asrEngine in onDeviceEngines {
             for diarizationEngine in neuralDiarizers {
                 let total = ResourceWorkKind.transcription(asrEngine).weight

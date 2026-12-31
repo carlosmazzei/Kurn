@@ -6,8 +6,7 @@
 //
 //  Only meaningful for an operation that actually suspends: a blocking call
 //  with no suspension point cannot be abandoned by cancelling its task, so the
-//  group would still wait for it (see `SherpaOnnxDiarizer`, which logs
-//  slowness instead for exactly that reason).
+//  group would still wait for it.
 //
 
 import Foundation

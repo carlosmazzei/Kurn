@@ -48,7 +48,6 @@ extension AppSettings {
         static let fluidAudioNemotronModelsConsented = "settings.fluidAudioNemotronModelsConsented"
         static let fluidAudioUnifiedStreamingConsented = "settings.fluidAudioUnifiedStreamingConsented"
         static let whisperCppModelsConsented = "settings.whisperCppModelsConsented"
-        static let sherpaOnnxModelsConsented = "settings.sherpaOnnxModelsConsented"
         static let allowsExpensiveNetworkTransfers = "settings.allowsExpensiveNetworkTransfers"
         static let allowsConstrainedNetworkTransfers = "settings.allowsConstrainedNetworkTransfers"
         static let cloudTranscriptionConsentKeys = "settings.cloudTranscriptionConsentKeys"

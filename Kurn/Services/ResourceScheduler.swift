@@ -67,7 +67,7 @@ enum ResourceWorkKind: Sendable, Equatable {
     ///     together — `TranscriptionService.transcribe` already runs those
     ///     two concurrently for cloud transcription.
     ///   - `.transcription` for any *on-device* engine plus
-    ///     `.diarization(.fluidAudio)`/`.diarization(.sherpaOnnx)` must
+    ///     `.diarization(.fluidAudio)` must
     ///     NOT fit together — `TranscriptionService.transcribe` already
     ///     never attempts that combination concurrently, for exactly the
     ///     jetsam reason this scheduler exists to generalize across
@@ -89,7 +89,7 @@ enum ResourceWorkKind: Sendable, Equatable {
             // response already in hand — so it costs no more than the
             // heuristic engine's own light footprint.
             case .heuristic, .transcriptionProviderNative: return 10
-            case .fluidAudio, .sherpaOnnx: return 50
+            case .fluidAudio: return 50
             }
         case .enhancement:
             return 30

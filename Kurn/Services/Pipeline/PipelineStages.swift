@@ -118,11 +118,6 @@ struct PipelineConfiguration: Sendable, Equatable {
     /// Whether the user has consented to downloading the FluidAudio diarization
     /// models. Read together with `diarization` by `effectiveDiarization`.
     var diarizationConsented: Bool = false
-    /// Whether the user has consented to downloading the sherpa-onnx
-    /// diarization models. Same pairing as `diarizationConsented`, kept as a
-    /// separate flag rather than one shared boolean because consenting to one
-    /// engine's download must not be read as consent for the other's.
-    var sherpaOnnxConsented: Bool = false
     var transcription: TranscriptionEngine = .appleSpeech
     /// Provider used by the `.whisperAPI` engine, chosen independently of the
     /// summary provider. Ignored by the on-device engines.
@@ -185,13 +180,13 @@ struct PipelineConfiguration: Sendable, Equatable {
     ///
     /// `.fluidAudio` is the default because the heuristic engine is three scalars
     /// and a single greedy clustering pass, and it was what every user got who
-    /// never opened Settings. But both the neural engines (`.fluidAudio` and
-    /// `.sherpaOnnx`) download their models on first use, and downloading for a
+    /// never opened Settings. But the neural engine
+    /// needs its models downloaded, and downloading for a
     /// feature the user has not opted into is exactly what this app's consent
     /// design exists to prevent — and a failed download returns *one turn for
     /// the whole meeting*, which is worse than the heuristic, not better.
     ///
-    /// So each downloadable choice is a pair with its own consent flag, not a
+    /// So the downloadable choice is a pair with its consent flag, not a
     /// single value: without consent the selection falls back rather than
     /// downloading or degrading silently. The caller reports the fallback so it
     /// can be acted on instead of merely being true.
@@ -203,7 +198,7 @@ struct PipelineConfiguration: Sendable, Equatable {
     /// true), otherwise it falls back the same way.
     ///
     /// `transcription`/`transcriptionProvider` are read here *only* to
-    /// decide that one thing. Picking `.heuristic`/`.fluidAudio`/`.sherpaOnnx`
+    /// decide that one thing. Picking `.heuristic`/`.fluidAudio`
     /// always runs that exact engine regardless of which transcription
     /// engine or provider is configured — the two axes stay fully
     /// independent (e.g. ElevenLabs for transcription with FluidAudio for
@@ -214,7 +209,6 @@ struct PipelineConfiguration: Sendable, Equatable {
         switch diarization {
         case .heuristic: return .heuristic
         case .fluidAudio: return diarizationConsented ? .fluidAudio : .heuristic
-        case .sherpaOnnx: return sherpaOnnxConsented ? .sherpaOnnx : .heuristic
         case .transcriptionProviderNative:
             return (transcription == .whisperAPI && transcriptionProvider.supportsNativeDiarization)
                 ? .transcriptionProviderNative

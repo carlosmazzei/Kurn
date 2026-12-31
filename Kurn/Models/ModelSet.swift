@@ -22,8 +22,4 @@ enum ModelSet: Sendable, Equatable {
     /// whisper.cpp GGML weights. Carries the variant because, unlike the
     /// FluidAudio sets, the user chooses which weight file to download.
     case whisperCppASR(WhisperCppModel)
-    /// sherpa-onnx's diarization model pair (segmentation + speaker embedding
-    /// ONNX files). Brings its own downloader, unrelated to FluidAudio's —
-    /// same shape as `whisperCppASR`.
-    case sherpaOnnxDiarization
 }

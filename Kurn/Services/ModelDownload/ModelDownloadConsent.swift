@@ -82,16 +82,6 @@ struct ModelDownloadConsent {
             )
             return
         }
-        // Same reasoning as `.whisperCppASR` above: sherpa-onnx brings its own
-        // downloader, unrelated to FluidAudio, so this set must also work in a
-        // build without FluidAudio linked.
-        if case .sherpaOnnxDiarization = set {
-            try await SherpaOnnxModelDownloader.download(
-                policy: policy,
-                onProgress: onProgress
-            )
-            return
-        }
         if set.isFluidAudioVariant {
             do {
                 try await withResourceReservation(.modelLoading) {

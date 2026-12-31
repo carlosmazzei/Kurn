@@ -68,7 +68,6 @@
 /* Diarisierungs-Engines */
 "diarization.heuristic" = "Heuristisch";
 "diarization.fluid_audio" = "FluidAudio";
-"diarization.sherpa_onnx" = "Sherpa-ONNX";
 "diarization.transcription_provider_native" = "Nativ (Transkriptionsanbieter)";
 
 /* Correction engines */
@@ -715,9 +714,7 @@
 "settings.model_download.preparing" = "Modell wird vorbereitet…";
 "settings.model_download.compiling" = "Modell wird kompiliert…";
 "settings.fluid_audio.package_missing" = "Fügen Sie dem Kurn-Target das FluidAudio-Swift-Paket hinzu, bevor Sie diese Funktion verwenden.";
-"settings.sherpa_onnx.package_missing" = "Fügen Sie dem Kurn-Target das sherpa-onnx-Swift-Paket hinzu, bevor Sie diese Funktion verwenden.";
 "settings.model_download.message_whisper_cpp" = "Diese Engine lädt das Whisper-Modell in der gewählten Größe von Hugging Face für vollständig lokale Transkription. Das Modell bleibt gespeichert und folgt Ihrer Richtlinie für große Übertragungen.";
-"settings.model_download.message_sherpa_onnx" = "Diese Engine lädt Segmentierungs- und Sprecher-Embedding-Modelle von Hugging Face (zusammen etwa 35 MB) für vollständig lokale Sprechererkennung ohne Apple-Neural-Engine-Beschleunigung. Die Modelle bleiben gespeichert.";
 "settings.whisper_cpp.package_missing" = "Fügen Sie dem Kurn-Target das whisper.cpp-Swift-Paket hinzu, bevor Sie diese Funktion verwenden.";
 "settings.whisper_cpp.model" = "Whisper-Modell";
 "settings.whisper_cpp.model_footer" = "Größere Modelle transkribieren genauer, laden aber mehr Daten und arbeiten langsamer. Jedes wird einzeln geladen und kann unter Speicher gelöscht werden.";
@@ -743,7 +740,6 @@
 "settings.models.vad" = "Sprachaktivitätserkennung";
 "settings.models.other" = "Weitere FluidAudio-Modelle";
 "settings.models.whisper_cpp" = "Whisper auf dem Gerät";
-"settings.models.sherpa_onnx" = "Sherpa-ONNX-Sprechererkennung";
 "settings.models.installed" = "Installiert";
 "settings.models.delete" = "Modell löschen";
 "settings.models.delete_confirm" = "Dieses Modell löschen?";

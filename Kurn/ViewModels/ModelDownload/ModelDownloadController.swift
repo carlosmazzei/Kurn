@@ -50,7 +50,6 @@ final class ModelDownloadController {
     var showingASRConsent = false
     var showingBatchASRConsent = false
     var showingDiarizationConsent = false
-    var showingSherpaOnnxConsent = false
     var showingVADConsent = false
     var showingWhisperCppConsent = false
     var showingFluidAudioModelConsent = false
@@ -91,7 +90,7 @@ final class ModelDownloadController {
 
     /// Performs one consented download and reports progress. Production is
     /// `ModelDownloadConsent.download` (network policy, headroom, the real
-    /// FluidAudio/whisper.cpp/sherpa-onnx downloaders); tests inject a script.
+    /// FluidAudio/whisper.cpp downloaders); tests inject a script.
     typealias Downloader = @Sendable (
         ModelSet,
         LargeTransferPolicy,
@@ -211,12 +210,7 @@ final class ModelDownloadController {
     func selectDiarizationEngine(_ engine: DiarizationEngine, settings: AppSettings) {
         guard !isDownloading else { return }
         if interceptFluidAudioDiarization(engine, settings: settings) { return }
-        if engine == .sherpaOnnx && !settings.pipeline.sherpaOnnxModelsConsented {
-            pendingDiarizationEngine = engine
-            showingSherpaOnnxConsent = true
-        } else {
-            settings.pipeline.diarizationEngine = engine
-        }
+        settings.pipeline.diarizationEngine = engine
     }
 
     /// Apply a VAD choice, intercepting the FluidAudio engine to trigger the
@@ -291,19 +285,6 @@ final class ModelDownloadController {
         clearPendingFluidAudioSelection(for: .diarization)
     }
 
-    func confirmSherpaOnnx(settings: AppSettings) {
-        guard let engine = pendingDiarizationEngine else { return }
-        pendingDiarizationEngine = nil
-        download(.sherpaOnnxDiarization, recordingAs: .sherpaOnnxDiarization, policy: settings.pipeline.largeTransferPolicy) {
-            settings.pipeline.sherpaOnnxModelsConsented = true
-            settings.pipeline.diarizationEngine = engine
-        }
-    }
-
-    func cancelSherpaOnnx() {
-        pendingDiarizationEngine = nil
-    }
-
     func confirmVAD(settings: AppSettings) {
         guard let engine = pendingVADEngine else { return }
         pendingVADEngine = nil
@@ -373,7 +354,7 @@ final class ModelDownloadController {
                 try Task.checkCancellation()
                 if let before {
                     ModelStore.recordDownload(for: group, before: before)
-                    // whisper.cpp and sherpa-onnx record their own health probe.
+                    // whisper.cpp records its own health probe.
                     // FluidAudio loads its models as part of a successful download.
                     if !group.isSelfVerifying {
                         ModelStore.recordVerification(for: set, group: group)
@@ -469,11 +450,6 @@ final class ModelDownloadController {
             disableDeletedLegacyFluidAudioDiarization(settings: settings)
         case .fluidAudioASR, .nemotronDiarization:
             handleDeletedFluidAudioVariant(model, settings: settings)
-        case .sherpaOnnxDiarization:
-            settings.pipeline.sherpaOnnxModelsConsented = false
-            if settings.pipeline.diarizationEngine == .sherpaOnnx {
-                settings.pipeline.diarizationEngine = .heuristic
-            }
         case .vad:
             settings.pipeline.fluidAudioVADModelsConsented = false
             settings.pipeline.vadEngine = .none
