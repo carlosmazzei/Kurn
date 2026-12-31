@@ -7,8 +7,9 @@
 //  passcode. Files in a directory with `.completeUnlessOpen` are inaccessible
 //  when the device is locked unless they were already open for writing
 //  (i.e. a recording started before the screen locked); a finalised `.m4a`
-//  cannot be opened until the user unlocks. The bytes are unrecoverable from
-//  an unencrypted backup or device extraction without the passcode.
+//  cannot be opened until the user unlocks. This protects the files on the
+//  device only: a device backup includes them, under the backup's own
+//  encryption (PRIVACY.md, "Device backups").
 //
 
 import Foundation

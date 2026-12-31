@@ -650,7 +650,8 @@ If `xcodebuild`/SwiftLint can't find SourceKit, point the toolchain at Xcode:
 `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` across all targets via direct text
 substitution on `project.pbxproj` (not `increment_version_number`/`xcodeproj`,
 which reorder unrelated parts of this file because it uses Xcode 16
-file-system-synchronized groups), then commits, tags `vX.Y.Z`, and pushes —
+file-system-synchronized groups), after an unsigned Release archive has succeeded
+(CI's pull-request builds are Debug), then commits, tags `vX.Y.Z`, and pushes —
 run locally by a maintainer. Pushing that tag starts the pipeline in
 `.github/workflows/swift.yml` once all six CI jobs pass: `release` publishes the
 GitHub Release; `beta` signs via readonly `fastlane match`, uploads to TestFlight,
@@ -721,7 +722,8 @@ suites (also when the unit ones failed) with `test-without-building`, so compile
 `app-tests`. It is one job because each request for a hosted macOS runner can fail in the queue; keep it that way
 (`Tools/tests/test_ci_changes.py` pins the macOS jobs). An `app-tests` that got no runner, was cancelled or timed out fails
 both checks. A pull request that changes documentation or Linux-only tooling only (`Tools/ci_changes.py`: `docs/`,
-Markdown outside the target and package source directories, tooling directories) skips `app-tests`, and `coverage-gate` with it (no covered line changed); the Linux jobs still run. The
+Markdown outside the target and package source directories, tooling directories) skips `app-tests`, and `coverage-gate` measures nothing (no covered line changed); the Linux jobs still run. `coverage-gate` always runs and fails when a test job
+it needs failed, package tests included, because GitHub counts a skipped required check as passed. The
 macOS jobs are the scarce, queued resource ("The job was not acquired by Runner of type hosted" cancels
 `app-tests` and fails everything behind it, which is infrastructure, not code: re-run the failed
 jobs), so `changes` also skips them for a **push to `main`** (the merged PR already ran them) and for a PR whose
@@ -733,7 +735,8 @@ Never claim a change passes from a run that skipped them. Release tags, the week
 schedule (which refreshes Codecov's `main` base) and a manual `workflow_dispatch` always run everything. The `release` job
 needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
 Sanitizer run over the concurrency-sensitive suites, a Release-configuration
-test run and a UI-test flake measurement. `codeql.yml` (`CodeQL`) replaces CodeQL's default
+test run and a UI-test flake measurement. A type of `Kurn/DebugSupport/` used outside `#if DEBUG` would break that Release
+build, so `static-policy` rejects it (`Tools/check_debug_only_types.py`). `codeql.yml` (`CodeQL`) replaces CodeQL's default
 setup, which must stay off in the repository settings: it cancels the run of a superseded commit and, on a
 pull request, runs only the fast Linux languages. Swift is not analysed: its 55-minute build ran on a macOS runner and competed with `iOS CI` for it. The test jobs also upload
 lcov coverage to Codecov (flags `unittests`/`uitests`/`kurncore`/`kurnknowledge`/`kurnproviders`/`agentharness`, via
@@ -1488,8 +1491,10 @@ by a RemoteIO teardown RPC that aborted a test host at the manual-mode switch.
 Audio files live in `Documents/Recordings/` (not `Documents/` itself) with
 `FileProtectionType.completeUnlessOpen` set on the directory so new `.m4a`
 files inherit it. iOS wraps each file's AES key with a key derived from the
-device passcode, so the bytes are unrecoverable from a backup or extraction
-without the passcode. `.completeUnlessOpen` (rather than `.complete`) is
+device passcode, so the bytes cannot be read off a locked device. That covers the
+device only: recordings and the store are part of an iCloud or computer backup, under
+that backup's encryption (`PRIVACY.md`, "Device backups"), so never claim Data
+Protection for a backup. `.completeUnlessOpen` (rather than `.complete`) is
 chosen so an in-progress recording survives the screen locking mid-meeting.
 
 `RecordingProtection` (`Infrastructure/RecordingProtection.swift`) owns the

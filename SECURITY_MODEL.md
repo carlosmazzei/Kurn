@@ -7,7 +7,7 @@ Repository: `carlosmazzei/Kurn` (iOS 26 app, watchOS companion, Live Activity ex
 Kurn is local-first: it records meetings, transcribes, diarizes and summarizes on device. There is **no backend**; no infrastructure repository applies. The only "infrastructure" is the GitHub Actions + fastlane release pipeline in this repo.
 
 Trust boundaries:
-1. **Device sandbox ↔ other apps / OS surfaces** — share sheet (PDF document type), `onOpenURL`, App Intents, Lock Screen / Dynamic Island controls, WatchConnectivity, iCloud KVS.
+1. **Device sandbox ↔ other apps / OS surfaces** — share sheet (PDF and audio document types), `onOpenURL`, App Intents, Lock Screen / Dynamic Island controls, WatchConnectivity, iCloud KVS.
 2. **App ↔ network** — opt-in cloud transcription (Whisper-compatible: OpenAI, Groq, OpenRouter, ElevenLabs, custom endpoint) and cloud LLMs (OpenAI, Anthropic, Google, Groq, OpenRouter, custom OpenAI-compatible endpoint); on-device model downloads (whisper.cpp, FluidAudio, Sherpa-ONNX, embeddings); the daily remote model catalog check (`ModelCatalogUpdater`, a header-less GET of `catalog/model-catalog-v1.json` from this repository's default branch, only while a cloud provider is in use).
 3. **Untrusted content ↔ LLM prompts** — transcripts, imported PDFs, OCR'd photos and provider responses flow into summary/chat/Knowledge/document/correction prompts and are rendered as Markdown.
 4. **Repo contributors (PRs) ↔ CI/release secrets** — App Store Connect API key, `fastlane match` signing repo credentials, Codecov token, provider API keys used by evaluation workflows.
@@ -29,7 +29,7 @@ Trust boundaries:
 
 ## Entry points and who can reach them
 
-- **Share sheet / `onOpenURL`** → `IncomingFileInbox` (PDFs only, copied into `Documents/Inbox/`): any app or any sender of a PDF (Mail, Safari).
+- **Share sheet / `onOpenURL`** → `IncomingFileInbox` (PDF and audio files, copied into `Documents/Inbox/`): any app or any sender of such a file (Mail, Safari, Voice Memos). Audio is decoded by Core Audio and re-encoded (`MeetingAudioImporter`), PDFs are parsed by PDFKit.
 - **Photo / PDF attachments** → OCR and text extraction → LLM prompts: whoever authors the document or whiteboard.
 - **Audio being recorded / imported**: anyone speaking in the room — content can carry prompt injection into transcripts.
 - **App Intents, Control widget, Live Activity buttons** (`StartRecordingIntent`, `RecordingControlIntent`): reachable from Lock Screen without unlocking the app.
@@ -41,7 +41,7 @@ Trust boundaries:
 ## Assets and sensitivity
 
 Owner: meeting content and provider API keys matter **equally** and are top priority.
-- **Meeting audio, transcripts, summaries, chat history, Knowledge, documents, attachments, embeddings** — highly sensitive (confidential conversations). At rest: Data Protection (`completeUnlessOpen` store; protected `Documents/Recordings/`), Face ID/passcode gate by default.
+- **Meeting audio, transcripts, summaries, chat history, Knowledge, documents, attachments, embeddings** — highly sensitive (confidential conversations). At rest on the device: Data Protection (`completeUnlessOpen` store; protected `Documents/Recordings/`), Face ID/passcode gate by default. An iCloud or computer backup includes them under the backup's own encryption, which Data Protection does not extend to (disclosed in `PRIVACY.md`).
 - **Provider API keys** — Keychain (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`), never synced.
 - **CI/release secrets** — ASC API key, `MATCH_PASSWORD`/`MATCH_GIT_*` (signing certs), `CODECOV_TOKEN`, `GITHUB_TOKEN` with `contents: write` in the release job. Compromise allows shipping a malicious build to users.
 - Logs / diagnostic reports — must not contain meeting content or keys.

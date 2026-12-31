@@ -1,4 +1,8 @@
+import os
 import re
+import subprocess
+import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -105,6 +109,33 @@ class CIChangesTests(unittest.TestCase):
                 self.assertRegex(aggregate, r'"\$APP_CHANGED" = "false" \] && \[ "\$JOB_RESULT" = "skipped"')
                 self.assertRegex(aggregate, r'\[ "\$OUTCOME" = "success" \]\s')
         self.assertIn("app-tests", _needs(jobs["coverage-gate"]))
+
+    def test_the_coverage_gate_fails_instead_of_being_skipped_when_a_test_job_fails(self):
+        # GitHub counts a skipped required check as passed.
+        gate = _jobs(WORKFLOW.read_text(encoding="utf-8"))["coverage-gate"]
+        self.assertIn("\n    if: always()\n", "\n" + gate)
+        step = gate.split("- name: Require the tests it measures to pass\n", 1)[1].split("\n      - name:", 1)[0]
+        for variable, job in (("APP_RESULT", "app-tests"), ("UNIT_RESULT", "unit-tests"),
+                              ("UI_RESULT", "ui-accessibility-tests"), ("PACKAGES_RESULT", "kurncore-linux")):
+            self.assertIn(f"{variable}: ${{{{ needs.{job}.result }}}}", step)
+        script = textwrap.dedent(step.split("        run: |\n", 1)[1])
+        passed = dict(APP_RESULT="success", UNIT_RESULT="success", UI_RESULT="success", PACKAGES_RESULT="success")
+        cases = [(passed, 0, "measure=true\n"), ({**passed, "APP_RESULT": "skipped"}, 0, "measure=false\n")]
+        for variable in ("UNIT_RESULT", "UI_RESULT", "PACKAGES_RESULT"):
+            for result in ("failure", "cancelled", "skipped"):
+                cases.append(({**passed, variable: result}, 1, ""))
+                cases.append(({**passed, "APP_RESULT": "skipped", variable: result}, 1, ""))
+        for results, code, output in cases:
+            with self.subTest(results=results), tempfile.TemporaryDirectory() as directory:
+                written = Path(directory) / "output"
+                written.touch()
+                process = subprocess.run(["bash", "-eu", "-c", script], capture_output=True, text=True,
+                                         env={**os.environ, **results, "GITHUB_OUTPUT": str(written)})
+                self.assertEqual(process.returncode, code, process.stderr)
+                self.assertEqual(written.read_text(encoding="utf-8"), output)
+        for name in ("Checkout", "Download coverage reports", "Check coverage", "Rank files by uncovered lines"):
+            following = gate.split(f"- name: {name}\n", 1)[1].split("\n", 1)[0]
+            self.assertIn("steps.tests.outputs.measure == 'true'", following)
 
     def test_one_macos_runner_tests_the_app_and_one_captures_the_screenshots(self):
         # Hosted macOS runners are scarce enough that every extra request is another chance of the run

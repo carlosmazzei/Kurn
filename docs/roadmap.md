@@ -7,7 +7,7 @@ measurement histories in `docs/pipeline-evaluation.md` and
 `docs/knowledge-evaluation.md` — and is deliberately not repeated here. When an
 item below ships, move what is worth keeping into those files and delete the
 item; do not open a separate plan document for a new track, add a section here
-instead. Last reconciled against the code on 2026-12-22 (`81aa240`).
+instead. Last reconciled against the code on 2026-12-31 (`6965b641`).
 
 The verdicts matter less than the reasoning attached to them. A "no" with a
 recorded reason stops the same idea from being re-litigated every few months; a
@@ -33,6 +33,50 @@ that makes a paid cloud call *per transcription* cannot ship enabled (this is
 why `correctionEnabled` defaults off), and a feature that
 merely moves data off-device still needs consent even when no LLM is involved
 (why `templatesSyncEnabled` defaults off).
+
+## Engineering quality (Q-track) — security, robustness and simplicity
+
+From the review of 2026-12-31 (code, CI runs and release history; no device or visual review). The base is sound, so the
+track is about keeping promises already made and removing what is no longer needed, not about new mechanisms. One pull
+request per item, waves in order.
+
+**Wave 1 · Guarantees**
+
+| Item | What is left |
+| --- | --- |
+| **Q1 · Release builds** | Read the first green `release-configuration-tests` run: that job had not compiled since at least 2026-11-22, so failures behind the compile error are unknown. Then the UI flakes the same lane shows (`BulkSelectionFlowUITests` "iOS sharing did not close" on 2026-12-27) |
+| **Q2 · Release pipeline** | Five of the last six tag runs (v2.1.0–v2.4.1) did not finish, most of them on store screenshots. Let `submit` run without a new capture, reusing the images already in App Store Connect |
+| **Q3 · Required checks (owner, repository settings)** | Add `kurncore-linux (KurnKnowledge, kurnknowledge)` and `kurncore-linux (KurnProviders, kurnproviders)` to the `main` ruleset. `coverage-gate` now fails when one of them does; naming them shows which |
+| **Q4 · Physical checklist as a gate** | No tag or release records a result. Pick about eight items (call, lock, force quit, full disk, Bluetooth, Watch, background, first model load), record device, iOS version and date in a file, and make `submit` fail without an entry for the version being sent |
+| **Q5 · Coverage ratchet** | `Tools/coverage_floor.json` has no entry for KurnKnowledge, KurnProviders or AgentHarness, so their coverage can fall unnoticed. Set each from the lower of two runs |
+
+**Wave 2 · Security and privacy**
+
+| Item | What is left |
+| --- | --- |
+| **Q6 · Backup choice** | `PRIVACY.md` now says device backups include meetings. Offer "Include meetings in device backups" in Privacy & Cloud, **on** by default (without sync, a lost phone would lose everything), and always leave out what is derived or a recovery copy (enhanced audio, store backups, trash). The exclusion flag is lost when a file is replaced, so it has to be applied again after every atomic swap. The store description's "Nothing leaves your iPhone unless you turn on a cloud provider" needs the same care in every store language |
+| **Q7 · API keys on erase** | "Delete All Data" keeps the API keys without saying so, and Keychain items can outlive the app. Offer to remove them in the same dialog, and decide what a reinstall does with keys it finds |
+| **Q8 · FluidAudio model integrity** | Whisper and sherpa files are checked against a pinned SHA-256; FluidAudio's, the default diarizer's included, are not checked by the app. First read what the library verifies, then pin a digest per file for the default models |
+| **Q9 · Swift static analysis** | CodeQL does not cover Swift. Run it monthly or per release, off the pull-request path |
+
+**Wave 3 · Remove and simplify**
+
+| Item | What is left |
+| --- | --- |
+| **Q10 · sherpa-onnx** | The removal decided in [D4](#d4--retire-sherpa-onnx-and-decide-on-nemotron-3): engine, wrapper, download, consent flag, Storage row, matrix axis and both packages. A stored `.sherpaOnnx` choice must decode to the default, and its downloaded files must be deletable |
+| **Q11 · Schemas V5–V7** | No tag shipped with them as the current schema (v1.11.0 is V4, v2.0.0 is V8): about 2,000 frozen lines. Confirm that no test device still holds one, then replace their stages with one V4 → V8 stage tested against a V4 store on disk |
+| **Q12 · Split `CLAUDE.md`** | 446 KB in one file, read whole by every agent session. Keep rules and the map at the root and move each subsystem beside its code or under `docs/`, moved rather than rewritten |
+| **Q13 · Comments** | 92 references to past work items ("H7 PR 14") say when, not why. Drop them when a file is touched |
+| **Q14 · Central screens** | `MeetingDetailView` and `MeetingsListView` hold 30–40 state and environment properties each. Move decisions into tested types, one screen per pull request |
+| **Q15 · Search at scale** | The list matches the query against every transcript on the main thread at each render. Measure with 500 long meetings first; change it only if typing stalls |
+
+**Wave 4 · Experience**
+
+| Item | What is left |
+| --- | --- |
+| **Q16 · Settings hub** | 14 destinations at the first level. Proposal: Health, Diagnostics and Usage under one Support row, Search and Tags together. Test it with the U0b walkthrough |
+| **Q17 · Navigation** | Decide PR 7's Library return experiment and remove the losing variant (`usesLibraryReturnExperiment`) |
+| **Q18 · Focus** | No new Knowledge capability until 5–8 people have done record → transcribe → summarize → ask (PR 1 below). Fixes and measurements continue |
 
 ## Native harness — remaining work
 
@@ -808,17 +852,20 @@ stay on device and leave only through an explicit share.
 
 ## Suggested sequence
 
-1. **Knowledge Engine, extraction first.** What is left (above) is a second vendor over the long meetings, the passes a
-   smaller model still loses and the `known` run that decides the third linking step, then the device checklist.
-2. **F2 · Meeting glossary.** Its WER effect is measurable, and the pure half is verifiable on Linux. It can run in
+1. **Engineering quality (Q-track), waves 1 and 2.** Before any new capability. Waves 3 and 4 follow, one pull request at
+   a time, alongside the items below.
+2. **Knowledge Engine, extraction first.** Reliability and measurement only until Q18 is answered. What is left
+   (above) is a second vendor over the long meetings, the passes a smaller model still loses and the `known` run that
+   decides the third linking step, then the device checklist.
+3. **F2 · Meeting glossary.** Its WER effect is measurable, and the pure half is verifiable on Linux. It can run in
    parallel with the Knowledge work: they share no code.
-3. **F4 · Calendar context.** Feeds F2 real names and supplies the candidate names cross-meeting voice matching lacks.
-4. **F5 · Reminders.** Independent of the rest; slot it in as room appears.
-5. **UI and operation feedback.** Follow the [UI review delivery sequence](#ui-review-delivery-sequence).
+4. **F4 · Calendar context.** Feeds F2 real names and supplies the candidate names cross-meeting voice matching lacks.
+5. **F5 · Reminders.** Independent of the rest; slot it in as room appears.
+6. **UI and operation feedback.** Follow the [UI review delivery sequence](#ui-review-delivery-sequence).
    Measure current tasks, protect capture and recovery, validate navigation and customization prototypes,
    then ship approved changes by flow and verify on hardware. Baseline work can start alongside earlier tracks.
-6. **D4's decision.** The per-file measurement is recorded (`docs/pipeline-evaluation.md`, "D4 per file"); what is left
-   is removing sherpa-onnx and deciding Nemotron 3's place.
-7. **Reassess F7–F10.** F7 after the on-device availability number exists.
+7. **D4's decision.** The per-file measurement is recorded (`docs/pipeline-evaluation.md`, "D4 per file"); what is left
+   is removing sherpa-onnx (Q10) and deciding Nemotron 3's place.
+8. **Reassess F7–F10.** F7 after the on-device availability number exists.
 
 The follow-ups above are picked up opportunistically, ahead of any feature that widens the surface they concern.
