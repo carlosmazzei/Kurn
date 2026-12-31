@@ -302,4 +302,10 @@ private final class ConsentTestKeychain: KeychainAccessing, @unchecked Sendable 
         storage[account] = nil
         return .success
     }
+
+    @discardableResult
+    func deleteAll() -> KeychainWriteOutcome {
+        storage.removeAll()
+        return .success
+    }
 }

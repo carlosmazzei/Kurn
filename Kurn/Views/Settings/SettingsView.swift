@@ -176,6 +176,26 @@ struct SettingsView: View {
                 Button(role: .destructive) { showingDeleteConfirm = true } label: {
                     Text(NSLocalizedString("settings.delete_all", comment: "Delete All Data"))
                 }
+                .confirmationDialog(
+                    NSLocalizedString("settings.delete_all.confirm", comment: "Confirm delete all"),
+                    isPresented: $showingDeleteConfirm,
+                    titleVisibility: .visible
+                ) {
+                    Button(NSLocalizedString("settings.delete_all", comment: "Delete All Data"), role: .destructive) {
+                        Task { await authorizeAndDeleteAllData(removingKeys: false) }
+                    }
+                    if settings.hasStoredKeys {
+                        Button(
+                            NSLocalizedString("settings.delete_all.with_keys", comment: "Delete all data and API keys"),
+                            role: .destructive
+                        ) {
+                            Task { await authorizeAndDeleteAllData(removingKeys: true) }
+                        }
+                    }
+                    Button(NSLocalizedString("common.cancel", comment: "Cancel"), role: .cancel) {}
+                } message: {
+                    Text(deleteAllMessage)
+                }
             }
         }
         .navigationTitle(NSLocalizedString("settings.title", comment: "Settings"))
@@ -191,18 +211,13 @@ struct SettingsView: View {
         // running it on appear also catches what no write announces, such as
         // the on-device model becoming unavailable.
         .onAppear { settings.ensureProviderSelectionsAreUsable() }
-        .kurnDialog(
-            isPresented: $showingDeleteConfirm,
-            iconSystemName: "exclamationmark.triangle.fill",
-            iconTint: Theme.destructive,
-            title: NSLocalizedString("settings.delete_all.confirm", comment: "Confirm delete all"),
-            message: NSLocalizedString("settings.delete_all.message", comment: ""),
-            primaryTitle: NSLocalizedString("settings.delete_all", comment: "Delete All Data"),
-            primaryRole: .destructive,
-            primaryAction: { Task { await authorizeAndDeleteAllData() } },
-            secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
-        )
         .errorAlert($dataError)
+    }
+
+    private var deleteAllMessage: String {
+        let message = NSLocalizedString("settings.delete_all.message", comment: "")
+        guard settings.hasStoredKeys else { return message }
+        return message + "\n\n" + NSLocalizedString("settings.delete_all.keys_note", comment: "API keys are kept unless chosen")
     }
 
     /// One hub row: icon + title pushing a destination.

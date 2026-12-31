@@ -19,7 +19,7 @@ extension SettingsView {
     /// Erasing the library is irreversible, so it re-authenticates first —
     /// being inside an unlocked session is not proof of who is holding the
     /// device.
-    func authorizeAndDeleteAllData() async {
+    func authorizeAndDeleteAllData(removingKeys: Bool) async {
         // A recording minimized to the mini bar is still writing a row and a
         // file this would erase out from under it.
         guard !RecordingCommandRouter.shared.hasActiveSession else {
@@ -32,14 +32,15 @@ extension SettingsView {
         await SensitiveActionAuthorizer().perform(
             requireAuth: settings.requireAuthForRecordings,
             onDenied: { dataError = $0 },
-            deleteAllData
+            { deleteAllData(removingKeys: removingKeys) }
         )
     }
 
     /// Stops whatever could still write meeting content (a running
     /// transcription, read-aloud, a chat reply) and hands the erase to `LibraryEraser`,
-    /// which also removes the recovery copies a plain model delete leaves.
-    func deleteAllData() {
+    /// which also removes the recovery copies a plain model delete leaves. API keys
+    /// go last, and only when asked: they are not meeting content.
+    func deleteAllData(removingKeys: Bool) {
         ReadAloudController.shared.stop()
         transcription?.cancelAllTranscriptions()
         Task {
@@ -61,6 +62,9 @@ extension SettingsView {
                     format: NSLocalizedString("settings.delete_all.residual", comment: "Files left after delete all"),
                     residual
                 ))
+            }
+            if removingKeys, case .failed(let reason) = settings.credentials.removeAllKeys() {
+                dataError = .keychainAccessFailed(reason.rawValue)
             }
         }
     }

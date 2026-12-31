@@ -49,6 +49,13 @@ private final class FakeKeychainAccessing: KeychainAccessing, @unchecked Sendabl
         storage[account] = nil
         return .success
     }
+
+    @discardableResult
+    func deleteAll() -> KeychainWriteOutcome {
+        if let forcedFailure { return .failed(forcedFailure) }
+        storage.removeAll()
+        return .success
+    }
 }
 
 // Serialized because the `realManagerXXX` tests below share one Keychain

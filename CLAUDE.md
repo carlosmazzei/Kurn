@@ -2954,7 +2954,8 @@ that writes audio, the store, or the network:
   (`ModelStoreBackupManager.eraseAllRecoveryCopies()` is that type's one
   deletion of anything but a redundant backup). Tags, folders, smart folders,
   reliability events and diagnostic reports are kept — none carries meeting
-  content. A new store of meeting-derived content must be added there.
+  content. A new store of meeting-derived content must be added there. API keys are not meeting content: the dialog
+  offers a second choice that also removes them (`CredentialStore.removeAllKeys`, by Keychain service, after the erase).
 - **Malformed or future data is not accepted silently.** `JSONStorage` wraps
   authoritative JSON in a versioned envelope; `JSONDecodeOutcome` distinguishes
   `.corrupted(originalData:)` from `.unsupportedVersion(_, originalData:)` and

@@ -683,6 +683,8 @@
 "settings.delete_all" = "Delete All Data";
 "settings.delete_all.confirm" = "Delete all meetings and recordings?";
 "settings.delete_all.message" = "This permanently removes every meeting, transcript, audio file, photo, conversation, and generated document, including recovery copies. Tags and folders are kept. This cannot be undone.";
+"settings.delete_all.with_keys" = "Delete All Data and API Keys";
+"settings.delete_all.keys_note" = "Your settings and API keys are kept unless you delete the keys too.";
 "settings.delete_all.residual" = "%d audio file(s) could not be removed and remain on disk. Try again, or free up space and retry.";
 "settings.diarization_engine" = "Diarization Engine";
 "settings.diarization_engine_footer" = "Neural engines are more accurate but need a download; Heuristic works offline immediately.";
