@@ -23,7 +23,7 @@ ORGANIZE AND SHARE
 
 PRIVATE BY DESIGN
 - Recordings and transcripts are stored on your device, encrypted at rest and locked with Face ID, Touch ID or your passcode.
-- Nothing leaves your iPhone unless you turn on a cloud provider.
+- Kurn sends nothing off your iPhone unless you turn on a cloud provider.
 - No tracking, no analytics, no ads and no account.
 
 FREE AND OPEN SOURCE

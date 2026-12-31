@@ -23,7 +23,7 @@ ORGANIZZA E CONDIVIDI
 
 PRIVATA PER PROGETTAZIONE
 - Registrazioni e trascrizioni restano sul tuo dispositivo, crittografate e protette da Face ID, Touch ID o codice.
-- Nulla lascia il tuo iPhone a meno che tu non attivi un fornitore cloud.
+- Kurn non invia nulla fuori dal tuo iPhone a meno che tu non attivi un fornitore cloud.
 - Nessun tracciamento, nessuna analisi, nessuna pubblicità, nessun account.
 
 GRATUITA E OPEN SOURCE

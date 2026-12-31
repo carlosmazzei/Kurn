@@ -45,13 +45,11 @@ request per item, waves in order.
 | Item | What is left |
 | --- | --- |
 | **Q1 · Release builds** | Read the first green `release-configuration-tests` run: that job had not compiled since at least 2026-11-22, so failures behind the compile error are unknown. Then the UI flakes the same lane shows (`BulkSelectionFlowUITests` "iOS sharing did not close" on 2026-12-27) |
-| **Q3 · Required checks (owner, repository settings)** | Add `kurncore-linux (KurnKnowledge, kurnknowledge)` and `kurncore-linux (KurnProviders, kurnproviders)` to the `main` ruleset. `coverage-gate` now fails when one of them does; naming them shows which |
 
 **Wave 2 · Security and privacy**
 
 | Item | What is left |
 | --- | --- |
-| **Q6 · Backup choice** | `PRIVACY.md` now says device backups include meetings. Offer "Include meetings in device backups" in Privacy & Cloud, **on** by default (without sync, a lost phone would lose everything), and always leave out what is derived or a recovery copy (enhanced audio, store backups, trash). The exclusion flag is lost when a file is replaced, so it has to be applied again after every atomic swap. The store description's "Nothing leaves your iPhone unless you turn on a cloud provider" needs the same care in every store language |
 | **Q7 · API keys after a reinstall** | "Delete All Data" now offers to delete the keys too. Keychain items can still outlive the app: decide what a reinstall does with keys it finds |
 | **Q8 · FluidAudio model integrity** | Whisper files are checked against a pinned SHA-256; FluidAudio's, the default diarizer's included, are not checked by the app. First read what the library verifies, then pin a digest per file for the default models |
 

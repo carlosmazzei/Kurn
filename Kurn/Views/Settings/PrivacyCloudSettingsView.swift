@@ -16,6 +16,7 @@ struct PrivacyCloudSettingsView: View {
     @Environment(AppSettings.self) private var settings
     @State private var pendingRevocation: Revocation?
     @State private var showingDiagnosticReportsConsent = false
+    @State private var confirmingBackupExclusion = false
     @State private var authError: AppError?
     private let authorizer = SensitiveActionAuthorizer()
 
@@ -40,6 +41,7 @@ struct PrivacyCloudSettingsView: View {
                 providerSection(destination)
             }
             devicePrivacySection
+            deviceBackupSection
             otherSharingSection
         }
         .accessibilityIdentifier("settings.privacy_cloud.form")
@@ -75,6 +77,17 @@ struct PrivacyCloudSettingsView: View {
             message: NSLocalizedString("settings.diagnostic_reports.consent_message", comment: "Explains on-device diagnostic reports"),
             primaryTitle: NSLocalizedString("settings.diagnostic_reports.enable", comment: "Enable"),
             primaryAction: { settings.diagnostics.diagnosticReportsConsented = true },
+            secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
+        )
+        .kurnDialog(
+            isPresented: $confirmingBackupExclusion,
+            iconSystemName: "externaldrive.badge.xmark",
+            iconTint: Theme.warning,
+            title: PrivacyCloudCopy.text("backup_exclude_title"),
+            message: PrivacyCloudCopy.text("backup_exclude_detail"),
+            primaryTitle: PrivacyCloudCopy.text("backup_exclude"),
+            primaryRole: .destructive,
+            primaryAction: { setBackup(false) },
             secondaryTitle: NSLocalizedString("common.cancel", comment: "Cancel")
         )
     }
@@ -194,6 +207,32 @@ struct PrivacyCloudSettingsView: View {
         }
     }
 
+    private var deviceBackupSection: some View {
+        Section {
+            Toggle(
+                isOn: Binding(
+                    get: { settings.meetingsInDeviceBackups },
+                    set: { included in
+                        if included {
+                            // Meetings start leaving the device again.
+                            authorizeCloudChange { setBackup(true) }
+                        } else {
+                            confirmingBackupExclusion = true
+                        }
+                    }
+                )
+            ) {
+                SettingsRowLabel(
+                    title: PrivacyCloudCopy.text("backup_meetings"),
+                    detail: PrivacyCloudCopy.text("backup_meetings_detail")
+                )
+            }
+            .accessibilityIdentifier("privacy.cloud.deviceBackup")
+        } header: {
+            Text(PrivacyCloudCopy.text("backup"))
+        }
+    }
+
     private var otherSharingSection: some View {
         Section {
             Toggle(
@@ -254,6 +293,14 @@ struct PrivacyCloudSettingsView: View {
             }
         } else {
             pendingRevocation = Revocation(destination: destination, everything: false, includeAudio: false)
+        }
+    }
+
+    private func setBackup(_ included: Bool) {
+        do {
+            try settings.setMeetingsInDeviceBackups(included)
+        } catch {
+            authError = error as? AppError
         }
     }
 

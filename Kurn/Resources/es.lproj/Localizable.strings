@@ -1755,6 +1755,12 @@
 "privacy.cloud.none" = "Ningún proveedor en la nube está permitido. Todo se queda en este dispositivo.";
 "privacy.cloud.other" = "Otros usos compartidos";
 "privacy.cloud.downloads" = "Las descargas de modelos en el dispositivo solo obtienen archivos de modelo; no se envía nada de tu contenido. Gestiónalas en Almacenamiento.";
+"privacy.cloud.backup" = "Copias de seguridad del dispositivo";
+"privacy.cloud.backup_meetings" = "Incluir reuniones en las copias";
+"privacy.cloud.backup_meetings_detail" = "La copia de seguridad de este dispositivo en iCloud o en el ordenador incluye grabaciones, transcripciones y resúmenes, para que puedas restaurarlos en uno nuevo.";
+"privacy.cloud.backup_exclude_title" = "¿Dejar las reuniones fuera de las copias?";
+"privacy.cloud.backup_exclude_detail" = "Si pierdes, borras o cambias este dispositivo, sus reuniones no se podrán restaurar. Las copias que ya hiciste aún las contienen.";
+"privacy.cloud.backup_exclude" = "Dejar fuera";
 "privacy.cloud.on_request" = "A petición";
 "privacy.cloud.automatic" = "Automático";
 "privacy.cloud.features" = "Usado por";
