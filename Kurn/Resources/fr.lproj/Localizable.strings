@@ -68,7 +68,6 @@
 /* Moteurs de diarisation */
 "diarization.heuristic" = "Heuristique";
 "diarization.fluid_audio" = "FluidAudio";
-"diarization.sherpa_onnx" = "Sherpa-ONNX";
 "diarization.transcription_provider_native" = "Native (fournisseur de transcription)";
 
 /* Correction engines */
@@ -683,6 +682,8 @@
 "settings.delete_all" = "Supprimer toutes les données";
 "settings.delete_all.confirm" = "Supprimer toutes les réunions et enregistrements ?";
 "settings.delete_all.message" = "Cela supprime définitivement chaque réunion, transcription, fichier audio, photo, conversation et document généré, y compris les copies de récupération. Les tags et dossiers sont conservés. Cette action est irréversible.";
+"settings.delete_all.with_keys" = "Supprimer toutes les données et les clés API";
+"settings.delete_all.keys_note" = "Vos réglages et vos clés API sont conservés, sauf si vous supprimez aussi les clés.";
 "settings.delete_all.residual" = "%d fichier(s) audio n'ont pas pu être supprimés et restent sur l'appareil. Réessayez ou libérez de l'espace.";
 "settings.diarization_engine" = "Moteur de diarisation";
 "settings.diarization_engine_footer" = "Les moteurs neuronaux sont plus précis mais nécessitent un téléchargement ; l'Heuristique fonctionne hors ligne immédiatement.";
@@ -715,9 +716,7 @@
 "settings.model_download.preparing" = "Préparation du modèle…";
 "settings.model_download.compiling" = "Compilation du modèle…";
 "settings.fluid_audio.package_missing" = "Ajoutez le package Swift FluidAudio à la cible Kurn avant d'utiliser cette fonctionnalité.";
-"settings.sherpa_onnx.package_missing" = "Ajoutez le package Swift sherpa-onnx à la cible Kurn avant d'utiliser cette fonctionnalité.";
 "settings.model_download.message_whisper_cpp" = "Ce moteur télécharge depuis Hugging Face le modèle Whisper de la taille choisie pour une transcription entièrement locale. Le modèle est conservé et respecte votre politique de transferts volumineux.";
-"settings.model_download.message_sherpa_onnx" = "Ce moteur télécharge depuis Hugging Face des modèles de segmentation et d’empreinte vocale (environ 35 Mo au total) pour une diarisation entièrement locale, sans accélération Apple Neural Engine. Les modèles sont conservés.";
 "settings.whisper_cpp.package_missing" = "Ajoutez le package Swift whisper.cpp à la cible Kurn avant d'utiliser cette fonctionnalité.";
 "settings.whisper_cpp.model" = "Modèle Whisper";
 "settings.whisper_cpp.model_footer" = "Les modèles plus grands transcrivent plus précisément mais téléchargent plus de données et sont plus lents. Chacun se télécharge séparément et peut être supprimé dans Stockage.";
@@ -743,7 +742,6 @@
 "settings.models.vad" = "Détection d'activité vocale";
 "settings.models.other" = "Autres modèles FluidAudio";
 "settings.models.whisper_cpp" = "Whisper sur l'appareil";
-"settings.models.sherpa_onnx" = "Diarisation Sherpa-ONNX";
 "settings.models.installed" = "Installé";
 "settings.models.delete" = "Supprimer le modèle";
 "settings.models.delete_confirm" = "Supprimer ce modèle ?";
@@ -1755,6 +1753,12 @@
 "privacy.cloud.none" = "Aucun fournisseur cloud n’est autorisé. Tout reste sur cet appareil.";
 "privacy.cloud.other" = "Autres partages";
 "privacy.cloud.downloads" = "Les téléchargements de modèles sur l’appareil ne récupèrent que des fichiers de modèle ; aucun de vos contenus n’est envoyé. Gérez-les dans Stockage.";
+"privacy.cloud.backup" = "Sauvegardes de l’appareil";
+"privacy.cloud.backup_meetings" = "Inclure les réunions dans les sauvegardes";
+"privacy.cloud.backup_meetings_detail" = "La sauvegarde de cet appareil sur iCloud ou sur un ordinateur inclut les enregistrements, les transcriptions et les résumés, pour pouvoir les restaurer sur un nouvel appareil.";
+"privacy.cloud.backup_exclude_title" = "Exclure les réunions des sauvegardes ?";
+"privacy.cloud.backup_exclude_detail" = "Si cet appareil est perdu, effacé ou remplacé, ses réunions ne pourront pas être restaurées. Les sauvegardes déjà faites les contiennent encore.";
+"privacy.cloud.backup_exclude" = "Exclure";
 "privacy.cloud.on_request" = "Sur demande";
 "privacy.cloud.automatic" = "Automatique";
 "privacy.cloud.features" = "Utilisé par";

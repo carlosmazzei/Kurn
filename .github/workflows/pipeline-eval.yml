@@ -47,7 +47,7 @@ on:
         type: string
         default: ""
       diarization_engines:
-        description: "diarizers to sweep: heuristic,fluidAudio,sherpaOnnx,transcriptionProviderNative / blank=all"
+        description: "diarizers to sweep: heuristic,fluidAudio,transcriptionProviderNative / blank=all"
         type: string
         default: ""
       correction:

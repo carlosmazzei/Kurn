@@ -40,13 +40,6 @@ struct ModelDownloadAlerts: ViewModifier {
                 onCancel: { decline(downloads.cancelDiarization) }
             )
             .modelDownloadDialog(
-                isPresented: $downloads.showingSherpaOnnxConsent,
-                // Distinct copy: CPU-only (no ANE) and another vendor.
-                message: NSLocalizedString("settings.model_download.message_sherpa_onnx", comment: ""),
-                onConfirm: { downloads.confirmSherpaOnnx(settings: settings) },
-                onCancel: { decline(downloads.cancelSherpaOnnx) }
-            )
-            .modelDownloadDialog(
                 isPresented: $downloads.showingVADConsent,
                 message: Self.consentMessage(for: .vad, nameKey: "settings.models.vad"),
                 onConfirm: { downloads.confirmVAD(settings: settings) },

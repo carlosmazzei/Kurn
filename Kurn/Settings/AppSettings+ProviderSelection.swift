@@ -24,6 +24,11 @@ extension AppSettings {
         providers.filter { credentials.isUsable($0) }
     }
 
+    /// Whether any provider has a key, so an erase can offer to remove them.
+    var hasStoredKeys: Bool {
+        providers.contains { credentials.hasKey(for: $0) }
+    }
+
     /// Configured providers that can run cloud (Whisper) transcription — the
     /// candidate list for the transcription-provider picker.
     var configuredTranscriptionProviders: [AIProvider] {

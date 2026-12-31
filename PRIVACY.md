@@ -1,6 +1,6 @@
 # Privacy Policy for Kurn
 
-**Last updated: December 22, 2026**
+**Last updated: December 31, 2026**
 
 Kurn is a local-first app. This policy describes, plainly, what that means in
 practice — grounded in what the app's code actually does, not aspirational
@@ -10,7 +10,7 @@ behind that declaration.
 
 ## What Kurn stores
 
-When you record a meeting, Kurn stores the following **on your device only**:
+When you record a meeting, Kurn stores the following **on your device**:
 
 - Audio recordings (`.m4a` files)
 - Transcripts, speaker labels, and AI-generated summaries
@@ -28,6 +28,22 @@ Settings, but the on-disk encryption stays on regardless.
 Kurn does not operate a server. There is no backend that receives, stores, or
 processes your meetings. Nothing you record is uploaded anywhere unless you
 explicitly turn on one of the optional cloud features described below.
+
+### Device backups
+
+If you back up your device with iCloud Backup or to a computer, that backup
+includes Kurn's recordings, transcripts, summaries and other content, as it does
+for any app. Kurn does not start or read these backups; you control them in iOS
+Settings. To leave your meetings out of new backups, turn off **Include meetings
+in backups** in Settings → Privacy & Cloud; they then cannot be restored if the
+device is lost. Downloaded models, enhanced listening copies and Kurn's own
+safety copies are always left out.
+
+Who can open a backup depends on how you make it, not on the encryption on your
+device. iCloud backups are encrypted, but Apple holds the keys unless you turn on
+Advanced Data Protection. A computer backup is protected by a password only if
+you choose to encrypt it. API keys are stored so that they cannot be restored to
+another device.
 
 ## What Kurn does not collect
 
@@ -75,7 +91,7 @@ transcripts:
 
 Exporting, sharing or copying a meeting sends it wherever you choose. If you
 never enable or use any of these, none of your meeting content leaves your
-device.
+device, except in a [device backup](#device-backups) you have turned on.
 
 ## Diagnostics
 
@@ -89,8 +105,9 @@ never leave the device at all.
 ## Your controls
 
 - Delete an individual recording or meeting at any time from within the app.
-- Reset all app data from Settings, which removes every recording, transcript,
-  and summary from the device.
+- Delete all data from Settings, which removes every recording, transcript,
+  and summary from the device. Your settings are kept, and so are your API keys
+  unless you choose to delete them too. Backups you already made are not changed.
 - Turn the Face ID / Touch ID / passcode gate on or off in Settings.
 - Turn diagnostic reports on or off in Settings, and delete previously saved
   reports from the diagnostics screen.

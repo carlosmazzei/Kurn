@@ -7,7 +7,7 @@ measurement histories in `docs/pipeline-evaluation.md` and
 `docs/knowledge-evaluation.md` — and is deliberately not repeated here. When an
 item below ships, move what is worth keeping into those files and delete the
 item; do not open a separate plan document for a new track, add a section here
-instead. Last reconciled against the code on 2026-12-22 (`81aa240`).
+instead. Last reconciled against the code on 2026-12-31 (`6965b641`).
 
 The verdicts matter less than the reasoning attached to them. A "no" with a
 recorded reason stops the same idea from being re-litigated every few months; a
@@ -33,6 +33,43 @@ that makes a paid cloud call *per transcription* cannot ship enabled (this is
 why `correctionEnabled` defaults off), and a feature that
 merely moves data off-device still needs consent even when no LLM is involved
 (why `templatesSyncEnabled` defaults off).
+
+## Engineering quality (Q-track) — security, robustness and simplicity
+
+From the review of 2026-12-31 (code, CI runs and release history; no device or visual review). The base is sound, so the
+track is about keeping promises already made and removing what is no longer needed, not about new mechanisms. One pull
+request per item, waves in order.
+
+**Wave 1 · Guarantees**
+
+| Item | What is left |
+| --- | --- |
+| **Q1 · Release builds** | Read the first green `release-configuration-tests` run: that job had not compiled since at least 2026-11-22, so failures behind the compile error are unknown. Then the UI flakes the same lane shows (`BulkSelectionFlowUITests` "iOS sharing did not close" on 2026-12-27) |
+
+**Wave 2 · Security and privacy**
+
+| Item | What is left |
+| --- | --- |
+| **Q7 · API keys after a reinstall** | "Delete All Data" now offers to delete the keys too. Keychain items can still outlive the app: decide what a reinstall does with keys it finds |
+| **Q8 · FluidAudio model integrity** | Whisper files are checked against a pinned SHA-256; FluidAudio's, the default diarizer's included, are not checked by the app. First read what the library verifies, then pin a digest per file for the default models |
+
+**Wave 3 · Remove and simplify**
+
+| Item | What is left |
+| --- | --- |
+| **Q11 · Schemas V5–V7** | No tag shipped with them as the current schema (v1.11.0 is V4, v2.0.0 is V8): about 2,000 frozen lines. Confirm that no test device still holds one, then replace their stages with one V4 → V8 stage tested against a V4 store on disk |
+| **Q12 · Split `CLAUDE.md`** | 446 KB in one file, read whole by every agent session. Keep rules and the map at the root and move each subsystem beside its code or under `docs/`, moved rather than rewritten |
+| **Q13 · Comments** | 92 references to past work items ("H7 PR 14") say when, not why. Drop them when a file is touched |
+| **Q14 · Central screens** | `MeetingDetailView` and `MeetingsListView` hold 30–40 state and environment properties each. Move decisions into tested types, one screen per pull request |
+| **Q15 · Search at scale** | The list matches the query against every transcript on the main thread at each render. Measure with 500 long meetings first; change it only if typing stalls |
+
+**Wave 4 · Experience**
+
+| Item | What is left |
+| --- | --- |
+| **Q16 · Settings hub** | 14 destinations at the first level. Proposal: Health, Diagnostics and Usage under one Support row, Search and Tags together. Test it with the U0b walkthrough |
+| **Q17 · Navigation** | Decide PR 7's Library return experiment and remove the losing variant (`usesLibraryReturnExperiment`) |
+| **Q18 · Focus** | No new Knowledge capability until 5–8 people have done record → transcribe → summarize → ask (PR 1 below). Fixes and measurements continue |
 
 ## Native harness — remaining work
 
@@ -275,19 +312,10 @@ language. **Do not index excerpts by default.**
 
 ## Diarization
 
-### D4 · Retire sherpa-onnx, and decide on Nemotron 3
+### D4 · Decide on Nemotron 3
 
-`.sherpaOnnx` shipped as an opt-in, segmentation-first diarizer whose only
-justification was surviving the failure `FluidAudioDiarizer` is known for —
-VBx collapsing a meeting into too few speakers. Read per file
-(`docs/pipeline-evaluation.md`, "D4 per file"), it never does: on the one
-recording where Pyannote collapses (VoxConverse `0000`, 81 s confused) it
-confuses more (112 s), and it trails Pyannote on 7 of 8 files. The decision
-left is removal: the engine, its download and consent flag
-(`sherpaOnnxModelsConsented`), the Storage row and the matrix axis.
-
-Nemotron 3 (`.fluidAudio` + `.nemotron3`), added since, is what does recover
-that file (0 s confused; raw DER 1.39% against Pyannote's 10.61% over the four
+Nemotron 3 (`.fluidAudio` + `.nemotron3`) recovers the one recording where Pyannote
+collapses into too few speakers (VoxConverse `0000`; 0 s confused against 81 s; raw DER 1.39% against Pyannote's 10.61% over the four
 VoxConverse files, same run). On AMI (2026-11-03) the picture splits: raw DER is
 worse (28.26% against 18.08%) because it misses twice the speech, but it
 confuses less than half as much, so the transcript a user reads is better
@@ -626,7 +654,7 @@ empty baseline. What the review found that a text check does not catch, in the o
   `extension-member-dependency` now also catches an extension member declared above and used below (as
   `supportsAgentChat` was), for member names declared once in the code base; its first finding moved the start-request
   notification names from AppIntents/ into the Live Activity contract file. `Services/` and `Views/` are in feature subfolders too (Services: Capture, Storage,
-  RecordingControl, FluidAudio, ModelDownload, SherpaOnnx, Transcription, Generation, Search, Media, Security, Playback,
+  RecordingControl, FluidAudio, ModelDownload, Transcription, Generation, Search, Media, Security, Playback,
   Library, Notifications, beside the existing Pipeline, Enhancement, Embedding, Export, Recovery and Speech; Views: Chat, Knowledge,
   MeetingDetail, MeetingsList, Library, Recording, Security, Settings, Shared). `ResourceScheduler` and the Watch wire
   contract (`WatchSessionProtocol`, a file the watch target names by path) stay at the root of `Services/`.
@@ -808,17 +836,20 @@ stay on device and leave only through an explicit share.
 
 ## Suggested sequence
 
-1. **Knowledge Engine, extraction first.** What is left (above) is a second vendor over the long meetings, the passes a
-   smaller model still loses and the `known` run that decides the third linking step, then the device checklist.
-2. **F2 · Meeting glossary.** Its WER effect is measurable, and the pure half is verifiable on Linux. It can run in
+1. **Engineering quality (Q-track), waves 1 and 2.** Before any new capability. Waves 3 and 4 follow, one pull request at
+   a time, alongside the items below.
+2. **Knowledge Engine, extraction first.** Reliability and measurement only until Q18 is answered. What is left
+   (above) is a second vendor over the long meetings, the passes a smaller model still loses and the `known` run that
+   decides the third linking step, then the device checklist.
+3. **F2 · Meeting glossary.** Its WER effect is measurable, and the pure half is verifiable on Linux. It can run in
    parallel with the Knowledge work: they share no code.
-3. **F4 · Calendar context.** Feeds F2 real names and supplies the candidate names cross-meeting voice matching lacks.
-4. **F5 · Reminders.** Independent of the rest; slot it in as room appears.
-5. **UI and operation feedback.** Follow the [UI review delivery sequence](#ui-review-delivery-sequence).
+4. **F4 · Calendar context.** Feeds F2 real names and supplies the candidate names cross-meeting voice matching lacks.
+5. **F5 · Reminders.** Independent of the rest; slot it in as room appears.
+6. **UI and operation feedback.** Follow the [UI review delivery sequence](#ui-review-delivery-sequence).
    Measure current tasks, protect capture and recovery, validate navigation and customization prototypes,
    then ship approved changes by flow and verify on hardware. Baseline work can start alongside earlier tracks.
-6. **D4's decision.** The per-file measurement is recorded (`docs/pipeline-evaluation.md`, "D4 per file"); what is left
-   is removing sherpa-onnx and deciding Nemotron 3's place.
-7. **Reassess F7–F10.** F7 after the on-device availability number exists.
+7. **D4's decision.** The per-file measurement is recorded (`docs/pipeline-evaluation.md`, "D4 per file"); what is left
+   is deciding Nemotron 3's place.
+8. **Reassess F7–F10.** F7 after the on-device availability number exists.
 
 The follow-ups above are picked up opportunistically, ahead of any feature that widens the surface they concern.

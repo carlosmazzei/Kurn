@@ -68,7 +68,6 @@
 /* Motores de diarización */
 "diarization.heuristic" = "Heurístico";
 "diarization.fluid_audio" = "FluidAudio";
-"diarization.sherpa_onnx" = "Sherpa-ONNX";
 "diarization.transcription_provider_native" = "Nativa (proveedor de transcripción)";
 
 /* Correction engines */
@@ -683,6 +682,8 @@
 "settings.delete_all" = "Eliminar Todos los Datos";
 "settings.delete_all.confirm" = "¿Eliminar todas las reuniones y grabaciones?";
 "settings.delete_all.message" = "Esto elimina permanentemente todas las reuniones, transcripciones, archivos de audio, fotos, conversaciones y documentos generados, incluidas las copias de recuperación. Las etiquetas y carpetas se conservan. No se puede deshacer.";
+"settings.delete_all.with_keys" = "Eliminar Todos los Datos y las Claves de API";
+"settings.delete_all.keys_note" = "Tus ajustes y claves de API se conservan, a menos que elimines también las claves.";
 "settings.delete_all.residual" = "%d archivo(s) de audio no se pudieron eliminar y permanecen en el dispositivo. Inténtalo de nuevo o libera espacio.";
 "settings.diarization_engine" = "Motor de Diarización";
 "settings.diarization_engine_footer" = "Los motores neuronales son más precisos, pero requieren descarga; el Heurístico funciona sin conexión de inmediato.";
@@ -715,9 +716,7 @@
 "settings.model_download.preparing" = "Preparando modelo…";
 "settings.model_download.compiling" = "Compilando modelo…";
 "settings.fluid_audio.package_missing" = "Añade el paquete Swift de FluidAudio al target de Kurn antes de usar esta función.";
-"settings.sherpa_onnx.package_missing" = "Añade el paquete Swift de sherpa-onnx al target de Kurn antes de usar esta función.";
 "settings.model_download.message_whisper_cpp" = "Este motor descarga desde Hugging Face el modelo Whisper del tamaño seleccionado para transcripción totalmente local. El modelo se conserva y sigue tu política de transferencias grandes.";
-"settings.model_download.message_sherpa_onnx" = "Este motor descarga desde Hugging Face modelos de segmentación e identificación de voz (unos 35 MB en total) para diarización totalmente local, sin aceleración del Apple Neural Engine. Los modelos se conservan.";
 "settings.whisper_cpp.package_missing" = "Añade el paquete Swift whisper.cpp al target de Kurn antes de usar esta función.";
 "settings.whisper_cpp.model" = "Modelo de Whisper";
 "settings.whisper_cpp.model_footer" = "Los modelos más grandes transcriben con mayor precisión, pero descargan más datos y son más lentos. Cada uno se descarga por separado y puede eliminarse en Almacenamiento.";
@@ -743,7 +742,6 @@
 "settings.models.vad" = "Detección de Actividad de Voz";
 "settings.models.other" = "Otros Modelos de FluidAudio";
 "settings.models.whisper_cpp" = "Whisper en el Dispositivo";
-"settings.models.sherpa_onnx" = "Diarización Sherpa-ONNX";
 "settings.models.installed" = "Instalado";
 "settings.models.delete" = "Eliminar Modelo";
 "settings.models.delete_confirm" = "¿Eliminar este modelo?";
@@ -1755,6 +1753,12 @@
 "privacy.cloud.none" = "Ningún proveedor en la nube está permitido. Todo se queda en este dispositivo.";
 "privacy.cloud.other" = "Otros usos compartidos";
 "privacy.cloud.downloads" = "Las descargas de modelos en el dispositivo solo obtienen archivos de modelo; no se envía nada de tu contenido. Gestiónalas en Almacenamiento.";
+"privacy.cloud.backup" = "Copias de seguridad del dispositivo";
+"privacy.cloud.backup_meetings" = "Incluir reuniones en las copias";
+"privacy.cloud.backup_meetings_detail" = "La copia de seguridad de este dispositivo en iCloud o en el ordenador incluye grabaciones, transcripciones y resúmenes, para que puedas restaurarlos en uno nuevo.";
+"privacy.cloud.backup_exclude_title" = "¿Dejar las reuniones fuera de las copias?";
+"privacy.cloud.backup_exclude_detail" = "Si pierdes, borras o cambias este dispositivo, sus reuniones no se podrán restaurar. Las copias que ya hiciste aún las contienen.";
+"privacy.cloud.backup_exclude" = "Dejar fuera";
 "privacy.cloud.on_request" = "A petición";
 "privacy.cloud.automatic" = "Automático";
 "privacy.cloud.features" = "Usado por";

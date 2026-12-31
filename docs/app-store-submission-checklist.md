@@ -76,8 +76,9 @@ This is what's still needed to take a tagged build public, split by who does it.
 - [x] Export compliance declared in `Info.plist`
       (`ITSAppUsesNonExemptEncryption = false`).
 
-The tag-driven workflow reaches App Review only after `beta` and `store-assets`
-succeed. TestFlight upload, screenshot/metadata upload, and App Review submission
+The tag-driven workflow reaches App Review only after `beta` succeeds and
+`store-assets` is settled: a failed screenshot capture leaves the previous
+images and does not hold the release, a failed image upload does. TestFlight upload, screenshot/metadata upload, and App Review submission
 each reference the protected `release` GitHub Environment, so each mutation
 requires a separate administrator approval. The submission lane sets
 `automatic_release: false`, leaving the public release after Apple's approval as

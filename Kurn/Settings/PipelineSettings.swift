@@ -3,8 +3,8 @@
 //  Kurn
 //
 //  The transcription pipeline's preferences, split out of `AppSettings`: the
-//  engine chosen for each stage, the model variant each FluidAudio, whisper.cpp
-//  or sherpa-onnx choice runs, the user's consent to download each model set,
+//  engine chosen for each stage, the model variant each FluidAudio or
+//  whisper.cpp choice runs, the user's consent to download each model set,
 //  and whether large transfers may use expensive or constrained networks.
 //  `AppSettings.pipeline` owns the one instance; the same `UserDefaults` keys
 //  as before (`AppSettings.Keys`), so nothing is migrated.
@@ -140,14 +140,6 @@ final class PipelineSettings {
         didSet { defaults.set(whisperCppModelsConsented, forKey: Keys.whisperCppModelsConsented) }
     }
 
-    /// Whether the user has consented to downloading sherpa-onnx's diarization
-    /// models (segmentation + speaker embedding), independent of the
-    /// FluidAudio diarization consent above — the two are separate downloads
-    /// for separate engines.
-    var sherpaOnnxModelsConsented: Bool {
-        didSet { defaults.set(sherpaOnnxModelsConsented, forKey: Keys.sherpaOnnxModelsConsented) }
-    }
-
     var allowsExpensiveNetworkTransfers: Bool {
         didSet { defaults.set(allowsExpensiveNetworkTransfers, forKey: Keys.allowsExpensiveNetworkTransfers) }
     }
@@ -181,7 +173,6 @@ final class PipelineSettings {
         fluidAudioDiarizationModelsConsented = defaults.bool(forKey: Keys.fluidAudioDiarizationModelsConsented)
         fluidAudioVADModelsConsented = defaults.bool(forKey: Keys.fluidAudioVADModelsConsented)
         whisperCppModelsConsented = defaults.bool(forKey: Keys.whisperCppModelsConsented)
-        sherpaOnnxModelsConsented = defaults.bool(forKey: Keys.sherpaOnnxModelsConsented)
         allowsExpensiveNetworkTransfers = defaults.bool(forKey: Keys.allowsExpensiveNetworkTransfers)
         allowsConstrainedNetworkTransfers = defaults.bool(forKey: Keys.allowsConstrainedNetworkTransfers)
         // Transcription engine: prefer the stored value; otherwise migrate the

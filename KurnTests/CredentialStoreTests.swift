@@ -69,7 +69,47 @@ struct CredentialStoreTests {
         #expect(store.hasKey(for: .openAI))
     }
 
+    @Test func removeAllKeysAlsoRemovesAKeyWithNoListedProvider() {
+        let keychain = InMemoryKeychain()
+        let store = CredentialStore(keychain: keychain)
+        store.saveKey("sk-test", for: .openAI)
+        keychain.storage["provider_forgotten_api_key"] = "sk-forgotten"
+        let before = store.revision
+
+        #expect(store.removeAllKeys() == .success)
+
+        #expect(keychain.storage.isEmpty)
+        #expect(!store.hasKey(for: .openAI))
+        #expect(store.revision != before)
+    }
+
+    @Test func aFailedRemovalIsReportedAndTheKeyStillShows() {
+        let keychain = InMemoryKeychain()
+        let store = CredentialStore(keychain: keychain)
+        store.saveKey("sk-test", for: .openAI)
+
+        keychain.forcedFailure = .locked
+        #expect(store.removeAllKeys() == .failed(.locked))
+        keychain.forcedFailure = nil
+
+        #expect(store.hasKey(for: .openAI))
+    }
+
     // MARK: - Selection invariant
+
+    @Test func removingAllKeysLeavesNoSelectionOnACloudProvider() throws {
+        let (settings, _) = try makeSettings()
+        #expect(!settings.hasStoredKeys)
+        settings.credentials.saveKey("sk-openai", for: .openAI)
+        settings.pipeline.transcriptionEngine = .whisperAPI
+        settings.transcriptionProviderID = AIProvider.openAI.id
+        #expect(settings.hasStoredKeys)
+
+        settings.credentials.removeAllKeys()
+
+        #expect(!settings.hasStoredKeys)
+        #expect(settings.pipeline.transcriptionEngine == .appleSpeech)
+    }
 
     @Test func removingTheSelectedSummaryProvidersKeyRepointsTheSelection() throws {
         let (settings, _) = try makeSettings()
@@ -147,6 +187,13 @@ private final class InMemoryKeychain: KeychainAccessing, @unchecked Sendable {
     func delete(_ account: String) -> KeychainWriteOutcome {
         if let forcedFailure { return .failed(forcedFailure) }
         storage[account] = nil
+        return .success
+    }
+
+    @discardableResult
+    func deleteAll() -> KeychainWriteOutcome {
+        if let forcedFailure { return .failed(forcedFailure) }
+        storage.removeAll()
         return .success
     }
 }

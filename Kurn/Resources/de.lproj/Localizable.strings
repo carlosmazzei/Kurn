@@ -68,7 +68,6 @@
 /* Diarisierungs-Engines */
 "diarization.heuristic" = "Heuristisch";
 "diarization.fluid_audio" = "FluidAudio";
-"diarization.sherpa_onnx" = "Sherpa-ONNX";
 "diarization.transcription_provider_native" = "Nativ (Transkriptionsanbieter)";
 
 /* Correction engines */
@@ -683,6 +682,8 @@
 "settings.delete_all" = "Alle Daten löschen";
 "settings.delete_all.confirm" = "Alle Meetings und Aufnahmen löschen?";
 "settings.delete_all.message" = "Dadurch werden alle Meetings, Transkripte, Audiodateien, Fotos, Unterhaltungen und generierten Dokumente dauerhaft entfernt, einschließlich der Wiederherstellungskopien. Tags und Ordner bleiben erhalten. Dies kann nicht rückgängig gemacht werden.";
+"settings.delete_all.with_keys" = "Alle Daten und API-Schlüssel löschen";
+"settings.delete_all.keys_note" = "Ihre Einstellungen und API-Schlüssel bleiben erhalten, sofern Sie die Schlüssel nicht ebenfalls löschen.";
 "settings.delete_all.residual" = "%d Audiodatei(en) konnten nicht entfernt werden und verbleiben auf dem Gerät. Versuchen Sie es erneut oder schaffen Sie Speicherplatz.";
 "settings.diarization_engine" = "Diarisierungs-Engine";
 "settings.diarization_engine_footer" = "Neuronale Engines sind genauer, benötigen aber einen Download; Heuristisch funktioniert sofort offline.";
@@ -715,9 +716,7 @@
 "settings.model_download.preparing" = "Modell wird vorbereitet…";
 "settings.model_download.compiling" = "Modell wird kompiliert…";
 "settings.fluid_audio.package_missing" = "Fügen Sie dem Kurn-Target das FluidAudio-Swift-Paket hinzu, bevor Sie diese Funktion verwenden.";
-"settings.sherpa_onnx.package_missing" = "Fügen Sie dem Kurn-Target das sherpa-onnx-Swift-Paket hinzu, bevor Sie diese Funktion verwenden.";
 "settings.model_download.message_whisper_cpp" = "Diese Engine lädt das Whisper-Modell in der gewählten Größe von Hugging Face für vollständig lokale Transkription. Das Modell bleibt gespeichert und folgt Ihrer Richtlinie für große Übertragungen.";
-"settings.model_download.message_sherpa_onnx" = "Diese Engine lädt Segmentierungs- und Sprecher-Embedding-Modelle von Hugging Face (zusammen etwa 35 MB) für vollständig lokale Sprechererkennung ohne Apple-Neural-Engine-Beschleunigung. Die Modelle bleiben gespeichert.";
 "settings.whisper_cpp.package_missing" = "Fügen Sie dem Kurn-Target das whisper.cpp-Swift-Paket hinzu, bevor Sie diese Funktion verwenden.";
 "settings.whisper_cpp.model" = "Whisper-Modell";
 "settings.whisper_cpp.model_footer" = "Größere Modelle transkribieren genauer, laden aber mehr Daten und arbeiten langsamer. Jedes wird einzeln geladen und kann unter Speicher gelöscht werden.";
@@ -743,7 +742,6 @@
 "settings.models.vad" = "Sprachaktivitätserkennung";
 "settings.models.other" = "Weitere FluidAudio-Modelle";
 "settings.models.whisper_cpp" = "Whisper auf dem Gerät";
-"settings.models.sherpa_onnx" = "Sherpa-ONNX-Sprechererkennung";
 "settings.models.installed" = "Installiert";
 "settings.models.delete" = "Modell löschen";
 "settings.models.delete_confirm" = "Dieses Modell löschen?";
@@ -1755,6 +1753,12 @@
 "privacy.cloud.none" = "Kein Cloud-Anbieter ist erlaubt. Alles bleibt auf diesem Gerät.";
 "privacy.cloud.other" = "Weitere Freigaben";
 "privacy.cloud.downloads" = "Downloads von On-Device-Modellen laden nur Modelldateien; keine deiner Inhalte werden gesendet. Verwalte sie unter Speicher.";
+"privacy.cloud.backup" = "Geräte-Backups";
+"privacy.cloud.backup_meetings" = "Meetings in Backups einschließen";
+"privacy.cloud.backup_meetings_detail" = "Das Backup dieses Geräts in iCloud oder auf einem Computer enthält Aufnahmen, Transkripte und Zusammenfassungen, damit du sie auf einem neuen Gerät wiederherstellen kannst.";
+"privacy.cloud.backup_exclude_title" = "Meetings aus Backups ausschließen?";
+"privacy.cloud.backup_exclude_detail" = "Wenn dieses Gerät verloren geht, zurückgesetzt oder ersetzt wird, lassen sich seine Meetings nicht wiederherstellen. Bereits erstellte Backups enthalten sie weiterhin.";
+"privacy.cloud.backup_exclude" = "Ausschließen";
 "privacy.cloud.on_request" = "Auf Anfrage";
 "privacy.cloud.automatic" = "Automatisch";
 "privacy.cloud.features" = "Verwendet von";

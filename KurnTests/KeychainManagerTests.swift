@@ -49,6 +49,13 @@ private final class FakeKeychainAccessing: KeychainAccessing, @unchecked Sendabl
         storage[account] = nil
         return .success
     }
+
+    @discardableResult
+    func deleteAll() -> KeychainWriteOutcome {
+        if let forcedFailure { return .failed(forcedFailure) }
+        storage.removeAll()
+        return .success
+    }
 }
 
 // Serialized because the `realManagerXXX` tests below share one Keychain
@@ -152,5 +159,24 @@ struct KeychainManagerTests {
     @Test func realManagerDeletingAnAbsentAccountIsStillSuccess() {
         KeychainManager.shared.delete(testAccount)
         #expect(KeychainManager.shared.delete(testAccount) == .success)
+    }
+
+    @Test func realManagerRemovesEveryKeyOfItsOwnServiceOnly() {
+        let manager = KeychainManager(service: "ai.kurn.tests.deleteAll")
+        let other = KeychainManager(service: "ai.kurn.tests.deleteAll.other")
+        defer {
+            manager.deleteAll()
+            other.deleteAll()
+        }
+        manager.set("one", for: "listed")
+        manager.set("two", for: "provider_forgotten_api_key")
+        other.set("kept", for: "listed")
+
+        #expect(manager.deleteAll() == .success)
+
+        #expect(manager.get("listed") == .absent)
+        #expect(manager.get("provider_forgotten_api_key") == .absent)
+        #expect(other.get("listed") == .found("kept"))
+        #expect(manager.deleteAll() == .success)
     }
 }

@@ -158,6 +158,8 @@ struct AppSettingsCloudConsentTests {
         #expect(settings.readAloud.providerID == AIProvider.appleOnDevice.id)
     }
 
+    // `UITestLaunchOptions` exists only in Debug, and this suite also runs in the Release configuration.
+    #if DEBUG
     @Test func uiTestResetDefaultsUsesIsolatedSuiteAndPreservesStandardDefaults() {
         let sentinelKey = "test.preserve.standard.\(UUID().uuidString)"
         UserDefaults.standard.set("keep-my-template", forKey: sentinelKey)
@@ -173,6 +175,7 @@ struct AppSettingsCloudConsentTests {
         #expect(suiteAfter.string(forKey: "test.isolated.key") == nil)
         #expect(UserDefaults.standard.string(forKey: sentinelKey) == "keep-my-template")
     }
+    #endif
 
     @Test func editableCloudConsentDestinationsIncludesConfiguredProvidersEvenAfterRevokeAll() throws {
         let (defaults, suite) = try defaults()
@@ -300,6 +303,12 @@ private final class ConsentTestKeychain: KeychainAccessing, @unchecked Sendable 
     @discardableResult
     func delete(_ account: String) -> KeychainWriteOutcome {
         storage[account] = nil
+        return .success
+    }
+
+    @discardableResult
+    func deleteAll() -> KeychainWriteOutcome {
+        storage.removeAll()
         return .success
     }
 }

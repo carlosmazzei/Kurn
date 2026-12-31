@@ -64,6 +64,8 @@ protocol KeychainAccessing: AnyObject, Sendable {
     func get(_ account: String) -> KeychainReadOutcome
     @discardableResult func set(_ value: String, for account: String) -> KeychainWriteOutcome
     @discardableResult func delete(_ account: String) -> KeychainWriteOutcome
+    /// Removes every stored key, whatever provider it was for.
+    @discardableResult func deleteAll() -> KeychainWriteOutcome
 }
 
 extension KeychainAccessing {
@@ -88,9 +90,13 @@ extension KeychainAccessing {
 final class KeychainManager: KeychainAccessing, @unchecked Sendable {
     static let shared = KeychainManager()
 
-    private let service = "ai.kurn.apikeys"
+    private let service: String
 
-    private init() {}
+    /// The app uses `shared`. A test that removes every key passes a service of
+    /// its own, so it cannot touch the keys other suites store.
+    init(service: String = "ai.kurn.apikeys") {
+        self.service = service
+    }
 
     // MARK: - `KeychainKey` convenience overloads
 
@@ -168,6 +174,18 @@ final class KeychainManager: KeychainAccessing, @unchecked Sendable {
         let status = SecItemDelete(query as CFDictionary)
         // Deleting something already absent is the caller's desired end
         // state, not a failure.
+        return (status == errSecSuccess || status == errSecItemNotFound) ? .success : .failed(Self.classify(status))
+    }
+
+    /// By service rather than by known account, so a key whose custom provider
+    /// is no longer listed (the app was reinstalled, say) goes too.
+    @discardableResult
+    func deleteAll() -> KeychainWriteOutcome {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service
+        ]
+        let status = SecItemDelete(query as CFDictionary)
         return (status == errSecSuccess || status == errSecItemNotFound) ? .success : .failed(Self.classify(status))
     }
 

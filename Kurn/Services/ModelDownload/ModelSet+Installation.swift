@@ -15,8 +15,6 @@ extension ModelSet {
         switch self {
         case .whisperCppASR(let model):
             WhisperCppModelDownloader.isInstalled(model)
-        case .sherpaOnnxDiarization:
-            SherpaOnnxModelDownloader.isInstalled
         case .liveTranscriptionASR:
             FluidAudioModelAvailability.automaticLive
         case .onDeviceASR:

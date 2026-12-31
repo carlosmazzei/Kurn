@@ -5,13 +5,13 @@ Simulator cannot reproduce (no Data Protection semantics, no real thermal
 state, no physical Bluetooth/Watch hardware). `AccessibilityAuditUITests`
 and the rest of `iOS CI` cover everything a simulator *can* reproduce; this
 file is what's left, and it is the actual release gate for those items —
-`beta`/`submit` in `.github/workflows/swift.yml` reach every item below at
-least once before an App Review submission proceeds. Neither Simulator nor
-CI can automate any of it.
+`submit` in `.github/workflows/swift.yml` requires the eight checks of
+"Recording this checklist's own result" for each version. Neither Simulator
+nor CI can automate any of it.
 
 Run this on a physical device against a release-configuration (or
-TestFlight) build before tagging. Check every box; a failure here blocks
-the release the same as a failed CI job would.
+TestFlight) build before submitting. A failure here blocks the release the
+same as a failed CI job would.
 
 ## Capture and storage
 
@@ -30,6 +30,10 @@ the release the same as a failed CI job would.
 - [ ] Nearly-full storage: fill the device to near capacity, start a
       recording, confirm `ResourceGuard`'s low-storage path engages instead
       of a silent truncated/corrupt file.
+- [ ] Backup choice (`DeviceBackupScope`): with a recorded meeting, turn off
+      "Include meetings in backups", lock the device, make an encrypted
+      computer backup and restore it to a second device: Kurn opens with no
+      meetings. Turn it on again, repeat, and the meeting and its audio are there.
 - [ ] Capacity-query failure (airplane mode toggled during a storage check,
       or a device state where `URLResourceValues` capacity queries can
       transiently fail): confirm this degrades safely rather than crashing.
@@ -139,8 +143,36 @@ environment deployment in `.github/workflows/accessibility-labels.yml`:
 
 ## Recording this checklist's own result
 
-This file has no CI job of its own — a maintainer runs it by hand and
-records the outcome in the release PR or tag notes (which boxes were
-checked, on which device/iOS version, and any failure found). That record
-is what makes a regression here traceable to a specific release rather than
-"broken at some point since the checklist was last run."
+Eight checks are required for every version. `submit` (and the manual App Store
+Submission workflow) refuses a version without a record of them in
+`docs/release-device-checks.json` on `main`:
+
+| Check | What passes |
+| --- | --- |
+| `phone_call` | A call mid-recording pauses and resumes it with no lost audio |
+| `screen_lock` | A recording survives the lock, mid-capture and while finalizing |
+| `force_quit` | A recording killed from the app switcher is saved or recovered |
+| `storage_full` | With storage nearly full, capture warns instead of truncating |
+| `bluetooth_disconnect` | Losing and regaining a Bluetooth microphone keeps the file |
+| `watch_reconnect` | After a disconnect the Watch shows the right state and its controls work |
+| `long_background_recording` | Ten minutes locked keeps recording, and the Live Activity agrees |
+| `first_model_load` | The first use of a downloaded model compiles and transcribes |
+
+Install the build from TestFlight, run them, and add an entry through a pull
+request, then re-run the failed `submit` job:
+
+```json
+"2.5.0": {
+  "date": "2027-01-04",
+  "device": "iPhone 15 Pro",
+  "os": "iOS 26.3",
+  "build": "57",
+  "checks": {
+    "phone_call": "passed",
+    "watch_reconnect": "waived: no Watch available this week"
+  }
+}
+```
+
+Every check is listed, as `passed` or `waived: <reason>`; a failure is fixed, not
+recorded. Run the rest of this file when a change touches what it covers.

@@ -4,8 +4,7 @@
 //
 //  The duration the on-device engines fall back on when they cannot produce
 //  real output: one whole-clip speech region or speaker turn. Used to be a
-//  private copy in each of `FluidAudioVAD`, `FluidAudioDiarizer` and
-//  `SherpaOnnxDiarizer`; one definition keeps their fallbacks identical and
+//  private copy in each of `FluidAudioVAD` and `FluidAudioDiarizer`; one definition keeps their fallbacks identical and
 //  testable without the models those engines need.
 //
 

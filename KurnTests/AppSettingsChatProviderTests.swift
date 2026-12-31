@@ -85,4 +85,10 @@ private final class ChatProviderKeychain: KeychainAccessing, @unchecked Sendable
         values[account] = nil
         return .success
     }
+
+    @discardableResult
+    func deleteAll() -> KeychainWriteOutcome {
+        values.removeAll()
+        return .success
+    }
 }

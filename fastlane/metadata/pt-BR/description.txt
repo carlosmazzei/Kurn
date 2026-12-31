@@ -23,7 +23,7 @@ ORGANIZE E COMPARTILHE
 
 PRIVACIDADE POR PADRÃO
 - Gravações e transcrições ficam no seu aparelho, criptografadas e protegidas por Face ID, Touch ID ou código.
-- Nada sai do seu iPhone a menos que você ative um provedor na nuvem.
+- O Kurn não envia nada do seu iPhone a menos que você ative um provedor na nuvem.
 - Sem rastreamento, sem analytics, sem anúncios e sem conta.
 
 GRATUITO E DE CÓDIGO ABERTO

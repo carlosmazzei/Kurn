@@ -97,5 +97,6 @@ private final class AskReviewKeychain: KeychainAccessing {
     func get(_ account: String) -> KeychainReadOutcome { .found("ui-testing-fake-key") }
     func set(_ value: String, for account: String) -> KeychainWriteOutcome { .success }
     func delete(_ account: String) -> KeychainWriteOutcome { .success }
+    func deleteAll() -> KeychainWriteOutcome { .success }
 }
 #endif

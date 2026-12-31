@@ -1,4 +1,8 @@
+import os
 import re
+import subprocess
+import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -25,8 +29,16 @@ def _needs(job: str) -> list:
     return re.findall(r"[a-z0-9-]+", match.group(1))
 
 
+TAG_ONLY = re.compile(r"^    if: .*startsWith\(github\.ref, 'refs/tags/v'\)", re.MULTILINE)
+
+
 def _gated_jobs(jobs: dict) -> set:
-    """Jobs that need a macOS runner, or run only after one that does."""
+    """Jobs that need a macOS runner, or run only after one that does.
+
+    A job that runs only on a release tag is left out: a tag never skips anything, so what it runs
+    has no bearing on which pull requests need the macOS jobs.
+    """
+    jobs = {name: text for name, text in jobs.items() if not TAG_ONLY.search(text)}
     gated = {name for name, text in jobs.items() if re.search(r"^    runs-on:\s*(?:macos|xcode)", text, re.MULTILINE)}
     gated.update(name for name, text in jobs.items() if "needs.changes.outputs.app == 'true'" in text)
     changed = True
@@ -106,6 +118,33 @@ class CIChangesTests(unittest.TestCase):
                 self.assertRegex(aggregate, r'\[ "\$OUTCOME" = "success" \]\s')
         self.assertIn("app-tests", _needs(jobs["coverage-gate"]))
 
+    def test_the_coverage_gate_fails_instead_of_being_skipped_when_a_test_job_fails(self):
+        # GitHub counts a skipped required check as passed.
+        gate = _jobs(WORKFLOW.read_text(encoding="utf-8"))["coverage-gate"]
+        self.assertIn("\n    if: always()\n", "\n" + gate)
+        step = gate.split("- name: Require the tests it measures to pass\n", 1)[1].split("\n      - name:", 1)[0]
+        for variable, job in (("APP_RESULT", "app-tests"), ("UNIT_RESULT", "unit-tests"),
+                              ("UI_RESULT", "ui-accessibility-tests"), ("PACKAGES_RESULT", "kurncore-linux")):
+            self.assertIn(f"{variable}: ${{{{ needs.{job}.result }}}}", step)
+        script = textwrap.dedent(step.split("        run: |\n", 1)[1])
+        passed = dict(APP_RESULT="success", UNIT_RESULT="success", UI_RESULT="success", PACKAGES_RESULT="success")
+        cases = [(passed, 0, "measure=true\n"), ({**passed, "APP_RESULT": "skipped"}, 0, "measure=false\n")]
+        for variable in ("UNIT_RESULT", "UI_RESULT", "PACKAGES_RESULT"):
+            for result in ("failure", "cancelled", "skipped"):
+                cases.append(({**passed, variable: result}, 1, ""))
+                cases.append(({**passed, "APP_RESULT": "skipped", variable: result}, 1, ""))
+        for results, code, output in cases:
+            with self.subTest(results=results), tempfile.TemporaryDirectory() as directory:
+                written = Path(directory) / "output"
+                written.touch()
+                process = subprocess.run(["bash", "-eu", "-c", script], capture_output=True, text=True,
+                                         env={**os.environ, **results, "GITHUB_OUTPUT": str(written)})
+                self.assertEqual(process.returncode, code, process.stderr)
+                self.assertEqual(written.read_text(encoding="utf-8"), output)
+        for name in ("Checkout", "Download coverage reports", "Check coverage", "Rank files by uncovered lines"):
+            following = gate.split(f"- name: {name}\n", 1)[1].split("\n", 1)[0]
+            self.assertIn("steps.tests.outputs.measure == 'true'", following)
+
     def test_one_macos_runner_tests_the_app_and_one_captures_the_screenshots(self):
         # Hosted macOS runners are scarce enough that every extra request is another chance of the run
         # being cancelled in the queue, so a new macOS job or matrix here has to be a decision.
@@ -117,6 +156,23 @@ class CIChangesTests(unittest.TestCase):
         self.assertEqual(macos, {"screenshots"})
         self.assertNotIn("matrix:", capture["screenshots"] + jobs["app-tests"])
 
+    def test_a_failed_capture_does_not_hold_the_release_but_a_failed_upload_does(self):
+        submit = _jobs(WORKFLOW.read_text(encoding="utf-8"))["submit"]
+        condition = re.search(r"^    if: (.+)$", submit, re.MULTILINE).group(1)
+        for part in ("!cancelled()", "startsWith(github.ref, 'refs/tags/v')", "needs.beta.result == 'success'",
+                     """contains(fromJSON('["replaced", "untouched"]'), needs.store-assets.outputs.images)"""):
+            self.assertIn(part, condition)
+        outcome = _jobs((WORKFLOW.parent / "screenshots.yml").read_text(encoding="utf-8"))["outcome"]
+        self.assertIn("if: always()", outcome)
+        script = textwrap.dedent(outcome.split("        run: |\n", 1)[1])
+        for upload, images in (("success", "replaced"), ("skipped", "untouched"), ("failure", "unknown"),
+                               ("cancelled", "unknown"), ("", "unknown")):
+            with self.subTest(upload=upload), tempfile.TemporaryDirectory() as directory:
+                written = Path(directory) / "output"
+                subprocess.run(["bash", "-eu", "-c", script], check=True, capture_output=True,
+                               env={**os.environ, "UPLOAD_RESULT": upload, "GITHUB_OUTPUT": str(written)})
+                self.assertEqual(written.read_text(encoding="utf-8"), f"images={images}\n")
+
     def test_every_script_the_macos_jobs_run_is_listed_and_nothing_stale_is(self):
         # The skip decision lives in ci_changes.APP_JOB_FILES while what the macOS jobs run lives in
         # swift.yml and the composite actions: a script added to one and not the other would let a PR
@@ -127,6 +183,7 @@ class CIChangesTests(unittest.TestCase):
         self.assertIn("unit-tests", gated)
         self.assertIn("ui-accessibility-tests", gated)
         self.assertIn("coverage-gate", gated)
+        self.assertNotIn("submit", gated)
         self.assertNotIn("kurncore-linux", gated)
         self.assertNotIn("static-policy", gated)
         run_by_gated = set()

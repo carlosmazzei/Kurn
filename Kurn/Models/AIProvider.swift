@@ -112,11 +112,11 @@ struct AIProvider: Codable, Sendable, Identifiable, Hashable {
     /// Transcription and diarization otherwise remain fully independent
     /// axes — this flag only ever *adds* one extra diarization option
     /// (`.transcriptionProviderNative`) for a provider that raises it; it
-    /// never restricts which of the three local diarizers
-    /// (`.heuristic`/`.fluidAudio`/`.sherpaOnnx`) can be paired with any
+    /// never restricts which of the two local diarizers
+    /// (`.heuristic`/`.fluidAudio`) can be paired with any
     /// transcription engine or provider, including one that could diarize
     /// natively. Composing e.g. ElevenLabs for transcription with FluidAudio
-    /// for diarization, or Apple Speech for transcription with sherpa-onnx
+    /// for diarization, or Apple Speech for transcription with the heuristic
     /// for diarization, works with no special-casing anywhere, because the
     /// diarization stage never looks at which transcription engine/provider
     /// ran except to decide whether `.transcriptionProviderNative` applies.

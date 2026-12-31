@@ -68,7 +68,6 @@
 /* 说话人分离引擎 */
 "diarization.heuristic" = "启发式";
 "diarization.fluid_audio" = "FluidAudio";
-"diarization.sherpa_onnx" = "Sherpa-ONNX";
 "diarization.transcription_provider_native" = "原生（转录提供商）";
 
 /* Correction engines */
@@ -683,6 +682,8 @@
 "settings.delete_all" = "删除所有数据";
 "settings.delete_all.confirm" = "删除所有会议和录音？";
 "settings.delete_all.message" = "这将永久删除所有会议、转录内容、音频文件、照片、对话和生成的文档，包括恢复副本。标签和文件夹将保留。此操作无法撤销。";
+"settings.delete_all.with_keys" = "删除所有数据和 API 密钥";
+"settings.delete_all.keys_note" = "除非同时删除密钥，否则您的设置和 API 密钥将保留。";
 "settings.delete_all.residual" = "%d 个音频文件无法删除，仍保留在设备上。请重试或释放空间后再试。";
 "settings.diarization_engine" = "说话人分离引擎";
 "settings.diarization_engine_footer" = "神经网络引擎更准确但需要下载；启发式引擎可立即离线使用。";
@@ -715,9 +716,7 @@
 "settings.model_download.preparing" = "正在准备模型…";
 "settings.model_download.compiling" = "正在编译模型…";
 "settings.fluid_audio.package_missing" = "使用此功能前，请先将 FluidAudio Swift 包添加到 Kurn target 中。";
-"settings.sherpa_onnx.package_missing" = "使用此功能前，请先将 sherpa-onnx Swift 包添加到 Kurn target 中。";
 "settings.model_download.message_whisper_cpp" = "此引擎会从 Hugging Face 下载所选大小的 Whisper 模型，使转录完全在本设备上运行。模型会保留，并遵循您的大型传输网络策略。";
-"settings.model_download.message_sherpa_onnx" = "此引擎会从 Hugging Face 下载分割和说话人嵌入模型（共约 35 MB），使说话人分离完全在本设备上运行，且不使用 Apple 神经网络引擎加速。模型会保留。";
 "settings.whisper_cpp.package_missing" = "使用此功能前，请先将 whisper.cpp Swift 包添加到 Kurn target 中。";
 "settings.whisper_cpp.model" = "Whisper 模型";
 "settings.whisper_cpp.model_footer" = "模型越大转写越准确，但下载数据更多、速度更慢。每个模型单独下载，可在“存储”中删除。";
@@ -743,7 +742,6 @@
 "settings.models.vad" = "语音活动检测";
 "settings.models.other" = "其他 FluidAudio 模型";
 "settings.models.whisper_cpp" = "设备端 Whisper";
-"settings.models.sherpa_onnx" = "Sherpa-ONNX 说话人分离";
 "settings.models.installed" = "已安装";
 "settings.models.delete" = "删除模型";
 "settings.models.delete_confirm" = "删除此模型？";
@@ -1755,6 +1753,12 @@
 "privacy.cloud.none" = "未允许任何云端提供商。所有内容都保留在此设备上。";
 "privacy.cloud.other" = "其他共享";
 "privacy.cloud.downloads" = "设备端模型下载只获取模型文件，不会发送你的任何内容。可在“存储”中管理。";
+"privacy.cloud.backup" = "设备备份";
+"privacy.cloud.backup_meetings" = "在备份中包含会议";
+"privacy.cloud.backup_meetings_detail" = "此设备的 iCloud 或电脑备份包含录音、转写和摘要，便于你在新设备上恢复。";
+"privacy.cloud.backup_exclude_title" = "不在备份中包含会议？";
+"privacy.cloud.backup_exclude_detail" = "如果此设备丢失、被抹掉或更换，其中的会议将无法恢复。你已创建的备份仍包含这些会议。";
+"privacy.cloud.backup_exclude" = "不包含";
 "privacy.cloud.on_request" = "按需";
 "privacy.cloud.automatic" = "自动";
 "privacy.cloud.features" = "使用者";

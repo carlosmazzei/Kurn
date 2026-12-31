@@ -1,5 +1,4 @@
 {
-  "originHash" : "e45cfc7fb75e5690ed20936613ffa6820fb53c2e0091138128eae6287705bf72",
   "pins" : [
     {
       "identity" : "fluidaudio",
@@ -8,24 +7,6 @@
       "state" : {
         "revision" : "7e73ea3099706a21cf06e478c4440d1e9cdd0830",
         "version" : "0.18.8"
-      }
-    },
-    {
-      "identity" : "onnxruntime-libs",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/csukuangfj/onnxruntime-libs",
-      "state" : {
-        "revision" : "8ebc5ebf92190903c274a7621ba4c96a732335ec",
-        "version" : "1.28.2"
-      }
-    },
-    {
-      "identity" : "sherpa-onnx",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/k2-fsa/sherpa-onnx.git",
-      "state" : {
-        "revision" : "4d40f91e0ddedf4bc7937aee5a2ca5862785a745",
-        "version" : "2.0.4"
       }
     }
   ],

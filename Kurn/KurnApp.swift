@@ -284,6 +284,9 @@ struct KurnApp: App {
             accessGate.lock()
             // Unsent chat text survives the process (A68).
             environment.chatConversations.saveDrafts()
+            // Backups run while the device is locked, so files created in this
+            // session are flagged before that.
+            settings.applyDeviceBackupChoice()
             #if canImport(BackgroundTasks)
             // Ask the system for a processing window to advance any
             // interrupted transcription while we're backgrounded.

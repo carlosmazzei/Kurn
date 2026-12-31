@@ -54,8 +54,8 @@ keeps it free of Kurn, Apple UI/audio/network frameworks and `os` so it builds o
 and they wrap these decoders with logging and `AppError` mapping),
 and `Packages/WhisperCpp`, whose only target
 is a `.binaryTarget` pointing at whisper.cpp's official prebuilt XCFramework
-release asset (see "On-device Whisper (whisper.cpp)" below). The remote
-packages are FluidAudio and sherpa-onnx.
+release asset (see "On-device Whisper (whisper.cpp)" below). The only remote
+package is FluidAudio.
 
 ### Agent harness (`Packages/AgentHarness/`)
 
@@ -650,7 +650,8 @@ If `xcodebuild`/SwiftLint can't find SourceKit, point the toolchain at Xcode:
 `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` across all targets via direct text
 substitution on `project.pbxproj` (not `increment_version_number`/`xcodeproj`,
 which reorder unrelated parts of this file because it uses Xcode 16
-file-system-synchronized groups), then commits, tags `vX.Y.Z`, and pushes —
+file-system-synchronized groups), after an unsigned Release archive has succeeded
+(CI's pull-request builds are Debug), then commits, tags `vX.Y.Z`, and pushes —
 run locally by a maintainer. Pushing that tag starts the pipeline in
 `.github/workflows/swift.yml` once all six CI jobs pass: `release` publishes the
 GitHub Release; `beta` signs via readonly `fastlane match`, uploads to TestFlight,
@@ -665,12 +666,16 @@ accepted sizes are read from Apple's reference data at run time. If that fails, 
 deletes unused screenshots from the library, which has a limit and keeps an image removed from a version: only files our
 capture names, in no placement, not reviewed. A failure in any of these steps is a warning on the run.
 `beta` and the assets upload each use the protected `release` GitHub Environment,
-so every App Store Connect mutation waits for administrator approval. Once both
-succeed, the dependent protected `submit` job runs `submit_review`; that lane
+so every App Store Connect mutation waits for administrator approval. Once `beta`
+succeeds and the assets are settled, the protected `submit` job runs; a failed screenshot capture does not hold it (the
+version keeps the previous images and `submit` sends the text itself), while an image upload that failed does
+(`screenshots.yml`'s `images` output: `replaced`, `untouched` or `unknown`). It runs `submit_review`; that lane
 derives version/build from the tagged project, verifies the `vX.Y.Z` tag,
 attaches the processed build, and submits it to App Review with
 `automatic_release: false`. The standalone
-`.github/workflows/app-store-submit.yml` remains a manual retry path.
+`.github/workflows/app-store-submit.yml` remains a manual retry path. Both refuse a version with no device test recorded
+in `docs/release-device-checks.json` on `main` (`Tools/check_release_device_checks.py`: eight checks, each passed or
+waived with a reason).
 `Tools/validate_store_metadata.py` checks locale/file completeness, text limits,
 URLs and the App Store search rules the listing is written against (no keyword
 that repeats the name, subtitle, brand or a category; no competitor names; no
@@ -721,7 +726,8 @@ suites (also when the unit ones failed) with `test-without-building`, so compile
 `app-tests`. It is one job because each request for a hosted macOS runner can fail in the queue; keep it that way
 (`Tools/tests/test_ci_changes.py` pins the macOS jobs). An `app-tests` that got no runner, was cancelled or timed out fails
 both checks. A pull request that changes documentation or Linux-only tooling only (`Tools/ci_changes.py`: `docs/`,
-Markdown outside the target and package source directories, tooling directories) skips `app-tests`, and `coverage-gate` with it (no covered line changed); the Linux jobs still run. The
+Markdown outside the target and package source directories, tooling directories) skips `app-tests`, and `coverage-gate` measures nothing (no covered line changed); the Linux jobs still run. `coverage-gate` always runs and fails when a test job
+it needs failed, package tests included, because GitHub counts a skipped required check as passed. The
 macOS jobs are the scarce, queued resource ("The job was not acquired by Runner of type hosted" cancels
 `app-tests` and fails everything behind it, which is infrastructure, not code: re-run the failed
 jobs), so `changes` also skips them for a **push to `main`** (the merged PR already ran them) and for a PR whose
@@ -733,7 +739,8 @@ Never claim a change passes from a run that skipped them. Release tags, the week
 schedule (which refreshes Codecov's `main` base) and a manual `workflow_dispatch` always run everything. The `release` job
 needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
 Sanitizer run over the concurrency-sensitive suites, a Release-configuration
-test run and a UI-test flake measurement. `codeql.yml` (`CodeQL`) replaces CodeQL's default
+test run and a UI-test flake measurement. A type of `Kurn/DebugSupport/` used outside `#if DEBUG` would break that Release
+build, so `static-policy` rejects it (`Tools/check_debug_only_types.py`). `codeql.yml` (`CodeQL`) replaces CodeQL's default
 setup, which must stay off in the repository settings: it cancels the run of a superseded commit and, on a
 pull request, runs only the fast Linux languages. Swift is analysed monthly and on demand by `codeql-swift.yml`, never on a pull request: its 55-minute build takes a macOS runner from `iOS CI`. The test jobs also upload
 lcov coverage to Codecov (flags `unittests`/`uitests`/`kurncore`/`kurnknowledge`/`kurnproviders`/`agentharness`, via
@@ -1026,7 +1033,7 @@ given diarizer actually helps versus just asserting it does.
 `PublicDatasetEvaluationHarnessTests` (`KurnTests/`) is the other half: it runs
 the app's real pipeline — `TranscriptionService`, not a stand-in — once per
 configuration in `PipelineEvaluationMatrix` (preprocessing on/off x VAD x
-diarization x transcription engine, 36 on-device combinations, expanded on
+diarization x transcription engine, 24 on-device combinations, expanded on
 request over whisper.cpp variants and the FluidAudio ASR/diarization model
 axes, plus optional cloud Whisper/OpenAI/Groq entries when their API key
 secret is present) over
@@ -1120,7 +1127,7 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   are mostly `struct`/`actor` types operating on plain values so they stay
   decoupled from SwiftData and safe off the main actor. Grouped by feature
   (`Capture/`, `Storage/`, `RecordingControl/`, `Transcription/`, `Pipeline/`,
-  `FluidAudio/`, `SherpaOnnx/`, `ModelDownload/`, `Generation/`, `Search/`,
+  `FluidAudio/`, `ModelDownload/`, `Generation/`, `Search/`,
   `Embedding/`, `Enhancement/`, `Playback/`, `Speech/`, `Media/`, `Security/`,
   `Export/`, `Recovery/`, `Library/`, `Notifications/`); a new file goes in the folder of its
   feature, not the root.
@@ -1488,9 +1495,20 @@ by a RemoteIO teardown RPC that aborted a test host at the manual-mode switch.
 Audio files live in `Documents/Recordings/` (not `Documents/` itself) with
 `FileProtectionType.completeUnlessOpen` set on the directory so new `.m4a`
 files inherit it. iOS wraps each file's AES key with a key derived from the
-device passcode, so the bytes are unrecoverable from a backup or extraction
-without the passcode. `.completeUnlessOpen` (rather than `.complete`) is
+device passcode, so the bytes cannot be read off a locked device. That covers the
+device only: recordings and the store are part of an iCloud or computer backup, under
+that backup's encryption (`PRIVACY.md`, "Device backups"), so never claim Data
+Protection for a backup. `.completeUnlessOpen` (rather than `.complete`) is
 chosen so an in-progress recording survives the screen locking mid-meeting.
+
+Whether a device backup takes the meetings is the person's choice (Privacy & Cloud,
+`AppSettings.meetingsInDeviceBackups`, on by default because there is no sync).
+`DeviceBackupScope` (`Services/Storage/`) says which files that covers: a flag on the recordings
+directory covers all it holds, and the store's files are flagged one by one, again on every
+store open and every time the app goes to the background, since a replaced file loses its flag.
+Enhanced copies, the recordings trash and the pre-update store backups are never in a backup;
+quarantined files follow the choice, because one may be the only copy left. The setting is saved
+only after the files were flagged. New meeting content kept outside those places is added there.
 
 `RecordingProtection` (`Infrastructure/RecordingProtection.swift`) owns the
 directory setup, the per-file attribute application, and the one-shot
@@ -1714,7 +1732,7 @@ stage (enums in `Models/PipelineEngines.swift`; `TranscriptionEngine` in KurnCor
 | Preprocessing      | `preprocessingEngine`     | `.standardDSP` (`AudioPreprocessor`)                                                                                                                                             | `.none` (passthrough — not FluidAudio, just skips cleanup)                                                                                                                                               |
 | VAD                | `vadEngine`               | `.none` (`Pipeline/WholeClipVAD.swift`, the whole clip)                                                                                                                          | `.fluidAudio` (`Pipeline/FluidAudioVAD.swift`, Silero VAD)                                                                                                                                               |
 | Language detection | `languageDetectionEngine` | `.byTranscriber` (no-op, defers to the transcriber)                                                                                                                              | `.fluidAudioLID` (`Pipeline/LanguageDetectors.swift`'s `FluidAudioLanguageDetector`, transcribes a 60s prefix with FluidAudio Parakeet and classifies it with `NLLanguageRecognizer`)                    |
-| Diarization        | `diarizationEngine`       | **`.fluidAudio`** (`FluidAudioDiarizationRouter`; default `.pyannote` uses `FluidAudioDiarizer` / `OfflineDiarizerManager`) — the one stage whose default *does* need a download; see "Choosing the diarizer" below | `.heuristic` (`SpeakerDiarizer`, pitch/timbre clustering) or `.transcriptionProviderNative` (speaker turns from the `.whisperAPI` provider's own response, e.g. ElevenLabs Scribe) are the no-download alternatives; `.sherpaOnnx` downloads its own model pair (`SherpaOnnxModelDownloader`, gated by `sherpaOnnxModelsConsented`) |
+| Diarization        | `diarizationEngine`       | **`.fluidAudio`** (`FluidAudioDiarizationRouter`; default `.pyannote` uses `FluidAudioDiarizer` / `OfflineDiarizerManager`) — the one stage whose default *does* need a download; see "Choosing the diarizer" below | `.heuristic` (`SpeakerDiarizer`, pitch/timbre clustering) or `.transcriptionProviderNative` (speaker turns from the `.whisperAPI` provider's own response, e.g. ElevenLabs Scribe) are the no-download alternatives. sherpa-onnx was removed (it trailed Pyannote on 7 of 8 files); a stored `sherpaOnnx` choice reads as the default and `RetiredModelFiles` deletes its downloads at launch |
 | Transcription      | `transcriptionEngine`     | `.appleSpeech` (`OnDeviceTranscriber`, fixed device locale)                                                                                                                      | `.fluidAudioParakeet` (the stored engine ID for all six FluidAudio ASR choices; default Parakeet v3), `.whisperCpp` (`Pipeline/WhisperCppTranscriber.swift`, Whisper on device via whisper.cpp) or `.whisperAPI` (cloud, any provider whose `AIProvider.supportsTranscription` is true — OpenAI's `whisper-1`/`gpt-4o-transcribe`/`gpt-4o-mini-transcribe`, Groq, ElevenLabs Scribe, or a custom OpenAI-compatible endpoint) |
 | Correction         | `correctionEnabled`       | `.none` (`NoOpTranscriptCorrector` — returns the input with no allocation or network work)                                                                                       | `.llm` (`Pipeline/LLMTranscriptCorrector.swift`, cloud LLM pass over the fused segments; off by default, see "LLM transcript correction" below), preceded by a topic/vocabulary critique, `Pipeline/TranscriptTopicAnalyzer.swift`)                                                          |
 
@@ -2202,8 +2220,8 @@ Three things are deliberately *not* parallel to the FluidAudio stack:
 
 - **Its own downloader.** GGML weights come straight from HuggingFace
   (`Services/ModelDownload/WhisperCppModelDownloader.swift`), because whisper.cpp ships no
-  downloader of its own. It and `SherpaOnnxModelDownloader` are the app's two
-  direct model downloads, both delegating fetch → verify → atomic install to
+  downloader of its own. It is the app's only
+  direct model download, delegating fetch → verify → atomic install to
   the shared `ModelFileDownloader`. The files land in
   `Application Support/WhisperCpp/Models/<variant>/`, excluded from iCloud
   backup, and `ModelStore.ModelGroup.whisperCpp.root` points there rather than at
@@ -2294,7 +2312,7 @@ upstream download/recovery may access the network. Runtime preflight excludes
 local-only model sets from download-network checks, retaining `.vad`; it must
 not block installed local inference merely because the device is on cellular.
 `ResourceGuard.requireModelDownloadHeadroom()` (2.5GB disk floor) and the model
-loading resource reservation also gate downloads. Whisper/sherpa sets remain
+loading resource reservation also gate downloads. Whisper sets remain
 handled outside the FluidAudio import branch.
 
 Every consent dialog names its own set's size (`ModelSet.approximateBytes`, measured from the
@@ -2546,7 +2564,7 @@ honors it only when the transcription engine is `.whisperAPI` *and* the
 selected provider supports it, otherwise stepping back to `.heuristic` like the
 other diarizer fallbacks — no download and no consent flag either, since it
 fetches nothing. Transcription and diarization otherwise stay fully independent
-axes: choosing `.heuristic`/`.fluidAudio`/`.sherpaOnnx` always runs that exact
+axes: choosing `.heuristic`/`.fluidAudio` always runs that exact
 engine regardless of which transcription engine or provider is configured, so
 e.g. ElevenLabs for transcription with FluidAudio for diarization is an
 ordinary, unremarkable combination.
@@ -2954,7 +2972,8 @@ that writes audio, the store, or the network:
   (`ModelStoreBackupManager.eraseAllRecoveryCopies()` is that type's one
   deletion of anything but a redundant backup). Tags, folders, smart folders,
   reliability events and diagnostic reports are kept — none carries meeting
-  content. A new store of meeting-derived content must be added there.
+  content. A new store of meeting-derived content must be added there. API keys are not meeting content: the dialog
+  offers a second choice that also removes them (`CredentialStore.removeAllKeys`, by Keychain service, after the erase).
 - **Malformed or future data is not accepted silently.** `JSONStorage` wraps
   authoritative JSON in a versioned envelope; `JSONDecodeOutcome` distinguishes
   `.corrupted(originalData:)` from `.unsupportedVersion(_, originalData:)` and

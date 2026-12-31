@@ -11,21 +11,21 @@ struct PipelineEvaluationMatrixTests {
     }
 
     @Test func diarizationFilterAcceptsCommaSeparatedRawValues() {
-        let engines = PipelineEvaluationMatrix.diarizationEngines(from: " sherpaOnnx,HEURISTIC ")
-        #expect(engines == [.heuristic, .sherpaOnnx])
+        let engines = PipelineEvaluationMatrix.diarizationEngines(from: " fluidAudio,HEURISTIC ")
+        #expect(engines == [.heuristic, .fluidAudio])
     }
 
-    @Test func essentialSherpaOnnxFilterBuildsOnlyFourConfigurations() {
+    @Test func essentialSingleDiarizerFilterBuildsOnlyFourConfigurations() {
         let all = PipelineEvaluationMatrix.build(
             whisperCppModels: [.small],
             cloudProviders: [],
             transcriptionEngines: [.whisperCpp],
-            diarizationEngines: [.sherpaOnnx]
+            diarizationEngines: [.fluidAudio]
         )
         let essential = PipelineEvaluationMatrix.essentialEntries(from: all)
 
         #expect(essential.count == 4)
-        #expect(essential.allSatisfy { $0.configuration.diarization == .sherpaOnnx })
+        #expect(essential.allSatisfy { $0.configuration.diarization == .fluidAudio })
         #expect(essential.allSatisfy { $0.configuration.transcription == .whisperCpp })
         #expect(Set(essential.map(\.configuration.preprocessing)) == Set(PreprocessingEngine.allCases))
         #expect(Set(essential.map(\.configuration.vad)) == [.none, .fluidAudio])

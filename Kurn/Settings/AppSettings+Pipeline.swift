@@ -16,7 +16,6 @@ extension AppSettings {
             languageDetection: pipeline.languageDetectionEngine,
             diarization: pipeline.diarizationEngine,
             diarizationConsented: pipeline.selectedFluidDiarizationConsented,
-            sherpaOnnxConsented: pipeline.sherpaOnnxModelsConsented,
             transcription: pipeline.transcriptionEngine,
             transcriptionProvider: transcriptionProvider,
             transcriptionModel: transcriptionModel(for: transcriptionProvider),

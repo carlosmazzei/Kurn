@@ -3,7 +3,7 @@
 //  KurnTests
 //
 //  `ModelDownloadController` with its two seams injected: a scripted downloader
-//  (no network, no FluidAudio/whisper.cpp/sherpa-onnx downloaders, no headroom
+//  (no network, no FluidAudio/whisper.cpp downloaders, no headroom
 //  probe) and a scripted "is this whisper.cpp variant on disk" predicate.
 //  Covers the consent gates for every engine picker, cancel/confirm of each
 //  consent, the download lifecycle (progress, success applying the deferred
@@ -405,7 +405,7 @@ struct ModelDownloadControllerTests {
         }
     }
 
-    // MARK: - Diarization / sherpa-onnx / VAD gates
+    // MARK: - Diarization / VAD gates
 
     @Test func diarizationGatesPerEngineAndCancelClearsThePendingChoice() async throws {
         try await withScopedDefaults { h in
@@ -418,42 +418,18 @@ struct ModelDownloadControllerTests {
             h.controller.cancelDiarization()
             #expect(h.controller.pendingDiarizationEngine == nil)
 
-            h.controller.selectDiarizationEngine(.sherpaOnnx, settings: h.settings)
-            #expect(h.controller.showingSherpaOnnxConsent)
-            #expect(h.controller.pendingDiarizationEngine == .sherpaOnnx)
-            h.controller.cancelSherpaOnnx()
-            #expect(h.controller.pendingDiarizationEngine == nil)
             #expect(h.settings.pipeline.diarizationEngine == .heuristic)
 
             h.controller.confirmDiarization(settings: h.settings)
-            h.controller.confirmSherpaOnnx(settings: h.settings)
             #expect(!h.controller.isDownloading)
         }
     }
 
-    @Test func consentedDiarizationEnginesApplyDirectly() async throws {
+    @Test func aConsentedDiarizationEngineAppliesDirectly() async throws {
         try await withScopedDefaults { h in
             h.settings.pipeline.fluidAudioDiarizationModelsConsented = true
             h.controller.selectDiarizationEngine(.fluidAudio, settings: h.settings)
             #expect(h.settings.pipeline.diarizationEngine == .fluidAudio)
-
-            h.settings.pipeline.sherpaOnnxModelsConsented = true
-            h.controller.selectDiarizationEngine(.sherpaOnnx, settings: h.settings)
-            #expect(h.settings.pipeline.diarizationEngine == .sherpaOnnx)
-            #expect(!h.controller.showingSherpaOnnxConsent)
-        }
-    }
-
-    @Test func sherpaOnnxDownloadAppliesTheEngineOnSuccess() async throws {
-        try await withScopedDefaults { h in
-            h.controller.selectDiarizationEngine(.sherpaOnnx, settings: h.settings)
-            h.controller.confirmSherpaOnnx(settings: h.settings)
-            #expect(h.controller.downloadingModel == .sherpaOnnxDiarization)
-            await h.awaitDownloadSettled()
-
-            #expect(h.settings.pipeline.sherpaOnnxModelsConsented)
-            #expect(h.settings.pipeline.diarizationEngine == .sherpaOnnx)
-            #expect(h.controller.pendingDiarizationEngine == nil)
         }
     }
 
@@ -522,23 +498,12 @@ struct ModelDownloadControllerDeleteModelTests {
         }
     }
 
-    @Test func deletingDiarizationAndSherpaModelsResetTheEngine() async throws {
+    @Test func deletingDiarizationModelsResetsTheEngine() async throws {
         try await withScopedDefaults { h in
             h.settings.pipeline.fluidAudioDiarizationModelsConsented = true
             h.settings.pipeline.diarizationEngine = .fluidAudio
             h.controller.deleteModel(installed(.diarization), settings: h.settings)
             #expect(!h.settings.pipeline.fluidAudioDiarizationModelsConsented)
-            #expect(h.settings.pipeline.diarizationEngine == .heuristic)
-
-            h.settings.pipeline.sherpaOnnxModelsConsented = true
-            h.settings.pipeline.diarizationEngine = .sherpaOnnx
-            h.controller.deleteModel(installed(.sherpaOnnxDiarization), settings: h.settings)
-            #expect(!h.settings.pipeline.sherpaOnnxModelsConsented)
-            #expect(h.settings.pipeline.diarizationEngine == .heuristic)
-
-            h.settings.pipeline.sherpaOnnxModelsConsented = true
-            h.settings.pipeline.diarizationEngine = .heuristic
-            h.controller.deleteModel(installed(.sherpaOnnxDiarization), settings: h.settings)
             #expect(h.settings.pipeline.diarizationEngine == .heuristic)
         }
     }

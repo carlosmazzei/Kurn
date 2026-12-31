@@ -110,7 +110,7 @@ struct ModelDownloadConsentTests {
 
     @Test(arguments: [
         ModelSet.onDeviceASR, .diarization, .fluidAudioDiarization(.nemotron3),
-        .whisperCppASR(.base), .sherpaOnnxDiarization
+        .whisperCppASR(.base)
     ])
     func aFinishedDownloadSucceedsWhateverSpaceItLeft(_ set: ModelSet) async throws {
         let space = SpaceSpentByTheDownload(available: .max)
@@ -163,7 +163,7 @@ struct ModelDownloadConsentTests {
 
     @Test(arguments: [
         ModelSet.liveTranscriptionASR, .onDeviceASR, .diarization, .vad,
-        .whisperCppASR(.base), .sherpaOnnxDiarization
+        .whisperCppASR(.base)
     ])
     func everySetIsStoppedOnABlockedPathBeforeDownloading(_ set: ModelSet) async {
         await #expect(throws: AppError.self) {
@@ -204,7 +204,7 @@ struct ModelDownloadConsentTests {
 
     @Test(arguments: [
         ModelSet.liveTranscriptionASR, .onDeviceASR, .diarization, .vad,
-        .whisperCppASR(.small), .sherpaOnnxDiarization
+        .whisperCppASR(.small)
     ])
     func everySetAnswersFromItsOwnStoreWithoutDownloading(_ set: ModelSet) {
         // Whether a model is present depends on the simulator's history, so
