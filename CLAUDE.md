@@ -1501,6 +1501,15 @@ that backup's encryption (`PRIVACY.md`, "Device backups"), so never claim Data
 Protection for a backup. `.completeUnlessOpen` (rather than `.complete`) is
 chosen so an in-progress recording survives the screen locking mid-meeting.
 
+Whether a device backup takes the meetings is the person's choice (Privacy & Cloud,
+`AppSettings.meetingsInDeviceBackups`, on by default because there is no sync).
+`DeviceBackupScope` (`Services/Storage/`) says which files that covers: a flag on the recordings
+directory covers all it holds, and the store's files are flagged one by one, again on every
+store open and every time the app goes to the background, since a replaced file loses its flag.
+Enhanced copies, the recordings trash and the pre-update store backups are never in a backup;
+quarantined files follow the choice, because one may be the only copy left. The setting is saved
+only after the files were flagged. New meeting content kept outside those places is added there.
+
 `RecordingProtection` (`Infrastructure/RecordingProtection.swift`) owns the
 directory setup, the per-file attribute application, and the one-shot
 migration of any legacy `.m4a` left in `Documents/` from older versions —

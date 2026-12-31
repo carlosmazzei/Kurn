@@ -48,6 +48,9 @@ struct ModelStoreBackupManager {
     /// history — this is a pre-migration safety net, not a version archive.
     static let maxGenerations = 3
 
+    static let rootDirectoryName = "StoreRecovery"
+    static let backupsDirectoryName = "Backups"
+
     let appSupportDirectory: URL
     private let fileManager: FileManager
 
@@ -57,10 +60,10 @@ struct ModelStoreBackupManager {
     }
 
     private var rootDirectory: URL {
-        appSupportDirectory.appendingPathComponent("StoreRecovery", isDirectory: true)
+        appSupportDirectory.appendingPathComponent(Self.rootDirectoryName, isDirectory: true)
     }
     private var backupsDirectory: URL {
-        rootDirectory.appendingPathComponent("Backups", isDirectory: true)
+        rootDirectory.appendingPathComponent(Self.backupsDirectoryName, isDirectory: true)
     }
     private var quarantineDirectory: URL {
         rootDirectory.appendingPathComponent("Quarantine", isDirectory: true)
@@ -98,7 +101,7 @@ struct ModelStoreBackupManager {
             return nil
         }
 
-        try RecordingProtection.ensureProtectedDirectory(named: "StoreRecovery", in: appSupportDirectory)
+        try RecordingProtection.ensureProtectedDirectory(named: Self.rootDirectoryName, in: appSupportDirectory)
         try fileManager.createDirectory(at: backupsDirectory, withIntermediateDirectories: true)
 
         let generationID = Self.makeGenerationID()

@@ -30,6 +30,10 @@ same as a failed CI job would.
 - [ ] Nearly-full storage: fill the device to near capacity, start a
       recording, confirm `ResourceGuard`'s low-storage path engages instead
       of a silent truncated/corrupt file.
+- [ ] Backup choice (`DeviceBackupScope`): with a recorded meeting, turn off
+      "Include meetings in backups", lock the device, make an encrypted
+      computer backup and restore it to a second device: Kurn opens with no
+      meetings. Turn it on again, repeat, and the meeting and its audio are there.
 - [ ] Capacity-query failure (airplane mode toggled during a storage check,
       or a device state where `URLResourceValues` capacity queries can
       transiently fail): confirm this degrades safely rather than crashing.
