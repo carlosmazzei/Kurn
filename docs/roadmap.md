@@ -45,7 +45,6 @@ request per item, waves in order.
 | Item | What is left |
 | --- | --- |
 | **Q1 · Release builds** | Read the first green `release-configuration-tests` run: that job had not compiled since at least 2026-11-22, so failures behind the compile error are unknown. Then the UI flakes the same lane shows (`BulkSelectionFlowUITests` "iOS sharing did not close" on 2026-12-27) |
-| **Q3 · Required checks (owner, repository settings)** | Add `kurncore-linux (KurnKnowledge, kurnknowledge)` and `kurncore-linux (KurnProviders, kurnproviders)` to the `main` ruleset. `coverage-gate` now fails when one of them does; naming them shows which |
 
 **Wave 2 · Security and privacy**
 
