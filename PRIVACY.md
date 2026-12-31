@@ -34,7 +34,10 @@ explicitly turn on one of the optional cloud features described below.
 If you back up your device with iCloud Backup or to a computer, that backup
 includes Kurn's recordings, transcripts, summaries and other content, as it does
 for any app. Kurn does not start or read these backups; you control them in iOS
-Settings. Downloaded models are left out.
+Settings. To leave your meetings out of new backups, turn off **Include meetings
+in backups** in Settings → Privacy & Cloud; they then cannot be restored if the
+device is lost. Downloaded models, enhanced listening copies and Kurn's own
+safety copies are always left out.
 
 Who can open a backup depends on how you make it, not on the encryption on your
 device. iCloud backups are encrypted, but Apple holds the keys unless you turn on
