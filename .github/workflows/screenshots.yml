@@ -243,6 +243,8 @@ jobs:
     needs: [screenshots, marketing-screenshots, upload]
     if: always()
     runs-on: ubuntu-latest
+    # Reads one job result and writes one output: the token needs nothing.
+    permissions: {}
     outputs:
       images: ${{ steps.images.outputs.images }}
 
