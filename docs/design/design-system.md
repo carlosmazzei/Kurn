@@ -72,7 +72,7 @@ recorder's layout) and may stay a number.
 | Pick one, pick many | `SelectionCheckmark` at the end, `SelectionCircle` at the start |
 | A person; a colour to pick; a tag's or a series' colour beside its name | `SpeakerAvatar`; `ColorSwatch`; `ColorDot` |
 | Quoted words, a bullet | `QuoteBlock` (`QuoteBar` beside text of your own), `BulletDot` |
-| A model thinking; text still being written | `ThinkingRow`; `StreamingCursor` |
+| A line saying a model is working; text still being written | `WorkingSparkle`; `StreamingCursor` |
 | A settings row with its explanation | `SettingsRowLabel` |
 
 Lists and settings stay native (`List`, `Form`), toolbars are the system's, and empty states are

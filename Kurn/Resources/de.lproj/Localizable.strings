@@ -826,7 +826,7 @@
 "error.embedding_no_model" = "Für dieses Gerät ist kein Embedding-Modell verfügbar.";
 "error.embedding_no_assets" = "Das Sprachmodell konnte nicht auf das Gerät geladen werden.";
 "tab.chat" = "Fragen";
-"chat.thinking" = "Denkt nach …";
+"chat.thinking" = "Denkt nach";
 "chat.placeholder" = "Stelle eine Frage …";
 "chat.send" = "Senden";
 "chat.model_chip" = "Modell: %@";
@@ -1851,8 +1851,7 @@
 "detail.summary.delete" = "Diese Zusammenfassung löschen";
 "detail.summary.listen" = "Anhören";
 "detail.summary.translating_to" = "Übersetzung ins %1$@…";
-"detail.summary.generating.stats" = "%1$@ · %2$d s · %3$d Wörter";
-"detail.summary.generating.stats.no_model" = "%1$d s · %2$d Wörter";
+"detail.summary.generating.words" = "%d Wörter";
 "detail.summary.empty.hint" = "Wähle eine Vorlage und Kurn schreibt die Zusammenfassung aus dem Transkript.";
 "detail.summary.delete_confirm.title_named" = "Zusammenfassung „%1$@“ löschen?";
 "transcript.seek_to" = "Zu %@ springen";
@@ -2126,6 +2125,7 @@
 "meetings.status.next.recoverQuarantinedAudio" = "Audio unter Status und Wiederherstellung retten";
 "meetings.status.next.exportDiagnostics" = "Diagnose exportieren";
 "detail.summary.stage" = "Teil %d von %d wird verdichtet…";
+"detail.summary.stage.final" = "Abschließende Zusammenfassung wird geschrieben";
 "detail.summary.fallback_staged" = "Das Transkript war für eine einzelne Anfrage zu lang und wird daher in Teilen zusammengefasst.";
 "settings.compact.nothing_title" = "Nichts zu komprimieren";
 "settings.compact.nothing_message" = "Alle Aufnahmen haben bereits die aktuelle Qualität oder weniger.";

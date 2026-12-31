@@ -2,18 +2,17 @@
 //  StreamingIndicators.swift
 //  Kurn
 //
-//  The two cues shared by everything that streams a model's output into
-//  view — the chat's reply and the summary's live draft: the "thinking for
-//  Ns" row shown before the first fragment arrives, and the blinking cursor
-//  trailing text that is still being written. Split out of
-//  `MeetingChatView` so both screens use the same ones.
+//  The cues for a model's output on its way into view: the blinking cursor
+//  trailing text that is still being written (the chat's reply and the
+//  summary's live draft) and the pulsing sparkle of a line that says a model
+//  is working.
 //
 
 import SwiftUI
 
 /// A small blinking bar trailing a streaming reply's text, the same "still
 /// typing" cue Claude/ChatGPT-style chat UIs use. Purely decorative — the
-/// growing text and the "reasoning" row above it already convey progress to
+/// growing text and the status line beside it already convey progress to
 /// VoiceOver, so this renders solid (no blink) rather than looping under
 /// Reduce Motion, matching `RecorderView`'s `PulsingDot`.
 struct StreamingCursor: View {
@@ -36,44 +35,19 @@ struct StreamingCursor: View {
     }
 }
 
-/// The "thinking" row shown before a summary's first fragment arrives: a generic label plus a
-/// live elapsed-time readout, the same shape Claude's own "Thinking for Ns" indicator uses so a
-/// long wait still reads as active work. The label "breathes" — a slow, looping opacity pulse —
-/// under normal motion; Reduce Motion keeps it at full opacity and drops the pulse entirely,
-/// matching `StreamingCursor`.
-struct ThinkingRow: View {
-    let startedAt: Date
-
+/// The sparkle that starts every line saying a model is working (Ask's status
+/// and reasoning lines, the summary's status line). It pulses while the work
+/// runs and stays still under Reduce Motion; the words beside it carry the
+/// meaning, so it is hidden from VoiceOver.
+struct WorkingSparkle: View {
+    var isActive = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shimmer = false
-
-    private var label: String { NSLocalizedString("chat.thinking", comment: "Assistant thinking") }
 
     var body: some View {
-        HStack(spacing: Theme.Spacing.s) {
-            Image(systemName: "ellipsis")
-                .font(Theme.caption)
-                .accessibilityHidden(true)
-            Text(label)
-                .font(Theme.footnote)
-                .contentTransition(.opacity)
-            Text(startedAt, style: .timer)
-                .font(Theme.footnote.monospacedDigit())
-                .foregroundStyle(Theme.textTertiary)
-                .accessibilityHidden(true)
-        }
-        .foregroundStyle(Theme.textSecondary)
-        .opacity(shimmer ? 0.55 : 1)
-        .kurnAnimation(Theme.Motion.quick, value: label)
-        .onAppear {
-            guard !reduceMotion else { return }
-            // static-policy:allow design-motion - a loop started only when Reduce Motion is off
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) {
-                shimmer = true
-            }
-        }
-        // The live timer already tells VoiceOver the wait is ongoing; a
-        // breathing opacity loop has nothing to add and would just be noise.
-        .accessibilityElement(children: .combine)
+        Image(systemName: "sparkle")
+            .font(Theme.caption)
+            .foregroundStyle(Theme.textSecondary)
+            .symbolEffect(.pulse, isActive: isActive && !reduceMotion)
+            .accessibilityHidden(true)
     }
 }
