@@ -148,6 +148,23 @@ class CIChangesTests(unittest.TestCase):
         self.assertEqual(macos, {"screenshots"})
         self.assertNotIn("matrix:", capture["screenshots"] + jobs["app-tests"])
 
+    def test_a_failed_capture_does_not_hold_the_release_but_a_failed_upload_does(self):
+        submit = _jobs(WORKFLOW.read_text(encoding="utf-8"))["submit"]
+        condition = re.search(r"^    if: (.+)$", submit, re.MULTILINE).group(1)
+        for part in ("!cancelled()", "startsWith(github.ref, 'refs/tags/v')", "needs.beta.result == 'success'",
+                     """contains(fromJSON('["replaced", "untouched"]'), needs.store-assets.outputs.images)"""):
+            self.assertIn(part, condition)
+        outcome = _jobs((WORKFLOW.parent / "screenshots.yml").read_text(encoding="utf-8"))["outcome"]
+        self.assertIn("if: always()", outcome)
+        script = textwrap.dedent(outcome.split("        run: |\n", 1)[1])
+        for upload, images in (("success", "replaced"), ("skipped", "untouched"), ("failure", "unknown"),
+                               ("cancelled", "unknown"), ("", "unknown")):
+            with self.subTest(upload=upload), tempfile.TemporaryDirectory() as directory:
+                written = Path(directory) / "output"
+                subprocess.run(["bash", "-eu", "-c", script], check=True, capture_output=True,
+                               env={**os.environ, "UPLOAD_RESULT": upload, "GITHUB_OUTPUT": str(written)})
+                self.assertEqual(written.read_text(encoding="utf-8"), f"images={images}\n")
+
     def test_every_script_the_macos_jobs_run_is_listed_and_nothing_stale_is(self):
         # The skip decision lives in ci_changes.APP_JOB_FILES while what the macOS jobs run lives in
         # swift.yml and the composite actions: a script added to one and not the other would let a PR

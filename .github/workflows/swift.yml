@@ -702,9 +702,12 @@ jobs:
       upload: true
     secrets: inherit
 
+  # A failed screenshot capture does not hold the release: App Store Connect
+  # carries the previous version's images over. A failed image upload does, since
+  # the listing may be half replaced.
   submit:
     needs: [beta, store-assets]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.beta.result == 'success' && contains(fromJSON('["replaced", "untouched"]'), needs.store-assets.outputs.images) }}
     runs-on: ubuntu-latest
     concurrency:
       group: app-store-submission
@@ -736,8 +739,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Submit processed build for App Review
-        run: bundle exec fastlane submit_review
+        run: |
+          if [ "$STORE_IMAGES" = "untouched" ]; then
+            echo "::warning::screenshots were not captured; submitting with the previous version's images"
+            bundle exec fastlane metadata
+          fi
+          bundle exec fastlane submit_review
         env:
+          STORE_IMAGES: ${{ needs.store-assets.outputs.images }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
