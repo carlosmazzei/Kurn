@@ -100,7 +100,7 @@ struct FluidAudioModelPresentationTests {
         #expect(FluidAudioModelPresentation.downloadSection(for: modelSet) == .transcription)
     }
 
-    @Test(arguments: [ModelSet.diarization, .sherpaOnnxDiarization, .vad, .fluidAudioDiarization(.nemotron3)])
+    @Test(arguments: [ModelSet.diarization, .vad, .fluidAudioDiarization(.nemotron3)])
     func diarizationAndVADProgressStaysInThePipelineSection(modelSet: ModelSet) {
         #expect(FluidAudioModelPresentation.downloadSection(for: modelSet) == .diarization)
     }

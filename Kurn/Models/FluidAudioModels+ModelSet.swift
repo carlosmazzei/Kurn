@@ -14,7 +14,6 @@ extension ModelSet {
         case .fluidAudioDiarization(let model): return model.approximateBytes
         case .fluidAudioUnifiedStreaming: return FluidAudioASRModel.nemotronUnified.approximateBytes
         case .whisperCppASR(let model): return model.approximateBytes
-        case .sherpaOnnxDiarization: return 35_000_000
         }
     }
 

@@ -24,20 +24,17 @@ enum ModelStore {
         case diarization
         case vad
         case whisperCpp
-        case sherpaOnnxDiarization
         case fluidAudioASR
         case nemotronDiarization
 
         var id: String { rawValue }
 
         /// Directory the group's folders live under. Everything FluidAudio
-        /// downloads shares its cache; whisper.cpp and sherpa-onnx each keep
-        /// their own root so no downloader can see — or delete — another's
-        /// files.
+        /// downloads shares its cache; whisper.cpp keeps its own root
+        /// so neither downloader can see — or delete — the other's files.
         var root: URL {
             switch self {
             case .whisperCpp: return WhisperCppModelDownloader.modelsDirectory
-            case .sherpaOnnxDiarization: return SherpaOnnxModelDownloader.modelsDirectory
             case .liveTranscription, .onDeviceLanguage, .diarization, .vad, .fluidAudioASR, .nemotronDiarization: return ModelStore.modelsDirectory
             }
         }
@@ -79,9 +76,6 @@ enum ModelStore {
                 // Deterministic: the app names these folders itself, so unlike
                 // the FluidAudio groups there is nothing to discover.
                 return WhisperCppModel.allCases.map(\.folderName)
-            case .sherpaOnnxDiarization:
-                // Also deterministic — this app names both folders itself.
-                return SherpaOnnxModelDownloader.folderNames
             }
         }
 
@@ -97,8 +91,6 @@ enum ModelStore {
                 return NSLocalizedString("settings.models.vad", comment: "Voice activity detection model")
             case .whisperCpp:
                 return NSLocalizedString("settings.models.whisper_cpp", comment: "On-device Whisper models")
-            case .sherpaOnnxDiarization:
-                return NSLocalizedString("settings.models.sherpa_onnx", comment: "Sherpa-ONNX diarization models")
             case .fluidAudioASR:
                 return "FluidAudio ASR"
             case .nemotronDiarization:
@@ -109,21 +101,19 @@ enum ModelStore {
         /// Whether each folder in the group is a model the user can keep or
         /// delete on its own. whisper.cpp's size variants are independent —
         /// keeping `small` and dropping `large-v3-turbo` is a reasonable thing
-        /// to want — whereas FluidAudio's folders (and sherpa-onnx's
-        /// segmentation/embedding pair) are parts of one feature that only
+        /// to want — whereas FluidAudio's folders are parts of one feature that only
         /// work together, so those stay a single row.
         var listsFoldersSeparately: Bool { self == .whisperCpp || self == .fluidAudioASR }
 
         /// Whether this group's own downloader already runs a post-install
         /// health probe and records its own `ModelVerification` entry
-        /// (`WhisperCppModelDownloader`, `SherpaOnnxModelDownloader` — H7
-        /// PR 16). The four FluidAudio-backed groups have no downloader of
+        /// (`WhisperCppModelDownloader`). The FluidAudio-backed groups have no downloader of
         /// their own; `ModelDownloadController` records their verification
         /// once `ModelDownloadConsent.download` returns, since loading the
         /// model is already an unavoidable part of that call succeeding.
         var isSelfVerifying: Bool {
             switch self {
-            case .whisperCpp, .sherpaOnnxDiarization: return true
+            case .whisperCpp: return true
             case .liveTranscription, .onDeviceLanguage, .diarization, .vad, .fluidAudioASR, .nemotronDiarization: return false
             }
         }
@@ -326,7 +316,7 @@ enum ModelStore {
 
     /// H7 PR 16, item 6's "verify `isExcludedFromBackup` ... during storage
     /// inventory": `ModelFileDownloader.install` already sets this at
-    /// install time for whisper.cpp/sherpa-onnx, but a storage-inventory
+    /// install time for whisper.cpp, but a storage-inventory
     /// pass is the place to catch it having been unset some other way
     /// (iOS itself clearing the flag on a restore, a future code path that
     /// forgets to) and quietly repair it, the same "verify and fix" shape
@@ -335,7 +325,7 @@ enum ModelStore {
     /// untouched here — this app's code never writes there, so there is
     /// nothing to verify or fix; see PR 16's stated known gap.
     private static func reapplyBackupExclusionIfNeeded(for group: ModelGroup, folders: [String]) {
-        guard group == .whisperCpp || group == .sherpaOnnxDiarization else { return }
+        guard group == .whisperCpp else { return }
         for folder in folders {
             var url = group.root.appendingPathComponent(folder, isDirectory: true)
             let excluded = (try? url.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup

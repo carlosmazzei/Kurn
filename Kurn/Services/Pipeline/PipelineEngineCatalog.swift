@@ -116,7 +116,6 @@ struct PipelineEngineCatalog: Sendable {
             pyannote: { await pyannoteDiarizer.diarize($0) },
             nemotron: { await nemotronDiarizer.outcome(url: $0.url, onProgress: $0.onProgress) }
         )
-        let sherpaOnnxDiarizer = SherpaOnnxDiarizer()
         let noOpCorrector = NoOpTranscriptCorrector()
         let llmCorrector = LLMTranscriptCorrector()
         return PipelineEngineCatalog(
@@ -150,7 +149,6 @@ struct PipelineEngineCatalog: Sendable {
                 switch engine {
                 case .heuristic: return heuristicDiarizer
                 case .fluidAudio: return fluidAudioDiarizer
-                case .sherpaOnnx: return sherpaOnnxDiarizer
                 case .transcriptionProviderNative:
                     // Reachable only defensively — `TranscriptionService`
                     // never calls `diarizer(_:)` for this engine: it derives
@@ -252,14 +250,6 @@ extension FluidAudioDiarizer: PipelineDiarizing {
             onDownloadFailure: request.onWarning,
             onProgress: request.onProgress
         )
-    }
-}
-
-extension SherpaOnnxDiarizer: PipelineDiarizing {
-    /// No voiceprints yet: sherpa-onnx's CAM++ embeddings aren't surfaced
-    /// through this engine's MVP — see `SherpaOnnxDiarizer`.
-    func diarize(_ request: PipelineDiarizationRequest) async -> DiarizationOutcome {
-        DiarizationOutcome(turns: await diarize(url: request.url, speakerCount: request.speakerCount))
     }
 }
 

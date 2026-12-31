@@ -140,6 +140,8 @@ final class AppComposition {
     private static func runLaunchSweeps(container: ModelContainer, settings: AppSettings) {
         let context = container.mainContext
 
+        RetiredModelFiles.remove()
+
         // Clean up after a process that died mid-recording (orphaned Live
         // Activity + an unsaved audio file with no matching `Recording` row).
         RecordingRecovery.recoverOrphans(modelContainer: container)

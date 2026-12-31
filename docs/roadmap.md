@@ -275,19 +275,10 @@ language. **Do not index excerpts by default.**
 
 ## Diarization
 
-### D4 · Retire sherpa-onnx, and decide on Nemotron 3
+### D4 · Decide on Nemotron 3
 
-`.sherpaOnnx` shipped as an opt-in, segmentation-first diarizer whose only
-justification was surviving the failure `FluidAudioDiarizer` is known for —
-VBx collapsing a meeting into too few speakers. Read per file
-(`docs/pipeline-evaluation.md`, "D4 per file"), it never does: on the one
-recording where Pyannote collapses (VoxConverse `0000`, 81 s confused) it
-confuses more (112 s), and it trails Pyannote on 7 of 8 files. The decision
-left is removal: the engine, its download and consent flag
-(`sherpaOnnxModelsConsented`), the Storage row and the matrix axis.
-
-Nemotron 3 (`.fluidAudio` + `.nemotron3`), added since, is what does recover
-that file (0 s confused; raw DER 1.39% against Pyannote's 10.61% over the four
+Nemotron 3 (`.fluidAudio` + `.nemotron3`) recovers the one recording where Pyannote
+collapses into too few speakers (VoxConverse `0000`; 0 s confused against 81 s; raw DER 1.39% against Pyannote's 10.61% over the four
 VoxConverse files, same run). On AMI (2026-11-03) the picture splits: raw DER is
 worse (28.26% against 18.08%) because it misses twice the speech, but it
 confuses less than half as much, so the transcript a user reads is better
@@ -626,7 +617,7 @@ empty baseline. What the review found that a text check does not catch, in the o
   `extension-member-dependency` now also catches an extension member declared above and used below (as
   `supportsAgentChat` was), for member names declared once in the code base; its first finding moved the start-request
   notification names from AppIntents/ into the Live Activity contract file. `Services/` and `Views/` are in feature subfolders too (Services: Capture, Storage,
-  RecordingControl, FluidAudio, ModelDownload, SherpaOnnx, Transcription, Generation, Search, Media, Security, Playback,
+  RecordingControl, FluidAudio, ModelDownload, Transcription, Generation, Search, Media, Security, Playback,
   Library, Notifications, beside the existing Pipeline, Enhancement, Embedding, Export, Recovery and Speech; Views: Chat, Knowledge,
   MeetingDetail, MeetingsList, Library, Recording, Security, Settings, Shared). `ResourceScheduler` and the Watch wire
   contract (`WatchSessionProtocol`, a file the watch target names by path) stay at the root of `Services/`.
@@ -818,7 +809,7 @@ stay on device and leave only through an explicit share.
    Measure current tasks, protect capture and recovery, validate navigation and customization prototypes,
    then ship approved changes by flow and verify on hardware. Baseline work can start alongside earlier tracks.
 6. **D4's decision.** The per-file measurement is recorded (`docs/pipeline-evaluation.md`, "D4 per file"); what is left
-   is removing sherpa-onnx and deciding Nemotron 3's place.
+   is deciding Nemotron 3's place.
 7. **Reassess F7–F10.** F7 after the on-device availability number exists.
 
 The follow-ups above are picked up opportunistically, ahead of any feature that widens the surface they concern.

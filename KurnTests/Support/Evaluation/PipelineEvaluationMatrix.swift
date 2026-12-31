@@ -15,7 +15,7 @@
 //  original request asked about.
 //
 //  `.whisperAPI` (cloud transcription — OpenAI, Groq, ElevenLabs) is opt-in and additive, not
-//  part of the base 36. Every other engine here is on-device and free to run
+//  part of the base 24. Every other engine here is on-device and free to run
 //  unattended; a cloud engine sends the recording to a third party and costs
 //  money per call, so it must never be exercised just because the matrix
 //  exists. It is included only for providers whose API key secret
@@ -342,7 +342,6 @@ enum PipelineEvaluationMatrix {
             languageDetection: .byTranscriber,
             diarization: diarization,
             diarizationConsented: diarization == .fluidAudio,
-            sherpaOnnxConsented: diarization == .sherpaOnnx,
             transcription: transcription,
             diarizationPreprocessingEnabled: true
         )
@@ -417,7 +416,6 @@ enum PipelineEvaluationMatrix {
         case .diarization: return "diarization"
         case .vad: return "vad"
         case .whisperCppASR(let model): return "whisperCppASR:\(model.rawValue)"
-        case .sherpaOnnxDiarization: return "sherpaOnnxDiarization"
         case .fluidAudioASR(let model): return "fluidAudioASR:\(model.rawValue)"
         case .fluidAudioDiarization(let model): return "fluidAudioDiarization:\(model.rawValue)"
         case .fluidAudioUnifiedStreaming: return "fluidAudioUnifiedStreaming"

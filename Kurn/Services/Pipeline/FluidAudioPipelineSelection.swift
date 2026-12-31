@@ -30,7 +30,7 @@ struct FluidAudioPipelineSelection {
         requiredModelSets(for: config).filter { set in
             switch set {
             case .vad: true
-            case .onDeviceASR, .diarization, .liveTranscriptionASR, .whisperCppASR, .sherpaOnnxDiarization,
+            case .onDeviceASR, .diarization, .liveTranscriptionASR, .whisperCppASR,
                  .fluidAudioASR, .fluidAudioDiarization, .fluidAudioUnifiedStreaming: false
             }
         }

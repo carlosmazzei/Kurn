@@ -18,17 +18,8 @@ enum DiarizationEngine: String, Codable, Sendable, CaseIterable, Identifiable {
     case heuristic
     /// FluidAudio's on-device diarization models (downloaded on first use).
     /// Clusters speaker embeddings first (VBx), which is what collapses to one
-    /// speaker on far-field/single-mic audio — see `sherpaOnnx` below.
+    /// speaker on far-field/single-mic audio.
     case fluidAudio
-    /// sherpa-onnx's on-device diarization models (downloaded on first use):
-    /// segments who-is-speaking first (pyannote/segmentation-3.0), then
-    /// clusters speaker embeddings (3D-Speaker CAM++). Structurally different
-    /// failure mode from `fluidAudio`'s cluster-first VBx pipeline, offered as
-    /// an alternative for recordings where that one collapses to one speaker.
-    /// Runs on CPU only (no ANE acceleration), so it is slower than
-    /// `fluidAudio` — a deliberate trade for collapse-resistance, not a
-    /// straight upgrade.
-    case sherpaOnnx
     /// Speaker labels returned natively by the selected `.whisperAPI`
     /// transcription provider's own response (e.g. ElevenLabs Scribe),
     /// instead of running a separate local diarization pass. Only honored
@@ -44,7 +35,6 @@ enum DiarizationEngine: String, Codable, Sendable, CaseIterable, Identifiable {
         switch self {
         case .heuristic: return NSLocalizedString("diarization.heuristic", comment: "Heuristic")
         case .fluidAudio: return NSLocalizedString("diarization.fluid_audio", comment: "FluidAudio")
-        case .sherpaOnnx: return NSLocalizedString("diarization.sherpa_onnx", comment: "Sherpa-ONNX")
         case .transcriptionProviderNative:
             return NSLocalizedString(
                 "diarization.transcription_provider_native",
@@ -59,7 +49,6 @@ enum DiarizationEngine: String, Codable, Sendable, CaseIterable, Identifiable {
         switch self {
         case .heuristic, .transcriptionProviderNative: return nil
         case .fluidAudio: return .diarization
-        case .sherpaOnnx: return .sherpaOnnxDiarization
         }
     }
 }

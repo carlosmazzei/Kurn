@@ -85,16 +85,15 @@ struct ModelVerificationTests {
     func recordIDFoldsInFolderOnlyWhenSeparatelyListed() {
         #expect(ModelVerification.recordID(for: .whisperCpp, folder: "ggml-small-q5_1") == "whisperCpp.ggml-small-q5_1")
         #expect(ModelVerification.recordID(for: .whisperCpp) == "whisperCpp")
-        // `.sherpaOnnxDiarization` doesn't list folders separately, so a
+        // `.diarization` doesn't list folders separately, so a
         // folder argument is ignored rather than producing a mismatched id.
-        #expect(ModelVerification.recordID(for: .sherpaOnnxDiarization, folder: "segmentation") == "sherpaOnnxDiarization")
+        #expect(ModelVerification.recordID(for: .diarization, folder: "speaker-diarization") == "diarization")
         #expect(ModelVerification.recordID(for: .diarization) == "diarization")
     }
 
     @Test("only the groups with their own downloader/probe are self-verifying")
     func onlyDirectDownloadersAreSelfVerifying() {
         #expect(ModelStore.ModelGroup.whisperCpp.isSelfVerifying)
-        #expect(ModelStore.ModelGroup.sherpaOnnxDiarization.isSelfVerifying)
         #expect(!ModelStore.ModelGroup.liveTranscription.isSelfVerifying)
         #expect(!ModelStore.ModelGroup.onDeviceLanguage.isSelfVerifying)
         #expect(!ModelStore.ModelGroup.diarization.isSelfVerifying)

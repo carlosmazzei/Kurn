@@ -197,7 +197,7 @@ extension FluidAudioModelIntegrationTests {
 
     @Test(arguments: [
         ModelSet.onDeviceASR, .diarization, .liveTranscriptionASR, .vad,
-        .whisperCppASR(.small), .sherpaOnnxDiarization
+        .whisperCppASR(.small)
     ])
     func legacySetsFailVariantAdapterDispatchWithoutStartingADownload(_ set: ModelSet) async {
         do {

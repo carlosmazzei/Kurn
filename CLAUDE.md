@@ -54,8 +54,8 @@ keeps it free of Kurn, Apple UI/audio/network frameworks and `os` so it builds o
 and they wrap these decoders with logging and `AppError` mapping),
 and `Packages/WhisperCpp`, whose only target
 is a `.binaryTarget` pointing at whisper.cpp's official prebuilt XCFramework
-release asset (see "On-device Whisper (whisper.cpp)" below). The remote
-packages are FluidAudio and sherpa-onnx.
+release asset (see "On-device Whisper (whisper.cpp)" below). The only remote
+package is FluidAudio.
 
 ### Agent harness (`Packages/AgentHarness/`)
 
@@ -1026,7 +1026,7 @@ given diarizer actually helps versus just asserting it does.
 `PublicDatasetEvaluationHarnessTests` (`KurnTests/`) is the other half: it runs
 the app's real pipeline — `TranscriptionService`, not a stand-in — once per
 configuration in `PipelineEvaluationMatrix` (preprocessing on/off x VAD x
-diarization x transcription engine, 36 on-device combinations, expanded on
+diarization x transcription engine, 24 on-device combinations, expanded on
 request over whisper.cpp variants and the FluidAudio ASR/diarization model
 axes, plus optional cloud Whisper/OpenAI/Groq entries when their API key
 secret is present) over
@@ -1120,7 +1120,7 @@ single app-wide SwiftData `ModelContainer`. The layers (under `Kurn/`):
   are mostly `struct`/`actor` types operating on plain values so they stay
   decoupled from SwiftData and safe off the main actor. Grouped by feature
   (`Capture/`, `Storage/`, `RecordingControl/`, `Transcription/`, `Pipeline/`,
-  `FluidAudio/`, `SherpaOnnx/`, `ModelDownload/`, `Generation/`, `Search/`,
+  `FluidAudio/`, `ModelDownload/`, `Generation/`, `Search/`,
   `Embedding/`, `Enhancement/`, `Playback/`, `Speech/`, `Media/`, `Security/`,
   `Export/`, `Recovery/`, `Library/`, `Notifications/`); a new file goes in the folder of its
   feature, not the root.
@@ -1714,7 +1714,7 @@ stage (enums in `Models/PipelineEngines.swift`; `TranscriptionEngine` in KurnCor
 | Preprocessing      | `preprocessingEngine`     | `.standardDSP` (`AudioPreprocessor`)                                                                                                                                             | `.none` (passthrough — not FluidAudio, just skips cleanup)                                                                                                                                               |
 | VAD                | `vadEngine`               | `.none` (`Pipeline/WholeClipVAD.swift`, the whole clip)                                                                                                                          | `.fluidAudio` (`Pipeline/FluidAudioVAD.swift`, Silero VAD)                                                                                                                                               |
 | Language detection | `languageDetectionEngine` | `.byTranscriber` (no-op, defers to the transcriber)                                                                                                                              | `.fluidAudioLID` (`Pipeline/LanguageDetectors.swift`'s `FluidAudioLanguageDetector`, transcribes a 60s prefix with FluidAudio Parakeet and classifies it with `NLLanguageRecognizer`)                    |
-| Diarization        | `diarizationEngine`       | **`.fluidAudio`** (`FluidAudioDiarizationRouter`; default `.pyannote` uses `FluidAudioDiarizer` / `OfflineDiarizerManager`) — the one stage whose default *does* need a download; see "Choosing the diarizer" below | `.heuristic` (`SpeakerDiarizer`, pitch/timbre clustering) or `.transcriptionProviderNative` (speaker turns from the `.whisperAPI` provider's own response, e.g. ElevenLabs Scribe) are the no-download alternatives; `.sherpaOnnx` downloads its own model pair (`SherpaOnnxModelDownloader`, gated by `sherpaOnnxModelsConsented`) |
+| Diarization        | `diarizationEngine`       | **`.fluidAudio`** (`FluidAudioDiarizationRouter`; default `.pyannote` uses `FluidAudioDiarizer` / `OfflineDiarizerManager`) — the one stage whose default *does* need a download; see "Choosing the diarizer" below | `.heuristic` (`SpeakerDiarizer`, pitch/timbre clustering) or `.transcriptionProviderNative` (speaker turns from the `.whisperAPI` provider's own response, e.g. ElevenLabs Scribe) are the no-download alternatives. sherpa-onnx was removed (it trailed Pyannote on 7 of 8 files); a stored `sherpaOnnx` choice reads as the default and `RetiredModelFiles` deletes its downloads at launch |
 | Transcription      | `transcriptionEngine`     | `.appleSpeech` (`OnDeviceTranscriber`, fixed device locale)                                                                                                                      | `.fluidAudioParakeet` (the stored engine ID for all six FluidAudio ASR choices; default Parakeet v3), `.whisperCpp` (`Pipeline/WhisperCppTranscriber.swift`, Whisper on device via whisper.cpp) or `.whisperAPI` (cloud, any provider whose `AIProvider.supportsTranscription` is true — OpenAI's `whisper-1`/`gpt-4o-transcribe`/`gpt-4o-mini-transcribe`, Groq, ElevenLabs Scribe, or a custom OpenAI-compatible endpoint) |
 | Correction         | `correctionEnabled`       | `.none` (`NoOpTranscriptCorrector` — returns the input with no allocation or network work)                                                                                       | `.llm` (`Pipeline/LLMTranscriptCorrector.swift`, cloud LLM pass over the fused segments; off by default, see "LLM transcript correction" below), preceded by a topic/vocabulary critique, `Pipeline/TranscriptTopicAnalyzer.swift`)                                                          |
 
@@ -2202,8 +2202,8 @@ Three things are deliberately *not* parallel to the FluidAudio stack:
 
 - **Its own downloader.** GGML weights come straight from HuggingFace
   (`Services/ModelDownload/WhisperCppModelDownloader.swift`), because whisper.cpp ships no
-  downloader of its own. It and `SherpaOnnxModelDownloader` are the app's two
-  direct model downloads, both delegating fetch → verify → atomic install to
+  downloader of its own. It is the app's only
+  direct model download, delegating fetch → verify → atomic install to
   the shared `ModelFileDownloader`. The files land in
   `Application Support/WhisperCpp/Models/<variant>/`, excluded from iCloud
   backup, and `ModelStore.ModelGroup.whisperCpp.root` points there rather than at
@@ -2294,7 +2294,7 @@ upstream download/recovery may access the network. Runtime preflight excludes
 local-only model sets from download-network checks, retaining `.vad`; it must
 not block installed local inference merely because the device is on cellular.
 `ResourceGuard.requireModelDownloadHeadroom()` (2.5GB disk floor) and the model
-loading resource reservation also gate downloads. Whisper/sherpa sets remain
+loading resource reservation also gate downloads. Whisper sets remain
 handled outside the FluidAudio import branch.
 
 Every consent dialog names its own set's size (`ModelSet.approximateBytes`, measured from the
@@ -2546,7 +2546,7 @@ honors it only when the transcription engine is `.whisperAPI` *and* the
 selected provider supports it, otherwise stepping back to `.heuristic` like the
 other diarizer fallbacks — no download and no consent flag either, since it
 fetches nothing. Transcription and diarization otherwise stay fully independent
-axes: choosing `.heuristic`/`.fluidAudio`/`.sherpaOnnx` always runs that exact
+axes: choosing `.heuristic`/`.fluidAudio` always runs that exact
 engine regardless of which transcription engine or provider is configured, so
 e.g. ElevenLabs for transcription with FluidAudio for diarization is an
 ordinary, unremarkable combination.

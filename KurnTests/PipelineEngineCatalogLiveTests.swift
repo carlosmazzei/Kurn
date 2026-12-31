@@ -42,7 +42,6 @@ struct PipelineEngineCatalogLiveTests {
     @Test func everyDiarizationChoiceResolves() {
         #expect(live.diarizer(.heuristic) is SpeakerDiarizer)
         #expect(live.diarizer(.fluidAudio) is FluidAudioDiarizationRouter)
-        #expect(live.diarizer(.sherpaOnnx) is SherpaOnnxDiarizer)
         // Never called for provider-native turns; the defensive answer is the
         // engine that needs nothing.
         #expect(live.diarizer(.transcriptionProviderNative) is SpeakerDiarizer)
