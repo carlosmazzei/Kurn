@@ -828,7 +828,7 @@
 "error.embedding_no_model" = "Nessun modello di embedding sul dispositivo è disponibile per questo dispositivo.";
 "error.embedding_no_assets" = "Impossibile scaricare il modello linguistico sul dispositivo.";
 "tab.chat" = "Chiedi";
-"chat.thinking" = "Sto pensando…";
+"chat.thinking" = "Sto pensando";
 "chat.placeholder" = "Fai una domanda…";
 "chat.send" = "Invia";
 "chat.model_chip" = "Modello: %@";
@@ -1853,8 +1853,7 @@
 "detail.summary.delete" = "Elimina questo riepilogo";
 "detail.summary.listen" = "Ascolta";
 "detail.summary.translating_to" = "Traduzione in %1$@…";
-"detail.summary.generating.stats" = "%1$@ · %2$ds · %3$d parole";
-"detail.summary.generating.stats.no_model" = "%1$ds · %2$d parole";
+"detail.summary.generating.words" = "%d parole";
 "detail.summary.empty.hint" = "Scegli un modello e Kurn scrive il riepilogo dalla trascrizione.";
 "detail.summary.delete_confirm.title_named" = "Eliminare il riepilogo \"%1$@\"?";
 "transcript.seek_to" = "Vai a %@";
@@ -2128,6 +2127,7 @@
 "meetings.status.next.recoverQuarantinedAudio" = "Recupera l’audio in Salute e ripristino";
 "meetings.status.next.exportDiagnostics" = "Esporta la diagnostica";
 "detail.summary.stage" = "Sintesi della parte %d di %d…";
+"detail.summary.stage.final" = "Scrittura del riepilogo finale";
 "detail.summary.fallback_staged" = "La trascrizione era troppo lunga per una sola richiesta, quindi viene riassunta a parti.";
 "settings.compact.nothing_title" = "Niente da compattare";
 "settings.compact.nothing_message" = "Tutte le registrazioni sono già alla qualità attuale o inferiore.";

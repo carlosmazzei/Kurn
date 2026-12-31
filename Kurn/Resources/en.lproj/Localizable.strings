@@ -828,7 +828,7 @@
 "error.embedding_no_model" = "No on-device embedding model is available for this device.";
 "error.embedding_no_assets" = "The on-device language model could not be downloaded.";
 "tab.chat" = "Ask";
-"chat.thinking" = "Thinking…";
+"chat.thinking" = "Thinking";
 "chat.placeholder" = "Ask a question…";
 "chat.send" = "Send";
 "chat.model_chip" = "Model: %@";
@@ -1853,8 +1853,7 @@
 "detail.summary.delete" = "Delete this summary";
 "detail.summary.listen" = "Listen";
 "detail.summary.translating_to" = "Translating to %1$@…";
-"detail.summary.generating.stats" = "%1$@ · %2$ds · %3$d words";
-"detail.summary.generating.stats.no_model" = "%1$ds · %2$d words";
+"detail.summary.generating.words" = "%d words";
 "detail.summary.empty.hint" = "Choose a template and Kurn writes the summary from the transcript.";
 "detail.summary.delete_confirm.title_named" = "Delete the summary \"%1$@\"?";
 "transcript.seek_to" = "Seek to %@";
@@ -2128,6 +2127,7 @@
 "meetings.status.next.recoverQuarantinedAudio" = "Recover the audio in Health & Recovery";
 "meetings.status.next.exportDiagnostics" = "Export diagnostics";
 "detail.summary.stage" = "Condensing part %d of %d…";
+"detail.summary.stage.final" = "Writing the final summary";
 "detail.summary.fallback_staged" = "The transcript was too long for one request, so it is being summarized in parts.";
 "settings.compact.nothing_title" = "Nothing to Compact";
 "settings.compact.nothing_message" = "Every recording is already at or below the current quality.";
