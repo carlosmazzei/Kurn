@@ -283,17 +283,16 @@ struct SummaryTab: View {
     /// discreet status line underneath; no card, no border.
     private var generatingState: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.group) {
-            SummaryDraftView(draft: summaryDraft, startedAt: summaryRequestStartedAt)
+            if !summaryDraft.isEmpty {
+                SummaryDraftView(draft: summaryDraft)
+            }
             if let progressValue {
                 ProgressView(value: progressValue)
                     .progressViewStyle(.linear)
                     .tint(Theme.ink)
             }
             if let progress = summaryProgress, progress.total > 0 {
-                Text(String(
-                    format: NSLocalizedString("detail.summary.stage", comment: "Condensing part n of m"),
-                    progress.stage, progress.total
-                ))
+                Text(SummaryStatusLine.stageText(stage: progress.stage, total: progress.total))
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
             }
@@ -302,12 +301,18 @@ struct SummaryTab: View {
                     .font(Theme.footnote)
                     .foregroundStyle(Theme.textSecondary)
             }
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                HStack(spacing: Theme.Spacing.label) {
-                    ProgressView()
-                        .controlSize(.mini)
-                        .accessibilityHidden(true)
-                    Text(generatingStats(at: context.date))
+            HStack(spacing: Theme.Spacing.label) {
+                WorkingSparkle()
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    // One line: the model's name goes first when it does not fit.
+                    ViewThatFits(in: .horizontal) {
+                        Text(generatingStats(
+                            at: context.date,
+                            model: settings.summaryModel(for: settings.aiProvider)
+                        ))
+                        .lineLimit(1)
+                        Text(generatingStats(at: context.date, model: ""))
+                    }
                 }
                 .font(Theme.footnote)
                 .foregroundStyle(Theme.textSecondary)
@@ -316,26 +321,17 @@ struct SummaryTab: View {
         .padding(.top, Theme.Spacing.s)
     }
 
-    /// "<model> · 12s · 348 words"
-    private func generatingStats(at now: Date) -> String {
-        let model = settings.summaryModel(for: settings.aiProvider)
-        let elapsed = Int(now.timeIntervalSince(summaryRequestStartedAt ?? now))
-        let words = summaryWordsReceived ?? 0
-        if model.isEmpty {
-            return String(
-                format: NSLocalizedString("detail.summary.generating.stats.no_model", comment: "elapsed and words"),
-                elapsed, words
-            )
-        }
-        return String(
-            format: NSLocalizedString("detail.summary.generating.stats", comment: "model, elapsed, words"),
-            model, elapsed, words
+    private func generatingStats(at now: Date, model: String) -> String {
+        SummaryStatusLine.text(
+            model: model,
+            elapsed: now.timeIntervalSince(summaryRequestStartedAt ?? now),
+            words: summaryWordsReceived ?? 0,
+            isStaged: progressValue != nil
         )
     }
 
     private var progressValue: Double? {
-        guard let progress = summaryProgress, progress.total > 0 else { return nil }
-        return Double(progress.stage) / Double(progress.total)
+        summaryProgress.flatMap { SummaryStatusLine.completedFraction(stage: $0.stage, total: $0.total) }
     }
 
     /// Same spot and weight as the generating state — a translation is quick
@@ -388,39 +384,34 @@ struct SummaryTab: View {
 
 private struct SummaryDraftView: View {
     let draft: String
-    let startedAt: Date?
 
     private static let endID = "summary.draft.end"
 
     var body: some View {
-        if draft.isEmpty {
-            ThinkingRow(startedAt: startedAt ?? Date())
-        } else {
-            VStack(alignment: .leading, spacing: Theme.Spacing.label) {
-                Text(NSLocalizedString("detail.summary.draft.title", comment: "Live unformatted summary draft"))
-                    .font(Theme.caption2Emphasized)
-                    .foregroundStyle(Theme.textTertiary)
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        HStack(alignment: .lastTextBaseline, spacing: Theme.Spacing.xs) {
-                            Text(draft)
-                                .font(Theme.footnote)
-                                .italic()
-                                .foregroundStyle(Theme.textSecondary)
-                            StreamingCursor()
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Color.clear
-                            .frame(height: 1)
-                            .id(Self.endID)
+        VStack(alignment: .leading, spacing: Theme.Spacing.label) {
+            Text(NSLocalizedString("detail.summary.draft.title", comment: "Live unformatted summary draft"))
+                .font(Theme.caption2Emphasized)
+                .foregroundStyle(Theme.textTertiary)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    HStack(alignment: .lastTextBaseline, spacing: Theme.Spacing.xs) {
+                        Text(draft)
+                            .font(Theme.footnote)
+                            .italic()
+                            .foregroundStyle(Theme.textSecondary)
+                        StreamingCursor()
                     }
-                    .frame(maxHeight: 200)
-                    .onChange(of: draft) {
-                        proxy.scrollTo(Self.endID, anchor: .bottom)
-                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Color.clear
+                        .frame(height: 1)
+                        .id(Self.endID)
                 }
-                .kurnInset()
+                .frame(maxHeight: 200)
+                .onChange(of: draft) {
+                    proxy.scrollTo(Self.endID, anchor: .bottom)
+                }
             }
+            .kurnInset()
         }
     }
 }
