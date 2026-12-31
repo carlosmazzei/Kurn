@@ -128,6 +128,9 @@ jobs:
       - name: Validate native harness contracts
         run: python3 Tools/check_native_harness_contracts.py
 
+      - name: Check the release device records
+        run: python3 Tools/check_release_device_checks.py
+
       - name: Check workflow secrets and triggers
         run: python3 Tools/check_workflow_security.py
 
@@ -655,9 +658,8 @@ jobs:
           {
             echo "## Physical release checklist"
             echo
-            echo "Confirm \`docs/release-physical-checklist.md\` was run on a physical device"
-            echo "against this build (or the most recent equivalent build) — this run's approval"
-            echo "does not verify that on its own."
+            echo "Test this build on a physical device from TestFlight, then record the result in"
+            echo "\`docs/release-device-checks.json\` on main: \`submit\` refuses a version without one."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build and upload to TestFlight
@@ -699,17 +701,15 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
 
-      # Same reminder as `beta`'s, repeated here because `submit` is the
-      # actual point of no return — the build goes to Apple after this.
-      - name: Record the physical release checklist reminder
+      # Read from main: the record is about this tag's build, so it is written
+      # after the tag. Record it there and re-run this job.
+      - name: Require a recorded device test
+        env:
+          TAG: ${{ github.ref_name }}
         run: |
-          {
-            echo "## Physical release checklist"
-            echo
-            echo "Confirm \`docs/release-physical-checklist.md\` was run on a physical device"
-            echo "against this build before it goes to App Review — this run's approval does"
-            echo "not verify that on its own."
-          } >> "$GITHUB_STEP_SUMMARY"
+          git fetch --depth 1 origin main
+          git show FETCH_HEAD:docs/release-device-checks.json > "$RUNNER_TEMP/device-checks.json"
+          python3 Tools/check_release_device_checks.py --version "${TAG#v}" --file "$RUNNER_TEMP/device-checks.json"
 
       - name: Submit processed build for App Review
         run: bundle exec fastlane submit_review

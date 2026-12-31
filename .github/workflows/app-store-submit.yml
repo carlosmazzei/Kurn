@@ -47,6 +47,16 @@ jobs:
           ruby-version: '3.4'
           bundler-cache: true
 
+      # Read from main: the record is about this tag's build, so it is written
+      # after the tag. Record it there and re-run this job.
+      - name: Require a recorded device test
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git fetch --depth 1 origin main
+          git show FETCH_HEAD:docs/release-device-checks.json > "$RUNNER_TEMP/device-checks.json"
+          python3 Tools/check_release_device_checks.py --version "${TAG#v}" --file "$RUNNER_TEMP/device-checks.json"
+
       - name: Attach build and submit for App Review
         run: bundle exec fastlane submit_review version:"$APP_VERSION" build_number:"$BUILD_NUMBER"
         env:

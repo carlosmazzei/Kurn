@@ -25,8 +25,16 @@ def _needs(job: str) -> list:
     return re.findall(r"[a-z0-9-]+", match.group(1))
 
 
+TAG_ONLY = re.compile(r"^    if: .*startsWith\(github\.ref, 'refs/tags/v'\)", re.MULTILINE)
+
+
 def _gated_jobs(jobs: dict) -> set:
-    """Jobs that need a macOS runner, or run only after one that does."""
+    """Jobs that need a macOS runner, or run only after one that does.
+
+    A job that runs only on a release tag is left out: a tag never skips anything, so what it runs
+    has no bearing on which pull requests need the macOS jobs.
+    """
+    jobs = {name: text for name, text in jobs.items() if not TAG_ONLY.search(text)}
     gated = {name for name, text in jobs.items() if re.search(r"^    runs-on:\s*(?:macos|xcode)", text, re.MULTILINE)}
     gated.update(name for name, text in jobs.items() if "needs.changes.outputs.app == 'true'" in text)
     changed = True
@@ -127,6 +135,7 @@ class CIChangesTests(unittest.TestCase):
         self.assertIn("unit-tests", gated)
         self.assertIn("ui-accessibility-tests", gated)
         self.assertIn("coverage-gate", gated)
+        self.assertNotIn("submit", gated)
         self.assertNotIn("kurncore-linux", gated)
         self.assertNotIn("static-policy", gated)
         run_by_gated = set()
