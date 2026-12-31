@@ -694,7 +694,10 @@ def main() -> int:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from check_operation_registry import check as check_operation_registry
 
+    from check_debug_only_types import check as check_debug_only_types
+
     violations.extend(check_operation_registry())
+    violations.extend(check_debug_only_types())
 
     stale: list[str] = []
     for rule_name, entries in baseline.items():

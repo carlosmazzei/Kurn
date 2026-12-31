@@ -538,16 +538,38 @@ jobs:
   # Tools/coverage_floor.json, or when a pull request adds executable
   # in-scope lines that are less than 80% covered. Lives here rather than in
   # Codecov's status checks so a Codecov outage can never block a merge.
-  # Runs only when every test job passed: a failing test already blocks the
-  # change, and a partial report would read as a coverage drop.
+  # Always runs, because GitHub counts a skipped required check as passed: when a
+  # job it needs failed (a package whose own check is not required, say) it fails
+  # too, without measuring, since a partial report would read as a coverage drop.
   coverage-gate:
     # app-tests by name: when it is skipped the two checks above pass, and only
     # its own result says there is no report to gate.
     needs: [app-tests, unit-tests, ui-accessibility-tests, kurncore-linux]
+    if: always()
     runs-on: ubuntu-latest
 
     steps:
+      - name: Require the tests it measures to pass
+        id: tests
+        env:
+          APP_RESULT: ${{ needs.app-tests.result }}
+          UNIT_RESULT: ${{ needs.unit-tests.result }}
+          UI_RESULT: ${{ needs.ui-accessibility-tests.result }}
+          PACKAGES_RESULT: ${{ needs.kurncore-linux.result }}
+        run: |
+          if [ "$UNIT_RESULT" != "success" ] || [ "$UI_RESULT" != "success" ] || [ "$PACKAGES_RESULT" != "success" ]; then
+            echo "::error::not measured, a test job did not pass: unit=$UNIT_RESULT UI=$UI_RESULT packages=$PACKAGES_RESULT"
+            exit 1
+          fi
+          if [ "$APP_RESULT" = "skipped" ]; then
+            echo "this change needs no macOS job, so there is no coverage to gate"
+            echo "measure=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "measure=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout
+        if: steps.tests.outputs.measure == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -556,6 +578,7 @@ jobs:
           fetch-depth: 2
 
       - name: Download coverage reports
+        if: steps.tests.outputs.measure == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: coverage-*.lcov
@@ -563,6 +586,7 @@ jobs:
           merge-multiple: true
 
       - name: Check coverage
+        if: steps.tests.outputs.measure == 'true'
         env:
           PATCH_ARGS: ${{ github.event_name == 'pull_request' && '--patch-base HEAD^1' || '' }}
         run: |
@@ -581,7 +605,7 @@ jobs:
       # well as the summary: the lcov artifacts expire, and the log is what a
       # contributor (or an agent without artifact access) can read back.
       - name: Rank files by uncovered lines
-        if: always()
+        if: always() && steps.tests.outputs.measure == 'true'
         run: |
           python3 Tools/coverage_report.py --root "$GITHUB_WORKSPACE" --top 60 \
             "$RUNNER_TEMP/coverage/coverage-unit-tests.lcov" \

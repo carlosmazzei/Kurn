@@ -1,3 +1,4 @@
+require "tmpdir"
 require_relative "accessibility_labels"
 require_relative "asset_library"
 
@@ -22,6 +23,10 @@ end
 # rewrite and reorder large unrelated parts of this pbxproj (it uses Xcode
 # 16 file-system-synchronized groups) — this keeps release commits to just
 # the version lines.
+#
+# Archives the Release configuration first, unsigned: CI tests Debug builds, so
+# a Release-only compile failure would otherwise appear only once the tag is
+# public (v2.4.0 never reached TestFlight for that reason).
 lane :bump_version do |options|
   ensure_git_status_clean
 
@@ -40,6 +45,9 @@ lane :bump_version do |options|
                        when "minor" then [version_parts[0], version_parts[1] + 1, 0]
                        else [version_parts[0], version_parts[1], version_parts[2] + 1]
                        end
+
+  verify_release_archive
+
   new_marketing = new_version_parts.join(".")
   new_build = current_build.to_i + 1
 
@@ -54,6 +62,17 @@ lane :bump_version do |options|
   push_to_git_remote(tags: true)
 
   UI.success("Bumped to #{new_marketing} (#{new_build}) and pushed tag #{tag}.")
+end
+
+private_lane :verify_release_archive do
+  Dir.mktmpdir("kurn-release-check") do |directory|
+    sh(
+      "xcodebuild", "-project", File.expand_path("../Kurn.xcodeproj", __dir__), "-scheme", "Kurn",
+      "-configuration", "Release", "-destination", "generic/platform=iOS",
+      "-archivePath", File.join(directory, "Kurn.xcarchive"), "-quiet",
+      "archive", "CODE_SIGNING_ALLOWED=NO"
+    )
+  end
 end
 
 # CI-only: publishes a GitHub Release for the tag that triggered the
