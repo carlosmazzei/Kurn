@@ -303,7 +303,7 @@ struct SummaryTab: View {
             }
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 HStack(spacing: Theme.Spacing.label) {
-                    Image(systemName: "ellipsis")
+                    Image(systemName: "sparkle")
                         .font(Theme.caption)
                         .accessibilityHidden(true)
                     // One line: the model's name goes first when it does not fit.
