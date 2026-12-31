@@ -54,7 +54,7 @@ request per item, waves in order.
 | --- | --- |
 | **Q6 · Backup choice** | `PRIVACY.md` now says device backups include meetings. Offer "Include meetings in device backups" in Privacy & Cloud, **on** by default (without sync, a lost phone would lose everything), and always leave out what is derived or a recovery copy (enhanced audio, store backups, trash). The exclusion flag is lost when a file is replaced, so it has to be applied again after every atomic swap. The store description's "Nothing leaves your iPhone unless you turn on a cloud provider" needs the same care in every store language |
 | **Q7 · API keys after a reinstall** | "Delete All Data" now offers to delete the keys too. Keychain items can still outlive the app: decide what a reinstall does with keys it finds |
-| **Q8 · FluidAudio model integrity** | Whisper files are checked against a pinned SHA-256; FluidAudio's, the default diarizer's included, are not checked by the app. First read what the library verifies, then pin a digest per file for the default models |
+| **Q8 · Optional FluidAudio models** | Pyannote and Parakeet v3, the defaults, are checked against pinned digests. The optional ones (Unified, Transcribe Lite, Bark, Phonon, Nemotron 3 diarization, live preview, Silero) are still checked by size only: add each to `Tools/pin_fluidaudio_models.py`, splitting its download from its load |
 | **Q9 · Swift static analysis** | CodeQL does not cover Swift. Run it monthly or per release, off the pull-request path |
 
 **Wave 3 · Remove and simplify**

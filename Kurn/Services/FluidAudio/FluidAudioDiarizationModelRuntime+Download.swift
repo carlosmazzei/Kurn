@@ -23,7 +23,7 @@ extension FluidAudioDiarizationModelRuntime {
         }
         switch model {
         case .pyannote:
-            _ = try await OfflineDiarizerModels.load(progressHandler: progressHandler)
+            try await PinnedModel.downloadPyannote(progressHandler: progressHandler)
         case .nemotron3:
             _ = try await Nemotron3Models.loadFromHuggingFace(
                 config: .fast32,
