@@ -665,8 +665,10 @@ accepted sizes are read from Apple's reference data at run time. If that fails, 
 deletes unused screenshots from the library, which has a limit and keeps an image removed from a version: only files our
 capture names, in no placement, not reviewed. A failure in any of these steps is a warning on the run.
 `beta` and the assets upload each use the protected `release` GitHub Environment,
-so every App Store Connect mutation waits for administrator approval. Once both
-succeed, the dependent protected `submit` job runs `submit_review`; that lane
+so every App Store Connect mutation waits for administrator approval. Once `beta`
+succeeds and the assets are settled, the protected `submit` job runs; a failed screenshot capture does not hold it (the
+version keeps the previous images and `submit` sends the text itself), while an image upload that failed does
+(`screenshots.yml`'s `images` output: `replaced`, `untouched` or `unknown`). It runs `submit_review`; that lane
 derives version/build from the tagged project, verifies the `vX.Y.Z` tag,
 attaches the processed build, and submits it to App Review with
 `automatic_release: false`. The standalone

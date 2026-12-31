@@ -11,6 +11,10 @@ on:
         required: false
         type: string
         default: en-US
+    outputs:
+      images:
+        description: "What happened to the store images: replaced, untouched (nothing was sent) or unknown (a failed upload)"
+        value: ${{ jobs.outcome.outputs.images }}
   workflow_dispatch:
     inputs:
       languages:
@@ -231,3 +235,27 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+
+  # Lets a release go on when only the capture failed: the new version then keeps
+  # the images of the previous one. An upload that failed part way is `unknown`,
+  # and swift.yml's `submit` waits for a person.
+  outcome:
+    needs: [screenshots, marketing-screenshots, upload]
+    if: always()
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.images.outputs.images }}
+
+    steps:
+      - name: Say what happened to the store images
+        id: images
+        env:
+          UPLOAD_RESULT: ${{ needs.upload.result }}
+        run: |
+          case "$UPLOAD_RESULT" in
+            success) images=replaced ;;
+            skipped) images=untouched ;;
+            *) images=unknown ;;
+          esac
+          echo "images=$images" >> "$GITHUB_OUTPUT"
+          echo "store images: $images (upload: $UPLOAD_RESULT)"
