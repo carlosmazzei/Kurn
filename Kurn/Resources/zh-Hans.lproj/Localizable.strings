@@ -1753,6 +1753,12 @@
 "privacy.cloud.none" = "未允许任何云端提供商。所有内容都保留在此设备上。";
 "privacy.cloud.other" = "其他共享";
 "privacy.cloud.downloads" = "设备端模型下载只获取模型文件，不会发送你的任何内容。可在“存储”中管理。";
+"privacy.cloud.backup" = "设备备份";
+"privacy.cloud.backup_meetings" = "在备份中包含会议";
+"privacy.cloud.backup_meetings_detail" = "此设备的 iCloud 或电脑备份包含录音、转写和摘要，便于你在新设备上恢复。";
+"privacy.cloud.backup_exclude_title" = "不在备份中包含会议？";
+"privacy.cloud.backup_exclude_detail" = "如果此设备丢失、被抹掉或更换，其中的会议将无法恢复。你已创建的备份仍包含这些会议。";
+"privacy.cloud.backup_exclude" = "不包含";
 "privacy.cloud.on_request" = "按需";
 "privacy.cloud.automatic" = "自动";
 "privacy.cloud.features" = "使用者";

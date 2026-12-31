@@ -444,6 +444,7 @@ Kurn is designed to avoid a backend service controlled by the app.
   rest using a key derived from the device passcode.
 - An iCloud or computer backup of the device includes this data, and that
   backup's own settings decide who can open it (see [PRIVACY.md](PRIVACY.md)).
+  Settings → Privacy & Cloud can leave meetings out of new backups.
 - Access to the recordings UI is gated behind Face ID / Touch ID / passcode
   once per foreground session by default; the gate can be turned off in
   Settings and the on-disk encryption stays active either way.

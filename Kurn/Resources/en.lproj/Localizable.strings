@@ -1753,6 +1753,12 @@
 "privacy.cloud.none" = "No cloud provider is allowed. Everything stays on this device.";
 "privacy.cloud.other" = "Other sharing";
 "privacy.cloud.downloads" = "On-device model downloads only fetch model files; none of your content is sent. Manage them in Storage.";
+"privacy.cloud.backup" = "Device backups";
+"privacy.cloud.backup_meetings" = "Include meetings in backups";
+"privacy.cloud.backup_meetings_detail" = "Your iCloud or computer backup of this device includes recordings, transcripts and summaries, so you can restore them on a new one.";
+"privacy.cloud.backup_exclude_title" = "Leave meetings out of backups?";
+"privacy.cloud.backup_exclude_detail" = "If this device is lost, reset or replaced, its meetings can't be restored. Backups you already made still contain them.";
+"privacy.cloud.backup_exclude" = "Leave out";
 "privacy.cloud.on_request" = "On request";
 "privacy.cloud.automatic" = "Automatic";
 "privacy.cloud.features" = "Used by";

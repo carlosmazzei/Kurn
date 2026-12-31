@@ -141,6 +141,8 @@ final class AppComposition {
         let context = container.mainContext
 
         RetiredModelFiles.remove()
+        // A restored or newly created store file carries no backup flag yet.
+        settings.applyDeviceBackupChoice()
 
         // Clean up after a process that died mid-recording (orphaned Live
         // Activity + an unsaved audio file with no matching `Recording` row).

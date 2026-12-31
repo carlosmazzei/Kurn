@@ -41,7 +41,7 @@ Trust boundaries:
 ## Assets and sensitivity
 
 Owner: meeting content and provider API keys matter **equally** and are top priority.
-- **Meeting audio, transcripts, summaries, chat history, Knowledge, documents, attachments, embeddings** — highly sensitive (confidential conversations). At rest on the device: Data Protection (`completeUnlessOpen` store; protected `Documents/Recordings/`), Face ID/passcode gate by default. An iCloud or computer backup includes them under the backup's own encryption, which Data Protection does not extend to (disclosed in `PRIVACY.md`).
+- **Meeting audio, transcripts, summaries, chat history, Knowledge, documents, attachments, embeddings** — highly sensitive (confidential conversations). At rest on the device: Data Protection (`completeUnlessOpen` store; protected `Documents/Recordings/`), Face ID/passcode gate by default. An iCloud or computer backup includes them under the backup's own encryption, which Data Protection does not extend to, unless the user leaves meetings out in Privacy & Cloud (`DeviceBackupScope`; disclosed in `PRIVACY.md`).
 - **Provider API keys** — Keychain (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`), never synced.
 - **CI/release secrets** — ASC API key, `MATCH_PASSWORD`/`MATCH_GIT_*` (signing certs), `CODECOV_TOKEN`, `GITHUB_TOKEN` with `contents: write` in the release job. Compromise allows shipping a malicious build to users.
 - Logs / diagnostic reports — must not contain meeting content or keys.
