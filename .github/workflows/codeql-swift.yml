@@ -1,0 +1,57 @@
+name: CodeQL (Swift)
+
+# Apart from codeql.yml because Swift needs a macOS runner, the scarce kind: its analysis builds the app under
+# CodeQL's tracer for about 55 minutes. So it runs once a month, or by hand before a release, and never on a
+# pull request or a push, where it would compete with `iOS CI`.
+
+on:
+  schedule:
+    # The 1st at 03:00 UTC, away from the weekly CI and hardening runs.
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (swift)
+    runs-on: xcode-27
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/select-xcode
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: swift
+          build-mode: manual
+
+      # The app target only: test sources would add findings nobody ships.
+      - name: Build under the tracer
+        run: |
+          xcodebuild \
+            -project Kurn.xcodeproj \
+            -scheme Kurn \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            clean build
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:swift

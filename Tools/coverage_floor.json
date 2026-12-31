@@ -14,6 +14,9 @@
     "Kurn/Services": 80.6,
     "Kurn/Settings": 91.8,
     "Kurn/ViewModels": 85.8,
-    "Packages/KurnCore": 97.4
+    "Packages/AgentHarness": 98.5,
+    "Packages/KurnCore": 97.4,
+    "Packages/KurnKnowledge": 99.4,
+    "Packages/KurnProviders": 99.0
   }
 }
