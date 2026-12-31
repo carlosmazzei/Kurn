@@ -594,7 +594,7 @@ for `Packages/KurnCore`, `Packages/KurnKnowledge`, `Packages/KurnProviders` and
 on one macOS job, `app-tests`, which builds once and runs both suites. A push to `main`, and a pull request that changes only
 documentation or Linux-only tooling, skip the macOS jobs; release tags, the
 weekly schedule and a manual dispatch run everything. `codeql.yml` runs CodeQL
-on the Linux languages (Swift is not analysed).
+on the Linux languages (Swift monthly, in `codeql-swift.yml`).
 
 ### Coverage
 
