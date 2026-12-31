@@ -103,8 +103,8 @@ never leave the device at all.
 
 - Delete an individual recording or meeting at any time from within the app.
 - Delete all data from Settings, which removes every recording, transcript,
-  and summary from the device. Your settings and API keys are kept, and backups
-  you already made are not changed.
+  and summary from the device. Your settings are kept, and so are your API keys
+  unless you choose to delete them too. Backups you already made are not changed.
 - Turn the Face ID / Touch ID / passcode gate on or off in Settings.
 - Turn diagnostic reports on or off in Settings, and delete previously saved
   reports from the diagnostics screen.

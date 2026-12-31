@@ -45,9 +45,7 @@ request per item, waves in order.
 | Item | What is left |
 | --- | --- |
 | **Q1 · Release builds** | Read the first green `release-configuration-tests` run: that job had not compiled since at least 2026-11-22, so failures behind the compile error are unknown. Then the UI flakes the same lane shows (`BulkSelectionFlowUITests` "iOS sharing did not close" on 2026-12-27) |
-| **Q2 · Release pipeline** | Five of the last six tag runs (v2.1.0–v2.4.1) did not finish, most of them on store screenshots. Let `submit` run without a new capture, reusing the images already in App Store Connect |
 | **Q3 · Required checks (owner, repository settings)** | Add `kurncore-linux (KurnKnowledge, kurnknowledge)` and `kurncore-linux (KurnProviders, kurnproviders)` to the `main` ruleset. `coverage-gate` now fails when one of them does; naming them shows which |
-| **Q4 · Physical checklist as a gate** | No tag or release records a result. Pick about eight items (call, lock, force quit, full disk, Bluetooth, Watch, background, first model load), record device, iOS version and date in a file, and make `submit` fail without an entry for the version being sent |
 | **Q5 · Coverage ratchet** | `Tools/coverage_floor.json` has no entry for KurnKnowledge, KurnProviders or AgentHarness, so their coverage can fall unnoticed. Set each from the lower of two runs |
 
 **Wave 2 · Security and privacy**
@@ -55,15 +53,14 @@ request per item, waves in order.
 | Item | What is left |
 | --- | --- |
 | **Q6 · Backup choice** | `PRIVACY.md` now says device backups include meetings. Offer "Include meetings in device backups" in Privacy & Cloud, **on** by default (without sync, a lost phone would lose everything), and always leave out what is derived or a recovery copy (enhanced audio, store backups, trash). The exclusion flag is lost when a file is replaced, so it has to be applied again after every atomic swap. The store description's "Nothing leaves your iPhone unless you turn on a cloud provider" needs the same care in every store language |
-| **Q7 · API keys on erase** | "Delete All Data" keeps the API keys without saying so, and Keychain items can outlive the app. Offer to remove them in the same dialog, and decide what a reinstall does with keys it finds |
-| **Q8 · FluidAudio model integrity** | Whisper and sherpa files are checked against a pinned SHA-256; FluidAudio's, the default diarizer's included, are not checked by the app. First read what the library verifies, then pin a digest per file for the default models |
+| **Q7 · API keys after a reinstall** | "Delete All Data" now offers to delete the keys too. Keychain items can still outlive the app: decide what a reinstall does with keys it finds |
+| **Q8 · FluidAudio model integrity** | Whisper files are checked against a pinned SHA-256; FluidAudio's, the default diarizer's included, are not checked by the app. First read what the library verifies, then pin a digest per file for the default models |
 | **Q9 · Swift static analysis** | CodeQL does not cover Swift. Run it monthly or per release, off the pull-request path |
 
 **Wave 3 · Remove and simplify**
 
 | Item | What is left |
 | --- | --- |
-| **Q10 · sherpa-onnx** | The removal decided in [D4](#d4--retire-sherpa-onnx-and-decide-on-nemotron-3): engine, wrapper, download, consent flag, Storage row, matrix axis and both packages. A stored `.sherpaOnnx` choice must decode to the default, and its downloaded files must be deletable |
 | **Q11 · Schemas V5–V7** | No tag shipped with them as the current schema (v1.11.0 is V4, v2.0.0 is V8): about 2,000 frozen lines. Confirm that no test device still holds one, then replace their stages with one V4 → V8 stage tested against a V4 store on disk |
 | **Q12 · Split `CLAUDE.md`** | 446 KB in one file, read whole by every agent session. Keep rules and the map at the root and move each subsystem beside its code or under `docs/`, moved rather than rewritten |
 | **Q13 · Comments** | 92 references to past work items ("H7 PR 14") say when, not why. Drop them when a file is touched |
