@@ -2,14 +2,6 @@ import XCTest
 
 @MainActor
 final class LibraryNavigationReviewUITests: XCTestCase {
-    func testCurrentDestinationsReturnToTheLibrary() {
-        measureReturnPaths(experiment: false)
-    }
-
-    func testNamedLibraryExitReturnsToTheSameContext() {
-        measureReturnPaths(experiment: true)
-    }
-
     func testFindKnowledgeControlsAndAdvancedTranscription() {
         let app = launch()
         app.buttons["nav.settings"].tap()
@@ -59,8 +51,8 @@ final class LibraryNavigationReviewUITests: XCTestCase {
         print("UI-REVIEW settings transcription_hub_swipes=\(transcriptionSwipes) advanced_engine_swipes=\(engineSwipes)")
     }
 
-    private func measureReturnPaths(experiment: Bool) {
-        let app = launch(experiment: experiment)
+    func testDestinationsReturnToTheSameLibraryContext() {
+        let app = launch()
         let search = app.searchFields["Search meetings"]
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
@@ -68,8 +60,7 @@ final class LibraryNavigationReviewUITests: XCTestCase {
         let anchor = app.buttons.matching(identifier: "meetingCard")
             .matching(NSPredicate(format: "label BEGINSWITH %@", "Planning session 14")).firstMatch
         let scrolls = reveal(anchor, in: app)
-        let variant = experiment ? "named-exit" : "current"
-        recordScreenshot(app, "\(variant)-library-query")
+        recordScreenshot(app, "library-query")
         let destinations = [
             ("knowledge", app.buttons["knowledge.actions"]),
             ("ask", app.navigationBars["Ask"]),
@@ -81,29 +72,20 @@ final class LibraryNavigationReviewUITests: XCTestCase {
             XCTAssertTrue(entry.isHittable)
             entry.tap()
             XCTAssertTrue(arrival.waitForExistence(timeout: 10))
-            recordScreenshot(app, "\(variant)-\(destination)")
+            recordScreenshot(app, "library-\(destination)")
 
-            let exit: XCUIElement
-            if experiment {
-                exit = app.buttons["root.return_to_library"]
-            } else if destination == "documents" {
-                exit = app.navigationBars["Documents"].buttons.firstMatch
-            } else {
-                exit = app.buttons["Done"].firstMatch
-            }
+            let exit = app.navigationBars.buttons["Done"].firstMatch
             XCTAssertTrue(exit.waitForExistence(timeout: 5))
             XCTAssertTrue(exit.isHittable)
-            let exitLabel = exit.label
             exit.tap()
             XCTAssertTrue(arrival.waitForNonExistence(timeout: 5))
             XCTAssertTrue(entry.waitForExistence(timeout: 5))
 
             let queryPreserved = (search.value as? String) == "Planning session"
             let rowVisible = anchor.exists && anchor.isHittable
-            print("UI-REVIEW navigation variant=\(variant) destination=\(destination) exit=\(exitLabel) query_preserved=\(queryPreserved) row_visible=\(rowVisible) initial_swipes=\(scrolls)")
+            print("UI-REVIEW navigation destination=\(destination) query_preserved=\(queryPreserved) row_visible=\(rowVisible) initial_swipes=\(scrolls)")
             XCTAssertTrue(queryPreserved, "Returning should retain the library query")
-            if experiment { XCTAssertTrue(rowVisible, "The named exit should keep the prior row reachable") }
-            if !rowVisible { reveal(anchor, in: app) }
+            XCTAssertTrue(rowVisible, "Returning should keep the prior row reachable")
         }
     }
 
@@ -118,7 +100,7 @@ final class LibraryNavigationReviewUITests: XCTestCase {
         return swipes
     }
 
-    private func launch(experiment: Bool = false) -> XCUIApplication {
+    private func launch() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments += [
@@ -127,7 +109,6 @@ final class LibraryNavigationReviewUITests: XCTestCase {
             "-settings.knowledgeEnabled", "YES", "-settings.semanticSearchEnabled", "NO",
             "-settings.meetingsSortOrder", "dateNewest", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
         ]
-        if experiment { app.launchArguments.append("UI-Testing-LibraryReturnExperiment") }
         app.launch()
         return app
     }
