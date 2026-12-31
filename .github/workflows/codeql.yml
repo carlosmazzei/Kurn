@@ -5,7 +5,7 @@ name: CodeQL
 # languages and query suite as the default setup, minus Swift: its analysis
 # builds the app under CodeQL's tracer for about 55 minutes on a macOS runner,
 # the scarce kind, and competed with `iOS CI` for it on every push to main. It
-# is not analysed here; a run for a commit a newer push replaced is cancelled.
+# is analysed monthly by codeql-swift.yml instead; a run for a commit a newer push replaced is cancelled.
 #
 # The languages below take under a minute each on Linux and always run.
 

@@ -90,9 +90,13 @@ extension KeychainAccessing {
 final class KeychainManager: KeychainAccessing, @unchecked Sendable {
     static let shared = KeychainManager()
 
-    private let service = "ai.kurn.apikeys"
+    private let service: String
 
-    private init() {}
+    /// The app uses `shared`. A test that removes every key passes a service of
+    /// its own, so it cannot touch the keys other suites store.
+    init(service: String = "ai.kurn.apikeys") {
+        self.service = service
+    }
 
     // MARK: - `KeychainKey` convenience overloads
 

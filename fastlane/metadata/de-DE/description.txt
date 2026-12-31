@@ -23,7 +23,7 @@ ORGANISIEREN UND TEILEN
 
 PRIVAT VON GRUND AUF
 - Aufnahmen und Transkripte werden auf deinem Gerät gespeichert, verschlüsselt und mit Face ID, Touch ID oder Code geschützt.
-- Nichts verlässt dein iPhone, außer du aktivierst einen Cloud-Anbieter.
+- Kurn sendet nichts von deinem iPhone, außer du aktivierst einen Cloud-Anbieter.
 - Kein Tracking, keine Analysen, keine Werbung, kein Konto.
 
 KOSTENLOS UND OPEN SOURCE

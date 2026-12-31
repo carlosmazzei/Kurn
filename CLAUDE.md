@@ -742,7 +742,7 @@ Sanitizer run over the concurrency-sensitive suites, a Release-configuration
 test run and a UI-test flake measurement. A type of `Kurn/DebugSupport/` used outside `#if DEBUG` would break that Release
 build, so `static-policy` rejects it (`Tools/check_debug_only_types.py`). `codeql.yml` (`CodeQL`) replaces CodeQL's default
 setup, which must stay off in the repository settings: it cancels the run of a superseded commit and, on a
-pull request, runs only the fast Linux languages. Swift is not analysed: its 55-minute build ran on a macOS runner and competed with `iOS CI` for it. The test jobs also upload
+pull request, runs only the fast Linux languages. Swift is analysed monthly and on demand by `codeql-swift.yml`, never on a pull request: its 55-minute build takes a macOS runner from `iOS CI`. The test jobs also upload
 lcov coverage to Codecov (flags `unittests`/`uitests`/`kurncore`/`kurnknowledge`/`kurnproviders`/`agentharness`, via
 `.github/actions/upload-xcode-coverage`, which converts the `.xcresult`
 coverage archive with `Tools/xccov_to_lcov.py`, and `llvm-cov export` on
@@ -1500,6 +1500,15 @@ device only: recordings and the store are part of an iCloud or computer backup, 
 that backup's encryption (`PRIVACY.md`, "Device backups"), so never claim Data
 Protection for a backup. `.completeUnlessOpen` (rather than `.complete`) is
 chosen so an in-progress recording survives the screen locking mid-meeting.
+
+Whether a device backup takes the meetings is the person's choice (Privacy & Cloud,
+`AppSettings.meetingsInDeviceBackups`, on by default because there is no sync).
+`DeviceBackupScope` (`Services/Storage/`) says which files that covers: a flag on the recordings
+directory covers all it holds, and the store's files are flagged one by one, again on every
+store open and every time the app goes to the background, since a replaced file loses its flag.
+Enhanced copies, the recordings trash and the pre-update store backups are never in a backup;
+quarantined files follow the choice, because one may be the only copy left. The setting is saved
+only after the files were flagged. New meeting content kept outside those places is added there.
 
 `RecordingProtection` (`Infrastructure/RecordingProtection.swift`) owns the
 directory setup, the per-file attribute application, and the one-shot

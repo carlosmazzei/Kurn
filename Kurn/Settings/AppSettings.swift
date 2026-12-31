@@ -163,6 +163,14 @@ final class AppSettings {
         didSet { defaults.set(requireAuthForRecordings, forKey: Keys.requireAuthForRecordings) }
     }
 
+    /// Whether an iCloud or computer backup of the device takes the meetings.
+    /// On by default: with no sync, that backup is what survives a lost
+    /// phone. Changed only through `setMeetingsInDeviceBackups(_:scope:)`,
+    /// which flags the files first.
+    var meetingsInDeviceBackups: Bool {
+        didSet { defaults.set(meetingsInDeviceBackups, forKey: Keys.meetingsInDeviceBackups) }
+    }
+
     /// When on, playback prefers an enhanced copy of each recording — equalized,
     /// level-controlled and loudness-normalized — generated on first use. Off by
     /// default: it changes what the user hears relative to what was recorded, and
@@ -347,6 +355,7 @@ final class AppSettings {
         #else
         requireAuthForRecordings = defaults.bool(forKey: Keys.requireAuthForRecordings, default: true)
         #endif
+        meetingsInDeviceBackups = defaults.bool(forKey: Keys.meetingsInDeviceBackups, default: true)
         playbackEnhancementEnabled = defaults.bool(forKey: Keys.playbackEnhancementEnabled)
         pipeline = PipelineSettings(
             defaults: defaults,

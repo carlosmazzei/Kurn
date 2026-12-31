@@ -45,17 +45,13 @@ request per item, waves in order.
 | Item | What is left |
 | --- | --- |
 | **Q1 · Release builds** | Read the first green `release-configuration-tests` run: that job had not compiled since at least 2026-11-22, so failures behind the compile error are unknown. Then the UI flakes the same lane shows (`BulkSelectionFlowUITests` "iOS sharing did not close" on 2026-12-27) |
-| **Q3 · Required checks (owner, repository settings)** | Add `kurncore-linux (KurnKnowledge, kurnknowledge)` and `kurncore-linux (KurnProviders, kurnproviders)` to the `main` ruleset. `coverage-gate` now fails when one of them does; naming them shows which |
-| **Q5 · Coverage ratchet** | `Tools/coverage_floor.json` has no entry for KurnKnowledge, KurnProviders or AgentHarness, so their coverage can fall unnoticed. Set each from the lower of two runs |
 
 **Wave 2 · Security and privacy**
 
 | Item | What is left |
 | --- | --- |
-| **Q6 · Backup choice** | `PRIVACY.md` now says device backups include meetings. Offer "Include meetings in device backups" in Privacy & Cloud, **on** by default (without sync, a lost phone would lose everything), and always leave out what is derived or a recovery copy (enhanced audio, store backups, trash). The exclusion flag is lost when a file is replaced, so it has to be applied again after every atomic swap. The store description's "Nothing leaves your iPhone unless you turn on a cloud provider" needs the same care in every store language |
 | **Q7 · API keys after a reinstall** | "Delete All Data" now offers to delete the keys too. Keychain items can still outlive the app: decide what a reinstall does with keys it finds |
 | **Q8 · Optional FluidAudio models** | Pyannote and Parakeet v3, the defaults, are checked against pinned digests. The optional ones (Unified, Transcribe Lite, Bark, Phonon, Nemotron 3 diarization, live preview, Silero) are still checked by size only: add each to `Tools/pin_fluidaudio_models.py`, splitting its download from its load |
-| **Q9 · Swift static analysis** | CodeQL does not cover Swift. Run it monthly or per release, off the pull-request path |
 
 **Wave 3 · Remove and simplify**
 

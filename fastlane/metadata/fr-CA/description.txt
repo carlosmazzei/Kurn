@@ -23,7 +23,7 @@ ORGANISEZ ET PARTAGEZ
 
 CONFIDENTIEL PAR CONCEPTION
 - Enregistrements et transcriptions sont stockés sur votre appareil, chiffrés et protégés par Face ID, Touch ID ou votre code.
-- Rien ne quitte votre iPhone sauf si vous activez un fournisseur infonuagique.
+- Kurn n’envoie rien hors de votre iPhone sauf si vous activez un fournisseur infonuagique.
 - Aucun pistage, aucune analyse, aucune publicité, aucun compte.
 
 GRATUIT ET À CODE SOURCE OUVERT
