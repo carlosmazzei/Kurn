@@ -69,7 +69,7 @@ request per item, waves in order.
 
 | Item | What is left |
 | --- | --- |
-| **Q16 · Settings hub** | 14 destinations at the first level. Proposal: Health, Diagnostics and Usage under one Support row, Search and Tags together. Test it with the U0b walkthrough |
+| **Q16 · Settings hub** | The hub went from 14 rows to 11 by reading the code, not from use. In the Q18 sessions, check that people find tags (under Search & Tags) and audio recovery (under Support) |
 | **Q17 · Navigation** | Decide PR 7's Library return experiment and remove the losing variant (`usesLibraryReturnExperiment`) |
 | **Q18 · Focus** | No new Knowledge capability until 5–8 people have done record → transcribe → summarize → ask (PR 1 below). Fixes and measurements continue |
 

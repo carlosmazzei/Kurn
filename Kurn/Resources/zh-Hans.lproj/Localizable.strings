@@ -866,6 +866,8 @@
 "settings.group.capture" = "录制";
 "settings.group.library" = "资料库";
 "settings.group.system" = "系统";
+"settings.support.title" = "支持";
+"settings.search_and_tags.title" = "搜索与标签";
 "settings.pipeline_advanced" = "高级流程";
 "settings.version" = "版本";
 "settings.correction_title" = "AI 校正";

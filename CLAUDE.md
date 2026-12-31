@@ -4914,12 +4914,14 @@ logging gate reflects the user's choice immediately (also synced once on init).
 Settings is a **hub, not one long form**. `SettingsView` is a short list of
 `NavigationLink` rows grouped into Intelligence / Capture / Library / System,
 each pushing a focused screen in `Views/Settings/` (`ProvidersSettingsView`,
-`SummarySettingsView`, `SemanticSearchSettingsView`, `RecordingSettingsView`,
+`SummarySettingsView`, `SearchAndTagsSettingsView`, `RecordingSettingsView`,
 `LiveTranscriptionSettingsView` (opened from a row above Transcription's modes),
-`TranscriptionSettingsView`, `TagsSettingsView`, `KnowledgeSettingsView` (the
+`TranscriptionSettingsView`, `KnowledgeSettingsView` (the
 one Knowledge screen; the former `WikiSettingsView` merged into it),
-`StorageSettingsView`, `DiagnosticsSettingsView`, `AboutSettingsView`). Only
-the destructive "Delete all data" reset stays on the root.
+`StorageSettingsView`, `SupportSettingsView`, `AboutSettingsView`). Only
+the destructive "Delete all data" reset stays on the root. Support holds Health & Recovery, Diagnostics and Usage;
+because recovery is a level down, the Support row warns while a recording waits to be recovered
+(`HealthRecoveryAggregation.hasAudioToRecover`), and never for past failures or warnings.
 
 **Key status is observable through `AppSettings.credentials`**
 (`Settings/CredentialStore.swift`). The Keychain is not observable, so

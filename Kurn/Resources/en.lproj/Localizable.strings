@@ -866,6 +866,8 @@
 "settings.group.capture" = "Capture";
 "settings.group.library" = "Library";
 "settings.group.system" = "System";
+"settings.support.title" = "Support";
+"settings.search_and_tags.title" = "Search & Tags";
 "settings.pipeline_advanced" = "Advanced pipeline";
 "settings.version" = "Version";
 "settings.correction_title" = "AI Correction";

@@ -67,6 +67,12 @@ class FlowUITestCase: XCTestCase {
         }
     }
 
+    /// Opens a screen of Settings → Support by its row identifier.
+    func openSupportScreen(_ identifier: String) {
+        openSettingsScreen("settings.link.support", until: identifier)
+        XCTAssertTrue(tapUntilCovered(app.buttons[identifier]), "Support row \(identifier) did not open its screen")
+    }
+
     /// Waits up to `timeout` for `predicate` to hold for `element`.
     @discardableResult
     func waitUntil(_ element: XCUIElement, _ predicate: String, timeout: TimeInterval = 5) -> Bool {

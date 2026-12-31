@@ -22,7 +22,7 @@ final class SettingsFlowUITests: FlowUITestCase {
 
     /// The log is read off the main thread: the row answers the tap at once, then the share sheet opens.
     func testExportingLogsOpensTheShareSheet() {
-        openSettingsScreen("settings.link.diagnostics")
+        openSupportScreen("settings.link.diagnostics")
         let export = app.buttons["settings.diagnostics.export"]
         XCTAssertTrue(scrollUntilExists(export))
         export.tap()
@@ -350,7 +350,7 @@ final class SettingsFlowUITests: FlowUITestCase {
     }
 
     func testHealthRecoveryRendersAllClearOrRecentFailures() {
-        openSettingsScreen("settings.link.health")
+        openSupportScreen("settings.link.health")
 
         XCTAssertTrue(anyElement("health.list").waitForExistence(timeout: 10))
 

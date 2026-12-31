@@ -866,6 +866,8 @@
 "settings.group.capture" = "Acquisizione";
 "settings.group.library" = "Libreria";
 "settings.group.system" = "Sistema";
+"settings.support.title" = "Supporto";
+"settings.search_and_tags.title" = "Ricerca e tag";
 "settings.pipeline_advanced" = "Pipeline avanzata";
 "settings.version" = "Versione";
 "settings.correction_title" = "Correzione IA";
