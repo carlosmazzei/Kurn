@@ -154,6 +154,27 @@ struct AttachmentViewModelTests {
         #expect(viewModel.matchingMeetings(all).map(\.title) == ["Budget review", "Hiring sync"])
     }
 
+    @Test func searchFindsWhatWasSaidOnceTheTranscriptsAreRead() async throws {
+        let container = TestModelContainer.make()
+        let context = container.mainContext
+        let spoken = MeetingFixtures.transcribed("Standup", lines: ["the budget moved"], in: context)
+        let other = MeetingFixtures.transcribed("Lunch", in: context)
+        try context.save()
+        let viewModel = AttachToMeetingViewModel(
+            files: [], importer: MeetingFileImporter(context: context, bitRate: 48_000),
+            search: MeetingsListSearch(transcriptDelay: .zero)
+        )
+        #expect(!viewModel.isSearching)
+
+        viewModel.searchText = " budget"
+        #expect(viewModel.isSearching)
+        #expect(viewModel.matchingMeetings([spoken, other]).isEmpty)
+
+        await viewModel.searchTranscripts(in: container)
+        #expect(!viewModel.isSearching)
+        #expect(viewModel.matchingMeetings([spoken, other]).map(\.title) == ["Standup"])
+    }
+
     @Test func attachingToAMeetingFinishesWithItsTitle() async throws {
         let (meeting, context) = try makeMeeting(title: "Q3 planning")
         defer { removeStoredFiles(of: meeting) }

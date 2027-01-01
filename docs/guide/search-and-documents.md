@@ -32,6 +32,7 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   `TranscriptSegmentsCache`'s limit (`MeetingListSearchScaleTests` prints `[list-search-scale]` figures in every CI run).
   The actor reads through contexts of its own, a batch at a time, and keeps the transcript text in memory only while a search
   is open; a store save drops it and asks again. Until the transcripts were read an empty list says it is still searching.
+  The picker that adds a shared file to a meeting (`AttachToMeetingViewModel`) runs the same search, without the meaning.
 - **Chat.** `MeetingChatViewModel` + `MeetingChatView` drive an agent conversation
   (`HarnessChatService`, see "Agent harness") whose source tools read transcripts,
   summaries and attachments (compiled knowledge joins the search, see "Knowledge in Ask") and search with
