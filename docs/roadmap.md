@@ -52,7 +52,6 @@ request per item, waves in order.
 | Item | What is left |
 | --- | --- |
 | **Q11 · Schemas V5–V7** | No tag shipped with them as the current schema (v1.11.0 is V4, v2.0.0 is V8): about 2,000 frozen lines. Confirm that no test device still holds one, then replace their stages with one V4 → V8 stage tested against a V4 store on disk |
-| **Q12 · Split `CLAUDE.md`** | 446 KB in one file, read whole by every agent session. Keep rules and the map at the root and move each subsystem beside its code or under `docs/`, moved rather than rewritten |
 | **Q13 · Comments** | 92 references to past work items ("H7 PR 14") say when, not why. Drop them when a file is touched |
 | **Q14 · Central screens** | `MeetingDetailView` and `MeetingsListView` hold 30–40 state and environment properties each. Move decisions into tested types, one screen per pull request |
 | **Q15 · Search at scale** | The list matches the query against every transcript on the main thread at each render. Measure with 500 long meetings first; change it only if typing stalls |
