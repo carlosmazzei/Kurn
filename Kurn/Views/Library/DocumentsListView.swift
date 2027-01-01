@@ -10,7 +10,6 @@ import KurnCore
 import SwiftUI
 
 struct DocumentsListView: View {
-    var returnsToLibrary = false
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var modelContext
@@ -106,7 +105,6 @@ struct DocumentsListView: View {
         .navigationTitle(NSLocalizedString("documents.title", comment: "Documents"))
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
-            if returnsToLibrary { LibraryDestinationExit(returnsToLibrary: true) { dismiss() } }
             if !documents.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -121,6 +119,9 @@ struct DocumentsListView: View {
                     .accessibilityHint(canCreate ? "" : NSLocalizedString("documents.needs_provider", comment: "Provider cannot create documents"))
                     .accessibilityIdentifier("documents.new")
                 }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
             }
         }
         .safeAreaInset(edge: .bottom) {

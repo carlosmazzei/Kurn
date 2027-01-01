@@ -10,7 +10,6 @@ import UniformTypeIdentifiers
 struct KnowledgeBrowserView: View {
     let meetingIDs: Set<UUID>
     let showsDone: Bool
-    let returnsToLibrary: Bool
     let onChooseSources: (() -> Void)?
     /// What the scope chip names, e.g. "This week"; empty hides the qualifier.
     var scopeLabel: String = ""
@@ -36,10 +35,9 @@ struct KnowledgeBrowserView: View {
 
     init(meetingIDs: Set<UUID>, initialEntityID: UUID? = nil, initialEvidenceSelection: KnowledgeEvidenceSelection? = nil,
          showsDone: Bool = true, scopeLabel: String = "", onChooseSources: (() -> Void)? = nil,
-         onOpenSettings: (() -> Void)? = nil, returnsToLibrary: Bool = false) {
+         onOpenSettings: (() -> Void)? = nil) {
         self.meetingIDs = meetingIDs
         self.showsDone = showsDone
-        self.returnsToLibrary = returnsToLibrary
         self.scopeLabel = scopeLabel
         self.onChooseSources = onChooseSources
         self.onOpenSettings = onOpenSettings
@@ -113,7 +111,9 @@ struct KnowledgeBrowserView: View {
                             .accessibilityIdentifier("knowledge.actions")
                         }
                         if showsDone {
-                            LibraryDestinationExit(returnsToLibrary: returnsToLibrary) { dismiss() }
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
+                            }
                         }
                     }
             }

@@ -3748,10 +3748,10 @@ directly; when on, it opens the source picker or reader. Ask opens the library
 conversation in its existing sheet (`MeetingChatView(meeting: nil)`, the
 app-owned conversation; provider/source validation, history, draft and artifact
 behaviour are unchanged, and it is offered even with semantic search off, while
-without an agent provider the chat offers the choice instead of the composer); Documents pushes
-`DocumentsListView` with its artifact detail/create flows. No chat/provider
+without an agent provider the chat offers the choice instead of the composer); Documents opens
+`DocumentsListView` as a sheet too, with its artifact detail/create flows. All three close with Done. No chat/provider
 capability is enabled by navigation. The list hosts the recording mini bar as
-before, and so do the Knowledge and Ask sheets that cover it
+before, and so do the Knowledge, Ask and Documents sheets that cover it
 (`hostsRecordingMiniBarInSheet`): there, expanding the recorder closes the
 sheet and opens the recorder once the sheet has disappeared, since the recorder
 is presented from the root and cannot present over it or during its dismissal.
@@ -5161,7 +5161,7 @@ toolbar would be the wrong control**:
   at `.medium` / `[.medium, .large]`, and every sheet has an explicit
   Cancel/Done independent of the swipe. One rule per destination type: a *place* you
   go deeper into (a meeting, a document, folder analytics) is pushed; a *task* that
-  returns you to where you were (Library, Filters, the Knowledge reader, Ask, Settings, the
+  returns you to where you were (Library, Filters, the Knowledge reader, Ask, the Documents library, Settings, the
   recorder, every picker) is a sheet. Ask is the one full-height sheet.
 - **`kurnDialog` is the app's alert component, deliberately.** The shared
   `errorAlert(_:)` modifier wraps it and the UI flows drive it through
