@@ -91,7 +91,7 @@ final class MeetingsListSearch {
         } catch {
             // Superseded by another letter, or the list went away: what is shown belongs to the next run.
             guard !Task.isCancelled, !(error is CancellationError) else { return }
-            AppLog.ui.error("meetings search failed: \(error.publicLogCode, privacy: .public); titles and notes still match")
+            AppLog.ui.atError.error("meetings search failed: \(error.publicLogCode, privacy: .public); titles and notes still match")
             if results?.query != query { results = Results(query: query) }
         }
     }
