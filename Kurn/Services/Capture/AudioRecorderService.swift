@@ -315,9 +315,15 @@ final class AudioRecorderService: NSObject {
         // same rebuild `recoverEngineIfNeeded` runs mid-recording. The file
         // stays open either way (it is written at a fixed format).
         let currentFormat = engine.inputFormat
-        if retryingStall || inputFormatDiffers(tapFormat, currentFormat) {
+        // A rebuild that failed left no tap: starting the engine without one
+        // would count time and capture nothing.
+        if retryingStall || !tapInstalled || inputFormatDiffers(tapFormat, currentFormat) {
             guard let currentFormat, rebuildTapForCurrentInput(currentFormat) else {
                 AppLog.recorder.atError.error("resume: could not rebuild the input tap for the current input format")
+                routeChangeMessage = NSLocalizedString(
+                    "recorder.engine_stalled",
+                    comment: "Recording paused because the system stopped the audio engine"
+                )
                 return
             }
             engine.reactivateSession()

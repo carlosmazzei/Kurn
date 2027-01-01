@@ -116,6 +116,59 @@ struct AudioRecorderContinuityTests {
         #expect(log.delays == [1])
     }
 
+    @Test func aTapRefusedOnResumeLeavesTheCapturePausedUntilItInstalls() async throws {
+        let harness = Harness()
+        defer { harness.cleanUp() }
+        harness.neverRestartsOnItsOwn()
+        try await harness.start()
+        harness.recorder.pause(reason: .userToggle)
+        harness.engine.setInputFormats([FakeAudioCaptureEngine.bluetoothHFP])
+        harness.engine.failNextTaps(1)
+
+        harness.recorder.resume()
+
+        #expect(harness.recorder.state == .paused)
+        #expect(!harness.engine.isTapInstalled)
+        #expect(harness.recorder.routeChangeMessage != nil)
+
+        // The route settles back on the old format: the tap is still rebuilt.
+        harness.engine.setInputFormats([FakeAudioCaptureEngine.builtInMic])
+        harness.recorder.resume()
+
+        #expect(harness.recorder.state == .recording)
+        #expect(harness.engine.isTapInstalled)
+    }
+
+    @Test func aTapRefusedWhileRecoveringIsRetriedByItself() async throws {
+        let harness = Harness()
+        defer { harness.cleanUp() }
+        let log = SleepLog()
+        harness.restartsImmediately(log)
+        try await harness.start()
+        harness.engine.stopBehindTheRecordersBack()
+        harness.engine.setInputFormats([FakeAudioCaptureEngine.bluetoothHFP])
+        harness.engine.failNextTaps(2)
+
+        harness.recorder.handleCaptureEvent(.configurationChanged)
+        #expect(harness.recorder.pauseReason == .engineRecoveryFailed)
+
+        await harness.settle { harness.recorder.state == .recording }
+
+        #expect(harness.recorder.state == .recording)
+        #expect(harness.engine.isTapInstalled)
+        #expect(harness.engine.count(.activateSession) == 2)
+        #expect(log.delays == [1, 3])
+    }
+
+    @Test func aTapRefusedAtStartFailsTheStart() async {
+        let harness = Harness()
+        defer { harness.cleanUp() }
+        harness.engine.failNextTaps(1)
+
+        await #expect(throws: AppError.self) { try await harness.start() }
+        #expect(!harness.engine.isRunning)
+    }
+
     @Test func attemptsGrowInWaitAndStopWhenTheyRunOut() async throws {
         let harness = Harness()
         defer { harness.cleanUp() }
