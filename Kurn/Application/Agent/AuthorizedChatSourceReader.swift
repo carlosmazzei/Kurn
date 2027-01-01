@@ -8,15 +8,7 @@ import SwiftData
 /// Later edits cannot expand or change that context. Deleted sources fail explicitly.
 @MainActor
 final class AuthorizedChatSourceReader: ChatSourceReader {
-    private struct Source: Codable {
-        let metadata: ChatSource
-        let parts: [ChatSourcePart]
-        let passages: [ChatSourcePassage]
-        let summary: String?
-        let attachments: [ChatSourceAttachment]
-        let attachmentText: [String: String]
-        let candidates: [SemanticSearchService.Candidate]
-    }
+    private typealias Source = ChatSourceSnapshot.Source
     private let context: ModelContext
     private let sources: [UUID: Source]
     private let retrieve: LibraryChatSourceReader.Search
@@ -29,31 +21,23 @@ final class AuthorizedChatSourceReader: ChatSourceReader {
         }
     }()
     let workload: AgentWorkload
+    let artifactSources: ChatArtifactSources
 
-    init(context: ModelContext, scope: ChatSourceScope, meetings: [Meeting], search: @escaping LibraryChatSourceReader.Search) throws {
-        self.context = context; retrieve = search
-        workload = ChatWorkloadEstimator.estimate(meetings: meetings, scope: scope)
-        var sources: [UUID: Source] = [:]
-        for meeting in meetings {
-            let parts = scope.parts(for: meeting.id)
-            let summary = parts.contains(.summary) ? meeting.latestSummary.map { SummaryService.markdownText(from: $0.sections) } : nil
-            let attachments = parts.contains(.attachments) ? meeting.sortedAttachments : []
-            let passages = parts.contains(.transcript) ? meeting.recordings.sorted { $0.recordedAt < $1.recordedAt }.flatMap { recording in
-                (recording.transcript?.segments ?? []).map {
-                    ChatSourcePassage(meetingID: meeting.id, timestamp: meeting.startOffset(of: recording) + $0.startTime,
-                        speaker: $0.speakerLabel, text: $0.text)
-                }
-            } : []
-            let source = Source(metadata: ChatSource(id: meeting.id, title: meeting.title, date: meeting.createdAt, duration: meeting.totalDuration,
-                tags: meeting.tags.map(\.name).sorted(), folder: meeting.folder?.name,
-                availability: ChatSourceAvailability(summary: summary != nil, attachments: !attachments.isEmpty)),
-                parts: ChatSourcePart.allCases.filter { parts.contains($0) }, passages: passages, summary: summary,
-                attachments: attachments.map { ChatSourceAttachment(id: $0.id, name: $0.displayName) },
-                attachmentText: Dictionary(uniqueKeysWithValues: attachments.compactMap { attachment in attachment.extractedText.map { (attachment.id.uuidString, $0) } }),
-                candidates: parts.contains(.transcript) ? meeting.semanticChunks.map(\.searchCandidate).sorted { $0.chunkID.uuidString < $1.chunkID.uuidString } : [])
-            sources[meeting.id] = source
-        }
-        self.sources = sources
+    init(context: ModelContext, snapshot: ChatSourceSnapshot, search: @escaping LibraryChatSourceReader.Search) {
+        self.context = context
+        retrieve = search
+        sources = snapshot.sources
+        workload = snapshot.workload
+        artifactSources = snapshot.artifactSources
+    }
+
+    /// Copies what `scope` allows without holding the main actor. Edits not saved yet are saved first, so the run
+    /// reads what the person sees; what changes after that is not in the snapshot.
+    static func load(context: ModelContext, scope: ChatSourceScope,
+                     search: @escaping LibraryChatSourceReader.Search) async throws -> AuthorizedChatSourceReader {
+        if context.hasChanges, let error = context.saveOrError() { throw error }
+        let snapshot = try await ChatSourceSnapshotLoader(container: context.container).load(scope: scope)
+        return AuthorizedChatSourceReader(context: context, snapshot: snapshot, search: search)
     }
 
     private func require(_ id: UUID) throws -> Source {

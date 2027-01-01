@@ -7,15 +7,15 @@ import Testing
 
 @MainActor
 struct MeetingChatWorkloadTests {
-    @Test func workloadCountsOnlyTheFrozenSourcesAndAllowedParts() throws {
+    @Test func workloadCountsOnlyTheFrozenSourcesAndAllowedParts() async throws {
         let context = ModelContext(TestModelContainer.make())
         let selected = MeetingFixtures.transcribed("Selected", lines: [String(repeating: "a", count: 16_001)], in: context)
         let excluded = MeetingFixtures.transcribed("Excluded", lines: [String(repeating: "b", count: 100_000)], in: context)
         context.insert(Summary(meeting: selected, sections: [SummarySection(title: "Notes", body: "Short")], provider: .openAI))
         try context.save()
         let reader = LibraryChatSourceReader(context: context,
-            scope: ChatSourceScope(kind: .library, parts: [.summary], partOverrides: [excluded.id: [.transcript]]))
-        let workload = try reader.workload(allowedIDs: [selected.id])
+            scope: ChatSourceScope(kind: .meetings, selectedIDs: [selected.id], parts: [.summary], partOverrides: [excluded.id: [.transcript]]))
+        let workload = try await reader.authorizedSnapshot().workload
         #expect(workload.sourceCount == 1)
         #expect(workload.readableParts == 1)
         #expect(workload.estimatedReadPages == 1)

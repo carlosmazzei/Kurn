@@ -59,7 +59,11 @@ convert to the `[mm:ss]` it must cite. Tool schemas and arguments stay JSON (ven
 formats require it); document tools use the same header/page-line text.
 Explicit `AgentToolOutput.isError` results let tools report recoverable failures
 without throwing. `SourceScopeResolver` shares transcribed-only selection with
-the document composer; `LibraryChatSourceReader` snapshots SwiftData sources and
+the document composer. Before a run starts, `AuthorizedChatSourceReader.load` copies everything it may read
+into a `ChatSourceSnapshot`: `ChatSourceSnapshotLoader`, an actor, reads the store through its own context, so a large
+library does not hold the main actor. That context sees only what was saved, so `load` saves pending edits first.
+The snapshot also gives the run's workload and the provenance (`ChatArtifactSources`) its documents record; a source
+deleted afterwards still fails its reads. `LibraryChatSourceReader`
 uses existing hybrid search, summary rendering and stored attachment text. Wiki
 reads require opt-in. `MeetingChatViewModel` runs every question through
 `HarnessChatService`; chat needs a provider with an `AgentModel`. Who answers is
@@ -477,8 +481,8 @@ calls returned anyway are dropped), so the run ends with an answer from what was
 A wrap-up without text leaves no answer; one cut off reports `.outputLimit`; it never runs
 past the cost limit.
 Chat plans from `AgentWorkload` through the harness's `AgentBudgetPlanner`, not a
-source-count-only extension in the app. `LibraryChatSourceReader` supplies only the
-frozen authorized IDs and allowed source parts to `ChatWorkloadEstimator`. UTF-8
+source-count-only extension in the app. `ChatWorkloadEstimator` counts only the
+run's `ChatSourceSnapshot`: the frozen authorized meetings and allowed source parts. UTF-8
 volume and the transcript's item limit give a conservative estimated page count.
 Initial budgets range from 10–48 turns and 20–192 tool calls. The harness may add
 eight turns/32 calls only after at least two distinct successful progress calls,

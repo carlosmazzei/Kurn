@@ -114,7 +114,7 @@ struct LibraryChatSourceReaderTests {
             candidates.map { .init(chunkID: $0.chunkID, meetingID: $0.meetingID, recordingID: $0.recordingID, text: $0.text,
                                    start: $0.start, end: $0.end, speakerLabel: $0.speakerLabel, score: 1) }
         })
-        let readers: [any ChatSourceReader] = [live, try live.authorizedSnapshot()]
+        let readers: [any ChatSourceReader] = [live, try await live.authorizedSnapshot()]
         for reader in readers {
             let hits = try await reader.search(query: "board", meetingIDs: [meeting.id], limit: 10)
             #expect(hits.first?.speaker == "Ana")
