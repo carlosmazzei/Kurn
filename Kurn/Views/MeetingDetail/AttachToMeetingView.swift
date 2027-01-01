@@ -17,6 +17,7 @@ import SwiftUI
 struct AttachToMeetingView: View {
     let onFinished: () -> Void
 
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \Meeting.createdAt, order: .reverse) private var meetings: [Meeting]
     @State private var viewModel: AttachToMeetingViewModel
     @State private var selectedMeeting: Meeting?
@@ -73,7 +74,8 @@ struct AttachToMeetingView: View {
     }
 
     private var pickerList: some View {
-        List {
+        let matching = viewModel.matchingMeetings(meetings)
+        return List {
             Section {
                 ForEach(viewModel.files, id: \.self) { file in
                     fileCard(file)
@@ -91,7 +93,11 @@ struct AttachToMeetingView: View {
                 .accessibilityIdentifier("attach.new_meeting")
             }
             Section(NSLocalizedString("attach.recent", comment: "Recent")) {
-                ForEach(viewModel.matchingMeetings(meetings)) { meeting in
+                if matching.isEmpty, viewModel.isSearching {
+                    ProgressView(NSLocalizedString("meetings.search.pending", comment: "Searching transcripts"))
+                        .frame(maxWidth: .infinity)
+                }
+                ForEach(matching) { meeting in
                     Button {
                         selectedMeeting = meeting
                     } label: {
@@ -122,6 +128,7 @@ struct AttachToMeetingView: View {
             prompt: NSLocalizedString("attach.search", comment: "Search meetings")
         )
         .disabled(viewModel.isImporting)
+        .task(id: viewModel.query) { await viewModel.searchTranscripts(in: modelContext.container) }
     }
 
     /// The incoming file as a card: `doc.text` on a grey well, filename, and

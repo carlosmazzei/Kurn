@@ -25,10 +25,13 @@ final class AttachToMeetingViewModel {
     private(set) var attachedMeetingTitle: String?
 
     @ObservationIgnored private let importer: MeetingFileImporter
+    /// The same search the meetings list runs, without its matches by meaning.
+    private let search: MeetingsListSearch
 
-    init(files: [URL], importer: MeetingFileImporter) {
+    init(files: [URL], importer: MeetingFileImporter, search: MeetingsListSearch = MeetingsListSearch()) {
         self.files = files
         self.importer = importer
+        self.search = search
     }
 
     convenience init(files: [URL], modelContext: ModelContext, bitRate: Int) {
@@ -40,12 +43,21 @@ final class AttachToMeetingViewModel {
 
     var isFinished: Bool { attachedMeetingTitle != nil }
 
-    /// The meetings matching the search, in the order given — the same match
-    /// the meetings list uses (title, notes, transcript).
+    /// What the search looks for: the text without the spaces around it.
+    var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Whether the transcripts are still being read, so an empty list is not yet "no meetings".
+    var isSearching: Bool { search.isPending(query) }
+
+    /// The meetings matching the search, in the order given (newest first). Titles and notes match at once, transcripts
+    /// once `searchTranscripts` read them.
     func matchingMeetings(_ meetings: [Meeting]) -> [Meeting] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return meetings }
-        return meetings.filter { $0.matches(search: query) }
+        search.visible(meetings, query: query, order: .dateNewest)
+    }
+
+    /// Reads the transcripts for the current search, away from the main actor.
+    func searchTranscripts(in container: ModelContainer) async {
+        await search.run(query: query, scope: [], container: container, semantic: false)
     }
 
     func attach(to meeting: Meeting) async {
