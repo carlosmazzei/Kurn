@@ -18,14 +18,6 @@ import SwiftUI
 
 extension MeetingsListView {
 
-    var usesLibraryReturnExperiment: Bool {
-        #if DEBUG
-        UITestLaunchOptions.usesLibraryReturnExperiment
-        #else
-        false
-        #endif
-    }
-
     @ToolbarContentBuilder
     var listToolbar: some ToolbarContent {
         if listSelection.isActive {

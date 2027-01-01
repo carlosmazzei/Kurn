@@ -134,6 +134,10 @@ cannot run VoiceOver, so no accessibility claim rests on these numbers alone (se
 
 ### PR 7 · Library return experiment
 
+**Settled on 2026-12-31:** Knowledge, Ask and Documents are all sheets closed with Done, the way every other sheet of
+the app closes. The named Library exit was not kept: it looked like a back button but closed a sheet. The Debug variant
+and its launch argument are removed; what follows records the comparison.
+
 The comparison starts from the shipped SwiftUI library. The current bar opens Knowledge and Ask
 as sheets with Done, and pushes Documents onto the library stack. The alternate uses a leading
 Library action on the three destination roots and presents Documents as a sheet with its own

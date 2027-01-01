@@ -47,6 +47,18 @@ enum HealthRecoveryAggregation {
         )
     }
 
+    /// Whether a recording waits for the person to recover it: the one part of
+    /// this screen the Settings rows above it announce. Warnings and past
+    /// failures stay listed long after they matter, so they never do.
+    @MainActor
+    static func hasAudioToRecover(
+        in context: ModelContext,
+        hasQuarantined: @escaping @Sendable () -> Bool = { !RecordingQuarantine.items().isEmpty }
+    ) async -> Bool {
+        if let waiting = try? context.fetchCount(recoveryNeededDescriptor()), waiting > 0 { return true }
+        return await Task.detached(priority: .utility) { hasQuarantined() }.value
+    }
+
     static func degradedItems(in transcripts: [Transcript]) -> [DegradedItem] {
         transcripts.compactMap { transcript in
             guard let report = transcript.pipelineReport, report.hasWarnings,

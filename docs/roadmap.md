@@ -40,20 +40,14 @@ From the review of 2026-12-31 (code, CI runs and release history; no device or v
 track is about keeping promises already made and removing what is no longer needed, not about new mechanisms. One pull
 request per item, waves in order.
 
-**Wave 1 · Guarantees**
-
-| Item | What is left |
-| --- | --- |
-| **Q1 · Release builds** | Read the first green `release-configuration-tests` run: that job had not compiled since at least 2026-11-22, so failures behind the compile error are unknown. Then the UI flakes the same lane shows (`BulkSelectionFlowUITests` "iOS sharing did not close" on 2026-12-27) |
-
-**Wave 2 · Security and privacy**
+**Wave 1 · Security and privacy**
 
 | Item | What is left |
 | --- | --- |
 | **Q7 · API keys after a reinstall** | "Delete All Data" now offers to delete the keys too. Keychain items can still outlive the app: decide what a reinstall does with keys it finds |
 | **Q8 · Optional FluidAudio models** | Pyannote and Parakeet v3, the defaults, are checked against pinned digests. The optional ones (Unified, Transcribe Lite, Bark, Phonon, Nemotron 3 diarization, live preview, Silero) are still checked by size only: add each to `Tools/pin_fluidaudio_models.py`, splitting its download from its load |
 
-**Wave 3 · Remove and simplify**
+**Wave 2 · Remove and simplify**
 
 | Item | What is left |
 | --- | --- |
@@ -63,12 +57,12 @@ request per item, waves in order.
 | **Q14 · Central screens** | `MeetingDetailView` and `MeetingsListView` hold 30–40 state and environment properties each. Move decisions into tested types, one screen per pull request |
 | **Q15 · Search at scale** | The list matches the query against every transcript on the main thread at each render. Measure with 500 long meetings first; change it only if typing stalls |
 
-**Wave 4 · Experience**
+**Wave 3 · Experience**
 
 | Item | What is left |
 | --- | --- |
-| **Q16 · Settings hub** | 14 destinations at the first level. Proposal: Health, Diagnostics and Usage under one Support row, Search and Tags together. Test it with the U0b walkthrough |
-| **Q17 · Navigation** | Decide PR 7's Library return experiment and remove the losing variant (`usesLibraryReturnExperiment`) |
+| **Q16 · Settings hub** | The hub went from 14 rows to 11 by reading the code, not from use. In the Q18 sessions, check that people find tags (under Search & Tags) and audio recovery (under Support) |
+| **Q17 · Navigation** | Knowledge, Ask and Documents are now all sheets with Done, decided without participants. Watch the way back in the Q18 sessions, and read a long document on an iPad: the sheet is narrower than the pushed screen was |
 | **Q18 · Focus** | No new Knowledge capability until 5–8 people have done record → transcribe → summarize → ask (PR 1 below). Fixes and measurements continue |
 
 ## Native harness — remaining work
@@ -373,7 +367,7 @@ separately. A simulator cannot run VoiceOver, so no phase below is "done" on aud
 
 | Phase | What is left |
 | --- | --- |
-| **U0b · Consistency and usability** | The findings came from reading the code, not from using the app. Still to do: a cognitive walkthrough of the common tasks scored against Nielsen's ten heuristics (maintainer and Claude independently, then reconciled), a one-week dogfood on a device, and the task baseline (taps and screens per common task, never measured; "sort by duration" went from 2 taps to 3). The app has no analytics by design, so TestFlight feedback is the only outside signal; treat every change as a hypothesis small enough to revert. To confirm on a device: three presentation models in one bottom bar (Knowledge and Ask are sheets, Documents is pushed, Library is a sheet or a sidebar); sheets with no `presentationDetents` or no Cancel/Done of their own (filter bar, tag editor and merge, folder form and picker, Knowledge meeting selection, chat source sheet; `TranscriptionSettingsView` and `MeetingChatView` get their `NavigationStack` from the host); every delete says what is lost and, where the data model allows, offers undo; every empty state offers the next action; one prominent action per screen. |
+| **U0b · Consistency and usability** | The findings came from reading the code, not from using the app. Still to do: a cognitive walkthrough of the common tasks scored against Nielsen's ten heuristics (maintainer and Claude independently, then reconciled), a one-week dogfood on a device, and the task baseline (taps and screens per common task, never measured; "sort by duration" went from 2 taps to 3). The app has no analytics by design, so TestFlight feedback is the only outside signal; treat every change as a hypothesis small enough to revert. To confirm on a device: two presentation models in one bottom bar (Knowledge, Ask and Documents are sheets, Library is a sheet or a sidebar); sheets with no `presentationDetents` or no Cancel/Done of their own (filter bar, tag editor and merge, folder form and picker, Knowledge meeting selection, chat source sheet; `TranscriptionSettingsView` and `MeetingChatView` get their `NavigationStack` from the host); every delete says what is lost and, where the data model allows, offers undo; every empty state offers the next action; one prominent action per screen. |
 | **Static policy** | New rules, each with a baseline that only shrinks: a duplicate `systemImage` literal for two catalog concepts (the glyph catalog beyond `AppRootDestination` is not one place yet), a bare `withAnimation` in `Views/` (5 today), a destructive role with no confirmation, a raw system status colour in `Views/` (none today), and a corner radius or spacing literal outside `Theme` once a screen is migrated |
 | **U1 · Structure** | **U1.6, the words pass:** short sentences and `AppError` descriptions that say how to fix the problem. **U1.8:** Remeasure Settings → Knowledge after #653. Test whether people find scope, extraction, export and reset before changing the grouping. Keep consent and reset consequences visible. Record taps for the common tasks |
 | **U2 · Contrast and display settings** | A screenshot matrix test for the six system states (Reduce Transparency, Increase Contrast, Differentiate Without Color, Button Shapes, Smart Invert, Reduce Motion) over the screens that scroll under a toolbar (list, transcript, chat), kept as `ui-review-previews`. Exit: the `.contrast` audit clean on every audited screen in both appearances (85 findings across all types on 2026-11-22; contrast on the Ask subtitle, summary at AX5 and the recorder remained) |
@@ -495,11 +489,10 @@ experiment. If a new HTML prototype helps explain the chosen behavior, [archive 
 Settle the shared spacing, radius, motion and card choices before migrating layouts.
 
 **PR 7 progress.** The [Library return experiment](design/README.md#pr-7--library-return-experiment)
-compares the current app with a native Debug variant. Both preserved the query and prior row in
+compared the app with a Debug variant. Both preserved the query and prior row in
 the iPhone and iPad simulator runs. Knowledge scope was reachable without scrolling. Export and
-deletion took one swipe, and the engine was visible after selecting Advanced. Carry the named
-exit into the participant comparison and use those observations and the device accessibility
-pass to decide PR 8.
+deletion took one swipe, and the engine was visible after selecting Advanced. The owner settled the return path on
+2026-12-31 (Q17): all three destinations are sheets with Done, and the variant is gone.
 
 | Suggested PR | Proposed change | Acceptance task |
 | --- | --- | --- |
@@ -517,8 +510,7 @@ have a dedicated Clear Search action, and an empty library still offers the firs
 Simulator tests on iPhone and iPad verified that returning from a meeting keeps the Inbox, query,
 duration sort and prior row reachable. On iPad, Library reopens the collapsed sidebar during an
 active search. At AX5, the simulator tests reached the list controls and opened the last row of a
-long list while a recording was minimized. Verify VoiceOver on physical devices. The destination
-choice remains part of the PR 7 participant comparison.
+long list while a recording was minimized. Verify VoiceOver on physical devices.
 
 **PR 9 progress.** The detail keeps the full meeting header and scrolls it with the content at
 accessibility text sizes. New Summary lives in the Summary tab,
@@ -836,7 +828,7 @@ stay on device and leave only through an explicit share.
 
 ## Suggested sequence
 
-1. **Engineering quality (Q-track), waves 1 and 2.** Before any new capability. Waves 3 and 4 follow, one pull request at
+1. **Engineering quality (Q-track), wave 1.** Before any new capability. Waves 2 and 3 follow, one pull request at
    a time, alongside the items below.
 2. **Knowledge Engine, extraction first.** Reliability and measurement only until Q18 is answered. What is left
    (above) is a second vendor over the long meetings, the passes a smaller model still loses and the `known` run that

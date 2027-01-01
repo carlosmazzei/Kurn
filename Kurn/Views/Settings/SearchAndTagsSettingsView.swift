@@ -1,15 +1,17 @@
 //
-//  SemanticSearchSettingsView.swift
+//  SearchAndTagsSettingsView.swift
 //  Kurn
 //
-//  The on-device semantic index behind meaning-based search and "ask your
+//  How meetings are found again. Tags, with the opt-in pass that asks the
+//  summary provider to suggest them from a transcript excerpt, and the
+//  on-device semantic index behind meaning-based search and "ask your
 //  meetings". Passages and their embeddings live in the SwiftData store, so
 //  rebuilding or clearing here is purely local.
 //
 
 import SwiftUI
 
-struct SemanticSearchSettingsView: View {
+struct SearchAndTagsSettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(SemanticIndexCoordinator.self) private var semanticIndex
 
@@ -22,14 +24,30 @@ struct SemanticSearchSettingsView: View {
     @State private var showingClearConfirm = false
 
     var body: some View {
+        @Bindable var settings = settings
+
         Form {
             Section {
-                Toggle(
-                    isOn: Binding(
-                        get: { settings.semanticSearchEnabled },
-                        set: { settings.semanticSearchEnabled = $0 }
+                NavigationLink {
+                    TagManagementView()
+                } label: {
+                    Label(
+                        NSLocalizedString("tag.manage", comment: "Manage Tags"),
+                        systemImage: "tag"
                     )
-                ) {
+                }
+                .accessibilityIdentifier("settings.tags.manage")
+                Toggle(
+                    NSLocalizedString("settings.auto_tagging", comment: "Auto-tagging"),
+                    isOn: $settings.autoTaggingEnabled
+                )
+            } header: {
+                Text(NSLocalizedString("tag.title", comment: "Tags"))
+            } footer: {
+                Text(NSLocalizedString("settings.auto_tagging_footer", comment: "Auto-tagging footer"))
+            }
+            Section {
+                Toggle(isOn: $settings.semanticSearchEnabled) {
                     SettingsRowLabel(
                         title: NSLocalizedString("settings.semantic_search", comment: "Semantic search toggle"),
                         detail: NSLocalizedString("settings.semantic_search_footer", comment: "Semantic search footer")
@@ -74,7 +92,7 @@ struct SemanticSearchSettingsView: View {
                 Text(NSLocalizedString("settings.semantic_search_title", comment: "Semantic search section title"))
             }
         }
-        .navigationTitle(NSLocalizedString("settings.semantic_search_title", comment: "Semantic search"))
+        .navigationTitle(NSLocalizedString("settings.search_and_tags.title", comment: "Search & tags"))
         .task { semanticChunkCount = semanticIndex.indexedChunkCount() }
         .kurnDialog(
             isPresented: $showingClearConfirm,

@@ -159,7 +159,7 @@ final class LibraryFlowUITests: FlowUITestCase {
     // MARK: - Tags
 
     func testCreateAndDeleteATag() {
-        openSettingsScreen("settings.link.tags", until: "settings.tags.manage")
+        openSettingsScreen("settings.link.searchAndTags", until: "settings.tags.manage")
 
         let manage = app.buttons["settings.tags.manage"]
         XCTAssertTrue(manage.waitForExistence(timeout: 10))
@@ -192,7 +192,7 @@ final class LibraryFlowUITests: FlowUITestCase {
     }
 
     func testAddIsDisabledForABlankTagName() {
-        openSettingsScreen("settings.link.tags", until: "settings.tags.manage")
+        openSettingsScreen("settings.link.searchAndTags", until: "settings.tags.manage")
 
         let add = app.buttons["tags.add"]
         XCTAssertTrue(tap(app.buttons["settings.tags.manage"], until: add, timeout: 10))

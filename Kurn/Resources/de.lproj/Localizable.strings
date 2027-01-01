@@ -866,6 +866,8 @@
 "settings.group.capture" = "Aufnahme";
 "settings.group.library" = "Bibliothek";
 "settings.group.system" = "System";
+"settings.support.title" = "Support";
+"settings.search_and_tags.title" = "Suche & Tags";
 "settings.pipeline_advanced" = "Erweiterte Pipeline";
 "settings.version" = "Version";
 "settings.correction_title" = "KI-Korrektur";

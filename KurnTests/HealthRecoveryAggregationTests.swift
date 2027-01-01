@@ -52,6 +52,19 @@ struct HealthRecoveryAggregationTests {
         return builder.report
     }
 
+    // MARK: - What Settings announces
+
+    @Test func onlyAudioToRecoverIsAnnounced() async throws {
+        insertRecording(captureState: .ready, transcriptionStatus: .failed)
+        try context.save()
+        #expect(await !HealthRecoveryAggregation.hasAudioToRecover(in: context, hasQuarantined: { false }))
+        #expect(await HealthRecoveryAggregation.hasAudioToRecover(in: context, hasQuarantined: { true }))
+
+        insertRecording(captureState: .recoveryNeeded)
+        try context.save()
+        #expect(await HealthRecoveryAggregation.hasAudioToRecover(in: context, hasQuarantined: { false }))
+    }
+
     // MARK: - Descriptors
 
     @Test func recoveryDescriptorSelectsOnlyRecoveryNeededNewestFirst() throws {

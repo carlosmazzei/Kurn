@@ -44,15 +44,18 @@ struct SettingsView: View {
     /// The used-space figure shown as the Storage row's value — the same
     /// number the Storage screen computes for "Audio usage".
     @State private var storageUsed = ""
+    /// Health is one level down, under Support, so its row says when a
+    /// recording is waiting to be recovered.
+    @State private var hasAudioToRecover = false
 
     var body: some View {
         Form {
             Section {
-                link(PrivacyCloudCopy.text("title"), systemImage: "lock.shield",
-                     identifier: "settings.link.privacyCloud") {
+                SettingsHubLink(PrivacyCloudCopy.text("title"), systemImage: "lock.shield",
+                                identifier: "settings.link.privacyCloud") {
                     PrivacyCloudSettingsView()
                 }
-                link(
+                SettingsHubLink(
                     NSLocalizedString("settings.providers", comment: "AI Providers"),
                     systemImage: "cpu",
                     value: providerCount > 0 ? "\(providerCount)" : nil,
@@ -63,14 +66,14 @@ struct SettingsView: View {
             }
 
             Section {
-                link(
+                SettingsHubLink(
                     NSLocalizedString("settings.recording", comment: "Recording"),
                     systemImage: "mic",
                     identifier: "settings.link.recording"
                 ) {
                     RecordingSettingsView()
                 }
-                link(
+                SettingsHubLink(
                     NSLocalizedString("settings.transcription", comment: "Transcription"),
                     systemImage: "waveform",
                     value: TranscriptionPreset.current(settings: settings)?.title
@@ -84,14 +87,14 @@ struct SettingsView: View {
             }
 
             Section {
-                link(
+                SettingsHubLink(
                     NSLocalizedString("settings.summary", comment: "Summary"),
                     systemImage: "sparkles",
                     identifier: "settings.link.summary"
                 ) {
                     SummarySettingsView()
                 }
-                link(
+                SettingsHubLink(
                     KnowledgeSettingsCopy.text("title"),
                     systemImage: "book",
                     value: settings.knowledgeEnabled
@@ -101,7 +104,7 @@ struct SettingsView: View {
                 ) {
                     KnowledgeSettingsView()
                 }
-                link(
+                SettingsHubLink(
                     NSLocalizedString("settings.read_aloud.title", comment: "Read Aloud"),
                     systemImage: "speaker.wave.2",
                     identifier: "settings.link.readAloud"
@@ -113,21 +116,14 @@ struct SettingsView: View {
             }
 
             Section {
-                link(
-                    NSLocalizedString("tag.title", comment: "Tags"),
-                    systemImage: "tag",
-                    identifier: "settings.link.tags"
-                ) {
-                    TagsSettingsView()
-                }
-                link(
-                    NSLocalizedString("settings.semantic_search_title", comment: "Search"),
+                SettingsHubLink(
+                    NSLocalizedString("settings.search_and_tags.title", comment: "Search & tags"),
                     systemImage: "magnifyingglass",
-                    identifier: "settings.link.search"
+                    identifier: "settings.link.searchAndTags"
                 ) {
-                    SemanticSearchSettingsView()
+                    SearchAndTagsSettingsView()
                 }
-                link(
+                SettingsHubLink(
                     NSLocalizedString("settings.storage", comment: "Storage"),
                     systemImage: "internaldrive",
                     value: storageUsed.isEmpty ? nil : storageUsed,
@@ -140,28 +136,15 @@ struct SettingsView: View {
             }
 
             Section {
-                link(
-                    NSLocalizedString("health.title", comment: "Health & Recovery"),
-                    systemImage: "waveform.path.ecg",
-                    identifier: "settings.link.health"
+                SettingsHubLink(
+                    NSLocalizedString("settings.support.title", comment: "Support"),
+                    systemImage: "lifepreserver",
+                    needsAttention: hasAudioToRecover,
+                    identifier: "settings.link.support"
                 ) {
-                    HealthRecoveryView()
+                    SupportSettingsView()
                 }
-                link(
-                    NSLocalizedString("settings.diagnostics", comment: "Diagnostics"),
-                    systemImage: "info.circle",
-                    identifier: "settings.link.diagnostics"
-                ) {
-                    DiagnosticsSettingsView()
-                }
-                link(
-                    NSLocalizedString("usage_insights.title", comment: "Usage"),
-                    systemImage: "chart.bar",
-                    identifier: "settings.link.usage"
-                ) {
-                    UsageInsightsView()
-                }
-                link(
+                SettingsHubLink(
                     NSLocalizedString("settings.about", comment: "About Kurn"),
                     systemImage: "heart",
                     identifier: "settings.link.about"
@@ -206,7 +189,10 @@ struct SettingsView: View {
                 Button(NSLocalizedString("common.done", comment: "Done")) { dismiss() }
             }
         }
-        .task { storageUsed = AudioFileStore.formattedSize(AudioFileStore.totalAudioBytes()) }
+        .task {
+            storageUsed = AudioFileStore.formattedSize(AudioFileStore.totalAudioBytes())
+            hasAudioToRecover = await HealthRecoveryAggregation.hasAudioToRecover(in: modelContext)
+        }
         // Key writes re-apply this themselves (`AppSettings.credentials`);
         // running it on appear also catches what no write announces, such as
         // the on-device model becoming unavailable.
@@ -218,39 +204,6 @@ struct SettingsView: View {
         let message = NSLocalizedString("settings.delete_all.message", comment: "")
         guard settings.hasStoredKeys else { return message }
         return message + "\n\n" + NSLocalizedString("settings.delete_all.keys_note", comment: "API keys are kept unless chosen")
-    }
-
-    /// One hub row: icon + title pushing a destination.
-    ///
-    /// The destination gets `downloads` injected here rather than relying on the
-    /// `.environment(downloads)` applied to the hub's `Form`. This view is the
-    /// root content of a `NavigationStack` (see `MeetingsListView`), so pushed
-    /// destinations are hosted by the stack and don't reliably inherit an
-    /// environment object installed inside the root — every other object the
-    /// screens read (`AppSettings`, the coordinators) comes from `KurnApp`, above
-    /// the stack, which is why only the three screens reading `downloads`
-    /// (Transcription, Live transcription, Storage) crashed on a missing object.
-    private func link<Destination: View>(
-        _ title: String,
-        systemImage: String,
-        value: String? = nil,
-        identifier: String,
-        @ViewBuilder destination: @escaping () -> Destination
-    ) -> some View {
-        NavigationLink {
-            destination()
-                .environment(downloads)
-        } label: {
-            HStack(spacing: Theme.Spacing.m) {
-                IconWell(systemImage: systemImage)
-                Text(title)
-                Spacer()
-                if let value {
-                    Text(value).foregroundStyle(Theme.textSecondary)
-                }
-            }
-        }
-        .accessibilityIdentifier(identifier)
     }
 }
 
