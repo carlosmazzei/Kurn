@@ -389,7 +389,7 @@ struct MeetingsListView: View {
         .task(id: searchQuery) { await runSemanticSearch() }
         .task(id: savedSmartFolderName) {
             guard savedSmartFolderName != nil else { return }
-            do { try await Task.sleep(for: .seconds(4)) } catch { return }
+            do { try await Task.sleep(for: savedSmartFolderDuration) } catch { return }
             savedSmartFolderName = nil
         }
         .meetingDeleteDialog(
