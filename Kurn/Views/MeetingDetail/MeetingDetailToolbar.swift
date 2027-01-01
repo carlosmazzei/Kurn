@@ -40,17 +40,17 @@ extension MeetingDetailView {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Section {
-                    Button { showingEdit = true } label: {
+                    Button { presentedSheet = .edit } label: {
                         Label(NSLocalizedString("common.edit", comment: "Edit"), systemImage: "pencil")
                     }
-                    Button { shareScope = .meeting } label: {
+                    Button { presentedSheet = .share(.meeting) } label: {
                         Label(NSLocalizedString("detail.share", comment: "Share"), systemImage: "square.and.arrow.up")
                     }
                     .accessibilityIdentifier("detail.share")
-                    Button { showingTagPicker = true } label: {
+                    Button { presentedSheet = .tags } label: {
                         Label(NSLocalizedString("tag.title", comment: "Tags"), systemImage: "tag")
                     }
-                    Button { showingFolderPicker = true } label: {
+                    Button { presentedSheet = .folder } label: {
                         Label(NSLocalizedString("folder.move_to", comment: "Move to folder"), systemImage: "folder")
                     }
                 }
@@ -73,7 +73,7 @@ extension MeetingDetailView {
                     }
                     if settings.autoTaggingEnabled {
                         Button { suggestTags() } label: {
-                            if isAutoTagging {
+                            if tagging.isRunning {
                                 Label {
                                     Text(NSLocalizedString("tag.auto_suggest", comment: "Suggest tags"))
                                 } icon: {
@@ -83,9 +83,9 @@ extension MeetingDetailView {
                                 Label(NSLocalizedString("tag.auto_suggest", comment: "Suggest tags"), systemImage: "wand.and.stars")
                             }
                         }
-                        .disabled(isAutoTagging)
+                        .disabled(tagging.isRunning)
                     }
-                    if sortedRecordings.contains(where: { $0.transcript?.segments.isEmpty == false }) {
+                    if timeline.hasTranscript {
                         Button { pendingRetranscribeAll = true } label: {
                             Label(NSLocalizedString("detail.retranscribe_all", comment: "Re-transcribe all"),
                                   systemImage: "text.alignleft")

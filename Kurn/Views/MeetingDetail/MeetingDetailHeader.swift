@@ -14,7 +14,7 @@ import SwiftUI
 extension MeetingDetailView {
     var detailHeader: some View {
         VStack(spacing: 0) {
-            MeetingDetailHeader(meeting: meeting, expanded: true, duration: totalDuration)
+            MeetingDetailHeader(meeting: meeting, expanded: true, duration: timeline.duration)
             sectionPicker.padding(.horizontal, Theme.Spacing.screen).padding(.bottom, Theme.Spacing.m)
         }
     }

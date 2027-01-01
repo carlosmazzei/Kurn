@@ -113,7 +113,9 @@ toolbar would be the wrong control**:
   every mode opens the conversation as a full-height sheet, and the library's
   Ask uses the same sheet with `meeting: nil`. The detail opens on Summary when
   one exists, else Transcript, else Audio, and remembers the last mode per
-  meeting for the process lifetime (`MeetingDetailTabMemory`).
+  meeting for the process lifetime (`MeetingDetailTabMemory`). The view only draws: times and photos come from
+  `MeetingTimeline`, what an empty Transcript tab says from `MeetingTranscriptState`, and the sheets a person opens are one
+  `MeetingDetailSheet?` rather than a flag each, so add a case there, not a new `@State`.
 - Do not reintroduce `.background(.bar)`, hand-drawn `Divider` bar tops, or
   `.toolbar(.hidden, for: .navigationBar)` on a main screen. The lock screen
   used to be the one exception; it no longer needs to be, because it is not in

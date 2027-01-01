@@ -6,6 +6,13 @@ enum MeetingDetailMode: String, Hashable, CaseIterable {
 
     static func visible(knowledgeEnabled: Bool) -> [Self] { allCases.filter { knowledgeEnabled || $0 != .knowledge } }
 
+    /// The section a meeting opens on: the one it was left on while still offered, else the most finished content it has.
+    static func initial(remembered: Self?, knowledgeEnabled: Bool, hasSummary: Bool, hasTranscript: Bool) -> Self {
+        if let remembered, visible(knowledgeEnabled: knowledgeEnabled).contains(remembered) { return remembered }
+        if hasSummary { return .summary }
+        return hasTranscript ? .transcript : .recordings
+    }
+
     var systemImage: String {
         switch self {
         case .recordings: "waveform"

@@ -17,7 +17,7 @@ import UniformTypeIdentifiers
 struct MeetingDetailView: View {
     @Bindable var meeting: Meeting
     /// Scoped to this meeting so the recordings list refreshes on every
-    /// context save — see `sortedRecordings` in `MeetingDetailActions.swift`
+    /// context save — see `MeetingTimeline`
     /// for why `meeting.recordings` itself isn't used.
     @Query var queriedRecordings: [Recording]
 
@@ -50,12 +50,12 @@ struct MeetingDetailView: View {
 
     typealias Tab = MeetingDetailMode
 
-    @State var player = AudioPlayerService()
+    @State var playback = MeetingPlaybackViewModel()
     /// Optional passthroughs, so a preview or test host without the
     /// environment objects renders instead of trapping.
     var transcription: TranscriptionCoordinator? { sharedTranscription }
     var summaries: SummaryViewModel? { sharedSummaries }
-    /// This screen's own action failures (playback, delete, rename). Kept
+    /// This screen's own action failures (delete, rename). Kept
     /// here rather than written into a shared coordinator's `error`, which
     /// would surface on whichever screen happens to observe it next. Not
     /// `private` — the `MeetingDetail*` extensions set it.
@@ -89,36 +89,21 @@ struct MeetingDetailView: View {
     /// a compile so the Knowledge tab's fact list re-reads the store.
     @State var knowledgeRefresh = 0
 
-    /// Drives the full-screen photo viewer from the Recordings tab's photo
-    /// strip — shown there independently of the Transcript tab's inline
-    /// markers, which need transcript segments to anchor to and so stay
-    /// empty until transcription finishes. Not `private` —
-    /// `MeetingDetailPhotos.swift` needs it.
-    @State var presentedPhoto: MeetingPhoto?
     /// The Documents section's state. Not `private` —
     /// `MeetingDetailAttachments.swift` and the toolbar need it.
     @State var attachments = MeetingAttachmentsViewModel()
     /// "Import audio" state (the Audio tab and the overflow menu).
     @State var audioImport = MeetingAudioImportViewModel()
-    /// Not `private` — `MeetingDetailToolbar.swift` needs it.
-    @State var showingEdit = false
-    /// Opened from a transcription failure the large-transfer policy caused,
-    /// so the cellular / Low Data Mode switches are one tap from the error.
-    /// Also the Transcript tab's "Transcription settings" link, so it is not
-    /// `private` (`MeetingDetailTranscript.swift` sets it).
-    @State var showingNetworkSettings = false
-    @State var showingTemplatePicker = false
+    /// The sheet the person opened. Not `private` — the `MeetingDetail*` extensions set it.
+    @State var presentedSheet: MeetingDetailSheet?
+    /// The files an export just wrote, for the system share sheet.
     @State var shareItem: ShareItem?
-    @State var shareScope: MeetingShareSelection.Scope?
     /// Which of `meeting.summaries` is currently shown in the Summary tab.
     /// Falls back to the newest summary when nil or no longer present.
     @State var selectedSummaryID: UUID?
     /// Set when the user picks "Delete" on a summary chip; drives the
     /// confirmation dialog.
     @State var pendingDeleteSummary: Summary?
-    /// Set when the user picks "Translate" on a summary chip; drives the
-    /// target-language picker sheet.
-    @State var pendingTranslateSummary: Summary?
     /// Set when the user taps redo on a transcribed recording; drives the
     /// per-segment re-transcription confirmation dialog.
     @State var pendingRetranscribe: Recording?
@@ -136,23 +121,9 @@ struct MeetingDetailView: View {
     /// Set when the user picks "Re-transcribe all" from the menu. Not
     /// `private` — `MeetingDetailToolbar.swift` needs it.
     @State var pendingRetranscribeAll = false
-    /// Set when auto-tagging is running.
-    @State var isAutoTagging = false
-    /// Auto-tagging suggestions awaiting confirmation.
-    @State var autoTagSuggestion: AutoTaggingService.Suggestion?
-    /// Auto-tagging failure surfaced to the user.
-    @State var autoTagError: AppError?
-    /// The Ask sheet (`MeetingAskSheet`) — Ask is a sheet on every tab, not a
-    /// tab of its own.
-    @State private var showingAsk = false
+    @State var tagging = MeetingAutoTaggingViewModel()
     /// Drives the delete-meeting confirmation from the overflow menu.
     @State var pendingDeleteMeeting = false
-    /// The tag and folder pickers from the overflow menu.
-    @State var showingTagPicker = false
-    @State var showingFolderPicker = false
-    /// The "Compare side by side" summary sheet.
-    @State private var showingCompare = false
-
     private let showSavedCapture: Bool
 
     init(meeting: Meeting, showSavedCapture: Bool = false) {
@@ -192,27 +163,10 @@ struct MeetingDetailView: View {
                  || ReadAloudController.shared.error(for: item.id) != nil {
                 ReadAloudBar(item: item)
             } else {
-                AskBar { showingAsk = true }
+                AskBar { presentedSheet = .ask }
             }
         }
-        .sheet(isPresented: $showingAsk) {
-            MeetingAskSheet(meeting: meeting) { time in
-                jumpToTime(time)
-            }
-        }
-        .sheet(isPresented: $showingTagPicker) {
-            TagPickerView(meeting: meeting)
-        }
-        .sheet(isPresented: $showingFolderPicker) {
-            FolderPickerView(meeting: meeting)
-        }
-        .sheet(isPresented: $showingCompare) {
-            SummaryCompareView(
-                summaries: meeting.summaries.sorted { $0.createdAt > $1.createdAt },
-                currentID: selectedSummary?.id,
-                meeting: meeting
-            )
-        }
+        .sheet(item: $presentedSheet, content: sheetContent)
         .onAppear(perform: applyInitialTab)
         .onChange(of: tab) { _, newTab in
             tabMemory?.set(newTab, for: meeting.id)
@@ -245,16 +199,10 @@ struct MeetingDetailView: View {
     /// budget.
     private func detailOverlays(_ content: some View) -> some View {
         content
-            .onDisappear { player.stop(); meetingKnowledge.invalidate() }
-            .readAloudCoordination(player: player, meetingID: meeting.id, isRecording: recordingSession.isActive)
+            .onDisappear { playback.player.stop(); meetingKnowledge.invalidate() }
+            .readAloudCoordination(player: playback.player, meetingID: meeting.id, isRecording: recordingSession.isActive)
             .errorAlert(Binding(get: { enhancement.error }, set: { enhancement.error = $0 }))
-            .sheet(isPresented: $showingEdit) {
-                NavigationStack { MeetingFormView(meeting: meeting) }
-            }
             .sheet(item: $shareItem) { item in ActivityView(items: item.urls) }
-            .sheet(item: $presentedPhoto) { photo in
-                PhotoViewerView(photo: photo, onDelete: { deletePhoto(photo) })
-            }
             .fileImporter(
                 isPresented: $attachments.isShowingImporter,
                 allowedContentTypes: [.pdf],
@@ -269,50 +217,17 @@ struct MeetingDetailView: View {
             )
             .errorAlert($attachments.error)
             .errorAlert($audioImport.error)
-            .sheet(item: $shareScope) { scope in
-                MeetingShareSelectionView(meeting: meeting, preselectedSummary: selectedSummary, scope: scope) { urls in
-                    shareItem = ShareItem(urls: urls)
-                }
-            }
-            .sheet(isPresented: $showingTemplatePicker) {
-                SummaryTemplatePicker(
-                    templates: settings.summaryTemplates,
-                    selectedID: settings.lastSummaryTemplateID
-                ) { template in
-                    runSummary(with: template)
-                }
-            }
-            .sheet(item: $pendingTranslateSummary) { summary in
-                SummaryTranslateLanguagePicker(
-                    suggestedLanguage: meeting.transcribedLanguage ?? meeting.language
-                ) { language in
-                    runTranslateSummary(summary, to: language)
-                }
-            }
-            .errorAlert(transcriptionErrorBinding, onOpenNetworkSettings: { showingNetworkSettings = true })
-            .sheet(isPresented: $showingNetworkSettings) {
-                NavigationStack {
-                    TranscriptionSettingsView()
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button(NSLocalizedString("common.done", comment: "Done")) {
-                                    showingNetworkSettings = false
-                                }
-                            }
-                        }
-                }
-            }
-            .errorAlert($autoTagError)
+            .errorAlert(transcriptionErrorBinding, onOpenNetworkSettings: { presentedSheet = .transcriptionSettings })
+            .errorAlert($tagging.error)
+            .errorAlert($playback.error)
             .errorAlert($actionError)
             .errorAlert(Binding(get: { summaries?.error }, set: { summaries?.error = $0 }))
             .errorAlert(Binding(get: { transcription?.error }, set: { transcription?.error = $0 }))
-            .sheet(item: $autoTagSuggestion) { suggestion in
+            .sheet(item: $tagging.suggestion) { suggestion in
                 AutoTagConfirmView(
                     meeting: meeting,
                     suggestion: suggestion,
-                    onApply: { selectedSuggestion in
-                        applyAutoTagSuggestion(selectedSuggestion)
-                    }
+                    onApply: { tagging.apply($0, to: meeting, context: modelContext) }
                 )
             }
             .sheet(item: crossMeetingMatchBinding, content: crossMeetingMatchSheetContent)
@@ -326,7 +241,7 @@ struct MeetingDetailView: View {
             )
             .recordingDeleteDialog(
                 pending: $pendingDeleteRecording,
-                recordings: sortedRecordings,
+                recordings: timeline.recordings,
                 onConfirm: deleteRecording,
                 onCancel: { deleteFocus = .recording($0.id) }
             )
@@ -338,22 +253,15 @@ struct MeetingDetailView: View {
             .detailRetranscribeAllDialog(isPresented: $pendingRetranscribeAll, onConfirm: retranscribeAll)
     }
 
-    /// First-open tab choice: the remembered one when this meeting was
-    /// visited before (and it's still visible), else summary → transcript →
-    /// recordings by available content.
     private func applyInitialTab() {
         guard !tabInitialized else { return }
         tabInitialized = true
-        let visible = Tab.visible(knowledgeEnabled: settings.knowledgeEnabled)
-        if let remembered = tabMemory?.tab(for: meeting.id), visible.contains(remembered) {
-            tab = remembered
-        } else if meeting.latestSummary != nil {
-            tab = .summary
-        } else if hasAnyTranscript {
-            tab = .transcript
-        } else {
-            tab = .recordings
-        }
+        tab = Tab.initial(
+            remembered: tabMemory?.tab(for: meeting.id),
+            knowledgeEnabled: settings.knowledgeEnabled,
+            hasSummary: meeting.latestSummary != nil,
+            hasTranscript: timeline.hasTranscript
+        )
     }
 
     // MARK: - Tab content
@@ -383,18 +291,18 @@ struct MeetingDetailView: View {
                     summaryDraft: summaries?.summaryDraft ?? "",
                     summaryRequestStartedAt: summaries?.summaryRequestStartedAt,
                     selectedSummaryID: selectedSummaryID,
-                    hasAnyTranscript: hasAnyTranscript,
+                    hasAnyTranscript: timeline.hasTranscript,
                     onGenerate: { generateSummary() },
                     onGoToAudio: { tab = .recordings },
                     onCancel: { cancelSummary() },
                     onSelectSummary: { selectedSummaryID = $0.id },
                     onDeleteSummary: { pendingDeleteSummary = $0 },
-                    onTranslateSummary: { pendingTranslateSummary = $0 },
+                    onTranslateSummary: { presentedSheet = .translate($0) },
                     onCancelTranslateSummary: { cancelTranslateSummary() },
-                    onCompare: { showingCompare = true },
-                    onShare: { shareScope = .summary },
+                    onCompare: { presentedSheet = .compareSummaries },
+                    onShare: { presentedSheet = .share(.summary) },
                     onCopySummary: { MeetingPasteboard.copy(SummaryService.markdownText(from: $0.sections)) },
-                    onShowPhoto: allPhotos.isEmpty ? nil : { showPhoto(atMeetingRelativeTime: $0) }
+                    onShowPhoto: timeline.photos.isEmpty ? nil : { showPhoto(atMeetingRelativeTime: $0) }
                 )
                 .padding(.horizontal, Theme.Spacing.screen).padding(.top, Theme.Spacing.l).padding(.bottom, Theme.Spacing.xxl)
             }
@@ -404,7 +312,7 @@ struct MeetingDetailView: View {
         case .knowledge:
             if settings.knowledgeEnabled {
                 MeetingKnowledgeView(meeting: meeting, state: meetingKnowledge.presentation(for: meeting.id),
-                    hasTranscript: hasAnyTranscript, header: { scrollableDetailHeader }, onRefresh: {
+                    hasTranscript: timeline.hasTranscript, header: { scrollableDetailHeader }, onRefresh: {
                         meetingKnowledge.invalidate()
                         knowledgeRefresh += 1
                     }, onSeek: seekEvidence)
@@ -412,17 +320,11 @@ struct MeetingDetailView: View {
         }
     }
 
-    /// Tap on a `[m:ss]` cited in a chat answer: find the recording
-    /// whose span contains that absolute meeting time and seek into it.
+    /// Tap on a `[m:ss]` cited in a chat answer: play the recording it falls in from there.
     func jumpToTime(_ absolute: TimeInterval) {
-        for recording in sortedRecordings {
-            let offset = startOffset(of: recording)
-            if absolute >= offset && absolute <= offset + recording.duration {
-                tab = .transcript
-                seek(recording, to: max(0, absolute - offset))
-                return
-            }
-        }
+        guard let position = timeline.position(at: absolute) else { return }
+        tab = .transcript
+        seek(position.recording, to: position.time)
     }
 
     // MARK: - Audio tab (grouped list on the app background)
@@ -443,12 +345,13 @@ struct MeetingDetailView: View {
             Text(NSLocalizedString("detail.recordings", comment: "Recordings")).cardSectionHeader()
             // Recordings and the "add" row form one card group; each row draws
             // its own surface so a swiped card moves whole.
-            let rowCount = sortedRecordings.count + 2
-            ForEach(Array(sortedRecordings.enumerated()), id: \.element.id) { index, recording in
+            let recordings = timeline.recordings
+            let rowCount = recordings.count + 2
+            ForEach(Array(recordings.enumerated()), id: \.element.id) { index, recording in
                 RecordingSegmentRow(
                     recording: recording,
                     index: index,
-                    player: player,
+                    player: playback.player,
                     transcription: transcription,
                     enhancement: enhancement,
                     pendingRetranscribe: $pendingRetranscribe,
@@ -526,18 +429,18 @@ struct MeetingDetailView: View {
 }
 
 private extension MeetingDetailView {
-    /// The recording currently loaded into `player`, if any — drives the
+    /// The recording currently loaded into the player, if any — drives the
     /// grouped player card under the Recordings section.
     var loadedRecording: Recording? {
-        guard let fileName = player.loadedFileName else { return nil }
-        return sortedRecordings.first { $0.fileName == fileName }
+        guard let fileName = playback.player.loadedFileName else { return nil }
+        return timeline.recordings.first { $0.fileName == fileName }
     }
 
     /// Elapsed/remaining, the scrub slider and the transport row for the
-    /// recording being played — playback logic stays in `player`.
+    /// recording being played — playback logic stays in `MeetingPlaybackViewModel`.
     func playerCard(_ recording: Recording) -> some View {
         MeetingPlayerCard(
-            player: player,
+            player: playback.player,
             recordingDuration: recording.duration,
             enhancementProgress: enhancement.progress(for: recording),
             onTogglePlay: { togglePlay(recording) },

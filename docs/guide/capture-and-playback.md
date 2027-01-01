@@ -148,7 +148,9 @@ suspension on a physical device (lock, background, a call, another app taking th
 ## Playback
 
 `AudioPlayerService` (`@MainActor @Observable`, one per `MeetingDetailView`)
-wraps a single `AVAudioPlayer`, and owns two things beyond it.
+wraps a single `AVAudioPlayer`, and owns two things beyond it. The screen reaches it
+through `MeetingPlaybackViewModel`, which decides what to open (the original or the
+enhanced copy, never a file being rendered) and holds the error.
 
 `Services/Playback/NowPlayingController.swift` publishes to
 `MPNowPlayingInfoCenter` and accepts `MPRemoteCommandCenter` commands
