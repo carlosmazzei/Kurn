@@ -16,25 +16,21 @@
 import SwiftUI
 
 extension MeetingDetailView {
-    /// All photos captured across every recording, oldest first — shown as
-    /// soon as a recording is saved, not gated on transcription completing.
-    var allPhotos: [MeetingPhoto] {
-        sortedRecordings.flatMap(\.photos).sorted { $0.createdAt < $1.createdAt }
-    }
-
     @ViewBuilder
     var photosSection: some View {
-        if !allPhotos.isEmpty {
+        let timeline = self.timeline
+        let photos = timeline.photos
+        if !photos.isEmpty {
             Text(NSLocalizedString("detail.photos", comment: "Photos")).cardSectionHeader(topPadding: Theme.Spacing.l)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: Theme.Spacing.l) {
-                    ForEach(allPhotos) { photo in
+                    ForEach(photos) { photo in
                         Button {
-                            presentedPhoto = photo
+                            presentedSheet = .photo(photo)
                         } label: {
                             VStack(spacing: Theme.Spacing.xs) {
                                 PhotoThumbnail(photo: photo, size: 84)
-                                Text(meetingRelativeTime(of: photo).clockDisplay)
+                                Text(timeline.meetingTime(of: photo).clockDisplay)
                                     .font(Theme.caption)
                                     .foregroundStyle(Theme.textSecondary)
                                     .monospacedDigit()
@@ -49,38 +45,8 @@ extension MeetingDetailView {
         }
     }
 
-    /// A photo's timestamp on the meeting's own timeline — its
-    /// recording-relative `capturedAt` plus that recording's `startOffset`
-    /// — so the strip reads the same "time since the meeting began" as every
-    /// other timestamp in the UI (transcript citations, the Summary photo
-    /// reference chips), not the time within whichever segment it happened
-    /// to be taken in.
-    private func meetingRelativeTime(of photo: MeetingPhoto) -> TimeInterval {
-        guard let recording = sortedRecordings.first(where: { $0.photos.contains(where: { $0.id == photo.id }) }) else {
-            return photo.capturedAt
-        }
-        return photo.capturedAt + meeting.startOffset(of: recording)
-    }
-
-    /// Resolves a Summary photo-reference chip's meeting-relative timestamp
-    /// (see `SummarySection.photoTimestamps`) to the nearest actual photo and
-    /// presents it — the inverse of the meeting-relative-offset math
-    /// `startOffset(of:)` already does for `jumpToTime`'s transcript
-    /// citations. Nearest rather than exact: the model copies the photo
-    /// line's own "[mm:ss]" stamp verbatim, but that stamp is itself only
-    /// display precision (seconds, rounded), so an exact-equality match
-    /// would be fragile for no benefit.
+    /// A photo reference in the summary, by its time in the meeting (`SummarySection.photoTimestamps`).
     func showPhoto(atMeetingRelativeTime time: TimeInterval) {
-        var best: (photo: MeetingPhoto, distance: TimeInterval)?
-        for recording in sortedRecordings {
-            let offset = meeting.startOffset(of: recording)
-            for photo in recording.photos {
-                let distance = abs((photo.capturedAt + offset) - time)
-                if best == nil || distance < best!.distance {
-                    best = (photo, distance)
-                }
-            }
-        }
-        presentedPhoto = best?.photo
+        if let photo = timeline.photo(nearest: time) { presentedSheet = .photo(photo) }
     }
 }

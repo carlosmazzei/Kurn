@@ -18,25 +18,7 @@ extension MeetingDetailView {
     // sheet does), so a segment just added wouldn't show up until the meeting
     // was refetched. `queriedRecordings` is a `@Query` instead, which re-runs
     // against the store on every context save.
-    var sortedRecordings: [Recording] {
-        queriedRecordings
-    }
-
-    var totalDuration: TimeInterval {
-        sortedRecordings.reduce(0) { $0 + $1.duration }
-    }
-
-    var hasAnyTranscript: Bool {
-        sortedRecordings.contains { $0.transcript?.segments.isEmpty == false }
-    }
-
-    /// Mirrors `Meeting.startOffset(of:)`, sourced from `sortedRecordings`
-    /// (the live `@Query`) instead of `meeting.recordings`.
-    func startOffset(of recording: Recording) -> TimeInterval {
-        sortedRecordings
-            .prefix { $0.id != recording.id }
-            .reduce(0) { $0 + $1.duration }
-    }
+    var timeline: MeetingTimeline { MeetingTimeline(recordings: queriedRecordings) }
 
     /// The summary currently shown in the Summary tab — used both for
     /// rendering and for export, so the two can never disagree.
@@ -50,98 +32,28 @@ extension MeetingDetailView {
     }
 
     func togglePlay(_ recording: Recording) {
-        guard recording.isReadyForConsumption else { return }
-        // Offline neural rendering is intentionally exclusive with starting a
-        // fresh player for the same file. The shared coordinator keeps this
-        // guard true even after leaving and reopening the detail screen.
-        guard !enhancement.isEnhancing(recording) else { return }
-        if player.loadedFileName == recording.fileName {
-            player.togglePlayPause()
-            return
-        }
-        Task {
-            do {
-                try await player.load(
-                    fileName: recording.fileName,
-                    title: meeting.title,
-                    subtitle: recording.recordedAt.formatted(date: .abbreviated, time: .shortened),
-                    enhanced: shouldUseEnhanced(recording)
-                )
-                player.play()
-            } catch let error as AppError {
-                actionError = error
-            } catch {
-                actionError = .audioError(error.localizedDescription)
-            }
-        }
+        playback.toggle(recording, title: meeting.title, enhancement: enhancement, settings: settings)
     }
 
-    /// Play the enhanced copy only when the user has asked for it *and* a copy
-    /// rendered by the current tuning is actually on disk. Falling back to the
-    /// original silently is the right failure: the recording still plays.
-    func shouldUseEnhanced(_ recording: Recording) -> Bool {
-        settings.playbackEnhancementEnabled && enhancement.hasEnhancedAudio(recording)
-    }
-
-    /// Flip the enhanced/original variant for the recording being played,
-    /// rendering the copy first if this is the first time.
-    ///
-    /// The preference is written too, so the choice sticks for the next recording
-    /// instead of having to be made again for each one.
     func toggleEnhancement(_ recording: Recording) {
-        guard recording.isReadyForConsumption else { return }
-        let wantEnhanced = !player.isPlayingEnhanced
-        settings.playbackEnhancementEnabled = wantEnhanced
-
-        guard wantEnhanced else {
-            applyEnhancement(false)
-            return
-        }
-        enhancement.ensureEnhancedAudio(for: recording) {
-            applyEnhancement(true)
-        }
-    }
-
-    private func applyEnhancement(_ enhanced: Bool) {
-        Task {
-            do {
-                try await player.reload(enhanced: enhanced)
-            } catch let error as AppError {
-                actionError = error
-            } catch {
-                actionError = .audioError(error.localizedDescription)
-            }
-        }
+        playback.toggleEnhancement(of: recording, enhancement: enhancement, settings: settings)
     }
 
     /// A knowledge fact's `[m:ss]` chip: the evidence timestamp is
     /// recording-relative, so add the recording's meeting offset and reuse
     /// the transcript seek path.
     func seekEvidence(_ recordingID: UUID, _ time: TimeInterval) {
-        guard let recording = sortedRecordings.first(where: { $0.id == recordingID }) else { return }
-        jumpToTime(startOffset(of: recording) + time)
+        guard let absolute = timeline.meetingTime(inRecording: recordingID, at: time) else { return }
+        jumpToTime(absolute)
     }
 
     func seek(_ recording: Recording, to time: TimeInterval) {
-        guard !enhancement.isEnhancing(recording) else { return }
-        Task {
-            do {
-                if player.loadedFileName != recording.fileName {
-                    try await player.load(
-                        fileName: recording.fileName,
-                        title: meeting.title,
-                        subtitle: recording.recordedAt.formatted(date: .abbreviated, time: .shortened),
-                        enhanced: shouldUseEnhanced(recording)
-                    )
-                }
-                player.seek(to: time)
-                player.play()
-            } catch let error as AppError {
-                actionError = error
-            } catch {
-                actionError = .audioError(error.localizedDescription)
-            }
-        }
+        playback.play(recording, from: time, title: meeting.title, enhancement: enhancement, settings: settings)
+    }
+
+    func suggestTags() {
+        let provider = settings.aiProvider
+        tagging.suggest(for: meeting, context: modelContext, provider: provider, model: settings.summaryModel(for: provider))
     }
 
     func startTranscription(_ recording: Recording) {
@@ -212,7 +124,7 @@ extension MeetingDetailView {
 
     /// A transcript and a usable summary provider, for the AI title action.
     var canGenerateTitle: Bool {
-        hasAnyTranscript && settings.aiProvider.isUsable
+        timeline.hasTranscript && settings.aiProvider.isUsable
     }
 
     var isGeneratingTitle: Bool {
@@ -228,7 +140,7 @@ extension MeetingDetailView {
     }
 
     func generateSummary() {
-        showingTemplatePicker = true
+        presentedSheet = .summaryTemplate
     }
 
     func runSummary(with template: SummaryTemplate) {
@@ -279,10 +191,8 @@ extension MeetingDetailView {
 
     func deleteRecording(_ recording: Recording) {
         let id = recording.id
-        let recordings = sortedRecordings
-        let index = recordings.firstIndex { $0.id == id }
-        let next = index.flatMap { recordings.dropFirst($0 + 1).first ?? recordings.prefix($0).last }
-        if player.loadedFileName == recording.fileName { player.stop() }
+        let next = timeline.recordings.neighbour { $0.id == id }
+        if playback.player.loadedFileName == recording.fileName { playback.player.stop() }
         enhancement.cancel(recording)
         do throws(AppError) {
             try MeetingLibrary(context: modelContext).deleteRecording(recording)
@@ -294,7 +204,7 @@ extension MeetingDetailView {
     }
 
     func deletePhoto(_ photo: MeetingPhoto) {
-        if presentedPhoto?.id == photo.id { presentedPhoto = nil }
+        if case .photo(let shown) = presentedSheet, shown.id == photo.id { presentedSheet = nil }
         do throws(AppError) {
             try MeetingLibrary(context: modelContext).deletePhoto(photo)
         } catch {

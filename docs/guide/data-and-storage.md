@@ -67,9 +67,8 @@ root:
   `AutoTaggingService` (`Services/Generation/AutoTaggingService.swift`) can suggest
   existing/new tags from a transcript excerpt through the configured summary
   LLM provider; it's off by default and gated in Settings. Suggestions are
-  reviewed in `AutoTagConfirmView` before `MeetingDetailAutoTagging` (a
-  `MeetingDetailView` extension) applies them — attaching existing tags by id
-  and creating new `Tag` rows for suggested names.
+  reviewed in `AutoTagConfirmView` before `MeetingAutoTaggingViewModel`
+  applies them — attaching existing tags by id and creating new `Tag` rows for suggested names.
 - `MeetingFilter` (`Models/MeetingFilter.swift`) — a `Codable` value type (not a
   `@Model`) ANDing date range, tags, status, summary presence, and duration.
   Used as live UI filter state and as a `SmartFolder`'s persisted predicate.

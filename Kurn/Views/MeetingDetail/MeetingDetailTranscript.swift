@@ -15,12 +15,13 @@ import SwiftUI
 extension MeetingDetailView {
     @ViewBuilder
     var transcriptTab: some View {
-        let transcribed = sortedRecordings.filter { $0.transcript?.segments.isEmpty == false }
+        let timeline = self.timeline
+        let state = MeetingTranscriptState(recordings: timeline.recordings) { transcription?.isTranscribing($0) == true }
         VStack(alignment: .leading, spacing: Theme.Spacing.m) {
             if FluidAudioModelPresentation.downloadSection(for: downloads.downloadOutcomeModel) == .diarization {
-                ModelDownloadFeedback(downloads: downloads) { showingNetworkSettings = true }
+                ModelDownloadFeedback(downloads: downloads) { presentedSheet = .transcriptionSettings }
             }
-            ForEach(sortedRecordings, id: \.id) { recording in
+            ForEach(timeline.recordings, id: \.id) { recording in
                 if recording.transcript?.isSegmentsDataCorrupted == true {
                     transcriptCorruptedBanner
                 }
@@ -30,19 +31,19 @@ extension MeetingDetailView {
                 pipelineWarningsBanner(for: recording)
                 liveTranscriptBanner(for: recording)
             }
-            if transcribed.isEmpty {
-                transcriptEmptyPlaceholder
-            } else {
+            if case .ready(let transcribed) = state {
                 transcriptActions
                 TranscriptTab(
                     meeting: meeting,
                     recordings: transcribed,
-                    player: player,
-                    offsetFor: { startOffset(of: $0) },
+                    player: playback.player,
+                    offsetFor: { timeline.startOffset(of: $0) },
                     onSeek: { rec, time in seek(rec, to: time) },
                     onRenameCommit: { if let failure = modelContext.saveOrError() { actionError = failure } },
                     onDeletePhoto: { deletePhoto($0) }
                 )
+            } else {
+                transcriptPlaceholder(for: state)
             }
         }
     }
@@ -50,7 +51,7 @@ extension MeetingDetailView {
     /// Only while a recording is loaded in the player; re-transcribing is in the meeting menu.
     @ViewBuilder
     private var transcriptActions: some View {
-        if player.loadedFileName != nil {
+        if playback.player.loadedFileName != nil {
             Button { tab = .recordings } label: {
                 Label(NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio"), systemImage: "waveform")
                     .frame(minHeight: Theme.Metrics.touchTarget)
@@ -62,29 +63,23 @@ extension MeetingDetailView {
         }
     }
 
-    /// Which empty-state copy to show when no recording has a real (non-empty)
-    /// transcript: distinguishes "corrupted" (checked first — a transcript
-    /// that failed its integrity check is a more specific, more actionable
-    /// diagnosis than any of the states below, which is why it takes
-    /// priority even though every one of them would also technically match
-    /// on a corrupted transcript's `segments == []`), "transcribing now",
-    /// "failed" (so a stale or zero-segment transcript from a previous run
-    /// never leaves the tab stuck blank instead of reverting here), "done
-    /// but no speech detected" (a legitimately silent recording, not a
-    /// failure), and "never attempted".
+    /// What to say when no recording has text (`MeetingTranscriptState` decides which of these it is).
     @ViewBuilder
-    var transcriptEmptyPlaceholder: some View {
-        if sortedRecordings.contains(where: { $0.transcript?.isSegmentsDataCorrupted == true }) {
+    private func transcriptPlaceholder(for state: MeetingTranscriptState) -> some View {
+        switch state {
+        case .ready:
+            EmptyView()
+        case .corrupted:
             placeholder(
                 icon: "exclamationmark.triangle",
                 title: NSLocalizedString("detail.transcript.corrupted.title", comment: ""),
                 subtitle: NSLocalizedString("detail.transcript.corrupted.subtitle", comment: "")
             )
-        } else if let running = sortedRecordings.first(where: { transcription?.isTranscribing($0) == true }) {
+        case .transcribing(let running):
             transcribingState(running)
-        } else if let failed = sortedRecordings.first(where: { $0.transcriptionStatus == .failed }) {
+        case .failed(let failed):
             transcriptionFailedState(failed)
-        } else if sortedRecordings.contains(where: { $0.transcriptionStatus == .done && $0.transcript?.segments.isEmpty != false }) {
+        case .noSpeech:
             ContentUnavailableView {
                 Label(
                     NSLocalizedString("detail.transcript.no_speech.title", comment: ""),
@@ -94,7 +89,7 @@ extension MeetingDetailView {
                 Text(NSLocalizedString("detail.transcript.no_speech.subtitle", comment: ""))
             }
             .padding(.top, Theme.Spacing.xxl)
-        } else {
+        case .notTranscribed:
             ContentUnavailableView {
                 Label(
                     NSLocalizedString("detail.transcript.empty.title", comment: ""),
@@ -177,7 +172,7 @@ extension MeetingDetailView {
             }
             .inkProminent()
             Button {
-                showingNetworkSettings = true
+                presentedSheet = .transcriptionSettings
             } label: {
                 Text(NSLocalizedString("detail.transcript.open_settings", comment: "Transcription settings"))
                     .foregroundStyle(Theme.link)
@@ -188,7 +183,7 @@ extension MeetingDetailView {
     }
 
     /// Shown per recording (like `diarizationWarningBanner` below) rather
-    /// than only in `transcriptEmptyPlaceholder`: a meeting with several
+    /// than only in `transcriptPlaceholder`: a meeting with several
     /// recordings shows the transcript tab's normal content the moment any
     /// *one* of them decodes cleanly, so a corrupted sibling would never
     /// reach that all-empty placeholder at all without its own banner here.

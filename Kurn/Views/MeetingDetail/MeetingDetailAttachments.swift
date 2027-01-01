@@ -88,9 +88,7 @@ extension MeetingDetailView {
 
     func confirmAttachmentDelete() {
         guard let id = attachments.pendingDelete?.id else { return }
-        let items = meeting.sortedAttachments
-        let index = items.firstIndex { $0.id == id }
-        let next = index.flatMap { items.dropFirst($0 + 1).first ?? items.prefix($0).last }
+        let next = meeting.sortedAttachments.neighbour { $0.id == id }
         if attachments.confirmDelete(context: modelContext) {
             deleteFocus = next.map { .attachment($0.id) } ?? .addAttachment
         } else {
