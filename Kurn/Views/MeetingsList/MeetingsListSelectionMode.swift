@@ -85,7 +85,7 @@ extension MeetingsListView {
     }
 
     private var exportSelectionButton: some View {
-        Button { showingBulkExport = true } label: {
+        Button { presentedSheet = .exportSelection } label: {
             Label(
                 NSLocalizedString("meetings.selection.export", comment: "Export"),
                 systemImage: "square.and.arrow.up"
@@ -97,7 +97,7 @@ extension MeetingsListView {
     }
 
     private var moveSelectionButton: some View {
-        Button { bulkMoving = true } label: {
+        Button { presentedSheet = .moveSelection } label: {
             Label(
                 NSLocalizedString("folder.move_to", comment: "Move to folder"),
                 systemImage: "folder"
@@ -109,7 +109,7 @@ extension MeetingsListView {
     }
 
     private var tagSelectionButton: some View {
-        Button { bulkTagging = true } label: {
+        Button { presentedSheet = .tagSelection } label: {
             Label(
                 NSLocalizedString("meetings.tag.edit", comment: "Edit tags"),
                 systemImage: "tag"

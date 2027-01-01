@@ -58,9 +58,9 @@ extension MeetingsListView {
                 .accessibilityIdentifier("meetings.library.show_sidebar")
             }
         }
-        ToolbarItem(placement: .bottomBar) { destinationButton(.knowledge) { showingKnowledge = true } }
-        ToolbarItem(placement: .bottomBar) { destinationButton(.ask) { showingAsk = true } }
-        ToolbarItem(placement: .bottomBar) { destinationButton(.documents) { showingDocuments = true } }
+        ToolbarItem(placement: .bottomBar) { destinationButton(.knowledge) { presentedSheet = .knowledge } }
+        ToolbarItem(placement: .bottomBar) { destinationButton(.ask) { presentedSheet = .ask } }
+        ToolbarItem(placement: .bottomBar) { destinationButton(.documents) { presentedSheet = .documents } }
         ToolbarSpacer(.flexible, placement: .bottomBar)
         // At accessibility text sizes the title would crowd the destinations
         // out of the bar; the accessibility label still names the action.
@@ -91,13 +91,14 @@ extension MeetingsListView {
     /// Opens `FolderSidebarView`. The icon mirrors the active selection
     /// (built-in bucket or folder) and the accessibility value names it.
     func libraryButton(showsTitle: Bool) -> some View {
-        Button { showingSidebar = true } label: {
-            Label(selectionTitle, systemImage: selectionSystemImage)
+        let scope = self.scope
+        return Button { presentedSheet = .library } label: {
+            Label(scope.title, systemImage: scope.systemImage)
                 .labelStyle(LibraryLabelStyle(showsTitle: showsTitle))
         }
         .tint(Theme.ink)
         .accessibilityLabel(Text(
-            "\(NSLocalizedString("meetings.bucket", comment: "Library")), \(selectionTitle)"
+            "\(NSLocalizedString("meetings.bucket", comment: "Library")), \(scope.title)"
         ))
         .accessibilityIdentifier("meetings.library")
     }
@@ -163,14 +164,14 @@ extension MeetingsListView {
     }
 
     private var filterMenuButton: some View {
-        Button { showingFilterBar = true } label: {
+        Button { presentedSheet = .filters } label: {
             Label(filterMenuTitle, systemImage: "line.3.horizontal.decrease")
         }
         .accessibilityIdentifier("meetings.filters")
     }
 
     var settingsButton: some View {
-        Button { showingSettings = true } label: {
+        Button { presentedSheet = .settings } label: {
             Label(
                 NSLocalizedString("settings.title", comment: "Settings"),
                 systemImage: "gearshape"

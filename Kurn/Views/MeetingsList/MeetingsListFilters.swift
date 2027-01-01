@@ -2,8 +2,6 @@ import KurnCore
 import SwiftUI
 
 extension MeetingsListView {
-    var hasListFilters: Bool { filter.isActive || quickFilter != .all }
-
     /// The quick chips, plus the short confirmation after a Smart Folder is saved from Filters.
     /// Filtering and sorting live in the list options menu, whose icon marks an active filter.
     var libraryFilterControls: some View {
@@ -48,7 +46,7 @@ extension MeetingsListView {
                     context: modelContext, settings: settings, session: session
                 )
             }
-        } else if hasListFilters {
+        } else if scope.isNarrowed {
             ContentUnavailableView(
                 NSLocalizedString("meetings.empty.filtered.title", comment: "No meetings match"),
                 systemImage: "line.3.horizontal.decrease.circle",
@@ -57,7 +55,7 @@ extension MeetingsListView {
         } else {
             ContentUnavailableView(
                 NSLocalizedString("meetings.empty.scope", comment: "No meetings in this view"),
-                systemImage: selectionSystemImage
+                systemImage: scope.systemImage
             )
         }
     }

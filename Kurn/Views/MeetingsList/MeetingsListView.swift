@@ -27,11 +27,12 @@ struct MeetingsListView: View {
     /// Optional so test hosts without the environment object still work —
     /// same pattern `MeetingDetailView` uses.
     @Environment(MeetingDetailTabMemory.self) private var tabMemory: MeetingDetailTabMemory?
-    @Query(sort: \Meeting.createdAt, order: .reverse) private var meetings: [Meeting]
+    @Query(sort: \Meeting.createdAt, order: .reverse) var meetings: [Meeting]
     @Query private var folders: [Folder]
     @Query(sort: \SmartFolder.name) private var smartFolders: [SmartFolder]
 
-    @State var showingSettings = false
+    /// The sheet the person opened. Not `private`: the `MeetingsList*` extensions set it.
+    @State var presentedSheet: MeetingsListSheet?
     /// "Import audio" from the list: the picked files go to the same sheet a
     /// shared file does, which asks which meeting they belong to.
     @State var showingAudioImporter = false
@@ -39,16 +40,10 @@ struct MeetingsListView: View {
     /// Pushed meeting detail (item-based so cards have no disclosure chevron).
     @State private var selectedMeeting: Meeting?
     @State private var savedCaptureMeetingID: UUID?
-    /// Set by the context-menu "Rename" action; presents `MeetingFormView`.
-    @State private var editingMeeting: Meeting?
     /// Set by the context-menu "Share" action; presents `ActivityView`.
     @State private var shareItem: ShareItem?
     @State private var searchText = ""
     @State private var search = MeetingsListSearch()
-    /// Presents the library-wide "Ask" chat sheet.
-    @State var showingAsk = false
-    /// Pushes the generated-document library from the shared bottom toolbar.
-    @State var showingDocuments = false
     @State var filter = MeetingFilter()
     /// The quick chip layered over `filter` and `selection` (All / Favorites /
     /// No summary); app-local, never persisted.
@@ -63,27 +58,16 @@ struct MeetingsListView: View {
     /// Meetings the Knowledge sheet opens on, for deterministic UI-test
     /// captures; empty in the app, where the person chooses them.
     var initialKnowledgeSourceIDs: Set<UUID> = []
-    /// With Knowledge on, the library's Knowledge reader (a sheet) and the
-    /// meetings it reads. The selection lives here so it outlasts the sheet.
-    @State var showingKnowledge = false
+    /// The meetings the library's Knowledge reader reads. Kept here so the choice outlasts the sheet.
     @State var knowledgeSourceIDs: Set<UUID> = []
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
-    @State var showingSidebar = false
-    @State var showingFilterBar = false
     @State var savedSmartFolderName: String?
-    /// Set when the context-menu "Move to folder…" action is invoked; presents
-    /// `FolderPickerView` against the chosen meeting.
-    @State private var movingMeeting: Meeting?
-    /// Set when the context-menu "Edit tags" action is invoked; presents
-    /// `TagPickerView` against the chosen meeting.
-    @State private var taggingMeeting: Meeting?
     /// Set when a favorite/archive/create/delete persistence op fails, so the
     /// failure surfaces instead of being dropped silently.
     @State var saveError: AppError?
     /// Selection mode: which meetings are picked for a bulk delete or export.
     @State var listSelection = MeetingListSelection()
-    @State var showingBulkExport = false
     @State var pendingBulkDelete = false
     @AccessibilityFocusState var deleteFocus: DeleteFocus?
     enum DeleteFocus: Hashable {
@@ -91,61 +75,15 @@ struct MeetingsListView: View {
         case bulkDelete
         case listActions
     }
-    /// Selection-mode bulk actions: move every selected meeting to a folder,
-    /// or toggle tags on all of them at once.
-    @State var bulkMoving = false
-    @State var bulkTagging = false
 
-    /// The currently-selected folder, looked up through the dedicated `@Query`
-    /// so renames and deletions reflect immediately in the chip title.
-    private var selectedFolder: Folder? {
-        guard case .folder(let id) = selection else { return nil }
-        return folders.first(where: { $0.persistentModelID == id })
-    }
-
-    /// The currently-selected smart folder, if any.
-    private var selectedSmartFolder: SmartFolder? {
-        guard case .smartFolder(let id) = selection else { return nil }
-        return smartFolders.first(where: { $0.id == id })
-    }
-
-    /// Title shown in the toolbar's library button reflecting `selection`.
-    var selectionTitle: String {
-        switch selection {
-        case .bucket(let bucket): return bucket.displayName
-        case .folder:
-            return selectedFolder?.name
-                ?? NSLocalizedString("folder.deleted", comment: "Deleted folder fallback")
-        case .smartFolder:
-            return selectedSmartFolder?.name
-                ?? NSLocalizedString("folder.deleted", comment: "Deleted smart folder fallback")
-        }
-    }
-
-    var selectionSystemImage: String {
-        switch selection {
-        case .bucket(let bucket): return bucket.systemImage
-        case .folder: return selectedFolder?.iconName ?? "folder"
-        case .smartFolder: return selectedSmartFolder?.iconName ?? "sparkles.square.fill.on.square"
-        }
-    }
-
-    private var smartFolderFilter: MeetingFilter? {
-        selectedSmartFolder?.filter
-    }
-
-    /// Meetings passing the current bucket/folder + structured filter, before any
-    /// text search. Shared by substring and semantic search.
-    private var scoped: [Meeting] {
-        meetings.filter { meeting in
-            selection.contains(meeting, smartFolderFilter: smartFolderFilter)
-                && quickFilter.contains(meeting)
-                && filter.matches(meeting)
-        }
+    var scope: MeetingsListScope {
+        MeetingsListScope(
+            selection: selection, quickFilter: quickFilter, filter: filter, folders: folders, smartFolders: smartFolders
+        )
     }
 
     var filtered: [Meeting] {
-        search.visible(scoped, query: searchQuery, order: settings.meetingsSortOrder)
+        search.visible(scope.meetings(in: meetings), query: searchQuery, order: settings.meetingsSortOrder)
     }
 
     /// What a pass of the search depends on: the text, the meaning search, and a store saved while it is open.
@@ -251,62 +189,21 @@ struct MeetingsListView: View {
         .textInputAutocapitalization(.never)
         .toolbar { listToolbar }
         .hostsRecordingMiniBar()
-        .sheet(isPresented: $showingSettings) {
-            NavigationStack { SettingsView() }
-        }
+        .sheet(item: $presentedSheet, content: sheetContent)
         .navigationDestination(item: $selectedMeeting) { meeting in
             MeetingDetailView(meeting: meeting, showSavedCapture: savedCaptureMeetingID == meeting.id)
         }
         .onChange(of: selectedMeeting?.id) { _, id in
             if savedCaptureMeetingID != id { savedCaptureMeetingID = nil }
         }
-        .sheet(isPresented: $showingDocuments) {
-            NavigationStack { DocumentsListView() }
-                .hostsRecordingMiniBarInSheet()
-        }
-        .sheet(item: $editingMeeting) { meeting in
-            NavigationStack { MeetingFormView(meeting: meeting) }
-        }
         .sheet(item: $shareItem) { item in
             ActivityView(items: item.urls)
         }
         .listAudioImporter(isPresented: $showingAudioImporter) { saveError = $0 }
-        .sheet(isPresented: $showingBulkExport) {
-            MeetingBulkExportView(meetings: selectedMeetings)
-        }
-        .sheet(item: $movingMeeting) { meeting in
-            FolderPickerView(meeting: meeting)
-        }
-        .sheet(item: $taggingMeeting) { meeting in
-            TagPickerView(meeting: meeting)
-        }
-        .sheet(isPresented: $bulkMoving) {
-            FolderPickerView(meetings: selectedMeetings) { listSelection.end() }
-        }
-        .sheet(isPresented: $bulkTagging) {
-            TagPickerView(meetings: selectedMeetings) { listSelection.end() }
-        }
-        .sheet(isPresented: $showingSidebar) {
-            FolderSidebarView(selection: $selection, filter: $filter)
-                .kurnHalfSheet()
-        }
-        .sheet(isPresented: $showingFilterBar) {
-            FilterBarView(filter: $filter, matchCount: matchCount(for:)) { name in
-                savedSmartFolderName = name
-                AccessibilityNotification.Announcement(smartFolderSavedText(name)).post()
-            }
-        }
-        .sheet(isPresented: $showingAsk) {
-            MeetingAskSheet(meeting: nil)
-        }
-        .sheet(isPresented: $showingKnowledge) {
-            KnowledgeLibraryDestination(meetingIDs: $knowledgeSourceIDs)
-                .hostsRecordingMiniBarInSheet()
-        }
         .task(id: initialKnowledgeSourceIDs) {
             guard !initialKnowledgeSourceIDs.isEmpty else { return }
             knowledgeSourceIDs = initialKnowledgeSourceIDs
-            showingKnowledge = true
+            presentedSheet = .knowledge
         }
         .onChange(of: settings.knowledgeEnabled) { _, enabled in
             if !enabled { knowledgeSourceIDs = [] }
@@ -328,7 +225,7 @@ struct MeetingsListView: View {
             }
         }
         .task(id: SearchRequest(query: searchQuery, semantic: settings.semanticSearchEnabled, storeRevision: search.storeRevision)) {
-            await search.run(query: searchQuery, scope: Set(scoped.map(\.id)), container: modelContext.container,
+            await search.run(query: searchQuery, scope: Set(scope.meetings(in: meetings).map(\.id)), container: modelContext.container,
                              semantic: settings.semanticSearchEnabled)
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextDidSave).receive(on: RunLoop.main)) { _ in
@@ -374,18 +271,6 @@ extension MeetingsListView {
                     quickFilter = option
                 }
             }
-        }
-    }
-
-    /// Meetings counted by the Filters sheet's "Show N" button: everything
-    /// the bucket and quick chip allow that a candidate `MeetingFilter`
-    /// would keep. Search text deliberately plays no part — it is not part
-    /// of what the sheet edits.
-    func matchCount(for candidate: MeetingFilter) -> Int {
-        meetings.count { meeting in
-            selection.contains(meeting, smartFolderFilter: smartFolderFilter)
-                && quickFilter.contains(meeting)
-                && candidate.matches(meeting)
         }
     }
 
@@ -452,19 +337,19 @@ extension MeetingsListView {
                 systemImage: meeting.isFavorite ? "star.slash" : "star"
             )
         }
-        Button { editingMeeting = meeting } label: {
+        Button { presentedSheet = .rename(meeting) } label: {
             Label(
                 NSLocalizedString("meetings.rename", comment: "Rename"),
                 systemImage: "pencil"
             )
         }
-        Button { taggingMeeting = meeting } label: {
+        Button { presentedSheet = .tag(meeting) } label: {
             Label(
                 NSLocalizedString("meetings.tag.edit", comment: "Edit tags"),
                 systemImage: "tag"
             )
         }
-        Button { movingMeeting = meeting } label: {
+        Button { presentedSheet = .move(meeting) } label: {
             Label(
                 NSLocalizedString("folder.move_to", comment: "Move to folder"),
                 systemImage: "folder"
@@ -493,27 +378,16 @@ extension MeetingsListView {
         }
     }
 
-    /// "Today" / "Yesterday" / the weekday date, bold, with the full date in
-    /// secondary underneath for the two relative days.
-    @ViewBuilder
     private func dayHeader(for day: Date) -> some View {
-        let calendar = Calendar.current
-        let isToday = calendar.isDateInToday(day)
-        let isYesterday = calendar.isDateInYesterday(day)
-        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-            Text(
-                isToday
-                    ? NSLocalizedString("meetings.day.today", comment: "Today")
-                    : isYesterday
-                        ? NSLocalizedString("meetings.day.yesterday", comment: "Yesterday")
-                        : dayDateText(day)
-            )
-            .font(Theme.title3)
-            // insetGrouped headers default to grey uppercase; the prototype
-            // wants bold ink + a grey date line.
-            .foregroundStyle(Theme.textPrimary)
-            if isToday || isYesterday {
-                Text(dayDateText(day))
+        let header = MeetingDayTitle(day: day)
+        return VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
+            Text(header.title)
+                .font(Theme.title3)
+                // insetGrouped headers default to grey uppercase; the prototype
+                // wants bold ink + a grey date line.
+                .foregroundStyle(Theme.textPrimary)
+            if let subtitle = header.subtitle {
+                Text(subtitle)
                     .font(Theme.subheadline)
                     .foregroundStyle(Theme.textSecondary)
             }
@@ -521,14 +395,5 @@ extension MeetingsListView {
         .textCase(nil)
         .padding(.bottom, Theme.Spacing.label)
         .accessibilityAddTraits(.isHeader)
-    }
-
-    /// "Thursday, November 20" — with the year appended only when the day is
-    /// not in the current year.
-    private func dayDateText(_ day: Date) -> String {
-        if Calendar.current.isDate(day, equalTo: Date(), toGranularity: .year) {
-            return day.formatted(.dateTime.weekday(.wide).month(.wide).day())
-        }
-        return day.formatted(.dateTime.weekday(.wide).month(.wide).day().year())
     }
 }

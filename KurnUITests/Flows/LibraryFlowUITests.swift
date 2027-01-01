@@ -23,7 +23,7 @@ final class LibraryFlowUITests: FlowUITestCase {
         XCTAssertTrue(actions.waitForExistence(timeout: 10))
         if showSidebar.exists {
             showSidebar.tap()
-            XCTAssertTrue(waitUntil(inbox, "hittable == true"))
+            XCTAssertTrue(waitUntilHittable(inbox))
         }
         XCTAssertTrue(tap(actions, until: menuFilters))
         XCTAssertTrue(tap(menuFilters, until: show))
@@ -101,7 +101,7 @@ final class LibraryFlowUITests: FlowUITestCase {
         } else if !inbox.isHittable, showSidebar.exists {
             showSidebar.tap()
         }
-        XCTAssertTrue(waitUntil(inbox, "hittable == true"))
+        XCTAssertTrue(waitUntilHittable(inbox))
         inbox.tap()
 
         // Sort first: while the search field is active the system hides the list options menu.
@@ -150,7 +150,7 @@ final class LibraryFlowUITests: FlowUITestCase {
             XCTAssertEqual(search.value as? String, "Planning session")
             XCTAssertTrue(showSidebar.waitForExistence(timeout: 5), app.debugDescription)
             showSidebar.tap()
-            XCTAssertTrue(waitUntil(inbox, "hittable == true"))
+            XCTAssertTrue(waitUntilHittable(inbox))
             XCTAssertTrue(inbox.isSelected)
             XCTAssertTrue(row.isHittable)
         }
