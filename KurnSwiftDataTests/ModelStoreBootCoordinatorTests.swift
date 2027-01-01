@@ -53,13 +53,74 @@ struct BootCoordinatorTests {
     private func makeCoordinator(
         in directory: URL,
         makeStore: @escaping @MainActor () throws -> ModelContainer,
-        isProtectedDataAvailable: @escaping @MainActor () -> Bool = { true }
+        isProtectedDataAvailable: @escaping @MainActor () -> Bool = { true },
+        prepareFirstInstall: @escaping @MainActor () -> Void = {}
     ) -> ModelStoreBootCoordinator {
         ModelStoreBootCoordinator(
             appSupportDirectory: directory,
             makeStore: makeStore,
-            isProtectedDataAvailable: isProtectedDataAvailable
+            isProtectedDataAvailable: isProtectedDataAvailable,
+            prepareFirstInstall: prepareFirstInstall
         )
+    }
+
+    /// Nothing of a previous installation is on disk, so what it left in the Keychain goes, before the store exists.
+    @Test func aFirstInstallIsPreparedBeforeItsStoreIsCreated() throws {
+        try withTempAppSupport { directory in
+            final class Spy: @unchecked Sendable { var steps: [String] = [] }
+            let spy = Spy()
+            let coordinator = makeCoordinator(
+                in: directory,
+                makeStore: { spy.steps.append("open"); return try self.makeInMemoryContainer() },
+                prepareFirstInstall: { spy.steps.append("prepare") }
+            )
+
+            coordinator.beginBoot()
+
+            #expect(spy.steps == ["prepare", "open"])
+        }
+    }
+
+    /// An updated app has its store, or the folder of its backups when the store was set aside: its keys must stay.
+    @Test(arguments: [ModelStoreProtection.baseName, ModelStoreBackupManager.rootDirectoryName])
+    func anUpdatedAppIsNotAFirstInstall(trace: String) throws {
+        try withTempAppSupport { directory in
+            let url = directory.appendingPathComponent(trace)
+            if trace == ModelStoreProtection.baseName {
+                try Data("store".utf8).write(to: url)
+            } else {
+                try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            }
+            final class Spy: @unchecked Sendable { var prepared = false }
+            let spy = Spy()
+            let coordinator = makeCoordinator(
+                in: directory,
+                makeStore: { try self.makeInMemoryContainer() },
+                prepareFirstInstall: { spy.prepared = true }
+            )
+
+            coordinator.beginBoot()
+
+            #expect(!spy.prepared)
+        }
+    }
+
+    /// Before the first unlock the disk cannot be trusted to answer, so nothing is decided.
+    @Test func aLockedLaunchDoesNotDecideWhetherItIsAFirstInstall() throws {
+        try withTempAppSupport { directory in
+            final class Spy: @unchecked Sendable { var prepared = false }
+            let spy = Spy()
+            let coordinator = makeCoordinator(
+                in: directory,
+                makeStore: { try self.makeInMemoryContainer() },
+                isProtectedDataAvailable: { false },
+                prepareFirstInstall: { spy.prepared = true }
+            )
+
+            coordinator.beginBoot()
+
+            #expect(!spy.prepared)
+        }
     }
 
     @Test func locksBeginBootIntoWaitingWithoutAttemptingToOpen() throws {
