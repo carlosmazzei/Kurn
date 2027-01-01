@@ -63,6 +63,11 @@ extension SettingsView {
                     residual
                 ))
             }
+            do {
+                try settings.glossary.removeAll()
+            } catch {
+                dataError = error as? AppError ?? .persistenceFailed(error.localizedDescription)
+            }
             if removingKeys, case .failed(let reason) = settings.credentials.removeAllKeys() {
                 dataError = .keychainAccessFailed(reason.rawValue)
             }

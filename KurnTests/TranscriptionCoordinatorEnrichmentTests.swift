@@ -22,11 +22,13 @@ struct TranscriptionCoordinatorEnrichmentTests {
     /// it passes the service's own contract check and reaches the coordinator's
     /// integrity gate.
     private struct BlankingCorrector: TranscriptCorrecting {
+        // swiftlint:disable:next function_parameter_count
         func correct(
             segments: [TranscriptSegment],
             language: MeetingLanguage,
             provider: AIProvider,
             model: String,
+            glossary: [String],
             onProgress: @escaping @Sendable (Double) -> Void
         ) async -> TranscriptCorrectionResult {
             TranscriptCorrectionResult(segments: segments.map { segment in

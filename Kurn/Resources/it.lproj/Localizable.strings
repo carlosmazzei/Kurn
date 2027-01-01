@@ -682,7 +682,7 @@
 "settings.clear_cache.result" = "Rimossi %d file (%@).";
 "settings.delete_all" = "Elimina Tutti i Dati";
 "settings.delete_all.confirm" = "Eliminare tutte le riunioni e le registrazioni?";
-"settings.delete_all.message" = "Questo rimuove permanentemente ogni riunione, trascrizione, file audio, foto, conversazione e documento generato, comprese le copie di ripristino. Tag e cartelle vengono mantenuti. Non è possibile annullare l'operazione.";
+"settings.delete_all.message" = "Questo rimuove permanentemente ogni riunione, trascrizione, file audio, foto, conversazione e documento generato, oltre al glossario, comprese le copie di ripristino. Tag e cartelle vengono mantenuti. Non è possibile annullare l'operazione.";
 "settings.delete_all.with_keys" = "Elimina Tutti i Dati e le Chiavi API";
 "settings.delete_all.keys_note" = "Le impostazioni e le chiavi API vengono mantenute, a meno che tu non elimini anche le chiavi.";
 "settings.delete_all.residual" = "%d file audio non sono stati rimossi e restano sul dispositivo. Riprova o libera spazio.";
@@ -2179,3 +2179,16 @@
 "audio_import.error.incomplete" = "Non è stato possibile convertire tutto l'audio.";
 "attach.new_meeting.audio" = "Nuova riunione con questo audio";
 "attach.done.message.audio" = "Apri la riunione e trascrivilo dalla scheda Audio.";
+"glossary.title" = "Glossario";
+"glossary.add" = "Aggiungi termine";
+"glossary.edit" = "Modifica termine";
+"glossary.delete" = "Elimina termine";
+"glossary.delete.confirm" = "Eliminare questo termine?";
+"glossary.empty" = "Ancora nessun termine. Aggiungi i nomi, le sigle e i prodotti che la trascrizione sbaglia.";
+"glossary.footer" = "Si applica alle nuove trascrizioni, con qualsiasi motore. Per aggiornare una riunione precedente, trascrivila di nuovo. L'elenco resta su questo dispositivo; se la Correzione IA usa un provider cloud, i termini gli vengono inviati.";
+"glossary.term" = "Grafia corretta";
+"glossary.variants" = "Trascritto male come";
+"glossary.variants_placeholder" = "Forme separate da virgole";
+"glossary.variants_footer" = "Ogni forma viene sostituita solo come parola intera. Evita le parole comuni: verrebbero sostituite anche quelle. Senza forme, il termine fa solo da guida per la Correzione IA.";
+"glossary.conflict.duplicate" = "“%@” è già nel glossario.";
+"glossary.conflict.form" = "“%1$@” appartiene già a “%2$@”.";

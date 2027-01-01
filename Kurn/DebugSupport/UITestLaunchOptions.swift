@@ -65,8 +65,15 @@ enum UITestLaunchOptions {
     @MainActor
     static func makeSettings(arguments: [String] = ProcessInfo.processInfo.arguments) -> AppSettings {
         let defaults = settingsDefaults(arguments: arguments)
-        guard arguments.contains("UI-Testing-AskReview") else { return AppSettings(defaults: defaults) }
-        let settings = AppSettings(defaults: defaults, credentials: CredentialStore(keychain: AskReviewKeychain()))
+        // A list of its own per launch, like the defaults: one test's terms never reach the next.
+        let glossary = arguments.contains(resetDefaults)
+            ? GlossaryStore(file: GlossaryFile(directory: FileManager.default.temporaryDirectory
+                .appendingPathComponent("UITestGlossary-\(UUID().uuidString)", isDirectory: true)))
+            : GlossaryStore()
+        guard arguments.contains("UI-Testing-AskReview") else {
+            return AppSettings(defaults: defaults, glossary: glossary)
+        }
+        let settings = AppSettings(defaults: defaults, credentials: CredentialStore(keychain: AskReviewKeychain()), glossary: glossary)
         settings.chooseChatProvider(.anthropic)
         return settings
     }

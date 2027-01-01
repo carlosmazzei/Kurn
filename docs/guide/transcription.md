@@ -106,14 +106,42 @@ chosen batch/live model and requires the existing batch-v3 consent.
    `splitCoarseSpan` distributes a long span's words across turns proportionally
    when it crosses a handover; with word timestamps now available (below) it is
    the fallback, not the normal path.
-6. **Correct** (opt-in) — an LLM pass over the already-fused, speaker-attributed
+6. **Glossary** — the misheard forms the person registered are replaced by the right
+   spelling ("Glossary" below), then the next step sees the result.
+7. **Correct** (opt-in) — an LLM pass over the already-fused, speaker-attributed
    segments, fixing spelling, punctuation and homophones. Skipped entirely when
    `effectiveCorrection == .none`, which is the default.
-7. **Validate** with `TranscriptIntegrityGate` before returning anything to the
+8. **Validate** with `TranscriptIntegrityGate` before returning anything to the
    save path. `diagnose` preserves the existing failure codes and 30s bounds
    slack, adding a closed-vocabulary detail and segment index to local logs —
    never text, speaker identity or timestamps. Rejected output cannot replace
    an existing transcript.
+
+### Glossary
+
+The person's own list of names, acronyms and products (Settings → Transcription →
+Glossary), for words the ASR gets wrong every time, which nothing inferred from the
+meeting can repair.
+
+- **The rule is deterministic.** KurnCore's `TranscriptGlossary` replaces only the
+  misheard forms someone registered, as whole words, ignoring case but not accents,
+  longest match first, in one pass whose output is not read again. Scripts written
+  without spaces match at any position. A term with no forms replaces nothing. A form
+  that is already another entry's is refused when saving (`conflict(adding:)`), so the
+  result never depends on list order.
+- **It runs inside `correctIfRequested`,** so "retry correction" applies it too: before
+  the LLM pass, which also receives the terms at the head of its vocabulary
+  (`CorrectionVocabulary.maxGlossaryTerms`, an allowance of their own), and again after
+  it, because that pass may respell a word and the list has the last say. Only `.text`
+  changes. It has no report entry: it cannot fail or degrade.
+- **A run uses the list as it was at the start** (`PipelineConfiguration.glossary`).
+  Older transcripts change only when transcribed again or when their correction is retried.
+- **It is not applied to the live preview,** and no engine receives it as a decoding
+  hint yet (`docs/roadmap.md`, F2).
+- **Storage** is one JSON file (`GlossaryFile`, `Application Support/Glossary/`), not a
+  `@Model`, so it needs no migration. `GlossaryStore` (Settings/) shows a change only once
+  it is on disk and never saves over a file it could not read. "Delete All Data" removes
+  it and the device-backup choice covers it. Terms are never logged.
 
 ### LLM transcript correction
 
@@ -170,7 +198,7 @@ transcript.
 - **Batching** greedy-packs segments
   bounded by both `maxBatchChars` (6,000) and `maxSegmentsPerBatch` (40), never
   splitting a segment.
-- **Vocabulary.** `MeetingVocabularyExtractor` (`Pipeline/`) collects the
+- **Vocabulary.** After the glossary's terms, `MeetingVocabularyExtractor` (`Pipeline/`) collects the
   meeting's *own* recurring proper nouns, acronyms and terms with digits
   (`minOccurrences = 2`); `CorrectionVocabulary.merge` puts them ahead of the
   critic's inferred terms. The list is sent once per request and not counted

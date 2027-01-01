@@ -170,47 +170,27 @@ The first extraction (the engine's logic, now `Packages/KurnKnowledge`) is done.
 Ordered by payoff, not by effort. None of them creates tension with the five
 invariants.
 
-#### F2 · User-maintained meeting glossary
+#### F2 · Meeting glossary: decoding hints and shortcuts
 
-|                |                                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------------- |
-| **Couples to** | New `@Model` in the store · `WhisperCppTranscriber` · `OpenAIProvider` · `LLMTranscriptCorrector` |
-| **Invariant**  | I2 for storage; I3 because the effect is measurable                                               |
-| **Effort**     | Medium                                                                                            |
+|                |                                                                                  |
+| -------------- | -------------------------------------------------------------------------------- |
+| **Couples to** | `WhisperCppTranscriber` · `OpenAIProvider` · Apple Speech · the transcript view |
+| **Invariant**  | I3, because the effect is measurable                                             |
+| **Effort**     | Medium                                                                           |
 
-`MeetingVocabularyExtractor` derives terms from the transcript itself with
-`minOccurrences = 2`, on the premise that the term appears spelled correctly
-*somewhere* in the same recording. That premise fails for exactly the words
-that matter most in a meeting: a participant's name, a product name, an
-internal acronym — mis-heard consistently, in all fourteen occurrences, with
-nothing correct to copy from.
+The list and the replacement after transcription exist (`CLAUDE.md`, "Glossary"). They
+fix only the misheard forms someone registered. Use them for a few weeks first, then
+pick by what hurts:
 
-The correction stage's topic critique (`TranscriptTopicAnalyzer`) now covers
-the part of this that inference can: a critic pass names domain terms the ASR
-garbled every time, grounded in the transcript. It cannot know a name that
-nothing in the meeting implies, and it acts only after ASR — so a
-user-maintained list remains the way to reach both, and to feed the decoder.
-
-**Two application points, with uneven engine support.**
-
-- *Before ASR, as a decoding hint.* whisper.cpp accepts `initial_prompt` in
-  `whisper_full_params`; cloud Whisper accepts `prompt`; Apple Speech exposes
-  contextual strings. FluidAudio Parakeet has no equivalent hook. This unevenness
-  must surface in the UI rather than be promised uniformly across engines.
-- *After ASR, as deterministic replacement* over `TranscriptSegment.text`, and as
-  a term list handed to `LLMTranscriptCorrector` alongside the auto-extracted
-  ones. This path works for every engine, which is what makes the feature
-  coherent despite the gap above.
-
-**The identity connection.** `Speaker` rows carry user-typed names. Those are
-free glossary entries for the meeting they belong to — and because
-`Speaker.voiceprintData` matches voices across runs and meetings, a name
-learned once can seed the hint for later meetings with the same voice.
-
-This is also the only entry whose effect the project can *prove*: run the
-public-dataset matrix before and after and compare WER. Under I3, that is part
-of shipping it, not an afterthought — and since KurnCore runs `swift test` on
-Linux, the pure half of it is verifiable without waiting on simulator CI.
+- **Decoding hints, when one name comes out in many ways.** whisper.cpp accepts
+  `initial_prompt` in `whisper_full_params`, cloud Whisper accepts `prompt`, Apple
+  Speech exposes contextual strings, and Parakeet has no equivalent, which the screen
+  must say. Run the public-dataset matrix before and after and compare WER: a hint can
+  also make Whisper write terms nobody said. The terms would then reach the
+  transcription provider, so the screen's disclosure changes too.
+- **Shortcuts, when registering is the chore.** "Add to Glossary" on a word of the
+  transcript, and the names typed for speakers offered as entries. `Speaker.voiceprintData`
+  matches voices across meetings, so a name learned once can serve later ones.
 
 #### F4 · Calendar context at record time
 
@@ -830,7 +810,7 @@ stay on device and leave only through an explicit share.
 2. **Knowledge Engine, extraction first.** Reliability and measurement only until Q18 is answered. What is left
    (above) is a second vendor over the long meetings, the passes a smaller model still loses and the `known` run that
    decides the third linking step, then the device checklist.
-3. **F2 · Meeting glossary.** Its WER effect is measurable, and the pure half is verifiable on Linux. It can run in
+3. **F2 · Glossary hints or shortcuts.** After a few weeks of use decide which one is needed. It can run in
    parallel with the Knowledge work: they share no code.
 4. **F4 · Calendar context.** Feeds F2 real names and supplies the candidate names cross-meeting voice matching lacks.
 5. **F5 · Reminders.** Independent of the rest; slot it in as room appears.

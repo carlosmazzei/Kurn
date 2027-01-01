@@ -37,6 +37,7 @@ struct LLMTranscriptCorrectorLoopTests {
     private static func correct(
         _ segments: [TranscriptSegment],
         with llm: ScriptedLLMProvider?,
+        glossary: [String] = [],
         progress: ProgressLog = ProgressLog()
     ) async -> TranscriptCorrectionResult {
         let corrector = LLMTranscriptCorrector(resolveProvider: { _, _ in
@@ -44,7 +45,7 @@ struct LLMTranscriptCorrectorLoopTests {
             return llm
         })
         return await corrector.correct(
-            segments: segments, language: .english, provider: .openAI, model: "gpt-4o",
+            segments: segments, language: .english, provider: .openAI, model: "gpt-4o", glossary: glossary,
             onProgress: { progress.append($0) }
         )
     }
@@ -55,6 +56,20 @@ struct LLMTranscriptCorrectorLoopTests {
 
     private static func isCritique(_ call: ScriptedLLMProvider.ChatCall) -> Bool {
         call.systemPrompt == TranscriptTopicAnalyzer.systemPrompt(language: .english)
+    }
+
+    /// A name the transcript never spells right reaches the model only through the glossary.
+    @Test func glossaryTermsAreSentAndAccepted() async throws {
+        let segment = Self.segment("we met at Zanzibarr", confidence: 0.3)
+        let reply = Self.reply([(segment.id, "we met at Xoxo")])
+        let llm = ScriptedLLMProvider(chat: { call, _ in Self.isCritique(call) ? Self.plainCritique : reply })
+
+        let without = await Self.correct([segment], with: llm)
+        #expect(without.segments.map(\.text) == ["we met at Zanzibarr"], "An unknown word is not a respelling")
+
+        let result = await Self.correct([segment], with: llm, glossary: ["Xoxo"])
+        #expect(result.segments.map(\.text) == ["we met at Xoxo"])
+        #expect(llm.chatCalls.last?.messages.first?.content.contains("Xoxo") == true)
     }
 
     @Test func eligibleSegmentsAreCorrectedByIdAndConfidentOnesAreNotSent() async throws {

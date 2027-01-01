@@ -682,7 +682,7 @@
 "settings.clear_cache.result" = "Se eliminaron %d archivo(s) (%@).";
 "settings.delete_all" = "Eliminar Todos los Datos";
 "settings.delete_all.confirm" = "¿Eliminar todas las reuniones y grabaciones?";
-"settings.delete_all.message" = "Esto elimina permanentemente todas las reuniones, transcripciones, archivos de audio, fotos, conversaciones y documentos generados, incluidas las copias de recuperación. Las etiquetas y carpetas se conservan. No se puede deshacer.";
+"settings.delete_all.message" = "Esto elimina permanentemente todas las reuniones, transcripciones, archivos de audio, fotos, conversaciones, documentos generados y el glosario, incluidas las copias de recuperación. Las etiquetas y carpetas se conservan. No se puede deshacer.";
 "settings.delete_all.with_keys" = "Eliminar Todos los Datos y las Claves de API";
 "settings.delete_all.keys_note" = "Tus ajustes y claves de API se conservan, a menos que elimines también las claves.";
 "settings.delete_all.residual" = "%d archivo(s) de audio no se pudieron eliminar y permanecen en el dispositivo. Inténtalo de nuevo o libera espacio.";
@@ -2179,3 +2179,16 @@
 "audio_import.error.incomplete" = "No se pudo convertir el audio por completo.";
 "attach.new_meeting.audio" = "Nueva reunión con este audio";
 "attach.done.message.audio" = "Abre la reunión y transcríbelo en la pestaña Audio.";
+"glossary.title" = "Glosario";
+"glossary.add" = "Añadir término";
+"glossary.edit" = "Editar término";
+"glossary.delete" = "Eliminar término";
+"glossary.delete.confirm" = "¿Eliminar este término?";
+"glossary.empty" = "Aún no hay términos. Añade los nombres, siglas y productos que la transcripción escribe mal.";
+"glossary.footer" = "Se aplica a las transcripciones nuevas, con cualquier motor. Para actualizar una reunión anterior, vuelve a transcribirla. La lista se queda en este dispositivo; si la Corrección con IA usa un proveedor en la nube, los términos se le envían.";
+"glossary.term" = "Escritura correcta";
+"glossary.variants" = "Transcrito mal como";
+"glossary.variants_placeholder" = "Formas separadas por comas";
+"glossary.variants_footer" = "Cada forma se sustituye solo como palabra completa. Evita palabras comunes: también se sustituirían. Sin ninguna forma, el término solo sirve de guía para la Corrección con IA.";
+"glossary.conflict.duplicate" = "“%@” ya está en el glosario.";
+"glossary.conflict.form" = "“%1$@” ya pertenece a “%2$@”.";

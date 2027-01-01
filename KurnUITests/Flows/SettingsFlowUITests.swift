@@ -211,6 +211,40 @@ final class SettingsFlowUITests: FlowUITestCase {
     }
 
     /// A fresh install runs the Basic preset, so the screen opens in Simple.
+    /// Adds a term from the Simple mode, sees a clash explained, and deletes the term.
+    func testGlossaryTermCanBeAddedAndDeleted() {
+        openSettingsScreen("settings.link.transcription")
+        let link = app.buttons["settings.transcription.glossary"]
+        XCTAssertTrue(scrollUntilExists(link))
+        scrollIntoSafeArea(link)
+        let add = app.buttons["glossary.add"]
+        XCTAssertTrue(tap(link, until: add))
+
+        let term = app.textFields["glossary.term"]
+        XCTAssertTrue(tap(add, until: term))
+        let save = app.buttons["glossary.save"]
+        XCTAssertFalse(save.isEnabled, "An empty term must not be saved")
+        term.tap()
+        term.typeText("Kurn")
+        save.tap()
+        let row = app.buttons["glossary.row.Kurn"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+
+        XCTAssertTrue(tap(add, until: term))
+        term.tap()
+        term.typeText("kurn")
+        XCTAssertTrue(anyElement("glossary.conflict").waitForExistence(timeout: 5))
+        XCTAssertFalse(save.isEnabled, "A repeated term must not be saved")
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(term.waitForNonExistence(timeout: 5))
+
+        let delete = app.buttons["glossary.delete"]
+        XCTAssertTrue(tap(row, until: delete))
+        XCTAssertTrue(tap(delete, until: app.buttons["dialog.primary"]))
+        app.buttons["dialog.primary"].tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+    }
+
     private func openAdvancedTranscription() {
         openSettingsScreen("settings.link.transcription")
         let advanced = app.buttons["Advanced"]
