@@ -105,7 +105,8 @@ struct PinnedModelTests {
         (.nemotronUnified, FluidAudioASRModelRuntime.unifiedDirectory)
     ])
     func theLibraryDownloadsIntoTheFolderTheAppReads(repo: Repo, directory: URL) {
-        let target = PinnedModel.modelsRoot(of: repo, at: directory).appendingPathComponent(repo.folderName)
+        let target = PinnedModel.downloadRoot(of: directory, folderName: repo.folderName)
+            .appendingPathComponent(repo.folderName)
         #expect(target.standardizedFileURL.path == directory.standardizedFileURL.path)
     }
 

@@ -37,6 +37,12 @@ struct PinnedModel: Sendable, Equatable {
         return String(path[..<bundle.upperBound].dropLast())
     }
 
+    /// The folder a library appends `folderName` to when it stores a model at `directory`: a name can be two folders
+    /// deep, as Unified's is.
+    static func downloadRoot(of directory: URL, folderName: String) -> URL {
+        folderName.split(separator: "/").reduce(directory) { url, _ in url.deletingLastPathComponent() }
+    }
+
     /// Runs `download`, checks what it left in `directory`, and only then
     /// `load`. A model with a wrong file is removed whole, so it neither reads
     /// as installed nor is taken for finished by the next download; the ones

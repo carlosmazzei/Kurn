@@ -88,11 +88,6 @@ extension PinnedModel {
         })
     }
 
-    /// The folder the library appends `folderName` to, which for Unified is two folders deep.
-    static func modelsRoot(of repo: Repo, at directory: URL) -> URL {
-        repo.folderName.split(separator: "/").reduce(directory) { url, _ in url.deletingLastPathComponent() }
-    }
-
     private func downloadTDT(
         _ repo: Repo, version: AsrModelVersion, progressHandler: @escaping ProgressHandler
     ) async throws {
@@ -109,7 +104,7 @@ extension PinnedModel {
         progressHandler: @escaping ProgressHandler
     ) async throws {
         ModelRegistry.revisionOverrides[repository] = revision
-        let parent = Self.modelsRoot(of: repo, at: directory)
+        let parent = Self.downloadRoot(of: directory, folderName: repo.folderName)
         // The library keeps the upper half of its bar for the load it would do itself.
         try await ModelHub.download(repo, to: parent, variant: variant, additionalModelNames: files, progressHandler: {
             progressHandler(DownloadProgress(fractionCompleted: min(1, $0.fractionCompleted * 2), phase: $0.phase))
