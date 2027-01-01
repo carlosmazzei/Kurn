@@ -58,12 +58,11 @@ extension ModelDownloadConsent {
         case .onDeviceASR:
             // Multilingual on-device batch ASR (Parakeet TDT v3) used for the
             // post-recording transcript when the meeting language is "Auto".
-            _ = try await AsrModels.downloadAndLoad(
-                version: .v3,
+            try await PinnedModel.downloadParakeetV3(
                 progressHandler: scaledProgress(from: 0, to: 1, onProgress: onProgress)
             )
         case .diarization:
-            _ = try await OfflineDiarizerModels.load(
+            try await PinnedModel.downloadPyannote(
                 progressHandler: scaledProgress(from: 0, to: 1, onProgress: onProgress)
             )
         case .vad:

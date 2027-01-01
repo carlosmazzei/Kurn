@@ -19,6 +19,14 @@ extension MeetingsListView {
         }
     }
 
+    /// How long the Smart Folder confirmation stays before it leaves on its own.
+    var savedSmartFolderDuration: Duration {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains(UITestLaunchOptions.holdConfirmations) { return .seconds(60) }
+        #endif
+        return .seconds(4)
+    }
+
     @ViewBuilder
     func libraryEmptyState(
         libraryIsEmpty: Bool, query: String, onClearSearch: @escaping () -> Void

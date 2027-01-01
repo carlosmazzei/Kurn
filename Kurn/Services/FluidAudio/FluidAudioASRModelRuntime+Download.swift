@@ -13,7 +13,9 @@ extension FluidAudioASRModelRuntime {
         onProgress(ModelDownloadStatus(fractionCompleted: 0, phase: .preparing))
         let handler = progressHandler(onProgress)
         switch FluidAudioRuntimePolicy.backend(for: model) {
-        case .parakeetV3, .tdt:
+        case .parakeetV3:
+            try await PinnedModel.downloadParakeetV3(progressHandler: handler)
+        case .tdt:
             if let version = asrVersion(for: model) {
                 _ = try await AsrModels.downloadAndLoad(version: version, progressHandler: handler)
             }
