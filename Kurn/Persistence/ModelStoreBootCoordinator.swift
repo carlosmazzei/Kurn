@@ -77,13 +77,16 @@ final class ModelStoreBootCoordinator: Sendable {
     private let isProtectedDataAvailable: @MainActor () -> Bool
     private let createBackupBeforeOpen: @MainActor () throws -> Void
     private let verifyProtectionAfterOpen: @MainActor () throws -> Void
+    /// Runs before the first store of an installation is created, and never for an app that was updated.
+    private let prepareFirstInstall: @MainActor () -> Void
 
     init(
         appSupportDirectory: URL? = ModelStoreBootCoordinator.systemAppSupportDirectory(),
         makeStore: @escaping @MainActor () throws -> ModelContainer = { try ModelContainerBootstrap.makeStore() },
         isProtectedDataAvailable: @escaping @MainActor () -> Bool = ModelStoreBootCoordinator.systemProtectedDataAvailable,
         createBackupBeforeOpen: (@MainActor () throws -> Void)? = nil,
-        verifyProtectionAfterOpen: (@MainActor () throws -> Void)? = nil
+        verifyProtectionAfterOpen: (@MainActor () throws -> Void)? = nil,
+        prepareFirstInstall: @escaping @MainActor () -> Void = {}
     ) {
         self.isAppSupportDirectoryResolved = appSupportDirectory != nil
         let appSupportDirectory = appSupportDirectory
@@ -91,6 +94,7 @@ final class ModelStoreBootCoordinator: Sendable {
         self.appSupportDirectory = appSupportDirectory
         self.makeStore = makeStore
         self.isProtectedDataAvailable = isProtectedDataAvailable
+        self.prepareFirstInstall = prepareFirstInstall
         self.createBackupBeforeOpen = createBackupBeforeOpen ?? {
             try ModelStoreBackupManager(appSupportDirectory: appSupportDirectory).createBackupIfLiveStoreExists()
         }
@@ -134,6 +138,8 @@ final class ModelStoreBootCoordinator: Sendable {
             return
         }
         state = .opening
+        // Asked here because this launch is about to create the store that answers it.
+        if !hasStoreTrace { prepareFirstInstall() }
 
         // Best-effort: a backup failure must never block opening the store
         // it was trying to protect. Recorded, not surfaced as a boot failure —
@@ -167,6 +173,14 @@ final class ModelStoreBootCoordinator: Sendable {
             report(stage: "open", outcome: .succeeded, code: nil)
         } catch {
             fail(ModelStoreOpenFailure(classifying: error))
+        }
+    }
+
+    /// Whether this installation ever had a store: the live one, or the folder that keeps its backups and any store
+    /// that was set aside. Every version leaves one behind, so an update never looks like a first install.
+    private var hasStoreTrace: Bool {
+        [ModelStoreProtection.baseName, ModelStoreBackupManager.rootDirectoryName].contains {
+            FileManager.default.fileExists(atPath: appSupportDirectory.appendingPathComponent($0).path)
         }
     }
 

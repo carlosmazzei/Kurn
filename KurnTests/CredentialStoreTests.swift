@@ -43,6 +43,28 @@ struct CredentialStoreTests {
         #expect(keychain.storage[AIProvider.openAI.keychainAccount] == nil)
     }
 
+    @Test func aNewInstallationForgetsTheKeysOfThePreviousOne() {
+        let keychain = InMemoryKeychain()
+        keychain.storage = [AIProvider.openAI.keychainAccount: "sk-old", "custom-provider": "sk-custom"]
+        let store = CredentialStore(keychain: keychain)
+        #expect(store.hasKey(for: .openAI))
+
+        store.removeKeysOfPreviousInstallation()
+
+        #expect(!store.hasKey(for: .openAI))
+        #expect(keychain.storage.isEmpty)
+    }
+
+    @Test func aFailureToForgetThemLeavesTheKeysInPlace() {
+        let keychain = InMemoryKeychain()
+        keychain.storage = [AIProvider.openAI.keychainAccount: "sk-old"]
+        keychain.forcedFailure = .transient
+
+        CredentialStore(keychain: keychain).removeKeysOfPreviousInstallation()
+
+        #expect(keychain.storage.count == 1)
+    }
+
     @Test func cachedAnswerIsDroppedOnInvalidate() {
         let keychain = InMemoryKeychain()
         let store = CredentialStore(keychain: keychain)

@@ -296,7 +296,10 @@ from Recording or from a meeting got a constant `0` and never refreshed. Every
 UI key read and write now goes through the store: `hasKey(for:)`,
 `isUsable(_:)` and `isUsableForSpeech(_:)` cache definitive answers (never a
 failed, e.g. locked, read) until the next `saveKey`/`invalidate`, which bumps
-an observable `revision`. Views never call `KeychainManager` directly;
+an observable `revision`. Keychain items outlive the app, so the first launch of a new installation removes the keys it
+finds (`removeKeysOfPreviousInstallation`). `ModelStoreBootCoordinator` decides what a first launch is, right before it
+creates the store: no store and no `StoreRecovery/` folder, with protected data available. An update always has one of the
+two, so its keys stay. A restored backup that left meetings out has neither and counts as a new installation. Views never call `KeychainManager` directly;
 non-UI code (`ProviderFactory`, services off the main actor) still does,
 through `AIProvider.isUsable`, because it needs the value at call time — each
 of those takes the keychain as a parameter or property defaulting to
