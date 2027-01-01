@@ -3,7 +3,7 @@
 This is the map of how Kurn is built: its modules, how they depend on each other, and the paths
 data takes from microphone to transcript, summary and chat. It stays at the level of modules and
 flows. The detailed contracts, including invariants, edge cases and the reasons behind them, live in
-[`CLAUDE.md`](../CLAUDE.md), and each section below says which part of it to read. The agent
+the guides under `docs/guide/` that [`CLAUDE.md`](../CLAUDE.md) indexes by section name, and each section below says which one to read. The agent
 harness has its own module guide: [`Packages/AgentHarness/README.md`](../Packages/AgentHarness/README.md).
 
 ## Principles
@@ -352,7 +352,7 @@ See `CLAUDE.md`: "Commands", "Verifying without a local macOS/Xcode toolchain", 
 | Question | Document |
 | --- | --- |
 | What does the app do? | [`README.md`](../README.md) |
-| Conventions, invariants and the reasons behind them | [`CLAUDE.md`](../CLAUDE.md) |
+| Conventions, and the index of the guides with invariants and the reasons behind them | [`CLAUDE.md`](../CLAUDE.md) |
 | How the agent runtime works | [`Packages/AgentHarness/README.md`](../Packages/AgentHarness/README.md) |
 | What the harness must satisfy, and what is verified | [`docs/contracts/native-harness-v1.md`](contracts/native-harness-v1.md) |
 | What is still open | [`docs/roadmap.md`](roadmap.md) |

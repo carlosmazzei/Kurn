@@ -1,8 +1,8 @@
 # Roadmap
 
 The single list of **work that is still open**. Everything that has shipped is
-documented where it lives permanently — `CLAUDE.md` for architecture,
-invariants and conventions, the `README.md` for what the app does, and the
+documented where it lives permanently — `CLAUDE.md` and the guides it indexes (`docs/guide/`)
+for architecture, invariants and conventions, the `README.md` for what the app does, and the
 measurement histories in `docs/pipeline-evaluation.md` and
 `docs/knowledge-evaluation.md` — and is deliberately not repeated here. When an
 item below ships, move what is worth keeping into those files and delete the
