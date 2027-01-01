@@ -13,6 +13,7 @@
 //
 
 import AVFoundation
+import CoreML
 import Foundation
 import KurnCore
 
@@ -53,7 +54,7 @@ actor FluidAudioVAD: VoiceActivityDetecting {
 
     /// Isolated so the non-`Sendable` `VadManager` never crosses out of the actor.
     private func segment(url: URL) async throws -> [SpeechRegion] {
-        let manager = try await loadedManager()
+        let manager = try loadedManager()
         var state = await manager.makeStreamState()
         let analysis = try await VADProbabilityReader.read(url: url, sampleRate: Double(VadManager.sampleRate)) { samples in
             let result = try await manager.processStreamingChunk(samples, state: state)
@@ -71,9 +72,20 @@ actor FluidAudioVAD: VoiceActivityDetecting {
         )
     }
 
-    private func loadedManager() async throws -> VadManager {
+    static var modelDirectory: URL { ModelStore.modelsDirectory.appendingPathComponent(Repo.vad.folderName) }
+
+    /// Opens the installed model. `VadManager()` would download it when it is missing or does not open.
+    static func loadLocal() throws -> VadManager {
+        let config = VadConfig.default
+        let configuration = MLModelConfiguration()
+        configuration.computeUnits = config.computeUnits
+        let url = modelDirectory.appendingPathComponent(ModelNames.VAD.sileroVadFile)
+        return VadManager(config: config, vadModel: try MLModel(contentsOf: url, configuration: configuration))
+    }
+
+    private func loadedManager() throws -> VadManager {
         if let manager { return manager }
-        let created = try await VadManager()
+        let created = try Self.loadLocal()
         manager = created
         AppLog.transcription.atNotice.notice("FluidAudioVAD: Silero VAD model loaded")
         return created
