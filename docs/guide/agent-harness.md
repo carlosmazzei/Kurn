@@ -102,6 +102,8 @@ Views; expandable arguments/output previews cap at 2000 scalars. The chat shows 
 usage/cost and compact per-turn `ChatArtifactReference` title/version rows (no duplicate
 document bodies in turn JSON). Optional references preserve old turn decoding;
 `ChatArtifactCard` previews and saves artifacts into the document library.
+The composer checks its scope on every letter typed, so it asks `Meeting.hasStoredTranscript`, which looks at the size
+of the stored transcript and decodes none; `hasAnyTranscript` decodes, and is for code that acts on the answer.
 
 `AgentContextResolution` is the immutable capacity snapshot for a run. Its source is
 API (with cache flag and retrieval date), fixed table (with catalog revision), or

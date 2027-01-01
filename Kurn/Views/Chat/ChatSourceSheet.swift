@@ -13,7 +13,8 @@ struct ChatSourceSheet: View {
     @State private var search = ""
 
     private var resolved: [Meeting] {
-        SourceScopeResolver.resolve(scope, meetings: meetings, tags: tags, folders: folders).meetings
+        SourceScopeResolver.resolve(scope, meetings: meetings, tags: tags, folders: folders,
+                                    isTranscribed: { $0.hasStoredTranscript }).meetings
     }
 
     private var validation: ChatSourceScopeEditor.Validation? {
@@ -82,7 +83,7 @@ struct ChatSourceSheet: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .accessibilityIdentifier("chat.sources.search")
-            ForEach(meetings.filter { $0.hasAnyTranscript && ChatSourcePresentation.matchesSearch(search, title: $0.title) }) { item in
+            ForEach(meetings.filter { $0.hasStoredTranscript && ChatSourcePresentation.matchesSearch(search, title: $0.title) }) { item in
                 selectionRow(id: item.id, title: item.title, symbol: "text.quote")
             }
         case .tags:

@@ -52,7 +52,6 @@ request per item, waves in order.
 | --- | --- |
 | **Q11 · Schemas V5–V7** | No tag shipped with them as the current schema (v1.11.0 is V4, v2.0.0 is V8): about 2,000 frozen lines. **On hold (2027-01-01): devices still run 1.11.0**, and their upgrade goes through these stages. Once the last one is updated, and no test device holds a version in between, replace their stages with one V4 → V8 stage tested against a V4 store on disk |
 | **Q13 · Comments** | 92 references to past work items ("H7 PR 14") say when, not why. Drop them when a file is touched |
-| **Q15 · Search at scale** | Searching and asking no longer copy transcripts on the main actor. The Ask composer still decodes the transcripts its scope reaches, several times per letter typed, to know which meetings have one (`MeetingChatConversationView.resolvedMeetingIDs`, `ChatSourceSheet`); past the 48 MB of `TranscriptSegmentsCache` every check decodes them again. The `composer` lines of `AskSourceSnapshotScaleTests` measure it; resolve the scope only when it or the store changes, away from the main actor |
 
 **Wave 3 · Experience**
 

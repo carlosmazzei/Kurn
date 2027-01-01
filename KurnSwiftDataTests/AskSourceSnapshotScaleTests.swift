@@ -8,7 +8,7 @@ extension SwiftDataConcurrencySensitiveTests {
     /// What a question over the whole library costs before the model is asked: 100 indexed meetings of about an hour.
     /// `main_actor` is the read done where Ask did it until 2027-01, on the main actor; `loader` is the same read
     /// away from it, and `main_stall` the longest the main actor was held meanwhile. `composer` is one check of which
-    /// meetings the scope reaches, which the Ask composer still does on the main actor. Times go to
+    /// meetings the scope reaches, which the Ask composer does on every letter typed. Times go to
     /// `[ask-source-scale]` lines for comparison between runs; no threshold is asserted.
     @MainActor
     struct AskSourceSnapshotScaleTests {
@@ -67,13 +67,18 @@ extension SwiftDataConcurrencySensitiveTests {
 
             let composer = ModelContext(container)
             let meetings = try composer.fetch(FetchDescriptor<Meeting>())
+            var reached: [Meeting] = []
             TranscriptSegmentsCache.shared.removeAll()
             report("composer_first", ContinuousClock().measure {
-                _ = SourceScopeResolver.resolve(scope, meetings: meetings, tags: [], folders: [])
+                reached = SourceScopeResolver.resolve(scope, meetings: meetings, tags: [], folders: [],
+                                                      isTranscribed: { $0.hasStoredTranscript }).meetings
             })
             report("composer_again", ContinuousClock().measure {
-                _ = SourceScopeResolver.resolve(scope, meetings: meetings, tags: [], folders: [])
+                reached = SourceScopeResolver.resolve(scope, meetings: meetings, tags: [], folders: [],
+                                                      isTranscribed: { $0.hasStoredTranscript }).meetings
             })
+
+            #expect(reached.count == Self.meetingCount)
 
             let snapshot = try #require(loaded)
             #expect(snapshot.sources.count == Self.meetingCount)
