@@ -417,7 +417,8 @@ Cloud features require user-provided API keys.
 - OpenRouter key: summaries, chat, Whisper-compatible transcription
   (`openai/whisper-1`) and Read Aloud through OpenRouter's `vendor/model` names.
 - API keys are stored in the Keychain; saving a key is an explicit action with
-  a typed success/failure outcome rather than a silent write.
+  a typed success/failure outcome rather than a silent write. Installing the app
+  again after removing it starts without the old keys; an update keeps them.
 - Non-secret preferences are stored in `UserDefaults`.
 - Large downloads (on-device transcription and diarization models) are
   Wi-Fi-only by default and require an explicit download action in Settings;

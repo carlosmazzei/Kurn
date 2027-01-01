@@ -102,6 +102,16 @@ final class CredentialStore {
         return outcome
     }
 
+    /// Keychain items outlive the app, so a new installation can find the keys of the one the person removed.
+    /// A failure is only logged: trying again at a later launch could remove a key typed in between.
+    func removeKeysOfPreviousInstallation() {
+        if case .failed(let reason) = removeAllKeys() {
+            AppLog.persistence.atError.error(
+                "keychain: keys of a previous installation stay, code=\(reason.rawValue, privacy: .public)"
+            )
+        }
+    }
+
     /// Forgets every cached answer and notifies observers — for changes the
     /// store can't see itself, such as a provider's kind being edited.
     func invalidate() {
