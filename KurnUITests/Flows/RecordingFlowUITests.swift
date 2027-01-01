@@ -68,14 +68,19 @@ final class RecordingFlowUITests: XCTestCase {
 
         let stop = app.buttons["recorder.mini.stop"]
         XCTAssertTrue(stop.waitForExistence(timeout: 5))
+        // The library's own bar floats over the list, above the mini bar: a row whose middle is only above the
+        // mini bar can still be under it, and the tap would open Ask instead of the meeting.
+        let libraryBar = app.buttons["root.destination.ask"]
+        XCTAssertTrue(libraryBar.waitForExistence(timeout: 5))
+        XCTAssertLessThan(libraryBar.frame.minY, stop.frame.minY)
         let last = app.buttons.matching(identifier: "meetingCard")
             .matching(NSPredicate(format: "label BEGINSWITH %@", "Planning session 24")).firstMatch
         for _ in 0..<20 {
-            if last.exists && last.isHittable && last.frame.midY < stop.frame.minY { break }
+            if last.exists && last.isHittable && last.frame.midY < libraryBar.frame.minY { break }
             app.swipeUp()
         }
         XCTAssertTrue(last.isHittable)
-        XCTAssertLessThan(last.frame.midY, stop.frame.minY)
+        XCTAssertLessThan(last.frame.midY, libraryBar.frame.minY)
         last.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(app.buttons["tab.recordings"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Planning session 24"].firstMatch.exists)
