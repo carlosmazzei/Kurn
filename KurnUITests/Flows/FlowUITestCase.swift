@@ -84,6 +84,21 @@ class FlowUITestCase: XCTestCase {
         return element.exists && NSPredicate(format: predicate).evaluate(with: element)
     }
 
+    /// Waits until `element` can be tapped. While a sheet is being presented, its rows can be in the hierarchy before they
+    /// have a place on screen, and asking XCTest whether such a row is hittable fails the test instead of answering "no".
+    /// So its frame is checked first, and hittability only once it is on screen.
+    func waitUntilHittable(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            if element.exists {
+                let frame = element.frame
+                if !frame.isEmpty, app.frame.contains(CGPoint(x: frame.midX, y: frame.midY)), element.isHittable { return true }
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        } while Date() < deadline
+        return false
+    }
+
     /// Taps an element that pushes or presents a screen, and confirms the new
     /// screen covered it. A tap that lands while the previous transition is
     /// still settling is dropped without an error, so the tap is repeated once

@@ -15,11 +15,7 @@ import SwiftUI
 
 extension MeetingsListView {
     func focusAfterDeleting(_ ids: Set<UUID>) -> DeleteFocus {
-        let orderedIDs = filtered.map(\.id)
-        let start = orderedIDs.firstIndex(where: ids.contains) ?? orderedIDs.startIndex
-        let next = orderedIDs[start...].first { !ids.contains($0) }
-            ?? orderedIDs[..<start].last
-        return next.map(DeleteFocus.meeting) ?? .listActions
+        filtered.neighbour { ids.contains($0.id) }.map { .meeting($0.id) } ?? .listActions
     }
 
     func deleteMeeting(_ meeting: Meeting) {
