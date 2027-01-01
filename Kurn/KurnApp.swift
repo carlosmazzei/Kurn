@@ -132,17 +132,17 @@ struct KurnApp: App {
         OperationLogStore.begin()
         _ = NetworkPathObserver.shared
 
-        // Built once, here, as a local value rather than read from `self`:
-        // `boot` and `recoveryViewModel` both need this exact instance, and
-        // neither is initialized yet, so nothing below may touch `self` until
-        // both `_boot` and `_recoveryViewModel` are explicitly assigned.
-        let bootCoordinator = KurnApp.makeBootCoordinator()
-        _boot = State(initialValue: bootCoordinator)
         #if DEBUG
         let settings = UITestLaunchOptions.makeSettings()
         #else
         let settings = AppSettings()
         #endif
+        // Built once, here, as a local value rather than read from `self`:
+        // `boot` and `recoveryViewModel` both need this exact instance, and
+        // neither is initialized yet, so nothing below may touch `self` until
+        // both `_boot` and `_recoveryViewModel` are explicitly assigned.
+        let bootCoordinator = KurnApp.makeBootCoordinator(credentials: settings.credentials)
+        _boot = State(initialValue: bootCoordinator)
         let composition = AppComposition(settings: settings)
         _settings = State(initialValue: settings)
         _composition = State(initialValue: composition)
@@ -372,7 +372,7 @@ struct KurnApp: App {
 
     // MARK: - Boot
 
-    private static func makeBootCoordinator() -> ModelStoreBootCoordinator {
+    private static func makeBootCoordinator(credentials: CredentialStore) -> ModelStoreBootCoordinator {
         #if DEBUG
         // UI-test-only: forces `.waitingForProtectedData` so
         // `KurnUITests` can exercise the locked-background-launch shell
@@ -382,7 +382,10 @@ struct KurnApp: App {
             return ModelStoreBootCoordinator(makeStore: KurnApp.makeStore, isProtectedDataAvailable: { false })
         }
         #endif
-        return ModelStoreBootCoordinator(makeStore: KurnApp.makeStore)
+        return ModelStoreBootCoordinator(
+            makeStore: KurnApp.makeStore,
+            prepareFirstInstall: { credentials.removeKeysOfPreviousInstallation() }
+        )
     }
 
     @MainActor

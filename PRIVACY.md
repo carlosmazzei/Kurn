@@ -112,7 +112,8 @@ never leave the device at all.
 - Turn diagnostic reports on or off in Settings, and delete previously saved
   reports from the diagnostics screen.
 - Remove a configured AI provider's API key from the Keychain at any time from
-  Settings.
+  Settings. iOS can keep these keys after you remove the app; if you install Kurn
+  again, it deletes them the first time it opens.
 
 ## Children's privacy
 
