@@ -5,9 +5,11 @@ import Testing
 @testable import Kurn
 
 extension SwiftDataConcurrencySensitiveTests {
-    /// What typing in the meetings list's search field costs on a large library: 500 meetings of about an hour. The
-    /// list matches every keystroke against every transcript on the main actor, so each `keystroke` figure is time the
-    /// keyboard waits. Times go to `[list-search-scale]` lines for comparison between runs; like the other scale
+    /// What typing in the meetings list's search field costs on a large library: 500 meetings of about an hour. A
+    /// `keystroke` figure is time the keyboard waits (titles and notes, on the main actor); `transcripts` and
+    /// `passages` figures are how long the rest of the results take to join, away from it. Before
+    /// `MeetingLibrarySearch` the transcripts were part of every keystroke: about 1,070 ms on the CI simulator
+    /// (2027-01-01). Times go to `[list-search-scale]` lines for comparison between runs; like the other scale
     /// suites, no threshold is asserted, only that the search finds what it should.
     @MainActor
     struct MeetingListSearchScaleTests {
@@ -33,7 +35,7 @@ extension SwiftDataConcurrencySensitiveTests {
             }
         }
 
-        @Test func typingInALibraryOfFiveHundredLongMeetings() throws {
+        @Test func typingInALibraryOfFiveHundredLongMeetings() async throws {
             let container = try Self.container()
             let writer = ModelContext(container)
             for index in 0..<Self.meetingCount {
@@ -51,44 +53,35 @@ extension SwiftDataConcurrencySensitiveTests {
             }
             try writer.save()
 
-            // A context that has never seen the library, as after a launch: the first keystroke pays the reads.
+            // Read through what has never seen the library, as after a launch.
             let reader = ModelContext(container)
             let meetings = try reader.fetch(FetchDescriptor<Meeting>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))
             #expect(meetings.count == Self.meetingCount)
-            TranscriptSegmentsCache.shared.removeAll()
+            let list = MeetingsListSearch()
+            let library = MeetingLibrarySearch(container: container)
 
             // The word is typed letter by letter. Every prefix occurs at the end of one transcript only, so the whole
-            // library is read each time.
-            var found: [Meeting] = []
+            // library is compared each time; only the first letter pays for reading it.
             for length in 1...6 {
                 let query = String(Self.needle.prefix(length))
-                let elapsed = ContinuousClock().measure { found = meetings.filter { $0.matches(search: query) } }
-                report("keystroke_\(length)", elapsed)
+                let typed = ContinuousClock().measure { _ = list.visible(meetings, query: query, order: .dateNewest) }
+                report("keystroke_\(length)", typed)
+                var found: Set<UUID> = []
+                let read = try await ContinuousClock().measure { found = try await library.transcriptMatches(query) }
+                report("transcripts_\(length)", read)
+                #expect(found == Set(meetings.filter { $0.title == "Meeting 0" }.map(\.id)))
             }
-            #expect(found.map(\.title) == ["Meeting 0"])
-
-            let bytes = meetings.reduce(0) { $0 + $1.recordings.reduce(0) { $0 + ($1.transcript?.segmentsData.count ?? 0) } }
-            print("[list-search-scale] meetings=\(meetings.count) transcript_mb=\(bytes / 1_048_576)")
-
-            // The pieces, over the same transcripts: reading the JSON, and comparing text already in memory.
-            let transcripts = meetings.flatMap { $0.recordings.compactMap(\.transcript) }
-            var texts: [String] = []
-            report("decode_all", ContinuousClock().measure {
-                texts = transcripts.map { transcript in
-                    (JSONStorage.decodeAuthoritative([TranscriptSegment].self, from: transcript.segmentsData).decodedValue ?? [])
-                        .map(\.text).joined(separator: "\n")
-                }
-            })
-            var hits = 0
-            report("scan_localized", ContinuousClock().measure {
-                hits = texts.count { $0.localizedCaseInsensitiveContains(Self.needle) }
-            })
-            #expect(hits == 1)
-            TranscriptSegmentsCache.shared.removeAll()
+            await library.release()
         }
 
-        /// The semantic pass snapshots every passage of the library on the main actor once typing pauses.
-        @Test func snapshottingThePassagesOfAHundredMeetings() throws {
+        private struct FixedEmbedder: TextEmbedding {
+            let modelIdentifier = "test"
+            let vector: [Float]
+            func embed(_ texts: [String]) async throws -> [[Float]] { texts.map { _ in vector } }
+        }
+
+        /// Ranking by meaning reads every passage of the library once typing pauses.
+        @Test func rankingThePassagesOfAHundredMeetings() async throws {
             let container = try Self.container()
             let writer = ModelContext(container)
             let vector = (0..<512).map { Float($0) / 512 }
@@ -103,14 +96,13 @@ extension SwiftDataConcurrencySensitiveTests {
             }
             try writer.save()
 
-            let meetings = try ModelContext(container).fetch(FetchDescriptor<Meeting>())
-            for pass in ["cold", "warm"] {
-                var candidates: [SemanticSearchCandidate] = []
-                report("passages_10000_\(pass)", ContinuousClock().measure {
-                    candidates = meetings.flatMap { $0.semanticChunks.map(\.searchCandidate) }
-                })
-                #expect(candidates.count == 10_000)
-            }
+            let scope = Set(try writer.fetch(FetchDescriptor<Meeting>()).map(\.id))
+            let library = MeetingLibrarySearch(container: container, service: SemanticSearchService(embedder: FixedEmbedder(vector: vector)))
+            var hits: [SemanticSearchService.Hit] = []
+            report("passages_10000", try await ContinuousClock().measure {
+                hits = try await library.passages(for: "anything", in: scope, limit: 30, minScore: 0.1)
+            })
+            #expect(hits.count == 30)
         }
 
         private static func milliseconds(_ duration: Duration) -> Int {

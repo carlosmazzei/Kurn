@@ -283,6 +283,7 @@
 "meetings.record" = "录制";
 "meetings.search" = "搜索会议";
 "meetings.search.clear" = "清除搜索";
+"meetings.search.pending" = "正在搜索转录文本…";
 "filter.all" = "全部";
 "filter.today" = "今天";
 "filter.this_week" = "本周";

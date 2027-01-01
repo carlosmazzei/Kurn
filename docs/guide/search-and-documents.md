@@ -25,8 +25,13 @@ framework (`NLContextualEmbedding`, multilingual, loaded once via the
   "Finalizing".
 - **Search.** `SemanticSearchService` embeds the query once and ranks stored
   chunk vectors by cosine similarity (`vDSP` dot product on unit-normalized
-  vectors). `MeetingsListView` runs a debounced hybrid pass: instant substring
-  matching plus semantically-relevant meetings the substring pass missed.
+  vectors). The meetings list searches through `MeetingsListSearch` (`ViewModels/Meeting/`): titles and notes match on
+  every letter on the main actor, and `MeetingLibrarySearch` (`Application/`, an actor) reads the transcripts and then the
+  passages close in meaning once typing pauses, each joining the list when ready. Never match transcripts in a view body:
+  with 500 hour-long meetings it held the keyboard for about 1.1 s per letter on the CI simulator, because their 62 MB pass
+  `TranscriptSegmentsCache`'s limit (`MeetingListSearchScaleTests` prints `[list-search-scale]` figures in every CI run).
+  The actor reads through contexts of its own, a batch at a time, and keeps the transcript text in memory only while a search
+  is open; a store save drops it and asks again. Until the transcripts were read an empty list says it is still searching.
 - **Chat.** `MeetingChatViewModel` + `MeetingChatView` drive an agent conversation
   (`HarnessChatService`, see "Agent harness") whose source tools read transcripts,
   summaries and attachments (compiled knowledge joins the search, see "Knowledge in Ask") and search with

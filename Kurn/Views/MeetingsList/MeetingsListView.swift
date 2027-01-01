@@ -18,17 +18,6 @@ import SwiftData
 import SwiftUI
 
 struct MeetingsListView: View {
-    /// Max number of semantic-only meetings appended to the substring matches.
-    /// A hard cap is what keeps search feeling like a filter: without it, the
-    /// permissive similarity floor of on-device embeddings floods the list.
-    private static let semanticResultLimit = 5
-    /// Minimum cosine similarity for a chunk to count. `NLContextualEmbedding`
-    /// mean-pooled vectors aren't zero-centered, so this floor is well above 0.
-    private static let semanticMinScore: Float = 0.35
-    /// Keep only meetings within this margin of the top match, so a query with
-    /// one clearly-relevant meeting doesn't drag in loosely-related ones.
-    private static let semanticScoreMargin: Float = 0.06
-
     // Several of the members below are deliberately non-private: the toolbar
     // content lives in `MeetingsListToolbar.swift`, and a `private` member is
     // not visible to an extension declared in another file.
@@ -55,15 +44,11 @@ struct MeetingsListView: View {
     /// Set by the context-menu "Share" action; presents `ActivityView`.
     @State private var shareItem: ShareItem?
     @State private var searchText = ""
-    /// Best semantic hit per meeting for the current query, filled by a debounced
-    /// task. Empty when the query is empty or the feature is off, so the list
-    /// falls back to plain substring matching.
-    @State private var semanticResults: (query: String, hits: [SemanticSearchService.Hit])?
+    @State private var search = MeetingsListSearch()
     /// Presents the library-wide "Ask" chat sheet.
     @State var showingAsk = false
     /// Pushes the generated-document library from the shared bottom toolbar.
     @State var showingDocuments = false
-    private let semanticSearchService = SemanticSearchService()
     @State var filter = MeetingFilter()
     /// The quick chip layered over `filter` and `selection` (All / Favorites /
     /// No summary); app-local, never persisted.
@@ -160,64 +145,18 @@ struct MeetingsListView: View {
     }
 
     var filtered: [Meeting] {
-        let base = scoped
-        let query = searchQuery
-        guard !query.isEmpty else { return settings.meetingsSortOrder.apply(to: base) }
+        search.visible(scoped, query: searchQuery, order: settings.meetingsSortOrder)
+    }
 
-        let substring = base.filter { $0.matches(search: query) }
-        // Add relevant meetings the substring pass missed, in descending
-        // relevance, once the results for this query are ready.
-        guard settings.semanticSearchEnabled, let results = semanticResults,
-              results.query == query, !results.hits.isEmpty else {
-            return settings.meetingsSortOrder.apply(to: substring)
-        }
-        let substringIDs = Set(substring.map(\.id))
-        let byID = Dictionary(base.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let semanticOnly = results.hits.compactMap { hit -> Meeting? in
-            guard !substringIDs.contains(hit.meetingID) else { return nil }
-            return byID[hit.meetingID]
-        }
-        return settings.meetingsSortOrder.apply(to: substring) + semanticOnly
+    /// What a pass of the search depends on: the text, the meaning search, and a store saved while it is open.
+    private struct SearchRequest: Hashable {
+        var query: String
+        var semantic: Bool
+        var storeRevision: Int
     }
 
     private var searchQuery: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    /// Debounced semantic search: embed the query once and keep the best hit per
-    /// meeting. Runs off the substring path so typing stays instant.
-    private func runSemanticSearch() async {
-        let query = searchQuery
-        guard settings.semanticSearchEnabled, !query.isEmpty else {
-            semanticResults = nil
-            return
-        }
-        // Debounce so we don't embed on every keystroke.
-        try? await Task.sleep(for: .milliseconds(350))
-        guard !Task.isCancelled else { return }
-
-        let candidates = scoped.flatMap { $0.semanticChunks.map(\.searchCandidate) }
-        guard !candidates.isEmpty else {
-            semanticResults = nil
-            return
-        }
-        do {
-            let hits = try await semanticSearchService.search(
-                query: query, in: candidates, limit: 30, minScore: Self.semanticMinScore
-            )
-            guard !Task.isCancelled else { return }
-            semanticResults = (query, Self.boundedHits(SemanticSearchService.bestPerMeeting(hits)))
-        } catch {
-            if !Task.isCancelled { semanticResults = nil }
-        }
-    }
-
-    /// Keep only meetings close to the top match, capped to a few, so semantic
-    /// results augment the substring filter instead of flooding it.
-    private static func boundedHits(_ hits: [SemanticSearchService.Hit]) -> [SemanticSearchService.Hit] {
-        guard let top = hits.first?.score else { return [] }
-        let floor = top - semanticScoreMargin
-        return Array(hits.filter { $0.score >= floor }.prefix(semanticResultLimit))
     }
 
     private func toggleFavorite(_ meeting: Meeting) {
@@ -244,8 +183,7 @@ struct MeetingsListView: View {
     }
 
     var body: some View {
-        // Filter once per render: `filtered` walks the whole library, and with
-        // a search term it reads every meeting's transcript text.
+        // Filter once per render: `filtered` walks the whole library.
         let visible = filtered
         List {
             // No chips on the true first-use empty state; they stay whenever
@@ -257,7 +195,13 @@ struct MeetingsListView: View {
                     .listRowInsets(EdgeInsets(top: 0, leading: Theme.Spacing.l, bottom: 0, trailing: Theme.Spacing.l))
             }
 
-            if visible.isEmpty {
+            if visible.isEmpty, search.isPending(searchQuery) {
+                ProgressView(NSLocalizedString("meetings.search.pending", comment: "Searching transcripts"))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, Theme.Spacing.xl)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            } else if visible.isEmpty {
                 libraryEmptyState(libraryIsEmpty: meetings.isEmpty, query: searchQuery) { searchText = "" }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -383,7 +327,13 @@ struct MeetingsListView: View {
                 ).post()
             }
         }
-        .task(id: searchQuery) { await runSemanticSearch() }
+        .task(id: SearchRequest(query: searchQuery, semantic: settings.semanticSearchEnabled, storeRevision: search.storeRevision)) {
+            await search.run(query: searchQuery, scope: Set(scoped.map(\.id)), container: modelContext.container,
+                             semantic: settings.semanticSearchEnabled)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSManagedObjectContextDidSave).receive(on: RunLoop.main)) { _ in
+            Task { await search.storeChanged() }
+        }
         .task(id: savedSmartFolderName) {
             guard savedSmartFolderName != nil else { return }
             do { try await Task.sleep(for: savedSmartFolderDuration) } catch { return }

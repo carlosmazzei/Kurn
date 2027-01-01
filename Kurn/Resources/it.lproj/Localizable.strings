@@ -283,6 +283,7 @@
 "meetings.record" = "Registra";
 "meetings.search" = "Cerca riunioni";
 "meetings.search.clear" = "Cancella ricerca";
+"meetings.search.pending" = "Ricerca nelle trascrizioni…";
 "filter.all" = "Tutte";
 "filter.today" = "Oggi";
 "filter.this_week" = "Questa settimana";

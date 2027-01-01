@@ -34,9 +34,7 @@ final class TranscriptSegmentsCache: @unchecked Sendable {
             lock.lock()
             defer { lock.unlock() }
             if let cachedPlainText { return cachedPlainText }
-            let text = (outcome.decodedValue ?? [])
-                .map { "\($0.speakerLabel): \($0.text)" }
-                .joined(separator: "\n")
+            let text = TranscriptSegmentsCache.plainText(of: outcome.decodedValue ?? [])
             cachedPlainText = text
             return text
         }
@@ -63,6 +61,10 @@ final class TranscriptSegmentsCache: @unchecked Sendable {
     /// One `Speaker: text` line per segment, built once per stored value.
     func plainText(for id: UUID, data: Data) -> String {
         entry(for: id, data: data).plainText
+    }
+
+    static func plainText(of segments: [TranscriptSegment]) -> String {
+        segments.map { "\($0.speakerLabel): \($0.text)" }.joined(separator: "\n")
     }
 
     func removeAll() {
