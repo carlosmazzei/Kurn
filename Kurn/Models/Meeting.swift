@@ -286,10 +286,7 @@ final class Meeting {
     /// field matches.
     /// Match is case-insensitive and locale-aware. An empty `needle` matches.
     func matches(search needle: String) -> Bool {
-        guard !needle.isEmpty else { return true }
-        if title.localizedCaseInsensitiveContains(needle) { return true }
-        if let aiTitle, aiTitle.localizedCaseInsensitiveContains(needle) { return true }
-        if notes.localizedCaseInsensitiveContains(needle) { return true }
+        if matchesDetails(search: needle) { return true }
         for recording in recordings {
             if let plain = recording.transcript?.plainText,
                plain.localizedCaseInsensitiveContains(needle) {
@@ -297,5 +294,14 @@ final class Meeting {
             }
         }
         return false
+    }
+
+    /// The fields that cost nothing to read: title, AI title and notes. The meetings list matches them on every
+    /// letter and leaves transcripts to `MeetingLibrarySearch`.
+    func matchesDetails(search needle: String) -> Bool {
+        guard !needle.isEmpty else { return true }
+        if title.localizedCaseInsensitiveContains(needle) { return true }
+        if let aiTitle, aiTitle.localizedCaseInsensitiveContains(needle) { return true }
+        return notes.localizedCaseInsensitiveContains(needle)
     }
 }

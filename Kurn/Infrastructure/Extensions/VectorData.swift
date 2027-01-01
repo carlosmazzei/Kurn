@@ -30,17 +30,9 @@ enum VectorData {
     static func decode(_ data: Data) -> [Float] {
         let stride = MemoryLayout<Float32>.size
         guard data.count % stride == 0 else { return [] }
-        var result = [Float]()
-        result.reserveCapacity(data.count / stride)
-        var index = data.startIndex
-        while index < data.endIndex {
-            var bits: UInt32 = 0
-            for offset in 0..<stride {
-                bits |= UInt32(data[index + offset]) << (8 * offset)
-            }
-            result.append(Float(bitPattern: UInt32(littleEndian: bits)))
-            index += stride
+        // One copy, not a loop over bytes: a search decodes every passage of the library.
+        return [Float](unsafeUninitializedCapacity: data.count / stride) { buffer, count in
+            count = data.copyBytes(to: buffer) / stride
         }
-        return result
     }
 }

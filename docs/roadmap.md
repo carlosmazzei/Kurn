@@ -54,7 +54,7 @@ request per item, waves in order.
 | **Q11 · Schemas V5–V7** | No tag shipped with them as the current schema (v1.11.0 is V4, v2.0.0 is V8): about 2,000 frozen lines. Confirm that no test device still holds one, then replace their stages with one V4 → V8 stage tested against a V4 store on disk |
 | **Q13 · Comments** | 92 references to past work items ("H7 PR 14") say when, not why. Drop them when a file is touched |
 | **Q14 · Central screens** | `MeetingDetailView` and `MeetingsListView` hold 30–40 state and environment properties each. Move decisions into tested types, one screen per pull request |
-| **Q15 · Search at scale** | The list matches the query against every transcript on the main thread at each render. Measure with 500 long meetings first; change it only if typing stalls |
+| **Q15 · Search at scale** | The meetings list no longer reads transcripts on the main actor. Two smaller uses still do: the "attach to a meeting" picker matches every transcript on each letter, and Ask snapshots every passage of its sources before a search. Move both to `MeetingLibrarySearch` |
 
 **Wave 3 · Experience**
 

@@ -53,12 +53,19 @@ struct SemanticSearchService {
         limit: Int = 20,
         minScore: Float = 0.15
     ) async throws -> [Hit] {
+        guard !candidates.isEmpty else { return [] }
+        return rank(try await queryVector(for: query), in: candidates, limit: limit, minScore: minScore)
+    }
+
+    /// The query's embedding, for a caller that ranks several batches against it; empty when there is nothing to embed.
+    func queryVector(for query: String) async throws -> [Float] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !candidates.isEmpty else { return [] }
+        return trimmed.isEmpty ? [] : try await embedder.embed(trimmed)
+    }
 
-        let queryVector = try await embedder.embed(trimmed)
+    /// `search` for a query already embedded.
+    func rank(_ queryVector: [Float], in candidates: [Candidate], limit: Int, minScore: Float) -> [Hit] {
         guard !queryVector.isEmpty else { return [] }
-
         // Rank (index, score) pairs and build a `Hit` only for the `limit`
         // that are returned, not for every passage that clears the threshold.
         var scored: [(index: Int, score: Float)] = []

@@ -283,6 +283,7 @@
 "meetings.record" = "Record";
 "meetings.search" = "Search meetings";
 "meetings.search.clear" = "Clear search";
+"meetings.search.pending" = "Searching transcripts…";
 "filter.all" = "All";
 "filter.today" = "Today";
 "filter.this_week" = "This week";
