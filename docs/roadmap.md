@@ -51,7 +51,7 @@ request per item, waves in order.
 | Item | What is left |
 | --- | --- |
 | **Q7 · API keys after a reinstall** | "Delete All Data" now offers to delete the keys too. Keychain items can still outlive the app: decide what a reinstall does with keys it finds |
-| **Q8 · FluidAudio model integrity** | Whisper files are checked against a pinned SHA-256; FluidAudio's, the default diarizer's included, are not checked by the app. First read what the library verifies, then pin a digest per file for the default models |
+| **Q8 · Optional FluidAudio models** | Pyannote and Parakeet v3, the defaults, are checked against pinned digests. The optional ones (Unified, Transcribe Lite, Bark, Phonon, Nemotron 3 diarization, live preview, Silero) are still checked by size only: add each to `Tools/pin_fluidaudio_models.py`, splitting its download from its load |
 
 **Wave 3 · Remove and simplify**
 

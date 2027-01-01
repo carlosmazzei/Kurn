@@ -130,6 +130,11 @@
       "maxLines": 55
     },
     {
+      "pattern": "Kurn/Services/ModelDownload/PinnedModel+FluidAudio.swift",
+      "reason": "Adapter: fetches Pyannote and Parakeet v3 through FluidAudio and opens them with CoreML, which needs a real download. Digest checks, removal of a wrong file and the order download, check, load live in PinnedModel.swift (tested).",
+      "maxLines": 47
+    },
+    {
       "pattern": "Kurn/Services/ModelDownload/ModelDownloadConsent+FluidAudio.swift",
       "reason": "Adapter: fetches and loads FluidAudio's CoreML bundles, which needs a real download and the Neural Engine. Which set downloads, the network policy, progress scaling (ModelDownloadStatus.scaled) and failure mapping (ModelDownloadConsent.downloadFailure) live in ModelDownloadConsent.swift (tested).",
       "maxLines": 97

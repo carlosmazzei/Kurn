@@ -27,6 +27,9 @@ enum UITestLaunchOptions {
     /// Pins the app to the standard `large` Dynamic Type category so default-size
     /// baseline runs never inherit a simulator's leftover text size (U0.1).
     static let defaultContentSize = "UI-Testing-DefaultDynamicType"
+    /// Keeps a confirmation that leaves on its own on screen long enough to be
+    /// checked: on a slow runner one look at the screen can outlast it.
+    static let holdConfirmations = "UI-Testing-HoldConfirmations"
     private static let contentSizeKey = "-UIPreferredContentSizeCategoryName"
     private static let ax5Value = UIContentSizeCategory.accessibilityExtraExtraExtraLarge.rawValue
     private static let defaultValue = UIContentSizeCategory.large.rawValue
