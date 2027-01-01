@@ -3,7 +3,7 @@
 //  Kurn
 //
 //  FluidAudio checks a downloaded file's size, not its content. For the models
-//  most people use, the app also fixes the revision they come from and checks
+//  in `PinnedModelCatalog`, the app also fixes the revision they come from and checks
 //  every file's SHA-256 before anything opens them, as it does for Whisper.
 //
 //  The load after that is local on purpose: FluidAudio's own "download and
@@ -31,6 +31,12 @@ struct PinnedModel: Sendable, Equatable {
         }.keys.sorted()
     }
 
+    /// The model a file belongs to, which is fetched or removed as one: its `.mlmodelc` folder, or the file itself.
+    static func component(of path: String) -> String {
+        guard let bundle = path.range(of: ".mlmodelc/") else { return path }
+        return String(path[..<bundle.upperBound].dropLast())
+    }
+
     /// Runs `download`, checks what it left in `directory`, and only then
     /// `load`. A model with a wrong file is removed whole, so it neither reads
     /// as installed nor is taken for finished by the next download; the ones
@@ -43,7 +49,7 @@ struct PinnedModel: Sendable, Equatable {
         try await download()
         let wrong = try mismatches(in: directory)
         guard wrong.isEmpty else {
-            for name in Set(wrong.compactMap { $0.split(separator: "/").first.map(String.init) }) {
+            for name in Set(wrong.map(Self.component)) {
                 try? FileManager.default.removeItem(at: directory.appendingPathComponent(name))
             }
             AppLog.transcription.atError.error(

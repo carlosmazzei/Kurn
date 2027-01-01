@@ -2,7 +2,6 @@ import Foundation
 import KurnCore
 
 #if canImport(FluidAudio)
-import CoreML
 import FluidAudio
 
 extension FluidAudioASRModelRuntime {
@@ -11,28 +10,7 @@ extension FluidAudioASRModelRuntime {
         onProgress: @escaping @Sendable (ModelDownloadStatus) -> Void
     ) async throws {
         onProgress(ModelDownloadStatus(fractionCompleted: 0, phase: .preparing))
-        let handler = progressHandler(onProgress)
-        switch FluidAudioRuntimePolicy.backend(for: model) {
-        case .parakeetV3:
-            try await PinnedModel.downloadParakeetV3(progressHandler: handler)
-        case .tdt:
-            if let version = asrVersion(for: model) {
-                _ = try await AsrModels.downloadAndLoad(version: version, progressHandler: handler)
-            }
-        case .unified:
-            let manager = UnifiedAsrManager(config: unifiedConfig(.auto), encoderPrecision: unifiedPrecision)
-            do {
-                try await manager.loadModels(to: nil, configuration: nil, progressHandler: handler)
-            } catch {
-                await manager.cleanup()
-                throw error
-            }
-            await manager.cleanup()
-        case .transcribeLite:
-            _ = try await NemotronTranscribeLiteModels.downloadAndLoad(
-                computeUnits: transcribeLiteComputeUnits, progressHandler: handler
-            )
-        }
+        try await PinnedModel.download(model, progressHandler: progressHandler(onProgress))
         onProgress(ModelDownloadStatus(fractionCompleted: 1, phase: .compiling))
     }
 
@@ -40,14 +18,7 @@ extension FluidAudioASRModelRuntime {
         onProgress: @escaping @Sendable (ModelDownloadStatus) -> Void
     ) async throws {
         onProgress(ModelDownloadStatus(fractionCompleted: 0, phase: .preparing))
-        let manager = StreamingUnifiedAsrManager(config: unifiedConfig(.auto), encoderPrecision: unifiedPrecision)
-        do {
-            try await manager.loadModels(to: nil, configuration: nil, progressHandler: progressHandler(onProgress))
-        } catch {
-            await manager.cleanup()
-            throw error
-        }
-        await manager.cleanup()
+        try await PinnedModel.downloadUnifiedStreaming(progressHandler: progressHandler(onProgress))
         onProgress(ModelDownloadStatus(fractionCompleted: 1, phase: .compiling))
     }
 
