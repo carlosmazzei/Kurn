@@ -22,6 +22,11 @@ extension SwiftDataConcurrencySensitiveTests {
         reported three incidents last week while design still waits for an answer about the onboarding flow
         """.split(separator: " ").map(String.init)
 
+        private static func container() throws -> ModelContainer {
+            let schema = Schema(KurnModelGraph.currentModels)
+            return try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
+        }
+
         private static func lines(meeting: Int) -> [String] {
             (0..<segmentsPerMeeting).map { segment in
                 (0..<30).map { words[(meeting &* 31 &+ segment &* 17 &+ $0 &* 7) % words.count] }.joined(separator: " ")
@@ -29,7 +34,7 @@ extension SwiftDataConcurrencySensitiveTests {
         }
 
         @Test func typingInALibraryOfFiveHundredLongMeetings() throws {
-            let container = TestModelContainer.make()
+            let container = try Self.container()
             let writer = ModelContext(container)
             for index in 0..<Self.meetingCount {
                 let meeting = Meeting(title: "Meeting \(index)")
@@ -84,7 +89,7 @@ extension SwiftDataConcurrencySensitiveTests {
 
         /// The semantic pass snapshots every passage of the library on the main actor once typing pauses.
         @Test func snapshottingThePassagesOfAHundredMeetings() throws {
-            let container = TestModelContainer.make()
+            let container = try Self.container()
             let writer = ModelContext(container)
             let vector = (0..<512).map { Float($0) / 512 }
             for index in 0..<100 {
