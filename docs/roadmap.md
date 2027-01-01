@@ -40,20 +40,14 @@ From the review of 2026-12-31 (code, CI runs and release history; no device or v
 track is about keeping promises already made and removing what is no longer needed, not about new mechanisms. One pull
 request per item, waves in order.
 
-**Wave 1 · Guarantees**
-
-| Item | What is left |
-| --- | --- |
-| **Q1 · Release builds** | Read the first green `release-configuration-tests` run: that job had not compiled since at least 2026-11-22, so failures behind the compile error are unknown. Then the UI flakes the same lane shows (`BulkSelectionFlowUITests` "iOS sharing did not close" on 2026-12-27) |
-
-**Wave 2 · Security and privacy**
+**Wave 1 · Security and privacy**
 
 | Item | What is left |
 | --- | --- |
 | **Q7 · API keys after a reinstall** | "Delete All Data" now offers to delete the keys too. Keychain items can still outlive the app: decide what a reinstall does with keys it finds |
 | **Q8 · Optional FluidAudio models** | Pyannote and Parakeet v3, the defaults, are checked against pinned digests. The optional ones (Unified, Transcribe Lite, Bark, Phonon, Nemotron 3 diarization, live preview, Silero) are still checked by size only: add each to `Tools/pin_fluidaudio_models.py`, splitting its download from its load |
 
-**Wave 3 · Remove and simplify**
+**Wave 2 · Remove and simplify**
 
 | Item | What is left |
 | --- | --- |
@@ -63,7 +57,7 @@ request per item, waves in order.
 | **Q14 · Central screens** | `MeetingDetailView` and `MeetingsListView` hold 30–40 state and environment properties each. Move decisions into tested types, one screen per pull request |
 | **Q15 · Search at scale** | The list matches the query against every transcript on the main thread at each render. Measure with 500 long meetings first; change it only if typing stalls |
 
-**Wave 4 · Experience**
+**Wave 3 · Experience**
 
 | Item | What is left |
 | --- | --- |
@@ -834,7 +828,7 @@ stay on device and leave only through an explicit share.
 
 ## Suggested sequence
 
-1. **Engineering quality (Q-track), waves 1 and 2.** Before any new capability. Waves 3 and 4 follow, one pull request at
+1. **Engineering quality (Q-track), wave 1.** Before any new capability. Waves 2 and 3 follow, one pull request at
    a time, alongside the items below.
 2. **Knowledge Engine, extraction first.** Reliability and measurement only until Q18 is answered. What is left
    (above) is a second vendor over the long meetings, the passes a smaller model still loses and the `known` run that
