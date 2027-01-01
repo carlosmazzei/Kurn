@@ -86,6 +86,9 @@ toolbar would be the wrong control**:
   `Views/MeetingsList/MeetingsListToolbar.swift` as an extension, which is why several of
   `MeetingsListView`'s members are non-private — a `private` member is invisible
   to an extension in another file.
+  The view only draws: `MeetingsListScope` decides which meetings the selection, the chip and the filters leave and what that
+  place is called, `MeetingsListSearch` the search, `MeetingListSelection` the multi-selection, and the sheets a person
+  opens are one `MeetingsListSheet?`, so add a case there, not a new `@State`.
 - **`ToolbarSpacer` is how glass groups are split.** In `listToolbar`, the
   bottom items (library/filter/Ask/Documents, or with Knowledge on the four
   places) share one glass capsule and

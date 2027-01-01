@@ -68,6 +68,8 @@ struct MeetingTimelineTests {
         #expect([1, 2, 3].neighbour { $0 == 3 } == 2)
         #expect([1].neighbour { $0 == 1 } == nil)
         #expect([1, 2].neighbour { $0 == 9 } == nil)
+        #expect([1, 2, 3, 4].neighbour { $0 == 2 || $0 == 3 } == 4)
+        #expect([1, 2, 3].neighbour { $0 > 1 } == 1)
     }
 
     @Test func theTranscriptTabSaysWhyItIsEmpty() {

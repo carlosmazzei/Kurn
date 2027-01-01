@@ -63,9 +63,9 @@ struct MeetingTimeline {
 }
 
 extension Array {
-    /// Where the focus goes once the element that `isRemoved` is deleted: the next one, else the one before it.
+    /// Where the focus goes once the elements that `isRemoved` are deleted: the next one kept, else the one before them.
     func neighbour(ofRemoved isRemoved: (Element) -> Bool) -> Element? {
         guard let index = firstIndex(where: isRemoved) else { return nil }
-        return dropFirst(index + 1).first ?? prefix(index).last
+        return dropFirst(index + 1).first { !isRemoved($0) } ?? prefix(index).last
     }
 }
