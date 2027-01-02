@@ -584,7 +584,7 @@ stay on device and leave only through an explicit share.
 3. **Knowledge Engine, extraction first.** Reliability and measurement only until Q18 is answered: a second vendor over
    the long meetings, the passes a smaller model still loses and the `known` run that decides the third linking step,
    then the device checklist.
-4. **F2 · Glossary hints or shortcuts.** After a few weeks of use decide which one is needed.
+4. **F2 · Glossary hints.** After a few weeks of use, decide whether they are needed.
 5. **F4 · Calendar context**, then **F5 · Reminders.** Independent of the rest; slot them in as room appears.
 6. **Accessibility (U3, U4), then U5's certification** before the next change to the declared labels.
 7. **D4's decision.** The per-file measurement is recorded (`docs/pipeline-evaluation.md`, "D4 per file"); what is left
