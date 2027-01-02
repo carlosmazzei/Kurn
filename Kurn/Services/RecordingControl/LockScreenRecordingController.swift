@@ -26,10 +26,8 @@ final class LockScreenRecordingController {
     // the point of this audit item: this one is load-bearing, kept as-is.
     private nonisolated(unsafe) var activity: Activity<RecordingActivityAttributes>?
 
-    private var title = ""
-    private var state: AudioRecorderService.State = .idle
-    private var elapsed: TimeInterval = 0
-    private var highlightCount = 0
+    /// The last state sent, which the final one keeps the time of.
+    private var surface = RecordingSurfaceState(state: .idle)
     private var isActive = false
     private var audit = LiveActivityUpdateAudit()
 
@@ -63,16 +61,8 @@ final class LockScreenRecordingController {
     private var runID = UUID()
     private var startTask: Task<Void, Never>?
 
-    func start(
-        title: String,
-        state: AudioRecorderService.State,
-        elapsed: TimeInterval,
-        highlightCount: Int
-    ) {
-        self.title = title
-        self.state = state
-        self.elapsed = elapsed
-        self.highlightCount = highlightCount
+    func start(title: String, surface: RecordingSurfaceState) {
+        self.surface = surface
         self.isActive = true
         audit = LiveActivityUpdateAudit()
         let id = UUID()
@@ -91,7 +81,7 @@ final class LockScreenRecordingController {
             do {
                 let attributes = RecordingActivityAttributes(meetingTitle: title)
                 let content = ActivityContent(
-                    state: self.contentState(state: state, elapsed: elapsed, highlightCount: highlightCount),
+                    state: RecordingSurfacePayloads.activityState(for: surface),
                     staleDate: nil
                 )
                 self.activity = try Activity.request(
@@ -107,17 +97,15 @@ final class LockScreenRecordingController {
         }
     }
 
-    func update(state: AudioRecorderService.State, elapsed: TimeInterval, highlightCount: Int) {
+    func update(_ surface: RecordingSurfaceState) {
         guard isActive else { return }
 
-        self.state = state
-        self.elapsed = elapsed
-        self.highlightCount = highlightCount
+        self.surface = surface
 
-        AppLog.recorderUI.atDebug.debug("LockScreenRecordingController: update state=\(String(describing: state), privacy: .public)")
+        AppLog.recorderUI.atDebug.debug("LockScreenRecordingController: update state=\(String(describing: surface.state), privacy: .public)")
 
         let content = ActivityContent(
-            state: contentState(state: state, elapsed: elapsed, highlightCount: highlightCount),
+            state: RecordingSurfacePayloads.activityState(for: surface),
             staleDate: nil
         )
         let id = runID
@@ -136,15 +124,14 @@ final class LockScreenRecordingController {
 
         AppLog.recorderUI.atNotice.notice("LockScreenRecordingController: end")
 
+        surface.state = .idle
+        surface.isInterrupted = false
         let finalContent = ActivityContent(
-            state: contentState(state: .idle, elapsed: elapsed, highlightCount: highlightCount),
+            state: RecordingSurfacePayloads.activityState(for: surface),
             staleDate: nil
         )
 
-        title = ""
-        state = .idle
-        elapsed = 0
-        highlightCount = 0
+        surface = RecordingSurfaceState(state: .idle)
         isActive = false
         // Supersedes the current run: a start task still waiting to run
         // will see this and skip creating an activity; `startTask.cancel()`
@@ -158,13 +145,5 @@ final class LockScreenRecordingController {
             await self.activity?.end(finalContent, dismissalPolicy: .immediate)
             self.activity = nil
         }
-    }
-
-    private func contentState(
-        state: AudioRecorderService.State,
-        elapsed: TimeInterval,
-        highlightCount: Int
-    ) -> RecordingActivityAttributes.ContentState {
-        RecordingSurfacePayloads.activityState(for: state, elapsed: elapsed, highlightCount: highlightCount)
     }
 }

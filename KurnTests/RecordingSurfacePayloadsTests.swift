@@ -48,12 +48,38 @@ struct RecordingSurfacePayloadsTests {
     }
 
     @Test func onlyAnActiveRecordingReadsAsRunning() {
-        let recording = RecordingSurfacePayloads.activityState(for: .recording, elapsed: 12, highlightCount: 2, now: now)
+        let recording = RecordingSurfacePayloads.activityState(for: RecordingSurfaceState(state: .recording, elapsed: 12, highlightCount: 2), now: now)
         #expect(recording == RecordingActivityAttributes.ContentState(
             isPaused: false, elapsed: 12, referenceDate: now, highlightCount: 2
         ))
-        #expect(RecordingSurfacePayloads.activityState(for: .paused, elapsed: 0, highlightCount: 0, now: now).isPaused)
-        #expect(RecordingSurfacePayloads.activityState(for: .idle, elapsed: 0, highlightCount: 0, now: now).isPaused)
+        #expect(RecordingSurfacePayloads.activityState(for: RecordingSurfaceState(state: .paused), now: now).isPaused)
+        #expect(RecordingSurfacePayloads.activityState(for: RecordingSurfaceState(state: .idle), now: now).isPaused)
+    }
+
+    @Test func anInterruptionReachesTheLiveActivityUntilItIsToggled() {
+        let surface = RecordingSurfaceState(state: .paused, elapsed: 5, isInterrupted: true)
+        let interrupted = RecordingSurfacePayloads.activityState(for: surface, now: now)
+        #expect(interrupted.isPaused)
+        #expect(interrupted.isInterrupted)
+        #expect(!interrupted.togglingPause(at: now).isInterrupted)
+    }
+
+    // A Live Activity started before an app update is decoded after it.
+    @Test func aStateFromAnOlderBuildStillDecodes() throws {
+        let older = Data(#"{"isPaused":true,"elapsed":7,"referenceDate":0,"highlightCount":1}"#.utf8)
+        let state = try JSONDecoder().decode(RecordingActivityAttributes.ContentState.self, from: older)
+        #expect(state.isPaused)
+        #expect(state.elapsed == 7)
+        #expect(state.highlightCount == 1)
+        #expect(!state.isInterrupted)
+        let interrupted = RecordingActivityAttributes.ContentState(
+            isPaused: true, elapsed: 7, referenceDate: now, highlightCount: 1, isInterrupted: true
+        )
+        let copy = try JSONDecoder().decode(
+            RecordingActivityAttributes.ContentState.self,
+            from: JSONEncoder().encode(interrupted)
+        )
+        #expect(copy == interrupted)
     }
 
     // MARK: - Watch context
@@ -66,14 +92,12 @@ struct RecordingSurfacePayloadsTests {
 
     @Test func contextCarriesEveryKeyTheWatchReads() {
         let context = RecordingSurfacePayloads.watchContext(
-            state: .paused,
+            for: RecordingSurfaceState(state: .paused, elapsed: 42, highlightCount: 3, isInterrupted: true),
             meetingTitle: "Recording",
-            accumulatedElapsed: 42,
-            referenceDate: now,
-            isAvailable: true,
-            highlightCount: 3
+            now: now
         )
-        #expect(context.count == 6)
+        #expect(context.count == 7)
+        #expect(context[WatchSessionKey.isInterrupted] as? Bool == true)
         #expect(context[WatchSessionKey.state] as? String == WatchSessionState.paused)
         #expect(context[WatchSessionKey.meetingTitle] as? String == "Recording")
         #expect(context[WatchSessionKey.accumulatedElapsed] as? TimeInterval == 42)
@@ -95,7 +119,7 @@ struct RecordingSurfacePayloadsTests {
     // MARK: - Watch commands
 
     @Test func decodesEveryKnownCommandWithItsID() {
-        for command in [WatchCommand.pause, .resume, .stop, .highlight] {
+        for command in [WatchCommand.start, .pause, .resume, .stop, .highlight, .status] {
             let decoded = RecordingSurfacePayloads.decodeCommand([
                 WatchSessionKey.command: command.rawValue,
                 WatchSessionKey.commandID: "id-1"
@@ -132,6 +156,20 @@ struct RecordingSurfacePayloadsTests {
         #expect(reply.count == 2)
         #expect(reply[WatchSessionKey.ok] as? Bool == true)
         #expect(reply[WatchSessionKey.ackPhase] as? String == WatchAckPhase.finalized.rawValue)
+    }
+
+    @Test func aReplyCarriesTheStateBesideTheAnswer() {
+        let reply = RecordingSurfacePayloads.reply(
+            RecordingSurfacePayloads.commandReply(handled: true, phase: .stateChanged),
+            carrying: RecordingSurfacePayloads.watchContext(
+                for: RecordingSurfaceState(state: .paused, elapsed: 9), meetingTitle: "Recording", now: now
+            )
+        )
+        #expect(reply[WatchSessionKey.ok] as? Bool == true)
+        #expect(reply[WatchSessionKey.ackPhase] as? String == WatchAckPhase.stateChanged.rawValue)
+        #expect(WatchRecordingSnapshot(reply) == WatchRecordingSnapshot(
+            phase: .paused, meetingTitle: "Recording", referenceDate: now, accumulatedElapsed: 9
+        ))
     }
 
     @Test func unhandledReplyReportsNoActiveRecording() {

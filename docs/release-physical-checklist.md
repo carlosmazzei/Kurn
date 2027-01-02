@@ -94,6 +94,10 @@ same as a failed CI job would.
 - [ ] Watch disconnect/reconnect during an active recording: confirm
       `PhoneSessionController`'s reconnect reconciliation restores the
       correct state on the Watch rather than a stale "recording" context.
+- [ ] Walk away from the phone while recording, with the Watch app on screen:
+      it says the state may be out of date, and drops the warning on return.
+- [ ] Take a call while recording: the Watch and the Lock Screen read
+      "Interrupted", and a Resume during the call does not show "Recording".
 - [ ] Duplicate or lost Watch commands (e.g. tap a Watch control rapidly,
       or move out of Bluetooth range mid-command): confirm commands stay
       idempotent per `commandID` dedup rather than double-executing or

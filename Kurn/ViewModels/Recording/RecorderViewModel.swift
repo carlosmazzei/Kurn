@@ -112,20 +112,17 @@ final class RecorderViewModel {
         self.recorder.micPickup = options.micPickup
         self.recorder.audioBitRate = options.audioQuality.bitRate
         self.recorder.forceBuiltInMic = options.alwaysUseBuiltInMic
-        self.recorder.onStateChanged = { [weak self] state, elapsed in
-            self?.surfaces.update(state: state, elapsed: elapsed, highlightCount: self?.recorder.highlights.count ?? 0)
-            self?.continuity?.recorderStateChanged(state)
+        self.recorder.onStateChanged = { [weak self] state, _ in
+            guard let self else { return }
+            self.surfaces.update(RecordingSurfaceState(self.recorder))
+            self.continuity?.recorderStateChanged(state)
         }
         // Marking a highlight doesn't change `state`/`elapsed`, so
         // `onStateChanged` above never fires for it — this is the only signal
         // that re-pushes the updated count to the Lock Screen and the Watch.
         self.recorder.onHighlightAdded = { [weak self] _ in
             guard let self else { return }
-            self.surfaces.update(
-                state: self.recorder.state,
-                elapsed: self.recorder.elapsed,
-                highlightCount: self.recorder.highlights.count
-            )
+            self.surfaces.update(RecordingSurfaceState(self.recorder))
         }
         if options.liveTranscriptionEnabled {
             // Capture the service directly (not via `self`) so this closure,
@@ -144,11 +141,7 @@ final class RecorderViewModel {
             saveAndStop: { [weak self] in self?.stopAndSave() ?? false },
             refreshActivity: { [weak self] in
                 guard let self else { return }
-                self.surfaces.refreshLiveActivity(
-                    state: self.recorder.state,
-                    elapsed: self.recorder.elapsed,
-                    highlightCount: self.recorder.highlights.count
-                )
+                self.surfaces.refreshLiveActivity(RecordingSurfaceState(self.recorder))
             }
         )
     }
@@ -375,7 +368,7 @@ final class RecorderViewModel {
                 finalizeCapture(recording, result: result, forcedReason: .interruptedDuringCapture)
                 throw AppError.persistenceFailed(error.localizedDescription)
             }
-            surfaces.start(state: recorder.state, elapsed: recorder.elapsed)
+            surfaces.start(RecordingSurfaceState(recorder))
             RecordingCommandRouter.shared.register(
                 onTogglePause: { [weak self] in self?.togglePause() },
                 onPause: { [weak self] in
@@ -384,7 +377,8 @@ final class RecorderViewModel {
                 },
                 onResume: { [weak self] in self?.recorder.resume() },
                 onStop: { [weak self] in self?.stopAndSave() ?? false },
-                onHighlight: { [weak self] in self?.markHighlight() }
+                onHighlight: { [weak self] in self?.markHighlight() },
+                isRecording: { [weak self] in self?.recorder.state == .recording }
             )
             continuity?.begin()
             await liveStartTask?.value

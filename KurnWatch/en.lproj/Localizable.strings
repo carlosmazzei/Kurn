@@ -11,3 +11,15 @@
 "watch.state.paused" = "Paused";
 "watch.highlights.one" = "%d highlight";
 "watch.highlights.other" = "%d highlights";
+"watch.state.interrupted" = "Interrupted";
+"watch.interrupted.hint" = "The iPhone stopped listening, for example because of a call. Tap Resume to continue.";
+"watch.out_of_date" = "No contact with the iPhone. This may be out of date.";
+"watch.pending.start" = "Starting…";
+"watch.pending.pause" = "Pausing…";
+"watch.pending.resume" = "Resuming…";
+"watch.pending.stop" = "Stopping…";
+"watch.pending.highlight" = "Marking…";
+"watch.notice.saved" = "Recording saved on iPhone";
+"watch.notice.needs_phone" = "Recording ended. Open Kurn on iPhone to check it.";
+"watch.notice.already_ended" = "No recording is running on iPhone";
+"watch.notice.refused" = "The iPhone couldn't do that. Check Kurn on it.";

@@ -30,8 +30,22 @@ counting over a stopped or paused recording. Pause applies
 `ContentState.togglingPause(at:)` to the state read *before* the recorder acts,
 and only when `RecordingCommandRouter.handle` reports a live session handled it.
 
+A surface never claims what the phone did not confirm. `RecordingSurfaceState` is what the recorder tells both of them,
+including whether the system, not the person, paused it ("Interrupted"). The router reads `isRecording` after a pause,
+a resume or a toggle: a resume fails without an error while a call holds the microphone, and then the Watch gets
+`notApplied` and the Live Activity keeps its state instead of drawing a recording that is not running. Every command
+reply carries the recorder's state (`PhoneSessionController.answer`), so the answer itself updates the Watch.
+
+`WatchRemoteSession` holds the Watch's rules as plain values, tested in `KurnTests`: one command at a time, shown as
+pending until the phone answers; a reply never overwrites a state that arrived while it was on its way; and no answer
+puts the state in doubt (`isOutOfDate`) rather than changing it. While a recording is on the Watch's screen it sends
+`.status` every 15 seconds and when reachability changes, never with the wrist down. That message wakes an app the
+system ended on the phone, whose answer is that nothing is recording. The Live Activity does not get such a warning:
+iOS can ignore an app's updates while it records in the background, so silence there proves nothing.
+
 The watchOS target compiles a few app files by explicit reference in `project.pbxproj`, never a copy:
-`Kurn/Services/WatchSessionProtocol.swift` (`WatchCommand` and the `WCSession` dictionary keys and state strings) and
+`Kurn/Services/WatchSessionProtocol.swift` (`WatchCommand` and the `WCSession` dictionary keys and state strings),
+`Kurn/Services/RecordingControl/WatchRemoteSession.swift` and
 the design tokens `Theme.swift`, `Theme+Layout.swift` and `Theme+Stage.swift`, which the Live Activity extension
 compiles too. Those files must build on watchOS (SwiftUI or Foundation only).
 

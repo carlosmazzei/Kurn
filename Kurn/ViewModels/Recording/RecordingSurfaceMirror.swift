@@ -30,27 +30,20 @@ final class RecordingSurfaceMirror {
     }
 
     /// Capture began: start the Live Activity.
-    func start(state: AudioRecorderService.State, elapsed: TimeInterval) {
-        lockScreen.start(title: displayTitle, state: state, elapsed: elapsed, highlightCount: 0)
+    func start(_ surface: RecordingSurfaceState) {
+        lockScreen.start(title: displayTitle, surface: surface)
     }
 
     /// State, time or highlight count changed: update both surfaces.
-    func update(state: AudioRecorderService.State, elapsed: TimeInterval, highlightCount: Int) {
-        refreshLiveActivity(state: state, elapsed: elapsed, highlightCount: highlightCount)
-        PhoneSessionController.shared.pushState(
-            state: state,
-            meetingTitle: displayTitle,
-            accumulatedElapsed: elapsed,
-            referenceDate: Date(),
-            isAvailable: state != .idle,
-            highlightCount: highlightCount
-        )
+    func update(_ surface: RecordingSurfaceState) {
+        refreshLiveActivity(surface)
+        PhoneSessionController.shared.pushState(surface, meetingTitle: displayTitle)
     }
 
     /// Refresh only the Live Activity (the continuity guard's heartbeat sends
     /// it again in case iOS ignored the last one; the Watch needs nothing new).
-    func refreshLiveActivity(state: AudioRecorderService.State, elapsed: TimeInterval, highlightCount: Int) {
-        lockScreen.update(state: state, elapsed: elapsed, highlightCount: highlightCount)
+    func refreshLiveActivity(_ surface: RecordingSurfaceState) {
+        lockScreen.update(surface)
     }
 
     /// Capture ended: end the Live Activity and tell the Watch.

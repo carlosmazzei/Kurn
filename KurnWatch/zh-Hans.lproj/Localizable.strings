@@ -11,3 +11,15 @@
 "watch.state.paused" = "已暂停";
 "watch.highlights.one" = "%d 个重点";
 "watch.highlights.other" = "%d 个重点";
+"watch.state.interrupted" = "已中断";
+"watch.interrupted.hint" = "iPhone 已停止收音，例如因为来电。轻点“恢复”以继续。";
+"watch.out_of_date" = "无法联系 iPhone，此处内容可能已过时。";
+"watch.pending.start" = "正在开始…";
+"watch.pending.pause" = "正在暂停…";
+"watch.pending.resume" = "正在恢复…";
+"watch.pending.stop" = "正在停止…";
+"watch.pending.highlight" = "正在标记…";
+"watch.notice.saved" = "录音已保存到 iPhone";
+"watch.notice.needs_phone" = "录制已结束。请在 iPhone 上打开 Kurn 进行检查。";
+"watch.notice.already_ended" = "iPhone 上没有正在进行的录制";
+"watch.notice.refused" = "iPhone 无法完成此操作。请在 iPhone 上查看 Kurn。";

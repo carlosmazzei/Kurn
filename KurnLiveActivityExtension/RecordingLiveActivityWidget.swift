@@ -249,7 +249,8 @@ private func elapsedText(_ context: ActivityViewContext<RecordingActivityAttribu
 private func statusText(_ context: ActivityViewContext<RecordingActivityAttributes>) -> LocalizedStringKey {
     // Not `context.isStale`: iOS can ignore the app's updates while it records
     // in the background, so a missing update says nothing about the recorder.
-    context.state.isPaused ? "live_activity.paused" : "live_activity.recording"
+    if context.state.isInterrupted { return "live_activity.interrupted" }
+    return context.state.isPaused ? "live_activity.paused" : "live_activity.recording"
 }
 
 @MainActor

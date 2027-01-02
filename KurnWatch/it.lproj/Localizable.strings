@@ -11,3 +11,15 @@
 "watch.state.paused" = "In pausa";
 "watch.highlights.one" = "%d momento saliente";
 "watch.highlights.other" = "%d momenti salienti";
+"watch.state.interrupted" = "Interrotta";
+"watch.interrupted.hint" = "L’iPhone ha smesso di ascoltare, ad esempio per una chiamata. Tocca Riprendi per continuare.";
+"watch.out_of_date" = "Nessun contatto con l’iPhone. Questi dati potrebbero non essere aggiornati.";
+"watch.pending.start" = "Avvio…";
+"watch.pending.pause" = "Messa in pausa…";
+"watch.pending.resume" = "Ripresa…";
+"watch.pending.stop" = "Interruzione…";
+"watch.pending.highlight" = "Evidenziazione…";
+"watch.notice.saved" = "Registrazione salvata su iPhone";
+"watch.notice.needs_phone" = "La registrazione è terminata. Apri Kurn sull’iPhone per verificarla.";
+"watch.notice.already_ended" = "Nessuna registrazione in corso su iPhone";
+"watch.notice.refused" = "L’iPhone non ci è riuscito. Controlla Kurn sull’iPhone.";

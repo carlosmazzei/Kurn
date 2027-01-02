@@ -116,6 +116,71 @@ struct RecordingCommandRouterTests {
         #expect(highlightCount == 2)
     }
 
+    // MARK: - Commands that change nothing
+
+    @Test func aResumeTheRecorderCouldNotDoIsRefused() {
+        let router = RecordingCommandRouter.shared
+        defer { router.unregister() }
+        router.register(
+            onTogglePause: {}, onPause: {}, onResume: {}, onStop: { true }, onHighlight: {},
+            isRecording: { false }
+        )
+
+        let resume = router.handleWatchCommand(.resume, commandID: "resume-during-call")
+        #expect(!resume.handled)
+        #expect(resume.error == WatchSessionReplyError.notApplied)
+        // Already paused is what a pause asks for.
+        #expect(router.handleWatchCommand(.pause, commandID: "pause-again").handled)
+        #expect(!router.handle(.togglePause))
+    }
+
+    @Test func aCommandThatTookEffectIsConfirmed() {
+        let router = RecordingCommandRouter.shared
+        defer { router.unregister() }
+        var recording = true
+        router.register(
+            onTogglePause: { recording.toggle() }, onPause: { recording = false }, onResume: { recording = true },
+            onStop: { true }, onHighlight: {},
+            isRecording: { recording }
+        )
+
+        #expect(router.handleWatchCommand(.pause, commandID: "pause").phase == .stateChanged)
+        #expect(router.handleWatchCommand(.resume, commandID: "resume").handled)
+        #expect(router.handle(.togglePause))
+        #expect(!recording)
+    }
+
+    @Test func aStatusQueryTouchesNothingAndIsNotCached() {
+        let router = RecordingCommandRouter.shared
+        defer { router.unregister() }
+        var calls = 0
+        router.register(
+            onTogglePause: { calls += 1 }, onPause: { calls += 1 }, onResume: { calls += 1 },
+            onStop: { calls += 1; return true }, onHighlight: { calls += 1 }
+        )
+        _ = router.handleWatchCommand(.highlight, commandID: "kept")
+        for index in 0..<30 {
+            #expect(router.handleWatchCommand(.status, commandID: "status-\(index)").handled)
+        }
+        _ = router.handleWatchCommand(.highlight, commandID: "kept")
+        #expect(calls == 1)
+    }
+
+    /// The reply itself says what the recorder is doing, so the Watch need not
+    /// wait for the next application context.
+    @Test func anAnswerCarriesTheLastStatePushed() {
+        let phone = PhoneSessionController.shared
+        defer { phone.notifyEnded() }
+        phone.pushState(RecordingSurfaceState(state: .paused, elapsed: 12, isInterrupted: true), meetingTitle: "Recording")
+
+        let live = WatchCommandOutcome(reply: phone.answer(.status, commandID: "q1"))
+        #expect(live.snapshot?.phase == .interrupted)
+        #expect(live.snapshot?.accumulatedElapsed == 12)
+
+        phone.notifyEnded()
+        #expect(WatchCommandOutcome(reply: phone.answer(.status, commandID: "q2")).snapshot == .idle)
+    }
+
     // MARK: - Watch .start
 
     @Test func startWhileARecordingIsActiveIsRefused() {

@@ -11,3 +11,15 @@
 "watch.state.paused" = "Pausiert";
 "watch.highlights.one" = "%d Markierung";
 "watch.highlights.other" = "%d Markierungen";
+"watch.state.interrupted" = "Unterbrochen";
+"watch.interrupted.hint" = "Das iPhone hört nicht mehr zu, zum Beispiel wegen eines Anrufs. Tippe auf „Fortsetzen“, um weiterzumachen.";
+"watch.out_of_date" = "Kein Kontakt zum iPhone. Diese Anzeige ist möglicherweise veraltet.";
+"watch.pending.start" = "Wird gestartet …";
+"watch.pending.pause" = "Wird pausiert …";
+"watch.pending.resume" = "Wird fortgesetzt …";
+"watch.pending.stop" = "Wird gestoppt …";
+"watch.pending.highlight" = "Wird markiert …";
+"watch.notice.saved" = "Aufnahme auf dem iPhone gesichert";
+"watch.notice.needs_phone" = "Die Aufnahme ist beendet. Öffne Kurn auf dem iPhone, um sie zu prüfen.";
+"watch.notice.already_ended" = "Auf dem iPhone läuft keine Aufnahme";
+"watch.notice.refused" = "Das iPhone konnte das nicht ausführen. Prüfe Kurn auf dem iPhone.";

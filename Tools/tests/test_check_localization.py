@@ -72,6 +72,7 @@ def make_repo(root):
         "Kurn/Infrastructure/RecordingActivityAttributes.swift",
         "Kurn/AppIntents/RecordingControlIntent.swift",
         "Kurn/Services/WatchSessionProtocol.swift",
+        "Kurn/Services/RecordingControl/WatchRemoteSession.swift",
         "Kurn/DesignSystem/Theme.swift",
         "Kurn/DesignSystem/Theme+Layout.swift",
         "Kurn/DesignSystem/Theme+Stage.swift",
