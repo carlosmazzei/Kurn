@@ -224,6 +224,7 @@
 "recorder.capture_stalled" = "La grabación se pausó porque el audio dejó de llegar al archivo. Toca Reanudar para volver a intentarlo o Detener para conservar la grabación parcial.";
 "recorder.storage_unknown" = "No se pudo comprobar el espacio disponible. La grabación continuará; supervisa el almacenamiento del dispositivo.";
 "recorder.storage_low" = "Tiempo de grabación restante estimado: %@. Libera espacio o detén la grabación para conservarla.";
+"recorder.interrupted" = "Una llamada u otra app tomó el micrófono. Si la grabación no continúa sola, toca Reanudar.";
 "recorder.partial_saved" = "Se guardó una grabación parcial tras un fallo de captura de audio. Comprueba el espacio disponible antes de volver a grabar.";
 "recorder.partial_saved.recoverable" = "No se pudo finalizar la grabación. Intenta recuperarla en Audio.";
 "recorder.recovery_failed" = "La grabación sigue sin estar disponible. El audio se conservó para que puedas volver a intentar la recuperación.";
@@ -256,7 +257,7 @@
 "photo.delete.confirm" = "¿Eliminar esta foto?";
 "photo.delete.message" = "Su texto reconocido y cualquier referencia en el resumen también se eliminarán.";
 "recorder.permission.title" = "Kurn necesita el micrófono";
-"recorder.permission.message" = "Permite el acceso al micrófono en Ajustes. Vuelve y toca Reintentar.";
+"recorder.permission.message" = "Permite el acceso al micrófono en Ajustes. La grabación empieza cuando vuelvas.";
 "recorder.live_listening" = "Escuchando…";
 "recorder.live_latest" = "Ir al texto más reciente";
 "recorder.live_loading" = "Preparando transcripción en directo…";
@@ -2024,6 +2025,9 @@
 "recorder.status.paused_with_mic" = "En pausa · %@";
 "recorder.mini.recording_elapsed" = "Grabando · %@";
 "recorder.mini.paused_elapsed" = "En pausa · %@";
+"recorder.mini.interrupted_elapsed" = "Interrumpida · %@";
+"recorder.status.interrupted" = "Interrumpida";
+"recorder.status.saving" = "Guardando…";
 "recorder.live_caption" = "En directo";
 "recorder.live_caption_cloud" = "En directo · audio enviado a %@";
 "recorder.permission.open_settings" = "Abrir Ajustes";

@@ -12,6 +12,7 @@
 
 import Foundation
 import KurnCore
+import os
 import SwiftData
 import Testing
 @testable import Kurn
@@ -19,6 +20,15 @@ import Testing
 @MainActor
 @Suite("RecordingSessionController")
 struct RecordingSessionControllerTests {
+
+    /// The permission as the system reports it, read off the main actor.
+    private final class MicrophoneAccess: Sendable {
+        private let granted = OSAllocatedUnfairLock(initialState: false)
+        var isGranted: Bool {
+            get { granted.withLock { $0 } }
+            set { granted.withLock { $0 = newValue } }
+        }
+    }
 
     /// The view models the controller asked to start, in order.
     @MainActor
@@ -37,6 +47,7 @@ struct RecordingSessionControllerTests {
         let context: ModelContext
         let meeting: Meeting
         let log: PrepareLog
+        let access: MicrophoneAccess
         let controller: RecordingSessionController
 
         var prepared: [RecorderViewModel] { log.calls }
@@ -54,6 +65,8 @@ struct RecordingSessionControllerTests {
             let microphonePermission: @Sendable () async -> Bool = { [weak log] in
                 await log?.permissionGranted ?? false
             }
+            let access = MicrophoneAccess()
+            self.access = access
             self.container = container
             self.context = context
             self.meeting = meeting
@@ -71,7 +84,8 @@ struct RecordingSessionControllerTests {
                             engine: FakeAudioCaptureEngine(),
                             sink: FakeAudioSinkWriting(),
                             stallInterval: 3_600,
-                            microphonePermission: microphonePermission
+                            microphonePermission: microphonePermission,
+                            hasMicrophoneAccess: { access.isGranted }
                         ),
                         fileFinalizer: finalizer,
                         lifecycleSaver: ScriptedRecordingLifecycleSaver()
@@ -251,6 +265,44 @@ struct RecordingSessionControllerTests {
         #expect(!viewModel.permissionDenied)
         #expect(harness.controller.isRecording(into: harness.meeting))
         #expect(try harness.recordings().count == 1)
+    }
+
+    @Test func comingBackWithTheMicrophoneAllowedStartsAgainOnItsOwn() async throws {
+        let harness = try Harness(permissionGranted: false)
+        defer { harness.cleanUp() }
+        _ = try await harness.beginRecording()
+        await waitForPrepare(harness, count: 1)
+
+        // Still denied: the system prompt itself makes the scene active again.
+        harness.controller.resumeAfterMicrophoneAccess()
+        await Task.yield()
+        #expect(harness.prepared.count == 1)
+
+        harness.access.isGranted = true
+        harness.controller.resumeAfterMicrophoneAccess()
+        await waitForPrepare(harness, count: 2)
+        #expect(harness.prepared.count == 2)
+    }
+
+    @Test func allowingTheMicrophoneDoesNotRestartARunningCapture() async throws {
+        let harness = try Harness()
+        defer { harness.cleanUp() }
+        _ = try await harness.beginRecording()
+        await waitForPrepare(harness, count: 1)
+        harness.access.isGranted = true
+
+        harness.controller.resumeAfterMicrophoneAccess()
+        await Task.yield()
+
+        #expect(harness.prepared.count == 1)
+    }
+
+    private func waitForPrepare(_ harness: Harness, count: Int) async {
+        var attempts = 0
+        while harness.prepared.count < count, attempts < 10_000 {
+            await Task.yield()
+            attempts += 1
+        }
     }
 
     // MARK: - End

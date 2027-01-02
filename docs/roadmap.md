@@ -40,11 +40,6 @@ From the review of 2026-12-31 (code, CI runs and release history; no device or v
 track is about keeping promises already made and removing what is no longer needed, not about new mechanisms. One pull
 request per item, waves in order.
 
-**Wave 1 · Security and privacy**
-
-| Item | What is left |
-| --- | --- |
-
 **Wave 2 · Remove and simplify**
 
 | Item | What is left |
@@ -406,8 +401,8 @@ critical task). Pick one measured detour to shorten and capture its regression c
 
 | Suggested PR | Change and implementation boundary | Evidence to merge |
 | --- | --- | --- |
-| **2 · First recording and save** | In `RecorderView` and `RecordingSessionPresenter`, test the existing permission explanation and Open Settings path on return. Keep setup, recording, paused, saving, saved and interrupted states consistent across the full recorder and mini bar. Prioritize timer, pause/resume and stop. Reflow mic, photo and highlight controls at large sizes while keeping the title editable. | Deny then grant access, minimize, interrupt and stop. Verify one playable recording per completed capture or an actionable recovery state. Check keyboard and AX5 reachability before relaxing the AX2 cap. |
-| **3 · Remote recording** | After PR 2 defines the state labels, map confirmed phone state to `WatchRecorderView` and `RecordingLiveActivityWidget`. Distinguish pending commands from confirmed changes. Show uncertainty when the phone state is stale. | Lock the phone, disconnect and reconnect the Watch, repeat a command and terminate the recorder. Verify timer, saved audio and stale-state wording on hardware. |
+| **2 · First recording on a device** | The states, the return from Settings and the large text sizes are in place. Check what a simulator cannot: a call during a capture, and the real permission change, after which iOS may end the app and reopen it on the meetings list. Decide then whether that launch should offer the recording again. | One playable recording after a call; the observed behavior after allowing the microphone in Settings, with and without the app being ended. |
+| **3 · Remote recording** | Using the state labels of `RecorderCaptureStatus`, map confirmed phone state to `WatchRecorderView` and `RecordingLiveActivityWidget`. Distinguish pending commands from confirmed changes. Show uncertainty when the phone state is stale. | Lock the phone, disconnect and reconnect the Watch, repeat a command and terminate the recorder. Verify timer, saved audio and stale-state wording on hardware. |
 | **4 · Discard and delete** | Audit recorder, attachment, meeting and bulk dialogs. Name the affected item or count, the loss and the destructive verb. Return focus to the initiating control on cancel or the next valid item after deletion. Expose Undo only for reversible operations such as automatic Knowledge links. | Extend attachment and bulk flow tests to cover cancel, failed save and successful removal. Check that the selected items alone are affected and that a failed mutation leaves recoverable audio. |
 | **5 · Operation results** | Start with post-transcription and Knowledge fact extraction. Check the persistent post-transcription row and the extraction controls, progress and result in `MeetingKnowledgeView`. Use `operation.outcome.*` on surfaces that already expose those identifiers. | Cover success, no new facts, blocked extraction, partial batch results, cancellation, retry and reopening where supported. Confirm saved audio before showing a success message. After relaunch use the persisted state and failure code within the OF2.4 limits. |
 | **6a / 6b · Downloads and bulk export** | Migrate one operation per PR to `OperationOutcome` and the operation registry following PR 5. Preserve download consent and the previous working preset on cancellation. For export, show prepared files, failed items and eligible retries separately from the share sheet's completion. | Test denied consent, offline operation, low storage and mixed batches on device. Retrying failed work must preserve completed items and avoid duplicate exports. |
@@ -415,11 +410,9 @@ critical task). Pick one measured detour to shorten and capture its regression c
 PRs 4 and 5 can proceed independently after A. Fix confirmed accessibility blockers in the affected flow as soon as
 they are reproducible. Keep changes to learned navigation in separate PRs so a failed experiment is easy to revert.
 
-**PR 2 progress.** The simulator flow starts from an empty library, pauses and resumes in the mini bar, then
-verifies the saved confirmation and playback of the only recording. Unit tests cover retry after granting
-microphone access and opening Audio after a persisted capture needs recovery. Still to measure on hardware:
-permission denial and return from Settings, keyboard and AX5 reachability, lock and interruption. Measure
-finalization latency before deciding how to display progress while the synchronous stop completes.
+**PR 2 progress.** Simulator flows cover the denied microphone and the return, pause and resume in the mini bar, one
+saved recording, and the controls and title at AX5. Still to measure on hardware: the real permission change, lock
+and interruption, and how long the stop holds the screen on "Saving…" after a long recording.
 
 **PR 4 progress.** Discard names the meeting, recording deletion uses the same number shown in Audio, and PDF
 deletion names the document. Single and bulk meeting confirmations explain which content is erased. The app

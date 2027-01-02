@@ -224,6 +224,7 @@
 "recorder.capture_stalled" = "录音已暂停，因为音频不再写入文件。轻点“继续”重试，或轻点“停止”保留部分录音。";
 "recorder.storage_unknown" = "无法检查可用存储空间。录音将继续；请留意设备存储空间。";
 "recorder.storage_low" = "预计剩余录音时间：%@。请释放空间或停止录音以保留当前内容。";
+"recorder.interrupted" = "来电或其他 App 占用了麦克风。如果录音没有自动继续，请轻点“恢复”。";
 "recorder.partial_saved" = "音频采集失败后已保存部分录音。再次录音前请检查可用存储空间。";
 "recorder.partial_saved.recoverable" = "无法完成录音。请在“音频”中尝试恢复。";
 "recorder.recovery_failed" = "录音仍不可用。音频已保留，您可以再次尝试恢复。";
@@ -256,7 +257,7 @@
 "photo.delete.confirm" = "删除这张照片？";
 "photo.delete.message" = "其识别的文字以及摘要中对它的引用也将一并删除。";
 "recorder.permission.title" = "Kurn 需要使用麦克风";
-"recorder.permission.message" = "请在“设置”中允许访问麦克风，然后返回并轻点“重试”。";
+"recorder.permission.message" = "请在“设置”中允许访问麦克风。返回后将开始录音。";
 "recorder.live_listening" = "正在聆听…";
 "recorder.live_latest" = "跳到最新文字";
 "recorder.live_loading" = "正在准备实时转录…";
@@ -2024,6 +2025,9 @@
 "recorder.status.paused_with_mic" = "已暂停 · %@";
 "recorder.mini.recording_elapsed" = "录制中 · %@";
 "recorder.mini.paused_elapsed" = "已暂停 · %@";
+"recorder.mini.interrupted_elapsed" = "已中断 · %@";
+"recorder.status.interrupted" = "已中断";
+"recorder.status.saving" = "正在保存…";
 "recorder.live_caption" = "实时";
 "recorder.live_caption_cloud" = "实时 · 音频发送到 %@";
 "recorder.permission.open_settings" = "打开设置";
