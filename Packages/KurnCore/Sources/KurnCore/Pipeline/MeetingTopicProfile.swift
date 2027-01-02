@@ -181,12 +181,16 @@ public enum TopicAnalysisExcerpt {
 /// The vocabulary hint a correction batch is sent.
 public enum CorrectionVocabulary {
     public static let maxTerms = 60
+    /// The glossary's own allowance, so a long list never pushes out the
+    /// meeting's terms.
+    public static let maxGlossaryTerms = 100
 
-    /// The meeting's own recurring terms first — they are evidence from this
+    /// The person's glossary first, then the meeting's own recurring terms — they are evidence from this
     /// recording — then the inferred domain terms it did not already contain,
     /// deduplicated case-insensitively and capped.
-    public static func merge(meetingTerms: [String], profile: MeetingTopicProfile?) -> [String] {
-        let combined = meetingTerms + (profile?.keyTerms ?? [])
-        return Array(MeetingTopicProfile.deduplicated(combined).prefix(maxTerms))
+    public static func merge(glossary: [String] = [], meetingTerms: [String], profile: MeetingTopicProfile?) -> [String] {
+        let known = Array(MeetingTopicProfile.deduplicated(glossary).prefix(maxGlossaryTerms))
+        let combined = MeetingTopicProfile.deduplicated(known + meetingTerms + (profile?.keyTerms ?? []))
+        return Array(combined.prefix(known.count + maxTerms))
     }
 }

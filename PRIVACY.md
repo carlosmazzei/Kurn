@@ -18,12 +18,14 @@ When you record a meeting, Kurn stores the following **on your device**:
 - Any semantic search index or chat history you generate while using the app
 - Photos and PDFs you attach, generated documents, and — if you turn it on —
   the Knowledge facts compiled from your transcripts
+- Your glossary of names and terms, if you keep one
 
-This data lives in the app's local SwiftData store and a protected directory
-under the app's Documents folder, encrypted at rest by iOS Data Protection. By
-default, opening the parts of the app that show recordings requires Face ID,
-Touch ID, or your device passcode — you can turn that requirement off in
-Settings, but the on-disk encryption stays on regardless.
+This data lives in the app's local SwiftData store, a protected directory under
+the app's Documents folder and a protected glossary file, encrypted at rest by
+iOS Data Protection. By default, opening the parts of the app that show
+recordings requires Face ID, Touch ID, or your device passcode — you can turn
+that requirement off in Settings, but the on-disk encryption stays on
+regardless.
 
 Kurn does not operate a server. There is no backend that receives, stores, or
 processes your meetings. Nothing you record is uploaded anywhere unless you
@@ -69,8 +71,9 @@ permissions and lets you remove them.
   automatic titles, tag suggestions, transcript correction and Knowledge send
   meeting text, which can include the text of photos and PDFs you attached and
   material derived from other meetings (for chat, and for names Knowledge
-  already knows). A batch of older meetings you confirmed for Knowledge can keep
-  running while the app is in the background.
+  already knows). Transcript correction also sends your glossary's terms. A
+  batch of older meetings you confirmed for Knowledge can keep running while the
+  app is in the background.
 - **Cloud read aloud** — if you pick a cloud voice, the text being read is sent
   to that provider. The default voice is on your device.
 
@@ -105,9 +108,10 @@ never leave the device at all.
 ## Your controls
 
 - Delete an individual recording or meeting at any time from within the app.
-- Delete all data from Settings, which removes every recording, transcript,
-  and summary from the device. Your settings are kept, and so are your API keys
-  unless you choose to delete them too. Backups you already made are not changed.
+- Delete all data from Settings, which removes every recording, transcript, and
+  summary, and your glossary, from the device. Your settings are kept, and so
+  are your API keys unless you choose to delete them too. Backups you already
+  made are not changed.
 - Turn the Face ID / Touch ID / passcode gate on or off in Settings.
 - Turn diagnostic reports on or off in Settings, and delete previously saved
   reports from the diagnostics screen.

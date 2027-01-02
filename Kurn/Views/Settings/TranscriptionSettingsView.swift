@@ -104,6 +104,7 @@ struct TranscriptionSettingsView: View {
                     recognitionSection
                     whoSpokeSection
                     pipelineSection
+                    Section { GlossaryLink() }
                     correctionSection
                     networkTransferSection
                 }

@@ -43,6 +43,8 @@ struct TranscriptionPresetsView: View {
                     .foregroundStyle(Theme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Theme.Spacing.xs)
+                GlossaryLink(isCard: true)
+                    .buttonStyle(.plain)
             }
             .padding(Theme.Spacing.l)
         }

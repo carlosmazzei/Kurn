@@ -21,6 +21,7 @@ struct NoOpTranscriptCorrector: TranscriptCorrecting {
         language: MeetingLanguage,
         provider: AIProvider,
         model: String,
+        glossary: [String] = [],
         onProgress: @escaping @Sendable (Double) -> Void
     ) async -> TranscriptCorrectionResult {
         TranscriptCorrectionResult(segments: segments, outcome: .skipped, reason: .notRequested)
@@ -178,6 +179,7 @@ struct LLMTranscriptCorrector: TranscriptCorrecting {
         language: MeetingLanguage,
         provider: AIProvider,
         model: String,
+        glossary: [String] = [],
         onProgress: @escaping @Sendable (Double) -> Void
     ) async -> TranscriptCorrectionResult {
         // A confident segment the critic flags is sent too, so any text at all
@@ -205,7 +207,7 @@ struct LLMTranscriptCorrector: TranscriptCorrecting {
         let profile = await topicAnalyzer.analyze(
             segments: segments, meetingTerms: meetingTerms, language: language, llm: llm
         )
-        let vocabulary = CorrectionVocabulary.merge(meetingTerms: meetingTerms, profile: profile)
+        let vocabulary = CorrectionVocabulary.merge(glossary: glossary, meetingTerms: meetingTerms, profile: profile)
         let critiqueFailed = profile == nil
         let candidates = Self.candidates(in: segments, flaggedBy: profile)
         guard !candidates.isEmpty else {
