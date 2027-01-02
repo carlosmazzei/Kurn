@@ -64,6 +64,18 @@ public enum MarkdownBlockParser {
         return checkbox(in: trimmed)
     }
 
+    /// A summary item as a Markdown list, so the block renderer draws a
+    /// bullet or checkbox for the first line and nested bullets for the rest.
+    /// A bare leading `[ ]`/`[x]` becomes a task line; an item that already
+    /// starts with a list marker is left as-is.
+    public static func listMarkdown(forItem item: String) -> String {
+        let trimmed = item.trimmingCharacters(in: .whitespaces)
+        if listItem(from: trimmed) != nil {
+            return trimmed
+        }
+        return "- \(trimmed)"
+    }
+
     // MARK: - Block grouping
 
     private static func parse(lines: [String], depth: Int) -> [MarkdownBlock] {

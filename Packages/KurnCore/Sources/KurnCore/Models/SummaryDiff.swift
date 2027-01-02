@@ -3,8 +3,8 @@
 //  KurnCore
 //
 //  Line-level comparison of two generated summaries, run entirely on device:
-//  each side is flattened to its content lines (bullet items plus the body
-//  split into lines), normalized (case, punctuation and whitespace folded),
+//  each side is flattened to its content units (`SummaryDiff+Units`),
+//  normalized (markers, case, punctuation and whitespace folded),
 //  and a line is reported "only in X" when no normalized equal exists
 //  anywhere in the other summary. Sections that lose every line are dropped.
 //
@@ -39,7 +39,7 @@ public struct SummaryComparison: Equatable, Sendable {
 
 public enum SummaryDiff {
     /// One summary section as compare input: a heading and its content lines
-    /// (bullet items and body lines, in reading order).
+    /// (Markdown snippets built by `input(for:)`, in reading order).
     public typealias SectionInput = (title: String, lines: [String])
 
     public static func compare(first: [SectionInput], second: [SectionInput]) -> SummaryComparison {
@@ -70,6 +70,12 @@ public enum SummaryDiff {
     /// is not a difference worth showing.
     static func normalize(_ line: String) -> String {
         line
+            // Quote and list markers ("> ", "+ ", "2. ") are layout, not content.
+            .replacingOccurrences(
+                of: #"^\s*(?:(?:>|[-*+]|\d{1,3}\.)\s+)+"#,
+                with: "",
+                options: .regularExpression
+            )
             .lowercased()
             .components(separatedBy: .punctuationCharacters).joined()
             .components(separatedBy: .whitespacesAndNewlines)
