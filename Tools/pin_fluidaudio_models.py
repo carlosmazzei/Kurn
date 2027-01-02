@@ -7,7 +7,8 @@ Reads each repository's file list at the revision in MODELS and writes
 Kurn/Services/ModelDownload/PinnedModelCatalog.swift. A large file's digest is
 its Git LFS object ID, which is the SHA-256 of its content; a small file is
 downloaded and hashed. A model in a `folder` of its repository is listed by its
-paths inside that folder, which is how FluidAudio stores it. Run it, and review the diff, when a FluidAudio update
+paths inside that folder, which is how FluidAudio stores it, and `extra` adds files the
+library moves there from another folder. Run it, and review the diff, when a FluidAudio update
 changes the files or the revision its loader needs. It needs the network, so CI
 does not run it.
 """
@@ -88,6 +89,34 @@ MODELS = [
         "folder": "coreml",
         "files": ["nemotron_unified_encoder_streaming_70_13_13.mlmodelc", "nemotron_unified_decoder.mlmodelc",
                   "nemotron_unified_joint_decision_single_step.mlmodelc", "vocab.json", "metadata.json"],
+    },
+    {
+        "name": "nemotron3",
+        "repo": "FluidInference/nemotron-3-diarization-coreml",
+        "revision": "25a90f97f254428d4b30374b76af9c74fdee8327",
+        "files": ["monolithic/v2/Nemotron3Diarizer_fast32.mlmodelc", "learnable_sil_emb.bin"],
+    },
+    {
+        "name": "liveEnglish",
+        "repo": "FluidInference/parakeet-realtime-eou-120m-coreml",
+        "revision": "40a23f4c0b333aa17ad8c0f2ea47ec2347f2f355",
+        "folder": "160ms",
+        "files": ["streaming_encoder.mlmodelc", "decoder.mlmodelc", "joint_decision.mlmodelc", "vocab.json"],
+    },
+    {
+        "name": "liveMultilingual",
+        "repo": "FluidInference/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b-CoreML",
+        "revision": "a70b9d1c33594f1f4cf3f4eca9b4a0a8f44a9f59",
+        "folder": "multilingual/2240ms",
+        "files": ["preprocessor.mlmodelc", "decoder.mlmodelc", "joint.mlmodelc", "decoder_joint.mlmodelc",
+                  "tokenizer.json", "metadata.json"],
+        "extra": {"folder": "encoder-v2/2240ms", "files": ["encoder_v2.mlmodelc"]},
+    },
+    {
+        "name": "silero",
+        "repo": "FluidInference/silero-vad-coreml",
+        "revision": "b419383c55c110e2c9271fa6ee0ea83d03c70d96",
+        "files": ["silero-vad-unified-256ms-v6.2.1.mlmodelc"],
     },
 ]
 
@@ -172,8 +201,12 @@ def main() -> int:
         entries = json.loads(fetch(
             f"https://huggingface.co/api/models/{model['repo']}/tree/{model['revision']}?recursive=true"
         ))
-        files = pinned_files(entries, model["files"], lambda path, base=base: fetch(base + path), model.get("folder", ""))
-        rendered.append((model, files))
+        files = {}
+        for part in (model, model.get("extra")):
+            if part:
+                files |= pinned_files(
+                    entries, part["files"], lambda path, base=base: fetch(base + path), part.get("folder", ""))
+        rendered.append((model, dict(sorted(files.items()))))
     OUTPUT.write_text(render(rendered), encoding="utf-8")
     print(f"wrote {OUTPUT}")
     return 0

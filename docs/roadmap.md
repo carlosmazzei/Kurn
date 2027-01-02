@@ -44,7 +44,6 @@ request per item, waves in order.
 
 | Item | What is left |
 | --- | --- |
-| **Q8 · Optional FluidAudio models** | Pyannote and every recording transcription model are checked against pinned digests. Nemotron 3 diarization, the automatic live preview and Silero are still checked by size only: add each to `Tools/pin_fluidaudio_models.py`, splitting its download from its load |
 
 **Wave 2 · Remove and simplify**
 

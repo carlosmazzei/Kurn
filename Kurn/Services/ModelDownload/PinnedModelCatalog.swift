@@ -356,4 +356,128 @@ extension PinnedModel {
                 "09ae4e49089dd601216ec052dd8bbd474a3709db6e332478ce6a54e47da2ad22"
         ]
     )
+
+    static let nemotron3 = PinnedModel(
+        repository: "FluidInference/nemotron-3-diarization-coreml",
+        revision: "25a90f97f254428d4b30374b76af9c74fdee8327",
+        files: [
+            "learnable_sil_emb.bin":
+                "d4417b3c0eabdf7c47032fac2b5b5a7ee83d819a6ddda8fd8eaf74e2b5cc4ac7",
+            "monolithic/v2/Nemotron3Diarizer_fast32.mlmodelc/analytics/coremldata.bin":
+                "7932ba85d07f09ba8feff996e1278f376a9139e31141d2827021f1c225e590ae",
+            "monolithic/v2/Nemotron3Diarizer_fast32.mlmodelc/coremldata.bin":
+                "fbc2d4dc25147427269e4774a5b8e3dd6b613e8c8458d74c7462a1a377dbae75",
+            "monolithic/v2/Nemotron3Diarizer_fast32.mlmodelc/model.mil":
+                "e2f0cbbf88e824385475779b637c36281c5f98f339783840bdf7b3dfcd08c123",
+            "monolithic/v2/Nemotron3Diarizer_fast32.mlmodelc/weights/weight.bin":
+                "7353d8e7a5d29a8d15edf86dbf40bed4e82b7b8f456f302d5cdcbf850ed25358"
+        ]
+    )
+
+    static let liveEnglish = PinnedModel(
+        repository: "FluidInference/parakeet-realtime-eou-120m-coreml",
+        revision: "40a23f4c0b333aa17ad8c0f2ea47ec2347f2f355",
+        files: [
+            "decoder.mlmodelc/analytics/coremldata.bin":
+                "3996975a8cbc1949159c55605b3132b39b2484f51acbd55d796d93c70de02b49",
+            "decoder.mlmodelc/coremldata.bin":
+                "c3ccbff963d8cf07e2be2bd56ea3384a89ea49628922c6bd95ff62e2ae57dc34",
+            "decoder.mlmodelc/metadata.json":
+                "0977480649f2756894b0acfe2fdf4231a991f25e3fe02562bfb71b65ca944575",
+            "decoder.mlmodelc/model.mil":
+                "b7c084a35bdbc887d69d6226cd533e2c11b2792c37d7352cf878f9f6f3c13555",
+            "decoder.mlmodelc/weights/weight.bin":
+                "0b4cacecdcd9df79ab1e56de67230baf5a8664d2afe0bb8f3408eefa972cb2f4",
+            "joint_decision.mlmodelc/analytics/coremldata.bin":
+                "5bca32ad130dcad6605cc00044c752aa5b45ef57d14c17f2d1a2fa49d6cf55b5",
+            "joint_decision.mlmodelc/coremldata.bin":
+                "22d4abc4625b935ee035b5f8ce7cb28d1041b9b01c12173e287bf4b5f5d99625",
+            "joint_decision.mlmodelc/metadata.json":
+                "e970ae87137730020690d24d971813db3633bbdfed602d43b6a9c84deced6dc8",
+            "joint_decision.mlmodelc/model.mil":
+                "45e8590bc87e34c162b547e43a4f60e64db15b017f48395d7835a6867884804f",
+            "joint_decision.mlmodelc/weights/weight.bin":
+                "7039b2010a269153f5a96edf28637f921a86ef8822f248f2d6712f7a6bce84b4",
+            "streaming_encoder.mlmodelc/analytics/coremldata.bin":
+                "a981b257db79b4f86e6fa06a92562160a0ae71554746c24af24d8634b85f0356",
+            "streaming_encoder.mlmodelc/coremldata.bin":
+                "e762abc60d999bcd10aab985b68191a602f2e8e03165cf08671c60f93936037a",
+            "streaming_encoder.mlmodelc/metadata.json":
+                "75be31534cdd91711b08ba3a46046523eb9be9909618cd569cce1ea79e842a95",
+            "streaming_encoder.mlmodelc/model.mil":
+                "709f9280eb0bba1fd698cc252275ba802885c2c53cdb60d399277281dac09b5d",
+            "streaming_encoder.mlmodelc/weights/weight.bin":
+                "12cd781a4300b52b6687587b7d8e37e0ce5c8ccb1dbea036008275e6abf5070c",
+            "vocab.json":
+                "83fd42ad33dae1bd3ceee6c0bb6c625f314cf0b2dc8430be441ac1e2643d5c36"
+        ]
+    )
+
+    static let liveMultilingual = PinnedModel(
+        repository: "FluidInference/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b-CoreML",
+        revision: "a70b9d1c33594f1f4cf3f4eca9b4a0a8f44a9f59",
+        files: [
+            "decoder.mlmodelc/analytics/coremldata.bin":
+                "fdb14a08e42b4806a2d1505501586be71e4f04ca9256c719544fd7ed6937e509",
+            "decoder.mlmodelc/coremldata.bin":
+                "3a89047b6f74ee3d0a74c72f8c8e5016d76d9487d030f0661fe80220b441a6fd",
+            "decoder.mlmodelc/model.mil":
+                "f3ed3e9cac9b70e1b00df48b53868dbd3c4dd8cf158af79ded0d05a96e0bf5dc",
+            "decoder.mlmodelc/weights/weight.bin":
+                "dcdeccd4ccf46e2675224f9f030d46c1a89e2bda4abb316e901e1a21f1597f8f",
+            "decoder_joint.mlmodelc/analytics/coremldata.bin":
+                "8a8e98a54ed1f16c3d5125816a002b991e167d620beb8fcc557f26d9a1c092f8",
+            "decoder_joint.mlmodelc/coremldata.bin":
+                "6404b542fb5d5faa79648fc96a79a0b981cbd087df0378adefd1f45ae56dd86e",
+            "decoder_joint.mlmodelc/model.mil":
+                "62144df8c1928d571c1df508a576f2d574a6bd6b1f2dba7f3f15cf9605805d6a",
+            "decoder_joint.mlmodelc/weights/weight.bin":
+                "01f21eb747fbc53bd0ed7efebea1bf0aa655ebf2816f21d0bb6554c9b7fcfc0b",
+            "encoder_v2.mlmodelc/analytics/coremldata.bin":
+                "af569fd95237bdf8b91d38094691bfc990fcf3534316fa615bac5964c02809e4",
+            "encoder_v2.mlmodelc/coremldata.bin":
+                "d5471a4edf55ce02dab51e5d01c86b419a7659bcdd6aac216ba6f0b795eae8bf",
+            "encoder_v2.mlmodelc/model.mil":
+                "51787fce434d42079f68f07144ff1c4ee675a383fef7aae24a3a6291d711f093",
+            "encoder_v2.mlmodelc/weights/weight.bin":
+                "2e00be98049a22e095452c020f183d2b23728e145cc814ba031436931b4f2e8f",
+            "joint.mlmodelc/analytics/coremldata.bin":
+                "a1a90a7d5f8b86f564a42ab45b42a43eb0bbce6682176916bd94591b28cca447",
+            "joint.mlmodelc/coremldata.bin":
+                "8f750980da8ea3397d860f69e0755d3adf61ee763d7f189405d50d4e2d9f8ca0",
+            "joint.mlmodelc/model.mil":
+                "521da827005ddcf3fbd439d12f85c34b1273642635b39a87bfbc931131cd3bf6",
+            "joint.mlmodelc/weights/weight.bin":
+                "c0ef0a3a6598f962d2aad598dc6850e4428874033419817121e11f1fff4a9cfe",
+            "metadata.json":
+                "070ae181941003ff3e7d7ff8e5c5d47aebd026e8458549cef0c9a6803dbec004",
+            "preprocessor.mlmodelc/analytics/coremldata.bin":
+                "e918fd75105ef01a971d29b5ec28f531467b42dd60978c29afb1914c4af838af",
+            "preprocessor.mlmodelc/coremldata.bin":
+                "3d1aa8c8e7e283e4944af4b0b701db760ed99ef14919d3f989c599b9f63335a2",
+            "preprocessor.mlmodelc/model.mil":
+                "12637d7ddfabea2d58e6b7986699c1be7fe970dc589eeac52fcb9ad25ae06ec9",
+            "preprocessor.mlmodelc/weights/weight.bin":
+                "297514e2b211d14b0e53cb97193d679bb89ead98d28e578f3f1d049ddbcc36b3",
+            "tokenizer.json":
+                "fb70c8fcb6472cda2bdb799b156a8941e72762344a7c636d3b1275f1d53c4a6b"
+        ]
+    )
+
+    static let silero = PinnedModel(
+        repository: "FluidInference/silero-vad-coreml",
+        revision: "b419383c55c110e2c9271fa6ee0ea83d03c70d96",
+        files: [
+            "silero-vad-unified-256ms-v6.2.1.mlmodelc/analytics/coremldata.bin":
+                "8067594eb3126ab8318af507f0c00cabfed40d5fedb8a0ee5075dd02e903d909",
+            "silero-vad-unified-256ms-v6.2.1.mlmodelc/coremldata.bin":
+                "7db35a4fd995222a7fb0129713473b15d1462572ab4a2e5e4d56bcaad9e40f41",
+            "silero-vad-unified-256ms-v6.2.1.mlmodelc/metadata.json":
+                "2740be542c611e1ba358e1849b4e265c65cdf0b17192767e1e5de86a31ac94d6",
+            "silero-vad-unified-256ms-v6.2.1.mlmodelc/model.mil":
+                "c6a9d1bf22d413265da0a07a1d14151c3ea2fad296b3aa5859275b33ef1c3270",
+            "silero-vad-unified-256ms-v6.2.1.mlmodelc/weights/weight.bin":
+                "53ecc8b5081146140ab654c89109cf001f2183abddd7a2411c5081feeffff063"
+        ]
+    )
 }

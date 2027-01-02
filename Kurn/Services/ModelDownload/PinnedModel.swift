@@ -43,6 +43,13 @@ struct PinnedModel: Sendable, Equatable {
         folderName.split(separator: "/").reduce(directory) { url, _ in url.deletingLastPathComponent() }
     }
 
+    /// Removes `index` when a file is missing or wrong. A library that takes a folder with its index for a complete
+    /// one would otherwise fetch nothing, and the model could never be repaired.
+    func removeIndexIfIncomplete(_ index: String, in directory: URL) throws {
+        guard try !mismatches(in: directory).isEmpty else { return }
+        try? FileManager.default.removeItem(at: directory.appendingPathComponent(index))
+    }
+
     /// Runs `download`, checks what it left in `directory`, and only then
     /// `load`. A model with a wrong file is removed whole, so it neither reads
     /// as installed nor is taken for finished by the next download; the ones
