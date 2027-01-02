@@ -154,6 +154,27 @@ meeting can repair.
   it is on disk and never saves over a file it could not read. "Delete All Data" removes
   it and the device-backup choice covers it. Terms are never logged.
 
+### Reading mode
+
+The Transcript tab can show a transcript as paragraphs without hesitations
+(`AppSettings.transcriptReadingMode`, off by default). KurnCore's `TranscriptReading`
+does it with fixed rules, no model and no network:
+
+- **It only changes what is shown.** The stored segments, and everything made from them
+  (summaries, Ask, Knowledge, search, exports), keep the words as they were transcribed.
+- **Paragraphs are `TranscriptSegment`s** with the id and start of their first line, so the
+  rows, the playhead, the markers and the speaker filter need nothing of their own. One
+  ends with its speaker, at a silence of 2 s, or at the end of a sentence past 500
+  characters (1,000 in any case, for engines that write no punctuation).
+- **The word lists are per language and short** (`ReadingWords`: six languages and Chinese).
+  The language is read from the text (`ExportLanguage.code`, with the meeting's as the
+  fallback), because "um" hesitates in English and counts in Portuguese. In any other
+  language the lines are only joined. A word doubled on purpose stays: "não, não", numbers,
+  "nous nous", and any hesitation that is a whole turn or a question ("Hm?").
+- **Add to Glossary is offered only on the lines as transcribed**, where the form was heard.
+- `TranscriptReader` keeps the result per recording, so redrawing the tab does not read the
+  text again.
+
 ### LLM transcript correction
 
 The only pipeline stage that runs *after* fusion, and the only one that can be

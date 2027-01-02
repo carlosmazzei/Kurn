@@ -1863,6 +1863,8 @@
 "detail.summary.empty.hint" = "Wähle eine Vorlage und Kurn schreibt die Zusammenfassung aus dem Transkript.";
 "detail.summary.delete_confirm.title_named" = "Zusammenfassung „%1$@“ löschen?";
 "transcript.seek_to" = "Zu %@ springen";
+"transcript.reading_mode" = "Lesemodus";
+"transcript.reading_mode.note" = "Zeilen werden zu Absätzen, ohne Zögern und Wortwiederholungen. Das Transkript selbst bleibt unverändert.";
 "detail.participants" = "Teilnehmer";
 "detail.transcript.leave_hint" = "Du kannst diesen Bildschirm verlassen. Kurn meldet sich, wenn es fertig ist.";
 "detail.transcript.failed.hint" = "Das Audio ist gespeichert; versuche es erneut oder wechsle die Transkriptions-Engine.";

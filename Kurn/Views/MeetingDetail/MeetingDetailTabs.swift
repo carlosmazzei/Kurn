@@ -14,7 +14,10 @@ import SwiftUI
 /// position reaches only `TranscriptPlayheadTracker`, never the rows.
 private struct RecordingTranscriptSection: View {
     let recording: Recording
-    let segments: [TranscriptSegment]
+    /// Shows one person's lines; `nil` shows everyone's.
+    let speaker: String?
+    /// The language to read in, or `nil` to show the lines as transcribed.
+    let readingLanguage: MeetingLanguage?
     let speakerStyles: [String: TranscriptSpeakerStyle]
     let player: AudioPlayerService
     let offset: TimeInterval
@@ -23,8 +26,16 @@ private struct RecordingTranscriptSection: View {
     let onAddToGlossary: (TranscriptSegment) -> Void
 
     @State private var playhead = TranscriptPlayhead()
+    @State private var reader = TranscriptReader()
+
+    private var segments: [TranscriptSegment] {
+        let lines = recording.transcript?.segments ?? []
+        let shown = readingLanguage.map { reader.paragraphs(of: lines, language: $0) } ?? lines
+        return shown.filter { speaker == nil || $0.speakerLabel == speaker }
+    }
 
     var body: some View {
+        let segments = self.segments
         TranscriptView(
             segments: segments,
             speakerStyles: speakerStyles,
@@ -34,7 +45,8 @@ private struct RecordingTranscriptSection: View {
             photos: recording.photos,
             onSeek: onSeek,
             onShowPhoto: onShowPhoto,
-            onAddToGlossary: onAddToGlossary
+            // A word is picked from the line it was heard in, not from a paragraph.
+            onAddToGlossary: readingLanguage == nil ? onAddToGlossary : nil
         )
         .background(
             TranscriptPlayheadTracker(
@@ -69,6 +81,8 @@ private struct TranscriptPlayheadTracker: View {
 struct TranscriptTab: View {
     let meeting: Meeting
     let recordings: [Recording]
+    /// Paragraphs without hesitations in place of the lines as transcribed.
+    let isReading: Bool
     let player: AudioPlayerService
     /// Computed by the parent from the meeting's *full* recordings list (not
     /// just `recordings` above, which is filtered to transcribed segments) —
@@ -131,8 +145,8 @@ struct TranscriptTab: View {
             ForEach(recordings) { recording in
                 RecordingTranscriptSection(
                     recording: recording,
-                    segments: (recording.transcript?.segments ?? [])
-                        .filter { selectedSpeaker == nil || $0.speakerLabel == selectedSpeaker },
+                    speaker: selectedSpeaker,
+                    readingLanguage: isReading ? meeting.language : nil,
                     speakerStyles: speakerStyles,
                     player: player,
                     offset: offsetFor(recording),

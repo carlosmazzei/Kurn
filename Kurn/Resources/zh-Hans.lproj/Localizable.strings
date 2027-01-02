@@ -1863,6 +1863,8 @@
 "detail.summary.empty.hint" = "选择模板，Kurn 会根据转录内容撰写摘要。";
 "detail.summary.delete_confirm.title_named" = "删除摘要“%1$@”？";
 "transcript.seek_to" = "跳转到 %@";
+"transcript.reading_mode" = "阅读模式";
+"transcript.reading_mode.note" = "将各行合并为段落，并省去犹豫语和重复的词语。转录文本本身不会改变。";
 "detail.participants" = "参与者";
 "detail.transcript.leave_hint" = "你可以离开此页面。完成后 Kurn 会通知你。";
 "detail.transcript.failed.hint" = "音频已保存；请重试或更换转写引擎。";

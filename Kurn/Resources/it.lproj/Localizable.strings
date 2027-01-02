@@ -1863,6 +1863,8 @@
 "detail.summary.empty.hint" = "Scegli un modello e Kurn scrive il riepilogo dalla trascrizione.";
 "detail.summary.delete_confirm.title_named" = "Eliminare il riepilogo \"%1$@\"?";
 "transcript.seek_to" = "Vai a %@";
+"transcript.reading_mode" = "Modalità lettura";
+"transcript.reading_mode.note" = "Le righe diventano paragrafi, senza esitazioni né parole ripetute. La trascrizione in sé non cambia.";
 "detail.participants" = "Partecipanti";
 "detail.transcript.leave_hint" = "Puoi uscire da questa schermata. Kurn ti avvisa quando ha finito.";
 "detail.transcript.failed.hint" = "L'audio è salvato; riprova o cambia il motore di trascrizione.";

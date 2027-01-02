@@ -82,6 +82,24 @@ final class ShareAndChatFlowUITests: FlowUITestCase {
         XCTAssertTrue(position.waitForNonExistence(timeout: 5))
     }
 
+    /// Reading mode says what it changes while it is on, and keeps the transcript on screen.
+    func testReadingModeTurnsOnAndOff() {
+        openFirstMeeting()
+        app.buttons["tab.transcript"].tap()
+        let mode = app.buttons["detail.transcript.reading_mode"]
+        let note = app.staticTexts["detail.transcript.reading_note"]
+        XCTAssertTrue(mode.waitForExistence(timeout: 10))
+        if mode.isSelected { mode.tap() }
+        XCTAssertFalse(note.exists)
+
+        XCTAssertTrue(tap(mode, until: note))
+        XCTAssertTrue(mode.isSelected)
+        XCTAssertTrue(app.buttons["detail.transcript.text"].firstMatch.exists)
+
+        mode.tap()
+        XCTAssertTrue(note.waitForNonExistence(timeout: 5))
+    }
+
     /// Touch and hold a line, tap the misheard word, write it right, and see the line corrected.
     func testAddingAWordToTheGlossaryCorrectsTheTranscript() {
         openFirstMeeting()

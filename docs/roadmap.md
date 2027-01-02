@@ -232,15 +232,11 @@ delivers "works with no key at all" wherever Apple Intelligence is available.
 How often that is actually true across the install base is unmeasured (see
 "On-device LLM" under follow-ups) — that number decides whether F7 is worth it.
 
-#### F8 · Reading mode
+#### F8 · Reading mode in exports
 
-Filler-word removal and paragraph reflow for readability. This **cannot be a
-pipeline stage**: `TextNormalizer` is explicitly comparison-only, and the stored
-transcript keeps its punctuation and casing by design.
-
-So: a render-time transform over `Transcript.segments`, plus an option in
-`MeetingExport` (an `ExportDocument` transform, so every format gets it). Cheap,
-pure and testable — a natural KurnCore candidate.
+Reading mode exists in the Transcript tab (`CLAUDE.md`, "Reading mode"). What is left is
+an option in `MeetingExport`, off by default: the same `TranscriptReading` applied as an
+`ExportDocument` transform, so every format gets it.
 
 #### F9 · On-device translation of transcripts
 

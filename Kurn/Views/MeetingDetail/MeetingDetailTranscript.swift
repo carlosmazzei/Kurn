@@ -36,6 +36,7 @@ extension MeetingDetailView {
                 TranscriptTab(
                     meeting: meeting,
                     recordings: transcribed,
+                    isReading: settings.transcriptReadingMode,
                     player: playback.player,
                     offsetFor: { timeline.startOffset(of: $0) },
                     onSeek: { rec, time in seek(rec, to: time) },
@@ -49,18 +50,33 @@ extension MeetingDetailView {
         }
     }
 
-    /// Only while a recording is loaded in the player; re-transcribing is in the meeting menu.
-    @ViewBuilder
+    /// Reading mode, and the way to the audio while a recording is loaded in the player;
+    /// re-transcribing is in the meeting menu.
     private var transcriptActions: some View {
-        if playback.player.loadedFileName != nil {
-            Button { tab = .recordings } label: {
-                Label(NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio"), systemImage: "waveform")
-                    .frame(minHeight: Theme.Metrics.touchTarget)
-                    .contentShape(Rectangle())
+        VStack(alignment: .leading, spacing: Theme.Spacing.xs) {
+            FlowLayout(horizontalSpacing: Theme.Spacing.l, verticalSpacing: 0) {
+                FilterChip(
+                    title: NSLocalizedString("transcript.reading_mode", comment: "Reading mode"),
+                    isSelected: settings.transcriptReadingMode
+                ) { settings.transcriptReadingMode.toggle() }
+                    .accessibilityIdentifier("detail.transcript.reading_mode")
+                if playback.player.loadedFileName != nil {
+                    Button { tab = .recordings } label: {
+                        Label(NSLocalizedString("detail.transcript.go_to_audio", comment: "Go to Audio"), systemImage: "waveform")
+                            .frame(minHeight: Theme.Metrics.touchTarget)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Theme.link)
+                    .accessibilityIdentifier("detail.transcript.open_audio")
+                }
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(Theme.link)
-            .accessibilityIdentifier("detail.transcript.open_audio")
+            if settings.transcriptReadingMode {
+                Text(NSLocalizedString("transcript.reading_mode.note", comment: "What reading mode hides"))
+                    .font(Theme.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                    .accessibilityIdentifier("detail.transcript.reading_note")
+            }
         }
     }
 

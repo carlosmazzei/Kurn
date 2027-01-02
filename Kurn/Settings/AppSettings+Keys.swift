@@ -58,6 +58,7 @@ extension AppSettings {
         static let hideLiveActivityMeetingTitle = "settings.hideLiveActivityMeetingTitle"
         static let meetingsSortOrder = "settings.meetingsSortOrder"
         static let exportFormat = "settings.exportFormat"
+        static let transcriptReadingMode = "settings.transcriptReadingMode"
         static let autoTaggingEnabled = "settings.autoTaggingEnabled"
         static let usageStats = "settings.usageStats"
         static let semanticSearchEnabled = "settings.semanticSearchEnabled"

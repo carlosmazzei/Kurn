@@ -56,7 +56,7 @@ recorder's layout) and may stay a number.
 | The one action of a screen | `inkProminent()`; `recordProminent()` for Record alone |
 | The action beside it, or inside a `NoticeBanner` | `inkSecondary()` |
 | A secondary action on a page | `ActionChip` (`ActionChipLabel` inside a `NavigationLink` or `Menu`; `opensMenu` when it offers a choice) |
-| A filter | `FilterChip` |
+| A filter, or a way of showing the page that turns on and off | `FilterChip` |
 | A cited moment | `TimestampChip` |
 | Any other capsule | `kurnChip(_:)`; `isInteractive: true` when it is a button's label |
 | A meeting's transcription status | `StatusBadge` |

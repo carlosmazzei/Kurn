@@ -1863,6 +1863,8 @@
 "detail.summary.empty.hint" = "Choisissez un modèle et Kurn rédige le résumé à partir de la transcription.";
 "detail.summary.delete_confirm.title_named" = "Supprimer le résumé « %1$@ » ?";
 "transcript.seek_to" = "Aller à %@";
+"transcript.reading_mode" = "Mode lecture";
+"transcript.reading_mode.note" = "Les lignes deviennent des paragraphes, sans hésitations ni mots répétés. La transcription elle-même ne change pas.";
 "detail.participants" = "Participants";
 "detail.transcript.leave_hint" = "Vous pouvez quitter cet écran. Kurn vous prévient quand c'est terminé.";
 "detail.transcript.failed.hint" = "L'audio est conservé ; réessayez ou changez de moteur de transcription.";

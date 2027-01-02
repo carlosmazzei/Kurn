@@ -1863,6 +1863,8 @@
 "detail.summary.empty.hint" = "Choose a template and Kurn writes the summary from the transcript.";
 "detail.summary.delete_confirm.title_named" = "Delete the summary \"%1$@\"?";
 "transcript.seek_to" = "Seek to %@";
+"transcript.reading_mode" = "Reading mode";
+"transcript.reading_mode.note" = "Lines are joined into paragraphs, without hesitations and repeated words. The transcript itself does not change.";
 "detail.participants" = "Participants";
 "detail.transcript.leave_hint" = "You can leave this screen. Kurn lets you know when it is done.";
 "detail.transcript.failed.hint" = "The audio is saved; try again or change the transcription engine.";
