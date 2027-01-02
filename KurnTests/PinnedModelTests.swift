@@ -64,6 +64,17 @@ struct PinnedModelTests {
         #expect(try model.mismatches(in: directory) == ["A.mlmodelc/weights/weight.bin"])
     }
 
+    /// FluidAudio fetches nothing into a folder that has its index, so an incomplete model has to lose it.
+    @Test func onlyAnIncompleteModelLosesItsIndex() throws {
+        let complete = try write(["A.mlmodelc/model.mil": "abc", "A.mlmodelc/weights/weight.bin": "", "vocab.json": "abc"])
+        try model.removeIndexIfIncomplete("vocab.json", in: complete)
+        #expect(FileManager.default.fileExists(atPath: complete.appendingPathComponent("vocab.json").path))
+        let partial = try write(["A.mlmodelc/model.mil": "abc", "vocab.json": "abc"])
+        try model.removeIndexIfIncomplete("vocab.json", in: partial)
+        #expect(!FileManager.default.fileExists(atPath: partial.appendingPathComponent("vocab.json").path))
+        #expect(FileManager.default.fileExists(atPath: partial.appendingPathComponent("A.mlmodelc/model.mil").path))
+    }
+
     /// Bundles can sit in a folder of the repository; only the one with the wrong file goes.
     @Test func aFilesComponentIsItsBundleOrItself() {
         #expect(PinnedModel.component(of: "A.mlmodelc/weights/weight.bin") == "A.mlmodelc")
@@ -82,7 +93,8 @@ struct PinnedModelTests {
     }
 
     @Test(arguments: [
-        PinnedModel.pyannote, .parakeetV3, .bark3, .bark3Clean, .phonon2, .transcribeLite, .unifiedBatch, .unifiedStreaming
+        PinnedModel.pyannote, .parakeetV3, .bark3, .bark3Clean, .phonon2, .transcribeLite, .unifiedBatch, .unifiedStreaming,
+        .nemotron3, .liveEnglish, .liveMultilingual, .silero
     ])
     func theCatalogPinsACommitAndRealDigests(model: PinnedModel) {
         let hex = Set("0123456789abcdef")
@@ -102,7 +114,10 @@ struct PinnedModelTests {
         (.bark3Clean, FluidAudioASRModelRuntime.installation(for: .bark3Clean).directory),
         (.phonon2, FluidAudioASRModelRuntime.installation(for: .phonon2).directory),
         (.nemotron35TranscribeLite, FluidAudioASRModelRuntime.transcribeLiteDirectory),
-        (.nemotronUnified, FluidAudioASRModelRuntime.unifiedDirectory)
+        (.nemotronUnified, FluidAudioASRModelRuntime.unifiedDirectory),
+        (.nemotron3Diarization, FluidAudioDiarizationModelRuntime.nemotronDirectory),
+        (.parakeetEou160, FluidAudioAutomaticStreamingRuntime.englishDirectory),
+        (.vad, FluidAudioVAD.modelDirectory)
     ])
     func theLibraryDownloadsIntoTheFolderTheAppReads(repo: Repo, directory: URL) {
         let target = PinnedModel.downloadRoot(of: directory, folderName: repo.folderName)
@@ -122,7 +137,16 @@ struct PinnedModelTests {
             (.parakeetV3, files(.parakeetV3)), (.bark3, files(.bark3)), (.bark3Clean, files(.bark3Clean)),
             (.phonon2, files(.phonon2)), (.transcribeLite, files(.nemotronTranscribeLite)),
             (.unifiedBatch, files(.nemotronUnified)),
-            (.unifiedStreaming, FluidAudioASRModelRuntime.unifiedStreamingFiles)
+            (.unifiedStreaming, FluidAudioASRModelRuntime.unifiedStreamingFiles),
+            (.nemotron3, [FluidAudioDiarizationModelRuntime.nemotronBundle, ModelNames.Nemotron3.silenceEmbeddingFile]),
+            (.liveEnglish, FluidAudioAutomaticStreamingRuntime.englishFiles),
+            (.liveMultilingual, FluidAudioAutomaticStreamingRuntime.multilingualBaseFiles + [
+                ModelNames.NemotronMultilingualStreaming.preprocessorFile,
+                ModelNames.NemotronMultilingualStreaming.encoderV2File,
+                ModelNames.NemotronMultilingualStreaming.decoderFile,
+                ModelNames.NemotronMultilingualStreaming.jointFile, "decoder_joint.mlmodelc"
+            ]),
+            (.silero, Array(ModelNames.VAD.requiredModels))
         ]
         for (pinned, names) in pinnedFiles {
             let covered = Set(pinned.files.keys.map(PinnedModel.component))

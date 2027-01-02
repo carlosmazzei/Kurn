@@ -225,6 +225,82 @@ struct RecorderViewModelStateMachineTests {
         #expect(harness.viewModel.highlightCount == 1)
     }
 
+    // MARK: - What the screen says
+
+    @Test func aCallInterruptingTheCaptureSaysWhyAndClearsOnResume() async throws {
+        let harness = try Harness()
+        defer { harness.cleanUp() }
+        #expect(harness.viewModel.captureStatus == .idle)
+        #expect(harness.viewModel.statusDetail == nil)
+        await harness.viewModel.startRecording()
+        #expect(harness.viewModel.captureStatus == .recording)
+
+        harness.recorder.handleCaptureEvent(.interruptionBegan)
+
+        #expect(harness.viewModel.captureStatus == .interrupted)
+        #expect(harness.viewModel.statusDetail == NSLocalizedString("recorder.interrupted", comment: ""))
+
+        harness.viewModel.togglePause()
+        #expect(harness.viewModel.captureStatus == .recording)
+        #expect(harness.viewModel.statusDetail != NSLocalizedString("recorder.interrupted", comment: ""))
+    }
+
+    @Test func aResumeTheEngineRefusesSaysSoInsteadOfStayingSilent() async throws {
+        let harness = try Harness()
+        defer { harness.cleanUp() }
+        await harness.viewModel.startRecording()
+        harness.viewModel.togglePause()
+        #expect(harness.viewModel.captureStatus == .paused)
+        harness.engine.stopBehindTheRecordersBack()
+        harness.engine.failNextStarts(1)
+
+        harness.viewModel.togglePause()
+
+        #expect(harness.viewModel.state == .paused)
+        #expect(harness.viewModel.statusDetail == NSLocalizedString("recorder.engine_stalled", comment: ""))
+    }
+
+    @Test func stoppingFromTheScreenShowsSavingBeforeTheRecordingIsKept() async throws {
+        let harness = try Harness()
+        await harness.viewModel.startRecording()
+
+        let finish = Task { await harness.viewModel.finishFromScreen() }
+        var attempts = 0
+        while !harness.viewModel.isSaving, attempts < 10_000 {
+            await Task.yield()
+            attempts += 1
+        }
+        #expect(harness.viewModel.captureStatus == .saving)
+        #expect(!harness.viewModel.acceptsControls)
+        #expect(!harness.viewModel.didSaveRecording)
+        // A second tap meanwhile does nothing.
+        await harness.viewModel.finishFromScreen()
+        #expect(!harness.viewModel.didSaveRecording)
+
+        await finish.value
+        #expect(harness.viewModel.didSaveRecording)
+        #expect(!harness.viewModel.isSaving)
+        #expect(harness.recordingsSaved == 1)
+        #expect(try harness.recordings().first?.captureState == .ready)
+    }
+
+    @Test func aStopFromTheWatchWhileTheScreenIsSavingKeepsOneRecording() async throws {
+        let harness = try Harness()
+        await harness.viewModel.startRecording()
+        let finish = Task { await harness.viewModel.finishFromScreen() }
+        var attempts = 0
+        while !harness.viewModel.isSaving, attempts < 10_000 {
+            await Task.yield()
+            attempts += 1
+        }
+
+        #expect(harness.viewModel.stopAndSave())
+        await finish.value
+
+        #expect(harness.recordingsSaved == 1)
+        #expect(try harness.recordings().count == 1)
+    }
+
     // MARK: - Stop
 
     @Test func stopAndSaveFinalizesAReadyRecordingAndReportsIt() async throws {

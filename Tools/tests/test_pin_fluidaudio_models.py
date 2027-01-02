@@ -49,7 +49,7 @@ class PinFluidAudioModelsTests(unittest.TestCase):
         for model in pins.MODELS:
             self.assertIn(model["revision"], text)
             self.assertIn(model["repo"], text)
-            for name in model["files"]:
+            for name in model["files"] + model.get("extra", {"files": []})["files"]:
                 self.assertIn(f'"{name}', text)
 
 

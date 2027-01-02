@@ -43,18 +43,12 @@ extension ModelDownloadConsent {
             // The live preview picks a streaming model per meeting language at
             // record time (English-only EOU vs. multilingual), so warm both
             // now — the recording path must never block on a missing model.
-            let englishEngine = StreamingEouAsrManager(chunkSize: .ms160)
-            try await englishEngine.loadModels(progressHandler: scaledProgress(
-                from: 0,
-                to: 0.5,
-                onProgress: onProgress
-            ))
-            let multilingualEngine = FluidAudioMultilingualStreamingManager(language: .autoDetect)
-            try await multilingualEngine.loadModels(progressHandler: scaledProgress(
-                from: 0.5,
-                to: 1,
-                onProgress: onProgress
-            ))
+            try await PinnedModel.downloadLiveEnglish(
+                progressHandler: scaledProgress(from: 0, to: 0.5, onProgress: onProgress)
+            )
+            try await PinnedModel.downloadLiveMultilingual(
+                progressHandler: scaledProgress(from: 0.5, to: 1, onProgress: onProgress)
+            )
         case .onDeviceASR:
             // Multilingual on-device batch ASR (Parakeet TDT v3) used for the
             // post-recording transcript when the meeting language is "Auto".
@@ -66,9 +60,9 @@ extension ModelDownloadConsent {
                 progressHandler: scaledProgress(from: 0, to: 1, onProgress: onProgress)
             )
         case .vad:
-            // Silero VAD CoreML model; `VadManager`'s initializer downloads
-            // and loads it on first use.
-            _ = try await VadManager(progressHandler: scaledProgress(from: 0, to: 1, onProgress: onProgress))
+            try await PinnedModel.downloadSilero(
+                progressHandler: scaledProgress(from: 0, to: 1, onProgress: onProgress)
+            )
         case .whisperCppASR, .fluidAudioASR, .fluidAudioDiarization, .fluidAudioUnifiedStreaming:
             // Unreachable — `download` returned for each before reaching here.
             break

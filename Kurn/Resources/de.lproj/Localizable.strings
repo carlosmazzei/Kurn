@@ -224,6 +224,7 @@
 "recorder.capture_stalled" = "Die Aufnahme wurde pausiert, weil keine Audiodaten mehr in der Datei ankamen. Tippen Sie auf Fortsetzen, um es erneut zu versuchen, oder auf Stopp, um die Teilaufnahme zu behalten.";
 "recorder.storage_unknown" = "Der verfügbare Speicher konnte nicht geprüft werden. Die Aufnahme wird fortgesetzt; überwachen Sie den Gerätespeicher.";
 "recorder.storage_low" = "Geschätzte verbleibende Aufnahmezeit: %@. Geben Sie Speicher frei oder stoppen Sie, um die Aufnahme zu behalten.";
+"recorder.interrupted" = "Ein Anruf oder eine andere App hat das Mikrofon übernommen. Wenn die Aufnahme nicht von selbst weiterläuft, tippe auf Fortsetzen.";
 "recorder.partial_saved" = "Nach einem Fehler bei der Audioaufnahme wurde eine Teilaufnahme gespeichert. Prüfen Sie den freien Speicher, bevor Sie erneut aufnehmen.";
 "recorder.partial_saved.recoverable" = "Die Aufnahme konnte nicht abgeschlossen werden. Versuche, sie unter Audio wiederherzustellen.";
 "recorder.recovery_failed" = "Die Aufnahme ist weiterhin nicht verfügbar. Das Audio wurde für einen erneuten Wiederherstellungsversuch erhalten.";
@@ -256,7 +257,7 @@
 "photo.delete.confirm" = "Dieses Foto löschen?";
 "photo.delete.message" = "Der erkannte Text und alle Verweise darauf in der Zusammenfassung werden ebenfalls entfernt.";
 "recorder.permission.title" = "Kurn benötigt das Mikrofon";
-"recorder.permission.message" = "Erlaube den Mikrofonzugriff in den Einstellungen. Kehre zurück und tippe auf Erneut versuchen.";
+"recorder.permission.message" = "Erlaube den Mikrofonzugriff in den Einstellungen. Die Aufnahme beginnt, wenn du zurückkehrst.";
 "recorder.live_listening" = "Hört zu…";
 "recorder.live_latest" = "Zum neuesten Text";
 "recorder.live_loading" = "Live-Transkription wird vorbereitet…";
@@ -2024,6 +2025,9 @@
 "recorder.status.paused_with_mic" = "Pausiert · %@";
 "recorder.mini.recording_elapsed" = "Aufnahme · %@";
 "recorder.mini.paused_elapsed" = "Pausiert · %@";
+"recorder.mini.interrupted_elapsed" = "Unterbrochen · %@";
+"recorder.status.interrupted" = "Unterbrochen";
+"recorder.status.saving" = "Wird gesichert…";
 "recorder.live_caption" = "Live";
 "recorder.live_caption_cloud" = "Live · Audio geht an %@";
 "recorder.permission.open_settings" = "Einstellungen öffnen";

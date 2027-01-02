@@ -124,6 +124,7 @@ final class AppComposition {
             recordingSession: RecordingSessionController(
                 modelContext: context,
                 settings: settings,
+                makeRecorder: { makeRecorder() },
                 onLiveTranscript: { [weak transcription] in transcription?.saveLiveTranscript($1, recordingID: $0) },
                 onActivityChanged: { jobs.setRecording($0) }
             ),
@@ -133,6 +134,13 @@ final class AppComposition {
                 MeetingChatViewModel(harnessService: HarnessChatService(knowledge: ChatKnowledgeSource(coordinator: knowledge)))
             })
         )
+    }
+
+    private static func makeRecorder() -> AudioRecorderService {
+        #if DEBUG
+        if let recorder = UITestLaunchOptions.recorderWithDeniedMicrophone() { return recorder }
+        #endif
+        return AudioRecorderService()
     }
 
     /// The launch recovery sweeps, run once per container so every entry point

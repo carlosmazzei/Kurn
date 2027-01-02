@@ -69,6 +69,8 @@ final class AudioRecorderService: NSObject {
     @ObservationIgnored private let monotonicNow: @Sendable () -> TimeInterval
     @ObservationIgnored private let storageProbe: any RecordingStorageProbing
     @ObservationIgnored private let microphonePermission: @Sendable () async -> Bool
+    /// Whether the microphone is allowed now, read without prompting.
+    @ObservationIgnored let hasMicrophoneAccess: @Sendable () -> Bool
     @ObservationIgnored private var captureWatchdog: CaptureProgressWatchdog
     @ObservationIgnored private var storageMonitor: RecordingStorageMonitor?
     @ObservationIgnored nonisolated(unsafe) var tapInstalled = false
@@ -132,13 +134,15 @@ final class AudioRecorderService: NSObject {
         stallInterval: TimeInterval = 2,
         monotonicNow: @escaping @Sendable () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
         storageProbe: any RecordingStorageProbing = SystemRecordingStorageProbe(),
-        microphonePermission: @escaping @Sendable () async -> Bool = AudioRecorderService.systemMicrophonePermission
+        microphonePermission: @escaping @Sendable () async -> Bool = AudioRecorderService.systemMicrophonePermission,
+        hasMicrophoneAccess: @escaping @Sendable () -> Bool = AudioRecorderService.systemMicrophoneAccess
     ) {
         self.engine = engine
         self.sink = sink
         self.monotonicNow = monotonicNow
         self.storageProbe = storageProbe
         self.microphonePermission = microphonePermission
+        self.hasMicrophoneAccess = hasMicrophoneAccess
         self.captureWatchdog = CaptureProgressWatchdog(stallInterval: stallInterval)
         super.init()
         engine.onEvent = { [weak self] event in
@@ -164,6 +168,11 @@ final class AudioRecorderService: NSObject {
                 continuation.resume(returning: granted)
             }
         }
+    }
+
+    /// Reads the permission without ever showing the system prompt.
+    nonisolated static func systemMicrophoneAccess() -> Bool {
+        AVAudioApplication.shared.recordPermission == .granted
     }
 
     // MARK: - Recording lifecycle
@@ -333,6 +342,10 @@ final class AudioRecorderService: NSObject {
         if !engine.isRunning {
             do { try engine.start() } catch {
                 AppLog.recorder.atError.error("resume: engine.start() failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+                routeChangeMessage = NSLocalizedString(
+                    "recorder.engine_stalled",
+                    comment: "Recording paused because the system stopped the audio engine"
+                )
                 return
             }
         }

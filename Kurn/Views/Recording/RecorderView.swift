@@ -46,7 +46,7 @@ private struct RecorderContent: View {
     /// Discarding a real recording deletes its audio, so it asks first.
     @State private var confirmingDiscard = false
     @AccessibilityFocusState private var discardFocused: Bool
-    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Fixed 20 Hz drive for the waveform scroll — the same cadence as the
     /// recorder's metering tick.
     private let waveformClock = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
@@ -61,43 +61,15 @@ private struct RecorderContent: View {
             Theme.Stage.backdrop.ignoresSafeArea()
 
             if vm.permissionDenied {
-                permissionDeniedContent
+                RecorderPermissionView(
+                    isStarting: vm.isStarting,
+                    onRetry: { session.retryMicrophonePermission() },
+                    onClose: { session.discard() }
+                )
             } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    headerLine
-                    titleField
-                        .padding(.top, Theme.Spacing.xs)
-                    // The timer, state line and waveform are centred as one
-                    // block under the left-aligned header, as in the prototype.
-                    VStack(spacing: 0) {
-                        timer
-                        if vm.state == .idle {
-                            startingIndicator
-                        } else {
-                            statusLine.padding(.top, Theme.Spacing.label)
-                        }
-                        waveform
-                            .padding(.top, showsLiveText ? Theme.Spacing.xl : 40)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, showsLiveText ? Theme.Spacing.xl : 56)
-                    // The text takes all the height the controls leave.
-                    liveTranscriptArea
-                        .padding(.top, Theme.Spacing.xxl)
-                    routeMessage
-                    Spacer(minLength: Theme.Spacing.xl)
-                        .layoutPriority(-1)
-                    controls
-                }
-                .padding(.horizontal, Theme.Spacing.xxl)
-                .padding(.bottom, 40)
+                recorderLayout
             }
         }
-        // This screen is a fixed, immersive layout (58pt transport buttons,
-        // a hand-tuned timer size) rather than a scrolling list of text, so —
-        // unlike the rest of the app — it caps how far Dynamic Type can grow
-        // instead of scaling without bound.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .navigationTitle(NSLocalizedString("recorder.title", comment: "Record"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -146,6 +118,7 @@ private struct RecorderContent: View {
                 // Prototype: the Discard label is red inside its own glass
                 // capsule; the destructive role alone leaves it white here.
                 .tint(hasRecordingInProgress ? Theme.destructive : Theme.ink)
+                .disabled(vm.isSaving)
                 .accessibilityIdentifier("recorder.discard")
                 .accessibilityFocused($discardFocused)
             }
@@ -159,7 +132,7 @@ private struct RecorderContent: View {
                     Image(systemName: "camera")
                         .accessibilityLabel(NSLocalizedString("recorder.photo", comment: "Photo"))
                 }
-                .disabled(vm.state != .recording)
+                .disabled(vm.state != .recording || vm.isSaving)
                 .accessibilityShowsLargeContentViewer {
                     Label(NSLocalizedString("recorder.photo", comment: "Photo"), systemImage: "camera")
                 }
@@ -173,7 +146,7 @@ private struct RecorderContent: View {
                     Image(systemName: "flag")
                         .accessibilityLabel(NSLocalizedString("recorder.highlight", comment: "Highlight"))
                 }
-                .disabled(vm.state != .recording)
+                .disabled(vm.state != .recording || vm.isSaving)
                 .sensoryFeedback(.success, trigger: vm.highlightCount)
                 .accessibilityShowsLargeContentViewer {
                     Label(NSLocalizedString("recorder.highlight", comment: "Highlight"), systemImage: "flag")
@@ -248,21 +221,62 @@ private struct RecorderContent: View {
 
     private var showsLiveText: Bool { vm.isLiveTranscriptionRequested }
 
-    // MARK: - Subviews
+    // MARK: - Layout
 
+    /// The large text sizes do not fit one screen, so everything above the
+    /// transport controls scrolls there and the controls stay in reach.
     @ViewBuilder
-    private var startingIndicator: some View {
-        if vm.isStarting {
-            HStack(spacing: Theme.Spacing.s) {
-                ProgressView()
-                    .tint(Theme.Stage.primary)
-                Text(NSLocalizedString("recorder.connecting", comment: "Setting up the microphone before recording starts"))
-                    .font(Theme.footnote)
-                    .foregroundStyle(Theme.Stage.secondary)
+    private var recorderLayout: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: Theme.Spacing.l) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Theme.Spacing.l) {
+                        headerLine
+                        titleField
+                        VStack(spacing: Theme.Spacing.s) {
+                            timer
+                            RecorderStatusView(vm: vm)
+                        }
+                        .frame(maxWidth: .infinity)
+                        if showsLiveText {
+                            liveTranscriptArea.frame(height: 320)
+                        }
+                    }
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                controls
             }
-            .padding(.top, Theme.Spacing.group)
+            .padding(.horizontal, Theme.Spacing.xxl)
+            .padding(.bottom, Theme.Spacing.xxl)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                headerLine
+                titleField
+                    .padding(.top, Theme.Spacing.xs)
+                // The timer, state line and waveform are centred as one
+                // block under the left-aligned header, as in the prototype.
+                VStack(spacing: 0) {
+                    timer
+                    RecorderStatusView(vm: vm)
+                        .padding(.top, Theme.Spacing.label)
+                    waveform
+                        .padding(.top, showsLiveText ? Theme.Spacing.xl : 40)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, showsLiveText ? Theme.Spacing.xl : 56)
+                // The text takes all the height the controls leave.
+                liveTranscriptArea
+                    .padding(.top, Theme.Spacing.xxl)
+                Spacer(minLength: Theme.Spacing.xl)
+                    .layoutPriority(-1)
+                controls
+            }
+            .padding(.horizontal, Theme.Spacing.xxl)
+            .padding(.bottom, 40)
         }
     }
+
+    // MARK: - Subviews
 
     @ViewBuilder
     private var timer: some View {
@@ -271,6 +285,8 @@ private struct RecorderContent: View {
                 // static-policy:allow design-font - timer sized by its own ScaledMetric
                 .font(.system(size: timerFontSize, weight: .ultraLight, design: .default))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
                 .foregroundStyle(Theme.Stage.primary)
                 .contentTransition(.numericText())
             if vm.highlightCount > 0 {
@@ -312,6 +328,7 @@ private struct RecorderContent: View {
         .font(Theme.title)
         .foregroundStyle(Theme.Stage.primary)
         .tint(Theme.record)
+        .accessibilityIdentifier("recorder.title")
         // Explicit, persistent label — VoiceOver stops reading the
         // placeholder as soon as the field has a value, unlike a label.
         .accessibilityLabel(NSLocalizedString(
@@ -354,17 +371,6 @@ private struct RecorderContent: View {
         return vm.liveParagraphs.isEmpty ? NSLocalizedString("recorder.live_listening", comment: "Listening…") : nil
     }
 
-    @ViewBuilder
-    private var routeMessage: some View {
-        if let message = vm.routeMessage {
-            Label(message, systemImage: "exclamationmark.triangle.fill")
-                .font(Theme.footnote)
-                .foregroundStyle(Theme.warning)
-                .multilineTextAlignment(.center)
-                .padding(.top, Theme.Spacing.l)
-        }
-    }
-
     /// White level bars, 70pt tall and centred, as in the prototype; paused
     /// bars sit flat and dimmed, idle bars are a faint resting line.
     private var waveform: some View {
@@ -389,7 +395,7 @@ private struct RecorderContent: View {
     /// one red control — Stop — larger at 84pt with a thin white ring.
     private var controls: some View {
         HStack(spacing: 28) {
-            controlCircle(size: 64, disabled: vm.state == .idle) {
+            controlCircle(size: 64, disabled: !vm.acceptsControls) {
                 AppLog.recorderUI.atInfo.info("UI: pause/resume tapped, state=\(String(describing: vm.state), privacy: .public)")
                 vm.togglePause()
             } label: {
@@ -413,7 +419,7 @@ private struct RecorderContent: View {
             // Stop & save — the only red control on the screen.
             Button {
                 AppLog.recorderUI.atInfo.info("UI: stop tapped, state=\(String(describing: vm.state), privacy: .public)")
-                vm.stopAndSave()
+                Task { await vm.finishFromScreen() }
             } label: {
                 Image(systemName: "stop.fill")
                     // static-policy:allow design-font - glyph in a fixed transport control
@@ -424,14 +430,14 @@ private struct RecorderContent: View {
                     .overlay(Circle().stroke(Theme.Stage.stroke, lineWidth: 5))
             }
             .buttonStyle(.plain)
-            .disabled(vm.state == .idle)
+            .disabled(!vm.acceptsControls)
             .accessibilityLabel(NSLocalizedString("recorder.stop", comment: "Stop"))
             .accessibilityIdentifier("recorder.stop")
             .accessibilityShowsLargeContentViewer {
                 Label(NSLocalizedString("recorder.stop", comment: "Stop"), systemImage: "stop.fill")
             }
 
-            controlCircle(size: 64, disabled: vm.micPickerDisabled) {
+            controlCircle(size: 64, disabled: vm.micPickerDisabled || vm.isSaving) {
                 Task { await vm.presentMicChoices() }
             } label: {
                 Image(systemName: "mic")
@@ -451,7 +457,7 @@ private struct RecorderContent: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .opacity(vm.state == .idle ? 0.5 : 1)
+        .opacity(vm.acceptsControls ? 1 : 0.5)
     }
 
     /// The 64pt glass circle shared by the pause and mic controls.
@@ -491,97 +497,4 @@ private extension RecorderContent {
         .font(Theme.footnote)
         .foregroundStyle(Theme.Stage.secondary)
     }
-
-    /// One line under the timer: state word + the input in use. The mic name
-    /// comes from the live route, so it follows a mid-recording switch to a
-    /// headset.
-    private var statusLine: some View {
-        HStack(spacing: Theme.Spacing.s) {
-            if vm.state == .recording {
-                PulsingDot(color: Theme.record, size: 9)
-                    .accessibilityHidden(true)
-            } else {
-                Circle()
-                    .fill(vm.state == .paused ? Theme.warning : Theme.record)
-                    .frame(width: 9, height: 9)
-                    .accessibilityHidden(true)
-            }
-            Text(statusLineText)
-                .font(Theme.footnote)
-                .foregroundStyle(Theme.Stage.secondary)
-        }
-    }
-
-    private var statusLineText: String {
-        let paused = vm.state == .paused
-        if let mic = vm.currentMicName {
-            return String(
-                format: NSLocalizedString(
-                    paused ? "recorder.status.paused_with_mic" : "recorder.status.recording_with_mic",
-                    comment: "Recorder status with microphone name"
-                ),
-                mic
-            )
-        }
-        return NSLocalizedString(
-            paused ? "recorder.mini.paused" : "recorder.mini.recording",
-            comment: "Recorder status"
-        )
-    }
-
-    /// Replaces the old mic-permission dialog: the screen itself explains
-    /// what is missing and offers the system Settings route, with a close
-    /// button that discards the (empty) session exactly as the old OK did.
-    private var permissionDeniedContent: some View {
-        ZStack(alignment: .topTrailing) {
-            VStack(spacing: Theme.Spacing.l) {
-                Spacer()
-                Image(systemName: "mic.slash")
-                    .font(Theme.heroGlyph)
-                    .foregroundStyle(Theme.Stage.secondary)
-                    .accessibilityHidden(true)
-                Text(NSLocalizedString("recorder.permission.title", comment: "Mic permission"))
-                    .font(Theme.title3)
-                    .foregroundStyle(Theme.Stage.primary)
-                Text(NSLocalizedString("recorder.permission.message", comment: ""))
-                    .font(Theme.callout)
-                    .foregroundStyle(Theme.Stage.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-                Button {
-                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                        openURL(url)
-                    }
-                } label: {
-                    Text(NSLocalizedString("recorder.permission.open_settings", comment: "Open Settings"))
-                        .font(Theme.calloutEmphasized)
-                }
-                .inkProminent()
-                .controlSize(.large)
-                .disabled(vm.isStarting)
-                .padding(.top, Theme.Spacing.label)
-                Button(NSLocalizedString("detail.try_again", comment: "Try again")) {
-                    session.retryMicrophonePermission()
-                }
-                .foregroundStyle(Theme.Stage.primary)
-                .disabled(vm.isStarting)
-                .accessibilityIdentifier("recorder.permission.retry")
-                Spacer()
-            }
-            .frame(maxWidth: .infinity)
-
-            Button {
-                session.discard()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(Theme.bodyEmphasized)
-                    .foregroundStyle(Theme.Stage.secondary)
-                    .padding(Theme.Spacing.row)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel(NSLocalizedString("common.close", comment: "Close"))
-            .padding(Theme.Spacing.group)
-        }
-    }
-
 }

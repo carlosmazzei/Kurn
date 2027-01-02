@@ -99,11 +99,15 @@ extension PinnedModel {
         })
     }
 
-    private func fetch(
+    func useRevision() {
+        ModelRegistry.revisionOverrides[repository] = revision
+    }
+
+    func fetch(
         _ repo: Repo, variant: String?, adding files: Set<String> = [], into directory: URL,
         progressHandler: @escaping ProgressHandler
     ) async throws {
-        ModelRegistry.revisionOverrides[repository] = revision
+        useRevision()
         let parent = Self.downloadRoot(of: directory, folderName: repo.folderName)
         // The library keeps the upper half of its bar for the load it would do itself.
         try await ModelHub.download(repo, to: parent, variant: variant, additionalModelNames: files, progressHandler: {

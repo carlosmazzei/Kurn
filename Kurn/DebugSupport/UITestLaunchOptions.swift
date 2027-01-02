@@ -7,6 +7,7 @@
 //
 
 #if DEBUG
+import os
 import UIKit
 
 enum UITestLaunchOptions {
@@ -78,6 +79,23 @@ enum UITestLaunchOptions {
         return settings
     }
 
+    /// A recorder whose microphone reads as denied until the app has been in
+    /// the background, as if the person had allowed it in Settings. After that
+    /// the real permission decides.
+    @MainActor
+    static func recorderWithDeniedMicrophone(
+        arguments: [String] = ProcessInfo.processInfo.arguments
+    ) -> AudioRecorderService? {
+        guard arguments.contains("UI-Testing-MicrophoneDenied") else { return nil }
+        return AudioRecorderService(
+            microphonePermission: {
+                guard MicrophoneGrantedInSettings.shared.isGranted else { return false }
+                return await AudioRecorderService.systemMicrophonePermission()
+            },
+            hasMicrophoneAccess: { MicrophoneGrantedInSettings.shared.isGranted }
+        )
+    }
+
     @MainActor
     static func modelDownloads(arguments: [String] = ProcessInfo.processInfo.arguments) -> ModelDownloadController? {
         guard arguments.contains("UI-Testing-PresetDownloads") else { return nil }
@@ -92,6 +110,20 @@ enum UITestLaunchOptions {
             isFluidAudioASRInstalled: { _ in false },
             isFluidAudioDiarizationInstalled: { _ in false }
         )
+    }
+}
+
+/// Turns true the first time the app goes to the background.
+private final class MicrophoneGrantedInSettings: Sendable {
+    static let shared = MicrophoneGrantedInSettings()
+    private let granted = OSAllocatedUnfairLock(initialState: false)
+
+    var isGranted: Bool { granted.withLock { $0 } }
+
+    private init() {
+        _ = NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil
+        ) { [granted] _ in granted.withLock { $0 = true } }
     }
 }
 

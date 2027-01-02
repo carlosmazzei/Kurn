@@ -16,10 +16,8 @@ enum FluidAudioDiarizationModelRuntime {
         case .pyannote:
             return PyannoteDiarizationCache.isInstalled(pyannoteCacheManifest)
         case .nemotron3:
-            let config = Nemotron3Config.fast32
             let directory = nemotronDirectory
-            let manifest = directory.appendingPathComponent(config.hubSubdirectory)
-                .appendingPathComponent(config.modelFileName).appendingPathComponent("coremldata.bin")
+            let manifest = directory.appendingPathComponent(nemotronBundle).appendingPathComponent("coremldata.bin")
             let marker = directory.appendingPathComponent(ModelNames.Nemotron3.weightsVersionFile)
             let silence = directory.appendingPathComponent(ModelNames.Nemotron3.silenceEmbeddingFile)
             let attributes = try? FileManager.default.attributesOfItem(atPath: silence.path)
@@ -36,6 +34,11 @@ enum FluidAudioDiarizationModelRuntime {
     }
 
     #if canImport(FluidAudio)
+    /// The model inside `nemotronDirectory`.
+    static var nemotronBundle: String {
+        "\(Nemotron3Config.fast32.hubSubdirectory)/\(Nemotron3Config.fast32.modelFileName)"
+    }
+
     static var pyannoteDirectory: URL {
         ModelStore.modelsDirectory.appendingPathComponent(Repo.diarizer.folderName)
     }

@@ -13,13 +13,7 @@ extension FluidAudioNemotronDiarizer {
         let diarizer: Nemotron3Diarizer
         do {
             try Task.checkCancellation()
-            var localConfig = config
-            localConfig.modelFileName = "\(config.hubSubdirectory)/\(config.modelFileName)"
-            let models = try await Nemotron3Models.load(
-                config: localConfig,
-                directory: FluidAudioDiarizationModelRuntime.nemotronDirectory,
-                computeUnits: .cpuAndNeuralEngine
-            )
+            let models = try await FluidAudioDiarizationModelRuntime.loadNemotronLocal()
             diarizer = Nemotron3Diarizer(config: config, models: models)
         } catch {
             throw Failure.modelPreparationFailed(error)
