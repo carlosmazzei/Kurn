@@ -40,11 +40,6 @@ From the review of 2026-12-31 (code, CI runs and release history; no device or v
 track is about keeping promises already made and removing what is no longer needed, not about new mechanisms. One pull
 request per item, waves in order.
 
-**Wave 1 · Security and privacy**
-
-| Item | What is left |
-| --- | --- |
-
 **Wave 2 · Remove and simplify**
 
 | Item | What is left |
