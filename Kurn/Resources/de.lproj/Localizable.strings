@@ -2184,7 +2184,7 @@
 "glossary.edit" = "Begriff bearbeiten";
 "glossary.delete" = "Begriff löschen";
 "glossary.delete.confirm" = "Diesen Begriff löschen?";
-"glossary.empty" = "Noch keine Begriffe. Füge Namen, Abkürzungen und Produkte hinzu, die falsch transkribiert werden.";
+"glossary.empty" = "Noch keine Begriffe. Füge Namen, Abkürzungen und Produkte hinzu, die falsch transkribiert werden, hier oder indem du eine Zeile im Transkript gedrückt hältst.";
 "glossary.footer" = "Gilt für neue Transkriptionen mit jeder Engine. Um ein älteres Meeting zu aktualisieren, transkribiere es erneut. Die Liste bleibt auf diesem Gerät; nutzt die KI-Korrektur einen Cloud-Anbieter, werden die Begriffe an ihn gesendet.";
 "glossary.term" = "Richtige Schreibweise";
 "glossary.variants" = "Falsch transkribiert als";
@@ -2192,3 +2192,9 @@
 "glossary.variants_footer" = "Jede Form wird nur als ganzes Wort ersetzt. Vermeide Alltagswörter: Auch sie würden ersetzt. Ohne Form dient der Begriff nur der KI-Korrektur als Hinweis.";
 "glossary.conflict.duplicate" = "„%@“ ist bereits im Glossar.";
 "glossary.conflict.form" = "„%1$@“ gehört bereits zu „%2$@“.";
+"glossary.shortcut.action" = "Zum Glossar hinzufügen";
+"glossary.shortcut.words" = "Tippe auf die falschen Wörter";
+"glossary.shortcut.suggestions" = "Ähnliche Namen";
+"glossary.shortcut.forms_footer" = "Wird in jeder neuen Transkription als ganzes Wort ersetzt. Vermeide Alltagswörter: Sie würden ebenfalls ersetzt.";
+"glossary.shortcut.apply" = "Auch dieses Meeting korrigieren";
+"glossary.shortcut.apply_footer" = "Korrigiert alle Aufnahmen dieses Meetings. Zusammenfassungen und Wissen behalten die alte Schreibweise, bis du sie aktualisierst.";

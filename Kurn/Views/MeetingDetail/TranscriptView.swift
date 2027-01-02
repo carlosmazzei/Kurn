@@ -29,6 +29,9 @@ struct TranscriptView: View {
     /// photo marker entirely, so call sites that don't pass `photos` don't
     /// need to pass this either.
     var onShowPhoto: ((MeetingPhoto) -> Void)?
+    /// Touch and hold on a line offers to teach the glossary one of its words;
+    /// `nil` leaves the line without a menu.
+    var onAddToGlossary: ((TranscriptSegment) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.l) {
@@ -114,6 +117,20 @@ struct TranscriptView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("detail.transcript.text")
+            .contextMenu {
+                if let onAddToGlossary {
+                    Button {
+                        onAddToGlossary(segment)
+                    } label: {
+                        Label(
+                            NSLocalizedString("glossary.shortcut.action", comment: "Add to Glossary"),
+                            systemImage: "character.book.closed"
+                        )
+                    }
+                    .accessibilityIdentifier("detail.transcript.add_to_glossary")
+                }
+            }
         }
         .padding(.horizontal, isActive ? Theme.Spacing.group : 0)
         .padding(.vertical, isActive ? Theme.Spacing.s : 0)

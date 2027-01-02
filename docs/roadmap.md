@@ -169,27 +169,23 @@ The first extraction (the engine's logic, now `Packages/KurnKnowledge`) is done.
 Ordered by payoff, not by effort. None of them creates tension with the five
 invariants.
 
-#### F2 · Meeting glossary: decoding hints and shortcuts
+#### F2 · Meeting glossary: decoding hints
 
 |                |                                                                                  |
 | -------------- | -------------------------------------------------------------------------------- |
-| **Couples to** | `WhisperCppTranscriber` · `OpenAIProvider` · Apple Speech · the transcript view |
+| **Couples to** | `WhisperCppTranscriber` · `OpenAIProvider` · Apple Speech |
 | **Invariant**  | I3, because the effect is measurable                                             |
 | **Effort**     | Medium                                                                           |
 
-The list and the replacement after transcription exist (`CLAUDE.md`, "Glossary"). They
-fix only the misheard forms someone registered. Use them for a few weeks first, then
-pick by what hurts:
+The list, the replacement after transcription and the shortcut from a transcript line
+exist (`CLAUDE.md`, "Glossary"). They fix only the misheard forms someone registered, so
+hints are worth adding if, after a few weeks of use, one name still comes out in many ways.
 
-- **Decoding hints, when one name comes out in many ways.** whisper.cpp accepts
-  `initial_prompt` in `whisper_full_params`, cloud Whisper accepts `prompt`, Apple
-  Speech exposes contextual strings, and Parakeet has no equivalent, which the screen
-  must say. Run the public-dataset matrix before and after and compare WER: a hint can
-  also make Whisper write terms nobody said. The terms would then reach the
-  transcription provider, so the screen's disclosure changes too.
-- **Shortcuts, when registering is the chore.** "Add to Glossary" on a word of the
-  transcript, and the names typed for speakers offered as entries. `Speaker.voiceprintData`
-  matches voices across meetings, so a name learned once can serve later ones.
+whisper.cpp accepts `initial_prompt` in `whisper_full_params`, cloud Whisper accepts
+`prompt`, Apple Speech exposes contextual strings, and Parakeet has no equivalent, which
+the screen must say. Run the public-dataset matrix before and after and compare WER: a
+hint can also make Whisper write terms nobody said. The terms would then reach the
+transcription provider, so the screen's disclosure changes too.
 
 #### F4 · Calendar context at record time
 

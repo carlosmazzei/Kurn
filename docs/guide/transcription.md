@@ -135,7 +135,18 @@ meeting can repair.
   it, because that pass may respell a word and the list has the last say. Only `.text`
   changes. It has no report entry: it cannot fail or degrade.
 - **A run uses the list as it was at the start** (`PipelineConfiguration.glossary`).
-  Older transcripts change only when transcribed again or when their correction is retried.
+  Older transcripts change only when transcribed again, when their correction is retried, or
+  when the person corrects the meeting while adding an entry.
+- **Adding from the transcript.** Touch and hold a line → Add to Glossary opens
+  `GlossaryShortcutView`: the words of the line to tap (`GlossaryWords`; a stretch never
+  crosses punctuation, because a form is matched as written), the right spelling, and the
+  known names that resemble what was heard (`GlossarySuggestions`, over the glossary and the
+  named speakers of every meeting). A spelling already listed gets the form added to its entry
+  (`TranscriptGlossary.entry(correcting:to:)`).
+- **"Also correct this meeting"** (on by default, in that sheet) is the one way an entry
+  reaches a saved transcript without a new run: `TranscriptionCoordinator.applyGlossary(_:to:)`
+  replaces that entry's forms in the meeting's transcripts and indexes its search passages
+  again. Summaries and Knowledge are left alone, since redoing them can cost a cloud request.
 - **It is not applied to the live preview,** and no engine receives it as a decoding
   hint yet (`docs/roadmap.md`, F2).
 - **Storage** is one JSON file (`GlossaryFile`, `Application Support/Glossary/`), not a

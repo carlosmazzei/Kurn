@@ -40,6 +40,7 @@ extension MeetingDetailView {
                     offsetFor: { timeline.startOffset(of: $0) },
                     onSeek: { rec, time in seek(rec, to: time) },
                     onRenameCommit: { if let failure = modelContext.saveOrError() { actionError = failure } },
+                    onAddToGlossary: { presentedSheet = .glossary($0) },
                     onDeletePhoto: { deletePhoto($0) }
                 )
             } else {

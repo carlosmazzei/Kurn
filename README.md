@@ -191,7 +191,8 @@ the source code, [contribution guide](CONTRIBUTING.md), and
 - Cleans audio before transcription with preprocessing, while falling back to
   the original file if preprocessing fails.
 - Keeps a glossary of names, acronyms and products: the misheard forms you register
-  are replaced in new transcriptions, offline and with any engine.
+  are replaced in new transcriptions, offline and with any engine. Touch and hold a line of a
+  transcript to add a word from it, and correct that meeting too.
 - Transcribes on device with Apple's Speech framework, Whisper via whisper.cpp,
   or a choice of six FluidAudio ASR models: Parakeet TDT v3 (the default),
   Nemotron Unified 0.6B, Bark 3.0, Bark 3.0 Clean, Phonon-2, and Nemotron 3.5

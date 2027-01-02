@@ -20,6 +20,7 @@ private struct RecordingTranscriptSection: View {
     let offset: TimeInterval
     let onSeek: (TimeInterval) -> Void
     let onShowPhoto: (MeetingPhoto) -> Void
+    let onAddToGlossary: (TranscriptSegment) -> Void
 
     @State private var playhead = TranscriptPlayhead()
 
@@ -32,7 +33,8 @@ private struct RecordingTranscriptSection: View {
             highlights: recording.highlights,
             photos: recording.photos,
             onSeek: onSeek,
-            onShowPhoto: onShowPhoto
+            onShowPhoto: onShowPhoto,
+            onAddToGlossary: onAddToGlossary
         )
         .background(
             TranscriptPlayheadTracker(
@@ -74,6 +76,7 @@ struct TranscriptTab: View {
     let offsetFor: (Recording) -> TimeInterval
     let onSeek: (Recording, TimeInterval) -> Void
     let onRenameCommit: () -> Void
+    let onAddToGlossary: (TranscriptSegment) -> Void
     var onDeletePhoto: ((MeetingPhoto) -> Void)?
 
     @State private var selectedSpeaker: String?
@@ -134,7 +137,8 @@ struct TranscriptTab: View {
                     player: player,
                     offset: offsetFor(recording),
                     onSeek: { time in onSeek(recording, time) },
-                    onShowPhoto: { presentedPhoto = $0 }
+                    onShowPhoto: { presentedPhoto = $0 },
+                    onAddToGlossary: onAddToGlossary
                 )
             }
 

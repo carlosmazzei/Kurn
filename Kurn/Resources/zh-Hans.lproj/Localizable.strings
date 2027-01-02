@@ -2184,7 +2184,7 @@
 "glossary.edit" = "编辑术语";
 "glossary.delete" = "删除术语";
 "glossary.delete.confirm" = "删除此术语？";
-"glossary.empty" = "还没有术语。添加转录时常出错的人名、缩写和产品名。";
+"glossary.empty" = "还没有术语。添加转录时常出错的人名、缩写和产品名，可在此添加，也可在转录文本中长按某一行。";
 "glossary.footer" = "适用于新的转录，任何引擎均可。要更新以前的会议，请重新转录。列表保存在此设备上；如果 AI 校正使用云端提供方，术语会发送给该提供方。";
 "glossary.term" = "正确写法";
 "glossary.variants" = "误转录为";
@@ -2192,3 +2192,9 @@
 "glossary.variants_footer" = "每种写法只会作为完整的词被替换。请避免常用词，否则它们也会被替换。如果不填写任何写法，该术语仅供 AI 校正参考。";
 "glossary.conflict.duplicate" = "“%@”已在术语表中。";
 "glossary.conflict.form" = "“%1$@”已属于“%2$@”。";
+"glossary.shortcut.action" = "添加到术语表";
+"glossary.shortcut.words" = "点按错误的字词";
+"glossary.shortcut.suggestions" = "相近的名称";
+"glossary.shortcut.forms_footer" = "在每次新转录中作为完整词语替换。请避免常用词，否则它们也会被替换。";
+"glossary.shortcut.apply" = "同时更正此会议";
+"glossary.shortcut.apply_footer" = "更正此会议的所有录音。摘要和知识会保留旧写法，直到你更新它们。";

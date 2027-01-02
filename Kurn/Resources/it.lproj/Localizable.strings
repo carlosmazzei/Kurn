@@ -2184,7 +2184,7 @@
 "glossary.edit" = "Modifica termine";
 "glossary.delete" = "Elimina termine";
 "glossary.delete.confirm" = "Eliminare questo termine?";
-"glossary.empty" = "Ancora nessun termine. Aggiungi i nomi, le sigle e i prodotti che la trascrizione sbaglia.";
+"glossary.empty" = "Ancora nessun termine. Aggiungi i nomi, le sigle e i prodotti che la trascrizione sbaglia, qui o tenendo premuta una riga della trascrizione.";
 "glossary.footer" = "Si applica alle nuove trascrizioni, con qualsiasi motore. Per aggiornare una riunione precedente, trascrivila di nuovo. L'elenco resta su questo dispositivo; se la Correzione IA usa un provider cloud, i termini gli vengono inviati.";
 "glossary.term" = "Grafia corretta";
 "glossary.variants" = "Trascritto male come";
@@ -2192,3 +2192,9 @@
 "glossary.variants_footer" = "Ogni forma viene sostituita solo come parola intera. Evita le parole comuni: verrebbero sostituite anche quelle. Senza forme, il termine fa solo da guida per la Correzione IA.";
 "glossary.conflict.duplicate" = "“%@” è già nel glossario.";
 "glossary.conflict.form" = "“%1$@” appartiene già a “%2$@”.";
+"glossary.shortcut.action" = "Aggiungi al glossario";
+"glossary.shortcut.words" = "Tocca le parole sbagliate";
+"glossary.shortcut.suggestions" = "Nomi simili";
+"glossary.shortcut.forms_footer" = "Sostituito come parola intera in ogni nuova trascrizione. Evita le parole comuni: verrebbero sostituite anche quelle.";
+"glossary.shortcut.apply" = "Correggi anche questa riunione";
+"glossary.shortcut.apply_footer" = "Corregge tutte le registrazioni di questa riunione. I riepiloghi e Conoscenza mantengono la vecchia grafia finché non li aggiorni.";

@@ -2184,7 +2184,7 @@
 "glossary.edit" = "Edit Term";
 "glossary.delete" = "Delete Term";
 "glossary.delete.confirm" = "Delete this term?";
-"glossary.empty" = "No terms yet. Add the names, acronyms and products that transcriptions get wrong.";
+"glossary.empty" = "No terms yet. Add the names, acronyms and products that transcriptions get wrong, here or by touching and holding a line of a transcript.";
 "glossary.footer" = "Applies to new transcriptions, with any engine. To update an older meeting, transcribe it again. The list stays on this device; if AI Correction uses a cloud provider, the terms are sent to it.";
 "glossary.term" = "Correct spelling";
 "glossary.variants" = "Misheard as";
@@ -2192,3 +2192,9 @@
 "glossary.variants_footer" = "Each form is replaced only as a whole word. Avoid everyday words: they would be replaced too. Without any form, the term only guides AI Correction.";
 "glossary.conflict.duplicate" = "“%@” is already in the glossary.";
 "glossary.conflict.form" = "“%1$@” already belongs to “%2$@”.";
+"glossary.shortcut.action" = "Add to Glossary";
+"glossary.shortcut.words" = "Tap the wrong words";
+"glossary.shortcut.suggestions" = "Similar names";
+"glossary.shortcut.forms_footer" = "Replaced as a whole word in every new transcription. Avoid everyday words: they would be replaced too.";
+"glossary.shortcut.apply" = "Also correct this meeting";
+"glossary.shortcut.apply_footer" = "Corrects every recording of this meeting. Its summaries and Knowledge keep the old spelling until you update them.";
