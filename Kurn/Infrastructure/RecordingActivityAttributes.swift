@@ -16,12 +16,27 @@ struct RecordingActivityAttributes: ActivityAttributes {
         var elapsed: TimeInterval
         var referenceDate: Date
         var highlightCount: Int
+        /// The system, not the person, paused it.
+        var isInterrupted = false
     }
 
     var meetingTitle: String
 }
 
 extension RecordingActivityAttributes.ContentState {
+    /// Written by hand because a Live Activity outlives an app update: one an
+    /// older build started has no `isInterrupted`.
+    init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            isPaused: try container.decode(Bool.self, forKey: .isPaused),
+            elapsed: try container.decode(TimeInterval.self, forKey: .elapsed),
+            referenceDate: try container.decode(Date.self, forKey: .referenceDate),
+            highlightCount: try container.decode(Int.self, forKey: .highlightCount),
+            isInterrupted: try container.decodeIfPresent(Bool.self, forKey: .isInterrupted) ?? false
+        )
+    }
+
     /// What the Live Activity shows once pause is toggled at `now`: pausing
     /// folds the running time into `elapsed` and freezes it; resuming restarts
     /// the timer from there. The Live Activity's own buttons apply it before

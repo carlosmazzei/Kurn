@@ -354,7 +354,7 @@ privacy model must accept first. Do not promise it before that decision.
 
 ### UI review delivery sequence
 
-The changes of the December review are in the app, except remote recording. What is left is mostly evidence from people
+The changes of the December review are in the app. What is left is mostly evidence from people
 and devices. Task scripts and the observation sheet are in the [UI/UX review plan](design/ui-ux-review-plan.md). A change
 that alters navigation or layout stays a hypothesis until the sessions show the problem.
 
@@ -362,7 +362,6 @@ that alters navigation or layout stays a hypothesis until the sessions show the 
 
 | Item | Change | Evidence to merge |
 | --- | --- | --- |
-| **3 · Remote recording** | Using the state labels of `RecorderCaptureStatus`, map confirmed phone state to `WatchRecorderView` and `RecordingLiveActivityWidget`. Distinguish pending commands from confirmed changes, and show uncertainty when the phone state is stale | On hardware: lock the phone, disconnect and reconnect the Watch, repeat a command and end the recorder; the timer, the saved audio and the stale wording are right |
 | **11 · Knowledge update that finds nothing** | An update that extracts nothing retracts the earlier facts and then reads "No facts found" above "No knowledge yet". Decide whether it should keep them, and word the screen as one message | A meeting with facts, updated with a reply that holds none |
 
 **Device checks, by flow**
@@ -370,6 +369,7 @@ that alters navigation or layout stays a hypothesis until the sessions show the 
 | Flow | What a simulator could not show |
 | --- | --- |
 | **First recording** | A call during a capture; the real permission change, after which iOS may end the app and reopen it on the meetings list (then decide whether that launch offers the recording again); how long "Saving…" holds the screen after a long recording |
+| **Remote recording** | On a Watch: each command, a second tap while one is pending, the phone out of range and back, a call during the capture, and the app ended on the phone. On the Lock Screen: pause, resume during a call and stop. The timer, the saved audio and the out-of-date warning are right |
 | **Discard and delete** | Spoken focus after cancelling and after an in-place delete, and on the way back from a meeting |
 | **Model downloads, bulk export** | Airplane mode, a device short of space, large batches, and both with VoiceOver |
 | **Library** | The list, search and sidebar with VoiceOver. Sorting and filtering mean leaving search first, because the system hides their menu there: watch whether that gets in the way |
@@ -504,8 +504,9 @@ continuity"). What each track left open:
   `persist()` and AI-title errors are not yet recording-scoped.
 - **Untested by construction today.** End-to-end resume of a staged summary against a mocked `LLMProvider` (the
   `SummaryMapRunner` loop is tested in isolation); `TranscriptionService.transcribe` actually throwing
-  `transcriptIntegrityFailed` (the gate is tested in isolation); the ActivityKit start/end race; Watch command timeouts,
-  reconnect reconciliation and intent acceptance (no `WCSession` seam, `KurnWatchUITests` not in CI); Keychain migration
+  `transcriptIntegrityFailed` (the gate is tested in isolation); the ActivityKit start/end race; the
+  `WCSession` calls and their timeout on the Watch (its rules are tested in `WatchRemoteSessionTests`; `KurnWatchUITests`
+  is not in CI); Keychain migration
   on a locked device; `ModelStoreOpenFailureClassifier`'s `NSError` mappings against a real device failure.
 - **Unmeasured constants.** `ResourceScheduler`'s weight table and the memory/thermal cooldowns are first-cut estimates,
   not measurements; so are `CaptureContinuityPolicy`'s restart delays (1, 3, 8, 20 s) and heartbeat intervals.

@@ -11,6 +11,26 @@
 
 import Foundation
 
+/// The recorder at one moment, as both surfaces are told about it.
+struct RecordingSurfaceState: Equatable {
+    var state: AudioRecorderService.State
+    var elapsed: TimeInterval = 0
+    var highlightCount = 0
+    var isInterrupted = false
+}
+
+extension RecordingSurfaceState {
+    @MainActor
+    init(_ recorder: AudioRecorderService) {
+        self.init(
+            state: recorder.state,
+            elapsed: recorder.elapsed,
+            highlightCount: recorder.highlights.count,
+            isInterrupted: recorder.state == .paused && recorder.pauseReason?.isSystemCaused == true
+        )
+    }
+}
+
 enum RecordingSurfacePayloads {
 
     // MARK: - Live Activity
@@ -18,16 +38,15 @@ enum RecordingSurfacePayloads {
     /// Anything but an active recording reads as paused on the Lock Screen,
     /// including the final `idle` state an ending activity is given.
     static func activityState(
-        for state: AudioRecorderService.State,
-        elapsed: TimeInterval,
-        highlightCount: Int,
+        for surface: RecordingSurfaceState,
         now: Date = Date()
     ) -> RecordingActivityAttributes.ContentState {
         RecordingActivityAttributes.ContentState(
-            isPaused: state != .recording,
-            elapsed: elapsed,
+            isPaused: surface.state != .recording,
+            elapsed: surface.elapsed,
             referenceDate: now,
-            highlightCount: highlightCount
+            highlightCount: surface.highlightCount,
+            isInterrupted: surface.isInterrupted
         )
     }
 
@@ -42,33 +61,24 @@ enum RecordingSurfacePayloads {
     }
 
     static func watchContext(
-        state: AudioRecorderService.State,
+        for surface: RecordingSurfaceState,
         meetingTitle: String,
-        accumulatedElapsed: TimeInterval,
-        referenceDate: Date,
-        isAvailable: Bool,
-        highlightCount: Int
+        now: Date = Date()
     ) -> [String: Any] {
         [
-            WatchSessionKey.state: watchState(state),
+            WatchSessionKey.state: watchState(surface.state),
             WatchSessionKey.meetingTitle: meetingTitle,
-            WatchSessionKey.referenceDate: referenceDate,
-            WatchSessionKey.accumulatedElapsed: accumulatedElapsed,
-            WatchSessionKey.isAvailable: isAvailable,
-            WatchSessionKey.highlightCount: highlightCount
+            WatchSessionKey.referenceDate: now,
+            WatchSessionKey.accumulatedElapsed: surface.elapsed,
+            WatchSessionKey.isAvailable: surface.state != .idle,
+            WatchSessionKey.highlightCount: surface.highlightCount,
+            WatchSessionKey.isInterrupted: surface.isInterrupted
         ]
     }
 
     /// The context that tells the Watch no recording is running.
     static func endedWatchContext(now: Date = Date()) -> [String: Any] {
-        watchContext(
-            state: .idle,
-            meetingTitle: "",
-            accumulatedElapsed: 0,
-            referenceDate: now,
-            isAvailable: false,
-            highlightCount: 0
-        )
+        watchContext(for: RecordingSurfaceState(state: .idle), meetingTitle: "", now: now)
     }
 
     // MARK: - Watch commands
@@ -109,5 +119,11 @@ enum RecordingSurfacePayloads {
             ]
         }
         return [WatchSessionKey.ok: true, WatchSessionKey.ackPhase: phase.rawValue]
+    }
+
+    /// A reply that also carries the recorder's state, so the answer itself
+    /// confirms what the Watch shows instead of waiting for the next context.
+    static func reply(_ reply: [String: Any], carrying context: [String: Any]) -> [String: Any] {
+        reply.merging(context) { answer, _ in answer }
     }
 }

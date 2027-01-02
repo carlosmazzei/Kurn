@@ -23,6 +23,10 @@ private struct WatchCommandReplyHandler: @unchecked Sendable {
 final class PhoneSessionController: NSObject {
     static let shared = PhoneSessionController()
 
+    /// The last state pushed in this process, whether or not a Watch was there
+    /// to take it. Every command reply carries it.
+    private var latestContext: [String: Any]?
+
     private override init() {
         super.init()
     }
@@ -34,29 +38,26 @@ final class PhoneSessionController: NSObject {
         session.activate()
     }
 
-    func pushState(
-        state: AudioRecorderService.State,
-        meetingTitle: String,
-        accumulatedElapsed: TimeInterval,
-        referenceDate: Date,
-        isAvailable: Bool,
-        highlightCount: Int
-    ) {
-        push(RecordingSurfacePayloads.watchContext(
-            state: state,
-            meetingTitle: meetingTitle,
-            accumulatedElapsed: accumulatedElapsed,
-            referenceDate: referenceDate,
-            isAvailable: isAvailable,
-            highlightCount: highlightCount
-        ))
+    func pushState(_ surface: RecordingSurfaceState, meetingTitle: String) {
+        push(RecordingSurfacePayloads.watchContext(for: surface, meetingTitle: meetingTitle))
     }
 
     func notifyEnded() {
         push(RecordingSurfacePayloads.endedWatchContext())
     }
 
+    /// Runs a Watch command and answers it with the state it led to. A process
+    /// that never recorded has no state to report but "nothing is running".
+    func answer(_ command: WatchCommand, commandID: String) -> [String: Any] {
+        let result = RecordingCommandRouter.shared.handleWatchCommand(command, commandID: commandID)
+        return RecordingSurfacePayloads.reply(
+            RecordingSurfacePayloads.commandReply(handled: result.handled, phase: result.phase, error: result.error),
+            carrying: latestContext ?? RecordingSurfacePayloads.endedWatchContext()
+        )
+    }
+
     private func push(_ context: [String: Any]) {
+        latestContext = context
         guard WCSession.isSupported() else { return }
         let session = WCSession.default
         guard session.activationState == .activated, session.isPaired, session.isWatchAppInstalled else { return }
@@ -104,13 +105,9 @@ extension PhoneSessionController: WCSessionDelegate {
             replyHandler(RecordingSurfacePayloads.unknownCommandReply())
             return
         }
-        AppLog.recorderUI.atNotice.notice("PhoneSessionController: received Watch command \(decoded.command.rawValue, privacy: .public)")
         let reply = WatchCommandReplyHandler(reply: replyHandler)
-        Task {
-            let result = await MainActor.run {
-                RecordingCommandRouter.shared.handleWatchCommand(decoded.command, commandID: decoded.commandID)
-            }
-            reply.call(RecordingSurfacePayloads.commandReply(handled: result.handled, phase: result.phase, error: result.error))
+        Task { @MainActor in
+            reply.call(PhoneSessionController.shared.answer(decoded.command, commandID: decoded.commandID))
         }
     }
 }

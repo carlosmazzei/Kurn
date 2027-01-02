@@ -11,42 +11,31 @@ import SwiftUI
 
 struct WatchRecorderView: View {
     @Environment(WatchConnectivityManager.self) private var connectivity
-    /// While a `.start` command is awaiting the phone's reply.
-    @State private var startInFlight = false
-    /// The phone accepted `.start` while backgrounded — it records once the
-    /// app comes to the foreground.
-    @State private var startQueued = false
+    @Environment(\.scenePhase) private var scenePhase
+
+    private var session: WatchRemoteSession { connectivity.session }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: Theme.Spacing.m) {
-                switch connectivity.state {
-                case .idle:
+            VStack(spacing: Theme.Spacing.s) {
+                if session.snapshot.phase == .idle {
                     idleView
-                case .recording(let title, let referenceDate, let accumulatedElapsed, let highlightCount):
-                    // Shift the reference date back by the already-accumulated time so the
-                    // native ticking Text shows accumulatedElapsed + (now - referenceDate).
-                    let timerOrigin = referenceDate.addingTimeInterval(-accumulatedElapsed)
-                    activeView(
-                        title: title,
-                        isPaused: false,
-                        timerText: { Text(timerOrigin, style: .timer) },
-                        accumulatedElapsed: accumulatedElapsed,
-                        highlightCount: highlightCount
-                    )
-                case .paused(let title, let accumulatedElapsed, let highlightCount):
-                    activeView(
-                        title: title,
-                        isPaused: true,
-                        timerText: { Text(accumulatedElapsed.formattedTimer) },
-                        accumulatedElapsed: accumulatedElapsed,
-                        highlightCount: highlightCount
-                    )
+                } else {
+                    activeView(session.snapshot)
                 }
+                noticeText
             }
             .frame(maxWidth: .infinity)
             .padding(.horizontal, Theme.Spacing.label)
             .padding(.vertical, Theme.Spacing.s)
+        }
+        .task(id: scenePhase) {
+            guard scenePhase == .active else { return }
+            await connectivity.checkWhileVisible()
+        }
+        .onChange(of: message) { _, new in
+            guard let new else { return }
+            AccessibilityNotification.Announcement(new.text).post()
         }
     }
 
@@ -55,7 +44,7 @@ struct WatchRecorderView: View {
             // The phone owns capture; this button only asks it to start —
             // a red disc inside a dark circle, like the recorder's Stop.
             Button {
-                Task { await startRecording() }
+                Task { await connectivity.send(.start) }
             } label: {
                 ZStack {
                     Circle()
@@ -65,114 +54,159 @@ struct WatchRecorderView: View {
                         .fill(Theme.Stage.record)
                         .frame(width: 34, height: 34)
                 }
+                .opacity(session.acceptsCommands ? 1 : Self.disabledOpacity)
             }
             .buttonStyle(.plain)
-            .disabled(startInFlight)
+            .disabled(!session.acceptsCommands)
             .accessibilityLabel(Text("watch.start.title"))
 
-            if startInFlight {
-                ProgressView()
-            }
-
-            Text("watch.start.subtitle")
-                .font(Theme.footnote)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(Theme.Stage.secondary)
-
-            if startQueued {
-                Text("watch.start.queued")
-                    .font(Theme.caption2)
+            if session.acceptsCommands {
+                Text("watch.start.subtitle")
+                    .font(Theme.footnote)
+                    .multilineTextAlignment(.center)
                     .foregroundStyle(Theme.Stage.secondary)
-            }
-
-            if connectivity.lastCommandFailed {
-                Text("watch.unreachable")
-                    .font(Theme.caption2)
-                    .foregroundStyle(Theme.Stage.record)
+            } else {
+                progress(NSLocalizedString("watch.pending.start", comment: "The iPhone was asked to start recording"))
             }
         }
     }
 
-    private func startRecording() async {
-        startInFlight = true
-        defer { startInFlight = false }
-        let outcome = await connectivity.sendWithOutcome(.start)
-        switch (outcome.ok, outcome.phase, outcome.error) {
-        case (true, .queued, _):
-            startQueued = true
-        case (true, _, _):
-            startQueued = false
-        case (false, _, WatchSessionReplyError.recordingAlreadyActive):
-            // Already recording on the phone — nothing to show; the pushed
-            // context flips this view to the active state on its own.
-            startQueued = false
-            connectivity.clearCommandFailure()
-        default:
-            startQueued = false
-        }
-    }
+    private func activeView(_ snapshot: WatchRecordingSnapshot) -> some View {
+        let isRunning = snapshot.phase == .recording
+        return VStack(spacing: Theme.Spacing.s) {
+            if let pending = session.pending {
+                progress(Self.pendingText(pending))
+            } else {
+                Text("\(Text(Self.stateKey(snapshot.phase))) · \(snapshot.meetingTitle)")
+                    .font(Theme.caption)
+                    .foregroundStyle(snapshot.phase == .interrupted ? Theme.Stage.warning : Theme.Stage.secondary)
+                    .lineLimit(1)
+            }
 
-    @ViewBuilder
-    private func activeView(
-        title: String,
-        isPaused: Bool,
-        timerText: () -> Text,
-        accumulatedElapsed: TimeInterval,
-        highlightCount: Int
-    ) -> some View {
-        VStack(spacing: Theme.Spacing.s) {
-            Text("\(Text(isPaused ? "watch.state.paused" : "watch.state.recording")) · \(title)")
-                .font(Theme.caption)
-                .foregroundStyle(Theme.Stage.secondary)
-                .lineLimit(1)
-
-            timerText()
+            (isRunning ? Text(snapshot.timerOrigin, style: .timer) : Text(snapshot.accumulatedElapsed.formattedTimer))
                 .font(Theme.timer)
-                .accessibilityAddTraits(isPaused ? [] : .updatesFrequently)
+                .foregroundStyle(session.isOutOfDate ? Theme.Stage.tertiary : Theme.Stage.primary)
+                .accessibilityAddTraits(isRunning ? .updatesFrequently : [])
 
-            if highlightCount > 0 {
-                Label("\(highlightCount)", systemImage: "bookmark.fill")
+            if snapshot.highlightCount > 0 {
+                Label("\(snapshot.highlightCount)", systemImage: "bookmark.fill")
                     .font(Theme.caption2)
                     .foregroundStyle(Theme.Stage.warning)
-                    .accessibilityLabel(Self.highlightCountLabel(highlightCount))
+                    .accessibilityLabel(Self.highlightCountLabel(snapshot.highlightCount))
             }
 
             HStack(spacing: Theme.Spacing.s) {
-                Button {
-                    Task { await connectivity.send(isPaused ? .resume : .pause) }
-                } label: {
-                    Image(systemName: isPaused ? "play.fill" : "pause.fill")
-                        .watchRoundControl()
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(isPaused ? "watch.resume" : "watch.pause"))
-
-                Button(role: .destructive) {
-                    Task { await connectivity.send(.stop) }
-                } label: {
-                    Image(systemName: "stop.fill")
-                        .watchRoundControl(fill: Theme.Stage.record)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("watch.stop"))
-
-                Button {
-                    Task { await connectivity.send(.highlight) }
-                } label: {
-                    Image(systemName: "bookmark.fill")
-                        .watchRoundControl()
-                        .opacity(isPaused ? 0.35 : 1)
-                }
-                .buttonStyle(.plain)
-                .disabled(isPaused)
-                .accessibilityLabel(Text("watch.highlight"))
+                control(
+                    isRunning ? "watch.pause" : "watch.resume",
+                    systemImage: isRunning ? "pause.fill" : "play.fill",
+                    command: isRunning ? .pause : .resume
+                )
+                control("watch.stop", systemImage: "stop.fill", command: .stop, role: .destructive, fill: Theme.Stage.record)
+                control("watch.highlight", systemImage: "bookmark.fill", command: .highlight, isEnabled: isRunning)
             }
+        }
+    }
 
-            if connectivity.lastCommandFailed {
-                Text("watch.unreachable")
-                    .font(Theme.caption2)
-                    .foregroundStyle(Theme.Stage.record)
-            }
+    private func control(
+        _ label: LocalizedStringKey,
+        systemImage: String,
+        command: WatchCommand,
+        role: ButtonRole? = nil,
+        fill: Color = Theme.Stage.fill,
+        isEnabled: Bool = true
+    ) -> some View {
+        let isAvailable = isEnabled && session.acceptsCommands
+        return Button(role: role) {
+            Task { await connectivity.send(command) }
+        } label: {
+            Image(systemName: systemImage)
+                .watchRoundControl(fill: fill)
+                .opacity(isAvailable ? 1 : Self.disabledOpacity)
+        }
+        .buttonStyle(.plain)
+        .disabled(!isAvailable)
+        .accessibilityLabel(Text(label))
+    }
+
+    /// A command is waiting for the phone: the state on screen is the one from before it.
+    private func progress(_ text: String) -> some View {
+        HStack(spacing: Theme.Spacing.label) {
+            ProgressView()
+                .controlSize(.mini)
+                .fixedSize()
+            Text(text)
+                .font(Theme.caption)
+                .foregroundStyle(Theme.Stage.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var noticeText: some View {
+        if let message {
+            Text(message.text)
+                .font(Theme.caption2)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(message.isWarning ? Theme.Stage.warning : Theme.Stage.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private static let disabledOpacity = 0.35
+}
+
+// MARK: - Words
+
+private extension WatchRecorderView {
+    struct Message: Equatable {
+        var text: String
+        var isWarning = true
+    }
+
+    /// The one line under the controls. Losing the phone comes first, since it
+    /// puts everything above it in doubt.
+    var message: Message? {
+        if session.isOutOfDate {
+            return Message(text: NSLocalizedString("watch.out_of_date", comment: "The iPhone stopped answering while recording"))
+        }
+        switch session.notice {
+        case .startQueued:
+            return Message(text: NSLocalizedString("watch.start.queued", comment: "Recording starts when the app opens on iPhone"))
+        case .saved:
+            return Message(
+                text: NSLocalizedString("watch.notice.saved", comment: "The iPhone saved the recording"),
+                isWarning: false
+            )
+        case .needsPhone:
+            return Message(text: NSLocalizedString("watch.notice.needs_phone", comment: "The recording ended but must be checked on iPhone"))
+        case .alreadyEnded:
+            return Message(text: NSLocalizedString("watch.notice.already_ended", comment: "The command found no recording"))
+        case .refused:
+            return Message(text: NSLocalizedString("watch.notice.refused", comment: "The iPhone answered that it could not do it"))
+        case .unreachable:
+            return Message(text: NSLocalizedString("watch.unreachable", comment: "The iPhone did not answer"))
+        case .starting, nil:
+            break
+        }
+        guard session.snapshot.phase == .interrupted else { return nil }
+        return Message(text: NSLocalizedString("watch.interrupted.hint", comment: "Why the recording is interrupted and what to do"))
+    }
+
+    static func stateKey(_ phase: WatchRecordingSnapshot.Phase) -> LocalizedStringKey {
+        switch phase {
+        case .recording: "watch.state.recording"
+        case .interrupted: "watch.state.interrupted"
+        case .paused, .idle: "watch.state.paused"
+        }
+    }
+
+    static func pendingText(_ command: WatchCommand) -> String {
+        switch command {
+        case .start: NSLocalizedString("watch.pending.start", comment: "The iPhone was asked to start recording")
+        case .pause: NSLocalizedString("watch.pending.pause", comment: "The iPhone was asked to pause")
+        case .resume: NSLocalizedString("watch.pending.resume", comment: "The iPhone was asked to resume")
+        case .stop: NSLocalizedString("watch.pending.stop", comment: "The iPhone was asked to stop")
+        case .highlight, .status: NSLocalizedString("watch.pending.highlight", comment: "The iPhone was asked to mark a highlight")
         }
     }
 

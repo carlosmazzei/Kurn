@@ -25,6 +25,10 @@ final class RecordingCommandRouter {
     /// the Watch command reply's `WatchAckPhase` (H8 PR 20).
     private var onStop: (() -> Bool)?
     private var onHighlight: (() -> Void)?
+    /// Whether audio is being captured now, read after a command to learn
+    /// whether it took effect: a resume fails without an error while a call
+    /// holds the microphone. `nil` when the session does not say.
+    private var isRecording: (() -> Bool)?
 
     /// Recently handled Watch command IDs, oldest first, so a redelivered
     /// duplicate (the watch retrying after a lost reply) replays the cached
@@ -91,13 +95,15 @@ final class RecordingCommandRouter {
         onPause: @escaping () -> Void,
         onResume: @escaping () -> Void,
         onStop: @escaping () -> Bool,
-        onHighlight: @escaping () -> Void
+        onHighlight: @escaping () -> Void,
+        isRecording: (() -> Bool)? = nil
     ) {
         self.onTogglePause = onTogglePause
         self.onPause = onPause
         self.onResume = onResume
         self.onStop = onStop
         self.onHighlight = onHighlight
+        self.isRecording = isRecording
         observeTermination()
     }
 
@@ -120,6 +126,7 @@ final class RecordingCommandRouter {
         onResume = nil
         onStop = nil
         onHighlight = nil
+        isRecording = nil
         recentCommands.removeAll()
         // Test seams back to production — a test that swapped them and tore
         // down its session can't leak the fake into the next test.
@@ -134,8 +141,8 @@ final class RecordingCommandRouter {
     /// Apply a Live Activity button (`RecordingControlIntent`). These used to
     /// arrive as `kurn://recording/...` deep links, which any app could open;
     /// an App Intent only reaches here from the Live Activity itself. Returns
-    /// whether a live recorder session handled it, so the intent only
-    /// reflects a pause on the Lock Screen when one actually happened.
+    /// whether a live recorder session did it, so the intent only reflects a
+    /// pause or a resume on the Lock Screen when one actually happened.
     @discardableResult
     func handle(_ action: RecordingControlAction) -> Bool {
         // `live_recorder=false`: the process that was capturing is gone (a
@@ -145,7 +152,10 @@ final class RecordingCommandRouter {
         switch action {
         case .togglePause:
             guard let onTogglePause else { return false }
+            let before = isRecording?()
             onTogglePause()
+            // A toggle that changed nothing must not be drawn as one.
+            return before == nil || isRecording?() != before
         case .stop:
             guard let onStop else { return false }
             _ = onStop()
@@ -161,6 +171,10 @@ final class RecordingCommandRouter {
     /// lifecycle phase the phone actually reached.
     @discardableResult
     func handleWatchCommand(_ command: WatchCommand, commandID: String) -> WatchCommandResult {
+        // A query repeats every few seconds: it stays out of the log and of the
+        // cache, where it would push out the commands a retry needs to find.
+        guard command != .status else { return performWatchCommand(command) }
+        AppLog.recorderUI.atNotice.notice("RecordingCommandRouter: Watch command received: \(command.rawValue, privacy: .public)")
         if let cached = recentCommands.first(where: { $0.id == commandID }) {
             AppLog.recorderUI.atNotice.notice("RecordingCommandRouter: replaying cached result for duplicate Watch command \(commandID, privacy: .public)")
             return cached.result
@@ -174,7 +188,6 @@ final class RecordingCommandRouter {
     }
 
     private func performWatchCommand(_ command: WatchCommand) -> WatchCommandResult {
-        AppLog.recorderUI.atNotice.notice("RecordingCommandRouter: Watch command received: \(command.rawValue, privacy: .public)")
         switch command {
         case .start:
             // Starting a recording from the wrist goes through the same
@@ -196,14 +209,14 @@ final class RecordingCommandRouter {
                 return WatchCommandResult(handled: false, phase: .received, error: WatchSessionReplyError.noActiveRecording)
             }
             onPause()
-            return WatchCommandResult(handled: true, phase: .stateChanged, error: nil)
+            return reached(isRecording?() != true, command)
         case .resume:
             guard let onResume else {
                 AppLog.recorderUI.atError.error("RecordingCommandRouter: Watch resume ignored, no active session")
                 return WatchCommandResult(handled: false, phase: .received, error: WatchSessionReplyError.noActiveRecording)
             }
             onResume()
-            return WatchCommandResult(handled: true, phase: .stateChanged, error: nil)
+            return reached(isRecording?() != false, command)
         case .stop:
             guard let onStop else {
                 AppLog.recorderUI.atError.error("RecordingCommandRouter: Watch stop ignored, no active session")
@@ -218,6 +231,14 @@ final class RecordingCommandRouter {
             }
             onHighlight()
             return WatchCommandResult(handled: true, phase: .stateChanged, error: nil)
+        case .status:
+            return WatchCommandResult(handled: true, phase: .received, error: nil)
         }
+    }
+
+    private func reached(_ didReach: Bool, _ command: WatchCommand) -> WatchCommandResult {
+        guard !didReach else { return WatchCommandResult(handled: true, phase: .stateChanged, error: nil) }
+        AppLog.recorderUI.atError.error("RecordingCommandRouter: Watch \(command.rawValue, privacy: .public) did not take effect, the recorder kept its state")
+        return WatchCommandResult(handled: false, phase: .received, error: WatchSessionReplyError.notApplied)
     }
 }

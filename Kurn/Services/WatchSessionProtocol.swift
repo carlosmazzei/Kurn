@@ -9,7 +9,7 @@
 //  rename on one side could silently break the remote control with no
 //  compiler help.
 //
-//  H8 PR 20: this is now the single source, compiled into both the `Kurn`
+//  This is the single source, compiled into both the `Kurn`
 //  and `KurnWatch` targets from this one location — the same
 //  dual-target-membership pattern `Kurn/Infrastructure/RecordingActivityAttributes.swift`
 //  already uses to share one file between `Kurn` and
@@ -31,6 +31,9 @@ enum WatchCommand: String, Sendable {
     case resume
     case stop
     case highlight
+    /// Asks for the recorder's state and changes nothing: the remote sends it
+    /// while on screen, to know the state it shows is still true.
+    case status
 }
 
 /// Keys used in the WCSession application context and messages.
@@ -45,17 +48,21 @@ enum WatchSessionKey {
     static let isAvailable = "isAvailable"
     /// Number of highlights marked so far this recording, phone → watch.
     static let highlightCount = "highlightCount"
+    /// Whether the system, not the person, paused the recording, phone → watch.
+    /// A key of its own rather than a `state` value, which an older Watch
+    /// build would read as idle.
+    static let isInterrupted = "isInterrupted"
     /// Command reply: whether the phone handled the command.
     static let ok = "ok"
     /// Command reply: failure reason (see `WatchSessionReplyError`).
     static let error = "error"
-    /// Unique ID per command send, watch → phone (H8 PR 20). Lets the phone
+    /// Unique ID per command send, watch → phone. Lets the phone
     /// recognize a redelivered duplicate — the watch retrying after a lost
     /// reply — and reply with the cached outcome instead of pausing,
     /// stopping, or marking a highlight a second time for one user action.
     static let commandID = "commandID"
     /// Command reply: which lifecycle phase the phone actually reached
-    /// before replying (H8 PR 20; see `WatchAckPhase`).
+    /// before replying (see `WatchAckPhase`).
     static let ackPhase = "ackPhase"
 }
 
@@ -73,11 +80,12 @@ enum WatchSessionReplyError {
     /// A `.start` command arrived while a recording was already running —
     /// there is one microphone, so a second capture is never started.
     static let recordingAlreadyActive = "recording_already_active"
+    /// The recorder is there but did not reach the state asked for, such as a
+    /// resume while a call still holds the microphone.
+    static let notApplied = "not_applied"
 }
 
-/// How far the phone got before replying to a Watch command (H8 PR 20, item
-/// 7's "acknowledgements ... for received, state-changed, and
-/// durably-finalized"). Every `RecordingCommandRouter` handler in this app
+/// How far the phone got before replying to a Watch command. Every `RecordingCommandRouter` handler in this app
 /// runs synchronously to completion — including `stop`'s file finalization —
 /// before its caller learns the outcome, so a single reply carrying the
 /// phase actually reached covers all three cases without a multi-message

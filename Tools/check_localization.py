@@ -36,7 +36,11 @@ SHARED_SOURCE_TARGETS = {
         Path("Kurn/AppIntents/RecordingControlIntent.swift"),
         *_SHARED_THEME,
     ),
-    "KurnWatch": (Path("Kurn/Services/WatchSessionProtocol.swift"), *_SHARED_THEME),
+    "KurnWatch": (
+        Path("Kurn/Services/WatchSessionProtocol.swift"),
+        Path("Kurn/Services/RecordingControl/WatchRemoteSession.swift"),
+        *_SHARED_THEME,
+    ),
 }
 
 _QUOTED_STRING = r'"(?:\\.|[^"\\])*"'
