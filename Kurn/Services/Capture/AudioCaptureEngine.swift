@@ -35,18 +35,22 @@ protocol AudioCaptureEngine: AnyObject, Sendable {
     var onEvent: (@Sendable (AudioCaptureEvent) -> Void)? { get set }
 
     var isRunning: Bool { get }
-    /// The input node's current output format, or `nil` while the route has
+    /// The format of the input hardware, or `nil` while the route has
     /// not negotiated one yet (0 Hz / 0 channels, e.g. Bluetooth mid-handshake).
     var inputFormat: AVAudioFormat? { get }
 
     func configureSession(pickup: MicPickup, forceBuiltIn: Bool, preferredInputUID: String?) async throws
     /// Best-effort `setActive(true)` used before restarting a stopped engine.
     func reactivateSession()
+    /// `setActive(true)` that returns only once it was tried, for a caller
+    /// that reads the input format next.
+    func activateSession() async
     func deactivateSession()
 
     /// Open the encoded output file the sink writes to.
     func openOutputFile(at url: URL, bitRate: Int) throws -> any AudioFileWriting
-    func installTap(format: AVAudioFormat, sink: any AudioSinkWriting)
+    /// Throws when the format no longer matches the hardware; no tap is left.
+    func installTap(format: AVAudioFormat, sink: any AudioSinkWriting) throws
     func removeTap()
     func disableVoiceProcessing()
 
