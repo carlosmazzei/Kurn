@@ -226,7 +226,7 @@ chosen so an in-progress recording survives the screen locking mid-meeting.
 
 Whether a device backup takes the meetings is the person's choice (Privacy & Cloud,
 `AppSettings.meetingsInDeviceBackups`, on by default because there is no sync).
-`DeviceBackupScope` (`Services/Storage/`) says which files that covers: a flag on the recordings
+`DeviceBackupScope` (`Services/Storage/`) says which files that covers (the glossary's directory among them): a flag on the recordings
 directory covers all it holds, and the store's files are flagged one by one, again on every
 store open and every time the app goes to the background, since a replaced file loses its flag.
 Enhanced copies, the recordings trash and the pre-update store backups are never in a backup;

@@ -93,11 +93,13 @@ struct TranscriptCorrectionResult: Sendable {
 /// with `TranscriptIntegrityGate.correctionPreservedIdentity` and discards a
 /// conformer's output rather than trusting a violation (H5 PR 12).
 protocol TranscriptCorrecting: Sendable {
+    // swiftlint:disable:next function_parameter_count
     func correct(
         segments: [TranscriptSegment],
         language: MeetingLanguage,
         provider: AIProvider,
         model: String,
+        glossary: [String],
         onProgress: @escaping @Sendable (Double) -> Void
     ) async -> TranscriptCorrectionResult
 }
@@ -169,6 +171,9 @@ struct PipelineConfiguration: Sendable, Equatable {
     /// download" (only the on-device provider has a local model here, and it
     /// needs no download).
     var correctionConsented: Bool = false
+    /// The person's glossary as it was when the run started, so editing the
+    /// list midway cannot leave one transcript with two spellings.
+    var glossary = TranscriptGlossary()
 
     /// The correction engine that will actually run.
     var effectiveCorrection: CorrectionEngine {

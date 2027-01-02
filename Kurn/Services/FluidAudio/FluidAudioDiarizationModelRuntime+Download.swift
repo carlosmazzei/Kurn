@@ -25,12 +25,7 @@ extension FluidAudioDiarizationModelRuntime {
         case .pyannote:
             try await PinnedModel.downloadPyannote(progressHandler: progressHandler)
         case .nemotron3:
-            _ = try await Nemotron3Models.loadFromHuggingFace(
-                config: .fast32,
-                cacheDirectory: ModelStore.modelsDirectory,
-                computeUnits: .cpuAndNeuralEngine,
-                progressHandler: progressHandler
-            )
+            try await PinnedModel.downloadNemotron3(progressHandler: progressHandler)
         }
         onProgress(ModelDownloadStatus(fractionCompleted: 1, phase: .compiling))
         #else

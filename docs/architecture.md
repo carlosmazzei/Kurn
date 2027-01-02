@@ -180,7 +180,7 @@ flowchart LR
         VAD --> DIA["Diarize"]
         ASR --> FUS["Fuse spans + turns"]
         DIA --> FUS
-        FUS --> COR["Correct (opt-in LLM)"] --> GATE["Integrity gate"]
+        FUS --> GLO["Glossary"] --> COR["Correct (opt-in LLM)"] --> GATE["Integrity gate"]
     end
     TS --> PRE
     GATE --> SAVE["Transcript + PipelineReport"]

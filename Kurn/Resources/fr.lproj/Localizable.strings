@@ -683,7 +683,7 @@
 "settings.clear_cache.result" = "%d fichier(s) supprimé(s) (%@).";
 "settings.delete_all" = "Supprimer toutes les données";
 "settings.delete_all.confirm" = "Supprimer toutes les réunions et enregistrements ?";
-"settings.delete_all.message" = "Cela supprime définitivement chaque réunion, transcription, fichier audio, photo, conversation et document généré, y compris les copies de récupération. Les tags et dossiers sont conservés. Cette action est irréversible.";
+"settings.delete_all.message" = "Cela supprime définitivement chaque réunion, transcription, fichier audio, photo, conversation et document généré, ainsi que le glossaire, y compris les copies de récupération. Les tags et dossiers sont conservés. Cette action est irréversible.";
 "settings.delete_all.with_keys" = "Supprimer toutes les données et les clés API";
 "settings.delete_all.keys_note" = "Vos réglages et vos clés API sont conservés, sauf si vous supprimez aussi les clés.";
 "settings.delete_all.residual" = "%d fichier(s) audio n'ont pas pu être supprimés et restent sur l'appareil. Réessayez ou libérez de l'espace.";
@@ -2183,3 +2183,16 @@
 "audio_import.error.incomplete" = "L'audio n'a pas pu être converti en entier.";
 "attach.new_meeting.audio" = "Nouvelle réunion avec cet audio";
 "attach.done.message.audio" = "Ouvrez la réunion et transcrivez-le dans l'onglet Audio.";
+"glossary.title" = "Glossaire";
+"glossary.add" = "Ajouter un terme";
+"glossary.edit" = "Modifier le terme";
+"glossary.delete" = "Supprimer le terme";
+"glossary.delete.confirm" = "Supprimer ce terme ?";
+"glossary.empty" = "Aucun terme pour l'instant. Ajoutez les noms, sigles et produits que la transcription écrit mal.";
+"glossary.footer" = "S'applique aux nouvelles transcriptions, avec tous les moteurs. Pour mettre à jour une ancienne réunion, transcrivez-la à nouveau. La liste reste sur cet appareil ; si la Correction par IA utilise un fournisseur cloud, les termes lui sont envoyés.";
+"glossary.term" = "Orthographe correcte";
+"glossary.variants" = "Mal transcrit en";
+"glossary.variants_placeholder" = "Formes séparées par des virgules";
+"glossary.variants_footer" = "Chaque forme n'est remplacée qu'en tant que mot entier. Évitez les mots courants : ils seraient aussi remplacés. Sans aucune forme, le terme ne fait que guider la Correction par IA.";
+"glossary.conflict.duplicate" = "« %@ » est déjà dans le glossaire.";
+"glossary.conflict.form" = "« %1$@ » appartient déjà à « %2$@ ».";

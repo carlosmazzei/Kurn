@@ -21,6 +21,11 @@ extension TranscriptionService {
         var stage: PipelineStageReport
     }
 
+    /// The glossary's spellings, then the optional LLM pass over them. The
+    /// glossary is applied again at the end because that pass may respell a
+    /// word, and the person's own list has the last say; it needs no entry in
+    /// the report, since it cannot fail or degrade.
+    ///
     /// Correct transcription errors (spelling, punctuation, homophones,
     /// obvious ASR mistakes) on already-fused, speaker-attributed segments.
     ///
@@ -36,11 +41,16 @@ extension TranscriptionService {
     /// in favor of the pre-correction segments, the same way an unusable
     /// provider already degrades rather than failing the run.
     func correctIfRequested(
-        segments: [TranscriptSegment],
+        segments fused: [TranscriptSegment],
         language: MeetingLanguage,
         config: PipelineConfiguration,
         onPhase: @escaping PhaseHandler
     ) async throws -> CorrectionStep {
+        let segments = config.glossary.applied(to: fused)
+        if !config.glossary.isEmpty {
+            let changed = zip(fused, segments).filter { $0.text != $1.text }.count
+            AppLog.transcription.atInfo.info("glossary: terms=\(config.glossary.terms.count, privacy: .public) changedSegments=\(changed, privacy: .public)")
+        }
         let engine = config.effectiveCorrection
         if engine != .none {
             onPhase(.correcting(progress: nil))
@@ -50,6 +60,7 @@ extension TranscriptionService {
             language: language,
             provider: config.correctionProvider,
             model: config.correctionModel,
+            glossary: config.glossary.terms.map(\.term),
             onProgress: { progress in
                 guard engine != .none else { return }
                 onPhase(.correcting(progress: progress))
@@ -72,7 +83,7 @@ extension TranscriptionService {
         if !identityPreserved {
             AppLog.transcription.atError.error("correctIfRequested: corrector violated its identity contract; discarding its output")
         }
-        let resultSegments = identityPreserved ? correction.segments : segments
+        let resultSegments = identityPreserved ? config.glossary.applied(to: correction.segments) : segments
         let outcome: PipelineStageOutcome = steppedDown ? .degraded : (identityPreserved ? correction.outcome : .degraded)
         let reason: PipelineStageReason?
         if steppedDown {

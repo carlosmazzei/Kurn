@@ -683,7 +683,7 @@
 "settings.clear_cache.result" = "Removidos %d arquivo(s) (%@).";
 "settings.delete_all" = "Apagar Todos os Dados";
 "settings.delete_all.confirm" = "Apagar todas as reuniões e gravações?";
-"settings.delete_all.message" = "Isso remove permanentemente todas as reuniões, transcrições, arquivos de áudio, fotos, conversas e documentos gerados, incluindo as cópias de recuperação. Tags e pastas são mantidas. Não é possível desfazer.";
+"settings.delete_all.message" = "Isso remove permanentemente todas as reuniões, transcrições, arquivos de áudio, fotos, conversas, documentos gerados e o glossário, incluindo as cópias de recuperação. Tags e pastas são mantidas. Não é possível desfazer.";
 "settings.delete_all.with_keys" = "Apagar Todos os Dados e as Chaves de API";
 "settings.delete_all.keys_note" = "Seus ajustes e chaves de API são mantidos, a menos que você apague as chaves também.";
 "settings.delete_all.residual" = "%d arquivo(s) de áudio não puderam ser removidos e permanecem no dispositivo. Tente novamente ou libere espaço.";
@@ -2183,3 +2183,16 @@
 "audio_import.error.incomplete" = "Não foi possível converter o áudio por completo.";
 "attach.new_meeting.audio" = "Nova reunião com este áudio";
 "attach.done.message.audio" = "Abra a reunião e transcreva-o na aba Áudio.";
+"glossary.title" = "Glossário";
+"glossary.add" = "Adicionar termo";
+"glossary.edit" = "Editar termo";
+"glossary.delete" = "Excluir termo";
+"glossary.delete.confirm" = "Excluir este termo?";
+"glossary.empty" = "Nenhum termo ainda. Adicione os nomes, siglas e produtos que a transcrição erra.";
+"glossary.footer" = "Vale para novas transcrições, com qualquer motor. Para atualizar uma reunião antiga, transcreva-a de novo. A lista fica neste aparelho; se a Correção por IA usar um provedor na nuvem, os termos são enviados a ele.";
+"glossary.term" = "Grafia correta";
+"glossary.variants" = "Transcrito errado como";
+"glossary.variants_placeholder" = "Formas separadas por vírgula";
+"glossary.variants_footer" = "Cada forma só é trocada como palavra inteira. Evite palavras comuns: elas também seriam trocadas. Sem nenhuma forma, o termo serve só de guia para a Correção por IA.";
+"glossary.conflict.duplicate" = "“%@” já está no glossário.";
+"glossary.conflict.form" = "“%1$@” já pertence a “%2$@”.";

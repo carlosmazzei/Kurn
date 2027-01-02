@@ -683,7 +683,7 @@
 "settings.clear_cache.result" = "已移除 %d 个文件（%@）。";
 "settings.delete_all" = "删除所有数据";
 "settings.delete_all.confirm" = "删除所有会议和录音？";
-"settings.delete_all.message" = "这将永久删除所有会议、转录内容、音频文件、照片、对话和生成的文档，包括恢复副本。标签和文件夹将保留。此操作无法撤销。";
+"settings.delete_all.message" = "这将永久删除所有会议、转录内容、音频文件、照片、对话、生成的文档和术语表，包括恢复副本。标签和文件夹将保留。此操作无法撤销。";
 "settings.delete_all.with_keys" = "删除所有数据和 API 密钥";
 "settings.delete_all.keys_note" = "除非同时删除密钥，否则您的设置和 API 密钥将保留。";
 "settings.delete_all.residual" = "%d 个音频文件无法删除，仍保留在设备上。请重试或释放空间后再试。";
@@ -2183,3 +2183,16 @@
 "audio_import.error.incomplete" = "音频未能完整转换。";
 "attach.new_meeting.audio" = "用此音频新建会议";
 "attach.done.message.audio" = "打开会议，在“音频”标签页中转写。";
+"glossary.title" = "术语表";
+"glossary.add" = "添加术语";
+"glossary.edit" = "编辑术语";
+"glossary.delete" = "删除术语";
+"glossary.delete.confirm" = "删除此术语？";
+"glossary.empty" = "还没有术语。添加转录时常出错的人名、缩写和产品名。";
+"glossary.footer" = "适用于新的转录，任何引擎均可。要更新以前的会议，请重新转录。列表保存在此设备上；如果 AI 校正使用云端提供方，术语会发送给该提供方。";
+"glossary.term" = "正确写法";
+"glossary.variants" = "误转录为";
+"glossary.variants_placeholder" = "用逗号分隔多种写法";
+"glossary.variants_footer" = "每种写法只会作为完整的词被替换。请避免常用词，否则它们也会被替换。如果不填写任何写法，该术语仅供 AI 校正参考。";
+"glossary.conflict.duplicate" = "“%@”已在术语表中。";
+"glossary.conflict.form" = "“%1$@”已属于“%2$@”。";

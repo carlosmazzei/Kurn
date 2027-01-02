@@ -683,7 +683,7 @@
 "settings.clear_cache.result" = "Removed %d file(s) (%@).";
 "settings.delete_all" = "Delete All Data";
 "settings.delete_all.confirm" = "Delete all meetings and recordings?";
-"settings.delete_all.message" = "This permanently removes every meeting, transcript, audio file, photo, conversation, and generated document, including recovery copies. Tags and folders are kept. This cannot be undone.";
+"settings.delete_all.message" = "This permanently removes every meeting, transcript, audio file, photo, conversation, and generated document, and your glossary, including recovery copies. Tags and folders are kept. This cannot be undone.";
 "settings.delete_all.with_keys" = "Delete All Data and API Keys";
 "settings.delete_all.keys_note" = "Your settings and API keys are kept unless you delete the keys too.";
 "settings.delete_all.residual" = "%d audio file(s) could not be removed and remain on disk. Try again, or free up space and retry.";
@@ -2183,3 +2183,16 @@
 "audio_import.error.incomplete" = "The audio could not be fully converted.";
 "attach.new_meeting.audio" = "New meeting with this audio";
 "attach.done.message.audio" = "Open the meeting and transcribe it from the Audio tab.";
+"glossary.title" = "Glossary";
+"glossary.add" = "Add Term";
+"glossary.edit" = "Edit Term";
+"glossary.delete" = "Delete Term";
+"glossary.delete.confirm" = "Delete this term?";
+"glossary.empty" = "No terms yet. Add the names, acronyms and products that transcriptions get wrong.";
+"glossary.footer" = "Applies to new transcriptions, with any engine. To update an older meeting, transcribe it again. The list stays on this device; if AI Correction uses a cloud provider, the terms are sent to it.";
+"glossary.term" = "Correct spelling";
+"glossary.variants" = "Misheard as";
+"glossary.variants_placeholder" = "Forms separated by commas";
+"glossary.variants_footer" = "Each form is replaced only as a whole word. Avoid everyday words: they would be replaced too. Without any form, the term only guides AI Correction.";
+"glossary.conflict.duplicate" = "“%@” is already in the glossary.";
+"glossary.conflict.form" = "“%1$@” already belongs to “%2$@”.";

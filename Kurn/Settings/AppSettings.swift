@@ -49,6 +49,9 @@ final class AppSettings {
     /// Activity shows (`CaptureSettings`).
     var capture: CaptureSettings
 
+    /// The person's glossary, applied to every new transcription (`GlossaryStore`).
+    let glossary: GlossaryStore
+
     var providers: [AIProvider] {
         didSet { persistProviders() }
     }
@@ -301,11 +304,13 @@ final class AppSettings {
     init(
         cloudStore: CloudKeyValueStore = CloudSettingsSync.shared,
         defaults: UserDefaults = AppSettings.defaultDefaults,
-        credentials: CredentialStore = CredentialStore()
+        credentials: CredentialStore = CredentialStore(),
+        glossary: GlossaryStore = GlossaryStore()
     ) {
         self.cloudStore = cloudStore
         self.defaults = defaults
         self.credentials = credentials
+        self.glossary = glossary
         // An empty stored list is treated as absent: it can only come from a
         // corrupt write, and shipping the app with no providers at all is worse
         // than re-seeding the built-ins.

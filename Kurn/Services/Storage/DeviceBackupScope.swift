@@ -43,11 +43,15 @@ struct DeviceBackupScope: Sendable {
         appSupport.appendingPathComponent(ModelStoreBackupManager.rootDirectoryName, isDirectory: true)
     }
 
-    /// Everything that holds meetings. The recordings quarantine and a
+    private var glossary: URL {
+        appSupport.appendingPathComponent(GlossaryFile.directoryName, isDirectory: true)
+    }
+
+    /// Everything that holds meetings, and the names in the glossary. The recordings quarantine and a
     /// quarantined store are in here rather than below: each may be the only
     /// copy left of what it holds.
     var meetingItems: [URL] {
-        [recordings, storeRecovery] + ([""] + ModelStoreProtection.sidecarSuffixes).map {
+        [recordings, storeRecovery, glossary] + ([""] + ModelStoreProtection.sidecarSuffixes).map {
             appSupport.appendingPathComponent(ModelStoreProtection.baseName + $0)
         }
     }

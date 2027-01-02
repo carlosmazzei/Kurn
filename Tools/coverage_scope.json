@@ -47,7 +47,7 @@
     {
       "pattern": "Kurn/Services/Pipeline/FluidAudioVAD.swift",
       "reason": "Adapter: drives FluidAudio's Silero VadManager, which needs a downloaded CoreML model. Region normalization lives in KurnCore's SpeechRegionNormalization, the whole-clip fallback in AudioFileDuration (both tested).",
-      "maxLines": 98
+      "maxLines": 105
     },
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioModelStore.swift",
@@ -77,22 +77,22 @@
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioDiarizationModelRuntime+Models.swift",
       "reason": "Adapter: loads four real cached CoreML models and constructs the Pyannote model payload. Cache completeness, revision and PLDA decoding are tested in KurnCore's PyannoteDiarizationCache and PyannotePLDAParameters.",
-      "maxLines": 42
+      "maxLines": 49
     },
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioDiarizationModelRuntime+Download.swift",
       "reason": "Adapter: explicit consent-only loading/downloading of Pyannote and Nemotron model bundles. Selection, consent, network policy and progress mapping remain in measured controller, ModelDownloadConsent and runtime metadata types.",
-      "maxLines": 40
+      "maxLines": 35
     },
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioNemotronDiarizer+Models.swift",
       "reason": "Adapter: local CoreML loading, audio decoding and native streaming diarization. Installation, cancellation, failure and fallback policy remain in the measured actor; speaker timelines and budgets are tested in KurnCore.",
-      "maxLines": 60
+      "maxLines": 53
     },
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioMultilingualStreamingManager.swift",
       "reason": "Adapter: forwards the streaming protocol to a downloaded native model. Cache completeness and local-only load requirements live in measured FluidAudioAutomaticStreamingRuntime and FluidAudioRuntimePolicy. Budget grows by seven lines for local-only loading and callback wiring, not new decision logic.",
-      "maxLines": 114
+      "maxLines": 101
     },
     {
       "pattern": "Kurn/Services/RecordingControl/LockScreenRecordingController.swift",
@@ -130,14 +130,19 @@
       "maxLines": 55
     },
     {
+      "pattern": "Kurn/Services/ModelDownload/PinnedModel+FluidAudioFeatures.swift",
+      "reason": "Adapter: fetches Nemotron 3 diarization, the live preview models and Silero through FluidAudio and opens them with CoreML, which needs a real download. Digest checks, removal of a wrong file, the repair of an incomplete folder and the order download, check, load live in PinnedModel.swift (tested).",
+      "maxLines": 73
+    },
+    {
       "pattern": "Kurn/Services/ModelDownload/PinnedModel+FluidAudio.swift",
       "reason": "Adapter: fetches Pyannote and the recording transcription models through FluidAudio and opens them with CoreML, which needs a real download. Digest checks, the download folder, removal of a wrong file and the order download, check, load live in PinnedModel.swift (tested).",
-      "maxLines": 115
+      "maxLines": 119
     },
     {
       "pattern": "Kurn/Services/ModelDownload/ModelDownloadConsent+FluidAudio.swift",
       "reason": "Adapter: fetches and loads FluidAudio's CoreML bundles, which needs a real download and the Neural Engine. Which set downloads, the network policy, progress scaling (ModelDownloadStatus.scaled) and failure mapping (ModelDownloadConsent.downloadFailure) live in ModelDownloadConsent.swift (tested).",
-      "maxLines": 97
+      "maxLines": 89
     },
     {
       "pattern": "Kurn/Application/Background/TranscriptionScheduler+BGTask.swift",
