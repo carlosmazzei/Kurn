@@ -30,10 +30,7 @@ struct ChatArtifactSources: Codable, Sendable, Equatable {
 
     @MainActor
     static func capture(scope: ChatSourceScope, context: ModelContext) throws -> Self {
-        let resolved = try SourceScopeResolver.resolve(scope, context: context)
-        let kind: DocumentSourceKind = scope.kind == .tags ? .tags : scope.kind == .folders ? .folders : .transcripts
-        return Self(kind: kind, meetingIDs: resolved.meetings.map(\.id), names: resolved.sourceNames,
-                    meetingNames: Dictionary(uniqueKeysWithValues: resolved.meetings.map { ($0.id, $0.title) }))
+        Self(scope: scope, resolved: try SourceScopeResolver.resolve(scope, context: context))
     }
 
     func retaining(_ previous: Self?) -> Self {
@@ -50,5 +47,13 @@ struct ChatArtifactSources: Codable, Sendable, Equatable {
     private var transcriptNames: [UUID: String] {
         guard kind == .transcripts else { return [:] }
         return Dictionary(zip(meetingIDs, names), uniquingKeysWith: { _, last in last })
+    }
+}
+
+extension ChatArtifactSources {
+    init(scope: ChatSourceScope, resolved: ResolvedDocumentSources) {
+        self.init(kind: scope.kind == .tags ? .tags : scope.kind == .folders ? .folders : .transcripts,
+                  meetingIDs: resolved.meetings.map(\.id), names: resolved.sourceNames,
+                  meetingNames: Dictionary(uniqueKeysWithValues: resolved.meetings.map { ($0.id, $0.title) }))
     }
 }

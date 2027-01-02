@@ -15,7 +15,6 @@ struct ResolvedDocumentSources {
     let sourceNames: [String]
 }
 
-@MainActor
 enum DocumentSourceResolver {
     static func resolve(
         kind: DocumentSourceKind,

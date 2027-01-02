@@ -12,7 +12,6 @@ struct HarnessChatService {
     var limits: AgentLimits?
     var conversationID: UUID?
     var prepareDocumentSession: (@MainActor @Sendable () throws -> Void)?
-    var documentOrigin: ChatArtifactOrigin?
     var contextWindows: ModelContextWindowStore = .shared
     /// Canonical knowledge the run may read (K5.1). It is offered only when
     /// `ChatKnowledgeGate` authorizes answering from it with the run's provider.
@@ -48,6 +47,8 @@ struct HarnessChatService {
         let context: AgentRunContext
         /// What the run may read and which model answers it, frozen before any model IO.
         let authorization: ChatRunAuthorization
+        /// The provenance every document this run writes records.
+        let origin: ChatArtifactOrigin
     }
 
     /// Legacy observation: dropping the stream cancels the run, and nothing awaits the producer.
@@ -67,6 +68,7 @@ struct HarnessChatService {
         /// Newest-only snapshots of the run (`AgentRunSnapshots.coalescing`): a busy view skips
         /// intermediate ones instead of queueing every event, and still sees the last.
         let snapshots: AsyncThrowingStream<AgentRunSnapshot, Error>
+        let origin: ChatArtifactOrigin
         let abort: @Sendable () async -> Void
         let settle: @Sendable () async -> Void
 
@@ -101,7 +103,7 @@ struct HarnessChatService {
             let handle = harness.start(systemPrompt: run.systemPrompt, history: run.history, prompt: run.question,
                                            tools: run.tools, contextResolution: run.resolution, context: run.context,
                                            observation: .complete)
-            return Run(snapshots: AgentRunSnapshots.coalescing(handle.events), abort: { handle.cancel() },
+            return Run(snapshots: AgentRunSnapshots.coalescing(handle.events), origin: run.origin, abort: { handle.cancel() },
                        settle: { _ = try? await handle.result() })
         }
         // A stop that arrived while preparing must not open a branch.
@@ -111,7 +113,7 @@ struct HarnessChatService {
                                           runID: runID, commandID: commandID,
                                           startFields: try ChatRunBranch.startFields(run.authorization, questionID: questionID),
                                           system: run.system, observation: .complete)
-        return Run(snapshots: AgentRunSnapshots.coalescing(owned.events), abort: { await owner.abort() },
+        return Run(snapshots: AgentRunSnapshots.coalescing(owned.events), origin: run.origin, abort: { await owner.abort() },
                    settle: { _ = await owner.waitUntilSettled() })
     }
 
@@ -123,7 +125,7 @@ struct HarnessChatService {
         let effective = effectiveScope(scope)
         // Read once per run, so the first prompt and its refreshes agree and a changed device zone is picked up.
         let zone = timeZone ?? .current
-        let reader = try LibraryChatSourceReader(context: context, scope: effective).authorizedSnapshot()
+        let reader = try await LibraryChatSourceReader(context: context, scope: effective).authorizedSnapshot()
         let listed = try await reader.listSources()
         let ids = Set(listed.map(\.id))
         if let validation = ChatSourceScopeEditor(scope: effective).validation(resolvedMeetingIDs: ids) {
@@ -132,8 +134,8 @@ struct HarnessChatService {
         }
         let session = conversationID ?? UUID()
         let sessionID = session.uuidString
-        let origin = try documentOrigin ?? ChatArtifactOrigin(question: question, modelIdentifier: "\(provider.id):\(modelIdentifier)",
-            sources: ChatArtifactSources.capture(scope: effective, context: context))
+        let origin = ChatArtifactOrigin(question: question, modelIdentifier: "\(provider.id):\(modelIdentifier)",
+                                        sources: reader.artifactSources)
         let artifacts = await workspace.snapshot()
         let standalone = HarnessStandaloneSessionPreparation(context: context, sessionID: session, scope: effective,
             history: history, question: question, artifacts: artifacts)
@@ -201,7 +203,7 @@ struct HarnessChatService {
             history: replayed,
             question: question, tools: tools,
             resolution: resolution, context: try AgentRunContext(sessionID: sessionID),
-            authorization: authorization
+            authorization: authorization, origin: origin
         )
     }
 
