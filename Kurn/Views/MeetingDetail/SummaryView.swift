@@ -89,10 +89,8 @@ struct SummaryView: View {
         if item.contains("\n") {
             // A model sometimes stuffs an action item's Owner/Deadline/Context
             // onto sub-lines within a single bullet. Render the whole item with
-            // the block renderer so those become sub-bullets instead of one run,
-            // promoting a leading bare "[ ]"/"[x]" to a "- [ ]" task line so the
-            // parser draws the checkbox.
-            MarkdownText(Self.asMarkdownBlock(item))
+            // the block renderer so those become sub-bullets instead of one run.
+            MarkdownText(MarkdownBlockParser.listMarkdown(forItem: item))
         } else {
             MarkdownListRow(item: Self.listItem(item))
         }
@@ -103,17 +101,5 @@ struct SummaryView: View {
             return MarkdownListItem(indent: 0, marker: .task(checked: task.checked), text: task.text)
         }
         return MarkdownListItem(indent: 0, marker: .bullet, text: item)
-    }
-
-    /// Turn a multi-line item into a markdown list so the block renderer draws a
-    /// bullet/checkbox for the first line and nested bullets for the rest. A bare
-    /// leading `[ ]`/`[x]` thus becomes `- [ ]`/`- [x]` (a task line); a line that
-    /// already starts with a list marker is left as-is.
-    private static func asMarkdownBlock(_ item: String) -> String {
-        let trimmed = item.trimmingCharacters(in: .whitespaces)
-        if let first = trimmed.first, "-*+".contains(first) {
-            return trimmed
-        }
-        return "- \(trimmed)"
     }
 }

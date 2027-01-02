@@ -41,8 +41,8 @@ struct SummaryCompareView: View {
             return SummaryComparison(onlyInFirst: [], onlyInSecond: [])
         }
         return SummaryDiff.compare(
-            first: sectionInputs(of: current),
-            second: sectionInputs(of: other)
+            first: current.sections.map(SummaryDiff.input(for:)),
+            second: other.sections.map(SummaryDiff.input(for:))
         )
     }
 
@@ -135,18 +135,15 @@ struct SummaryCompareView: View {
             ForEach(Array(sides.enumerated()), id: \.offset) { _, side in
                 VStack(alignment: .leading, spacing: Theme.Spacing.label) {
                     if !side.title.isEmpty {
-                        Text(side.title)
+                        markdownInlineText(side.title)
                             .font(Theme.subheadlineEmphasized)
                             .foregroundStyle(Theme.textSecondary)
                     }
                     ForEach(Array(side.lines.enumerated()), id: \.offset) { _, line in
-                        HStack(alignment: .top, spacing: Theme.Spacing.s) {
-                            BulletDot()
-                            Text(line)
-                                .font(Theme.body)
-                                .foregroundStyle(Theme.textPrimary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
+                        MarkdownText(line)
+                            .font(Theme.body)
+                            .foregroundStyle(Theme.textPrimary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
             }
@@ -165,18 +162,6 @@ struct SummaryCompareView: View {
                 .font(Theme.headline)
                 .foregroundStyle(Theme.textPrimary)
             SummaryView(summary: other)
-        }
-    }
-
-    /// One summary's sections as `SummaryDiff` input: bullet items plus the
-    /// body split into lines, in reading order.
-    private func sectionInputs(of summary: Summary) -> [SummaryDiff.SectionInput] {
-        summary.sections.map { section in
-            let lines = section.items + section.body
-                .components(separatedBy: .newlines)
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }
-            return (title: section.title, lines: lines)
         }
     }
 

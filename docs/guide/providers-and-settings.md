@@ -146,7 +146,8 @@ convention rather than reaching for a singular summary:
   sensible default when only one can be used.
 - **Summaries can be compared.** The summary pill menu's "Compare side by side" (`SummaryCompareView`) lays the summary on
   screen against another of the same meeting: "Only differences" lists the lines unique to each side grouped by section
-  title (KurnCore's `SummaryDiff`, which runs locally with no AI call), "Everything" shows both in full.
+  title (KurnCore's `SummaryDiff`, which runs locally with no AI call), "Everything" shows both in full. The compared
+  units are Markdown snippets (`SummaryDiff.input(for:)`), so both modes draw them with `MarkdownText`.
 
 Every provider HTTP call funnels through `LLMHTTP.sendValidated`, which retries
 transient transport errors and `429/500/502/503/504` with exponential
