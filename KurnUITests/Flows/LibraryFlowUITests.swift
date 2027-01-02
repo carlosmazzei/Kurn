@@ -13,24 +13,48 @@ import XCTest
 
 final class LibraryFlowUITests: FlowUITestCase {
 
-    func testActiveFilterCanBeSavedAndClearedFromTheFiltersSheet() {
-        let actions = app.buttons["meetings.actions"]
-        let menuFilters = menuItem(identifier: "meetings.filters", label: "Filters")
-        let withSummary = app.buttons["With summary"]
-        let show = app.buttons["filter.apply"]
-        let showSidebar = app.buttons["meetings.library.show_sidebar"]
-        let inbox = app.buttons["library.bucket.inbox"]
+    private var actions: XCUIElement { app.buttons["meetings.actions"] }
+    private var withSummary: XCUIElement { app.buttons["With summary"] }
+    private var applyFilters: XCUIElement { app.buttons["filter.apply"] }
+
+    /// On regular width the sidebar holds the Inbox, and the flow starts there.
+    private func showInbox() {
         XCTAssertTrue(actions.waitForExistence(timeout: 10))
+        let showSidebar = app.buttons["meetings.library.show_sidebar"]
         if showSidebar.exists {
             showSidebar.tap()
-            XCTAssertTrue(waitUntilHittable(inbox))
+            XCTAssertTrue(waitUntilHittable(app.buttons["library.bucket.inbox"]))
         }
+    }
+
+    private func openFilters() {
+        let menuFilters = menuItem(identifier: "meetings.filters", label: "Filters")
         XCTAssertTrue(tap(actions, until: menuFilters))
-        XCTAssertTrue(tap(menuFilters, until: show))
+        XCTAssertTrue(tap(menuFilters, until: applyFilters))
+    }
+
+    private func chooseWithSummary() {
         XCTAssertTrue(scrollUntilExists(withSummary))
         scrollIntoSafeArea(withSummary)
         withSummary.tap()
-        show.tap()
+    }
+
+    private func saveAsSmartFolder(named title: String) {
+        let save = app.buttons["Save as Smart Folder"]
+        XCTAssertTrue(scrollUntilExists(save))
+        scrollIntoSafeArea(save)
+        let name = app.textFields["smart_folder.save.name"]
+        XCTAssertTrue(tap(save, until: name))
+        name.tap()
+        name.typeText(title)
+        app.buttons["smart_folder.save.confirm"].tap()
+    }
+
+    func testActiveFilterCanBeSavedAndClearedFromTheFiltersSheet() {
+        showInbox()
+        openFilters()
+        chooseWithSummary()
+        applyFilters.tap()
 
         // The menu button carries the number of active rules.
         XCTAssertTrue(waitUntil(actions, "label == 'List options, Filters (1)'"))
@@ -38,26 +62,17 @@ final class LibraryFlowUITests: FlowUITestCase {
         noSummary.tap()
         XCTAssertTrue(app.staticTexts["No meetings match"].waitForExistence(timeout: 5))
 
-        XCTAssertTrue(tap(actions, until: menuFilters))
-        XCTAssertTrue(tap(menuFilters, until: show))
-        let save = app.buttons["Save as Smart Folder"]
-        XCTAssertTrue(scrollUntilExists(save))
-        scrollIntoSafeArea(save)
-        let name = app.textFields["smart_folder.save.name"]
-        XCTAssertTrue(tap(save, until: name))
-        name.tap()
-        name.typeText("With decisions")
-        app.buttons["smart_folder.save.confirm"].tap()
+        openFilters()
+        saveAsSmartFolder(named: "With decisions")
         XCTAssertTrue(app.descendants(matching: .any)["meetings.filters.saved"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(noSummary.isSelected, "Saving the structured rules keeps the current quick filter")
 
-        XCTAssertTrue(tap(actions, until: menuFilters))
-        XCTAssertTrue(tap(menuFilters, until: show))
+        openFilters()
         let clear = app.buttons["Clear all filters"]
         XCTAssertTrue(scrollUntilExists(clear))
         scrollIntoSafeArea(clear)
         clear.tap()
-        show.tap()
+        applyFilters.tap()
         XCTAssertTrue(waitUntil(actions, "label == 'List options'"))
         app.buttons["All"].tap()
         XCTAssertTrue(app.buttons["meetingCard"].firstMatch.waitForExistence(timeout: 5))
@@ -68,20 +83,14 @@ final class LibraryFlowUITests: FlowUITestCase {
         if library.exists { library.tap() }
         XCTAssertTrue(scrollUntilExists(saved))
         XCTAssertTrue(saved.isHittable)
+    }
 
-        // Saving rules that were not applied yet applies them to the list.
-        if library.exists { app.buttons["Done"].firstMatch.tap() }
-        XCTAssertTrue(tap(actions, until: menuFilters))
-        XCTAssertTrue(tap(menuFilters, until: show))
-        XCTAssertTrue(scrollUntilExists(withSummary))
-        scrollIntoSafeArea(withSummary)
-        withSummary.tap()
-        XCTAssertTrue(scrollUntilExists(save))
-        scrollIntoSafeArea(save)
-        XCTAssertTrue(tap(save, until: name))
-        name.tap()
-        name.typeText("Applied on save")
-        app.buttons["smart_folder.save.confirm"].tap()
+    /// Saving rules that were not applied yet applies them to the list.
+    func testSavingANewFilterAppliesItToTheList() {
+        showInbox()
+        openFilters()
+        chooseWithSummary()
+        saveAsSmartFolder(named: "Applied on save")
         XCTAssertTrue(waitUntil(actions, "label == 'List options, Filters (1)'"))
     }
 
