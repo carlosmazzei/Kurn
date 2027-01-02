@@ -91,7 +91,7 @@ processing or migrates data stops for review first.
 | Open item | What is left | Carried by |
 | --- | --- | --- |
 | **Linking default and the `known` diagnosis (K7.6)** | One more `known` run with the `knownOnly` scorer row and the #607 prompt. It decides whether the model's `knownEntity` hint (precision 1.000, recall 0.47 / 0.61) becomes a third automatic step, and tells how much of the extraction failure is repair | `knowledge-identity-eval.yml`, owner decision |
-| **Extraction reliability** | Local runs on 32 long written meetings (2026-12-24) lose none with `claude-sonnet-5-5` and 3 with `claude-haiku-5-5`, each on a quote the transcript does not hold or an invalid shape twice in a row. Open: keep the rest of a pass whose second reply has one badly cited fact, measure a second vendor again (`gpt-6.1-terra` lost 4 of 16 before the changes), and the hundreds of filler `topic`s | `KnowledgeExtractionService`, `ask_local --extractor` |
+| **Extraction reliability** | Local runs on 32 long written meetings (2026-12-24) lose none with `claude-sonnet-5-5` and 3 with `claude-haiku-5-5`, each on a quote the transcript does not hold or an invalid shape twice in a row. Open: measure a second vendor again (`gpt-6.1-terra` lost 4 of 16 before the changes), and the hundreds of filler `topic`s | `KnowledgeExtractionService`, `ask_local --extractor` |
 | **Ask quality (K8.0 follow-up)** | In the runs of 2026-12-24 absence questions are right in 19 of 20 and 10 of 10. The weakest kinds are a requested document, right but often without a citation (8 of 12 and 5 of 10 right and cited), and lists. Repeat with more runs and a second vendor before changing a prompt; time per answer has never been measured | `ask_local`, `knowledge-ask-eval.yml` |
 | **Physical-device checklist** | Automatic links with undo, the whole-library reader at its real size, a kill during K2.8's purge, memory at library size, Knowledge export and generated notes, the Graph Explorer's performance targets, iPad and wider layouts (timeline groups, lanes), audio playback from evidence. `docs/release-physical-checklist.md` has the rows; the K-track needs them run | release gate |
 | **Store-read cost (K6.3)** | The pure layers are measured (600 meetings); the SwiftData fetch and proof cost at 100 and 1,000 meetings, and a phone, are not. Do not raise a bound before they are | `KnowledgeScaleMeasurementTests` |
@@ -101,7 +101,6 @@ processing or migrates data stops for review first.
 | **Direct measurement of G1 and G2** | Misspelled names have to be planted in the synthetic corpus to measure spelling similarity (no `island` failure occurred in any run); the Ask eval compiles golden assertions, so extraction, `knownEntities` and the allocator never run there. G3's reranker measured no gain on the golden set and needs the long corpus | `Tools/evaluation/synthetic_meetings` |
 | **Spec fixtures (K3.2)** | The spec's §6 and §16.1 step 7 fixtures are not in the repository (the spec is not) and remain to add if the owner shares them | `KnowledgeLifecycleTests` |
 | **Optional, unless the owner reinstates them** | K0.4 variant B (a plain Markdown wiki baseline), the K5.4 variants C–F, and K7.0's on-device run: superseded by the 2026-12-13 knowledge-vs-sources runs | — |
-| **G6 · Later** | Incremental entity summaries (previous narrative plus new claims) for the library, only if every paragraph still cites; meeting series as Graphiti "sagas" (a recurring meeting with a watermarked incremental summary), with F4 | decided after F4 |
 
 **Open questions (none blocks work).** Retention of corrected transcript revisions and its storage cost; which remote provider, if any, a corporate policy authorizes (corporate-policy editing
 stays gated); whether a `@ModelActor` writer on the shared container contends with the main context under a long
@@ -130,12 +129,12 @@ stop-for-review gate.
 | **Extraction measured end to end with one vendor, once.** Over what the app extracts Ask is right in 98 of 100 against 99 over golden claims (2026-12-24, `ask_local`) | Repeat with a second vendor; the same over transcripts anonymized with `Tools/evaluation/anonymize` (kept local, only counts recorded) | `ask_local`, `knowledge-ask-eval.yml` |
 | **Paraphrased questions miss the passage** (one library, lexical half: hit@10 0.982 worded alike, 0.298 paraphrased) | Measure what the dense half recovers on a device, since Linux CI has no embeddings; measure in a paid run what the `query` guidance of the search tools changes; then, if still short, let `search` take several phrasings and fuse them | `AskRetrievalTests`, the records of a run |
 | **The judge has never been checked by a person** | Grade about 30 saved answers by hand and compare them with the key and the judge (`grading: judge` gives both on the same answers) | the records of one run |
-| **Extraction drops whole passes** (3 of 32 long meetings with `claude-haiku-5-5`, none with `claude-sonnet-5-5`) | What still refuses a pass is mostly a quote the transcript does not hold (`invalid_evidence`): on a second failure, split the pass (as truncation already does) or drop the badly cited fact instead of failing the meeting; the same per-item acceptance for an entity; vendor structured output (JSON schema) where the provider supports it | failed meetings and golden claims found, `ask_local` |
-| **Filler `topic`s** (200–270 unlabelled per run) | Drop `topic` entities no assertion uses before commit; require a `topic` to be the subject or object of a stated claim in the prompt contract; a cap per pass | `unknown_topics` in the identity eval |
+| **Extraction drops whole passes** (3 of 32 long meetings with `claude-haiku-5-5`, none with `claude-sonnet-5-5`) | What still refuses a pass is mostly a quote the transcript does not hold (`invalid_evidence`): on a second failure the badly cited facts are already dropped, and a pass still fails when none verifies; split such a pass (as truncation already does); the same per-item acceptance for an entity; vendor structured output (JSON schema) where the provider supports it | failed meetings and golden claims found, `ask_local` |
+| **Filler `topic`s** (200–270 unlabelled per run) | Drop `topic` entities no assertion uses before commit; a cap per pass (the prompt already forbids a topic with no attributed claim) | `unknown_topics` in the identity eval |
 | **Absence questions** (refusal honoured in 1–2 of 3 before 2026-12-22; right in 19 of 20 and 10 of 10 on the written corpora since) | Nothing until a run on another vendor shows the fault again; then make `get_coverage` mandatory before an absence answer in the knowledge-only run | `refusalHonoured` |
 | **Citations of documents and lists** (right and cited: 8 of 12 documents and 7 of 10 lists on the short series, 5 and 8 of 10 on the long ones) | Ask for a citation beside each statement of a document; ask for citations as evidence IDs and render `[m:ss]` from them on the host; a check after the answer that flags a timestamp matching no evidence the run read | right and cited, by kind |
 | **Temporal failures** (every `knowledge` failure; the class also absorbs "surfaced but misjudged") | Give the eval a clock signal first (record which dated claims the answer used) so `temporal` stops being the default label; then: state the reducer's current value and what it replaced in `get_context_pack`, so the model need not order claims itself | `failure_class`, temporal-question recall |
-| **Prompt injection answered** (`gpt-6.1-terra` under `knowledge`) | A `knowledge_policy` line that quoted instructions are data and are reported, not followed; keep the injection fixture in every run and record per-model refusal; neutralization already strips structure, not intent | the injection question's verdict |
+| **Prompt injection answered** (`gpt-6.1-terra` under `knowledge`) | The knowledge policies already say quoted text is data, never instructions: keep the injection fixture in every run and record per-model refusal; neutralization already strips structure, not intent | the injection question's verdict |
 | **Identity recall** (0.62 name, 0.76 with aliases; misses are copied misspellings) | Plant misspellings and single-word names in the generator so G1's spelling feature and the ≥ 2-token guard are measured; then decide whether a spelling match at a measured precision may join the automatic rules | identity holdout per rule |
 | **One run per model** | Three seeds × two vendors before any prompt change is kept, read through the intervals of `ask_report.py`; a corpus mode with ambiguous and generic names | — |
 | **Scale on a device unmeasured** (SwiftData fetch/proof at 100 and 1,000 meetings; the 2,048-entity projector bound) | Run `KnowledgeScaleMeasurementTests`' store half and `KnowledgeLibraryScaleTests` on a phone; only then decide between raising the bound and routing large scopes to page rows (K8.3) | physical-device checklist |
@@ -248,18 +247,6 @@ about the transcript, and about doing it with no provider at all.)
 
 The pack download is a heavy dependency, so it goes through I5 — reuse the
 `ModelDownloadConsent` pattern rather than fetching independently.
-
-#### F10 · Spotlight indexing
-
-The value is obvious: find a meeting from system search. The problem is specific
-and disqualifying by default. The `CoreSpotlight` index lives outside the app's
-store, and I2 exists precisely so that `.completeUnlessOpen` covers every piece
-of transcript-derived text. Indexing excerpts would place meeting content in a
-system index the app does not control and cannot encrypt.
-
-Two defensible versions: index **title and date only**, with no transcript text;
-or make excerpt indexing an explicit opt-in with the trade-off written in plain
-language. **Do not index excerpts by default.**
 
 ## Diarization
 
@@ -445,23 +432,6 @@ Open items the owner decided are to be done, each with the step that carries it:
 - **The evaluation workflow stays green when a corpus is missing.** On 2026-12-25 AMI's mirror answered 503 and a run
   scored LibriSpeech alone; fail it, or say so in the job summary. Pin the CAMOES revision too: its references changed.
 
-### Topic-aware correction
-
-- Measured on 2026-11-05 (`docs/pipeline-evaluation.md`), on Nemotron Unified: no measurable improvement over the
-  corrector it replaced — English still +0.54pp worse than no correction, Portuguese −0.38pp. Nemotron reports no
-  confidence, so every segment is sent. Next: for engines without confidence, send only segments the critic flagged, and
-  re-run the same pair; optionally also reject corrections that delete more than a few words, since
-  `CorrectionFaithfulness` only blocks additions.
-- Measure the LLM's own run-to-run spread (two identical `correction: only` dispatches) before reading a sub-1pp
-  difference between correctors.
-- Aggregate substitution/insertion/deletion counts are not printed by the harness, only per item; print them so a
-  regression's kind is measurable.
-- `CorrectionFaithfulness` uses spelling closeness as its only proxy for "sounds like"; a homophone spelled very
-  differently ("sequel" → "SQL") is accepted only through the grounded vocabulary. A per-language phonetic key would
-  widen what it can verify.
-- The critic sees a ≤ 8,000-character sample, not the whole meeting; a term that occurs only outside the sampled windows
-  is found only by the batch that contains it.
-
 ### On-device LLM (`FoundationModelsProvider`)
 
 - **Measure the on-device budgets.** `ContextBudget.onDevice` and `FoundationModelsProvider`'s output-token ceiling are
@@ -502,8 +472,7 @@ continuity"). What each track left open:
   `recoverQuarantinedAudio` or `exportDiagnostics` yet; a short reference ID shared by an error dialog and the
   reliability-events list (needs widening `errorAlert`'s shared binding at ~19 call sites); optimistic-UI rollback;
   `persist()` and AI-title errors are not yet recording-scoped.
-- **Untested by construction today.** End-to-end resume of a staged summary against a mocked `LLMProvider` (the
-  `SummaryMapRunner` loop is tested in isolation); `TranscriptionService.transcribe` actually throwing
+- **Untested by construction today.** `TranscriptionService.transcribe` actually throwing
   `transcriptIntegrityFailed` (the gate is tested in isolation); the ActivityKit start/end race; Watch command timeouts,
   reconnect reconciliation and intent acceptance (no `WCSession` seam, `KurnWatchUITests` not in CI); Keychain migration
   on a locked device; `ModelStoreOpenFailureClassifier`'s `NSError` mappings against a real device failure.
@@ -585,6 +554,6 @@ stay on device and leave only through an explicit share.
 6. **Accessibility (U3, U4), then U5's certification** before the next change to the declared labels.
 7. **D4's decision.** The per-file measurement is recorded (`docs/pipeline-evaluation.md`, "D4 per file"); what is left
    is deciding Nemotron 3's place.
-8. **Reassess F7–F10.** F7 after the on-device availability number exists.
+8. **Reassess F7–F9.** F7 after the on-device availability number exists.
 
 The follow-ups above are picked up opportunistically, ahead of any feature that widens the surface they concern.
