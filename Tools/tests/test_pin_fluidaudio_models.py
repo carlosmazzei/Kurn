@@ -26,11 +26,23 @@ class PinFluidAudioModelsTests(unittest.TestCase):
             "A.mlmodelc/weights/weight.bin": LFS,
         })
 
+    def test_a_model_in_a_folder_is_listed_by_its_paths_inside_it(self):
+        entries = [{"type": "file", "path": f"{folder}/A.mlmodelc/model.mil", "oid": "c" * 40} for folder in ("one", "two")]
+        files = pins.pinned_files(entries, ["A.mlmodelc"], lambda path: path.encode(), "two")
+        self.assertEqual(files, {"A.mlmodelc/model.mil": hashlib.sha256(b"two/A.mlmodelc/model.mil").hexdigest()})
+        with self.assertRaises(ValueError):
+            pins.pinned_files(entries, ["A.mlmodelc"], lambda path: b"")
+
     def test_a_missing_file_or_a_digest_of_another_kind_is_refused(self):
         with self.assertRaises(ValueError):
             pins.pinned_files(self.entries, ["B.mlmodelc"], lambda path: b"")
         with self.assertRaises(ValueError):
             pins.digest({"path": "x", "lfs": {"oid": "b" * 40}}, lambda path: b"")
+
+    def test_the_wait_is_the_one_the_hub_asks_for(self):
+        self.assertEqual(pins.retry_delay({"Retry-After": "12"}), 13)
+        self.assertEqual(pins.retry_delay({"RateLimit": '"resolvers";r=0;t=210'}), 211)
+        self.assertEqual(pins.retry_delay({}), 300)
 
     def test_the_committed_catalog_matches_the_models_listed_here(self):
         text = pins.OUTPUT.read_text(encoding="utf-8")
