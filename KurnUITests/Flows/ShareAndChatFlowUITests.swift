@@ -82,6 +82,56 @@ final class ShareAndChatFlowUITests: FlowUITestCase {
         XCTAssertTrue(position.waitForNonExistence(timeout: 5))
     }
 
+    /// Reading mode says what it changes while it is on, and keeps the transcript on screen.
+    func testReadingModeTurnsOnAndOff() {
+        openFirstMeeting()
+        app.buttons["tab.transcript"].tap()
+        let mode = app.buttons["detail.transcript.reading_mode"]
+        let note = app.staticTexts["detail.transcript.reading_note"]
+        XCTAssertTrue(mode.waitForExistence(timeout: 10))
+        if mode.isSelected { mode.tap() }
+        XCTAssertFalse(note.exists)
+
+        XCTAssertTrue(tap(mode, until: note))
+        XCTAssertTrue(mode.isSelected)
+        XCTAssertTrue(app.buttons["detail.transcript.text"].firstMatch.exists)
+
+        mode.tap()
+        XCTAssertTrue(note.waitForNonExistence(timeout: 5))
+    }
+
+    /// Touch and hold a line, tap the misheard word, write it right, and see the line corrected.
+    func testAddingAWordToTheGlossaryCorrectsTheTranscript() {
+        openFirstMeeting()
+        app.buttons["tab.transcript"].tap()
+        let line = app.buttons.matching(identifier: "detail.transcript.text")
+            .matching(NSPredicate(format: "label CONTAINS 'roadmap'")).firstMatch
+        XCTAssertTrue(scrollUntilExists(line))
+        scrollIntoSafeArea(line)
+        line.press(forDuration: 1.2)
+        // A menu item is matched by its text: UIKit draws the menu and can drop the identifier.
+        let add = app.buttons["Add to Glossary"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        // "Let's start with the Q3 roadmap."
+        let word = app.buttons["glossary.shortcut.word.5"]
+        XCTAssertTrue(tap(add, until: word))
+
+        let save = app.buttons["glossary.shortcut.save"]
+        XCTAssertFalse(save.isEnabled, "Nothing is chosen yet")
+        word.tap()
+        XCTAssertEqual(app.textFields["glossary.shortcut.forms"].value as? String, "roadmap")
+        let spelling = app.textFields["glossary.shortcut.spelling"]
+        XCTAssertTrue(scrollUntilExists(spelling))
+        spelling.tap()
+        spelling.typeText("Roadmapa")
+        XCTAssertTrue(waitUntil(save, "enabled == true"))
+        save.tap()
+
+        let corrected = app.buttons.matching(identifier: "detail.transcript.text")
+            .matching(NSPredicate(format: "label CONTAINS 'Roadmapa'")).firstMatch
+        XCTAssertTrue(corrected.waitForExistence(timeout: 10))
+    }
+
     func testAudioRowAndLastPlayerControlAreReachableAtAX5() {
         app.terminate()
         app.launchArguments += ["UI-Testing-AX5", "-UIPreferredContentSizeCategoryName",

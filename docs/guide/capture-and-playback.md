@@ -74,6 +74,14 @@ Rules that keep it safe:
 - **One session.** `begin(meeting:)` while one exists re-opens it rather than
   starting a second capture; the list's record button and a meeting's "Add
   segment" both go through it.
+- **Both surfaces say the same thing.** `RecorderCaptureStatus` maps the capture to the words of the full recorder and
+  the mini bar. A pause the person did not ask for reads "Interrupted", and `statusDetail` puts the reason and the next
+  step right below it. The two Stop buttons go through `finishFromScreen()`, which draws "Saving…" before
+  `stopAndSave()` closes the file on the main actor; the Watch, the Live Activity and the continuity guard call
+  `stopAndSave()` directly, because they need its result at once.
+- **Allowing the microphone in Settings is enough.** When the scene becomes active again,
+  `resumeAfterMicrophoneAccess()` reads the permission without prompting and starts the denied session.
+  iOS may instead end the app when the permission changes; it then reopens on the meetings list.
 - **The meeting being recorded stays reachable, so its live row is
   protected.** `Recording.isCaptureInProgress` (`.preparing`/`.recording`/
   `.finalizing` — launch recovery moves a dead process's leftovers to

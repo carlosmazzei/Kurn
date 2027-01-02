@@ -224,6 +224,7 @@
 "recorder.capture_stalled" = "Gravação pausada porque o áudio parou de chegar ao arquivo. Toque em Retomar para tentar novamente ou em Parar para manter a gravação parcial.";
 "recorder.storage_unknown" = "Não foi possível verificar o espaço disponível. A gravação continuará; monitore o armazenamento do dispositivo.";
 "recorder.storage_low" = "Tempo estimado restante de gravação: %@. Libere espaço ou pare para manter a gravação.";
+"recorder.interrupted" = "Uma ligação ou outro app assumiu o microfone. Se a gravação não continuar sozinha, toque em Retomar.";
 "recorder.partial_saved" = "Uma gravação parcial foi salva após uma falha na captura de áudio. Verifique o espaço disponível antes de gravar novamente.";
 "recorder.partial_saved.recoverable" = "Não foi possível finalizar a gravação. Em Áudio, tente recuperá-la.";
 "recorder.recovery_failed" = "A gravação ainda está indisponível. O áudio foi preservado para que você tente recuperá-lo novamente.";
@@ -256,7 +257,7 @@
 "photo.delete.confirm" = "Excluir esta foto?";
 "photo.delete.message" = "O texto reconhecido e quaisquer referências no resumo também serão removidos.";
 "recorder.permission.title" = "O Kurn precisa do microfone";
-"recorder.permission.message" = "Permita o acesso ao microfone nos Ajustes. Volte e toque em Tentar de novo.";
+"recorder.permission.message" = "Permita o acesso ao microfone nos Ajustes. A gravação começa quando você voltar.";
 "recorder.live_listening" = "Ouvindo…";
 "recorder.live_latest" = "Ir para o texto mais recente";
 "recorder.live_loading" = "Preparando transcrição ao vivo…";
@@ -1862,6 +1863,8 @@
 "detail.summary.empty.hint" = "Escolha um modelo e a Kurn escreve o resumo a partir da transcrição.";
 "detail.summary.delete_confirm.title_named" = "Excluir o resumo \"%1$@\"?";
 "transcript.seek_to" = "Ir para %@";
+"transcript.reading_mode" = "Modo leitura";
+"transcript.reading_mode.note" = "As falas viram parágrafos, sem hesitações nem palavras repetidas. A transcrição em si não muda.";
 "detail.participants" = "Participantes";
 "detail.transcript.leave_hint" = "Você pode sair desta tela. O Kurn avisa quando terminar.";
 "detail.transcript.failed.hint" = "O áudio está salvo; tente de novo ou troque o motor de transcrição.";
@@ -2024,6 +2027,9 @@
 "recorder.status.paused_with_mic" = "Pausado · %@";
 "recorder.mini.recording_elapsed" = "Gravando · %@";
 "recorder.mini.paused_elapsed" = "Pausado · %@";
+"recorder.mini.interrupted_elapsed" = "Interrompida · %@";
+"recorder.status.interrupted" = "Interrompida";
+"recorder.status.saving" = "Salvando…";
 "recorder.live_caption" = "Ao vivo";
 "recorder.live_caption_cloud" = "Ao vivo · áudio enviado a %@";
 "recorder.permission.open_settings" = "Abrir Ajustes";
@@ -2184,7 +2190,7 @@
 "glossary.edit" = "Editar termo";
 "glossary.delete" = "Excluir termo";
 "glossary.delete.confirm" = "Excluir este termo?";
-"glossary.empty" = "Nenhum termo ainda. Adicione os nomes, siglas e produtos que a transcrição erra.";
+"glossary.empty" = "Nenhum termo ainda. Adicione os nomes, siglas e produtos que a transcrição erra, aqui ou mantendo o dedo sobre uma linha da transcrição.";
 "glossary.footer" = "Vale para novas transcrições, com qualquer motor. Para atualizar uma reunião antiga, transcreva-a de novo. A lista fica neste aparelho; se a Correção por IA usar um provedor na nuvem, os termos são enviados a ele.";
 "glossary.term" = "Grafia correta";
 "glossary.variants" = "Transcrito errado como";
@@ -2192,3 +2198,9 @@
 "glossary.variants_footer" = "Cada forma só é trocada como palavra inteira. Evite palavras comuns: elas também seriam trocadas. Sem nenhuma forma, o termo serve só de guia para a Correção por IA.";
 "glossary.conflict.duplicate" = "“%@” já está no glossário.";
 "glossary.conflict.form" = "“%1$@” já pertence a “%2$@”.";
+"glossary.shortcut.action" = "Adicionar ao glossário";
+"glossary.shortcut.words" = "Toque nas palavras erradas";
+"glossary.shortcut.suggestions" = "Nomes parecidos";
+"glossary.shortcut.forms_footer" = "Trocado como palavra inteira em toda nova transcrição. Evite palavras comuns: elas também seriam trocadas.";
+"glossary.shortcut.apply" = "Corrigir também esta reunião";
+"glossary.shortcut.apply_footer" = "Corrige todas as gravações desta reunião. Os resumos e o Conhecimento mantêm a grafia antiga até você atualizá-los.";

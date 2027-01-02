@@ -262,6 +262,30 @@ struct MeetingLibrary {
         try save()
     }
 
+    // MARK: - Transcripts
+
+    /// Replaces the misheard forms of `term` in `transcripts` and returns how
+    /// many of them changed. Only the text of the lines changes; when the save
+    /// fails every transcript goes back to what it was.
+    @discardableResult
+    func applyGlossary(_ term: GlossaryTerm, to transcripts: [Transcript]) throws(AppError) -> Int {
+        let glossary = TranscriptGlossary(terms: [term])
+        var previous: [(transcript: Transcript, data: Data)] = []
+        for transcript in transcripts {
+            let segments = transcript.segments
+            let corrected = glossary.applied(to: segments)
+            guard corrected != segments else { continue }
+            previous.append((transcript, transcript.segmentsData))
+            transcript.segments = corrected
+        }
+        guard !previous.isEmpty else { return 0 }
+        if let failure = persist(context) {
+            for item in previous { item.transcript.segmentsData = item.data }
+            throw failure
+        }
+        return previous.count
+    }
+
     // MARK: - Tags
 
     /// The existing tag whose name matches `name` case-insensitively, if any.

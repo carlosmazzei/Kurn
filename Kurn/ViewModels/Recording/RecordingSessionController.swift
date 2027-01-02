@@ -44,12 +44,15 @@ final class RecordingSessionController {
     ///   - makeViewModel: builds the session's view model; the production
     ///     default reads the recording preferences from `settings` at the
     ///     moment the session begins, exactly as `RecorderView` used to.
+    ///   - makeRecorder: builds the production view model's recorder; a UI
+    ///     test launch replaces its microphone permission.
     ///   - prepare: starts capture; a seam so tests never touch the
     ///     microphone or `AVAudioSession`.
     init(
         modelContext: ModelContext,
         settings: AppSettings,
         makeViewModel: (@MainActor (Meeting, ModelContext) -> RecorderViewModel)? = nil,
+        makeRecorder: @escaping @MainActor () -> AudioRecorderService = { AudioRecorderService() },
         prepare: @escaping @MainActor (RecorderViewModel) async -> Void = { await $0.prepareToRecord() },
         onLiveTranscript: @escaping LiveTranscriptHandler = { _, _ in },
         onActivityChanged: @escaping @MainActor (Bool) -> Void = { _ in }
@@ -61,7 +64,8 @@ final class RecordingSessionController {
         } else {
             self.makeViewModel = { meeting, context in
                 RecordingSessionController.defaultViewModel(
-                    meeting: meeting, modelContext: context, settings: settings, onLiveTranscript: onLiveTranscript
+                    meeting: meeting, modelContext: context, settings: settings,
+                    recorder: makeRecorder(), onLiveTranscript: onLiveTranscript
                 )
             }
         }
@@ -126,6 +130,14 @@ final class RecordingSessionController {
         startTask = Task { await prepare(viewModel) }
     }
 
+    /// Continues a start that stopped at a denied microphone once the person
+    /// has allowed it in Settings and come back. The system prompt already
+    /// makes the scene active again, so only a real grant counts.
+    func resumeAfterMicrophoneAccess() {
+        guard let viewModel, viewModel.permissionDenied, viewModel.recorder.hasMicrophoneAccess() else { return }
+        retryMicrophonePermission()
+    }
+
     /// The presentation binding's setter. A swipe-down dismissal minimizes a
     /// running session; anything else that dismisses the recorder (nothing
     /// should, since dismissal is disabled until `canMinimize`) is treated as
@@ -182,6 +194,7 @@ final class RecordingSessionController {
         meeting: Meeting,
         modelContext: ModelContext,
         settings: AppSettings,
+        recorder: AudioRecorderService,
         onLiveTranscript: @escaping LiveTranscriptHandler
     ) -> RecorderViewModel {
         RecorderViewModel(
@@ -199,6 +212,7 @@ final class RecordingSessionController {
                 liveTranscriptionModel: settings.pipeline.fluidAudioLiveModel,
                 cloudLiveTranscription: settings.cloudLiveTranscription
             ),
+            recorder: recorder,
             onRecordingSaved: { [weak settings] in settings?.recordRecordingCompleted() },
             onLiveTranscript: onLiveTranscript
         )

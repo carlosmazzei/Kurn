@@ -224,6 +224,7 @@
 "recorder.capture_stalled" = "录音已暂停，因为音频不再写入文件。轻点“继续”重试，或轻点“停止”保留部分录音。";
 "recorder.storage_unknown" = "无法检查可用存储空间。录音将继续；请留意设备存储空间。";
 "recorder.storage_low" = "预计剩余录音时间：%@。请释放空间或停止录音以保留当前内容。";
+"recorder.interrupted" = "来电或其他 App 占用了麦克风。如果录音没有自动继续，请轻点“恢复”。";
 "recorder.partial_saved" = "音频采集失败后已保存部分录音。再次录音前请检查可用存储空间。";
 "recorder.partial_saved.recoverable" = "无法完成录音。请在“音频”中尝试恢复。";
 "recorder.recovery_failed" = "录音仍不可用。音频已保留，您可以再次尝试恢复。";
@@ -256,7 +257,7 @@
 "photo.delete.confirm" = "删除这张照片？";
 "photo.delete.message" = "其识别的文字以及摘要中对它的引用也将一并删除。";
 "recorder.permission.title" = "Kurn 需要使用麦克风";
-"recorder.permission.message" = "请在“设置”中允许访问麦克风，然后返回并轻点“重试”。";
+"recorder.permission.message" = "请在“设置”中允许访问麦克风。返回后将开始录音。";
 "recorder.live_listening" = "正在聆听…";
 "recorder.live_latest" = "跳到最新文字";
 "recorder.live_loading" = "正在准备实时转录…";
@@ -1862,6 +1863,8 @@
 "detail.summary.empty.hint" = "选择模板，Kurn 会根据转录内容撰写摘要。";
 "detail.summary.delete_confirm.title_named" = "删除摘要“%1$@”？";
 "transcript.seek_to" = "跳转到 %@";
+"transcript.reading_mode" = "阅读模式";
+"transcript.reading_mode.note" = "将各行合并为段落，并省去犹豫语和重复的词语。转录文本本身不会改变。";
 "detail.participants" = "参与者";
 "detail.transcript.leave_hint" = "你可以离开此页面。完成后 Kurn 会通知你。";
 "detail.transcript.failed.hint" = "音频已保存；请重试或更换转写引擎。";
@@ -2024,6 +2027,9 @@
 "recorder.status.paused_with_mic" = "已暂停 · %@";
 "recorder.mini.recording_elapsed" = "录制中 · %@";
 "recorder.mini.paused_elapsed" = "已暂停 · %@";
+"recorder.mini.interrupted_elapsed" = "已中断 · %@";
+"recorder.status.interrupted" = "已中断";
+"recorder.status.saving" = "正在保存…";
 "recorder.live_caption" = "实时";
 "recorder.live_caption_cloud" = "实时 · 音频发送到 %@";
 "recorder.permission.open_settings" = "打开设置";
@@ -2184,7 +2190,7 @@
 "glossary.edit" = "编辑术语";
 "glossary.delete" = "删除术语";
 "glossary.delete.confirm" = "删除此术语？";
-"glossary.empty" = "还没有术语。添加转录时常出错的人名、缩写和产品名。";
+"glossary.empty" = "还没有术语。添加转录时常出错的人名、缩写和产品名，可在此添加，也可在转录文本中长按某一行。";
 "glossary.footer" = "适用于新的转录，任何引擎均可。要更新以前的会议，请重新转录。列表保存在此设备上；如果 AI 校正使用云端提供方，术语会发送给该提供方。";
 "glossary.term" = "正确写法";
 "glossary.variants" = "误转录为";
@@ -2192,3 +2198,9 @@
 "glossary.variants_footer" = "每种写法只会作为完整的词被替换。请避免常用词，否则它们也会被替换。如果不填写任何写法，该术语仅供 AI 校正参考。";
 "glossary.conflict.duplicate" = "“%@”已在术语表中。";
 "glossary.conflict.form" = "“%1$@”已属于“%2$@”。";
+"glossary.shortcut.action" = "添加到术语表";
+"glossary.shortcut.words" = "点按错误的字词";
+"glossary.shortcut.suggestions" = "相近的名称";
+"glossary.shortcut.forms_footer" = "在每次新转录中作为完整词语替换。请避免常用词，否则它们也会被替换。";
+"glossary.shortcut.apply" = "同时更正此会议";
+"glossary.shortcut.apply_footer" = "更正此会议的所有录音。摘要和知识会保留旧写法，直到你更新它们。";

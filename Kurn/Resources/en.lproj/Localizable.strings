@@ -224,6 +224,7 @@
 "recorder.capture_stalled" = "Recording paused because audio stopped reaching the file. Tap Resume to retry, or Stop to keep the partial recording.";
 "recorder.storage_unknown" = "Available storage could not be checked. Recording will continue; monitor device storage.";
 "recorder.storage_low" = "Estimated recording time remaining: %@. Free space or stop to keep the recording.";
+"recorder.interrupted" = "A call or another app took the microphone. If recording does not continue on its own, tap Resume.";
 "recorder.partial_saved" = "A partial recording was saved after an audio capture failure. Check available storage before recording again.";
 "recorder.partial_saved.recoverable" = "The recording could not be finalized. In Audio, try to recover it.";
 "recorder.recovery_failed" = "The recording is still unavailable. Its audio was preserved so you can try recovery again.";
@@ -256,7 +257,7 @@
 "photo.delete.confirm" = "Delete this photo?";
 "photo.delete.message" = "Its recognized text and any summary references to it are removed too.";
 "recorder.permission.title" = "Kurn needs the microphone";
-"recorder.permission.message" = "Allow microphone access in Settings, then return and tap Try again.";
+"recorder.permission.message" = "Allow microphone access in Settings. Recording starts when you come back.";
 "recorder.live_listening" = "Listening…";
 "recorder.live_latest" = "Go to the latest text";
 "recorder.live_loading" = "Preparing live transcription…";
@@ -1862,6 +1863,8 @@
 "detail.summary.empty.hint" = "Choose a template and Kurn writes the summary from the transcript.";
 "detail.summary.delete_confirm.title_named" = "Delete the summary \"%1$@\"?";
 "transcript.seek_to" = "Seek to %@";
+"transcript.reading_mode" = "Reading mode";
+"transcript.reading_mode.note" = "Lines are joined into paragraphs, without hesitations and repeated words. The transcript itself does not change.";
 "detail.participants" = "Participants";
 "detail.transcript.leave_hint" = "You can leave this screen. Kurn lets you know when it is done.";
 "detail.transcript.failed.hint" = "The audio is saved; try again or change the transcription engine.";
@@ -2024,6 +2027,9 @@
 "recorder.status.paused_with_mic" = "Paused · %@";
 "recorder.mini.recording_elapsed" = "Recording · %@";
 "recorder.mini.paused_elapsed" = "Paused · %@";
+"recorder.mini.interrupted_elapsed" = "Interrupted · %@";
+"recorder.status.interrupted" = "Interrupted";
+"recorder.status.saving" = "Saving…";
 "recorder.live_caption" = "Live";
 "recorder.live_caption_cloud" = "Live · audio sent to %@";
 "recorder.permission.open_settings" = "Open Settings";
@@ -2184,7 +2190,7 @@
 "glossary.edit" = "Edit Term";
 "glossary.delete" = "Delete Term";
 "glossary.delete.confirm" = "Delete this term?";
-"glossary.empty" = "No terms yet. Add the names, acronyms and products that transcriptions get wrong.";
+"glossary.empty" = "No terms yet. Add the names, acronyms and products that transcriptions get wrong, here or by touching and holding a line of a transcript.";
 "glossary.footer" = "Applies to new transcriptions, with any engine. To update an older meeting, transcribe it again. The list stays on this device; if AI Correction uses a cloud provider, the terms are sent to it.";
 "glossary.term" = "Correct spelling";
 "glossary.variants" = "Misheard as";
@@ -2192,3 +2198,9 @@
 "glossary.variants_footer" = "Each form is replaced only as a whole word. Avoid everyday words: they would be replaced too. Without any form, the term only guides AI Correction.";
 "glossary.conflict.duplicate" = "“%@” is already in the glossary.";
 "glossary.conflict.form" = "“%1$@” already belongs to “%2$@”.";
+"glossary.shortcut.action" = "Add to Glossary";
+"glossary.shortcut.words" = "Tap the wrong words";
+"glossary.shortcut.suggestions" = "Similar names";
+"glossary.shortcut.forms_footer" = "Replaced as a whole word in every new transcription. Avoid everyday words: they would be replaced too.";
+"glossary.shortcut.apply" = "Also correct this meeting";
+"glossary.shortcut.apply_footer" = "Corrects every recording of this meeting. Its summaries and Knowledge keep the old spelling until you update them.";

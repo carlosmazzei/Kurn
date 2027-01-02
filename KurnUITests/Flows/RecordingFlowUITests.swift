@@ -87,6 +87,74 @@ final class RecordingFlowUITests: XCTestCase {
         XCTAssertTrue(stop.waitForNonExistence(timeout: 10))
     }
 
+    func testAllowingTheMicrophoneInSettingsStartsTheRecordingOnReturn() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "UI-Testing-Screenshots", "UI-Testing-EmptyLibrary", "UI-Testing-MicrophoneDenied",
+            "UI-Testing-DisableAnimations", "UI-Testing-ResetDefaults",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        app.launch()
+
+        let firstRecording = app.buttons["Record your first meeting"]
+        XCTAssertTrue(firstRecording.waitForExistence(timeout: 10))
+        firstRecording.tap()
+        let retry = app.buttons["recorder.permission.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Open Settings"].isHittable)
+
+        XCUIDevice.shared.press(.home)
+        XCTAssertTrue(app.wait(for: .runningBackgroundSuspended, timeout: 10)
+            || app.state == .runningBackground)
+        app.activate()
+        allowMicrophoneIfPrompted()
+
+        let minimize = app.buttons["recorder.minimize"]
+        XCTAssertTrue(minimize.wait(for: \.isEnabled, toEqual: true, timeout: 15))
+        XCTAssertFalse(retry.exists)
+        XCTAssertTrue(app.staticTexts["recorder.status"].label.hasPrefix("Recording"))
+        app.buttons["recorder.stop"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["detail.recording_saved"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons.matching(identifier: "Play recording").count, 1)
+    }
+
+    func testRecorderKeepsItsControlsInReachAtAX5() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "UI-Testing-Screenshots", "UI-Testing-LongLibrary", "UI-Testing-AX5",
+            "UI-Testing-DisableAnimations", "UI-Testing-ResetDefaults",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+            "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+        ]
+        app.launch()
+        let record = app.buttons["meetings.record"]
+        XCTAssertTrue(record.waitForExistence(timeout: 10))
+        record.tap()
+        allowMicrophoneIfPrompted()
+        XCTAssertTrue(app.buttons["recorder.minimize"].wait(for: \.isEnabled, toEqual: true, timeout: 15))
+
+        let stop = app.buttons["recorder.stop"]
+        let window = app.windows.firstMatch.frame
+        for control in [stop, app.buttons["Pause"], app.buttons["Choose Microphone"]] {
+            XCTAssertTrue(control.isHittable, control.label)
+            XCTAssertTrue(window.contains(control.frame), "\(control.label) \(control.frame)")
+        }
+        let status = app.staticTexts["recorder.status"]
+        XCTAssertTrue(status.exists)
+        XCTAssertLessThanOrEqual(status.frame.maxX, window.maxX)
+
+        let title = app.textFields["recorder.title"]
+        XCTAssertTrue(title.isHittable)
+        title.tap()
+        title.typeText("Kickoff\n")
+        XCTAssertEqual(title.value as? String, "Kickoff")
+        XCTAssertTrue(stop.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        stop.tap()
+        XCTAssertTrue(stop.waitForNonExistence(timeout: 10))
+    }
+
     private func allowMicrophoneIfPrompted() {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allow = springboard.alerts.buttons.matching(

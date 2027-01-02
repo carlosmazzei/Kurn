@@ -197,7 +197,7 @@ private struct GlossaryTermEditor: View {
     }
 }
 
-private extension GlossaryConflict {
+extension GlossaryConflict {
     var explanation: String {
         switch self {
         case .duplicateTerm(let term):

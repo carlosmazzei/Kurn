@@ -224,6 +224,7 @@
 "recorder.capture_stalled" = "Die Aufnahme wurde pausiert, weil keine Audiodaten mehr in der Datei ankamen. Tippen Sie auf Fortsetzen, um es erneut zu versuchen, oder auf Stopp, um die Teilaufnahme zu behalten.";
 "recorder.storage_unknown" = "Der verfügbare Speicher konnte nicht geprüft werden. Die Aufnahme wird fortgesetzt; überwachen Sie den Gerätespeicher.";
 "recorder.storage_low" = "Geschätzte verbleibende Aufnahmezeit: %@. Geben Sie Speicher frei oder stoppen Sie, um die Aufnahme zu behalten.";
+"recorder.interrupted" = "Ein Anruf oder eine andere App hat das Mikrofon übernommen. Wenn die Aufnahme nicht von selbst weiterläuft, tippe auf Fortsetzen.";
 "recorder.partial_saved" = "Nach einem Fehler bei der Audioaufnahme wurde eine Teilaufnahme gespeichert. Prüfen Sie den freien Speicher, bevor Sie erneut aufnehmen.";
 "recorder.partial_saved.recoverable" = "Die Aufnahme konnte nicht abgeschlossen werden. Versuche, sie unter Audio wiederherzustellen.";
 "recorder.recovery_failed" = "Die Aufnahme ist weiterhin nicht verfügbar. Das Audio wurde für einen erneuten Wiederherstellungsversuch erhalten.";
@@ -256,7 +257,7 @@
 "photo.delete.confirm" = "Dieses Foto löschen?";
 "photo.delete.message" = "Der erkannte Text und alle Verweise darauf in der Zusammenfassung werden ebenfalls entfernt.";
 "recorder.permission.title" = "Kurn benötigt das Mikrofon";
-"recorder.permission.message" = "Erlaube den Mikrofonzugriff in den Einstellungen. Kehre zurück und tippe auf Erneut versuchen.";
+"recorder.permission.message" = "Erlaube den Mikrofonzugriff in den Einstellungen. Die Aufnahme beginnt, wenn du zurückkehrst.";
 "recorder.live_listening" = "Hört zu…";
 "recorder.live_latest" = "Zum neuesten Text";
 "recorder.live_loading" = "Live-Transkription wird vorbereitet…";
@@ -1862,6 +1863,8 @@
 "detail.summary.empty.hint" = "Wähle eine Vorlage und Kurn schreibt die Zusammenfassung aus dem Transkript.";
 "detail.summary.delete_confirm.title_named" = "Zusammenfassung „%1$@“ löschen?";
 "transcript.seek_to" = "Zu %@ springen";
+"transcript.reading_mode" = "Lesemodus";
+"transcript.reading_mode.note" = "Zeilen werden zu Absätzen, ohne Zögern und Wortwiederholungen. Das Transkript selbst bleibt unverändert.";
 "detail.participants" = "Teilnehmer";
 "detail.transcript.leave_hint" = "Du kannst diesen Bildschirm verlassen. Kurn meldet sich, wenn es fertig ist.";
 "detail.transcript.failed.hint" = "Das Audio ist gespeichert; versuche es erneut oder wechsle die Transkriptions-Engine.";
@@ -2024,6 +2027,9 @@
 "recorder.status.paused_with_mic" = "Pausiert · %@";
 "recorder.mini.recording_elapsed" = "Aufnahme · %@";
 "recorder.mini.paused_elapsed" = "Pausiert · %@";
+"recorder.mini.interrupted_elapsed" = "Unterbrochen · %@";
+"recorder.status.interrupted" = "Unterbrochen";
+"recorder.status.saving" = "Wird gesichert…";
 "recorder.live_caption" = "Live";
 "recorder.live_caption_cloud" = "Live · Audio geht an %@";
 "recorder.permission.open_settings" = "Einstellungen öffnen";
@@ -2184,7 +2190,7 @@
 "glossary.edit" = "Begriff bearbeiten";
 "glossary.delete" = "Begriff löschen";
 "glossary.delete.confirm" = "Diesen Begriff löschen?";
-"glossary.empty" = "Noch keine Begriffe. Füge Namen, Abkürzungen und Produkte hinzu, die falsch transkribiert werden.";
+"glossary.empty" = "Noch keine Begriffe. Füge Namen, Abkürzungen und Produkte hinzu, die falsch transkribiert werden, hier oder indem du eine Zeile im Transkript gedrückt hältst.";
 "glossary.footer" = "Gilt für neue Transkriptionen mit jeder Engine. Um ein älteres Meeting zu aktualisieren, transkribiere es erneut. Die Liste bleibt auf diesem Gerät; nutzt die KI-Korrektur einen Cloud-Anbieter, werden die Begriffe an ihn gesendet.";
 "glossary.term" = "Richtige Schreibweise";
 "glossary.variants" = "Falsch transkribiert als";
@@ -2192,3 +2198,9 @@
 "glossary.variants_footer" = "Jede Form wird nur als ganzes Wort ersetzt. Vermeide Alltagswörter: Auch sie würden ersetzt. Ohne Form dient der Begriff nur der KI-Korrektur als Hinweis.";
 "glossary.conflict.duplicate" = "„%@“ ist bereits im Glossar.";
 "glossary.conflict.form" = "„%1$@“ gehört bereits zu „%2$@“.";
+"glossary.shortcut.action" = "Zum Glossar hinzufügen";
+"glossary.shortcut.words" = "Tippe auf die falschen Wörter";
+"glossary.shortcut.suggestions" = "Ähnliche Namen";
+"glossary.shortcut.forms_footer" = "Wird in jeder neuen Transkription als ganzes Wort ersetzt. Vermeide Alltagswörter: Sie würden ebenfalls ersetzt.";
+"glossary.shortcut.apply" = "Auch dieses Meeting korrigieren";
+"glossary.shortcut.apply_footer" = "Korrigiert alle Aufnahmen dieses Meetings. Zusammenfassungen und Wissen behalten die alte Schreibweise, bis du sie aktualisierst.";

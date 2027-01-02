@@ -224,6 +224,7 @@
 "recorder.capture_stalled" = "L’enregistrement a été mis en pause car l’audio n’arrivait plus dans le fichier. Touchez Reprendre pour réessayer ou Arrêter pour conserver l’enregistrement partiel.";
 "recorder.storage_unknown" = "Impossible de vérifier l’espace disponible. L’enregistrement continuera ; surveillez le stockage de l’appareil.";
 "recorder.storage_low" = "Durée d’enregistrement restante estimée : %@. Libérez de l’espace ou arrêtez pour conserver l’enregistrement.";
+"recorder.interrupted" = "Un appel ou une autre app a pris le micro. Si l’enregistrement ne reprend pas tout seul, touchez Reprendre.";
 "recorder.partial_saved" = "Un enregistrement partiel a été sauvegardé après un échec de capture audio. Vérifiez l’espace disponible avant de recommencer.";
 "recorder.partial_saved.recoverable" = "L’enregistrement n’a pas pu être finalisé. Essayez de le récupérer dans Audio.";
 "recorder.recovery_failed" = "L’enregistrement est toujours indisponible. L’audio a été conservé afin de réessayer la récupération.";
@@ -256,7 +257,7 @@
 "photo.delete.confirm" = "Supprimer cette photo ?";
 "photo.delete.message" = "Son texte reconnu et toute référence dans le résumé seront également supprimés.";
 "recorder.permission.title" = "Kurn a besoin du micro";
-"recorder.permission.message" = "Autorisez l’accès au micro dans Réglages, puis revenez et touchez Réessayer.";
+"recorder.permission.message" = "Autorisez l’accès au micro dans Réglages. L’enregistrement démarre à votre retour.";
 "recorder.live_listening" = "Écoute…";
 "recorder.live_latest" = "Aller au texte le plus récent";
 "recorder.live_loading" = "Préparation de la transcription en direct…";
@@ -1862,6 +1863,8 @@
 "detail.summary.empty.hint" = "Choisissez un modèle et Kurn rédige le résumé à partir de la transcription.";
 "detail.summary.delete_confirm.title_named" = "Supprimer le résumé « %1$@ » ?";
 "transcript.seek_to" = "Aller à %@";
+"transcript.reading_mode" = "Mode lecture";
+"transcript.reading_mode.note" = "Les lignes deviennent des paragraphes, sans hésitations ni mots répétés. La transcription elle-même ne change pas.";
 "detail.participants" = "Participants";
 "detail.transcript.leave_hint" = "Vous pouvez quitter cet écran. Kurn vous prévient quand c'est terminé.";
 "detail.transcript.failed.hint" = "L'audio est conservé ; réessayez ou changez de moteur de transcription.";
@@ -2024,6 +2027,9 @@
 "recorder.status.paused_with_mic" = "En pause · %@";
 "recorder.mini.recording_elapsed" = "Enregistrement · %@";
 "recorder.mini.paused_elapsed" = "En pause · %@";
+"recorder.mini.interrupted_elapsed" = "Interrompu · %@";
+"recorder.status.interrupted" = "Interrompu";
+"recorder.status.saving" = "Enregistrement en cours de sauvegarde…";
 "recorder.live_caption" = "En direct";
 "recorder.live_caption_cloud" = "En direct · audio envoyé à %@";
 "recorder.permission.open_settings" = "Ouvrir Réglages";
@@ -2184,7 +2190,7 @@
 "glossary.edit" = "Modifier le terme";
 "glossary.delete" = "Supprimer le terme";
 "glossary.delete.confirm" = "Supprimer ce terme ?";
-"glossary.empty" = "Aucun terme pour l'instant. Ajoutez les noms, sigles et produits que la transcription écrit mal.";
+"glossary.empty" = "Aucun terme pour l'instant. Ajoutez les noms, sigles et produits que la transcription écrit mal, ici ou en maintenant le doigt sur une ligne de la transcription.";
 "glossary.footer" = "S'applique aux nouvelles transcriptions, avec tous les moteurs. Pour mettre à jour une ancienne réunion, transcrivez-la à nouveau. La liste reste sur cet appareil ; si la Correction par IA utilise un fournisseur cloud, les termes lui sont envoyés.";
 "glossary.term" = "Orthographe correcte";
 "glossary.variants" = "Mal transcrit en";
@@ -2192,3 +2198,9 @@
 "glossary.variants_footer" = "Chaque forme n'est remplacée qu'en tant que mot entier. Évitez les mots courants : ils seraient aussi remplacés. Sans aucune forme, le terme ne fait que guider la Correction par IA.";
 "glossary.conflict.duplicate" = "« %@ » est déjà dans le glossaire.";
 "glossary.conflict.form" = "« %1$@ » appartient déjà à « %2$@ ».";
+"glossary.shortcut.action" = "Ajouter au glossaire";
+"glossary.shortcut.words" = "Touchez les mots erronés";
+"glossary.shortcut.suggestions" = "Noms proches";
+"glossary.shortcut.forms_footer" = "Remplacé comme mot entier dans chaque nouvelle transcription. Évitez les mots courants : ils seraient remplacés aussi.";
+"glossary.shortcut.apply" = "Corriger aussi cette réunion";
+"glossary.shortcut.apply_footer" = "Corrige tous les enregistrements de cette réunion. Ses résumés et les Connaissances gardent l'ancienne orthographe jusqu'à leur mise à jour.";

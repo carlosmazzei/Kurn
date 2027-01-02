@@ -107,6 +107,12 @@ final class AppSettings {
         didSet { defaults.set(exportFormat.rawValue, forKey: Keys.exportFormat) }
     }
 
+    /// Whether the Transcript tab shows paragraphs without hesitations
+    /// (`TranscriptReading`) in place of the lines as they were transcribed.
+    var transcriptReadingMode: Bool {
+        didSet { defaults.set(transcriptReadingMode, forKey: Keys.transcriptReadingMode) }
+    }
+
     /// Whether auto-tagging is enabled. When on, the app can suggest tags after
     /// a transcription finishes and the user can apply them with one tap.
     var autoTaggingEnabled: Bool {
@@ -338,6 +344,7 @@ final class AppSettings {
         capture = CaptureSettings(defaults: defaults)
         meetingsSortOrder = defaults.enumValue(forKey: Keys.meetingsSortOrder, default: .dateNewest)
         exportFormat = defaults.enumValue(forKey: Keys.exportFormat, default: .standard)
+        transcriptReadingMode = defaults.bool(forKey: Keys.transcriptReadingMode, default: false)
         autoTaggingEnabled = defaults.bool(forKey: Keys.autoTaggingEnabled, default: false)
         semanticSearchEnabled = defaults.bool(forKey: Keys.semanticSearchEnabled, default: true)
         // The per-meeting article was removed; forget its preferences.

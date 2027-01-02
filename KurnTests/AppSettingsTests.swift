@@ -38,7 +38,7 @@ struct AppSettingsTests {
         "settings.cloudTranscriptionConsentKeys",
         "settings.cloudConsents.v1",
         "settings.logLevel", "settings.meetingsSortOrder", "settings.hideLiveActivityMeetingTitle",
-        "settings.exportFormat",
+        "settings.exportFormat", "settings.transcriptReadingMode",
         AppSettingsKeys.diagnosticReportsConsented, "settings.usageStats"
     ]
 
@@ -153,6 +153,14 @@ struct AppSettingsTests {
             #expect(settings.exportFormat == .standard)
             settings.exportFormat = .pdf
             #expect(AppSettings().exportFormat == .pdf)
+        }
+    }
+
+    @Test func readingModeStartsOffAndIsRemembered() {
+        withScopedDefaults { settings in
+            #expect(!settings.transcriptReadingMode)
+            settings.transcriptReadingMode = true
+            #expect(AppSettings().transcriptReadingMode)
         }
     }
 

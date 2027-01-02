@@ -56,19 +56,6 @@ actor FluidAudioMultilingualStreamingManager: StreamingAsrManager {
         }
     }
 
-    func loadModels(progressHandler: ProgressHandler?) async throws {
-        let directory = try await StreamingNemotronMultilingualAsrManager.downloadVariant(
-            languageCode: "auto",
-            chunkMs: chunkMs,
-            progressHandler: progressHandler
-        )
-        try await manager.loadModels(from: directory)
-        await manager.setLanguage(language.localeIdentifier)
-        await manager.setPartialCallback { [weak self] text in
-            Task { await self?.handlePartial(text) }
-        }
-    }
-
     func appendAudio(_ buffer: AVAudioPCMBuffer) throws {
         try StreamingAsrUtils.appendAudio(buffer, using: audioConverter, to: &pendingSamples)
     }

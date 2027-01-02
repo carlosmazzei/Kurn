@@ -33,8 +33,11 @@ public struct GlossaryTerm: Codable, Identifiable, Hashable, Sendable {
 
     /// The misheard forms as one editable line, and back.
     public init(id: UUID = UUID(), term: String, variantsText: String) {
-        self.init(id: id, term: term, variants: variantsText.split { ",，、;；\n".contains($0) }.map(String.init))
+        self.init(id: id, term: term, variants: variantsText.split { Self.separators.contains($0) }.map(String.init))
     }
+
+    /// What separates two forms in the editable line.
+    static let separators: Set<Character> = [",", "，", "、", ";", "；", "\n"]
 
     public var variantsText: String { variants.joined(separator: ", ") }
     public var isValid: Bool { term.contains(where: GlossaryText.isWord) }
@@ -76,6 +79,14 @@ public struct TranscriptGlossary: Equatable, Sendable {
             }
         }
         return nil
+    }
+
+    /// The entry that makes `forms` read as `spelling`: the one already listed
+    /// with the forms added to it, or a new one.
+    public func entry(correcting forms: String, to spelling: String) -> GlossaryTerm {
+        let new = GlossaryTerm(term: spelling, variantsText: forms)
+        guard let existing = terms.first(where: { GlossaryText.key($0.term) == GlossaryText.key(new.term) }) else { return new }
+        return GlossaryTerm(id: existing.id, term: existing.term, variants: existing.variants + new.variants)
     }
 
     /// The segments with every registered misheard form replaced. Only `.text`
@@ -166,7 +177,7 @@ private struct GlossaryMatcher {
     }
 }
 
-private enum GlossaryText {
+enum GlossaryText {
     static func key(_ text: String) -> String {
         text.map(fold).joined()
     }
@@ -189,7 +200,7 @@ private enum GlossaryText {
         return !(isWord(before) && isWord(after)) || isUnspaced(before) || isUnspaced(after)
     }
 
-    private static func isUnspaced(_ character: Character) -> Bool {
+    static func isUnspaced(_ character: Character) -> Bool {
         guard let scalar = character.unicodeScalars.first else { return false }
         switch scalar.value {
         case 0x0E00...0x0EFF, 0x1000...0x109F, 0x1780...0x17FF, // Thai, Lao, Burmese, Khmer

@@ -15,6 +15,7 @@ enum MeetingDetailSheet: Identifiable {
     case compareSummaries
     /// Also opened from a failure the large-transfer policy caused, so its switches are one tap from the error.
     case transcriptionSettings
+    case glossary(TranscriptSegment)
 
     var id: String {
         switch self {
@@ -28,6 +29,7 @@ enum MeetingDetailSheet: Identifiable {
         case .translate(let summary): "translate.\(summary.id)"
         case .compareSummaries: "compareSummaries"
         case .transcriptionSettings: "transcriptionSettings"
+        case .glossary(let segment): "glossary.\(segment.id)"
         }
     }
 }
@@ -65,6 +67,10 @@ extension MeetingDetailView {
                 currentID: selectedSummary?.id,
                 meeting: meeting
             )
+        case .glossary(let segment):
+            NavigationStack {
+                GlossaryShortcutView(text: segment.text) { _ = try transcription?.applyGlossary($0, to: meeting) }
+            }
         case .transcriptionSettings:
             NavigationStack {
                 TranscriptionSettingsView()

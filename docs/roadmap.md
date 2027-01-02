@@ -7,7 +7,7 @@ measurement histories in `docs/pipeline-evaluation.md` and
 `docs/knowledge-evaluation.md` — and is deliberately not repeated here. When an
 item below ships, move what is worth keeping into those files and delete the
 item; do not open a separate plan document for a new track, add a section here
-instead. Last reconciled against the code on 2026-12-31 (`6965b641`).
+instead. Last reconciled against the code on 2027-01-02.
 
 The verdicts matter less than the reasoning attached to them. A "no" with a
 recorded reason stops the same idea from being re-litigated every few months; a
@@ -34,32 +34,18 @@ why `correctionEnabled` defaults off), and a feature that
 merely moves data off-device still needs consent even when no LLM is involved
 (why `templatesSyncEnabled` defaults off).
 
-## Engineering quality (Q-track) — security, robustness and simplicity
+## Engineering quality (Q-track) — what is left
 
-From the review of 2026-12-31 (code, CI runs and release history; no device or visual review). The base is sound, so the
-track is about keeping promises already made and removing what is no longer needed, not about new mechanisms. One pull
-request per item, waves in order.
+From the review of 2026-12-31. The code work is done; what is left waits for people, devices or an upgrade.
 
-**Wave 1 · Security and privacy**
-
-| Item | What is left |
-| --- | --- |
-| **Q8 · Optional FluidAudio models** | Pyannote and every recording transcription model are checked against pinned digests. Nemotron 3 diarization, the automatic live preview and Silero are still checked by size only: add each to `Tools/pin_fluidaudio_models.py`, splitting its download from its load |
-
-**Wave 2 · Remove and simplify**
-
-| Item | What is left |
-| --- | --- |
-| **Q11 · Schemas V5–V7** | No tag shipped with them as the current schema (v1.11.0 is V4, v2.0.0 is V8): about 2,000 frozen lines. **On hold (2027-01-01): devices still run 1.11.0**, and their upgrade goes through these stages. Once the last one is updated, and no test device holds a version in between, replace their stages with one V4 → V8 stage tested against a V4 store on disk |
-| **Q13 · Comments** | 92 references to past work items ("H7 PR 14") say when, not why. Drop them when a file is touched |
-
-**Wave 3 · Experience**
-
-| Item | What is left |
-| --- | --- |
-| **Q16 · Settings hub** | The hub went from 14 rows to 11 by reading the code, not from use. In the Q18 sessions, check that people find tags (under Search & Tags) and audio recovery (under Support) |
-| **Q17 · Navigation** | Knowledge, Ask and Documents are now all sheets with Done, decided without participants. Watch the way back in the Q18 sessions, and read a long document on an iPad: the sheet is narrower than the pushed screen was |
-| **Q18 · Focus** | No new Knowledge capability until 5–8 people have done record → transcribe → summarize → ask (PR 1 below). Fixes and measurements continue |
+| Item | What is left | Waits for |
+| --- | --- | --- |
+| **Q11 · Schemas V5–V7** | No tag shipped with them as the current schema (v1.11.0 is V4, v2.0.0 is V8): about 2,000 frozen lines. Devices still run 1.11.0, and their upgrade goes through these stages. Once the last one is updated, and no test device holds a version in between, replace their stages with one V4 → V8 stage tested against a V4 store on disk | The owner says the last device is updated |
+| **Q13 · Comments** | About 90 references to past work items ("H7 PR 14") say when, not why. Drop them when a file is touched | Opportunistic |
+| **Q16 · Settings hub** | The hub went from 14 rows to 11 by reading the code, not from use. Check that people find tags (under Search & Tags) and audio recovery (under Support) | The Q18 sessions |
+| **Q17 · Navigation** | Knowledge, Ask and Documents are all sheets with Done, decided without participants. Watch the way back, and read a long document on an iPad: the sheet is narrower than the pushed screen was | The Q18 sessions, an iPad |
+| **Q18 · Focus** | No new Knowledge capability until 5–8 people have done record → transcribe → summarize → ask ("Sessions with people" below). Fixes and measurements continue | The owner runs the sessions |
+| **Device checks** | Reinstalling the app forgets the saved API keys, and updating keeps them. The live preview models (Nemotron Unified and the two automatic ones) download and pass their digest check once: the evaluation workflow does not fetch them | A device |
 
 ## Native harness — remaining work
 
@@ -117,8 +103,7 @@ processing or migrates data stops for review first.
 | **Optional, unless the owner reinstates them** | K0.4 variant B (a plain Markdown wiki baseline), the K5.4 variants C–F, and K7.0's on-device run: superseded by the 2026-12-13 knowledge-vs-sources runs | — |
 | **G6 · Later** | Incremental entity summaries (previous narrative plus new claims) for the library, only if every paragraph still cites; meeting series as Graphiti "sagas" (a recurring meeting with a watermarked incremental summary), with F4 | decided after F4 |
 
-**Open questions (none blocks work).** Retention of corrected transcript revisions and its storage cost; whether Documents
-keeps its own root destination; which remote provider, if any, a corporate policy authorizes (corporate-policy editing
+**Open questions (none blocks work).** Retention of corrected transcript revisions and its storage cost; which remote provider, if any, a corporate policy authorizes (corporate-policy editing
 stays gated); whether a `@ModelActor` writer on the shared container contends with the main context under a long
 backfill; the maximum store growth acceptable on device.
 
@@ -157,7 +142,7 @@ stop-for-review gate.
 
 ### Move the Foundation-only Knowledge presentation types into `KurnKnowledge`
 
-The pure logic of `Kurn/Application/Knowledge` (about 28 of its 71 files: graph geometry, timeline, compare and community
+The pure logic of `Kurn/Application/Knowledge` (about 28 of its 75 files: graph geometry, timeline, compare and community
 presentation, the browser read types) names only Foundation and a few app types. Once those app types are inverted or moved
 down, these files can join `Packages/KurnKnowledge`, so they compile and test on Linux and count in the package's coverage.
 The first extraction (the engine's logic, now `Packages/KurnKnowledge`) is done.
@@ -169,27 +154,23 @@ The first extraction (the engine's logic, now `Packages/KurnKnowledge`) is done.
 Ordered by payoff, not by effort. None of them creates tension with the five
 invariants.
 
-#### F2 · Meeting glossary: decoding hints and shortcuts
+#### F2 · Meeting glossary: decoding hints
 
 |                |                                                                                  |
 | -------------- | -------------------------------------------------------------------------------- |
-| **Couples to** | `WhisperCppTranscriber` · `OpenAIProvider` · Apple Speech · the transcript view |
+| **Couples to** | `WhisperCppTranscriber` · `OpenAIProvider` · Apple Speech |
 | **Invariant**  | I3, because the effect is measurable                                             |
 | **Effort**     | Medium                                                                           |
 
-The list and the replacement after transcription exist (`CLAUDE.md`, "Glossary"). They
-fix only the misheard forms someone registered. Use them for a few weeks first, then
-pick by what hurts:
+The list, the replacement after transcription and the shortcut from a transcript line
+exist (`CLAUDE.md`, "Glossary"). They fix only the misheard forms someone registered, so
+hints are worth adding if, after a few weeks of use, one name still comes out in many ways.
 
-- **Decoding hints, when one name comes out in many ways.** whisper.cpp accepts
-  `initial_prompt` in `whisper_full_params`, cloud Whisper accepts `prompt`, Apple
-  Speech exposes contextual strings, and Parakeet has no equivalent, which the screen
-  must say. Run the public-dataset matrix before and after and compare WER: a hint can
-  also make Whisper write terms nobody said. The terms would then reach the
-  transcription provider, so the screen's disclosure changes too.
-- **Shortcuts, when registering is the chore.** "Add to Glossary" on a word of the
-  transcript, and the names typed for speakers offered as entries. `Speaker.voiceprintData`
-  matches voices across meetings, so a name learned once can serve later ones.
+whisper.cpp accepts `initial_prompt` in `whisper_full_params`, cloud Whisper accepts
+`prompt`, Apple Speech exposes contextual strings, and Parakeet has no equivalent, which
+the screen must say. Run the public-dataset matrix before and after and compare WER: a
+hint can also make Whisper write terms nobody said. The terms would then reach the
+transcription provider, so the screen's disclosure changes too.
 
 #### F4 · Calendar context at record time
 
@@ -210,6 +191,10 @@ attendee list gives the app a *candidate set* of names for the voices in the
 room, independent of whether a name was ever typed before — the half of
 speaker identity the voiceprint work could not deliver on its own. It wants F2
 in place to pay off fully, since attendee names are also glossary entries.
+
+Its limit: EventKit reads only the calendars of the iPhone's Calendar app. Meetings kept in an
+organization's managed app (Outlook or Teams under Microsoft 365) are often not there, so it helps
+people whose calendar is, and the screen must stay useful with no event to offer.
 
 #### F5 · Action items to Reminders
 
@@ -247,15 +232,11 @@ delivers "works with no key at all" wherever Apple Intelligence is available.
 How often that is actually true across the install base is unmeasured (see
 "On-device LLM" under follow-ups) — that number decides whether F7 is worth it.
 
-#### F8 · Reading mode
+#### F8 · Reading mode in exports
 
-Filler-word removal and paragraph reflow for readability. This **cannot be a
-pipeline stage**: `TextNormalizer` is explicitly comparison-only, and the stored
-transcript keeps its punctuation and casing by design.
-
-So: a render-time transform over `Transcript.segments`, plus an option in
-`MeetingExport` (an `ExportDocument` transform, so every format gets it). Cheap,
-pure and testable — a natural KurnCore candidate.
+Reading mode exists in the Transcript tab (`CLAUDE.md`, "Reading mode"). What is left is
+an option in `MeetingExport`, off by default: the same `TranscriptReading` applied as an
+`ExportDocument` transform, so every format gets it.
 
 #### F9 · On-device translation of transcripts
 
@@ -343,14 +324,14 @@ separately. A simulator cannot run VoiceOver, so no phase below is "done" on aud
 
 | Phase | What is left |
 | --- | --- |
-| **U0b · Consistency and usability** | The findings came from reading the code, not from using the app. Still to do: a cognitive walkthrough of the common tasks scored against Nielsen's ten heuristics (maintainer and Claude independently, then reconciled), a one-week dogfood on a device, and the task baseline (taps and screens per common task, never measured; "sort by duration" went from 2 taps to 3). The app has no analytics by design, so TestFlight feedback is the only outside signal; treat every change as a hypothesis small enough to revert. To confirm on a device: two presentation models in one bottom bar (Knowledge, Ask and Documents are sheets, Library is a sheet or a sidebar); sheets with no `presentationDetents` or no Cancel/Done of their own (filter bar, tag editor and merge, folder form and picker, Knowledge meeting selection, chat source sheet; `TranscriptionSettingsView` and `MeetingChatView` get their `NavigationStack` from the host); every delete says what is lost and, where the data model allows, offers undo; every empty state offers the next action; one prominent action per screen. |
-| **Static policy** | New rules, each with a baseline that only shrinks: a duplicate `systemImage` literal for two catalog concepts (the glyph catalog beyond `AppRootDestination` is not one place yet), a bare `withAnimation` in `Views/` (5 today), a destructive role with no confirmation, a raw system status colour in `Views/` (none today), and a corner radius or spacing literal outside `Theme` once a screen is migrated |
-| **U1 · Structure** | **U1.6, the words pass:** short sentences and `AppError` descriptions that say how to fix the problem. **U1.8:** Remeasure Settings → Knowledge after #653. Test whether people find scope, extraction, export and reset before changing the grouping. Keep consent and reset consequences visible. Record taps for the common tasks |
-| **U2 · Contrast and display settings** | A screenshot matrix test for the six system states (Reduce Transparency, Increase Contrast, Differentiate Without Color, Button Shapes, Smart Invert, Reduce Motion) over the screens that scroll under a toolbar (list, transcript, chat), kept as `ui-review-previews`. Exit: the `.contrast` audit clean on every audited screen in both appearances (85 findings across all types on 2026-11-22; contrast on the Ask subtitle, summary at AX5 and the recorder remained) |
-| **U2b · Visual system** | **V3:** `Theme.Spacing` and `Theme.Radius` exist but most literals are still in place, and there is no `Theme.Motion`. **V4:** `kurnCard` and `knowledgeCard` are still two names for one card. **Step 5, sensory feedback:** record start and stop and the highlight are done; copy and a confirmed delete are not. **Step 6, screenshot review** of the empty list, list, recorder, mini bar, every detail mode, Ask, Knowledge and Settings at default and AX3, dark and light, scored with the U0b severity scale (the CI artifact `ui-review-previews` is the input; no severity-3 or -4 visual finding is the exit). **Step 7, brand:** icon, launch screen and the store screenshot palette predate the review, and the store screenshots (`fastlane/`, `scripts/screenshots`) show the pre-review UI and must be recaptured before the next release |
-| **U3 · Elastic layout to AX5** | The fixes landed (hit targets, scaled tab heights, Large Content Viewer on the recorder and mini bar, localized folder-icon labels), but the exit is not met: 14 `.font(.system(size:))`, 24 `lineLimit(1)` and 11 fixed `frame(height:)` remain in `Kurn/`, and the 2026-11-22 audit still listed `.dynamicType` and `.textClipped` findings. Re-measure at AX5, then fix what the audit names. Confirm on a device that no floating or bottom bar overlaps the last list row at AX5 (the baseline test had to tap the row's upper area) and check the 4 `.hitRegion` findings on the Audio tab's recording-row controls |
-| **U4 · VoiceOver, Voice Control, motion** | None of it is done beyond the recorder's "saved" announcement and "Meeting actions". **Structure:** the generated-note disclosure reads "Based on N claims" and should carry the paragraph's first words and say the text is generated; `accessibilityCustomContent` for list metadata; rotors for transcript speakers and timestamps and for summary sections (0 today). **Focus and announcements:** `AccessibilityNotification.Announcement` for transcription finished, summary ready, copy done and validation errors, throttled (2 sites today), and `@AccessibilityFocusState` to land focus on an error or the first new result (0 today). **Controls:** the scrubber and any custom slider as an adjustable action or representation. **Voice Control:** `accessibilityInputLabels` on the record button, the toolbar controls and the chat menu (2 sites today), no two visible buttons named "More". **Motion:** route the 5 bare `withAnimation` and the `.animation(` sites through `kurnAnimation`; a fade-only variant of the mini bar's morph and the sheet-to-bar handoff. **Charts and media:** the graph and the level meter need a descriptor only if the visual carries information the list does not (it does not today). Verify each pattern against Apple's published guidance before adopting it. Exit: every common task completes with VoiceOver and Screen Curtain on a device |
-| **U5 · Device certification** | `fastlane/accessibility.json` declares VoiceOver, Larger Text, Reduced Motion and Differentiate Without Color on iPhone, iPad and Watch, and Dark Interface, Sufficient Contrast, Voice Control, Captions and Audio Descriptions as not supported. Decide which labels U5 re-evaluates and for which families (a label stays declared only with evidence for that family; the Watch has no Voice Control), run the common-task list per family on physical devices (VoiceOver + Screen Curtain, Voice Control alone, AX5, Dark, Reduce Transparency, Increase Contrast, Reduce Motion; on the Watch the recorder remote with VoiceOver, the largest text and Differentiate Without Color), and record one matrix row per family × label. Move `AccessibilityBaselineUITests` into the required shards once its findings are fixed. Add `Tools/check_accessibility_evidence.py` to `static-policy`: every `true` in `accessibility.json` needs a matching family × label row in `docs/release-physical-checklist.md` with a passing result, a date and a link, recorded against the build being published (CI's `AccessibilityLabels.load` checks structure only). Publish the accessibility page with its EAA-relevant limits, and re-evaluate the labels at every release that changes navigation, authentication, playback or the design tokens |
+| **U0b · Consistency and usability** | A cognitive walkthrough of the common tasks scored against Nielsen's ten heuristics (maintainer and Claude independently, then reconciled), a one-week dogfood on a device, and the task baseline (taps and screens per common task; "sort by duration" went from 2 taps to 3). The app has no analytics by design, so TestFlight feedback is the only outside signal; treat every change as a hypothesis small enough to revert |
+| **Static policy** | The design tokens and components are enforced (`design-*` rules). Two rules are missing: a duplicate `systemImage` literal for two catalog concepts (the glyph catalog beyond `AppRootDestination` is not one place yet) and a destructive role with no confirmation |
+| **U1 · Structure** | **U1.6, the words pass:** short sentences and `AppError` descriptions that say how to fix the problem, in all seven languages. **U1.8:** test whether people find Knowledge's scope, extraction, export and reset before changing their grouping |
+| **U2 · Contrast and display settings** | A screenshot matrix for the system display settings over the screens that scroll under a toolbar, kept as `ui-review-previews`. The pass of 2026-12-25 covered the list, the transcript and Ask; the mini bar was not captured, Smart Invert does not show in captures and Reduce Motion needs a device. Exit: the `.contrast` audit clean on every audited screen in both appearances |
+| **U2b · Visual system** | Haptics for copy and for a confirmed delete. A screenshot review of every main screen at default and AX3, dark and light, with no severity-3 or -4 finding. The icon and launch screen predate the review, and the store screenshots must be recaptured after the Settings and navigation changes |
+| **U3 · Elastic layout to AX5** | The recorder takes every text size; its mini bar stops at AX2 by design. 10 `.font(.system(size:))`, 19 `lineLimit(1)` and 9 fixed `frame(height:)` remain in `Kurn/`. Re-measure at AX5, fix what the audit names, and check the 4 `.hitRegion` findings on the Audio tab's recording rows |
+| **U4 · VoiceOver, Voice Control, motion** | **Structure:** the generated-note disclosure reads "Based on N claims" and should carry the paragraph's first words and say the text is generated; `accessibilityCustomContent` for list metadata and rotors for transcript speakers, timestamps and summary sections (none today). **Announcements and focus:** operation results, exports and Knowledge are announced; summary ready, copy done, validation errors and a recording the system interrupts are not, and focus does not land on an error or a first new result. **Voice Control:** `accessibilityInputLabels` on the record button, the toolbar controls and the chat menu (2 sites today), no two visible buttons named "More". **Motion:** a fade-only variant of the mini bar's morph and the sheet-to-bar handoff. Verify each pattern against Apple's published guidance before adopting it. Exit: every common task completes with VoiceOver and Screen Curtain on a device |
+| **U5 · Device certification** | `fastlane/accessibility.json` declares VoiceOver, Larger Text, Reduced Motion and Differentiate Without Color on iPhone, iPad and Watch. Run the common-task list per family on physical devices and record one matrix row per family × label: a label stays declared only with evidence for that family. Move `AccessibilityBaselineUITests` into the required shards once its findings are fixed. Add `Tools/check_accessibility_evidence.py` to `static-policy`, so every `true` needs a dated passing row in `docs/release-physical-checklist.md`. Publish the accessibility page with its EAA-relevant limits, and re-evaluate the labels at every release that changes navigation, authentication, playback or the design tokens |
 
 **Other device checks:** the iPad `NavigationSplitView` has never been checked on a simulator or device (sidebar
 balance, collapse and expand in Split View and Slide Over, VoiceOver order sidebar → detail); whether the recorder's
@@ -373,196 +354,40 @@ privacy model must accept first. Do not promise it before that decision.
 
 ### UI review delivery sequence
 
-Use the [UI/UX review plan](design/ui-ux-review-plan.md) for the task scripts, feedback examples and observation
-sheet. The proposed PRs below order the U and [OF](#operation-feedback-and-diagnostics-of-track) work by user risk.
-For each flow, capture the starting build and reproduce the current path, including capabilities added since R10.
-Compare changes against that capture under the same conditions. Check shortcuts, saved preferences and recovery
-paths that returning users rely on, even when the HTML omits them.
-Record confirmed findings against the corresponding PR here. Navigation and layout changes remain hypotheses until
-the walkthrough identifies a problem.
+The changes of the December review are in the app, except remote recording. What is left is mostly evidence from people
+and devices. Task scripts and the observation sheet are in the [UI/UX review plan](design/ui-ux-review-plan.md). A change
+that alters navigation or layout stays a hypothesis until the sessions show the problem.
 
-**Knowledge after #653 (`8cdfbb13`).** The app now exposes facts and evidence in the meeting tab and the library reader.
-Use Summary in walkthroughs that ask for a meeting narrative. Include an upgrade walkthrough for someone who used
-the retired article. V9 removes stored articles and their jobs. Verify that summaries and Knowledge evidence remain
-available, and explain the removal in release notes if the update ships to users who had articles.
+**Code still to write**
 
-#### A · Measure the current experience
-
-**PR 1 · Baseline (U0b, U2, OF3), in progress.** See the [December simulator results](design/README.md#december-21-ui-review).
-Repeat the empty, seeded and long library checks on iPad and on a physical phone, including the last row with
-the recording mini bar active. Check a fresh installation with microphone permission denied and then granted.
-Record the build, device, locale, text size and initial state for each comparison. Run the existing flow tests,
-`LibraryAccessibilityUITests`, `AccessibilityAuditUITests` and `AccessibilityBaselineUITests`. Record incomplete audit runs separately. Add a
-scripted provider fixture for missing operation states and exercise the live Ask conversation separately on device.
-Use fictional meetings and record observations manually. Keep the first-run screen focused on one Record action.
-Onboarding tours, tooltips, gamification and in-app analytics stay out of scope.
-
-Run the tasks in the plan with 5–8 new and returning participants, including people who use assistive
-technology. Combine the findings with the U0b walkthrough and week of device use. Record unassisted completions,
-first action, taps, screens, backtracks, active time and processing time per task. Rate each issue from 1 (cosmetic)
-through 2 (recoverable friction), 3 (blocked with no obvious way forward) and 4 (loss, privacy risk or inaccessible
-critical task). Pick one measured detour to shorten and capture its regression case before changing the UI.
-
-#### B · Protect capture and recovery first (P0)
-
-| Suggested PR | Change and implementation boundary | Evidence to merge |
+| Item | Change | Evidence to merge |
 | --- | --- | --- |
-| **2 · First recording and save** | In `RecorderView` and `RecordingSessionPresenter`, test the existing permission explanation and Open Settings path on return. Keep setup, recording, paused, saving, saved and interrupted states consistent across the full recorder and mini bar. Prioritize timer, pause/resume and stop. Reflow mic, photo and highlight controls at large sizes while keeping the title editable. | Deny then grant access, minimize, interrupt and stop. Verify one playable recording per completed capture or an actionable recovery state. Check keyboard and AX5 reachability before relaxing the AX2 cap. |
-| **3 · Remote recording** | After PR 2 defines the state labels, map confirmed phone state to `WatchRecorderView` and `RecordingLiveActivityWidget`. Distinguish pending commands from confirmed changes. Show uncertainty when the phone state is stale. | Lock the phone, disconnect and reconnect the Watch, repeat a command and terminate the recorder. Verify timer, saved audio and stale-state wording on hardware. |
-| **4 · Discard and delete** | Audit recorder, attachment, meeting and bulk dialogs. Name the affected item or count, the loss and the destructive verb. Return focus to the initiating control on cancel or the next valid item after deletion. Expose Undo only for reversible operations such as automatic Knowledge links. | Extend attachment and bulk flow tests to cover cancel, failed save and successful removal. Check that the selected items alone are affected and that a failed mutation leaves recoverable audio. |
-| **5 · Operation results** | Start with post-transcription and Knowledge fact extraction. Check the persistent post-transcription row and the extraction controls, progress and result in `MeetingKnowledgeView`. Use `operation.outcome.*` on surfaces that already expose those identifiers. | Cover success, no new facts, blocked extraction, partial batch results, cancellation, retry and reopening where supported. Confirm saved audio before showing a success message. After relaunch use the persisted state and failure code within the OF2.4 limits. |
-| **6a / 6b · Downloads and bulk export** | Migrate one operation per PR to `OperationOutcome` and the operation registry following PR 5. Preserve download consent and the previous working preset on cancellation. For export, show prepared files, failed items and eligible retries separately from the share sheet's completion. | Test denied consent, offline operation, low storage and mixed batches on device. Retrying failed work must preserve completed items and avoid duplicate exports. |
+| **3 · Remote recording** | Using the state labels of `RecorderCaptureStatus`, map confirmed phone state to `WatchRecorderView` and `RecordingLiveActivityWidget`. Distinguish pending commands from confirmed changes, and show uncertainty when the phone state is stale | On hardware: lock the phone, disconnect and reconnect the Watch, repeat a command and end the recorder; the timer, the saved audio and the stale wording are right |
+| **11 · Knowledge update that finds nothing** | An update that extracts nothing retracts the earlier facts and then reads "No facts found" above "No knowledge yet". Decide whether it should keep them, and word the screen as one message | A meeting with facts, updated with a reply that holds none |
 
-PRs 4 and 5 can proceed independently after A. Fix confirmed accessibility blockers in the affected flow as soon as
-they are reproducible. Keep changes to learned navigation in separate PRs so a failed experiment is easy to revert.
+**Device checks, by flow**
 
-**PR 2 progress.** The simulator flow starts from an empty library, pauses and resumes in the mini bar, then
-verifies the saved confirmation and playback of the only recording. Unit tests cover retry after granting
-microphone access and opening Audio after a persisted capture needs recovery. Still to measure on hardware:
-permission denial and return from Settings, keyboard and AX5 reachability, lock and interruption. Measure
-finalization latency before deciding how to display progress while the synchronous stop completes.
+| Flow | What a simulator could not show |
+| --- | --- |
+| **First recording** | A call during a capture; the real permission change, after which iOS may end the app and reopen it on the meetings list (then decide whether that launch offers the recording again); how long "Saving…" holds the screen after a long recording |
+| **Discard and delete** | Spoken focus after cancelling and after an in-place delete, and on the way back from a meeting |
+| **Model downloads, bulk export** | Airplane mode, a device short of space, large batches, and both with VoiceOver |
+| **Library** | The list, search and sidebar with VoiceOver. Sorting and filtering mean leaving search first, because the system hides their menu there: watch whether that gets in the way |
+| **Meeting detail** | Summary headings and the player controls with VoiceOver; both Files pickers open, and an import reports its errors |
+| **Ask** | The live conversation against a real provider, the draft after a relaunch, and VoiceOver |
+| **Knowledge and Settings** | VoiceOver, and audio played from a citation |
 
-**PR 4 progress.** Discard names the meeting, recording deletion uses the same number shown in Audio, and PDF
-deletion names the document. Single and bulk meeting confirmations explain which content is erased. The app
-sets accessibility focus on the source control when cancelling, and on a surviving row or action after an
-in-place delete. The confirmation scrolls when its text and actions exceed the available height. If the delete
-fails to save, the app rolls back the row changes and restores the staged files. If discarding an active
-recording fails after capture stops, dismissing the error opens Audio for recovery. Local tests cover keeping
-a recording, cancelling or confirming attachment and bulk deletion, preserving files after failed saves,
-and reaching both confirmation buttons at AX5. Verify spoken focus and navigation after returning from
-meeting detail with VoiceOver on a physical device.
+**Sessions with people (Q18).** First repeat the empty, seeded and long library checks on an iPad and a phone, with the
+last row under the recording mini bar. Then run the plan's tasks with 5–8 new and returning participants, including people
+who use assistive technology, on fictional meetings. Record unassisted completions, first action, taps, backtracks and time
+per task. Rate each issue from 1 (cosmetic) through 2 (recoverable friction) and 3 (blocked with no obvious way forward) to
+4 (loss, privacy risk or an inaccessible critical task), and pick one measured detour to shorten. Onboarding tours,
+tooltips, gamification and in-app analytics stay out of scope.
 
-**PR 5 progress.** The meeting's Knowledge tab shows published facts, an empty extraction result, a confirmed stop
-or a problem with the applicable recovery action. The queue reports the final status and code of the submitted job.
-The published count includes facts carried forward by a new extraction. A fact-by-fact comparison would be needed
-to report what changed from the previous result. Backfill, reopening and on-device VoiceOver remain part of OF3.
-
-**PR 6a progress.** Model downloads publish progress and a terminal result through `OperationOutcome`, and
-record preparation, transfer, compilation and completion under one run ID when the downloader reports those
-phases. Progress and Cancel are visible in Simple and Advanced transcription settings, Recording and the
-Transcript tab. Declining consent starts no transfer. Cancelling a preset step or dismissing the screen during
-its application restores the previous selections. A permission already granted and a model already installed
-remain available. Simulator coverage exercises cancelling the second model of a preset after the first finishes.
-Check airplane mode, insufficient space and VoiceOver on a physical device before marking 6a complete.
-
-**PR 6b progress.** Bulk export reports file preparation separately from iOS sharing. The review lists the
-files ready to share and the failed files. Retry keeps the ready files and writes only failed items from
-the original selection and format. A combined export is one file, so it is retried as a unit. Cancelling
-preparation removes the files made by that attempt. Closing iOS sharing returns to the review, and closing
-the export keeps the library selection. The registry links preparation progress and its result to one run ID.
-Local tests cover partial success, retry and cancellation. The simulator verifies that closing iOS sharing
-keeps the prepared files available in the review.
-Verify real low-storage conditions and large batches with VoiceOver on device.
-
-#### C · Simplify frequent tasks and preserve customization (P1)
-
-**PR 7 · Compare prototypes (U1, U2b).** Test the current bottom bar against a variant with predictable return
-paths for Library, Knowledge, Ask and Documents. Compare first destination chosen and recovery of list context on phone
-and iPad. Remeasure the shorter Knowledge settings screen before prototyping collapsed groups. Separately test access to
-advanced transcription controls. Keep a variant
-only if it addresses the observed friction and preserves access to advanced tasks. Record the decision for each
-experiment. If a new HTML prototype helps explain the chosen behavior, [archive it](design/README.md#adding-a-revision).
-Settle the shared spacing, radius, motion and card choices before migrating layouts.
-
-**PR 7 progress.** The [Library return experiment](design/README.md#pr-7--library-return-experiment)
-compared the app with a Debug variant. Both preserved the query and prior row in
-the iPhone and iPad simulator runs. Knowledge scope was reachable without scrolling. Export and
-deletion took one swipe, and the engine was visible after selecting Advanced. The owner settled the return path on
-2026-12-31 (Q17): all three destinations are sheets with Done, and the variant is gone.
-
-| Suggested PR | Proposed change | Acceptance task |
-| --- | --- | --- |
-| **8 · Library and navigation** | Apply the approved destination behavior in `MeetingsListToolbar` and its presentation hosts. Distinguish an empty library from an empty search. Surface active filters, Clear Filters, sorting and Save as Smart Folder near the list. | Search, sort by duration, open a meeting and return to the same query, folder, selection and scroll position. Repeat with the iPad sidebar collapsed and expanded and the mini bar over a long list. |
-| **9 · Meeting detail and sharing** | Keep the full meeting header. Move tab-specific actions near their content, give empty tabs a useful next action and make the scrubber adjustable. Verify speaker, timestamp and summary navigation. Show selected recordings, photos and PDFs before sharing where supported. | Jump from a transcript timestamp to audio, locate a summary section and share only the summary. Check the last control and audio-row hit regions at AX5. |
-| **10 · Ask and Documents** | Keep source selection, composer and response status reachable with the keyboard open. Collapse technical steps behind readable labels. Distinguish preview, save and update on the artifact card. Explain provider requirements at the blocked action. | Identify authorized sources, open a citation, interrupt a reply, recover the draft and locate a saved document. Check that a saved conversation from before #653 reopens with the supported source selections and historical steps remain readable. |
-| **11 · Knowledge reader** | Distinguish the meeting's facts from the library's selected sources. Lead with search and evidence, and test grouping timeline, comparison, communities and relations under Explore. On entity pages, label generated notes and the claims supporting them. Preserve readable facts during extraction. | From a meeting, open a claim and seek to its audio evidence. Run Update Knowledge and distinguish extracting, no new facts, blocked and failed states. Run `KnowledgeUpdateLayoutUITests` plus the library and timeline flows. |
-| **12 · Settings and customization** | Remeasure `KnowledgeSettingsView` per U1.8 after the article section removal. Group the remaining extraction, scope and export controls where the review demonstrates friction. Keep consent and reset consequences visible. In Transcription, expose the active preset and Custom state, with engine and model under Advanced. | Find Knowledge scope and export without assistance. Change a transcription default, find the advanced engine, cancel a download and verify the previous working selection and cloud permissions. |
-
-**PR 8 progress.** Filters and sort stay in the list options menu, whose icon fills and counts the rules
-while a filter is on. A second row of buttons under the quick chips repeated that menu and was removed
-after review. Clear all and Save as Smart Folder are in the Filters sheet, and the list confirms the save. While the search
-field is active the system hides that menu, so sorting or filtering means leaving search. Search results
-have a dedicated Clear Search action, and an empty library still offers the first recording.
-Simulator tests on iPhone and iPad verified that returning from a meeting keeps the Inbox, query,
-duration sort and prior row reachable. On iPad, Library reopens the collapsed sidebar during an
-active search. At AX5, the simulator tests reached the list controls and opened the last row of a
-long list while a recording was minimized. Verify VoiceOver on physical devices.
-
-**PR 9 progress.** The detail keeps the full meeting header and scrolls it with the content at
-accessibility text sizes. New Summary lives in the Summary tab,
-Re-transcribe All in the meeting menu, and Add PDF and Import audio in Audio only. Empty Summary and Transcript lead to Audio.
-Transcript timestamps load the recording and expose a route to its playback slider. Summary section
-titles are accessibility headings. Sharing from the summary starts with that summary selected.
-Available original recordings, photos and PDFs appear as explicit choices in the share sheet before
-handoff to the system. Simulator tests exercised opening audio from a timestamp, adjusting playback
-and reaching the last player control at AX5. When an AX5 confirmation needs more room, its message
-scrolls while the actions stay visible. Verify summary heading navigation and player controls with
-VoiceOver on device. The Add recording, Import audio and Add PDF rows respond across their whole
-width; check by hand that both Files pickers open and that an import reports its errors.
-
-**PR 10 progress.** Ask keeps Sources on its own row while typing and shows the response phase beside
-Stop. Historical replies with only technical steps open through a Reply Activity disclosure. Artifact
-cards offer Save or Update and let readers open the saved document. A
-document search can be cleared from its empty state, and creation leads to provider setup when the
-selected provider cannot create documents. iPhone and iPad simulator checks opened Sources while
-typing, kept the draft, and reopened a legacy conversation with its selected source and steps. Both
-also previewed and saved its artifact and opened the saved document.
-The card itself now opens the preview and keeps only Save and a document menu (export, copy, undo).
-A simulator walkthrough with a scripted model opened a cited timestamp at its
-transcript passage, stopped a reply and found the draft and Retry after closing Ask. It found two errors, now
-fixed: a stopped reply showed its question as two versions, and outside a meeting's Ask a timestamp chip closed
-Ask and led nowhere (those chips are no longer shown). Still to check: draft recovery across a relaunch,
-VoiceOver and a physical device.
-
-**PR 11 progress.** The reader already opens with search and groups Timeline, Communities, Relations and
-Review under Explore. A simulator walkthrough on iPhone found two errors on entity pages, now fixed: a claim
-pointing at the page read as the entity acting on itself, and negated or disputed claims looked like plain
-facts. A cited recording that cannot be opened now keeps the evidence on screen with the audio error. From
-the meeting, a claim's timestamp played its recording, and a failed update kept the earlier facts readable.
-An iPad simulator pass checked the reader, the generated notes label and the blocked and failed states. It
-also showed that an update which extracts nothing retracts the earlier facts and then reads "No facts found"
-above "No knowledge yet": decide whether that update should keep them, and word the screen as one message.
-Still to check: VoiceOver and a physical device.
-
-**PR 12 progress.** Simple mode names the profile being prepared above the profile cards and keeps the
-download phase, percentage and Cancel visible there. The previously active profile stays selected
-until all required models and settings are ready. Simulator tests used controlled downloads to verify
-that cancelling either model restores the previous selections and shows the result in Simple.
-A walkthrough found the Knowledge scope without scrolling and export one swipe down. A fresh install now
-reads as the Basic preset, which is what it runs while the neural diarizer was never allowed, and the
-library status row is left out while there is nothing to read. The iPad simulator pass showed Knowledge and
-Transcription settings as expected, and the Library sidebar no longer offers a Done button with nothing to
-close. Check with VoiceOver.
-
-After PR 7, land each approved flow independently where possible. PR 11 uses the feedback behavior from PR 5,
-and PR 12 relies on the cancellation tests in PR 6a. Apply U1.6 wording in all seven locales and U2–U4 checks
-to each touched screen. Introduce the static checks above incrementally as the shared conventions settle.
-
-#### D · Verify the release and finish refinements (P2)
-
-**PR 13 · Efficiency and consistency.** Recheck saved filters, bulk selection and export preferences against the
-measured paths. Remove redundant actions only when the remaining route is discoverable. Finish U2b component
-consolidation, run the display settings matrix and refresh the store screenshots after the layouts settle.
-
-**PR 13 display pass (2026-12-25).** The two Knowledge card styles are one. The display settings matrix (list,
-transcript and Ask on an iPhone simulator) found transcript text running through the floating Ask bar under Increase
-Contrast; the Ask bar, the composer and the recording mini bar are now opaque there. The mini bar was not captured,
-Smart Invert did not show in captures and Reduce Motion needs a device. U2b still lacks the spacing and motion tokens
-and the copy and delete feedback.
-
-**PR 13 progress (2026-12-24).** Saved filters, bulk selection and both export paths were walked on an iPhone
-simulator. Sharing one meeting hid the format below the fold, with the action bar over the list: it now opens at
-full height with the same one-row format menu as the bulk export, at the top. Both exports remember the last format. The
-"Smart folder saved" notice no longer touches the first day header, and saving a Smart Folder now applies its rules to
-the list. Still open: U2b component consolidation, the display settings matrix and the store screenshots.
-
-**PR 14 · Release evidence (U5, OF3).** Repeat the same tasks with 5–8 participants and report counts alongside
-percentages. The proposed target is at least 80% unassisted completion per main task and one fewer tap or screen
-on the detour chosen in A. Explain any extra step by its observed benefit. Verify that everyone completing the
-capture and recovery scenarios can tell whether audio was saved and where to find it. Re-run the comparable
-audits and [physical checklist](release-physical-checklist.md). Require a pass for each applicable P0 scenario
-on its target devices and resolve all severity 3–4 findings in scope. Attach the before/after results and
-per-family accessibility evidence to the release PR. Record remaining lower-severity issues here.
+**Release evidence.** Repeat the tasks after the changes. The proposed target is at least 80% unassisted completion per
+main task and one tap or screen fewer on the chosen detour. Everyone who completes the capture and recovery scenarios can
+tell whether the audio was saved and where it is. Run the [physical checklist](release-physical-checklist.md), resolve
+every severity 3–4 finding in scope, and record the lower ones here.
 
 ## Operation feedback and diagnostics (OF-track)
 
@@ -591,54 +416,6 @@ registered in `Tools/operation_registry.json`. Open items:
 - **Golden export file (OF1)** for the full `LogExport` layout (the operation-log part is pinned byte for byte).
 - **Transcription coordinator run IDs.** Its events carry the recording's `subject` reference but keep their own run
   IDs; moving them onto `OperationScope` is open.
-
-## Architecture boundaries (review of 2026-12-20)
-
-The layer check now covers the layers below the UI (`lower-layer-dependency`, see `CLAUDE.md`, "Architecture"), with an
-empty baseline. What the review found that a text check does not catch, in the order to take them:
-
-- **Give `Infrastructure/` one role: utilities.** Measured 2026-12-20, it names Models/ types 876 times (the SwiftData
-  schemas, the chat session store, `AppSettings`), Services/ types 65 times (recording recovery and trash) and held the
-  UI tokens. Decided (owner, 2026-12-20): new layers rather than subfolders, one PR each, each with its checker
-  direction, codecov component and coverage floor. Done: `DesignSystem/` (`Theme`, colour/icon accessibility names,
-  `kurnAnimation`; only Views may name it) and `Persistence/` (the schemas, store boot/backup/salvage, the chat
-  session store and its records, now up to V9; it names no Services/Providers type and Models/Providers never name it). Their floors are
-  set (DesignSystem 81.9, Persistence 93.1, each the lower of the runs that measured it apart). `Settings/` is done too (`AppSettings`, `CredentialStore`, template sync; it sits above
-  Services/Providers and below Application, so building `PipelineConfiguration` is a downward edge, and Models,
-  Providers, Services and Persistence take values or closures instead of naming it; floor 91.8, measured twice). The
-  meeting export (`MeetingExport`, `MeetingExportFormat`, `PDFExportRenderer`, `ExportLanguage`) is in
-  `Services/Export/`; the temporary file it writes is the content-neutral `ExportTemporaryFile`, which stays in
-  Infrastructure for the log, diagnostic and salvage exports, and salvage takes the meeting renderer as a closure.
-  Recording recovery, trash, quarantine, the operation journal, `RecordingFileReferences`, `TranscriptionRecovery`
-  and `CaptureReliability` are in `Services/Recovery/`; `RecordingProtection`'s legacy migration takes the quarantine
-  as a closure. `LibraryEraser` is in Application/ (a use case; the best-effort removal both it and the backup manager use is
-  `FileManager.removeIfPresent` in Infrastructure). `Infrastructure/` now names no Models/Services/Providers/Persistence/
-  Settings type and the check says so: `ResourceScheduler` and `ModelDownloadConsent` are in Services/,
-  `TranscriptionScheduler` in `Application/Background/`, `ModelSet` is split (enum in Models/, `isInstalled` in
-  `Services/ModelDownload/`) and `DiagnosticsSubscriber` takes its consent check as a closure. `ViewModels/` is in feature subfolders (Chat, Knowledge, Recording, ModelDownload, Export, Meeting, Recovery); what was
-  not screen state moved down (`ChatArtifactStore` to `Application/Agent/`, `DocumentExport` and `MeetingExportItem` to
-  `Services/Export/`, `AIProviderKind.supportsAgentChat` to Providers/, which used it). The app-wide owners
-  (`ChatConversationHost`, `RecordingSessionController`) stay: they own view models, which Application/ may not name.
-  `extension-member-dependency` now also catches an extension member declared above and used below (as
-  `supportsAgentChat` was), for member names declared once in the code base; its first finding moved the start-request
-  notification names from AppIntents/ into the Live Activity contract file. `Services/` and `Views/` are in feature subfolders too (Services: Capture, Storage,
-  RecordingControl, FluidAudio, ModelDownload, Transcription, Generation, Search, Media, Security, Playback,
-  Library, Notifications, beside the existing Pipeline, Enhancement, Embedding, Export, Recovery and Speech; Views: Chat, Knowledge,
-  MeetingDetail, MeetingsList, Library, Recording, Security, Settings, Shared). `ResourceScheduler` and the Watch wire
-  contract (`WatchSessionProtocol`, a file the watch target names by path) stay at the root of `Services/`.
-- **The singletons that remain are parameters with `.shared` as the default** (`KeychainManager`,
-  `ProviderCircuitBreaker`, `ModelContextWindowStore`, `ResourceScheduler`), and no app file passes the 600-line
-  warning since the extractions of 2026-12-21. `RecordingLauncher` is no longer one: `AppComposition` builds one per
-  store and starts it listening for Siri, Control Center and Watch requests; `RecordingCommandRouter` (a process-wide
-  registry by design) only holds a weak reference to the current one.
-- **`KurnProviders` holds the provider layer's pure logic** (`ContextBudget`, model-list decoding, `ModelPricing`,
-  transcription and speech response decoding, the summary and buffered text request bodies, `Retry-After`), tested on
-  Linux. Decided (owner, 2026-12-20): the vendor clients stay in the app, because they need URLSession delegate
-  streaming, `os.Logger`, the Network framework and FoundationModels, none of which Linux Foundation has. The request
-  builders take plain values (the token budget, whether JSON is required, and two booleans for what an
-  OpenAI-compatible endpoint is) rather than `TextGenerationOptions` and `AIProvider`, which stay in the app; the
-  multipart transcription upload and its fields and the speech-synthesis bodies moved too. What the clients still build
-  is the agent request, which AgentHarness's wire formats already own.
 
 ## Follow-ups on shipped work
 
@@ -756,13 +533,6 @@ local macOS/Xcode toolchain"). Open, in the order they pay off:
 Deliberately not used: `-retry-tests-on-failure`. It would turn a flaky test green on its second attempt and hide
 exactly the signal the flake-rate lane exists to count.
 
-### Test coverage
-
-Every in-scope layer is above the 80% target and the floor ratchets (`Tools/coverage_floor.json`). Still below the
-target at file level: `RecorderViewModel` (~74%) and the core of `TranscriptionCoordinator` (~76%). Changes to
-`TranscriptionService` or `AudioRecorderService` seams should run the Thread Sanitizer lane
-(`reliability-hardening.yml`) before merge.
-
 ## Deliberately out of scope
 
 These are not bad features. They are bad fits, and the reasoning is recorded so
@@ -804,18 +574,15 @@ stay on device and leave only through an explicit share.
 
 ## Suggested sequence
 
-1. **Engineering quality (Q-track), wave 1.** Before any new capability. Waves 2 and 3 follow, one pull request at
-   a time, alongside the items below.
-2. **Knowledge Engine, extraction first.** Reliability and measurement only until Q18 is answered. What is left
-   (above) is a second vendor over the long meetings, the passes a smaller model still loses and the `known` run that
-   decides the third linking step, then the device checklist.
-3. **F2 · Glossary hints or shortcuts.** After a few weeks of use decide which one is needed. It can run in
-   parallel with the Knowledge work: they share no code.
-4. **F4 · Calendar context.** Feeds F2 real names and supplies the candidate names cross-meeting voice matching lacks.
-5. **F5 · Reminders.** Independent of the rest; slot it in as room appears.
-6. **UI and operation feedback.** Follow the [UI review delivery sequence](#ui-review-delivery-sequence).
-   Measure current tasks, protect capture and recovery, validate navigation and customization prototypes,
-   then ship approved changes by flow and verify on hardware. Baseline work can start alongside earlier tracks.
+1. **Sessions with people (Q18), and the device checks around them.** They decide whether Settings, navigation and the
+   first recording work, and whether Knowledge grows again.
+2. **Remote recording** (UI item 3), the last flow of the review still to be written.
+3. **Knowledge Engine, extraction first.** Reliability and measurement only until Q18 is answered: a second vendor over
+   the long meetings, the passes a smaller model still loses and the `known` run that decides the third linking step,
+   then the device checklist.
+4. **F2 · Glossary hints.** After a few weeks of use, decide whether they are needed.
+5. **F4 · Calendar context**, then **F5 · Reminders.** Independent of the rest; slot them in as room appears.
+6. **Accessibility (U3, U4), then U5's certification** before the next change to the declared labels.
 7. **D4's decision.** The per-file measurement is recorded (`docs/pipeline-evaluation.md`, "D4 per file"); what is left
    is deciding Nemotron 3's place.
 8. **Reassess F7–F10.** F7 after the on-device availability number exists.

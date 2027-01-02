@@ -26,7 +26,7 @@ final class RecorderViewModel {
     var didSaveRecording = false
     /// True when the saved recording was actually kept — `didSaveRecording`
     /// also flips on the too-short auto-discard path, which produced nothing
-    /// to navigate to (P5's open-the-meeting-after-stop reads this).
+    /// to navigate to (opening the meeting after the stop reads this).
     private(set) var savedRecordingKept = false
     private(set) var recordingNeedsRecovery = false
     /// True while `startRecording()` is setting up the audio session/engine
@@ -34,6 +34,8 @@ final class RecorderViewModel {
     /// `recorder.state` stays `.idle` for that whole window, so the view needs
     /// this separate flag to show a "connecting" cue instead of looking stuck.
     private(set) var isStarting = false
+    /// True while the screen shows "Saving…" (`finishFromScreen`).
+    var isSaving = false
     /// Candidate inputs awaiting the user's choice before recording starts;
     /// empty once resolved — either the user picked one, only one input was
     /// available, or `alwaysUseBuiltInMic` skipped the prompt entirely.
@@ -164,7 +166,6 @@ final class RecorderViewModel {
     var state: AudioRecorderService.State { recorder.state }
     var level: Float { recorder.level }
     var elapsed: TimeInterval { recorder.elapsed }
-    var routeMessage: String? { recorder.routeChangeMessage ?? recorder.storageState.userMessage }
     var highlightCount: Int { recorder.highlights.count }
 
     /// Name of the input the session is currently routed to, for the
@@ -264,7 +265,7 @@ final class RecorderViewModel {
     /// continuation already pending (to `nil`, "use the system default") so
     /// a second concurrent request can never silently leak the first —
     /// nothing would otherwise ever resume it, hanging that earlier call
-    /// forever (H8 PR 18). `internal` rather than `private` so `KurnTests`
+    /// forever. `internal` rather than `private` so `KurnTests`
     /// can drive it directly: the real trigger
     /// (`AVAudioSession.availableInputs.count > 1`) isn't reproducible
     /// against the simulator's single built-in mic.
@@ -391,7 +392,7 @@ final class RecorderViewModel {
             OperationLogStore.note("Recorder", "capture started state=\(recorder.state) app_state=\(UIApplication.shared.applicationState.rawValue) protected_data=\(UIApplication.shared.isProtectedDataAvailable)")
         } catch let appError as AppError {
             if cancellationRequested { return }
-            // H9 PR 22, item 5: `logCode` is content-free; `errorDescription`
+            // `logCode` is content-free; `errorDescription`
             // can interpolate a raw underlying error's own
             // `localizedDescription` for several `AppError` cases, which
             // must not reach a `.public` log line unredacted.
@@ -452,7 +453,7 @@ final class RecorderViewModel {
     /// whether the recording was durably finalized to disk — `false` for a
     /// recovery-needed outcome or a persistence failure, `true` otherwise
     /// (including "no active recording", a legitimate no-op). Consumed by
-    /// `RecordingCommandRouter`'s Watch command reply (H8 PR 20), since this
+    /// `RecordingCommandRouter`'s Watch command reply, since this
     /// method already runs entirely synchronously, finalization included, so
     /// the outcome is known before it returns rather than discovered later.
     @discardableResult

@@ -203,11 +203,13 @@ enforced by lint and by a CI audit test, not just convention:
 - **Dynamic Type** — `Theme.swift`'s "Typography" section provides semantic,
   Dynamic-Type-aware `Font` constants (`Font.system(_:design:weight:)`, never
   `Font.system(size:)`) that all real reading text should use. Fixed-geometry
-  UI (icon glyphs, a circular avatar, `RecorderView`'s big timer) stays a
-  fixed size via `@ScaledMetric(relativeTo:)` with a capped
+  UI (icon glyphs, a circular avatar) stays a fixed size via
+  `@ScaledMetric(relativeTo:)`, where needed with a capped
   `.dynamicTypeSize(...DynamicTypeSize.accessibility2)` on that subtree,
   rather than scaling unbounded and breaking a fixed-dimension layout — this
-  is a deliberate, narrow exception, not the app-wide default.
+  is a deliberate, narrow exception, not the app-wide default. The recorder's
+  mini bar is one, as a bar over every screen; the full recorder is not: at the
+  accessibility sizes its text scrolls above the transport controls.
 - **Lint guardrail** — `.swiftlint.yml`'s opt-in `accessibility_label_for_image`
   and `accessibility_trait_for_button` rules are `severity: error`, so a new
   unlabeled icon-only control or untraited tappable view fails CI, not just a
