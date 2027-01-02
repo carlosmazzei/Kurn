@@ -57,7 +57,7 @@
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioASRModelRuntime+Download.swift",
       "reason": "Adapter: downloads, loads and releases real CoreML model bundles. Backend selection, cache requirements, progress mapping and consent/network policy remain in measured FluidAudioASRModelRuntime, FluidAudioRuntimePolicy and ModelDownloadConsent.",
-      "maxLines": 60
+      "maxLines": 31
     },
     {
       "pattern": "Kurn/Services/FluidAudio/FluidAudioModelTranscriber+Models.swift",
@@ -131,8 +131,8 @@
     },
     {
       "pattern": "Kurn/Services/ModelDownload/PinnedModel+FluidAudio.swift",
-      "reason": "Adapter: fetches Pyannote and Parakeet v3 through FluidAudio and opens them with CoreML, which needs a real download. Digest checks, removal of a wrong file and the order download, check, load live in PinnedModel.swift (tested).",
-      "maxLines": 47
+      "reason": "Adapter: fetches Pyannote and the recording transcription models through FluidAudio and opens them with CoreML, which needs a real download. Digest checks, the download folder, removal of a wrong file and the order download, check, load live in PinnedModel.swift (tested).",
+      "maxLines": 115
     },
     {
       "pattern": "Kurn/Services/ModelDownload/ModelDownloadConsent+FluidAudio.swift",

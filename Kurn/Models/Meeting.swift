@@ -240,6 +240,12 @@ final class Meeting {
         recordings.contains { $0.transcript?.segments.isEmpty == false }
     }
 
+    /// The same question for a screen that asks it about many meetings while it draws: it decodes no long transcript,
+    /// so a damaged one still counts.
+    var hasStoredTranscript: Bool {
+        recordings.contains { $0.transcript?.hasStoredSegments == true }
+    }
+
     /// The whole meeting transcript as one prompt-ready string of
     /// `[mm:ss] Speaker: text` lines across every recording, in chronological
     /// order with each recording's offset applied so timestamps read as one

@@ -68,16 +68,19 @@ final class RecordingFlowUITests: XCTestCase {
 
         let stop = app.buttons["recorder.mini.stop"]
         XCTAssertTrue(stop.waitForExistence(timeout: 5))
+        // The whole row has to clear the mini bar. The bar is taller than its buttons, and its edge takes a tap
+        // without doing anything, so a row whose middle is only just above Stop may not open.
         let last = app.buttons.matching(identifier: "meetingCard")
             .matching(NSPredicate(format: "label BEGINSWITH %@", "Planning session 24")).firstMatch
         for _ in 0..<20 {
-            if last.exists && last.isHittable && last.frame.midY < stop.frame.minY { break }
+            if last.exists && last.isHittable && last.frame.maxY < stop.frame.minY { break }
             app.swipeUp()
         }
         XCTAssertTrue(last.isHittable)
-        XCTAssertLessThan(last.frame.midY, stop.frame.minY)
+        let positions = "row \(last.frame), stop \(stop.frame)"
+        XCTAssertLessThan(last.frame.maxY, stop.frame.minY, positions)
         last.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        XCTAssertTrue(app.buttons["tab.recordings"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["tab.recordings"].waitForExistence(timeout: 5), "The tap opened no meeting: \(positions)")
         XCTAssertTrue(app.staticTexts["Planning session 24"].firstMatch.exists)
         XCTAssertTrue(stop.isHittable)
         stop.tap()

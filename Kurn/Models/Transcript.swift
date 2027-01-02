@@ -69,6 +69,15 @@ final class Transcript {
         set { segmentsData = JSONStorage.encodeAuthoritative(newValue) ?? segmentsData }
     }
 
+    /// Whether segments are stored, without decoding a long transcript to find out: no segments take under 100 bytes,
+    /// envelope included, so more than that is a transcript. One whose bytes are damaged counts as stored; `segments`
+    /// is what tells.
+    var hasStoredSegments: Bool {
+        segmentsData.count > Self.largestEmptySize || !segments.isEmpty
+    }
+
+    static let largestEmptySize = 128
+
     /// Whether the stored segments failed to decode or verify — distinct
     /// from a genuinely empty transcript, which `segments` alone cannot
     /// tell apart from corruption. Surfaced in `MeetingDetailView`'s

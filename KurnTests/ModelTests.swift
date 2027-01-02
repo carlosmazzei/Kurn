@@ -92,6 +92,34 @@ struct ModelTests {
         #expect(meeting.hasAnyTranscript == true)
     }
 
+    /// The answer given without decoding a long transcript agrees with the decoded one, except on damaged bytes.
+    @Test func storedTranscriptIsKnownFromItsSize() throws {
+        let context = makeContext()
+        let meeting = Meeting(title: "Standup")
+        context.insert(meeting)
+        let recording = Recording(meeting: meeting, fileName: "a.m4a", duration: 10)
+        context.insert(recording)
+        #expect(!meeting.hasStoredTranscript)
+
+        let transcript = Transcript(recording: recording)
+        context.insert(transcript)
+        recording.transcript = transcript
+        let empty = try #require(JSONStorage.encodeAuthoritative([TranscriptSegment]()))
+        #expect(empty.count <= Transcript.largestEmptySize)
+        for bytes in [Data(), Data("[]".utf8), empty] {
+            transcript.segmentsData = bytes
+            #expect(!meeting.hasStoredTranscript)
+        }
+
+        transcript.segments = [TranscriptSegment(speakerLabel: "", startTime: 0, endTime: 1, text: "a")]
+        #expect(meeting.hasStoredTranscript)
+        #expect(meeting.hasAnyTranscript)
+
+        transcript.segmentsData = Data(repeating: 0, count: Transcript.largestEmptySize + 1)
+        #expect(meeting.hasStoredTranscript)
+        #expect(!meeting.hasAnyTranscript)
+    }
+
     @Test func transcribedLanguagePrefersRealDetectedLanguageOverEmptyOrUnrecognized() {
         let context = makeContext()
         let meeting = Meeting(title: "Standup")

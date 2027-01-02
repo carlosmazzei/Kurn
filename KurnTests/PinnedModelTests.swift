@@ -9,6 +9,9 @@
 import Foundation
 import KurnCore
 import Testing
+#if canImport(FluidAudio)
+import FluidAudio
+#endif
 @testable import Kurn
 
 struct PinnedModelTests {
@@ -61,6 +64,14 @@ struct PinnedModelTests {
         #expect(try model.mismatches(in: directory) == ["A.mlmodelc/weights/weight.bin"])
     }
 
+    /// Bundles can sit in a folder of the repository; only the one with the wrong file goes.
+    @Test func aFilesComponentIsItsBundleOrItself() {
+        #expect(PinnedModel.component(of: "A.mlmodelc/weights/weight.bin") == "A.mlmodelc")
+        #expect(PinnedModel.component(of: "coreml/B.mlmodelc/model.mil") == "coreml/B.mlmodelc")
+        #expect(PinnedModel.component(of: "assets/vocab.json") == "assets/vocab.json")
+        #expect(PinnedModel.component(of: "vocab.json") == "vocab.json")
+    }
+
     @Test func aFailedDownloadIsReportedAsItself() async throws {
         let directory = try write([:])
         let calls = Calls()
@@ -70,7 +81,9 @@ struct PinnedModelTests {
         #expect(!calls.loaded)
     }
 
-    @Test(arguments: [PinnedModel.pyannote, .parakeetV3])
+    @Test(arguments: [
+        PinnedModel.pyannote, .parakeetV3, .bark3, .bark3Clean, .phonon2, .transcribeLite, .unifiedBatch, .unifiedStreaming
+    ])
     func theCatalogPinsACommitAndRealDigests(model: PinnedModel) {
         let hex = Set("0123456789abcdef")
         #expect(model.revision.count == 40 && model.revision.allSatisfy(hex.contains))
@@ -81,18 +94,38 @@ struct PinnedModelTests {
     }
 
     #if canImport(FluidAudio)
+    /// A model downloaded beside the folder the app reads would be refused every time.
+    @Test(arguments: [
+        (Repo.diarizer, FluidAudioDiarizationModelRuntime.pyannoteDirectory),
+        (.parakeetV3, FluidAudioASRModelRuntime.installation(for: .parakeetV3).directory),
+        (.bark3, FluidAudioASRModelRuntime.installation(for: .bark3).directory),
+        (.bark3Clean, FluidAudioASRModelRuntime.installation(for: .bark3Clean).directory),
+        (.phonon2, FluidAudioASRModelRuntime.installation(for: .phonon2).directory),
+        (.nemotron35TranscribeLite, FluidAudioASRModelRuntime.transcribeLiteDirectory),
+        (.nemotronUnified, FluidAudioASRModelRuntime.unifiedDirectory)
+    ])
+    func theLibraryDownloadsIntoTheFolderTheAppReads(repo: Repo, directory: URL) {
+        let target = PinnedModel.downloadRoot(of: directory, folderName: repo.folderName)
+            .appendingPathComponent(repo.folderName)
+        #expect(target.standardizedFileURL.path == directory.standardizedFileURL.path)
+    }
+
     /// A FluidAudio update that asks for another revision or other files needs
     /// `Tools/pin_fluidaudio_models.py` run again; otherwise every download
     /// would be refused.
     @Test func theCatalogCoversWhatTheRuntimeLoads() {
         let diarizer = FluidAudioDiarizationModelRuntime.pyannoteCacheManifest
         #expect(PinnedModel.pyannote.revision == diarizer.expectedRevision)
-        let parakeet = FluidAudioASRModelRuntime.installation(for: .parakeetV3)
-        for (pinned, names) in [
-            (PinnedModel.pyannote, diarizer.compiledModels + [diarizer.parametersFile]),
-            (PinnedModel.parakeetV3, parakeet.files)
-        ] {
-            let covered = Set(pinned.files.keys.compactMap { $0.split(separator: "/").first.map(String.init) })
+        func files(_ model: FluidAudioASRModel) -> [String] { FluidAudioASRModelRuntime.installation(for: model).files }
+        let pinnedFiles: [(PinnedModel, [String])] = [
+            (.pyannote, diarizer.compiledModels + [diarizer.parametersFile]),
+            (.parakeetV3, files(.parakeetV3)), (.bark3, files(.bark3)), (.bark3Clean, files(.bark3Clean)),
+            (.phonon2, files(.phonon2)), (.transcribeLite, files(.nemotronTranscribeLite)),
+            (.unifiedBatch, files(.nemotronUnified)),
+            (.unifiedStreaming, FluidAudioASRModelRuntime.unifiedStreamingFiles)
+        ]
+        for (pinned, names) in pinnedFiles {
+            let covered = Set(pinned.files.keys.map(PinnedModel.component))
             #expect(covered == Set(names))
         }
     }

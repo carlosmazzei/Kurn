@@ -44,7 +44,7 @@ request per item, waves in order.
 
 | Item | What is left |
 | --- | --- |
-| **Q8 · Optional FluidAudio models** | Pyannote and Parakeet v3, the defaults, are checked against pinned digests. The optional ones (Unified, Transcribe Lite, Bark, Phonon, Nemotron 3 diarization, live preview, Silero) are still checked by size only: add each to `Tools/pin_fluidaudio_models.py`, splitting its download from its load |
+| **Q8 · Optional FluidAudio models** | Pyannote and every recording transcription model are checked against pinned digests. Nemotron 3 diarization, the automatic live preview and Silero are still checked by size only: add each to `Tools/pin_fluidaudio_models.py`, splitting its download from its load |
 
 **Wave 2 · Remove and simplify**
 
@@ -52,7 +52,6 @@ request per item, waves in order.
 | --- | --- |
 | **Q11 · Schemas V5–V7** | No tag shipped with them as the current schema (v1.11.0 is V4, v2.0.0 is V8): about 2,000 frozen lines. **On hold (2027-01-01): devices still run 1.11.0**, and their upgrade goes through these stages. Once the last one is updated, and no test device holds a version in between, replace their stages with one V4 → V8 stage tested against a V4 store on disk |
 | **Q13 · Comments** | 92 references to past work items ("H7 PR 14") say when, not why. Drop them when a file is touched |
-| **Q15 · Search at scale** | The meetings list and the "attach to a meeting" picker no longer read transcripts on the main actor. Ask still does: before each question it copies every transcript and passage of its sources (`AuthorizedChatSourceReader`). Measure it, then read them in an actor without loosening what the snapshot authorizes |
 
 **Wave 3 · Experience**
 
