@@ -384,8 +384,8 @@ enum AudioRecorderEngineSupport {
         on input: AVAudioInputNode,
         format: AVAudioFormat,
         sink: any AudioSinkWriting
-    ) {
-        input.installTap(onBus: 0, bufferSize: 4096, format: format) { buffer, _ in
+    ) throws {
+        try KurnAudioTapInstaller.installTap(on: input, bufferSize: 4096, format: format) { buffer, _ in
             sink.write(buffer)
         }
     }

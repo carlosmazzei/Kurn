@@ -38,7 +38,9 @@ final class AVFoundationCaptureEngine: AudioCaptureEngine, @unchecked Sendable {
     var isRunning: Bool { engine.isRunning }
 
     var inputFormat: AVAudioFormat? {
-        let format = engine.inputNode.outputFormat(forBus: 0)
+        // The hardware side: a tap in any other sample rate is refused, and
+        // the node's output format can lag a route change.
+        let format = engine.inputNode.inputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else { return nil }
         return format
     }
@@ -59,6 +61,10 @@ final class AVFoundationCaptureEngine: AudioCaptureEngine, @unchecked Sendable {
         Task { try? await AudioSessionActivation.setActive(true) }
     }
 
+    func activateSession() async {
+        try? await AudioSessionActivation.setActive(true)
+    }
+
     func deactivateSession() {
         Task { await AudioRecorderEngineSupport.deactivateSession() }
     }
@@ -67,8 +73,8 @@ final class AVFoundationCaptureEngine: AudioCaptureEngine, @unchecked Sendable {
         try CaptureOutputFile.openJournaled(at: url, bitRate: bitRate)
     }
 
-    func installTap(format: AVAudioFormat, sink: any AudioSinkWriting) {
-        AudioRecorderEngineSupport.installTap(on: engine.inputNode, format: format, sink: sink)
+    func installTap(format: AVAudioFormat, sink: any AudioSinkWriting) throws {
+        try AudioRecorderEngineSupport.installTap(on: engine.inputNode, format: format, sink: sink)
     }
 
     func removeTap() {

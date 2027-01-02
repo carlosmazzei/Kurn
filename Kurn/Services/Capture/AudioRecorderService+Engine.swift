@@ -83,7 +83,14 @@ extension AudioRecorderService {
         // isolated, the Swift runtime would abort (`_dispatch_assert_queue_fail`)
         // on the first buffer because the executor check fails off the main
         // thread.
-        engine.installTap(format: format, sink: sink)
+        do {
+            try engine.installTap(format: format, sink: sink)
+        } catch {
+            AppLog.recorder.atError.error("beginEngine: installTap failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+            throw AppError.audioError(
+                NSLocalizedString("error.recorder_engine", comment: "Audio engine could not start")
+            )
+        }
         tapInstalled = true
         tapFormat = format
 
@@ -170,10 +177,10 @@ extension AudioRecorderService {
         AppLog.recorder.atError.error("engine stopped mid-recording (\(reason, privacy: .public)); attempting restart")
 
         let current = engine.inputFormat
-        let formatUnchanged = tapFormat != nil && current != nil && !inputFormatDiffers(tapFormat, current)
+        let formatUnchanged = tapInstalled && tapFormat != nil && current != nil && !inputFormatDiffers(tapFormat, current)
 
         if !formatUnchanged {
-            AppLog.recorder.atNotice.notice("input format changed to \(current?.sampleRate ?? 0, privacy: .public)Hz/\(current?.channelCount ?? 0, privacy: .public)ch; rebuilding the tap")
+            AppLog.recorder.atNotice.notice("tap stale or missing; input is \(current?.sampleRate ?? 0, privacy: .public)Hz/\(current?.channelCount ?? 0, privacy: .public)ch; rebuilding the tap")
             guard let current, rebuildTapForCurrentInput(current) else {
                 pause(reason: .engineRecoveryFailed)
                 routeChangeMessage = NSLocalizedString(
@@ -228,7 +235,13 @@ extension AudioRecorderService {
             tapInstalled = false
         }
         sink.replaceConverter(converter)
-        engine.installTap(format: format, sink: sink)
+        do {
+            try engine.installTap(format: format, sink: sink)
+        } catch {
+            AppLog.recorder.atError.error("rebuildTap: installTap failed code=\(error.publicLogCode, privacy: .public) detail=\(error.localizedDescription, privacy: .private)")
+            OperationLogStore.note("Recorder", "install tap failed code=\(error.publicLogCode)", level: .error)
+            return false
+        }
         tapInstalled = true
         tapFormat = format
         return true

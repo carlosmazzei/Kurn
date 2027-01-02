@@ -121,8 +121,8 @@
     },
     {
       "pattern": "Kurn/Services/Capture/AVFoundationCaptureEngine.swift",
-      "reason": "Adapter: AVAudioEngine input tap and session notifications need a microphone. Notification decoding and the output file's format and fallback live in AudioCaptureEvent/CaptureOutputFile (tested); the recorder runs against FakeAudioCaptureEngine.",
-      "maxLines": 155
+      "reason": "Adapter: AVAudioEngine input tap and session notifications need a microphone. Notification decoding and the output file's format and fallback live in AudioCaptureEvent/CaptureOutputFile (tested); the recorder runs against FakeAudioCaptureEngine. Budget raised from 155 for the awaited session activation and reading the input hardware format.",
+      "maxLines": 161
     },
     {
       "pattern": "Kurn/Infrastructure/CrashReporting/DiagnosticsSubscriber.swift",

@@ -127,6 +127,11 @@ live in KurnCore's pure `CaptureContinuityPolicy` (tested on Linux); the guard a
   toggle, a Watch command, an audio interruption, a lost route and a sink failure are never resumed here (they need
   a decision). The app returning to the foreground, or protected data becoming readable again, makes one more
   attempt (`appBecameActive`).
+- **A refused tap is an error, not a crash.** AVFAudio raises an `NSException` when the tap's format no longer
+  matches the hardware (a route still changing), which Swift cannot catch, so the tap is installed only through
+  `AudioTapInstaller.m` (`Kurn-Bridging-Header.h`). The recorder then stays paused with no tap, rebuilds it on the
+  next resume whatever the format says, and the automatic restart activates the session before reading the format,
+  which is the input hardware's.
 - **A trace a killed process leaves.** A heartbeat line goes to the operation log every 15 s in the background and
   60 s in the foreground (state, engine running, app state, remaining background time, elapsed, frames written),
   next to capture start/stop notes. Every beat also sends the Live Activity its state again, and
