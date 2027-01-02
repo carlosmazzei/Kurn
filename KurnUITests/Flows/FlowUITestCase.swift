@@ -134,7 +134,10 @@ class FlowUITestCase: XCTestCase {
     func scrollIntoSafeArea(_ element: XCUIElement, maxSwipes: Int = 4) {
         let limit = app.frame.maxY - 120
         for _ in 0..<maxSwipes where !element.isHittable || element.frame.maxY > limit {
+            let position = element.frame.maxY
             app.swipeUp()
+            // The end of the list: the last row never gets above the limit, and it can be tapped where it is.
+            if element.isHittable, abs(element.frame.maxY - position) < 1 { return }
         }
     }
 
