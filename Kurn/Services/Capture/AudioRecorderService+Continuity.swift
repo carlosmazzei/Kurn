@@ -39,6 +39,10 @@ extension AudioRecorderService {
                 await sleep(delay)
                 guard !Task.isCancelled, let recorder = self, recorder.state == .paused,
                       recorder.pauseReason?.restartsAutomatically == true else { return }
+                // Wait for the session before reading the input format.
+                if !recorder.engine.isRunning { await recorder.engine.activateSession() }
+                guard !Task.isCancelled, recorder.state == .paused,
+                      recorder.pauseReason?.restartsAutomatically == true else { return }
                 recorder.isAutomaticRestartInFlight = true
                 let resumed = recorder.resumeAfterSystemPause()
                 recorder.isAutomaticRestartInFlight = false

@@ -16,6 +16,7 @@ final class FakeAudioCaptureEngine: AudioCaptureEngine, @unchecked Sendable {
     enum Call: Equatable {
         case configureSession
         case reactivateSession
+        case activateSession
         case deactivateSession
         case openOutputFile
         case installTap
@@ -28,6 +29,7 @@ final class FakeAudioCaptureEngine: AudioCaptureEngine, @unchecked Sendable {
 
     struct SessionFailure: Error {}
     struct StartFailure: Error {}
+    struct TapFailure: Error {}
 
     private let lock = NSLock()
     private var running = false
@@ -37,6 +39,7 @@ final class FakeAudioCaptureEngine: AudioCaptureEngine, @unchecked Sendable {
     private var tapInstalled = false
     private var sessionFailure: Error?
     private var startFailures = 0
+    private var tapFailures = 0
     private var eventHandler: (@Sendable (AudioCaptureEvent) -> Void)?
     private var recordedCalls: [Call] = []
 
@@ -59,6 +62,11 @@ final class FakeAudioCaptureEngine: AudioCaptureEngine, @unchecked Sendable {
     /// The next `count` calls to `start()` throw.
     func failNextStarts(_ count: Int) {
         lock.withLock { startFailures = count }
+    }
+
+    /// The next `count` calls to `installTap` throw.
+    func failNextTaps(_ count: Int) {
+        lock.withLock { tapFailures = count }
     }
 
     /// Replace the format sequence, e.g. after a route change.
@@ -146,6 +154,10 @@ final class FakeAudioCaptureEngine: AudioCaptureEngine, @unchecked Sendable {
         lock.withLock { recordedCalls.append(.reactivateSession) }
     }
 
+    func activateSession() async {
+        lock.withLock { recordedCalls.append(.activateSession) }
+    }
+
     func deactivateSession() {
         lock.withLock { recordedCalls.append(.deactivateSession) }
     }
@@ -155,9 +167,13 @@ final class FakeAudioCaptureEngine: AudioCaptureEngine, @unchecked Sendable {
         return DiscardingAudioFileWriter()
     }
 
-    func installTap(format: AVAudioFormat, sink: any AudioSinkWriting) {
-        lock.withLock {
+    func installTap(format: AVAudioFormat, sink: any AudioSinkWriting) throws {
+        try lock.withLock {
             recordedCalls.append(.installTap)
+            if tapFailures > 0 {
+                tapFailures -= 1
+                throw TapFailure()
+            }
             tapInstalled = true
         }
     }
