@@ -31,7 +31,8 @@ Never claim a change passes from a run that skipped them. Release tags, the week
 schedule (which refreshes Codecov's `main` base) and a manual `workflow_dispatch` always run everything. The `release` job
 needs all six. The weekly/on-demand `reliability-hardening.yml` adds a Thread
 Sanitizer run over the concurrency-sensitive suites, a Release-configuration
-test run and a UI-test flake measurement. A type of `Kurn/DebugSupport/` used outside `#if DEBUG` would break that Release
+test run and a UI-test flake measurement. Dispatch its Thread Sanitizer lane before merging a change to the seams of
+`TranscriptionService` or `AudioRecorderService`. A type of `Kurn/DebugSupport/` used outside `#if DEBUG` would break that Release
 build, so `static-policy` rejects it (`Tools/check_debug_only_types.py`). `codeql.yml` (`CodeQL`) replaces CodeQL's default
 setup, which must stay off in the repository settings: it cancels the run of a superseded commit and, on a
 pull request, runs only the fast Linux languages. Swift is analysed monthly and on demand by `codeql-swift.yml`, never on a pull request: its 55-minute build takes a macOS runner from `iOS CI`. The test jobs also upload
