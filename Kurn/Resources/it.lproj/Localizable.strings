@@ -224,6 +224,7 @@
 "recorder.capture_stalled" = "La registrazione è stata messa in pausa perché l’audio non raggiunge più il file. Tocca Riprendi per riprovare oppure Interrompi per conservare la registrazione parziale.";
 "recorder.storage_unknown" = "Impossibile verificare lo spazio disponibile. La registrazione continuerà; controlla lo spazio del dispositivo.";
 "recorder.storage_low" = "Tempo di registrazione rimanente stimato: %@. Libera spazio o interrompi per conservare la registrazione.";
+"recorder.interrupted" = "Una chiamata o un’altra app ha preso il microfono. Se la registrazione non continua da sola, tocca Riprendi.";
 "recorder.partial_saved" = "È stata salvata una registrazione parziale dopo un errore di acquisizione audio. Controlla lo spazio disponibile prima di registrare di nuovo.";
 "recorder.partial_saved.recoverable" = "Non è stato possibile finalizzare la registrazione. Prova a recuperarla in Audio.";
 "recorder.recovery_failed" = "La registrazione non è ancora disponibile. L’audio è stato conservato per consentire un nuovo tentativo di recupero.";
@@ -256,7 +257,7 @@
 "photo.delete.confirm" = "Eliminare questa foto?";
 "photo.delete.message" = "Anche il testo riconosciuto e i riferimenti nel riepilogo verranno rimossi.";
 "recorder.permission.title" = "Kurn ha bisogno del microfono";
-"recorder.permission.message" = "Consenti l’accesso al microfono in Impostazioni. Torna qui e tocca Riprova.";
+"recorder.permission.message" = "Consenti l’accesso al microfono in Impostazioni. La registrazione inizia quando torni qui.";
 "recorder.live_listening" = "In ascolto…";
 "recorder.live_latest" = "Vai al testo più recente";
 "recorder.live_loading" = "Preparazione trascrizione dal vivo…";
@@ -2024,6 +2025,9 @@
 "recorder.status.paused_with_mic" = "In pausa · %@";
 "recorder.mini.recording_elapsed" = "Registrazione · %@";
 "recorder.mini.paused_elapsed" = "In pausa · %@";
+"recorder.mini.interrupted_elapsed" = "Interrotta · %@";
+"recorder.status.interrupted" = "Interrotta";
+"recorder.status.saving" = "Salvataggio…";
 "recorder.live_caption" = "Dal vivo";
 "recorder.live_caption_cloud" = "Dal vivo · audio inviato a %@";
 "recorder.permission.open_settings" = "Apri Impostazioni";

@@ -153,7 +153,9 @@ private struct RecordingSessionPresenter: ViewModifier {
                 consumePendingAutoStart()
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { consumePendingAutoStart() }
+                guard phase == .active else { return }
+                session.resumeAfterMicrophoneAccess()
+                consumePendingAutoStart()
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
                 placement.isKeyboardVisible = true
@@ -184,10 +186,12 @@ struct RecordingMiniBar: View {
     let vm: RecorderViewModel
     let onExpand: () -> Void
 
-    /// The round controls are fixed geometry, so they scale from their own
-    /// base and the subtree caps Dynamic Type, like `RecorderView`.
+    /// The bar floats over every screen, so like a system bar it stops growing
+    /// at AX2: its controls offer the Large Content Viewer, and the recorder it
+    /// opens takes every text size.
     @ScaledMetric(relativeTo: .body) private var controlSize: CGFloat = 40
 
+    private var status: RecorderCaptureStatus { vm.captureStatus }
     private var isPaused: Bool { vm.state == .paused }
 
     var body: some View {
@@ -200,9 +204,9 @@ struct RecordingMiniBar: View {
                             .font(Theme.subheadlineEmphasized)
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1)
-                        Text(statusText)
+                        Text(status.line(elapsed: vm.elapsed.clockDisplay))
                             .font(Theme.caption)
-                            .foregroundStyle(isPaused ? Theme.warning : vm.state == .recording ? Theme.record : Theme.textSecondary)
+                            .foregroundStyle(statusColor)
                     }
                     Spacer(minLength: Theme.Spacing.s)
                 }
@@ -215,10 +219,11 @@ struct RecordingMiniBar: View {
                     "recorder.mini.accessibility_label",
                     comment: "Mini recorder bar: status, meeting title, elapsed time"
                 ),
-                statusWord,
+                status.word,
                 vm.titleOrProvisional,
                 vm.elapsed.clockDisplay
             ))
+            .accessibilityValue(vm.statusDetail ?? "")
             .accessibilityHint(NSLocalizedString("recorder.mini.hint", comment: "Opens the full recorder"))
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("recorder.mini.expand")
@@ -245,11 +250,11 @@ struct RecordingMiniBar: View {
                 )
             }
             .accessibilityIdentifier("recorder.mini.pause")
-            .disabled(vm.state == .idle)
+            .disabled(!vm.acceptsControls)
 
             Button {
                 AppLog.recorderUI.atInfo.info("UI: mini bar stop tapped, state=\(String(describing: vm.state), privacy: .public)")
-                vm.stopAndSave()
+                Task { await vm.finishFromScreen() }
             } label: {
                 Image(systemName: "stop.fill")
                     .font(Theme.bodyEmphasized)
@@ -262,7 +267,7 @@ struct RecordingMiniBar: View {
                 Label(NSLocalizedString("recorder.stop", comment: "Stop"), systemImage: "stop.fill")
             }
             .accessibilityIdentifier("recorder.mini.stop")
-            .disabled(vm.state == .idle)
+            .disabled(!vm.acceptsControls)
         }
         .padding(.leading, Theme.Spacing.l)
         .padding(.trailing, Theme.Spacing.s)
@@ -273,11 +278,22 @@ struct RecordingMiniBar: View {
         .sensoryFeedback(.selection, trigger: vm.state)
     }
 
+    private var statusColor: Color {
+        switch status {
+        case .recording: Theme.record
+        case .paused, .interrupted: Theme.warning
+        case .idle, .starting, .saving: Theme.textSecondary
+        }
+    }
+
     @ViewBuilder
     private var statusIndicator: some View {
         // Shape as well as colour: a pulsing dot while recording, a pause
         // glyph while paused, so the state never reads by colour alone.
-        if isPaused {
+        if status == .saving {
+            ProgressView()
+                .accessibilityHidden(true)
+        } else if isPaused {
             Image(systemName: "pause.circle.fill")
                 .font(Theme.bodyEmphasized)
                 .foregroundStyle(Theme.warning)
@@ -286,27 +302,5 @@ struct RecordingMiniBar: View {
             PulsingDot(color: Theme.record)
                 .accessibilityHidden(true)
         }
-    }
-
-    /// Second line, in words plus elapsed time: "Recording · 04:13".
-    private var statusText: String {
-        if vm.state == .idle { return statusWord }
-        return String(
-            format: NSLocalizedString(
-                isPaused ? "recorder.mini.paused_elapsed" : "recorder.mini.recording_elapsed",
-                comment: "Mini recorder bar: state with elapsed time"
-            ),
-            vm.elapsed.clockDisplay
-        )
-    }
-
-    /// The state word alone, for the VoiceOver label's composed phrase.
-    private var statusWord: String {
-        if vm.state == .idle {
-            return NSLocalizedString("recorder.mini.stopped", comment: "Recording stopped")
-        }
-        return isPaused
-            ? NSLocalizedString("recorder.mini.paused", comment: "Mini recorder bar: paused")
-            : NSLocalizedString("recorder.mini.recording", comment: "Mini recorder bar: recording")
     }
 }
