@@ -524,7 +524,9 @@ struct MeetingChatConversationView: View {
     private var usesHarness: Bool { settings.chatProvider != nil }
 
     private var resolvedMeetingIDs: Set<UUID> {
-        Set(SourceScopeResolver.resolve(vm.scope, meetings: sourceMeetings, tags: sourceTags, folders: sourceFolders).meetings.map(\.id))
+        // Read on every letter typed, so it must not decode transcripts; sending reads the sources for real.
+        Set(SourceScopeResolver.resolve(vm.scope, meetings: sourceMeetings, tags: sourceTags, folders: sourceFolders,
+                                        isTranscribed: { $0.hasStoredTranscript }).meetings.map(\.id))
     }
 
     private var sourceValidation: ChatSourceScopeEditor.Validation? {

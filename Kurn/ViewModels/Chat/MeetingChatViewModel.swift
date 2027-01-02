@@ -480,8 +480,6 @@ final class MeetingChatViewModel {
         let questionID = turns.last?.id
         let completedTurns = Array(turns.dropLast())
         let initialArtifacts = await workspace.snapshot()
-        let origin = ChatArtifactOrigin(question: question, modelIdentifier: "\(provider.id):\(model)",
-                                        sources: try ChatArtifactSources.capture(scope: scope, context: modelContext))
         let priorOrigins = Dictionary(uniqueKeysWithValues: initialArtifacts.map {
             ($0.id, ChatArtifactStore.origin(artifactID: $0.id, in: turns.map(PersistedChatTurn.init)))
         })
@@ -492,7 +490,6 @@ final class MeetingChatViewModel {
         }
         var service = harnessService
         service.conversationID = conversationID
-        service.documentOrigin = origin
         let acceptedTurns = turns
         service.confirmChange = { [weak self] call in await self?.confirmChange(call) ?? false }
         service.prepareDocumentSession = { [weak self] in
@@ -523,6 +520,7 @@ final class MeetingChatViewModel {
             await run.terminate()
             throw error
         }
+        let origin = run.origin
         let index = turns.count
         turns.append(Turn(role: .assistant, text: ""))
         var timeline = AgentRunTrace()
