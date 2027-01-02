@@ -187,11 +187,13 @@ final class FakeCorrector: TranscriptCorrecting {
 
     func record(_ engine: CorrectionEngine) { engines.write { $0.append(engine) } }
 
+    // swiftlint:disable:next function_parameter_count
     func correct(
         segments: [TranscriptSegment],
         language: MeetingLanguage,
         provider: AIProvider,
         model: String,
+        glossary: [String],
         onProgress: @escaping @Sendable (Double) -> Void
     ) async -> TranscriptCorrectionResult {
         TranscriptCorrectionResult(segments: segments.map { segment in
