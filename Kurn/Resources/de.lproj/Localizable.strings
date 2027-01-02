@@ -1863,6 +1863,8 @@
 "detail.summary.empty.hint" = "Wähle eine Vorlage und Kurn schreibt die Zusammenfassung aus dem Transkript.";
 "detail.summary.delete_confirm.title_named" = "Zusammenfassung „%1$@“ löschen?";
 "transcript.seek_to" = "Zu %@ springen";
+"transcript.reading_mode" = "Lesemodus";
+"transcript.reading_mode.note" = "Zeilen werden zu Absätzen, ohne Zögern und Wortwiederholungen. Das Transkript selbst bleibt unverändert.";
 "detail.participants" = "Teilnehmer";
 "detail.transcript.leave_hint" = "Du kannst diesen Bildschirm verlassen. Kurn meldet sich, wenn es fertig ist.";
 "detail.transcript.failed.hint" = "Das Audio ist gespeichert; versuche es erneut oder wechsle die Transkriptions-Engine.";
@@ -2188,7 +2190,7 @@
 "glossary.edit" = "Begriff bearbeiten";
 "glossary.delete" = "Begriff löschen";
 "glossary.delete.confirm" = "Diesen Begriff löschen?";
-"glossary.empty" = "Noch keine Begriffe. Füge Namen, Abkürzungen und Produkte hinzu, die falsch transkribiert werden.";
+"glossary.empty" = "Noch keine Begriffe. Füge Namen, Abkürzungen und Produkte hinzu, die falsch transkribiert werden, hier oder indem du eine Zeile im Transkript gedrückt hältst.";
 "glossary.footer" = "Gilt für neue Transkriptionen mit jeder Engine. Um ein älteres Meeting zu aktualisieren, transkribiere es erneut. Die Liste bleibt auf diesem Gerät; nutzt die KI-Korrektur einen Cloud-Anbieter, werden die Begriffe an ihn gesendet.";
 "glossary.term" = "Richtige Schreibweise";
 "glossary.variants" = "Falsch transkribiert als";
@@ -2196,3 +2198,9 @@
 "glossary.variants_footer" = "Jede Form wird nur als ganzes Wort ersetzt. Vermeide Alltagswörter: Auch sie würden ersetzt. Ohne Form dient der Begriff nur der KI-Korrektur als Hinweis.";
 "glossary.conflict.duplicate" = "„%@“ ist bereits im Glossar.";
 "glossary.conflict.form" = "„%1$@“ gehört bereits zu „%2$@“.";
+"glossary.shortcut.action" = "Zum Glossar hinzufügen";
+"glossary.shortcut.words" = "Tippe auf die falschen Wörter";
+"glossary.shortcut.suggestions" = "Ähnliche Namen";
+"glossary.shortcut.forms_footer" = "Wird in jeder neuen Transkription als ganzes Wort ersetzt. Vermeide Alltagswörter: Sie würden ebenfalls ersetzt.";
+"glossary.shortcut.apply" = "Auch dieses Meeting korrigieren";
+"glossary.shortcut.apply_footer" = "Korrigiert alle Aufnahmen dieses Meetings. Zusammenfassungen und Wissen behalten die alte Schreibweise, bis du sie aktualisierst.";

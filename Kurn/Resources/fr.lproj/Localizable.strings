@@ -1863,6 +1863,8 @@
 "detail.summary.empty.hint" = "Choisissez un modèle et Kurn rédige le résumé à partir de la transcription.";
 "detail.summary.delete_confirm.title_named" = "Supprimer le résumé « %1$@ » ?";
 "transcript.seek_to" = "Aller à %@";
+"transcript.reading_mode" = "Mode lecture";
+"transcript.reading_mode.note" = "Les lignes deviennent des paragraphes, sans hésitations ni mots répétés. La transcription elle-même ne change pas.";
 "detail.participants" = "Participants";
 "detail.transcript.leave_hint" = "Vous pouvez quitter cet écran. Kurn vous prévient quand c'est terminé.";
 "detail.transcript.failed.hint" = "L'audio est conservé ; réessayez ou changez de moteur de transcription.";
@@ -2188,7 +2190,7 @@
 "glossary.edit" = "Modifier le terme";
 "glossary.delete" = "Supprimer le terme";
 "glossary.delete.confirm" = "Supprimer ce terme ?";
-"glossary.empty" = "Aucun terme pour l'instant. Ajoutez les noms, sigles et produits que la transcription écrit mal.";
+"glossary.empty" = "Aucun terme pour l'instant. Ajoutez les noms, sigles et produits que la transcription écrit mal, ici ou en maintenant le doigt sur une ligne de la transcription.";
 "glossary.footer" = "S'applique aux nouvelles transcriptions, avec tous les moteurs. Pour mettre à jour une ancienne réunion, transcrivez-la à nouveau. La liste reste sur cet appareil ; si la Correction par IA utilise un fournisseur cloud, les termes lui sont envoyés.";
 "glossary.term" = "Orthographe correcte";
 "glossary.variants" = "Mal transcrit en";
@@ -2196,3 +2198,9 @@
 "glossary.variants_footer" = "Chaque forme n'est remplacée qu'en tant que mot entier. Évitez les mots courants : ils seraient aussi remplacés. Sans aucune forme, le terme ne fait que guider la Correction par IA.";
 "glossary.conflict.duplicate" = "« %@ » est déjà dans le glossaire.";
 "glossary.conflict.form" = "« %1$@ » appartient déjà à « %2$@ ».";
+"glossary.shortcut.action" = "Ajouter au glossaire";
+"glossary.shortcut.words" = "Touchez les mots erronés";
+"glossary.shortcut.suggestions" = "Noms proches";
+"glossary.shortcut.forms_footer" = "Remplacé comme mot entier dans chaque nouvelle transcription. Évitez les mots courants : ils seraient remplacés aussi.";
+"glossary.shortcut.apply" = "Corriger aussi cette réunion";
+"glossary.shortcut.apply_footer" = "Corrige tous les enregistrements de cette réunion. Ses résumés et les Connaissances gardent l'ancienne orthographe jusqu'à leur mise à jour.";

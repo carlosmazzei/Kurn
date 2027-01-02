@@ -154,27 +154,23 @@ The first extraction (the engine's logic, now `Packages/KurnKnowledge`) is done.
 Ordered by payoff, not by effort. None of them creates tension with the five
 invariants.
 
-#### F2 · Meeting glossary: decoding hints and shortcuts
+#### F2 · Meeting glossary: decoding hints
 
 |                |                                                                                  |
 | -------------- | -------------------------------------------------------------------------------- |
-| **Couples to** | `WhisperCppTranscriber` · `OpenAIProvider` · Apple Speech · the transcript view |
+| **Couples to** | `WhisperCppTranscriber` · `OpenAIProvider` · Apple Speech |
 | **Invariant**  | I3, because the effect is measurable                                             |
 | **Effort**     | Medium                                                                           |
 
-The list and the replacement after transcription exist (`CLAUDE.md`, "Glossary"). They
-fix only the misheard forms someone registered. Use them for a few weeks first, then
-pick by what hurts:
+The list, the replacement after transcription and the shortcut from a transcript line
+exist (`CLAUDE.md`, "Glossary"). They fix only the misheard forms someone registered, so
+hints are worth adding if, after a few weeks of use, one name still comes out in many ways.
 
-- **Decoding hints, when one name comes out in many ways.** whisper.cpp accepts
-  `initial_prompt` in `whisper_full_params`, cloud Whisper accepts `prompt`, Apple
-  Speech exposes contextual strings, and Parakeet has no equivalent, which the screen
-  must say. Run the public-dataset matrix before and after and compare WER: a hint can
-  also make Whisper write terms nobody said. The terms would then reach the
-  transcription provider, so the screen's disclosure changes too.
-- **Shortcuts, when registering is the chore.** "Add to Glossary" on a word of the
-  transcript, and the names typed for speakers offered as entries. `Speaker.voiceprintData`
-  matches voices across meetings, so a name learned once can serve later ones.
+whisper.cpp accepts `initial_prompt` in `whisper_full_params`, cloud Whisper accepts
+`prompt`, Apple Speech exposes contextual strings, and Parakeet has no equivalent, which
+the screen must say. Run the public-dataset matrix before and after and compare WER: a
+hint can also make Whisper write terms nobody said. The terms would then reach the
+transcription provider, so the screen's disclosure changes too.
 
 #### F4 · Calendar context at record time
 
@@ -236,15 +232,11 @@ delivers "works with no key at all" wherever Apple Intelligence is available.
 How often that is actually true across the install base is unmeasured (see
 "On-device LLM" under follow-ups) — that number decides whether F7 is worth it.
 
-#### F8 · Reading mode
+#### F8 · Reading mode in exports
 
-Filler-word removal and paragraph reflow for readability. This **cannot be a
-pipeline stage**: `TextNormalizer` is explicitly comparison-only, and the stored
-transcript keeps its punctuation and casing by design.
-
-So: a render-time transform over `Transcript.segments`, plus an option in
-`MeetingExport` (an `ExportDocument` transform, so every format gets it). Cheap,
-pure and testable — a natural KurnCore candidate.
+Reading mode exists in the Transcript tab (`CLAUDE.md`, "Reading mode"). What is left is
+an option in `MeetingExport`, off by default: the same `TranscriptReading` applied as an
+`ExportDocument` transform, so every format gets it.
 
 #### F9 · On-device translation of transcripts
 
@@ -588,7 +580,7 @@ stay on device and leave only through an explicit share.
 3. **Knowledge Engine, extraction first.** Reliability and measurement only until Q18 is answered: a second vendor over
    the long meetings, the passes a smaller model still loses and the `known` run that decides the third linking step,
    then the device checklist.
-4. **F2 · Glossary hints or shortcuts.** After a few weeks of use decide which one is needed.
+4. **F2 · Glossary hints.** After a few weeks of use, decide whether they are needed.
 5. **F4 · Calendar context**, then **F5 · Reminders.** Independent of the rest; slot them in as room appears.
 6. **Accessibility (U3, U4), then U5's certification** before the next change to the declared labels.
 7. **D4's decision.** The per-file measurement is recorded (`docs/pipeline-evaluation.md`, "D4 per file"); what is left

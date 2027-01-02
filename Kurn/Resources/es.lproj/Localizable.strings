@@ -1863,6 +1863,8 @@
 "detail.summary.empty.hint" = "Elige una plantilla y Kurn escribe el resumen a partir de la transcripción.";
 "detail.summary.delete_confirm.title_named" = "¿Eliminar el resumen \"%1$@\"?";
 "transcript.seek_to" = "Ir a %@";
+"transcript.reading_mode" = "Modo lectura";
+"transcript.reading_mode.note" = "Las frases se unen en párrafos, sin titubeos ni palabras repetidas. La transcripción en sí no cambia.";
 "detail.participants" = "Participantes";
 "detail.transcript.leave_hint" = "Puedes salir de esta pantalla. Kurn te avisa cuando termine.";
 "detail.transcript.failed.hint" = "El audio está guardado; inténtalo de nuevo o cambia el motor de transcripción.";
@@ -2188,7 +2190,7 @@
 "glossary.edit" = "Editar término";
 "glossary.delete" = "Eliminar término";
 "glossary.delete.confirm" = "¿Eliminar este término?";
-"glossary.empty" = "Aún no hay términos. Añade los nombres, siglas y productos que la transcripción escribe mal.";
+"glossary.empty" = "Aún no hay términos. Añade los nombres, siglas y productos que la transcripción escribe mal, aquí o manteniendo pulsada una línea de la transcripción.";
 "glossary.footer" = "Se aplica a las transcripciones nuevas, con cualquier motor. Para actualizar una reunión anterior, vuelve a transcribirla. La lista se queda en este dispositivo; si la Corrección con IA usa un proveedor en la nube, los términos se le envían.";
 "glossary.term" = "Escritura correcta";
 "glossary.variants" = "Transcrito mal como";
@@ -2196,3 +2198,9 @@
 "glossary.variants_footer" = "Cada forma se sustituye solo como palabra completa. Evita palabras comunes: también se sustituirían. Sin ninguna forma, el término solo sirve de guía para la Corrección con IA.";
 "glossary.conflict.duplicate" = "“%@” ya está en el glosario.";
 "glossary.conflict.form" = "“%1$@” ya pertenece a “%2$@”.";
+"glossary.shortcut.action" = "Añadir al glosario";
+"glossary.shortcut.words" = "Toca las palabras incorrectas";
+"glossary.shortcut.suggestions" = "Nombres parecidos";
+"glossary.shortcut.forms_footer" = "Se sustituye como palabra completa en cada nueva transcripción. Evita palabras comunes: también se sustituirían.";
+"glossary.shortcut.apply" = "Corregir también esta reunión";
+"glossary.shortcut.apply_footer" = "Corrige todas las grabaciones de esta reunión. Sus resúmenes y Conocimiento mantienen la grafía anterior hasta que los actualices.";
